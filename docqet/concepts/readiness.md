@@ -67,9 +67,8 @@ every readiness counts only those.
 ## Its quarters
 
 Something with no started capabilities has no readiness. Otherwise it falls
-in a quarter of its own, so it's never mistaken for maturity, and readers
-draw it as a straight bar in the text's color: never a ring, which is
-maturity's, nor in a level's color.
+in a quarter of its own, named for what it recommends, so it's never
+mistaken for maturity.
 
 | Readiness | From | What it recommends                                                                        |
 | --------- | ---- | ----------------------------------------------------------------------------------------- |

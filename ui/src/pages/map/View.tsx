@@ -10,8 +10,10 @@ import FilterListRoundedIcon from "@mui/icons-material/FilterListRounded";
 import Canvas, { panelSx, type CanvasHandle } from "./components/Canvas";
 import { mapGroups, mapItems, tidyMap } from "./components/FeatureMap";
 import Peek, { PICK_KINDS, linkSx } from "./components/Peek";
+import { LENSES, quarterId, type Lens } from "./components/lenses";
 import { navigate, useSearch } from "../../routes";
 import {
+  READINESS_BANDS,
   RISK_BANDS,
   cardsOf,
   areaGroup,
@@ -31,18 +33,8 @@ import { Ring } from "../../components/ring/Ring";
 import { MATURITY_BANDS } from "../../components/maturity/maturity";
 import { RiskRing } from "../../components/risk/RiskRing";
 import { STABILITY_LEVEL_IDS, levelColor } from "../../components/stability/stability";
-
-/*
- * What the map shows on its cards, one at a time: each shows only its own
- * marks on the canvas, and the rest stay in the peek, which always shows
- * everything about what's clicked. A persona's readiness is about the
- * persona, so it always shows on their card.
- */
-type Lens = "stability" | "risk";
-const LENSES: { id: Lens; label: string; tip: string }[] = [
-  { id: "stability", label: "Maturity", tip: "Each capability's stability level, and each feature's and area's maturity" },
-  { id: "risk", label: "Exposure", tip: "What the open gaps on each capability, feature and area put at stake: their exposure" },
-];
+import { Pie } from "../../components/ring/Pie";
+import { readinessColor } from "../../components/Readiness";
 
 /*
  * The map: the features and capabilities of the projects showing, on a
@@ -110,7 +102,7 @@ export default function MapPage({ state, layoutKey }: { state: DocqetState; layo
   useEffect(() => focusPeek(), [peek?.kind, peek?.id]);
 
   /* What the cards are colored by. */
-  const [lens, setLens] = useState<Lens>("stability");
+  const [lens, setLens] = useState<Lens>("readiness");
   /* The capabilities lit on the map: those using the concept or serving the persona the peek has open. */
   const litBy: Pick | null = peek && (peek.kind === "concept" || peek.kind === "persona") ? peek : null;
   const lit = useMemo(
@@ -152,6 +144,8 @@ export default function MapPage({ state, layoutKey }: { state: DocqetState; layo
           onClose={close}
           filtering={filters.some((f) => same(f, peek))}
           onFilter={() => toggleFilter(peek)}
+          lens={lens}
+          onLens={setLens}
         />
       ) : null}
     </>
@@ -194,37 +188,59 @@ const BAND_COLOR: Record<RiskBand["id"], (t: Theme) => string> = {
 };
 
 /*
- * The risk lens tints rows, and the cards of capabilities in no feature, from
- * each one's exposure: data-risk-band, the band of the exposure its gaps give
- * it. Low exposure gets the bar alone. Tinted under the card's own background,
- * and at a lower specificity than hovering or what the peek has open, which
- * stay on top.
+ * Each lens tints rows, and the cards of capabilities in no feature, by its
+ * own data attribute on them (see `line` in FeatureMap), each value in its
+ * color: a bar at the left, and a wash unless `bare`. Tinted under the card's
+ * own background, and at a lower specificity than hovering or what the peek
+ * has open, which stay on top. Nothing to tint by, such as a draft, no tint.
  */
-const RISK_TINTS: SystemStyleObject<Theme> = Object.fromEntries(
-  RISK_BANDS.map((b) => [
-    `& li:where([data-risk-band="${b.id}"]), & .slot:where([data-risk-band="${b.id}"]) > .MuiCard-root`,
-    {
-      boxShadow: (t: Theme) => `inset 3px 0 ${BAND_COLOR[b.id](t)}`,
-      backgroundImage: (t: Theme) => {
-        if (b.id === "low") return "none";
-        const tint = `color-mix(in srgb, ${BAND_COLOR[b.id](t)} 13%, transparent)`;
-        return `linear-gradient(${tint}, ${tint})`;
+function tints(attr: string, values: { id: string; color: (t: Theme) => string; bare?: boolean }[]): SystemStyleObject<Theme> {
+  return Object.fromEntries(
+    values.map((v) => [
+      `& li:where([${attr}="${v.id}"]), & .slot:where([${attr}="${v.id}"]) > .MuiCard-root`,
+      {
+        boxShadow: (t: Theme) => `inset 3px 0 ${v.color(t)}`,
+        backgroundImage: (t: Theme) => {
+          if (v.bare) return "none";
+          const tint = `color-mix(in srgb, ${v.color(t)} 13%, transparent)`;
+          return `linear-gradient(${tint}, ${tint})`;
+        },
       },
-    },
-  ]),
-);
+    ]),
+  );
+}
 
 /*
- * Each lens shows only its own marks on the canvas: stability marks and
- * maturity, or exposure. The peek shows them all, and a persona's readiness
- * always shows on their card. Nothing to show, such as no gaps or only
- * drafts, takes no room.
+ * By lens: readiness by its quarter, in its own colors, each the middle of
+ * its quarter; maturity by each capability's level, in the level's color;
+ * exposure by its band, low exposure getting the bar alone.
+ */
+const TINTS: Record<Lens, SystemStyleObject<Theme>> = {
+  readiness: tints(
+    "data-readiness",
+    READINESS_BANDS.map((b) => ({ id: quarterId(b), color: readinessColor(b.from + 12.5) })),
+  ),
+  stability: tints(
+    "data-level",
+    STABILITY_LEVEL_IDS.map((id) => ({ id, color: (t: Theme) => t.vars.palette.stability[id] })),
+  ),
+  risk: tints(
+    "data-risk-band",
+    RISK_BANDS.map((b) => ({ id: b.id, color: BAND_COLOR[b.id], bare: b.id === "low" })),
+  ),
+};
+
+/*
+ * Each lens shows only its own marks on the canvas, and tints by its own.
+ * The peek shows all three, and a persona's readiness always shows on their
+ * card. Nothing to show, such as no gaps or only drafts, takes no room.
  */
 function lensSx(lens: Lens): SystemStyleObject<Theme> {
+  const hidden = LENSES.filter((l) => l.id !== lens).map((l) => `& .lens-${l.id}`);
   return {
     "& .lens-risk:empty": { display: "none" },
-    ...(lens === "stability" ? { "& .lens-risk": { display: "none !important" } } : { "& .lens-stability": { display: "none !important" } }),
-    ...(lens === "risk" ? RISK_TINTS : {}),
+    [hidden.join(", ")]: { display: "none !important" },
+    ...TINTS[lens],
   };
 }
 
@@ -270,7 +286,7 @@ function isPick(state: DocqetState, pick: Pick): boolean {
   return pickList(state, pick.kind).some((d) => d.id === pick.id);
 }
 
-/* The rings in a lens's legend, each filled to the top of its band. */
+/* The rings and pies in a lens's legend, each filled to the top of its band. */
 const LEGEND_RING = 14;
 
 /*
@@ -307,19 +323,26 @@ function LensBar({ lens, onLens }: { lens: Lens; onLens: (lens: Lens) => void })
         ))}
       </Box>
       <Box component="span" sx={legendSx}>
-        {lens === "risk"
-          ? RISK_BANDS.map((b) => (
-              <span key={b.id}>
-                <RiskRing percent={b.from + 25} size={LEGEND_RING} figure={false} band={b.id} />
+        {lens === "readiness"
+          ? READINESS_BANDS.map((b) => (
+              <span key={b.name}>
+                <Pie percent={b.from + 25} size={LEGEND_RING} sx={{ color: readinessColor(b.from + 12.5) }} />
                 {b.name}
               </span>
             ))
-          : STABILITY_LEVEL_IDS.map((id, n) => (
-              <span key={id}>
-                <Ring percent={(n + 1) * 25} size={LEGEND_RING} sx={levelColor(id)} />
-                {MATURITY_BANDS[id]}
-              </span>
-            ))}
+          : lens === "risk"
+            ? RISK_BANDS.map((b) => (
+                <span key={b.id}>
+                  <RiskRing percent={b.from + 25} size={LEGEND_RING} figure={false} band={b.id} />
+                  {b.name}
+                </span>
+              ))
+            : STABILITY_LEVEL_IDS.map((id, n) => (
+                <span key={id}>
+                  <Ring percent={(n + 1) * 25} size={LEGEND_RING} sx={levelColor(id)} />
+                  {MATURITY_BANDS[id]}
+                </span>
+              ))}
       </Box>
     </Box>
   );

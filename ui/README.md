@@ -80,15 +80,17 @@ to the same page through no lens, or, for another initiative, to looking
 through it.
 
 On the map, clicking something opens a small peek beside the canvas: what it
-is, three figures, its riskiest gaps and a link to its page, all of it
-whatever's showing. "Show" chooses what the canvas shows, one at a time:
-Stability (each capability's level, and each feature's and area's
-maturity), Risk (the risk spread of each capability, feature and area,
-with rows tinted by risk) or Evidence (the evidence spread of each, how
-their rules hold, tinted the same way). Each shows only its own marks, at
-the right of each card and row. A persona's readiness always shows on their
-card. Where
-the cards sit is this browser's own, for each product.
+is, where it stands (its readiness, maturity and exposure side by side),
+three figures, its biggest steps and a link to its page, the same whatever's
+showing. "Show" chooses what the canvas is colored by, one at a time:
+Readiness (each capability's, feature's and area's readiness, with rows
+tinted by its quarter), Maturity (each capability's level, and each
+feature's and area's maturity, with rows tinted by level) or Exposure (what
+the open gaps on each put at stake, with rows tinted by its band). Each
+shows only its own marks, at the right of each card and row, and the peek
+picks out the one showing; clicking another of its three colors the map by
+that. A persona's readiness always shows on their card. Where the cards sit
+is this browser's own, for each product.
 
 ### Several projects
 

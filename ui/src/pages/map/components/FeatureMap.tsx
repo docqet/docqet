@@ -11,6 +11,8 @@ import { ConceptChips, ConceptIcon } from "../../../components/Concepts";
 import { PersonaCard } from "../../../components/Personas";
 import { ProjectIcon } from "../../../components/shell/ProductPicker";
 import { RiskScore } from "../../../components/risk/RiskScore";
+import { ReadinessMark } from "../../../components/Readiness";
+import { quarterId } from "./lenses";
 import {
   areaGroup,
   capabilityCard,
@@ -27,6 +29,7 @@ import {
   type Exposure,
   type Gap,
   type Pick,
+  type Readiness,
   type RiskAcross,
 } from "../../../state";
 import Tooltip from "@mui/material/Tooltip";
@@ -41,10 +44,11 @@ const GAP = 28;
 const ROW_RING = 22;
 
 /*
- * A capability's line on a card: its name, any contradiction, the exposure
- * from its gaps, and its level. `data` is what the map's risk lens colors its
- * row or card by: that risk's band, as View's lens styles read it. Clicking
- * it opens it in the peek.
+ * A capability's line on a card: its name, any contradiction, its readiness,
+ * the exposure from its gaps, and its level. `data` is what each of the map's
+ * lenses tints its row or card by: its readiness's quarter, its level, and
+ * its exposure's band, as View's lens styles read them. Clicking it opens it
+ * in the peek.
  */
 function line(state: DocqetState, c: Capability) {
   const contradictions = contradictionsOf(state, "capability", c.id).map((p) => p.message);
@@ -55,12 +59,15 @@ function line(state: DocqetState, c: Capability) {
     hint: (
       <>
         <ContradictionHint messages={contradictions} />
+        <ReadinessMarks readiness={c.readiness} of={c.name} size={ROW_RING} />
         <span className="lens-risk">
           <RiskScore risk={risk} exposure={exposure} of={c.name} size={ROW_RING} inButton />
         </span>
       </>
     ),
     data: {
+      "data-readiness": c.readiness.band ? quarterId(c.readiness.band) : undefined,
+      "data-level": c.stability ?? undefined,
       "data-risk-band": risk.items.length ? exposure.band?.id : undefined,
     },
   };
@@ -135,7 +142,12 @@ export function mapItems(state: DocqetState, onOpen: (pick: Pick) => void, cards
               grip
               name={feature.name}
               maturity={feature.maturity}
-              hint={<AreaMarks risk={feature.readiness.gaps} exposure={feature.exposure} of={feature.name} />}
+              hint={
+                <>
+                  <ReadinessMarks readiness={feature.readiness} of={feature.name} size={24} />
+                  <AreaMarks risk={feature.readiness.gaps} exposure={feature.exposure} of={feature.name} />
+                </>
+              }
               capabilities={feature.capabilities.flatMap((cid) => {
                 const c = find(state.capabilities, cid);
                 return c ? [{ id: c.id, ...line(state, c) }] : [];
@@ -225,7 +237,8 @@ export function mapGroups(state: DocqetState, onOpen: (pick: Pick) => void): Can
               ) : null}
             </Box>
           </Tooltip>
-          <Box component="span" sx={{ display: "contents", "& > .lens-risk": areaEndSx }} data-no-pan>
+          <Box component="span" sx={{ display: "contents", "& > :is(.lens-risk, .lens-readiness)": areaEndSx }} data-no-pan>
+            <ReadinessMarks readiness={area.readiness} of={area.name} size={24} />
             <AreaMarks risk={area.readiness.gaps} exposure={area.exposure} of={area.name} />
           </Box>
           {area.maturity !== null ? (
@@ -276,6 +289,19 @@ function AreaMarks({ risk, exposure, of }: { risk: RiskAcross<Gap> | undefined; 
     <span className="lens-risk">
       <RiskScore risk={risk} exposure={exposure} of={of} size={24} inButton />
     </span>
+  );
+}
+
+/*
+ * Readiness on the map, only in its view: its pie and percentage, in its
+ * own colors. Nothing when nothing is started, since drafts don't count.
+ */
+function ReadinessMarks({ readiness, of, size }: { readiness: Readiness; of: string; size: number }) {
+  if (readiness.percent === null) return null;
+  return (
+    <Box component="span" className="lens-readiness" sx={{ display: "inline-flex", alignItems: "center" }}>
+      <ReadinessMark readiness={readiness} of={`Readiness of ${of}`} size={size} bare inButton />
+    </Box>
   );
 }
 

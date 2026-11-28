@@ -15,8 +15,11 @@ import { PersonaAvatar, PersonaIcon, personaNameAndRole } from "../../../compone
 import { ReadinessMark } from "../../../components/Readiness";
 import { docHref, type DocKind } from "../../../routes";
 import { InlineMarkdown } from "../../../components/markdown/Markdown";
-import { GapRiskMark, RiskScore } from "../../../components/risk/RiskScore";
-import { StabilityMark } from "../../../components/stability/StabilityMark";
+import { ExposureMark, GapRiskMark, RiskScore } from "../../../components/risk/RiskScore";
+import { StabilityTrack } from "../../../components/stability/StabilityTrack";
+import { STABILITY, levelColor, type StabilityLevelId } from "../../../components/stability/stability";
+import { DetailsPopover } from "../../../components/popovers/DetailsPopover";
+import { StabilityDetails } from "../../../components/popovers/StabilityDetails";
 import { STEPS_TAB, StepRows, stepCount } from "../../../components/steps/Steps";
 import { Term } from "../../../components/term/Term";
 import {
@@ -34,6 +37,7 @@ import {
 import { gapsAcross } from "../../../model";
 import { InitiativeTags, initiativesOf } from "../../../components/Initiatives";
 import { panelSx } from "./Canvas";
+import { LENSES, type Lens } from "./lenses";
 
 /* Each kind's icon and name, as the peek and the map's filter bar say them. */
 export const PICK_KINDS: Record<Pick["kind"], { one: string; icon: (size: number) => ReactNode }> = {
@@ -52,11 +56,12 @@ const PEEK_STEPS = 3;
 type Figure = { label: string; value: ReactNode; tab: string };
 
 /*
- * What the peek says about one thing: its mark, three figures, and the
- * steps that would make it more ready, most first: `readiness`. A
- * concept has no readiness, so it has the gaps that say a rule about it
- * doesn't hold yet instead, riskiest first: `risk`. `within`: its
- * capabilities, for the initiatives they're part of.
+ * What the peek says about one thing: where it stands, three figures, and
+ * the steps that would make it more ready, most first: `readiness`, whose
+ * maturity, as `mark` draws it, and exposure stand beside it. A concept has
+ * no readiness, so it has the gaps that say a rule about it doesn't hold yet
+ * instead, riskiest first: `risk`. `within`: its capabilities, for the
+ * initiatives they're part of.
  */
 /* `initiatives`: those it says it's part of; left out, those its capabilities (`within`) are part of. */
 type Summary = {
@@ -86,7 +91,7 @@ function summarize(state: DocqetState, at: Pick): Summary | null {
       name: c.name,
       initiatives: c.initiatives,
       mark: c.stability ? (
-        <StabilityMark level={c.stability} feature={c.name} size="extra-long" />
+        <LevelStanding level={c.stability} of={c.name} />
       ) : (
         <Box component="span" sx={{ color: "text.disabled" }}>
           Draft
@@ -167,7 +172,7 @@ function summarize(state: DocqetState, at: Pick): Summary | null {
     picture: <PersonaAvatar persona={p} size={40} />,
     initiatives: p.initiatives,
     problems: p.problems.flatMap((id) => find(state.problems, id) ?? []),
-    mark: <ReadinessMark readiness={p.readiness} of={`Readiness for ${name}`} />,
+    mark: <Maturity value={p.maturity} subject="persona" of="nothing that serves them has a level" spread={capabilities.map((c) => c.stability)} />,
     figures: [
       { label: "Capabilities", value: capabilities.length, tab: "serves" },
       { label: "Features", value: p.features.length, tab: "readiness" },
@@ -180,8 +185,10 @@ function summarize(state: DocqetState, at: Pick): Summary | null {
 
 /*
  * A slim panel at the right of the map, for whatever was clicked on it: a
- * glance at what it is, not all of it. The same for every kind: its kind,
- * name and level, maturity or readiness, its one sentence, three figures,
+ * glance at what it is, not all of it. The same for every kind, and
+ * whatever the map is colored by: its kind, name, where it stands (its
+ * readiness, maturity and exposure, the map's lens picked out), its one
+ * sentence, three figures,
  * each linking to where its page lists them, a persona's problems, which say
  * why what serves them is built, the three steps that would make it most
  * ready (a concept's three riskiest gaps instead), and the
@@ -195,6 +202,8 @@ export default function Peek({
   onClose,
   filtering,
   onFilter,
+  lens,
+  onLens,
   ref,
 }: {
   state: DocqetState;
@@ -203,6 +212,9 @@ export default function Peek({
   /* Whether the map is filtered to it, and filtering to it or not. */
   filtering: boolean;
   onFilter: () => void;
+  /* What the map's cards are colored by, picked out where it stands, and coloring them by another. */
+  lens: Lens;
+  onLens: (lens: Lens) => void;
   ref?: Ref<HTMLElement>;
 }) {
   /* Esc closes it, unless it's closing a popover or clearing the search. */
@@ -252,7 +264,24 @@ export default function Peek({
         </div>
       </Box>
       <InitiativeTags state={state} ids={s.initiatives ?? initiativesOf(state, s.within ?? [])} block />
-      {s.mark ? <Box sx={{ display: "flex", alignItems: "center", fontSize: 14 }}>{s.mark}</Box> : null}
+      {readiness ? (
+        <Standing
+          lens={lens}
+          onLens={onLens}
+          marks={{
+            readiness: <ReadinessMark readiness={readiness} of={`Readiness ${at.kind === "persona" ? "for" : "of"} ${s.name}`} inButton />,
+            stability: s.mark,
+            risk:
+              readiness.gaps.items.length && readiness.exposure.percent !== null ? (
+                <ExposureMark exposure={readiness.exposure} risk={readiness.gaps} of={s.name} named inButton />
+              ) : (
+                <Box component="span" sx={{ color: "text.disabled" }}>
+                  {readiness.percent === null ? "Nothing started" : "No gaps"}
+                </Box>
+              ),
+          }}
+        />
+      ) : null}
       {doc?.description ? (
         <Box component="p" sx={{ color: "text.secondary", lineHeight: 1.5 }}>
           <InlineMarkdown text={doc.description} />
@@ -293,7 +322,7 @@ export default function Peek({
           <Box component="h3" sx={{ mb: 0.25, typography: "overline", color: "text.disabled" }}>
             Biggest <Term id="step">steps</Term>
           </Box>
-          <StepRows readiness={readiness} limit={PEEK_STEPS} />
+          <StepRows state={state} readiness={readiness} lens={`${at.kind}:${at.id}`} here={doc} limit={PEEK_STEPS} />
           {stepCount(readiness) > PEEK_STEPS ? (
             <Box component="a" sx={[linkSx, { display: "inline-block", mt: 0.75, fontSize: 12.5 }]} href={page(STEPS_TAB)}>
               See all steps
@@ -349,6 +378,92 @@ export default function Peek({
     </Box>
   );
 }
+
+/*
+ * Where it stands, the same whatever the map is colored by: its readiness,
+ * and the maturity and exposure it's worked out from, side by side, so
+ * whether it's early or at risk reads at a glance. What the cards are
+ * colored by is picked out, so the peek reads with the canvas; each of the
+ * others colors them by itself.
+ */
+function Standing({ lens, onLens, marks }: { lens: Lens; onLens: (lens: Lens) => void; marks: Record<Lens, ReactNode> }) {
+  return (
+    <Box role="group" aria-label="Where it stands" sx={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 0.75 }}>
+      {LENSES.map((l) => (
+        <Box
+          key={l.id}
+          component="button"
+          type="button"
+          sx={standingSx}
+          aria-pressed={lens === l.id}
+          aria-label={lens === l.id ? `${l.label}: the map is colored by it` : `Color the map by ${l.label.toLowerCase()}`}
+          onClick={() => onLens(l.id)}
+        >
+          <Box component="span" sx={{ fontSize: 11.5, lineHeight: 1.3, fontWeight: 500, color: "text.secondary" }}>
+            {l.label}
+          </Box>
+          <Box component="span" sx={{ display: "flex", alignItems: "center", alignSelf: "stretch", minWidth: 0, minHeight: 24, "& > *": { minWidth: 0 } }}>
+            {marks[l.id]}
+          </Box>
+        </Box>
+      ))}
+    </Box>
+  );
+}
+
+/*
+ * A capability's level where it stands, laid out as a feature's maturity is
+ * beside it, with its Track for the ring: the Track and the level's name,
+ * then how stable it is, in a word, under it, all in the level's color. Its
+ * popover says what the level means.
+ */
+function LevelStanding({ level, of }: { level: StabilityLevelId; of: string }) {
+  const { name, stability } = STABILITY[level];
+  return (
+    <DetailsPopover hoverOnly title={<StabilityDetails level={level} feature={of} />}>
+      <Box
+        component="span"
+        role="img"
+        aria-label={`${name} stability: ${stability}`}
+        className="explore-level"
+        sx={[{ display: "inline-flex", alignItems: "center", gap: 1, fontSize: 13.5, cursor: "help" }, levelColor(level)]}
+      >
+        <Box component="span" sx={{ display: "inline-flex", alignItems: "center", gap: 0.75, fontWeight: 600 }}>
+          <Box component="span" sx={{ display: "inline-flex", fontSize: 19 }}>
+            <StabilityTrack level={level} />
+          </Box>
+          {name}
+        </Box>
+        <strong>{stability}</strong>
+      </Box>
+    </DetailsPopover>
+  );
+}
+
+/*
+ * One of where it stands, laid out as the figures under it are. Its mark
+ * wraps its band's name under the ring or pie when the cell is too narrow
+ * for both.
+ */
+const standingSx: SystemStyleObject<Theme> = {
+  display: "flex",
+  flexDirection: "column",
+  alignItems: "flex-start",
+  gap: "4px",
+  minWidth: 0,
+  p: "7px 9px 8px",
+  font: "inherit",
+  textAlign: "left",
+  color: "inherit",
+  bgcolor: "transparent",
+  border: 1,
+  borderColor: "divider",
+  borderRadius: "7px",
+  cursor: "pointer",
+  "& :is(.explore-level, .exposure-named, .readiness)": { flex: "0 1 auto", flexWrap: "wrap", rowGap: "2px", columnGap: 0.75, fontSize: 13 },
+  "&:hover": { borderColor: "surface.borderStrong" },
+  "&[aria-pressed=true]": { borderColor: "primary.main", bgcolor: "surface.accentSoft", cursor: "default" },
+};
 
 /* A link, or a button that looks like one, for what acts inside the page, in the concepts' teal. */
 export const linkSx: SystemStyleObject<Theme> = {

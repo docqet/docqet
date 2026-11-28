@@ -629,12 +629,77 @@ export function StepSections({
 }
 
 /*
+ * A step's row trimmed to a narrow space, such as the map's peek: the same
+ * parts as everywhere else, stacked rather than side by side. Where it is,
+ * unless it's `here`; what it would do, with its quieter line; then the bar
+ * of readiness with what it would add, the figure beside it, and the arrow
+ * of one that opens. It lights the same way while pointed at.
+ */
+const compactRowSx: SystemStyleObject<Theme> = {
+  position: "relative",
+  display: "grid",
+  gridTemplateColumns: "minmax(0, 1fr) 44px 16px",
+  alignItems: "center",
+  columnGap: 1.25,
+  rowGap: 0.75,
+  py: 1,
+  px: 1,
+  mx: -1,
+  borderRadius: "6px",
+  transition: "background-color 150ms",
+  "& > .step-head": { gridColumn: "1 / -1", display: "flex", flexDirection: "column", alignItems: "flex-start", gap: 0.75, minWidth: 0 },
+  "& > .step-head > :last-child": { alignSelf: "stretch" },
+  "&:hover, &:focus-within": { bgcolor: (t) => `color-mix(in srgb, ${t.vars.palette.primary.main} 5%, transparent)`, ...lit },
+  "&:hover .step-open, &:focus-within .step-open": { color: "primary.main", transform: "translateX(3px)" },
+};
+
+function CompactStepRow({ row, now, here }: { row: Row; now: number; here?: Doc }) {
+  const { step, where, opens } = row;
+  const to = Math.min(now + step.gain, 100);
+  return (
+    <Box component="li" sx={[compactRowSx, (t) => ({ "--to": readinessColor(to)(t) })]}>
+      <Box className="step-head">
+        {where && where.doc !== here ? <WhereChip where={where} /> : null}
+        <StepWhat row={row} named={where !== null} />
+      </Box>
+      <StepBar now={now} gain={step.gain} />
+      <Box
+        component="span"
+        className="step-figure"
+        sx={{ fontSize: 14, fontWeight: 700, textAlign: "right", whiteSpace: "nowrap", fontVariantNumeric: "tabular-nums", transition: "color 150ms" }}
+        title="How much readiness it would add"
+      >
+        {gainText(step.gain)}
+      </Box>
+      <Box component="span" aria-hidden sx={{ display: "inline-flex" }}>
+        {opens ? (
+          <ChevronRightRoundedIcon className="step-open" sx={{ fontSize: 18, color: "text.disabled", transition: "transform 150ms, color 150ms" }} />
+        ) : null}
+      </Box>
+    </Box>
+  );
+}
+
+/*
  * The few biggest steps, rolled up as everywhere else, for a narrow space
- * such as the map's peek: each one's figure, then what it would do. Its
- * page lists them all. With none, a line saying so, and never that
+ * such as the map's peek, most first, whatever their kind, each row as
+ * CompactStepRow draws it. `lens` and `here` as for StepSections. Its page
+ * lists them all, by kind. With none, a line saying so, and never that
  * anything is done.
  */
-export function StepRows({ readiness, limit = 3 }: { readiness: Readiness; limit?: number }) {
+export function StepRows({
+  state,
+  readiness,
+  lens,
+  here,
+  limit = 3,
+}: {
+  state: DocqetState;
+  readiness: Readiness;
+  lens: string | null;
+  here?: Doc;
+  limit?: number;
+}) {
   const lineSx: SystemStyleObject<Theme> = { m: 0, fontSize: 13, color: "text.secondary" };
   if (readiness.percent === null)
     return (
@@ -642,7 +707,7 @@ export function StepRows({ readiness, limit = 3 }: { readiness: Readiness; limit
         Nothing started yet, so there&rsquo;s no readiness to raise.
       </Box>
     );
-  const rows = rowsOf(null, readiness, undefined).slice(0, limit);
+  const rows = rowsOf(state, readiness, lens).slice(0, limit);
   if (!rows.length)
     return (
       <Box component="p" sx={lineSx}>
@@ -650,30 +715,9 @@ export function StepRows({ readiness, limit = 3 }: { readiness: Readiness; limit
       </Box>
     );
   return (
-    <Box component="ul" sx={{ m: 0, p: 0, listStyle: "none", display: "flex", flexDirection: "column" }}>
+    <Box component="ul" sx={{ m: 0, p: 0, listStyle: "none", display: "flex", flexDirection: "column", fontSize: 13.5 }}>
       {rows.map((r) => (
-        <Box
-          component="li"
-          key={keyOf(r.step)}
-          sx={{
-            position: "relative",
-            display: "grid",
-            gridTemplateColumns: "44px minmax(0, 1fr)",
-            alignItems: "baseline",
-            columnGap: 1,
-            py: 0.75,
-            fontSize: 13,
-          }}
-        >
-          <Box
-            component="strong"
-            title="How much readiness it would add"
-            sx={{ fontSize: 13.5, fontWeight: 700, fontVariantNumeric: "tabular-nums", whiteSpace: "nowrap" }}
-          >
-            {gainText(r.step.gain)}
-          </Box>
-          <StepWhat row={r} named={false} />
-        </Box>
+        <CompactStepRow key={keyOf(r.step)} row={r} now={readiness.percent!} here={here} />
       ))}
     </Box>
   );
