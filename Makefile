@@ -62,8 +62,9 @@ DOCKER_SERVER ?= http://localhost:8090
 # Docqet has been a project since the commit that added its docqet.yaml, and
 # every commit since is indexed again with this code. apply sends only
 # commits, so the working tree is then sent in place of HEAD's state, with
-# HEAD's parents, time and trailers. Needs jq.
-reload: ## Rebuild the Docker stack from this code, send it Docqet's history again, and show the working tree as HEAD
+# HEAD's parents, time and trailers. The examples are loaded last, as make
+# examples loads them. Needs jq.
+reload: ## Rebuild the Docker stack from this code, send it Docqet's history again, show the working tree as HEAD, and load the examples
 	docker compose up -d --build
 	@until curl -sf -o /dev/null $(DOCKER_SERVER)/api/v1/readyz; do sleep 1; done
 	DOCQET_SERVER=$(DOCKER_SERVER) go run ./cmd/docqet apply --replace \
@@ -74,6 +75,7 @@ reload: ## Rebuild the Docker stack from this code, send it Docqet's history aga
 			'{parents: $$c.parents, committedAt: $$c.committedAt, trailers: $$c.trailers, state: .}' | \
 		curl -sf -o /dev/null -w "working tree as $$sha: %{http_code}\n" -X PUT -H 'Content-Type: application/json' \
 			--data-binary @- $$url
+	@$(MAKE) --no-print-directory examples DOCQET_SERVER=$(DOCKER_SERVER)
 
 ## --- UI ---
 
