@@ -157,6 +157,8 @@ function docsOf(state: DocqetState, kind: DocKind): Doc[] {
     case "rule":
       return state.rules;
     case "gap":
+    case "decision":
+    case "tradeoff":
       return [];
   }
 }

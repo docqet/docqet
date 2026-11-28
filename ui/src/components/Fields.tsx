@@ -7,11 +7,11 @@ import { LeftItem, LeftList, LeftMark } from "./left/LeftMark";
 import { GapRiskMark } from "./risk/RiskScore";
 import { ImpactBadge } from "./risk/ImpactBadge";
 import { STABILITY } from "./stability/stability";
-import { docHref, type DocKind } from "../routes";
+import { docHref } from "../routes";
 import {
   affectedBy,
   conceptLinked,
-  subjectOf,
+  decisionKey,
   type Affected,
   type Contribution,
   type Decision,
@@ -55,17 +55,30 @@ export function Text({ from, text, go }: { from: Contribution; text: string; go:
  * does: a rated decision's risk is that, read on a gap's scales. What it
  * affects never gives it risk.
  */
-export function DecisionList({ from, decisions, go }: { from: Contribution; decisions: Decision[]; go: Go }) {
+export function DecisionList({ from, decisions, go, hrefOf }: { from: Contribution; decisions: Decision[]; go: Go; hrefOf?: (d: Decision) => string }) {
   return (
     <LeftList>
       {decisions.map((d, i) => (
         <LeftItem key={i} kind="decision">
-          {d.topic ? (
+          {d.topic && hrefOf ? (
+            <Box component="a" href={hrefOf(d)} sx={[nameSx, { alignSelf: "flex-start", textDecoration: "none", "&:hover": { color: "primary.main" } }]}>
+              {d.topic}
+            </Box>
+          ) : d.topic ? (
             <Box component="span" sx={nameSx}>
               {d.topic}
             </Box>
           ) : null}
           <Text from={from} text={d.question} go={go} />
+          {!d.topic && hrefOf ? (
+            <Box
+              component="a"
+              href={hrefOf(d)}
+              sx={{ alignSelf: "flex-start", fontSize: 12.5, fontWeight: 600, color: "primary.main", textDecoration: "none" }}
+            >
+              Its page
+            </Box>
+          ) : null}
           <DecisionStakes decision={d} />
           <DecisionAffects state={go.state} decision={d} />
         </LeftItem>
@@ -122,11 +135,11 @@ function DecisionAffects({ state, decision }: { state: DocqetState; decision: De
   );
 }
 
-/* Where a tradeoff is shown: with what's decided, on the page of what it's on. */
-export const tradeoffHref = (t: Tradeoff) => {
-  const { type, id } = subjectOf(t);
-  return docHref(type as DocKind, id, "decided");
-};
+/* A tradeoff's own page. */
+export const tradeoffHref = (t: Tradeoff) => docHref("tradeoff", t.id);
+
+/* An open decision's own page, by the doc it's on and where it is among that doc's. */
+export const decisionHref = (held: HeldDecision) => docHref("decision", decisionKey(held));
 
 /* One affected item: its tag, then what it is. */
 function Affect({ tag, children }: { tag: ReactNode; children: ReactNode }) {
@@ -194,7 +207,11 @@ export function HeldDecisionLine({ held }: { held: HeldDecision }) {
       sx={{ display: "inline-flex", flexWrap: "wrap", alignItems: "baseline", gap: "2px 8px", minWidth: 0, "& > :first-of-type": { alignSelf: "center" } }}
     >
       <LeftMark kind="decision" size={14} decorative />
-      <Box component="span" sx={{ minWidth: 0, color: "text.primary", fontWeight: 400 }}>
+      <Box
+        component="a"
+        href={decisionHref(held)}
+        sx={{ minWidth: 0, color: "text.primary", fontWeight: 400, textDecoration: "none", "&:hover": { color: "primary.main" } }}
+      >
         <InlineMarkdown text={held.decision.question} />
       </Box>
       <Box

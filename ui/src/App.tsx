@@ -1,10 +1,13 @@
 import { useMemo, type ReactNode } from "react";
 import Logo from "./components/shell/Logo";
 import BuiltPage from "./pages/built/List";
+import DecisionPage from "./pages/decisions/View";
 import DecisionsPage from "./pages/decisions/List";
 import FeaturesPage from "./pages/features/List";
 import GapPage from "./pages/gaps/View";
 import GapsPage from "./pages/gaps/List";
+import TradeoffPage from "./pages/tradeoffs/View";
+import TradeoffsPage from "./pages/tradeoffs/List";
 import GlossaryPage from "./pages/glossary/View";
 import LanguagePage from "./pages/language/List";
 import StepsPage from "./pages/steps/List";
@@ -261,6 +264,10 @@ function content(state: DocqetState, route: Route, layoutKey: string): ReactNode
     case "language":
       return <LanguagePage state={state} route={route} />;
     case "built":
+      case "decision":
+        return <DecisionPage key={id} {...props} />;
+      case "tradeoff":
+        return <TradeoffPage key={id} {...props} />;
       return <BuiltPage state={state} route={route} />;
     case "steps":
       return <StepsPage state={state} route={route} />;
@@ -274,3 +281,5 @@ function content(state: DocqetState, route: Route, layoutKey: string): ReactNode
       return <GlossaryPage state={state} route={route} />;
   }
 }
+    case "tradeoffs":
+      return <TradeoffsPage state={state} route={route} />;

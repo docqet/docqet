@@ -1,4 +1,4 @@
-import { DecisionList } from "../Fields";
+import { DecisionList, decisionHref } from "../Fields";
 import { LeftLabel } from "../left/LeftMark";
 import { NAMES } from "../names";
 import { TechnicalLink } from "../Technical";
@@ -72,13 +72,13 @@ export function HolderLink({ holder }: { holder: Holder }) {
   );
 }
 
-/* A doc's open decisions, from each of its sources. */
-export function OpenDecisions({ doc, ...go }: DocGo & { doc: Doc }) {
+/* A holder's open decisions, from each of its sources, each linked to its own page. */
+export function OpenDecisions({ holder, ...go }: DocGo & { holder: Holder }) {
   return (
     <>
-      {doc.from.map((f, i) => {
+      {holder.doc.from.map((f, i) => {
         const open = f.decisions ?? [];
-        return open.length ? <DecisionList key={i} from={f} decisions={open} go={go} /> : null;
+        return open.length ? <DecisionList key={i} from={f} decisions={open} go={go} hrefOf={(decision) => decisionHref({ decision, on: holder })} /> : null;
       })}
     </>
   );
@@ -123,7 +123,7 @@ export function OpenTab({ open: left, here, nothing, ...go }: DocGo & { open: Op
                     <HolderLink holder={h} />
                   </Box>
                 ) : null}
-                <OpenDecisions {...go} doc={h.doc} />
+                <OpenDecisions {...go} holder={h} />
               </Box>
             ))}
           </Box>

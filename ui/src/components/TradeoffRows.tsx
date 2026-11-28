@@ -5,7 +5,7 @@ import { Fragment, type ReactNode } from "react";
 import { Excerpt, InlineMarkdown } from "./markdown/Markdown";
 import { STABILITY } from "./stability/stability";
 import { sectionHref, docHref } from "../routes";
-import { HeldDecisions } from "./Fields";
+import { HeldDecisions, tradeoffHref } from "./Fields";
 import { kindSx, onSx, rowSx } from "./risk/GapRows";
 import { expectedOutcome, find, outcomesAffected, subjectOf, technicalDoc, type DocqetState, type Tradeoff } from "../state";
 
@@ -14,9 +14,9 @@ import { expectedOutcome, find, outcomesAffected, subjectOf, technicalDoc, type 
  * gaps: one line each, what was chosen, in the order given. A tradeoff has no
  * risk, since it's chosen. A line opens in place to show the drawback, the
  * benefit where one is written down and the expected outcomes it falls
- * short of on purpose. One an open decision affects is reopened: it's marked
- * so, and opens to the question. What it's on is named unless that's the
- * page it's shown on (`here`).
+ * short of on purpose, with a link to its own page. One an open decision
+ * affects is reopened: it's marked so, and opens to the question. What it's
+ * on is named unless that's the page it's shown on (`here`).
  */
 export function TradeoffRows({ state, tradeoffs, here }: { state: DocqetState; tradeoffs: Tradeoff[]; here?: { id: string } }) {
   return (
@@ -27,6 +27,12 @@ export function TradeoffRows({ state, tradeoffs, here }: { state: DocqetState; t
     </Box>
   );
 }
+
+/* A tradeoff's kind, by what it's on: a feature's is a non-goal, a capability's a limit, and a mechanism's or component's technical. */
+export const tradeoffKind = (t: { id: string }) => {
+  const { type } = subjectOf(t);
+  return type === "feature" ? "Non-goal" : type === "capability" ? "Limit" : "Technical";
+};
 
 /* Each side's label: the drawback in the warning's color, the benefit in success's, and what reopened it in a decision's. */
 const SIDE_COLORS = { drawback: "warning.main", benefit: "success.main", reopened: "primary.main" } as const;
@@ -43,7 +49,6 @@ function Side({ side, children }: { side?: keyof typeof SIDE_COLORS; children: R
 }
 
 function TradeoffLine({ state, tradeoff: t, here }: { state: DocqetState; tradeoff: Tradeoff; here?: { id: string } }) {
-  const { type } = subjectOf(t);
   const named = outcomesAffected(t).flatMap((id) => expectedOutcome(state.rubric, id) ?? []);
   const reopened = t.decisions;
   return (
@@ -51,7 +56,7 @@ function TradeoffLine({ state, tradeoff: t, here }: { state: DocqetState; tradeo
       <Box component="details" sx={{ "&[open] > summary": { bgcolor: (th) => `color-mix(in srgb, ${th.vars.palette.primary.main} 6%, transparent)` } }}>
         <Box component="summary" sx={[rowSx(true, false), { cursor: "pointer", listStyle: "none", "&::-webkit-details-marker": { display: "none" } }]}>
           <Box component="span" sx={kindSx}>
-            {type === "feature" ? "Non-goal" : type === "capability" ? "Limit" : "Technical"}
+            {tradeoffKind(t)}
           </Box>
           {/* What was chosen, then, where an open decision has reopened it, a mark saying so, in a decision's color. Bolder while it's open. */}
           <Box
@@ -124,6 +129,13 @@ function TradeoffLine({ state, tradeoff: t, here }: { state: DocqetState; tradeo
                 </dd>
               </>
             ) : null}
+          </Box>
+          <Box
+            component="a"
+            href={tradeoffHref(t)}
+            sx={{ alignSelf: "flex-start", fontSize: 12.5, fontWeight: 600, color: "primary.main", textDecoration: "none" }}
+          >
+            Its page
           </Box>
         </Box>
       </Box>

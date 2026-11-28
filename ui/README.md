@@ -49,13 +49,17 @@ any.
 | State                     | Steps          | What would make it more ready, by kind, each most first                                                                                                                 | `?view=steps`       |
 | State                     | Gaps           | Every open gap, to search, filter and order by any part of its risk                                                                                                     | `?view=gaps`        |
 | State                     | Decisions      | Every open decision, to search, filter and order by any part of its risk                                                                                                | `?view=decisions`   |
+| State                     | Tradeoffs      | Every tradeoff: what was chosen on purpose, to search, filter by kind and whether it's reopened, and group by what it's on                                              | `?view=tradeoffs`   |
 | State                     | Findings       | Contradictions and mistakes in the docs, then advice that never fails a check                                                                                           | `?view=findings`    |
 
 Every area, feature, capability, persona, problem, constraint, initiative, concept, rule,
-mechanism, component and gap has a page of its own, such as
+mechanism, component, gap, open decision and tradeoff has a page of its own, such as
 `?capability=deposits`: a header saying what it is and how it's doing, then
 tabs, each answering one question about it, kept in the address as
-`&tab=left`. A count in a header links to the tab that lists what it counts.
+`&tab=left`. A gap's, an open decision's and a tradeoff's page has no tabs,
+and the three are laid out alike. Decisions have no IDs, so a decision's
+page is addressed as the server tells them apart, by the doc it's on and
+where it is among that doc's: `?decision=capability:waitlist#0`. A count in a header links to the tab that lists what it counts.
 Every link opens in the same tab, so back returns, and the product, the
 projects and the initiative showing ride along in the address.
 
@@ -168,7 +172,7 @@ and wherever it matters, with one mark per kind everywhere: gaps, open
 decisions and tradeoffs.
 
 - **Gaps** are listed one line each, by name, grouped by impact, worst first,
-  with the milder impacts folded. A gap's page has its name, what it's in, and
+  with the milder impacts folded. A gap's page has its name, what it's on, and
   its risk profile, a section of its own: its risk, how it's worked out from
   its impact, likelihood, reach and stability, whether it breaks a claim
   and why, and its score on each capability it's on. Then its links: the
@@ -194,14 +198,22 @@ decisions and tradeoffs.
   or by what they're on, riskiest first within each. All of it is in the
   address.
 - **Tradeoffs** are listed by what they're on, with no risk, since each is
-  chosen. Opening one shows its drawback, its benefit where one is written
-  down, the expected outcomes it falls short of on purpose, and any open
-  decision that reopens it.
+  chosen: on the pages of what they're on, each line opening in place, and
+  all together on the Tradeoffs page, to search, narrow by kind and by
+  whether it's reopened, and group by kind or by what it's for. A
+  tradeoff's page shows its drawback beside its benefit, or that no benefit
+  is written down, the expected outcomes it falls short of on purpose, any
+  open decision that reopens it, and where the code marks it.
 - **Drafts** show as the word Draft, with no mark, and count toward no
   maturity or readiness.
 - **The stability rubric** marks each outcome not met (a gap affects it), not met by
   choice (a tradeoff affects it), open (a decision affects it), met with evidence (a mechanism or component the capability is
   built on meets it), or met on its level's word.
 
+- **Open decisions** each have a page: the topic, what it's on, the
+  question in full, its risk profile as a gap's when it's rated, or that
+  it isn't and so carries none, then the gaps waiting on its answer, the
+  tradeoffs it reopens and the expected outcomes it leaves open. Wherever a
+  decision is named, its question opens that page.
 `npm run build` writes the UI to `dist/`, which `go build` embeds in the
 binary, so `docqet serve` and `docqet ui` serve it beside the API it reads.

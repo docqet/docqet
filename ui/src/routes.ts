@@ -28,13 +28,14 @@ export const SECTIONS = [
   "steps",
   "gaps",
   "decisions",
+  "tradeoffs",
   "findings",
   "glossary",
 ] as const;
 export type Section = (typeof SECTIONS)[number];
 
 /* What can have a page of its own. */
-export type DocKind = Exclude<PageAt["kind"], "gaps"> | "rule" | "gap";
+export type DocKind = Exclude<PageAt["kind"], "gaps"> | "rule" | "gap" | "decision" | "tradeoff";
 export const DOC_KINDS: DocKind[] = [
   "area",
   "feature",
@@ -48,6 +49,8 @@ export const DOC_KINDS: DocKind[] = [
   "component",
   "rule",
   "gap",
+  "decision",
+  "tradeoff",
 ];
 
 export type Route = { kind: "section"; section: Section; tab: string | null } | { kind: "doc"; doc: DocKind; id: string; tab: string | null };
@@ -66,6 +69,8 @@ const SECTION_OF_DOC: Record<DocKind, Section> = {
   mechanism: "built",
   component: "built",
   gap: "gaps",
+  decision: "decisions",
+  tradeoff: "tradeoffs",
 };
 
 export const sectionOf = (route: Route): Section => (route.kind === "section" ? route.section : SECTION_OF_DOC[route.doc]);

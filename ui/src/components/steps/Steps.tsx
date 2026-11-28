@@ -12,6 +12,7 @@ import type { ReactNode } from "react";
 import { docHref, sectionHref } from "../../routes";
 import { find, nextLevel, subjectOf, type Capability, type Doc, type DocqetState, type Level, type Readiness, type Step } from "../../state";
 import { readinessColor } from "../Readiness";
+import { decisionHref } from "../Fields";
 import { tabHref } from "../doc/DocPage";
 import { LeftMark, gapKind } from "../left/LeftMark";
 import { InlineMarkdown, plainText } from "../markdown/Markdown";
@@ -374,7 +375,7 @@ function StepWhat({ row, named }: { row: Row; named: boolean }) {
   } else if (s.kind === "answer" && s.decision) {
     const { decision, on } = s.decision;
     title = <InlineMarkdown text={decision.topic ?? decision.question} />;
-    href = docHref(on.kind, on.doc.id);
+    href = decisionHref(s.decision);
     detail = quiet(["Open decision", s.capabilities.length > 1 && `on ${s.capabilities.length} capabilities`, band]);
   }
   return (

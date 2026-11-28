@@ -716,6 +716,29 @@ export function affectedBy(state: DocqetState, item: { affects: string[] }): Aff
 /* An open decision, with the doc it's held on. */
 export type HeldDecision = { decision: Decision; on: DecisionHolder };
 
+/* Every doc showing that can hold decisions, with its kind. */
+export const decisionHolders = (state: DocqetState): DecisionHolder[] => [
+  ...state.areas.map((doc) => ({ kind: "area" as const, doc })),
+  ...state.features.map((doc) => ({ kind: "feature" as const, doc })),
+  ...state.capabilities.map((doc) => ({ kind: "capability" as const, doc })),
+  ...state.mechanisms.map((doc) => ({ kind: "mechanism" as const, doc })),
+  ...state.components.map((doc) => ({ kind: "component" as const, doc })),
+];
+
+/* Every open decision showing, each with the doc it's held on, in the order the docs list them. */
+export const heldDecisions = (state: DocqetState): HeldDecision[] =>
+  decisionHolders(state).flatMap((on) => openDecisions(on.doc).map((decision) => ({ decision, on })));
+
+/*
+ * What tells one decision from another, as the server's: decisions have no
+ * IDs, so it's the doc it's on and where it is among that doc's, such as
+ * `capability:waitlist#0`. Editing the doc's decisions can move it.
+ */
+export const decisionKey = ({ decision, on }: HeldDecision) => `${on.kind}:${on.doc.id}#${openDecisions(on.doc).indexOf(decision)}`;
+
+/* The open decision a key names, or undefined when there's none showing. */
+export const findDecision = (state: DocqetState, key: string): HeldDecision | undefined => heldDecisions(state).find((h) => decisionKey(h) === key);
+
 /* The concept a link names. */
 export const conceptLinked = (state: DocqetState, link: string): Concept | undefined => find(state.concepts, link);
 

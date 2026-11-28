@@ -16,4 +16,6 @@ the capabilities each gap's risk shows on, or, for an open decision with no
 rating, the capabilities of what holds it. The search, every
 filter and the order are in the address, so a view can be linked to. The table
 is `ui/src/components/risk/RiskList.tsx`, shared with the Decisions page.
-One gap's own page is `ui/src/pages/gaps/View.tsx`, beside it.
+One gap's own page is `ui/src/pages/gaps/View.tsx`, beside it, laid out
+as an open decision's and a tradeoff's are, with
+`ui/src/components/left/LeftPage.tsx` and `ui/src/components/risk/RiskProfile.tsx`.

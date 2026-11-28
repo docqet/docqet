@@ -293,7 +293,7 @@ function clearHref() {
 }
 
 /* A box to search the rows by typing. */
-function SearchBox({ value, onChange, label }: { value: string; onChange: (value: string) => void; label: string }) {
+export function SearchBox({ value, onChange, label }: { value: string; onChange: (value: string) => void; label: string }) {
   return (
     <Box
       component="label"
@@ -372,7 +372,7 @@ function FilterMenu({ part, rows, filters }: { part: PartId; rows: RiskRow[]; fi
 }
 
 /* A filter or the order: what it is, then its value where one is chosen, lit in the accent while a value is. */
-const filterSx: SystemStyleObject<Theme> = {
+export const filterSx: SystemStyleObject<Theme> = {
   display: "inline-flex",
   alignItems: "center",
   gap: 0.75,
@@ -399,9 +399,9 @@ const filterSx: SystemStyleObject<Theme> = {
 };
 
 /* A value in a filter's menu, with how many rows it would leave at the right. */
-const filterItemSx: SystemStyleObject<Theme> = { justifyContent: "space-between", gap: 2, minWidth: 200 };
+export const filterItemSx: SystemStyleObject<Theme> = { justifyContent: "space-between", gap: 2, minWidth: 200 };
 
-const countSx: SystemStyleObject<Theme> = { fontSize: 11, fontVariantNumeric: "tabular-nums", color: "text.disabled" };
+export const countSx: SystemStyleObject<Theme> = { fontSize: 11, fontVariantNumeric: "tabular-nums", color: "text.disabled" };
 
 /* Faint, for what isn't there, such as a part of an unrated decision. */
 const faintSx: SystemStyleObject<Theme> = { color: "text.disabled" };
@@ -575,10 +575,10 @@ function RowGroup({
 const cardSx: SystemStyleObject<Theme> = { bgcolor: "background.paper", border: 1, borderColor: "divider", borderRadius: "10px" };
 
 /* A group of rows in a card of its own. */
-const groupSx: SystemStyleObject<Theme> = { ...cardSx, mb: 1.5, overflow: "hidden" };
+export const groupSx: SystemStyleObject<Theme> = { ...cardSx, mb: 1.5, overflow: "hidden" };
 
 /* A group's heading: what they're grouped by, how many, and anything else at the right, on a faint band. */
-const groupHeadSx: SystemStyleObject<Theme> = {
+export const groupHeadSx: SystemStyleObject<Theme> = {
   display: "flex",
   flexWrap: "wrap",
   alignItems: "center",
@@ -744,7 +744,7 @@ function RiskLine({ state, row: r, of, here }: { state: DocqetState; row: RiskRo
 }
 
 /* A long list cut short: its first `n`, then a button for the rest. `inline` is the quieter line under a group. */
-function ShowFirst({
+export function ShowFirst({
   n,
   total,
   many,

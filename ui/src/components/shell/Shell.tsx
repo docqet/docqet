@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from "react";
+import BalanceRoundedIcon from "@mui/icons-material/BalanceRounded";
 import BuildOutlinedIcon from "@mui/icons-material/BuildOutlined";
 import HelpOutlineRoundedIcon from "@mui/icons-material/HelpOutlineRounded";
 import HubOutlinedIcon from "@mui/icons-material/HubOutlined";
@@ -24,7 +25,7 @@ import ScopePicker, { InitiativeIcon, type ScopeChoice } from "./Scope";
 import { scopeRelation, type Scope, type ScopeKind } from "../../scope";
 import { followLink, navigate, sectionHref, sectionOf, docHref, type Route, type Section } from "../../routes";
 import Search, { type Selection } from "./Search";
-import { failingFindings, initiativesShowing, openDecisions, pageHref, type DocqetState, type Product } from "../../state";
+import { failingFindings, initiativesShowing, heldDecisions, pageHref, type DocqetState, type Product } from "../../state";
 import { stepCount } from "../steps/Steps";
 import { GapIcon } from "../left/LeftMark";
 
@@ -293,6 +294,13 @@ function SideNav({ state, at, onGo }: { state: DocqetState; at: Section; onGo: (
               count: openDecisionCount(state),
             },
             {
+              section: "tradeoffs",
+              label: "Tradeoffs",
+              icon: <BalanceRoundedIcon />,
+              question: "What was chosen on purpose: every tradeoff, with what it gave up for what",
+              count: state.tradeoffs.length,
+            },
+            {
               section: "findings",
               label: "Findings",
               icon: <WarningAmberRoundedIcon />,
@@ -372,5 +380,4 @@ function SideNav({ state, at, onGo }: { state: DocqetState; at: Section; onGo: (
 }
 
 /* How many open decisions are showing, on every kind of doc that holds them. */
-const openDecisionCount = (state: DocqetState) =>
-  [...state.areas, ...state.features, ...state.capabilities, ...state.mechanisms, ...state.components].reduce((n, doc) => n + openDecisions(doc).length, 0);
+const openDecisionCount = (state: DocqetState) => heldDecisions(state).length;
