@@ -85,8 +85,6 @@ description: >-
   I take bookings at the desk and on the phone, interrupted all the time, and
   I can promise a room for a night it's already taken. I find out when the
   second guest is standing in front of me.
-cost: >-                          # optional: what it costs them or the business
-  The worst conversation the front desk has.
 felt-by: [persona:front-desk-clerk]   # required: who feels it
 subject-to: [constraint:one-stay-a-room-a-night]   # optional: what any solution must keep to
 ---
@@ -96,9 +94,9 @@ subject-to: [constraint:one-stay-a-room-a-night]   # optional: what any solution
   whether it would still be true if the software didn't exist. "Can't book
   online" is a capability with "can't" in front, not a problem.
 - **Its description is the situation**, as the people who have it would say
-  it, and its cost is what that costs.
-- **Personas share one only when it's the same pain**: the same situation,
-  and the same cost. Otherwise it's two problems.
+  it. Its body can say more, such as what it costs them.
+- **Personas share one only when it's the same pain**: the same situation.
+  Otherwise it's two problems.
 
 A problem is a person's call, like any intention: propose it, and write it
 once they confirm it. Its capabilities, those whose `solves` names it, are

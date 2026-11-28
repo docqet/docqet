@@ -27,13 +27,11 @@ check-in are capabilities that solve it.
   whether it would still be true if the software didn't exist. "Can't book a
   room online" fails: it's a capability with "can't" in front. "Guests are
   turned away when rooms are free" passes.
-- **It says the situation and the cost.** Its description is what goes wrong
-  today, and when, as the people who have it would say it. Its `cost` is what
-  that costs them or the business, so whoever weighs it against other work can
-  tell how much it matters.
+- **It says the situation.** Its description is what goes wrong today, and
+  when, as the people who have it would say it.
 - **Personas share it only when it's the same pain.** Two personas who hit
-  something in different situations, or at different costs, have two
-  problems. One problem, named by both, is the same situation for each.
+  something in different situations have two problems. One problem, named by
+  both, is the same situation for each.
 - **[Capabilities](capability.md) say which problems they solve**, with
   `solves`. A problem lists none of them: they're worked out, drafts among
   them, since a draft answers a problem nothing else does yet. One problem
@@ -58,13 +56,12 @@ and a problem never links to the solution.
 
 ## How it's written
 
-A problem is a doc whose `docqet` is `problem`. Its frontmatter, in order, is `docqet`, `id`, `name`, `description`, `cost`,
+A problem is a doc whose `docqet` is `problem`. Its frontmatter, in order, is `docqet`, `id`, `name`, `description`,
 `felt-by` (required) and `subject-to`:
 
 - **`name`** is the problem in a few words, the way a rule's name is the rule:
   `A guest's room is given to someone else`.
 - **`description`** is the situation, in the words of the people who have it.
-- **`cost`**, optional, is what it costs them or the business.
 - **`felt-by`** names the personas who have it, at least one.
 - **`subject-to`**, optional, names the [constraints](constraint.md) any way
   of solving it must keep to, such as a law that bounds it. It can be
@@ -72,7 +69,8 @@ A problem is a doc whose `docqet` is `problem`. Its frontmatter, in order, is `d
   project or product apply to it without being named.
 
 Its body, which can be left out, is anything more about the pain, such as
-when it happens, how often, and what people do about it today.
+what it costs them or the business, when it happens, how often, and what
+people do about it today.
 [`room-given-to-two-guests.md`](../../examples/hotel-bookings/docqet/problems/room-given-to-two-guests.md):
 
 ```markdown
@@ -85,11 +83,11 @@ description: >-
   tell a guest whether a room is free I have to check every night of their
   stay, and I can promise a room for a night it's already taken. I find out
   when the second guest is standing in front of me.
-cost: >-
-  Telling a guest at the desk that their room was given away: the worst
-  conversation the front desk has.
 felt-by: [persona:front-desk-clerk]
 ---
+
+Telling a guest at the desk that their room was given away: the worst
+conversation the front desk has.
 ```
 
 A capability links it with `solves: [problem:room-given-to-two-guests]`.

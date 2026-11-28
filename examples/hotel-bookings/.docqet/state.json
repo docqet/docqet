@@ -205,7 +205,6 @@
       "file": "docqet/problems/arrivals-wait-for-rooms.md",
       "name": "Arriving guests wait for a room that isn't ready",
       "description": "A guest arrives and the desk doesn't know whether their room is ready, so the clerk phones housekeeping. Housekeeping didn't know that room was urgent, and gets rushed for it. When a room is ready, the housekeeper walks back down to say so.",
-      "cost": "Guests wait at the desk for their room, clerks lose time on the phone, and housekeepers are rushed and walk the building twice.",
       "personas": [
         "persona:front-desk-clerk",
         "persona:housekeeper"
@@ -217,14 +216,13 @@
         "capability:cleaning-schedule",
         "capability:room-status"
       ],
-      "body": ""
+      "body": "Guests wait at the desk for their room, clerks lose time on the phone, and\nhousekeepers are rushed and walk the building twice."
     },
     {
       "id": "full-nights-turn-guests-away",
       "file": "docqet/problems/full-nights-turn-guests-away.md",
       "name": "Guests are turned away from nights that later have a room",
       "description": "On full nights I turn guests away. When someone cancels, a room frees up, but the guest who wanted it has gone and nobody kept a note of who asked.",
-      "cost": "A room stays empty on a night the hotel could have filled, and the guest books elsewhere (assumed).",
       "personas": [
         "persona:front-desk-clerk"
       ],
@@ -232,14 +230,13 @@
       "capabilities": [
         "capability:waitlist"
       ],
-      "body": ""
+      "body": "A room stays empty on a night the hotel could have filled, and the guest books\nelsewhere (assumed)."
     },
     {
       "id": "groups-hard-to-keep-together",
       "file": "docqet/problems/groups-hard-to-keep-together.md",
       "name": "A group's rooms are hard to keep together",
       "description": "A group travelling together wants several rooms for the same nights, under one name. I book each room on its own, keep track of which ones belong to the group, and change each one when the group's plans change. A family that needs two rooms is two bookings.",
-      "cost": "Slow to book. When the group changes, a room gets missed or left held (assumed). On a busy night a group can get some of its rooms and not the rest (assumed).",
       "personas": [
         "persona:front-desk-clerk"
       ],
@@ -247,14 +244,13 @@
       "capabilities": [
         "capability:group-bookings"
       ],
-      "body": ""
+      "body": "Slow to book. When the group changes, a room gets missed or left held\n(assumed). On a busy night a group can get some of its rooms and not the rest\n(assumed)."
     },
     {
       "id": "guests-leave-owing",
       "file": "docqet/problems/guests-leave-owing.md",
       "name": "Guests leave without paying for everything they had",
       "description": "An extra gets forgotten in a busy shift, a night or the city's tax doesn't get charged, or a guest leaves before settling up. Once they've gone, the money has gone with them.",
-      "cost": "Lost takings. The hotel owes the city's tax for every guest night whether or not it charged the guest, so tax it didn't charge comes out of the hotel's own pocket.",
       "personas": [
         "persona:front-desk-clerk",
         "persona:manager"
@@ -263,14 +259,13 @@
       "capabilities": [
         "capability:check-out"
       ],
-      "body": ""
+      "body": "Lost takings. The hotel owes the city's tax for every guest night whether or\nnot it charged the guest, so tax it didn't charge comes out of the hotel's own\npocket."
     },
     {
       "id": "guests-queue-at-the-desk",
       "file": "docqet/problems/guests-queue-at-the-desk.md",
       "name": "Guests queue at the desk",
       "description": "At arrivals, and on check-out mornings, the busiest part of my day, I have a guest in front of me, a queue behind them and the phone ringing. Every arrival and every departure takes as long as it takes me to find the stay, the room and what's owed, and anything I start may be finished minutes later.",
-      "cost": "Guests spend their first and last minutes at the hotel waiting. A rushed clerk makes mistakes (assumed).",
       "personas": [
         "persona:front-desk-clerk"
       ],
@@ -279,14 +274,13 @@
         "capability:check-in",
         "capability:check-out"
       ],
-      "body": ""
+      "body": "Guests spend their first and last minutes at the hotel waiting. A rushed clerk\nmakes mistakes (assumed)."
     },
     {
       "id": "late-cancellations-leave-rooms-empty",
       "file": "docqet/problems/late-cancellations-leave-rooms-empty.md",
       "name": "Rooms held for guests who don't come earn nothing",
       "description": "A guest cancels a day or two before arriving, or never turns up. Their room was held for them, and at such short notice it usually can't be sold again.",
-      "cost": "That night's takings for the room are lost.",
       "personas": [
         "persona:manager"
       ],
@@ -296,14 +290,13 @@
       "capabilities": [
         "capability:cancellations"
       ],
-      "body": ""
+      "body": "That night's takings for the room are lost."
     },
     {
       "id": "rates-lag-demand",
       "file": "docqet/problems/rates-lag-demand.md",
       "name": "Busy dates sell at quiet-date rates",
       "description": "I keep each room's rates in a spreadsheet. When a big event is announced, changing them takes time, and I can't be sure the front desk is quoting the new ones.",
-      "cost": "Busy dates earn no more than quiet ones.",
       "personas": [
         "persona:manager"
       ],
@@ -311,14 +304,13 @@
       "capabilities": [
         "capability:rate-calendar"
       ],
-      "body": ""
+      "body": "Busy dates earn no more than quiet ones."
     },
     {
       "id": "room-given-to-two-guests",
       "file": "docqet/problems/room-given-to-two-guests.md",
       "name": "A guest's room is given to someone else",
       "description": "I take bookings at the desk and on the phone, interrupted all the time. To tell a guest whether a room is free I have to check every night of their stay, and I can promise a room for a night it's already taken. I find out when the second guest is standing in front of me.",
-      "cost": "Telling a guest at the desk that their room was given away: the worst conversation the front desk has. The guest's trust in the hotel is lost, and so is the clerk's trust in whatever they use to keep track of rooms.",
       "personas": [
         "persona:front-desk-clerk"
       ],
@@ -329,7 +321,7 @@
         "capability:check-in",
         "capability:room-booking"
       ],
-      "body": ""
+      "body": "Telling a guest at the desk that their room was given away: the worst\nconversation the front desk has. The guest's trust in the hotel is lost, and\nso is the clerk's trust in whatever they use to keep track of rooms."
     }
   ],
   "constraints": [

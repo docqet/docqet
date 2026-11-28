@@ -445,7 +445,6 @@ func newProblemResource(p *combine.Product, problem *combine.Problem) ProblemRes
 	readiness := derive.ReadinessOf(p, caps, derive.ByFeature)
 	return ProblemResource{
 		DocResource:  newDocResource(problem.Doc),
-		Cost:         problem.Cost,
 		Personas:     list(problem.Personas),
 		Capabilities: list(problem.Capabilities),
 		Constraints:  constraintsOn(p, problem),

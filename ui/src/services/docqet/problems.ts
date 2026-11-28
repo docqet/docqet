@@ -4,7 +4,6 @@ import type { DocResource, FiguresResource } from "./shared";
 /* A problem, with the personas who have it, the capabilities that solve it, and their figures. */
 export type ProblemResource = DocResource &
   FiguresResource & {
-    cost: string | null;
     personas: string[];
     capabilities: string[];
     /* The constraints that apply to it, each with what solving it respects it. */

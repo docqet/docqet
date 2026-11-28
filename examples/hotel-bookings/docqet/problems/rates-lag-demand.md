@@ -6,7 +6,7 @@ description: >-
   I keep each room's rates in a spreadsheet. When a big event is announced,
   changing them takes time, and I can't be sure the front desk is quoting the
   new ones.
-cost: >-
-  Busy dates earn no more than quiet ones.
 felt-by: [persona:manager]
 ---
+
+Busy dates earn no more than quiet ones.

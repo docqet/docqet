@@ -78,8 +78,8 @@ with each list cut down to its keys:
   `title` as `null` where it has none, the problems that name them, the
   capabilities that serve them, the features those are in, and the
   `initiatives` that name them, as references.
-- **`problems`**: each with its ID, file, `name`, `description`, `cost`, or
-  `null`, the `personas` it names, the capabilities that solve it, drafts
+- **`problems`**: each with its ID, file, `name`, `description`, the
+  `personas` it names, the capabilities that solve it, drafts
   among them, and its body.
 - **`constraints`**: each with its ID, file, `name`, `description`,
   `source`, or `null`, the rules that respect it, the mechanisms that

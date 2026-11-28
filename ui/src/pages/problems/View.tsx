@@ -1,6 +1,6 @@
 // docqet:implements capability:problems
 import Box from "@mui/material/Box";
-import { InlineMarkdown, MORE_ABOUT } from "../../components/markdown/Markdown";
+import { MORE_ABOUT } from "../../components/markdown/Markdown";
 import { StabilitySpread } from "../../components/stability/StabilitySpread";
 import { Term } from "../../components/term/Term";
 import { NAMES } from "../../components/names";
@@ -26,7 +26,7 @@ export default function ProblemView({ state, id, route }: { state: DocqetState; 
 }
 
 /*
- * A problem: what it costs, who has it, and how ready what solves it is, by
+ * A problem: who has it, and how ready what solves it is, by
  * feature, then the capabilities that solve it, by feature, their
  * improvements and what's open in them (only what someone using it would
  * notice), and its body. Like a persona's page, everything on it counts only
@@ -86,30 +86,6 @@ export function ProblemPage({ problem, route, ...go }: DocPageProps & { problem:
             <ReadinessStat readiness={readiness} tab="readiness" of={`Readiness of ${of}`} />
             <ImprovementsStat readiness={readiness} />
           </>
-        }
-        under={
-          problem.cost ? (
-            <Box
-              sx={{
-                maxWidth: 760,
-                mt: -1,
-                mb: 3,
-                px: 1.75,
-                py: 1.25,
-                fontSize: 14,
-                lineHeight: 1.5,
-                bgcolor: "problem.soft",
-                borderLeft: 3,
-                borderColor: "problem.main",
-                borderRadius: "4px",
-              }}
-            >
-              <Box component="span" sx={{ display: "block", typography: "overline", color: "text.secondary" }}>
-                What it costs
-              </Box>
-              <InlineMarkdown text={problem.cost} />
-            </Box>
-          ) : undefined
         }
       />
       <Tabs tabs={tabs} current={tab} />

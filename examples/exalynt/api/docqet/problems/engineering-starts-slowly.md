@@ -7,8 +7,8 @@ description: >-
   weeks of searching and back-and-forth before anyone writes a line. I'm buying
   between meetings, and I can't tell what's still needed from us before work
   can start, or what happens next.
-cost: >-
-  The product or the process waits while money is tight and things feel
-  urgent. Buyers give up when starting feels slow or the next step is unclear.
 felt-by: [persona:client-admin-founder, persona:client-admin-operations]
 ---
+
+The product or the process waits while money is tight and things feel urgent.
+Buyers give up when starting feels slow or the next step is unclear.

@@ -26,7 +26,6 @@ type frontmatter struct {
 	Stability    string         `yaml:"stability"`
 	Applies      string         `yaml:"applies"`
 	Why          *string        `yaml:"why"`
-	Cost         *string        `yaml:"cost"`
 	Source       *string        `yaml:"source"`
 	Role         *string        `yaml:"role"`
 	Title        *string        `yaml:"title"`
@@ -241,7 +240,7 @@ var fieldsOf = map[string][]string{
 	state.TypeRule:       {"docqet", "id", "name", "uses", "respects", "why"},
 	state.TypeConcept:    {"docqet", "id", "name", "description", "confused-with"},
 	state.TypePersona:    {"docqet", "id", "name", "description", "role", "title", "image"},
-	state.TypeProblem:    {"docqet", "id", "name", "description", "cost", "felt-by", "subject-to"},
+	state.TypeProblem:    {"docqet", "id", "name", "description", "felt-by", "subject-to"},
 	state.TypeConstraint: {"docqet", "id", "name", "description", "source", "applies"},
 	state.TypeInitiative: {"docqet", "id", "name", "description", "for"},
 	state.TypeMechanism:  {"docqet", "id", "name", "description", "applies", "respects", "meets", "gaps", "tradeoffs", "decisions"},
@@ -262,6 +261,7 @@ var movedFields = map[string]string{
 	"feature.area":           "A feature names its area with within: now.",
 	"rule.concepts":          "A rule names the concepts it uses with uses: now.",
 	"problem.personas":       "A problem names the personas who feel it with felt-by: now.",
+	"problem.cost":           "Problems have no cost now: say what it costs in its description or body, and remove cost.",
 	"initiative.personas":    "An initiative names the personas it's for with for: now.",
 	"component.capabilities": "A component names the capabilities it serves with serves: now.",
 	"persona.initiatives":    "An initiative names the personas it's for with for:; remove initiatives.",

@@ -1036,11 +1036,8 @@ components:
       allOf:
         - $ref: "#/components/schemas/Doc"
         - type: object
-          required: [cost, personas, capabilities, constraints, maturity, readiness, exposure]
+          required: [personas, capabilities, constraints, maturity, readiness, exposure]
           properties:
-            cost:
-              type: string
-              nullable: true
             personas:
               $ref: "#/components/schemas/StringList"
             capabilities:

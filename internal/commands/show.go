@@ -256,9 +256,6 @@ func showOf(p *combine.Product, ref string) (*shown, error) {
 			return nil, notFound
 		}
 		s := docShown(pr.Doc, r.Type, ref)
-		if pr.Cost != nil {
-			s.add("cost", *pr.Cost)
-		}
 		s.add("personas", prefixed("persona:", pr.Personas)...)
 		s.add("capabilities", prefixed("capability:", pr.Capabilities)...)
 		var constraints []string

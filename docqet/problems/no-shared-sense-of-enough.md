@@ -6,7 +6,7 @@ description: >-
   Each person decides alone how far to take a piece of work, its tests,
   monitoring and polish, so one part is gold-plated and the next is fragile,
   and "ready" means something different to everyone.
-cost: >-
-  Effort wasted on some parts while others let people down.
 felt-by: [persona:engineer, persona:coding-agent, persona:product-owner]
 ---
+
+Effort wasted on some parts while others let people down.

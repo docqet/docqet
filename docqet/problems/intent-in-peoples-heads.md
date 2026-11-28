@@ -6,8 +6,7 @@ description: >-
   When I'm about to change code, what it's meant to do, the rules it must
   keep, how stable it has to stay and how it's meant to be built are in old
   tickets, chat threads or someone's memory, if anywhere.
-cost: >-
-  Changes break rules nobody wrote down, or take twice as long while I find
-  out.
 felt-by: [persona:engineer]
 ---
+
+Changes break rules nobody wrote down, or take twice as long while I find out.

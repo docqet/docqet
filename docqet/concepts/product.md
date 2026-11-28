@@ -116,9 +116,8 @@ its type, rules and concepts included.
 - **What a contribution says is its own**: its body, and its frontmatter
   fields that aren't links, such as `decisions` or a rule's `why`. Readers
   show each, labelled with its project. Its name and description, a
-  persona's role and title, a problem's cost, and a constraint's source,
-  should match the others'. Where they don't, that's a
-  [contradiction](contradiction.md).
+  persona's role and title, and a constraint's source, should match the
+  others'. Where they don't, that's a [contradiction](contradiction.md).
 - **A capability's `stability` is per project.** Each contribution declares
   the level of its own part of the work. Where they differ, the capability's
   level in short is the lowest, and readers show each.

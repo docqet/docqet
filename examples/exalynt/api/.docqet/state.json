@@ -765,7 +765,6 @@
       "file": "docqet/problems/access-doesnt-match-the-job.md",
       "name": "What people may do doesn't match their job",
       "description": "People work with us in many roles: client admins, colleagues, controllers, engineers, leads, partners, sometimes several at once. I decide what each can do, and when I get it wrong they're blocked, or they see clients or money they shouldn't.",
-      "cost": "Work stalls behind access requests, or client and payment details are exposed (assumed).",
       "personas": [
         "persona:exalynt-admin"
       ],
@@ -774,14 +773,13 @@
         "capability:access-tokens",
         "capability:roles"
       ],
-      "body": ""
+      "body": "Work stalls behind access requests, or client and payment details are exposed\n(assumed)."
     },
     {
       "id": "agreed-terms-applied-by-hand",
       "file": "docqet/problems/agreed-terms-applied-by-hand.md",
       "name": "Each party's agreed terms are applied by hand",
       "description": "Each engineer, partner and client works with us on terms chosen for them: shares, how long a partner earns, a discount. I bring each one in on their terms, then have to apply those terms on every sale and every payout.",
-      "cost": "People are paid or charged on terms nobody agreed to, which leads to disputes and rework (assumed).",
       "personas": [
         "persona:exalynt-admin"
       ],
@@ -792,14 +790,13 @@
         "capability:partner-agreements",
         "capability:partnerships"
       ],
-      "body": ""
+      "body": "People are paid or charged on terms nobody agreed to, which leads to disputes\nand rework (assumed)."
     },
     {
       "id": "budgeting-blind",
       "file": "docqet/problems/budgeting-blind.md",
       "name": "Software work is budgeted blind",
       "description": "Before we commit I need to know what each piece will cost and how many weeks it takes, in money and weeks, not hours, so I can plan the budget and compare it with hiring a contractor.",
-      "cost": "Plans made within tight money or a fixed budget overrun, or work isn't started at all because nobody can say what it costs.",
       "personas": [
         "persona:client-admin-founder",
         "persona:client-admin-operations"
@@ -808,14 +805,13 @@
       "capabilities": [
         "capability:estimates"
       ],
-      "body": ""
+      "body": "Plans made within tight money or a fixed budget overrun, or work isn't started\nat all because nobody can say what it costs."
     },
     {
       "id": "dependent-on-the-builder",
       "file": "docqet/problems/dependent-on-the-builder.md",
       "name": "Custom software leaves the business dependent on whoever built it",
       "description": "Someone else builds our software and may run it. I don't know where the code lives, who has access, what's live, or how we'd take it over if we stopped working with them.",
-      "cost": "The business can't switch vendors or leave without risk, and doesn't fully own what it paid for (assumed: neither client admin persona states this).",
       "personas": [
         "persona:client-admin-founder",
         "persona:client-admin-operations"
@@ -824,14 +820,13 @@
       "capabilities": [
         "capability:operations-and-ownership"
       ],
-      "body": ""
+      "body": "The business can't switch vendors or leave without risk, and doesn't fully own\nwhat it paid for (assumed: neither client admin persona states this)."
     },
     {
       "id": "engineering-starts-slowly",
       "file": "docqet/problems/engineering-starts-slowly.md",
       "name": "Starting engineering work is slow and unclear",
       "description": "We need the product built now, and hiring or contracting engineers means weeks of searching and back-and-forth before anyone writes a line. I'm buying between meetings, and I can't tell what's still needed from us before work can start, or what happens next.",
-      "cost": "The product or the process waits while money is tight and things feel urgent. Buyers give up when starting feels slow or the next step is unclear.",
       "personas": [
         "persona:client-admin-founder",
         "persona:client-admin-operations"
@@ -846,14 +841,13 @@
         "capability:partnerships",
         "capability:scheduling"
       ],
-      "body": ""
+      "body": "The product or the process waits while money is tight and things feel urgent.\nBuyers give up when starting feels slow or the next step is unclear."
     },
     {
       "id": "engineers-overbooked",
       "file": "docqet/problems/engineers-overbooked.md",
       "name": "Engineers get booked for more than they can do",
       "description": "How much I can work changes week to week. If clients book me without knowing that, my weeks overfill, and changing a week means sorting it out with everyone it affects.",
-      "cost": "Overloaded engineers, weeks that can't be delivered, and clients let down.",
       "personas": [
         "persona:exalynt-engineer-1",
         "persona:exalynt-engineer-2",
@@ -863,14 +857,13 @@
       "capabilities": [
         "capability:availability"
       ],
-      "body": ""
+      "body": "Overloaded engineers, weeks that can't be delivered, and clients let down."
     },
     {
       "id": "exceptions-hide-in-routine",
       "file": "docqet/problems/exceptions-hide-in-routine.md",
       "name": "Exceptions hide among routine work",
       "description": "I run staffing, payouts, estimates and partnerships in short bursts between calls and engineering. Paid work nobody's on, overbooked weeks, failed payments and earnings on hold only turn up if I go through every client and engineer.",
-      "cost": "Weeks clients paid for pass with nobody working them, payments stay failed, people go unpaid, and finding exceptions takes a long unbroken sitting there isn't time for.",
       "personas": [
         "persona:exalynt-admin"
       ],
@@ -885,14 +878,13 @@
         "capability:scheduling",
         "capability:staffing"
       ],
-      "body": ""
+      "body": "Weeks clients paid for pass with nobody working them, payments stay failed,\npeople go unpaid, and finding exceptions takes a long unbroken sitting there\nisn't time for."
     },
     {
       "id": "introductions-take-effort",
       "file": "docqet/problems/introductions-take-effort.md",
       "name": "Making an introduction takes more than a moment",
       "description": "I recommend the company once or twice a year, often from my phone, in the middle of a conversation. Finding how to refer someone, and making sure it counts as mine, shouldn't feel like selling.",
-      "cost": "Introductions aren't made or aren't credited, and partners drift away if it feels like a sales tool.",
       "personas": [
         "persona:partner"
       ],
@@ -902,14 +894,13 @@
         "capability:partner-home",
         "capability:partnerships"
       ],
-      "body": ""
+      "body": "Introductions aren't made or aren't credited, and partners drift away if it\nfeels like a sales tool."
     },
     {
       "id": "money-moves-unchecked",
       "file": "docqet/problems/money-moves-unchecked.md",
       "name": "Money goes out before it's been checked",
       "description": "Once a week I send everyone what they've earned. I have to see who gets what and what each amount is for before it goes, and that's hard to double-check.",
-      "cost": "A wrong payment, once sent, has to be settled outside the normal process. Payees lose trust.",
       "personas": [
         "persona:exalynt-admin"
       ],
@@ -917,14 +908,13 @@
       "capabilities": [
         "capability:payouts"
       ],
-      "body": ""
+      "body": "A wrong payment, once sent, has to be settled outside the normal process.\nPayees lose trust."
     },
     {
       "id": "new-engineer-unsure-ready-or-paid",
       "file": "docqet/problems/new-engineer-unsure-ready-or-paid.md",
       "name": "New engineers can't tell if they're ready or how they'll be paid",
       "description": "I've just joined, paid per piece of work instead of a salary. I want to read the terms that set my pay, know what's left to set up before a client depends on me, and why I'm handing over my bank details and who holds them, without bothering the person who hired me.",
-      "cost": "Missed setup steps surface in front of a client, worries about bank details delay setup, and dead ends make them give up.",
       "personas": [
         "persona:exalynt-engineer-new-hire"
       ],
@@ -936,14 +926,13 @@
         "capability:payout-accounts",
         "capability:teams"
       ],
-      "body": ""
+      "body": "Missed setup steps surface in front of a client, worries about bank details\ndelay setup, and dead ends make them give up."
     },
     {
       "id": "others-can-act-as-you",
       "file": "docqet/problems/others-can-act-as-you.md",
       "name": "Someone else can act as you",
       "description": "I sign in from several devices and addresses over time, and some of my tools act for me. An old address, a lost laptop or a leaked credential lets someone in as me, and a changed address can lock me out. (assumed: no persona states this)",
-      "cost": "Someone acts on client work or money in their name, or they're locked out when they need to act (assumed).",
       "personas": [
         "persona:client-admin-founder",
         "persona:client-admin-operations",
@@ -961,14 +950,13 @@
         "capability:access-tokens",
         "capability:your-profile"
       ],
-      "body": ""
+      "body": "Someone acts on client work or money in their name, or they're locked out when\nthey need to act (assumed)."
     },
     {
       "id": "partner-earnings-opaque",
       "file": "docqet/problems/partner-earnings-opaque.md",
       "name": "Partners can't tell what they've earned, for how long, or why it's held",
       "description": "Between visits I forget how earning works. I want to see what my partnership has earned client by client, what's paid and what's waiting, how long I earn on each client, and why money is held, and to be paid into the partnership's own account.",
-      "cost": "Numbers partners can't check, and payouts that don't arrive, push them to ask the company or to leave.",
       "personas": [
         "persona:partner"
       ],
@@ -986,14 +974,13 @@
         "capability:payout-accounts",
         "capability:payouts"
       ],
-      "body": ""
+      "body": "Numbers partners can't check, and payouts that don't arrive, push them to ask\nthe company or to leave."
     },
     {
       "id": "pay-cant-be-checked",
       "file": "docqet/problems/pay-cant-be-checked.md",
       "name": "Engineers can't check their pay against the work",
       "description": "I'm paid per piece of work, sometimes with shares from teammates' work or as lead on top of my own. I can't tell what each piece earned, when it'll be paid, or why money is held and what I need to fix.",
-      "cost": "Engineers distrust numbers that don't match, spend time reconciling or asking, and wait on pay they could have unblocked.",
       "personas": [
         "persona:exalynt-engineer-1",
         "persona:exalynt-engineer-2",
@@ -1006,14 +993,13 @@
         "capability:payout-accounts",
         "capability:payouts"
       ],
-      "body": ""
+      "body": "Engineers distrust numbers that don't match, spend time reconciling or asking,\nand wait on pay they could have unblocked."
     },
     {
       "id": "quoting-takes-a-long-sitting",
       "file": "docqet/problems/quoting-takes-a-long-sitting.md",
       "name": "Quoting a project takes a long unbroken sitting",
       "description": "Clients and prospects want to know what a project would cost and take before they commit, so someone has to size each piece, price it every way they might buy it, and send it, around our other work. (assumed: drawn from the admin persona running estimates, and from engineers preparing them)",
-      "cost": "Prospects wait for a quote, and quotes differ depending on who wrote them (assumed).",
       "personas": [
         "persona:exalynt-admin",
         "persona:exalynt-engineer-1",
@@ -1023,14 +1009,13 @@
       "capabilities": [
         "capability:estimates"
       ],
-      "body": ""
+      "body": "Prospects wait for a quote, and quotes differ depending on who wrote them\n(assumed)."
     },
     {
       "id": "reporting-eats-into-the-work",
       "file": "docqet/problems/reporting-eats-into-the-work.md",
       "name": "Reporting on the work eats into doing it",
       "description": "Coding is the real job. Saying I started, what I did, and that it's done should take seconds, not feel like filling in a timesheet.",
-      "cost": "Reports come late or not at all, so clients can't see progress, and engineers resent the process.",
       "personas": [
         "persona:exalynt-engineer-1"
       ],
@@ -1038,14 +1023,13 @@
       "capabilities": [
         "capability:fulfillment"
       ],
-      "body": ""
+      "body": "Reports come late or not at all, so clients can't see progress, and engineers\nresent the process."
     },
     {
       "id": "requests-go-unheard",
       "file": "docqet/problems/requests-go-unheard.md",
       "name": "What the business asks for gets lost on the way to the engineers",
       "description": "We know what the software should do, and we explain it in our own words, with our own screenshots and files. Then it's passed along, what comes back reads as technical, and I have to ask where things stand and whether anyone heard us.",
-      "cost": "The wrong thing gets built, time goes on chasing updates, and the people who know the business stop raising what they need.",
       "personas": [
         "persona:client-admin-founder",
         "persona:client-admin-operations",
@@ -1059,14 +1043,13 @@
         "capability:notifications",
         "capability:teams"
       ],
-      "body": ""
+      "body": "The wrong thing gets built, time goes on chasing updates, and the people who\nknow the business stop raising what they need."
     },
     {
       "id": "spend-without-visible-progress",
       "file": "docqet/problems/spend-without-visible-progress.md",
       "name": "Money goes out without visible progress",
       "description": "Every week we pay for engineering, and unless I ask, I can't see who worked on what, what it was about, or whether it got finished.",
-      "cost": "They can't tell what the money bought, lose confidence in the vendor, and give up on it.",
       "personas": [
         "persona:client-admin-founder",
         "persona:client-admin-operations"
@@ -1078,14 +1061,13 @@
         "capability:fulfillment",
         "capability:teams"
       ],
-      "body": ""
+      "body": "They can't tell what the money bought, lose confidence in the vendor, and give\nup on it."
     },
     {
       "id": "taking-on-work-blind",
       "file": "docqet/problems/taking-on-work-blind.md",
       "name": "Engineers take on work without knowing what it asks or pays",
       "description": "Before I commit to a client's week I want to know what's expected of me, whether it fits my time, and what it'll earn me, and if I can't take it, why not.",
-      "cost": "Engineers commit to the wrong work, get it wrong in front of a client, or stop trusting their pay. Unexplained refusals drive them away.",
       "personas": [
         "persona:exalynt-engineer-1",
         "persona:exalynt-engineer-2"
@@ -1096,14 +1078,13 @@
         "capability:earnings",
         "capability:engineer-agreements"
       ],
-      "body": ""
+      "body": "Engineers commit to the wrong work, get it wrong in front of a client, or stop\ntrusting their pay. Unexplained refusals drive them away."
     },
     {
       "id": "team-trouble-seen-one-by-one",
       "file": "docqet/problems/team-trouble-seen-one-by-one.md",
       "name": "A lead finds team trouble one person at a time",
       "description": "I lead the team part-time while carrying my own client work. To see who's stuck, who's overloaded, or who joined, left or can't take work any more, I have to check each person.",
-      "cost": "Work stalls, teammates get overloaded, and clients wait before the lead notices.",
       "personas": [
         "persona:exalynt-team-lead"
       ],
@@ -1114,14 +1095,13 @@
         "capability:notifications",
         "capability:teams"
       ],
-      "body": ""
+      "body": "Work stalls, teammates get overloaded, and clients wait before the lead\nnotices."
     },
     {
       "id": "vendor-bills-hard-to-keep-up-with",
       "file": "docqet/problems/vendor-bills-hard-to-keep-up-with.md",
       "name": "A vendor's bills are hard to keep up with",
       "description": "I work through invoices in batches at month end. I need every invoice with its tax and whether it's paid, ready to file, and when a payment fails I need to know at once and what to do about it.",
-      "cost": "Amounts don't match the books, filing takes longer, and an unnoticed failed payment holds up the work it paid for.",
       "personas": [
         "persona:client-billing"
       ],
@@ -1130,14 +1110,13 @@
         "capability:billing",
         "capability:notifications"
       ],
-      "body": ""
+      "body": "Amounts don't match the books, filing takes longer, and an unnoticed failed\npayment holds up the work it paid for."
     },
     {
       "id": "vendor-relationship-has-one-door",
       "file": "docqet/problems/vendor-relationship-has-one-door.md",
       "name": "Everything with the vendor runs through one person",
       "description": "I bought this, so my colleagues who need to follow the work or pay the invoices have to come to me for everything, and when someone joins or leaves it's on me to sort out what they can see.",
-      "cost": "The buyer becomes a relay, colleagues wait on them, and people who've left may keep seeing the business's work and spending (assumed).",
       "personas": [
         "persona:client-admin-operations",
         "persona:client-member",
@@ -1147,14 +1126,13 @@
       "capabilities": [
         "capability:organizations-and-members"
       ],
-      "body": ""
+      "body": "The buyer becomes a relay, colleagues wait on them, and people who've left may\nkeep seeing the business's work and spending (assumed)."
     },
     {
       "id": "vendor-terms-hard-to-find",
       "file": "docqet/problems/vendor-terms-hard-to-find.md",
       "name": "What the business agreed to is hard to find later",
       "description": "We started working with the vendor on terms someone here accepted. When a question comes up later, nobody can find the exact terms or say who accepted them and when. (assumed: no persona states this)",
-      "cost": "Disputes over what was agreed, and work held up while it's settled (assumed).",
       "personas": [
         "persona:client-admin-founder",
         "persona:client-admin-operations",
@@ -1165,14 +1143,13 @@
       "capabilities": [
         "capability:client-agreements"
       ],
-      "body": ""
+      "body": "Disputes over what was agreed, and work held up while it's settled (assumed)."
     },
     {
       "id": "work-ignores-the-business-calendar",
       "file": "docqet/problems/work-ignores-the-business-calendar.md",
       "name": "Engineering time doesn't follow the business's calendar",
       "description": "The business has busy weeks and quiet weeks. I need the work in the weeks that suit us, and to move it when our plans change, before it starts.",
-      "cost": "Work lands when nobody at the business can engage with it, or urgent work waits for a slot.",
       "personas": [
         "persona:client-admin-founder",
         "persona:client-admin-operations",
@@ -1182,14 +1159,13 @@
       "capabilities": [
         "capability:scheduling"
       ],
-      "body": ""
+      "body": "Work lands when nobody at the business can engage with it, or urgent work\nwaits for a slot."
     },
     {
       "id": "working-without-client-context",
       "file": "docqet/problems/working-without-client-context.md",
       "name": "Engineers start work without the client's context",
       "description": "I'm about to work for a client and don't know what they actually want, which clients we support, or who to ask on their side, so I guess or chase people for it.",
-      "cost": "Work misses what the client meant, and the engineer looks unprepared in front of them.",
       "personas": [
         "persona:exalynt-engineer-1",
         "persona:exalynt-engineer-2",
@@ -1202,7 +1178,7 @@
         "capability:fulfillment",
         "capability:teams"
       ],
-      "body": ""
+      "body": "Work misses what the client meant, and the engineer looks unprepared in front\nof them."
     }
   ],
   "constraints": [

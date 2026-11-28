@@ -177,7 +177,7 @@ export function DocHeader({
   initiatives?: string[];
   marks?: ReactNode;
   stats: ReactNode;
-  /* More it says about itself, under the figures, such as what a problem costs, or where a constraint comes from. */
+  /* More it says about itself, under the figures, such as where a constraint comes from. */
   under?: ReactNode;
 }) {
   const findings = contradictionsOf(state, kind, doc.id);

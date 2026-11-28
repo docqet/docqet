@@ -6,8 +6,8 @@ description: >-
   I lead the team part-time while carrying my own client work. To see who's
   stuck, who's overloaded, or who joined, left or can't take work any more, I
   have to check each person.
-cost: >-
-  Work stalls, teammates get overloaded, and clients wait before the lead
-  notices.
 felt-by: [persona:exalynt-team-lead]
 ---
+
+Work stalls, teammates get overloaded, and clients wait before the lead
+notices.

@@ -405,7 +405,6 @@ type PersonaResource struct {
 // solve it.
 type ProblemResource struct {
 	DocResource
-	Cost         *string  `json:"cost"`
 	Personas     []string `json:"personas"`
 	Capabilities []string `json:"capabilities"`
 	// Constraints are those that apply to it, each with what solving it

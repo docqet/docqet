@@ -256,9 +256,8 @@ func (c *combiner) add(st *state.State) {
 
 	for _, pr := range st.Problems {
 		from := contribution(project, pr.File, pr.Name, pr.Description, pr.Body)
-		from.Cost = pr.Cost
 		problem := contribute(&c.p.Problems, c.problems, pr.ID, from, func(base Doc) *Problem {
-			return &Problem{Doc: base, Cost: pr.Cost, Personas: []string{}, SubjectTo: []string{}, Capabilities: []string{}}
+			return &Problem{Doc: base, Personas: []string{}, SubjectTo: []string{}, Capabilities: []string{}}
 		})
 		problem.Personas = union(problem.Personas, ids(pr.Personas)...)
 		problem.SubjectTo = union(problem.SubjectTo, ids(pr.SubjectTo)...)
@@ -718,7 +717,7 @@ func (c *combiner) contradictions() {
 				if typ == state.TypeRule {
 					body = f.Body
 				}
-				said = union(said, strings.Join([]string{f.Name, deref(f.Role), deref(f.Title), deref(f.Cost), deref(f.Source), f.Description, body}, "\n"))
+				said = union(said, strings.Join([]string{f.Name, deref(f.Role), deref(f.Title), deref(f.Source), f.Description, body}, "\n"))
 			}
 			if len(said) < 2 {
 				continue

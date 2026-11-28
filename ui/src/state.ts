@@ -263,8 +263,6 @@ export type Persona = Doc & {
  * problems they solve; nothing solving it is shown as such.
  */
 export type Problem = Doc & {
-  /* What it costs them or the business, or null when it isn't written down. */
-  cost: string | null;
   /* The personas who have it. */
   personas: string[];
   /* Every capability that solves it, drafts among them. */

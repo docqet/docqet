@@ -299,7 +299,6 @@
       "file": "docqet/problems/closing-the-day-takes-the-night.md",
       "name": "Closing the day takes the night shift",
       "description": "Overnight, alone, I work through the audit's steps: charge every guest for the night, then close the day. If it doesn't get done, I hand over to the morning shift with yesterday still open.",
-      "cost": "Hours of night work. A night charged twice or not at all (assumed). A morning that starts with yesterday open.",
       "personas": [
         "persona:night-auditor"
       ],
@@ -307,14 +306,13 @@
       "capabilities": [
         "capability:night-audit"
       ],
-      "body": ""
+      "body": "Hours of night work. A night charged twice or not at all (assumed). A morning\nthat starts with yesterday open."
     },
     {
       "id": "company-debts-go-unwatched",
       "file": "docqet/problems/company-debts-go-unwatched.md",
       "name": "Companies run up debts nobody is watching",
       "description": "Companies pay for their staff's stays. At month end I work out what each one owes and invoice it, and every week I check for unpaid invoices and chase them by email. A company can run up more than the hotel allows it before anyone notices, and a stay can end up on a company's account that the company never agreed to pay for.",
-      "cost": "Month end becomes the busiest time of the bookkeeper's month. Money is paid late or never (assumed), and companies dispute stays they didn't agree to cover (assumed).",
       "personas": [
         "persona:bookkeeper"
       ],
@@ -326,14 +324,13 @@
         "capability:direct-billing",
         "capability:invoices"
       ],
-      "body": ""
+      "body": "Month end becomes the busiest time of the bookkeeper's month. Money is paid\nlate or never (assumed), and companies dispute stays they didn't agree to\ncover (assumed)."
     },
     {
       "id": "guests-billed-more-than-they-owe",
       "file": "docqet/problems/guests-billed-more-than-they-owe.md",
       "name": "Guests are billed for more than they owe",
       "description": "A charge goes on by mistake or onto the wrong guest's bill, a child is charged the city's tax, or a deposit or an overpayment isn't counted. The guest notices at the desk, reading a bill with something on it they didn't have, or that they've already paid.",
-      "cost": "A hard conversation with a guest who no longer trusts the bill. A guest charged twice is out of pocket until it's put right.",
       "personas": [
         "persona:front-desk-clerk",
         "persona:guest"
@@ -346,14 +343,13 @@
         "capability:refunds",
         "capability:split-bills"
       ],
-      "body": ""
+      "body": "A hard conversation with a guest who no longer trusts the bill. A guest\ncharged twice is out of pocket until it's put right."
     },
     {
       "id": "guests-leave-owing",
       "file": "docqet/problems/guests-leave-owing.md",
       "name": "Guests leave without paying for everything they had",
       "description": "An extra gets forgotten in a busy shift, a night or the city's tax doesn't get charged, or a guest leaves before settling up. Once they've gone, the money has gone with them.",
-      "cost": "Lost takings. The hotel owes the city's tax for every guest night whether or not it charged the guest, so tax it didn't charge comes out of the hotel's own pocket.",
       "personas": [
         "persona:front-desk-clerk",
         "persona:manager"
@@ -366,14 +362,13 @@
         "capability:city-tax",
         "capability:extra-charges"
       ],
-      "body": ""
+      "body": "Lost takings. The hotel owes the city's tax for every guest night whether or\nnot it charged the guest, so tax it didn't charge comes out of the hotel's own\npocket."
     },
     {
       "id": "guests-queue-at-the-desk",
       "file": "docqet/problems/guests-queue-at-the-desk.md",
       "name": "Guests queue at the desk",
       "description": "At arrivals, and on check-out mornings, the busiest part of my day, I have a guest in front of me, a queue behind them and the phone ringing. Every arrival and every departure takes as long as it takes me to find the stay, the room and what's owed, and anything I start may be finished minutes later.",
-      "cost": "Guests spend their first and last minutes at the hotel waiting. A rushed clerk makes mistakes (assumed).",
       "personas": [
         "persona:front-desk-clerk"
       ],
@@ -383,14 +378,13 @@
         "capability:direct-billing",
         "capability:pay-by-link"
       ],
-      "body": ""
+      "body": "Guests spend their first and last minutes at the hotel waiting. A rushed clerk\nmakes mistakes (assumed)."
     },
     {
       "id": "late-cancellations-leave-rooms-empty",
       "file": "docqet/problems/late-cancellations-leave-rooms-empty.md",
       "name": "Rooms held for guests who don't come earn nothing",
       "description": "A guest cancels a day or two before arriving, or never turns up. Their room was held for them, and at such short notice it usually can't be sold again.",
-      "cost": "That night's takings for the room are lost.",
       "personas": [
         "persona:manager"
       ],
@@ -400,14 +394,13 @@
       "capabilities": [
         "capability:deposits"
       ],
-      "body": ""
+      "body": "That night's takings for the room are lost."
     },
     {
       "id": "settling-up-holds-guests-up",
       "file": "docqet/problems/settling-up-holds-guests-up.md",
       "name": "Settling up holds guests up as they leave",
       "description": "I'm packing, catching a train, or already home, and I still have to queue at the desk to pay, even when my company is paying for the stay.",
-      "cost": "Missed trains and a bad last impression of the hotel. Company guests pay for stays their company covers and have to claim it back (assumed).",
       "personas": [
         "persona:guest"
       ],
@@ -417,14 +410,13 @@
         "capability:direct-billing",
         "capability:pay-by-link"
       ],
-      "body": ""
+      "body": "Missed trains and a bad last impression of the hotel. Company guests pay for\nstays their company covers and have to claim it back (assumed)."
     },
     {
       "id": "takings-late-and-moving",
       "file": "docqet/problems/takings-late-and-moving.md",
       "name": "Yesterday's takings are late and still moving",
       "description": "First thing each morning I want yesterday's takings, final and broken down into rooms, food and drink, and tax, the way the owners ask for them. I wait for the bookkeeper, and even then the numbers can still change.",
-      "cost": "Late answers to the owners. Once yesterday's takings move, the manager stops trusting all of them.",
       "personas": [
         "persona:manager"
       ],
@@ -433,14 +425,13 @@
         "capability:daily-takings",
         "capability:night-audit"
       ],
-      "body": ""
+      "body": "Late answers to the owners. Once yesterday's takings move, the manager stops\ntrusting all of them."
     },
     {
       "id": "takings-rekeyed-by-hand",
       "file": "docqet/problems/takings-rekeyed-by-hand.md",
       "name": "Takings are re-keyed and reconciled by hand",
       "description": "I type each day's takings into the accounting software. If a day changes after I've entered it, I have to find the difference by hand.",
-      "cost": "Hours of typing, mistakes in the books, and books that don't balance. All of it is worst at month end, the bookkeeper's busiest time.",
       "personas": [
         "persona:bookkeeper"
       ],
@@ -448,7 +439,7 @@
       "capabilities": [
         "capability:accounting-export"
       ],
-      "body": ""
+      "body": "Hours of typing, mistakes in the books, and books that don't balance. All of\nit is worst at month end, the bookkeeper's busiest time."
     }
   ],
   "constraints": [

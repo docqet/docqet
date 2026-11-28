@@ -7,8 +7,8 @@ description: >-
   engineers, leads, partners, sometimes several at once. I decide what each can
   do, and when I get it wrong they're blocked, or they see clients or money
   they shouldn't.
-cost: >-
-  Work stalls behind access requests, or client and payment details are
-  exposed (assumed).
 felt-by: [persona:exalynt-admin]
 ---
+
+Work stalls behind access requests, or client and payment details are exposed
+(assumed).

@@ -178,7 +178,7 @@ func addEntry(st *state.State, d *doc) {
 		})
 	case state.TypeProblem:
 		st.Problems = append(st.Problems, state.Problem{
-			ID: fm.ID, File: d.file, Name: name, Description: description, Cost: textPtr(fm.Cost),
+			ID: fm.ID, File: d.file, Name: name, Description: description,
 			Personas: list(fm.FeltBy), SubjectTo: list(fm.SubjectTo), Capabilities: []string{}, Body: d.body,
 		})
 	case state.TypeConstraint:

@@ -7,8 +7,8 @@ description: >-
   the terms that set my pay, know what's left to set up before a client
   depends on me, and why I'm handing over my bank details and who holds them,
   without bothering the person who hired me.
-cost: >-
-  Missed setup steps surface in front of a client, worries about bank details
-  delay setup, and dead ends make them give up.
 felt-by: [persona:exalynt-engineer-new-hire]
 ---
+
+Missed setup steps surface in front of a client, worries about bank details
+delay setup, and dead ends make them give up.

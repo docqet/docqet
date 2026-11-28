@@ -6,7 +6,7 @@ description: >-
   When a rule, gap or decision disappears or changes meaning, the reason and
   what replaced it are lost, and looking back means digging through old
   commits.
-cost: >-
-  Settled questions get argued again, and old mistakes get made twice.
 felt-by: [persona:engineer, persona:product-owner]
 ---
+
+Settled questions get argued again, and old mistakes get made twice.

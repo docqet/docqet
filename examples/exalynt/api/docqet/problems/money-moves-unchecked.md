@@ -6,8 +6,8 @@ description: >-
   Once a week I send everyone what they've earned. I have to see who gets
   what and what each amount is for before it goes, and that's hard to
   double-check.
-cost: >-
-  A wrong payment, once sent, has to be settled outside the normal process.
-  Payees lose trust.
 felt-by: [persona:exalynt-admin]
 ---
+
+A wrong payment, once sent, has to be settled outside the normal process.
+Payees lose trust.

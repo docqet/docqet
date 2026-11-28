@@ -7,8 +7,8 @@ description: >-
   charged the city's tax, or a deposit or an overpayment isn't counted. The
   guest notices at the desk, reading a bill with something on it they didn't
   have, or that they've already paid.
-cost: >-
-  A hard conversation with a guest who no longer trusts the bill. A guest
-  charged twice is out of pocket until it's put right.
 felt-by: [persona:front-desk-clerk, persona:guest]
 ---
+
+A hard conversation with a guest who no longer trusts the bill. A guest
+charged twice is out of pocket until it's put right.

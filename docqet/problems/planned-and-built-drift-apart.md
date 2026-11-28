@@ -7,8 +7,8 @@ description: >-
   own way: a promise nothing checks, a part that was never finished, a
   shortcut nobody wrote down. Nobody can see where the two differ, so we find
   out when a customer does.
-cost: >-
-  Surprises in front of customers, and work that has to be redone because
-  it solved a slightly different problem.
 felt-by: [persona:product-owner, persona:engineer, persona:support, persona:product-engineer]
 ---
+
+Surprises in front of customers, and work that has to be redone because it
+solved a slightly different problem.

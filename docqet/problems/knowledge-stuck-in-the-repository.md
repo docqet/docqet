@@ -6,7 +6,7 @@ description: >-
   What the software is meant to do, and how ready it is, sits in one
   repository at one commit, and test results somewhere else, so dashboards,
   reports and other tools can't use either.
-cost: >-
-  People rebuild the same picture by hand, already out of date.
 felt-by: [persona:engineer, persona:coding-agent]
 ---
+
+People rebuild the same picture by hand, already out of date.

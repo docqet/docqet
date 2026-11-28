@@ -305,7 +305,6 @@ function modelOf(r: Awaited<ReturnType<typeof readProduct>>, showing: Showing): 
     })),
     problems: r.problems.map((p): Problem => ({
       ...doc(p),
-      cost: p.cost,
       personas: p.personas,
       capabilities: p.capabilities,
       constraints: p.constraints,

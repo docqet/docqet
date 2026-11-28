@@ -7,9 +7,9 @@ description: >-
   which parts of the software are solid and which are still rough, for one
   customer or for everyone, without asking an engineer, and the answer
   depends on who I ask.
-cost: >-
-  I over-promise and a customer finds the gap first, or I hedge everything and
-  we undersell what works. A gap I hear about from a customer costs more trust
-  than any number I was told about.
 felt-by: [persona:product-owner, persona:support, persona:product-engineer]
 ---
+
+I over-promise and a customer finds the gap first, or I hedge everything and
+we undersell what works. A gap I hear about from a customer costs more trust
+than any number I was told about.

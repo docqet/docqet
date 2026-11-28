@@ -203,7 +203,6 @@ type Problem struct {
 	File         string   `json:"file"`
 	Name         string   `json:"name"`
 	Description  string   `json:"description"`
-	Cost         *string  `json:"cost"`
 	Personas     []string `json:"personas"`
 	SubjectTo    []string `json:"subjectTo"`
 	Capabilities []string `json:"capabilities"`

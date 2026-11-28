@@ -63,7 +63,6 @@ type Contribution struct {
 
 	Role   *string // a persona's
 	Title  *string // a persona's
-	Cost   *string // a problem's
 	Source *string // a constraint's
 
 	// Decisions are the doc's open decisions as this project declares them.
@@ -180,7 +179,6 @@ type Persona struct {
 // Problem is a pain point the personas it names share.
 type Problem struct {
 	Doc
-	Cost         *string
 	Personas     []string
 	SubjectTo    []string // the constraints it names as bounding it
 	Capabilities []string // every capability that solves it

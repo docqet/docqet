@@ -7,8 +7,8 @@ description: >-
   before they commit, so someone has to size each piece, price it every way
   they might buy it, and send it, around our other work. (assumed: drawn from
   the admin persona running estimates, and from engineers preparing them)
-cost: >-
-  Prospects wait for a quote, and quotes differ depending on who wrote them
-  (assumed).
 felt-by: [persona:exalynt-admin, persona:exalynt-engineer-1, persona:exalynt-engineer-2]
 ---
+
+Prospects wait for a quote, and quotes differ depending on who wrote them
+(assumed).

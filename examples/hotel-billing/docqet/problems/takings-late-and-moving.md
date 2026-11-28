@@ -6,8 +6,8 @@ description: >-
   First thing each morning I want yesterday's takings, final and broken down
   into rooms, food and drink, and tax, the way the owners ask for them. I wait
   for the bookkeeper, and even then the numbers can still change.
-cost: >-
-  Late answers to the owners. Once yesterday's takings move, the manager stops
-  trusting all of them.
 felt-by: [persona:manager]
 ---
+
+Late answers to the owners. Once yesterday's takings move, the manager stops
+trusting all of them.

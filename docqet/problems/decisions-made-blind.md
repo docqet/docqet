@@ -7,8 +7,8 @@ description: >-
   are spread across people's heads, tickets and chat. When I decide what to
   build next or what to promise, I can't see them together, so I weigh what I
   happen to remember.
-cost: >-
-  Risks taken without anyone knowing they were taken, and the same decision
-  argued again because nobody can find where it was made.
 felt-by: [persona:product-owner, persona:product-engineer]
 ---
+
+Risks taken without anyone knowing they were taken, and the same decision
+argued again because nobody can find where it was made.

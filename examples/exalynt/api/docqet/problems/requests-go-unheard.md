@@ -7,8 +7,8 @@ description: >-
   with our own screenshots and files. Then it's passed along, what comes back
   reads as technical, and I have to ask where things stand and whether anyone
   heard us.
-cost: >-
-  The wrong thing gets built, time goes on chasing updates, and the people who
-  know the business stop raising what they need.
 felt-by: [persona:client-admin-founder, persona:client-admin-operations, persona:client-member]
 ---
+
+The wrong thing gets built, time goes on chasing updates, and the people who
+know the business stop raising what they need.
