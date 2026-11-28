@@ -64,6 +64,17 @@ back to Everything. Wherever a capability or persona is shown, tags name the
 initiatives it's part of, and a feature, area, rule, concept, mechanism,
 component or gap shows those of its capabilities.
 
+Every page respects the lenses, the projects, the initiative and the areas
+showing, not just its numbers. The server leaves out whatever they leave
+nothing of, the mechanisms and components nothing left in relies on, their
+gaps and tradeoffs, and the findings about docs that went, so a list never
+shows a row the lenses rule out. Initiatives are always read, so the lens can
+offer each, but the Initiatives page, the nav's count, search, the Steps
+picker and the tags name only those the lenses leave something of: through
+one initiative, only it. A doc's page the lenses rule out says so, and links
+to the same page through no lens, or, for another initiative, to looking
+through it.
+
 On the map, clicking something opens a small peek beside the canvas: what it
 is, three figures, its riskiest gaps and a link to its page, all of it
 whatever's showing. "Show" chooses what the canvas shows, one at a time:

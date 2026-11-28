@@ -8,6 +8,7 @@ import {
   areaName,
   capabilitiesById,
   find,
+  initiativesShowing,
   type Area,
   type Capability,
   type DecisionHolder,
@@ -61,7 +62,7 @@ export function scopeOf(state: DocqetState, asked: string | null): Scope {
     return p ? { key: value, kind, name: personaNameAndRole(p).name, capabilities: capabilitiesById(state, p.capabilities) } : EVERYTHING;
   }
   if (kind === "initiative") {
-    const i = find(state.initiatives, id);
+    const i = find(initiativesShowing(state), id);
     return i ? { key: value, kind, name: i.name, capabilities: capabilitiesById(state, i.capabilities) } : EVERYTHING;
   }
   if (kind === "area") {
@@ -93,7 +94,7 @@ export function scopeChoices(state: DocqetState): ScopeChoice[] {
         .map((p) => ({ kind: "persona" as const, key: `persona:${p.id}`, ...personaNameAndRole(p) }))
         .map(({ role, ...c }) => ({ ...c, note: role })),
     ),
-    ...byName(state.initiatives.map((i) => ({ kind: "initiative" as const, key: `initiative:${i.id}`, name: i.name, note: null }))),
+    ...byName(initiativesShowing(state).map((i) => ({ kind: "initiative" as const, key: `initiative:${i.id}`, name: i.name, note: null }))),
     ...byName(state.areas.map((a) => ({ kind: "area" as const, key: `area:${a.id}`, name: a.name, note: null }))),
     ...byName(state.features.map((f) => ({ kind: "feature" as const, key: `feature:${f.id}`, name: f.name, note: f.area ? areaName(state, f.area) : null }))),
     ...byName(

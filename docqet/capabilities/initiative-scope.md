@@ -23,3 +23,9 @@ tradeoffs:
     drawback: >-
       An initiative whose ID is `any` or `none` can't be shown on its own.
 ---
+
+Everything narrows with it, not only the figures: the personas, problems
+and constraints, the mechanisms and components something left in relies
+on, what was chosen on purpose, and what's wrong in the docs. Through one
+initiative, no other initiative shows or is named, and opening one offers
+to look through it instead.

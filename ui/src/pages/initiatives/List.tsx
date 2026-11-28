@@ -10,23 +10,26 @@ import { ReadinessMark } from "../../components/Readiness";
 import { docHref, type Route } from "../../routes";
 import { InitiativeIcon } from "../../components/shell/Lenses";
 import { Empty, PageHeader, View } from "../../components/shell/layout";
-import { capabilitiesById, find, gapsById, type Capability, type DocqetState, type Initiative } from "../../state";
+import { capabilitiesById, find, gapsById, initiativesShowing, type Capability, type DocqetState, type Initiative } from "../../state";
 import { GapsCell, NameLink, Num, numSx, wideOnlySx } from "../../components/indexParts";
 
 /*
  * The bodies of work, such as the MVP, and how ready each is: a row each,
  * with how many capabilities are in it, who it's for, and the product gaps in its
- * capabilities. Like every page, it counts only the scope showing. A phone
+ * capabilities. Like every page, it shows only what the lenses leave: through
+ * an initiative or area lens, the initiatives with something in it. A phone
  * leaves out the counts.
  */
 export default function InitiativesPage({ state }: { state: DocqetState; route: Route }) {
+  const initiatives = initiativesShowing(state);
+  const lensed = initiatives.length < state.initiatives.length;
   return (
     <View title="Initiatives" wide>
       <PageHeader
         title="Initiatives"
-        lede="Bodies of work, such as the MVP, and how ready each is. The scope at the top shows any one of them on every page."
+        lede="Bodies of work, such as the MVP, and how ready each is. The initiative lens at the top looks through any one of them on every page."
       />
-      {state.initiatives.length ? (
+      {initiatives.length ? (
         <TableContainer>
           <Table>
             <TableHead>
@@ -55,14 +58,14 @@ export default function InitiativesPage({ state }: { state: DocqetState; route: 
               </TableRow>
             </TableHead>
             <TableBody>
-              {state.initiatives.map((i) => (
+              {initiatives.map((i) => (
                 <Row key={i.id} state={state} initiative={i} />
               ))}
             </TableBody>
           </Table>
         </TableContainer>
       ) : (
-        <Empty>No initiatives are written down yet.</Empty>
+        <Empty>{lensed ? "No initiative has anything in what's showing." : "No initiatives are written down yet."}</Empty>
       )}
     </View>
   );

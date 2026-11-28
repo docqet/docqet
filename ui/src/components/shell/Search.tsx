@@ -19,6 +19,7 @@ import { searchProduct, type SearchResultResource } from "../../services/docqet/
 import {
   areaName,
   find,
+  initiativesShowing,
   docProjects,
   projectName,
   respecting,
@@ -184,7 +185,7 @@ function entries(state: DocqetState): (Entry & { projects: string[] })[] {
       target: { pick: { kind: "constraint" as const, id: c.id } },
       projects: docProjects(c),
     })),
-    ...state.initiatives.map((i) => ({
+    ...initiativesShowing(state).map((i) => ({
       key: `initiative:${i.id}`,
       kind: "initiative" as const,
       title: i.name,

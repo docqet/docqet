@@ -1,5 +1,6 @@
 import type { Showing } from "./services/docqet/client";
 import { STABILITY_LEVEL_IDS, type StabilityLevelId } from "./components/stability/stability";
+import { ANY_INITIATIVE, NO_INITIATIVE } from "./scope";
 
 /*
  * What the pages hold about the product showing (DocqetState): each doc, put
@@ -497,6 +498,19 @@ export const areaOfCapability = (state: DocqetState, capability: Capability) =>
 
 /* Capabilities by ID, in the order given, leaving out any not showing. */
 export const capabilitiesById = (state: DocqetState, ids: string[]) => ids.flatMap((id) => find(state.capabilities, id) ?? []);
+
+/*
+ * The initiatives the lenses leave something of: every one through no
+ * initiative or area lens, only the one showing through one initiative, or
+ * else those with a capability showing. Every initiative is still read
+ * whatever the lenses, so the lens can offer each.
+ */
+export function initiativesShowing(state: DocqetState): Initiative[] {
+  const { initiative, areas } = state.showing;
+  if (!initiative && !areas.length) return state.initiatives;
+  if (initiative && initiative !== ANY_INITIATIVE && initiative !== NO_INITIATIVE) return state.initiatives.filter((i) => i.id === initiative);
+  return state.initiatives.filter((i) => i.capabilities.some((id) => find(state.capabilities, id)));
+}
 
 /* The areas some capabilities' features name, each once, in the order the areas are listed. */
 export function areasOf(state: DocqetState, capabilities: Capability[]): string[] {

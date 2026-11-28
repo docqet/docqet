@@ -5,7 +5,7 @@ import { StabilitySpread } from "../../components/stability/StabilitySpread";
 import { Term } from "../../components/term/Term";
 import { NAMES } from "../../components/names";
 import { PersonaAvatar } from "../../components/Personas";
-import { areasOf, find, type DocqetState, type Initiative, capabilitiesById } from "../../state";
+import { areasOf, find, initiativesShowing, type DocqetState, type Initiative, capabilitiesById } from "../../state";
 import { ExposureStat, MaturityStat } from "../../components/indexParts";
 import { docHref, type Route } from "../../routes";
 import { Empty, Section, Stat, Tabs, currentTab, type TabDef } from "../../components/shell/layout";
@@ -21,13 +21,20 @@ import { Bodies } from "../../components/doc/About";
 import { ReadinessStat } from "../../components/doc/ReadinessParts";
 import { ReadinessFor } from "../../components/doc/ReadinessParts";
 import { CapabilityTable } from "../../components/doc/CapabilityTable";
-import { Missing } from "../../components/doc/Missing";
+import { Missing, throughInitiative } from "../../components/doc/Missing";
 import { docGo, Crumb, levelsSx, lineSx } from "../../components/doc/DocPage";
 
-/* A initiative's page, or what shows when it isn't in the projects showing. */
+/*
+ * An initiative's page, or what shows when it isn't in the projects showing,
+ * or the lenses leave nothing of it, such as another initiative than the one
+ * showing: then it offers to look through it instead.
+ */
 export default function InitiativeView({ state, id, route }: { state: DocqetState; id: string; route: Route }) {
-  const initiative = find(state.initiatives, id);
-  if (!initiative) return <Missing kind="initiative" id={id} />;
+  const initiative = find(initiativesShowing(state), id);
+  if (!initiative) {
+    const hidden = find(state.initiatives, id);
+    return <Missing kind="initiative" id={id} instead={hidden ? { href: throughInitiative(id), label: `Look through ${hidden.name}` } : undefined} />;
+  }
   return <InitiativePage initiative={initiative} route={route} {...docGo(state)} />;
 }
 

@@ -4,7 +4,7 @@ import type { SystemStyleObject } from "@mui/system";
 import Tooltip from "@mui/material/Tooltip";
 import { docHref } from "../routes";
 import { InitiativeIcon } from "./shell/Lenses";
-import { find, type Capability, type DocqetState } from "../state";
+import { find, initiativesShowing, type Capability, type DocqetState } from "../state";
 
 /*
  * The initiatives some capabilities are part of, each once, in the order
@@ -39,7 +39,7 @@ const tagSx: SystemStyleObject<Theme> = {
  * linking to the initiative's page. `plain` leaves out the links, for inside
  * a button or link, `block` puts them on a line of their own, under a
  * name, and `end` lines them up at the right, as under what a gap is on.
- * Nothing when it's in none.
+ * Nothing when it's in none the lenses leave showing.
  */
 export function InitiativeTags({
   state,
@@ -54,7 +54,9 @@ export function InitiativeTags({
   block?: boolean;
   end?: boolean;
 }) {
-  const initiatives = ids.flatMap((id) => find(state.initiatives, id) ?? []);
+  /* Only those the lenses leave something of, so a tag never names work that isn't showing. */
+  const showing = initiativesShowing(state);
+  const initiatives = ids.flatMap((id) => find(showing, id) ?? []);
   if (!initiatives.length) return null;
   return (
     /* initiative-tags: a hook for the lists that line them up at the right of a row. */

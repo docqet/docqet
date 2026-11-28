@@ -37,7 +37,10 @@ const (
 // initiative, when none does or a capability that's in solves a problem
 // they have, and has a problem a capability that's in solves, if areas are. A feature is in when a
 // capability in it is in, an area when such a feature names it, and a
-// problem when a capability in it solves it, in any project. It returns new
+// problem when a capability in it solves it, in any project. A mechanism or
+// component is in when a capability that's in relies on it, with the bigger
+// components it's within and its archetype, and a finding when what it's
+// about is. It returns new
 // states and never changes the ones it's given. With nothing in the lens, it
 // returns them as they are.
 // docqet:implements capability:initiative-scope
@@ -119,6 +122,7 @@ func Narrow(states []*state.State, lens Lens) []*state.State {
 	for _, st := range states {
 		out = append(out, scope(st, in))
 	}
+	narrowTechnical(out)
 	// A constraint stays when a rule, capability, mechanism or component left
 	// in respects it, or a problem left in is subject to it, in any project.
 	respected := map[string]bool{}
@@ -158,7 +162,129 @@ func Narrow(states []*state.State, lens Lens) []*state.State {
 		}
 		st.Constraints = constraints
 	}
+	narrowFindings(out, kept)
 	return out
+}
+
+// narrowTechnical leaves, in states already narrowed to a lens, only the
+// technical docs something in it relies on: a mechanism or component a
+// capability left in relies on, in any project, the bigger components those
+// are within, and the archetypes they are. The gaps and tradeoffs on those
+// that go go with them.
+func narrowTechnical(states []*state.State) {
+	mechanisms := map[string]bool{}
+	components := map[string]bool{}
+	within := map[string]string{}
+	for _, st := range states {
+		for _, m := range st.Mechanisms {
+			if len(m.Capabilities) > 0 {
+				mechanisms[m.ID] = true
+			}
+		}
+		for _, c := range st.Components {
+			if len(c.Capabilities) > 0 {
+				components[c.ID] = true
+			}
+			if c.Within != nil {
+				within[c.ID] = idOf(*c.Within)
+			}
+		}
+	}
+	for id := range maps.Clone(components) {
+		for parent, ok := within[id]; ok && !components[parent]; parent, ok = within[parent] {
+			components[parent] = true
+		}
+	}
+	onKept := func(id string) bool {
+		on, _, _ := strings.Cut(id, "#")
+		typ, doc, _ := strings.Cut(on, ":")
+		switch typ {
+		case state.TypeMechanism:
+			return mechanisms[doc]
+		case state.TypeComponent:
+			return components[doc]
+		}
+		return true
+	}
+	for _, st := range states {
+		st.Mechanisms = slices.DeleteFunc(st.Mechanisms, func(m state.Mechanism) bool { return !mechanisms[m.ID] })
+		st.Components = slices.DeleteFunc(st.Components, func(c state.Component) bool { return !components[c.ID] })
+		archetypes := []state.Archetype{}
+		for _, a := range st.Archetypes {
+			a.Components = slices.DeleteFunc(slices.Clone(a.Components), func(ref string) bool { return !components[idOf(ref)] })
+			if len(a.Components) > 0 {
+				archetypes = append(archetypes, a)
+			}
+		}
+		st.Archetypes = archetypes
+		st.Gaps = slices.DeleteFunc(st.Gaps, func(g state.Gap) bool { return !onKept(g.ID) })
+		st.Tradeoffs = slices.DeleteFunc(st.Tradeoffs, func(t state.Tradeoff) bool { return !onKept(t.ID) })
+	}
+}
+
+// narrowFindings leaves, in states already narrowed to a lens, only the
+// findings about something in it: those whose subject is a doc still in any
+// project, or that name a capability left in, and those about no doc, such
+// as a file whose frontmatter can't be read.
+func narrowFindings(states []*state.State, kept map[string]bool) {
+	showing := map[string]bool{}
+	add := func(typ, id string) { showing[state.DocRef(typ, id)] = true }
+	for _, st := range states {
+		for _, x := range st.Areas {
+			add(state.TypeArea, x.ID)
+		}
+		for _, x := range st.Features {
+			add(state.TypeFeature, x.ID)
+		}
+		for _, x := range st.Capabilities {
+			add(state.TypeCapability, x.ID)
+		}
+		for _, x := range st.Rules {
+			add(state.TypeRule, x.ID)
+		}
+		for _, x := range st.Concepts {
+			add(state.TypeConcept, x.ID)
+		}
+		for _, x := range st.Personas {
+			add(state.TypePersona, x.ID)
+		}
+		for _, x := range st.Problems {
+			add(state.TypeProblem, x.ID)
+		}
+		for _, x := range st.Constraints {
+			add(state.TypeConstraint, x.ID)
+		}
+		for _, x := range st.Initiatives {
+			add(state.TypeInitiative, x.ID)
+		}
+		for _, x := range st.Mechanisms {
+			add(state.TypeMechanism, x.ID)
+		}
+		for _, x := range st.Components {
+			add(state.TypeComponent, x.ID)
+		}
+		for _, x := range st.Archetypes {
+			add(state.TypeArchetype, x.ID)
+		}
+	}
+	docTypes := map[string]bool{}
+	for _, t := range []string{state.TypeArea, state.TypeFeature, state.TypeCapability, state.TypeRule, state.TypeConcept, state.TypePersona, state.TypeProblem, state.TypeConstraint, state.TypeInitiative, state.TypeMechanism, state.TypeComponent, state.TypeArchetype} {
+		docTypes[t] = true
+	}
+	for _, st := range states {
+		st.Findings = slices.DeleteFunc(st.Findings, func(f state.Finding) bool {
+			if slices.ContainsFunc(f.Capabilities, func(ref string) bool {
+				return kept[ref] || kept[state.DocRef(state.TypeCapability, ref)]
+			}) {
+				return false
+			}
+			typ, _, isRef := strings.Cut(f.Subject, ":")
+			if !isRef || !docTypes[typ] {
+				return len(f.Capabilities) > 0
+			}
+			return !showing[f.Subject]
+		})
+	}
 }
 
 // personasIn is the personas a lens keeps, by reference: those the
@@ -227,8 +353,9 @@ type keep struct {
 // go. A persona in the initiative, or in any or none, stays even when
 // nothing in it serves them yet. A problem stays when a kept capability solves it. Gaps and
 // tradeoffs on a capability or feature that went go
-// with it. Mechanisms and components stay, with what's left of their
-// capabilities. Initiatives all stay, so each can still be chosen.
+// with it. Mechanisms, components and findings stay for now, with what's
+// left of their capabilities, for Narrow to narrow across every project.
+// Initiatives all stay, so each can still be chosen.
 func scope(st *state.State, in keep) *state.State {
 	kept := in.capabilities
 	narrow := func(refs []string) []string {
@@ -341,13 +468,6 @@ func scope(st *state.State, in keep) *state.State {
 			out.Tradeoffs = append(out.Tradeoffs, t)
 		}
 	}
-	out.Findings = []state.Finding{}
-	for _, p := range st.Findings {
-		if len(p.Capabilities) == 0 || slices.ContainsFunc(p.Capabilities, func(ref string) bool {
-			return kept[ref] || kept[state.DocRef(state.TypeCapability, ref)]
-		}) {
-			out.Findings = append(out.Findings, p)
-		}
-	}
+	out.Findings = slices.Clone(st.Findings)
 	return &out
 }
