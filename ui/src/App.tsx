@@ -1,7 +1,7 @@
 import { useMemo, type ReactNode } from "react";
 import Logo from "./components/shell/Logo";
 import BuiltPage from "./pages/built/List";
-import DecidedPage from "./pages/decided/List";
+import DecisionsPage from "./pages/decisions/List";
 import FeaturesPage from "./pages/features/List";
 import GapPage from "./pages/gaps/View";
 import GapsPage from "./pages/gaps/List";
@@ -266,8 +266,8 @@ function content(state: DocqetState, route: Route, layoutKey: string): ReactNode
       return <StepsPage state={state} route={route} />;
     case "gaps":
       return <GapsPage state={state} route={route} />;
-    case "decided":
-      return <DecidedPage state={state} route={route} />;
+    case "decisions":
+      return <DecisionsPage state={state} route={route} />;
     case "findings":
       return <FindingsPage state={state} route={route} />;
     case "glossary":

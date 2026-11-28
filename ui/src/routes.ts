@@ -27,7 +27,7 @@ export const SECTIONS = [
   "built",
   "steps",
   "gaps",
-  "decided",
+  "decisions",
   "findings",
   "glossary",
 ] as const;
@@ -88,6 +88,8 @@ export function routeOf(search: string): Route {
   /* What's left, and Steps' gaps tab, now the Gaps page; and the map opening on something. */
   if (view === "left") return tab === "decisions" ? { kind: "section", section: "steps", tab: null } : { kind: "section", section: "gaps", tab: null };
   if (view === "steps" && tab === "gaps") return { kind: "section", section: "gaps", tab: null };
+  /* Decided, now Decisions. */
+  if (view === "decided") return { kind: "section", section: "decisions", tab: null };
   if (!view && params.get("show")) return { kind: "section", section: "map", tab };
   const section = (SECTIONS as readonly string[]).includes(view ?? "") ? (view as Section) : "overview";
   return { kind: "section", section, tab };

@@ -4,7 +4,6 @@ import HelpOutlineRoundedIcon from "@mui/icons-material/HelpOutlineRounded";
 import HubOutlinedIcon from "@mui/icons-material/HubOutlined";
 import InsightsOutlinedIcon from "@mui/icons-material/InsightsOutlined";
 import MenuRoundedIcon from "@mui/icons-material/MenuRounded";
-import TaskAltRoundedIcon from "@mui/icons-material/TaskAltRounded";
 import TrendingUpRoundedIcon from "@mui/icons-material/TrendingUpRounded";
 import WarningAmberRoundedIcon from "@mui/icons-material/WarningAmberRounded";
 import WidgetsOutlinedIcon from "@mui/icons-material/WidgetsOutlined";
@@ -25,7 +24,7 @@ import ScopePicker, { InitiativeIcon, type ScopeChoice } from "./Scope";
 import { scopeRelation, type Scope, type ScopeKind } from "../../scope";
 import { followLink, navigate, sectionHref, sectionOf, docHref, type Route, type Section } from "../../routes";
 import Search, { type Selection } from "./Search";
-import { failingFindings, initiativesShowing, pageHref, type DocqetState, type Product } from "../../state";
+import { failingFindings, initiativesShowing, openDecisions, pageHref, type DocqetState, type Product } from "../../state";
 import { stepCount } from "../steps/Steps";
 import { GapIcon } from "../left/LeftMark";
 
@@ -286,7 +285,13 @@ function SideNav({ state, at, onGo }: { state: DocqetState; at: Section; onGo: (
               question: "Everything written down as missing, and what's at stake in each: search, filter and sort them",
               count: state.gaps.length,
             },
-            { section: "decided", label: "Decided", icon: <TaskAltRoundedIcon />, question: "Tradeoffs and non-goals", count: state.tradeoffs.length },
+            {
+              section: "decisions",
+              label: "Decisions",
+              icon: <HelpOutlineRoundedIcon />,
+              question: "What's still to decide: every open decision, and what each answer could change",
+              count: openDecisionCount(state),
+            },
             {
               section: "findings",
               label: "Findings",
@@ -365,3 +370,7 @@ function SideNav({ state, at, onGo }: { state: DocqetState; at: Section; onGo: (
     </Box>
   );
 }
+
+/* How many open decisions are showing, on every kind of doc that holds them. */
+const openDecisionCount = (state: DocqetState) =>
+  [...state.areas, ...state.features, ...state.capabilities, ...state.mechanisms, ...state.components].reduce((n, doc) => n + openDecisions(doc).length, 0);

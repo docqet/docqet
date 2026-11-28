@@ -11,15 +11,13 @@ import { PageHeader, Section, Stat, View } from "../../components/shell/layout";
 import { find, initiativesShowing, type Doc, type DocqetState, type Persona } from "../../state";
 import Box from "@mui/material/Box";
 import Skeleton from "@mui/material/Skeleton";
-import type { Theme } from "@mui/material/styles";
-import type { SystemStyleObject } from "@mui/system";
 import { ReadFallback } from "../../components/ReadFallback";
 
 /*
  * What would make it more ready: its steps, through the lenses, grouped by
  * kind, gaps to close, promotions and decisions to answer, each kind most
- * first. Every gap and decision is on the page of what it's on; tradeoffs
- * are decided, so they're on the Decided page.
+ * first. Every gap is on the Gaps page, and every open decision on the
+ * Decisions page.
  *
  * A doc page's rolled-up step opens here with `for` naming that doc and
  * `in` its part, so the part's steps add what they add to that doc. Nothing
@@ -52,8 +50,8 @@ export default function StepsPage({ state }: { state: DocqetState; route: Route 
         lede={
           <>
             What would make what&rsquo;s showing more ready, and by how much: gaps to close, capabilities to promote and decisions to answer, each kind most
-            first. Every open gap and decision is also on the page of what it&rsquo;s on, and what we chose on purpose is under{" "}
-            <a href={sectionHref("decided")}>Decided</a>.
+            first. Every open gap is under <a href={sectionHref("gaps")}>Gaps</a>, and every open decision under{" "}
+            <a href={sectionHref("decisions")}>Decisions</a>.
           </>
         }
         stats={
@@ -145,27 +143,3 @@ function LookingInto({ lens, part }: { lens: { name: string } | null; part: Wher
     </Box>
   );
 }
-
-/* ——— Shared with other pages ——— */
-
-/* A line under the tabs saying what a tab holds. */
-export const introSx: SystemStyleObject<Theme> = { maxWidth: 760, mt: -1, mb: 2.5, fontSize: 13.5, color: "text.secondary" };
-
-/* A card: on the paper, ruled, with rounder corners than MUI's Card. */
-export const cardSx: SystemStyleObject<Theme> = { bgcolor: "background.paper", border: 1, borderColor: "divider", borderRadius: "10px" };
-
-/* A group of rows under what they're on, in a card of its own. */
-export const groupSx: SystemStyleObject<Theme> = { ...cardSx, mb: 1.5, overflow: "hidden" };
-
-/* A group's heading: what they're on, how many, and anything else at the right, on a faint band. */
-export const groupHeadSx: SystemStyleObject<Theme> = {
-  display: "flex",
-  flexWrap: "wrap",
-  alignItems: "center",
-  gap: "4px 10px",
-  px: 1.75,
-  py: 1.25,
-  bgcolor: (t) => `color-mix(in srgb, ${t.vars.palette.text.primary} 2.5%, transparent)`,
-  borderBottom: 1,
-  borderColor: "divider",
-};
