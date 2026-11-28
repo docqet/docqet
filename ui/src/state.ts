@@ -974,7 +974,7 @@ const PAGE_KINDS: Exclude<PageAt["kind"], "gaps">[] = [
 function showingParams(): URLSearchParams {
   const now = new URLSearchParams(window.location.search);
   const params = new URLSearchParams();
-  for (const key of ["product", "project", "scope"]) {
+  for (const key of ["product", "project", "scope", "areas"]) {
     const value = now.get(key);
     if (value) params.set(key, value);
   }

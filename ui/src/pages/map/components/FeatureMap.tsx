@@ -9,7 +9,7 @@ import { MaturityRing } from "../../../components/maturity/MaturityRing";
 import { ContradictionHint } from "./CapabilityHints";
 import { ConceptChips, ConceptIcon } from "../../../components/Concepts";
 import { PersonaCard } from "../../../components/Personas";
-import { ProjectIcon } from "../../../components/shell/ProductFilter";
+import { ProjectIcon } from "../../../components/shell/ProductPicker";
 import { RiskScore } from "../../../components/risk/RiskScore";
 import {
   areaGroup,

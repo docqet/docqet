@@ -10,8 +10,8 @@ import { CapabilityStability } from "../CapabilityLabel";
 import { TECHNICAL_NAMES, NAMES, type ExploreKind } from "../names";
 import { ConstraintIcon, AreaIcon, ProblemIcon } from "../names";
 import { PersonaAvatar, personaNameAndRole } from "../Personas";
-import { ProjectIcon } from "../shell/ProductFilter";
-import { InitiativeIcon } from "../shell/ScopeFilter";
+import { ProjectIcon } from "../shell/ProductPicker";
+import { InitiativeIcon } from "../shell/Lenses";
 import { InitiativeTags } from "../Initiatives";
 import {
   areaName,

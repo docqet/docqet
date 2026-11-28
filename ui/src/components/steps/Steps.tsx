@@ -190,12 +190,15 @@ const rowSx: SystemStyleObject<Theme> = {
 
 const whatSx: SystemStyleObject<Theme> = { display: "flex", alignItems: "flex-start", gap: 0.75, "& > :first-of-type": { mt: "3px" } };
 
-function StepRow({ step, readiness, here }: { step: Step; readiness: Readiness; here?: Here }) {
+/* A brief row, as in the map's narrow peek: a narrower gain, and what it would take without why. */
+const briefRowSx: SystemStyleObject<Theme> = { gridTemplateColumns: "44px minmax(0, 1fr)", gap: "2px 8px", py: 0.75, fontSize: 13 };
+
+function StepRow({ step, readiness, here, brief }: { step: Step; readiness: Readiness; here?: Here; brief?: boolean }) {
   return (
-    <Box component="li" sx={rowSx}>
+    <Box component="li" sx={[rowSx, brief ? briefRowSx : null]}>
       <Box
         component="strong"
-        sx={{ fontSize: 15, fontWeight: 700, fontVariantNumeric: "tabular-nums", color: "text.primary" }}
+        sx={{ fontSize: brief ? 13.5 : 15, fontWeight: 700, fontVariantNumeric: "tabular-nums", color: "text.primary" }}
         title="How much readiness it would add"
       >
         {gainText(step.gain)}
@@ -204,9 +207,11 @@ function StepRow({ step, readiness, here }: { step: Step; readiness: Readiness; 
         <Box sx={whatSx}>
           <StepWhat step={step} here={here} />
         </Box>
-        <Box component="span" sx={{ fontSize: 12.5, color: "text.secondary" }}>
-          {stepWhy(step, readiness)}
-        </Box>
+        {brief ? null : (
+          <Box component="span" sx={{ fontSize: 12.5, color: "text.secondary" }}>
+            {stepWhy(step, readiness)}
+          </Box>
+        )}
       </Box>
     </Box>
   );
@@ -216,9 +221,10 @@ function StepRow({ step, readiness, here }: { step: Step; readiness: Readiness; 
  * A readiness's steps one at a time, most first: each with how much
  * readiness it would add, what it would take, and which figure it would
  * move. Past `limit`, the rest are folded. With none, a line saying so, and
- * never that anything is done.
+ * never that anything is done. `brief`, as in the map's peek, leaves out
+ * which figure each would move, and the rest past `limit`, which its page lists.
  */
-export function StepRows({ readiness, limit = 8, here }: { readiness: Readiness; limit?: number; here?: Here }) {
+export function StepRows({ readiness, limit = 8, here, brief = false }: { readiness: Readiness; limit?: number; here?: Here; brief?: boolean }) {
   const { steps } = readiness;
   const lineSx: SystemStyleObject<Theme> = { fontSize: 13.5, color: "text.secondary" };
   if (readiness.percent === null)
@@ -238,10 +244,10 @@ export function StepRows({ readiness, limit = 8, here }: { readiness: Readiness;
     <Box sx={listSx}>
       <Box component="ul" sx={{ display: "flex", flexDirection: "column" }}>
         {steps.slice(0, limit).map((i, n) => (
-          <StepRow key={n} step={i} readiness={readiness} here={here} />
+          <StepRow key={n} step={i} readiness={readiness} here={here} brief={brief} />
         ))}
       </Box>
-      {rest.length ? (
+      {rest.length && !brief ? (
         <details>
           <Box component="summary" sx={{ cursor: "pointer", color: "text.secondary" }}>
             {plural(rest.length, "more step", "more steps")}, each adding less

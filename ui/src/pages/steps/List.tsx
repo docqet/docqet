@@ -44,7 +44,7 @@ import useMediaQuery from "@mui/material/useMediaQuery";
 import { useTheme, type Theme } from "@mui/material/styles";
 import type { SystemStyleObject } from "@mui/system";
 import { ReadError, ReadFallback } from "../../components/ReadFallback";
-import { menuSlots } from "../../components/shell/ProductFilter";
+import { menuSlots } from "../../components/shell/ProductPicker";
 
 /*
  * What would make it more ready: its steps, most first, for

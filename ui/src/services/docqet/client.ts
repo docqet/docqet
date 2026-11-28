@@ -7,8 +7,8 @@
  * internal/handlers/http/resources.go defines them.
  */
 
-/* What a read shows of a product: some of its projects, or all of them, and one initiative, or everything. */
-export type Showing = { product: string; projects: string[]; initiative: string | null };
+/* What a read shows of a product: some of its projects, or all of them, one initiative, or everything, and some areas, or every one. */
+export type Showing = { product: string; projects: string[]; initiative: string | null; areas: string[] };
 
 const base = "./api/v1";
 
@@ -17,6 +17,7 @@ function query(showing: Showing, extra: Record<string, string> = {}): string {
   const params = new URLSearchParams();
   if (showing.projects.length) params.set("project", showing.projects.join(","));
   if (showing.initiative) params.set("initiative", showing.initiative);
+  if (showing.areas.length) params.set("area", showing.areas.join(","));
   for (const [k, v] of Object.entries(extra)) if (v) params.set(k, v);
   return params.size ? `?${params}` : "";
 }

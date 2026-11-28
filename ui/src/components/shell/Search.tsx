@@ -12,9 +12,9 @@ import { STABILITY, levelColor } from "../stability/stability";
 import { StabilityTrack } from "../stability/StabilityTrack";
 import { ConceptIcon } from "../Concepts";
 import { PersonaIcon } from "../Personas";
-import { InitiativeIcon } from "./ScopeFilter";
+import { InitiativeIcon } from "./Lenses";
 import { ConstraintIcon, AreaIcon, ProblemIcon } from "../names";
-import { ProjectIcon } from "./ProductFilter";
+import { ProjectIcon } from "./ProductPicker";
 import { searchProduct, type SearchResultResource } from "../../services/docqet/search";
 import {
   areaName,

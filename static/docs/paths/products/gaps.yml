@@ -16,6 +16,7 @@ get:
     - $ref: "../../schemas.yml#/components/parameters/Product"
     - $ref: "../../schemas.yml#/components/parameters/ProjectsShown"
     - $ref: "../../schemas.yml#/components/parameters/Initiative"
+    - $ref: "../../schemas.yml#/components/parameters/Area"
     - $ref: "../../schemas.yml#/components/parameters/For"
     - name: impact
       in: query

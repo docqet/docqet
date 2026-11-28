@@ -23,7 +23,7 @@ import { StepsList, StepsSection, StepsStat, STEPS_TAB, stepWords } from "../../
 import { DocView } from "../../components/doc/DocPage";
 import { DocHeader } from "../../components/doc/DocPage";
 import { AreaCrumb } from "../../components/doc/DocPage";
-import { ProjectIcon } from "../../components/shell/ProductFilter";
+import { ProjectIcon } from "../../components/shell/ProductPicker";
 import { LevelName } from "../../components/doc/DocPage";
 import { Sources } from "../../components/doc/About";
 import { hasBody } from "../../components/doc/About";

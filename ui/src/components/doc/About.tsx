@@ -4,7 +4,7 @@ import type { Theme } from "@mui/material/styles";
 import type { SystemStyleObject } from "@mui/system";
 import { Facets, facets } from "../Fields";
 import { Body } from "../markdown/Markdown";
-import { ProjectIcon } from "../shell/ProductFilter";
+import { ProjectIcon } from "../shell/ProductPicker";
 import { projectName, type Contribution, type Doc, type DocqetState } from "../../state";
 import { Section } from "../shell/layout";
 import { Crumb, type DocGo } from "./DocPage";

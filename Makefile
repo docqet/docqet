@@ -62,16 +62,19 @@ DOCKER_SERVER ?= http://localhost:8090
 # Docqet has been a project since the commit that added its docqet.yaml, and
 # every commit since is indexed again with this code. apply sends only
 # commits, so the working tree is then sent in place of HEAD's state, with
-# HEAD's parents, time and trailers. The examples are loaded last, as make
-# examples loads them. Needs jq.
+# HEAD's parents, time and trailers. HEAD is read once for that, and apply
+# runs again first, so a commit made while the stack rebuilds is sent too.
+# The examples are loaded last, as make examples loads them. Needs jq.
 reload: ## Rebuild the Docker stack from this code, send it Docqet's history again, show the working tree as HEAD, and load the examples
 	docker compose up -d --build
 	@until curl -sf -o /dev/null $(DOCKER_SERVER)/api/v1/readyz; do sleep 1; done
 	DOCQET_SERVER=$(DOCKER_SERVER) go run ./cmd/docqet apply --replace \
 		--from $$(git log --diff-filter=A --format=%H --reverse -- docqet.yaml | head -1)
 	@sha=$$(git rev-parse HEAD); url=$(DOCKER_SERVER)/api/v1/projects/docqet/commits/$$sha; \
+	DOCQET_SERVER=$(DOCKER_SERVER) go run ./cmd/docqet apply || exit 1; \
+	c=$$(curl -sf $$url) || { echo "Docker's server doesn't have HEAD, $$sha: make reload again" >&2; exit 1; }; \
 	go run ./cmd/docqet index --stdout | \
-		jq -c --argjson c "$$(curl -sf $$url)" \
+		jq -c --argjson c "$$c" \
 			'{parents: $$c.parents, committedAt: $$c.committedAt, trailers: $$c.trailers, state: .}' | \
 		curl -sf -o /dev/null -w "working tree as $$sha: %{http_code}\n" -X PUT -H 'Content-Type: application/json' \
 			--data-binary @- $$url

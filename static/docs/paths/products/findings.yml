@@ -14,6 +14,7 @@ get:
     - $ref: "../../schemas.yml#/components/parameters/Product"
     - $ref: "../../schemas.yml#/components/parameters/ProjectsShown"
     - $ref: "../../schemas.yml#/components/parameters/Initiative"
+    - $ref: "../../schemas.yml#/components/parameters/Area"
     - $ref: "../../schemas.yml#/components/parameters/Page"
     - $ref: "../../schemas.yml#/components/parameters/Size"
   responses:

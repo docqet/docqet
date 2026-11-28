@@ -15,7 +15,7 @@ type DocqetPalette = {
   concept: { main: string; soft: string };
   /* Personas: a blue of their own, apart from concepts, features and capabilities. */
   persona: { main: string; soft: string };
-  /* Problems: a rose of their own, beside personas in the problem space. */
+  /* Problems: a calm sky blue of their own, beside personas in the problem space: they say why the software exists, so they read as information, never as alarms. */
   problem: { main: string; soft: string };
   /* Constraints: a bronze of their own, apart from problems, for what comes from outside. */
   constraint: { main: string; soft: string };
@@ -102,7 +102,7 @@ const theme = createTheme({
         },
         concept: { main: "#0f766e", soft: "rgb(15 118 110 / 0.09)" },
         persona: { main: "#1d4ed8", soft: "rgb(29 78 216 / 0.08)" },
-        problem: { main: "#be123c", soft: "rgb(190 18 60 / 0.07)" },
+        problem: { main: "#0369a1", soft: "rgb(3 105 161 / 0.08)" },
         constraint: { main: "#8a5a2b", soft: "rgb(138 90 43 / 0.08)" },
         ready: { low: "#6f6982", high: "#047857" },
         area: { bg: "rgb(124 58 237 / 0.045)", border: "rgb(124 58 237 / 0.16)" },
@@ -135,7 +135,7 @@ const theme = createTheme({
         },
         concept: { main: "#2dd4bf", soft: "rgb(45 212 191 / 0.1)" },
         persona: { main: "#60a5fa", soft: "rgb(96 165 250 / 0.12)" },
-        problem: { main: "#fb7185", soft: "rgb(251 113 133 / 0.12)" },
+        problem: { main: "#38bdf8", soft: "rgb(56 189 248 / 0.12)" },
         constraint: { main: "#d6a46c", soft: "rgb(214 164 108 / 0.12)" },
         ready: { low: "#aaa4ba", high: "#34d399" },
         area: { bg: "rgb(167 139 250 / 0.055)", border: "rgb(167 139 250 / 0.2)" },

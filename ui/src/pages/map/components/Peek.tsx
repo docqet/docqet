@@ -10,15 +10,30 @@ import WidgetsOutlinedIcon from "@mui/icons-material/WidgetsOutlined";
 import { ConceptIcon } from "../../../components/Concepts";
 import { Maturity } from "../../../components/maturity/Maturity";
 import { AreaIcon } from "../../../components/names";
+import { ProblemRows } from "../../../components/Problems";
 import { PersonaAvatar, PersonaIcon, personaNameAndRole } from "../../../components/Personas";
 import { ReadinessMark } from "../../../components/Readiness";
 import { docHref, type DocKind } from "../../../routes";
 import { InlineMarkdown } from "../../../components/markdown/Markdown";
 import { GapRiskMark, RiskScore } from "../../../components/risk/RiskScore";
 import { StabilityMark } from "../../../components/stability/StabilityMark";
+import { STEPS_TAB, StepRows } from "../../../components/steps/Steps";
 import { Term } from "../../../components/term/Term";
-import { areaCapabilities, find, pickList, type Capability, type DocqetState, type Exposure, type Gap, type Pick, type RiskAcross } from "../../../state";
-import { gapsAcross, someOf } from "../../../model";
+import {
+  areaCapabilities,
+  find,
+  pickList,
+  type Capability,
+  type Area,
+  type DocqetState,
+  type Feature,
+  type Gap,
+  type Pick,
+  type Problem,
+  type Readiness,
+  type RiskAcross,
+} from "../../../state";
+import { gapsAcross } from "../../../model";
 import { InitiativeTags, initiativesOf } from "../../../components/Initiatives";
 import { panelSx } from "./Canvas";
 
@@ -31,30 +46,36 @@ export const PICK_KINDS: Record<Pick["kind"], { one: string; icon: (size: number
   persona: { one: "Persona", icon: (size) => <PersonaIcon size={size} /> },
 };
 
+/* How many of a persona's problems, and of anything's steps, the peek lists before linking to the rest on their page. */
+const PEEK_PROBLEMS = 4;
+const PEEK_STEPS = 3;
+
 /* A figure in the peek: what it counts, how many, and the tab of its page that lists them. */
 type Figure = { label: string; value: ReactNode; tab: string };
 
 /*
- * What the peek says about one thing: its mark, three figures, and its gaps,
- * riskiest first, as the server scores them: `risk`, null while it's read.
- * `exposure`: that of its capabilities, shown instead of the spread, where it
- * has one. `within`: its capabilities, for the initiatives they're part of.
- * `of`: what its exposure is of, as a phrase, where that isn't its name, as
- * for a persona.
+ * What the peek says about one thing: its mark, three figures, and the
+ * steps that would make it more ready, most first: `readiness`, with `here`,
+ * the capability, feature or area it is, which a step needn't name. A
+ * concept has no readiness, so it has the gaps that say a rule about it
+ * doesn't hold yet instead, riskiest first: `risk`. `within`: its
+ * capabilities, for the initiatives they're part of.
  */
 /* `initiatives`: those it says it's part of; left out, those its capabilities (`within`) are part of. */
 type Summary = {
   name: string;
-  of?: string;
   picture?: ReactNode;
   role?: string | null;
   where?: string;
   mark: ReactNode;
   figures: Figure[];
-  risk: RiskAcross<Gap> | null;
-  exposure?: Exposure;
+  readiness?: Readiness;
+  here?: Capability | Feature | Area;
+  risk?: RiskAcross<Gap>;
   within?: Capability[];
   initiatives?: string[];
+  /* A persona's problems: why what serves them is built. */
+  problems?: Problem[];
 };
 
 const capabilitiesOf = (state: DocqetState, ids: string[]) => ids.flatMap((id) => find(state.capabilities, id) ?? []);
@@ -80,8 +101,8 @@ function summarize(state: DocqetState, at: Pick): Summary | null {
         { label: "Rules held", value: rules.length ? `${held} / ${rules.length}` : 0, tab: "rules" },
         { label: "Personas served", value: c.personas.filter((id) => find(state.personas, id)).length, tab: "overview" },
       ],
-      risk: c.risk,
-      exposure: c.exposure,
+      readiness: c.readiness,
+      here: c,
       within: [c],
     };
   }
@@ -97,8 +118,8 @@ function summarize(state: DocqetState, at: Pick): Summary | null {
         { label: "Steps", value: f.readiness.parts.length, tab: "steps" },
         { label: "Personas served", value: new Set(capabilities.flatMap((c) => c.personas)).size, tab: "personas" },
       ],
-      risk: f.readiness.gaps,
-      exposure: f.exposure,
+      readiness: f.readiness,
+      here: f,
       within: capabilities,
     };
   }
@@ -122,8 +143,8 @@ function summarize(state: DocqetState, at: Pick): Summary | null {
         { label: "Capabilities", value: capabilities.length, tab: "features" },
         { label: "Steps", value: d.readiness.parts.length, tab: "steps" },
       ],
-      risk: d.readiness.gaps,
-      exposure: d.exposure,
+      readiness: d.readiness,
+      here: d,
       within: capabilities,
     };
   }
@@ -149,19 +170,17 @@ function summarize(state: DocqetState, at: Pick): Summary | null {
   const { name, role } = personaNameAndRole(p);
   return {
     name,
-    of: `what serves ${name}`,
     role,
     picture: <PersonaAvatar persona={p} size={40} />,
     initiatives: p.initiatives,
+    problems: p.problems.flatMap((id) => find(state.problems, id) ?? []),
     mark: <ReadinessMark readiness={p.readiness} of={`Readiness for ${name}`} />,
     figures: [
       { label: "Capabilities", value: capabilities.length, tab: "serves" },
       { label: "Features", value: p.features.length, tab: "readiness" },
       { label: "Steps", value: p.readiness.parts.length, tab: "steps" },
     ],
-    /* Only what someone using the product would notice: their capabilities' own gaps, each scored on what serves them. */
-    risk: someOf(p.readiness.gaps, (g) => capabilities.some((c) => c.open.gaps.includes(g))),
-    exposure: p.exposure,
+    readiness: p.readiness,
     within: capabilities,
   };
 }
@@ -170,7 +189,9 @@ function summarize(state: DocqetState, at: Pick): Summary | null {
  * A slim panel at the right of the map, for whatever was clicked on it: a
  * glance at what it is, not all of it. The same for every kind: its kind,
  * name and level, maturity or readiness, its one sentence, three figures,
- * each linking to where its page lists them, its three riskiest gaps, and the
+ * each linking to where its page lists them, a persona's problems, which say
+ * why what serves them is built, the three steps that would make it most
+ * ready (a concept's three riskiest gaps instead), and the
  * way to its page, where the rest is. It can filter the map to itself. Esc or
  * its close button closes it. On a phone, it's a sheet across the bottom of
  * the map instead, which `ref` lets the map keep what it shows above.
@@ -209,6 +230,9 @@ export default function Peek({
   const page = (tab?: string) => docHref(at.kind as DocKind, at.id, tab);
   const risk = s.risk;
   const riskiest = risk?.items.slice(0, 3) ?? [];
+  const readiness = s.readiness;
+  const problems = s.problems ?? [];
+  const someProblems = problems.slice(0, PEEK_PROBLEMS);
 
   return (
     <Box component="aside" ref={ref} sx={[panelSx, peekSx]} data-no-pan aria-label={`${kind.one}: ${s.name}`}>
@@ -255,12 +279,42 @@ export default function Peek({
         ))}
       </Box>
 
+      {someProblems.length ? (
+        <section>
+          <Box component="h3" sx={{ mb: 0.25, typography: "overline", color: "text.disabled" }}>
+            Their <Term id="problem">problems</Term>
+          </Box>
+          <Box sx={{ "& > ul": { mb: 0 } }}>
+            <ProblemRows problems={someProblems} bare />
+          </Box>
+          {problems.length > someProblems.length ? (
+            <Box component="a" sx={[linkSx, { display: "inline-block", mt: 0.75, fontSize: 12.5 }]} href={page("problems")}>
+              All {problems.length} problems
+            </Box>
+          ) : null}
+        </section>
+      ) : null}
+
+      {readiness ? (
+        <section>
+          <Box component="h3" sx={{ mb: 0.25, typography: "overline", color: "text.disabled" }}>
+            Biggest <Term id="step">steps</Term>
+          </Box>
+          <StepRows readiness={readiness} limit={PEEK_STEPS} here={s.here} brief />
+          {readiness.steps.length > PEEK_STEPS ? (
+            <Box component="a" sx={[linkSx, { display: "inline-block", mt: 0.75, fontSize: 12.5 }]} href={page(STEPS_TAB)}>
+              See all steps
+            </Box>
+          ) : null}
+        </section>
+      ) : null}
+
       {risk && riskiest.length ? (
         <section>
           <Box component="h3" sx={{ display: "flex", alignItems: "center", gap: 0.75, mb: 0.75, typography: "overline", color: "text.disabled" }}>
             Riskiest <Term id="gap">gaps</Term>
             <Box component="span" sx={{ display: "inline-flex", letterSpacing: 0, textTransform: "none" }}>
-              <RiskScore risk={risk} exposure={s.exposure} of={s.of ?? s.name} />
+              <RiskScore risk={risk} of={s.name} />
             </Box>
           </Box>
           <Box component="ul" sx={{ display: "flex", flexDirection: "column" }}>
@@ -282,7 +336,7 @@ export default function Peek({
             ))}
           </Box>
           {risk.items.length > riskiest.length ? (
-            <Box component="a" sx={[linkSx, { display: "inline-block", mt: 0.5, fontSize: 12.5 }]} href={page("steps")}>
+            <Box component="a" sx={[linkSx, { display: "inline-block", mt: 0.5, fontSize: 12.5 }]} href={page("rules")}>
               All {risk.items.length} gaps
             </Box>
           ) : null}

@@ -14,6 +14,7 @@ get:
     - $ref: "../../schemas.yml#/components/parameters/DocID"
     - $ref: "../../schemas.yml#/components/parameters/ProjectsShown"
     - $ref: "../../schemas.yml#/components/parameters/Initiative"
+    - $ref: "../../schemas.yml#/components/parameters/Area"
   responses:
     "200":
       description: The persona.

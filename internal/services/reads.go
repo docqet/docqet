@@ -78,10 +78,12 @@ func (s *ReadService) Products(ctx context.Context) ([]ProductSummary, error) {
 
 // Scope narrows what a read shows. Projects, when set, shows only those of
 // the product's projects. Initiative, when set, shows only what's part of
-// it, as the initiative concept says.
+// it, as the initiative concept says. Areas, when set, shows only what's in
+// those areas. Set together, it shows what's in all of them.
 type Scope struct {
 	Projects   []string
 	Initiative string
+	Areas      []string
 }
 
 // View is a product as one read shows it: its projects' states, narrowed to
@@ -93,8 +95,8 @@ type View struct {
 }
 
 // View returns a product put together within scope, or ErrProductNotFound,
-// or ErrInvalidScope for a project that isn't the product's or an
-// initiative that isn't showing.
+// or ErrInvalidScope for a project that isn't the product's, or an
+// initiative or area that isn't showing.
 func (s *ReadService) View(ctx context.Context, product string, scope Scope) (*View, error) {
 	products, err := s.Products(ctx)
 	if err != nil {
@@ -116,7 +118,14 @@ func (s *ReadService) View(ctx context.Context, product string, scope Scope) (*V
 		}
 		states = chosen
 	}
-	states = combine.ScopeToInitiative(states, scope.Initiative)
+	for _, a := range scope.Areas {
+		if !slices.ContainsFunc(states, func(st *state.State) bool {
+			return slices.ContainsFunc(st.Areas, func(x state.Area) bool { return x.ID == a })
+		}) {
+			return nil, fmt.Errorf("%w: %s isn't showing", ErrInvalidScope, state.DocRef(state.TypeArea, a))
+		}
+	}
+	states = combine.Narrow(states, combine.Lens{Initiative: scope.Initiative, Areas: scope.Areas})
 	v := &View{Product: combine.Combine(states), States: states}
 	if scope.Initiative != "" && v.Initiative(scope.Initiative) == nil {
 		return nil, fmt.Errorf("%w: %s isn't showing", ErrInvalidScope, state.DocRef(state.TypeInitiative, scope.Initiative))

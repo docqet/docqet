@@ -8,7 +8,7 @@ import Popover from "@mui/material/Popover";
 import type { Theme } from "@mui/material/styles";
 import type { SystemStyleObject } from "@mui/system";
 import { NAMES } from "../../../components/names";
-import { InitiativeIcon } from "../../../components/shell/ScopeFilter";
+import { InitiativeIcon } from "../../../components/shell/Lenses";
 import { withParam } from "../../../routes";
 import type { DocqetState } from "../../../state";
 import { scopeChoices, type Scope, type ScopeChoice, type ScopeKind } from "./leftScope";

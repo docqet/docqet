@@ -510,12 +510,13 @@ func build[T, R any](items []T, resource func(T) R) []R {
 	return out
 }
 
-// view returns the product the path names, put together within ?project=
-// and ?initiative=. It writes the error and returns false when it can't.
+// view returns the product the path names, put together within ?project=,
+// ?initiative= and ?area=. It writes the error and returns false when it can't.
 // docqet:implements capability:initiative-scope
+// docqet:implements capability:area-scope
 func (h *ProductsHandler) view(w http.ResponseWriter, r *http.Request) (*services.View, bool) {
 	query := r.URL.Query()
-	scope := services.Scope{Projects: splitList(query.Get("project")), Initiative: query.Get("initiative")}
+	scope := services.Scope{Projects: splitList(query.Get("project")), Initiative: query.Get("initiative"), Areas: splitList(query.Get("area"))}
 	v, err := h.reads.View(r.Context(), chi.URLParam(r, "product"), scope)
 	if err != nil {
 		h.fail(w, r, err)

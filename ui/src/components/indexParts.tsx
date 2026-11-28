@@ -9,7 +9,7 @@ import WidgetsOutlinedIcon from "@mui/icons-material/WidgetsOutlined";
 import { ConceptIcon } from "./Concepts";
 import { ConstraintIcon, AreaIcon, ProblemIcon } from "./names";
 import { PersonaAvatar, PersonaIcon } from "./Personas";
-import { InitiativeIcon } from "./shell/ScopeFilter";
+import { InitiativeIcon } from "./shell/Lenses";
 import { GapIcon, LEFT_KINDS, LeftMark, type LeftKind } from "./left/LeftMark";
 import Tooltip from "@mui/material/Tooltip";
 import { docHref, type DocKind } from "../routes";

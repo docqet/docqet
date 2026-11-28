@@ -107,7 +107,7 @@ export const TERMS: Record<TermId, TermEntry> = {
   initiative: {
     name: "Initiative",
     means:
-      "A named body of work, such as the MVP or what comes after it. It names the personas its work is for, and capabilities say which initiatives they're part of. Choosing a scope shows everything, or one initiative, and every number counts only what's showing.",
+      "A named body of work, such as the MVP or what comes after it. It names the personas its work is for, and capabilities say which initiatives they're part of. Seen through one initiative as a lens, alone or with some areas, every page and number counts only what's in it.",
     more: "Busy season, in Hotel Bookings: group bookings, the waitlist and room status, across two features. Unlike a feature, it's a stretch of work, not a lasting part of the product.",
   },
   mechanism: {

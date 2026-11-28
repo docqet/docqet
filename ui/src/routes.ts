@@ -6,7 +6,7 @@ import type { PageAt } from "./state";
  * and back and forward work: a section of the side nav, as `?view=features`,
  * or one doc's page, as `?capability=deposits`, either with `&tab=rules` for
  * one of its tabs. The product, projects and scope showing ride along as
- * `?product=<id>&project=<id>,<id>&scope=<initiative id>`.
+ * `?product=<id>&project=<id>,<id>&scope=<initiative id>&areas=<id>,<id>`.
  * With no view or doc named, it's the overview.
  *
  * Every link in the app is a plain `<a href="?…">`. The shell catches clicks
@@ -96,7 +96,7 @@ export function routeOf(search: string): Route {
 export function showingParams(search = window.location.search): URLSearchParams {
   const now = new URLSearchParams(search);
   const params = new URLSearchParams();
-  for (const key of ["product", "project", "scope"]) {
+  for (const key of ["product", "project", "scope", "areas"]) {
     const value = now.get(key);
     if (value) params.set(key, value);
   }

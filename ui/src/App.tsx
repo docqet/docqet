@@ -24,7 +24,7 @@ import PersonaView from "./pages/personas/View";
 import ProblemView from "./pages/problems/View";
 import ConstraintView from "./pages/constraints/View";
 import TechnicalView from "./pages/built/View";
-import type { ProductChoice } from "./components/shell/ProductFilter";
+import type { ProductChoice } from "./components/shell/ProductPicker";
 import { navigate, routeOf, useSearch, type Route } from "./routes";
 import Alert from "@mui/material/Alert";
 import AlertTitle from "@mui/material/AlertTitle";
@@ -36,7 +36,8 @@ import { ReadError, useDelayed } from "./components/ReadFallback";
 import { ShellSkeleton } from "./components/shell/ShellSkeleton";
 import { loadProduct, useRead } from "./model";
 import { listProducts, type ProductResource } from "./services/docqet/products";
-import { scopeOf, scopeParam } from "./scope";
+import { scopeOf } from "./scope";
+import { listAreas } from "./services/docqet/areas";
 import Shell from "./components/shell/Shell";
 import type { DocqetState, Product } from "./state";
 
@@ -56,9 +57,9 @@ const choiceOf = (p: ProductResource): ProductChoice => ({
 /*
  * Docqet: one product's projects at a time, in the shell's frame, at the view
  * or doc page the address names, all of it read from the server's API. The
- * page can be filtered to some of the product's projects, and to one
- * initiative; the address says which, and the server narrows what it serves
- * to them.
+ * page can be seen through lenses: some of the product's projects, one
+ * initiative and some areas. The address says which, and the server narrows
+ * what it serves to them.
  */
 export default function App() {
   const search = useSearch();
@@ -87,10 +88,14 @@ export default function App() {
   }, [product, wanted]);
   /* Some of the product's projects, or all of them, as the server is asked for them. */
   const projects = chosen.length === product?.projects.length ? "" : chosen.join(",");
-  const initiative = scopeParam(scope);
-  const loaded = useRead(product ? `${product.id}|${projects}|${initiative ?? ""}` : null, (signal) =>
-    loadProduct({ product: product!.id, projects: projects ? projects.split(",") : [], initiative }, signal),
+  const { initiative, areas } = scope;
+  const loaded = useRead(product ? `${product.id}|${projects}|${initiative ?? ""}|${areas.join(",")}` : null, (signal) =>
+    loadProduct({ product: product!.id, projects: projects ? projects.split(",") : [], initiative, areas }, signal),
   );
+  /* Every area of the product, through no lens, to choose areas from: once some are chosen, what's read holds only those. Only the projects showing offer theirs. */
+  const areaChoices = useRead(product ? `areas|${product.id}` : null, (signal) =>
+    listAreas({ product: product!.id, projects: [], initiative: null, areas: [] }, signal),
+  ).data;
   /*
    * What shows: the product as read for what's showing, or, while another
    * set of its projects or another initiative is read, what was showing
@@ -115,6 +120,11 @@ export default function App() {
     if (productId !== product?.id) for (const key of [...params.keys()]) if (key !== "view") params.delete(key);
     params.delete("product");
     params.delete("project");
+    /* An area chosen that none of the projects left has goes, since the server would refuse it. */
+    const left = new Set(projects.length ? projects : of.projects.map((p) => p.id));
+    const kept = areas.filter((id) => areaChoices?.find((a) => a.id === id)?.from.some((c) => left.has(c.project)) ?? true);
+    if (productId === product?.id && kept.length) params.set("areas", kept.join(","));
+    else params.delete("areas");
     if (products.length > 1) params.set("product", productId);
     if (projects.length) params.set("project", projects.join(","));
     navigate(params.size ? `?${params}` : window.location.pathname);
@@ -160,6 +170,7 @@ export default function App() {
       product={product}
       products={products}
       scope={scope}
+      areas={(areaChoices ?? []).filter((a) => a.from.some((c) => chosen.includes(c.project)))}
       route={route}
       onProduct={(id) => choose(id)}
       onProjects={(ids) => choose(product.id, ids)}

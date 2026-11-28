@@ -12,17 +12,8 @@ solves:
   - problem:newcomers-cant-find-their-way
   - problem:no-shared-picture-of-how-its-built
 included-in: [initiative:why-first-class]
-uses: [concept:area, concept:feature, concept:capability, concept:persona]
+uses: [concept:area, concept:feature, concept:capability, concept:persona, concept:problem]
 gaps:
-  - id: no-problems
-    name: Problems aren't on it
-    impact: inconvenient
-    likelihood: certain
-    reach: most
-    description: >-
-      The map shows personas beside capabilities, but not the problems
-      between them, so it can't show which pain each capability answers, or
-      which pains nothing answers.
   - id: no-technical-layer
     name: How it's built isn't on it
     impact: inconvenient
@@ -40,4 +31,18 @@ gaps:
     description: >-
       Picking a problem, persona or initiative doesn't light up everything in
       it across features, so seeing what serves one means reading every card.
+tradeoffs:
+  - id: problems-off-the-canvas
+    name: Problems aren't drawn on the canvas
+    description: >-
+      Problems aren't cards on the map. Personas link straight to the
+      capabilities that serve them, worked out through the problems those
+      solve, and a persona's peek lists their problems.
+    benefit: >-
+      The map stays readable: drawn on it, problems and the lines through
+      them were too much.
+    drawback: >-
+      The canvas alone can't show which problem each capability answers, or
+      which problems nothing answers yet; that takes a persona's peek or a
+      problem's page.
 ---

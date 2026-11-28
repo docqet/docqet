@@ -1554,6 +1554,16 @@ components:
       schema:
         type: string
         example: mvp
+    Area:
+      name: area
+      in: query
+      required: false
+      description: >-
+        Show only what's in these areas, by ID, comma-separated. With
+        `?initiative=`, only what's in both.
+      schema:
+        type: string
+        example: guest-stays,payments
     For:
       name: for
       in: query
