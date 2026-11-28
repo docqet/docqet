@@ -4,7 +4,7 @@ import BoltOutlinedIcon from "@mui/icons-material/BoltOutlined";
 import ExtensionOutlinedIcon from "@mui/icons-material/ExtensionOutlined";
 import GavelOutlinedIcon from "@mui/icons-material/GavelOutlined";
 import HubOutlinedIcon from "@mui/icons-material/HubOutlined";
-import SentimentDissatisfiedOutlinedIcon from "@mui/icons-material/SentimentDissatisfiedOutlined";
+import ReportOutlinedIcon from "@mui/icons-material/ReportOutlined";
 import WidgetsOutlinedIcon from "@mui/icons-material/WidgetsOutlined";
 import { PersonaIcon } from "./Personas";
 import { type TechnicalKind, type RuleStanding } from "../state";
@@ -36,7 +36,7 @@ export const plural = (n: number, one: string, many: string) => `${n} ${n === 1 
 
 /* A problem's mark, wherever one is named. */
 export function ProblemIcon({ size = 16 }: { size?: number }) {
-  return <SentimentDissatisfiedOutlinedIcon sx={{ fontSize: size, flex: "none", color: "problem.main" }} />;
+  return <ReportOutlinedIcon sx={{ fontSize: size, flex: "none", color: "problem.main" }} />;
 }
 
 /* A constraint's mark, wherever one is named. */
