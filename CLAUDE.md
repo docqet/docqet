@@ -19,6 +19,10 @@ explains it, and `docs/architecture/` says how it's built.
   the kit in the same commit.
 - **Use the command you're building.** Run `go run ./cmd/docqet` rather than
   an installed `docqet` when the change is to the command itself.
+- **Don't open a browser unless asked.** That includes the Playwright tools.
+  Open one only when the user asks or a skill you're running needs it, such
+  as `qa`, `ux` or `use`. Otherwise say what to check, such as the URL and
+  what should appear there, and let the user verify it and report back.
 - Run `make check` before committing.
 
 <!-- docqet-kit:start -->
