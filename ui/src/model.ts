@@ -682,27 +682,6 @@ export function useStatusFor(state: DocqetState, forRef: string | null, initiati
   });
 }
 
-/* A gap among the capabilities a for names: what it puts at stake there, and where it scores highest. */
-export type GapWithin = { gap: Gap; score: number; verdict: Verdict; on: RiskOn | null };
-
-/*
- * The gaps that show on the capabilities a for names, riskiest there first,
- * each scored there, as the server works them out: what's open for a persona,
- * a project or any other doc. With no for, nothing is read.
- */
-export function useGapsFor(state: DocqetState, forRef: string | null): Read<GapWithin[]> {
-  return useRead(forRef ? `${idOf(state)}|${forRef}` : null, async (signal) => {
-    const list = await listGaps(state.showing, { for: forRef!, sort: "risk" }, signal);
-    const byId = new Map(state.gaps.map((g) => [g.id, g]));
-    return list.flatMap((r) => {
-      const gap = byId.get(r.id);
-      const w = r.within;
-      if (!gap || !w) return [];
-      return [{ gap, score: w.score, verdict: w.verdict as Verdict, on: gap.risk.on.find((o) => o.capability.id === w.capability) ?? null }];
-    });
-  });
-}
-
 /*
  * Some of the server's scored gaps, as one: riskiest first, the highest score
  * of them and its verdict, and how many fall in each verdict. It works out no

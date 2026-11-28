@@ -216,11 +216,7 @@ export default function OverviewPage({ state }: { state: DocqetState; route: Rou
         </Section>
       ) : null}
 
-      <Section
-        title="Riskiest gaps"
-        count={state.gaps.length}
-        aside={state.gaps.length > riskiest.length ? <a href={sectionHref("steps", { tab: "gaps" })}>See all →</a> : null}
-      >
+      <Section title="Riskiest gaps" count={state.gaps.length}>
         {riskiest.length ? (
           <ul>
             {riskiest.map((g) => (

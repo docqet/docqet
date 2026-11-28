@@ -29,8 +29,8 @@ capabilities its readiness does.
 
 It replaces what was shown as what's left everywhere: a list of every open
 gap and decision says what's open, not what would help, and what's left
-read as a finish line. Every open gap and decision is still listed, under
-the steps.
+read as a finish line. Every open gap and decision is still listed with
+what it's on.
 
 It's not a finish line or a to-do list. Software that keeps growing is never
 done, and readiness is a recommendation that people judge. Steps say

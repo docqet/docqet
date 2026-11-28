@@ -267,7 +267,7 @@ function SideNav({ state, at, onGo }: { state: DocqetState; at: Section; onGo: (
               section: "steps",
               label: "Steps",
               icon: <TrendingUpRoundedIcon />,
-              question: "What would make it more ready, with every gap and open decision",
+              question: "What would make it more ready",
               count: stepCount(state.status.readiness),
             },
             { section: "decided", label: "Decided", icon: <TaskAltRoundedIcon />, question: "Tradeoffs and non-goals", count: state.tradeoffs.length },

@@ -8,7 +8,7 @@ import { SubjectLink } from "../../components/SubjectLink";
 import { TradeoffRows } from "../../components/TradeoffRows";
 import Box from "@mui/material/Box";
 import { groupHeadSx, groupSx, introSx } from "../steps/List";
-import { visuallyHidden } from "../steps/components/ScopePicker";
+import { visuallyHiddenSx } from "../../components/indexParts";
 
 /*
  * What we chose on purpose, none of it left to do: tradeoffs, each with the
@@ -80,7 +80,7 @@ function TradeoffsTab({ state, tradeoffs }: { state: DocqetState; tradeoffs: Tra
           ]}
         />
         {/* How many the choice leaves, said aloud as it changes. */}
-        <Box component="span" aria-live="polite" sx={visuallyHidden}>
+        <Box component="span" aria-live="polite" sx={visuallyHiddenSx}>
           {`${shown.length} of ${tradeoffs.length} tradeoffs`}
         </Box>
       </Box>
