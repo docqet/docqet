@@ -10,7 +10,7 @@ import FilterListRoundedIcon from "@mui/icons-material/FilterListRounded";
 import Canvas, { panelSx, type CanvasHandle } from "./components/Canvas";
 import { mapGroups, mapItems, tidyMap } from "./components/FeatureMap";
 import Peek, { PICK_KINDS, linkSx } from "./components/Peek";
-import { LENSES, quarterId, type Lens } from "./components/lenses";
+import { COLORINGS, quarterId, type Coloring } from "./components/coloring";
 import { navigate, useSearch } from "../../routes";
 import {
   READINESS_BANDS,
@@ -102,7 +102,7 @@ export default function MapPage({ state, layoutKey }: { state: DocqetState; layo
   useEffect(() => focusPeek(), [peek?.kind, peek?.id]);
 
   /* What the cards are colored by. */
-  const [lens, setLens] = useState<Lens>("readiness");
+  const [coloring, setColoring] = useState<Coloring>("readiness");
   /* The capabilities lit on the map: those using the concept or serving the persona the peek has open. */
   const litBy: Pick | null = peek && (peek.kind === "concept" || peek.kind === "persona") ? peek : null;
   const lit = useMemo(
@@ -129,10 +129,15 @@ export default function MapPage({ state, layoutKey }: { state: DocqetState; layo
         clearUnder={peek && phone ? sheet : undefined}
         fitKey={`${showing}|${filters.map((f) => `${f.kind}:${f.id}`).join(",")}`}
         links={links}
-        sx={[lensSx(lens), litSx(lit, litBy?.kind === "persona" ? "persona" : "concept"), focusSx(peek), filtered ? fadedSx(filtered.capabilities) : null]}
+        sx={[
+          coloringSx(coloring),
+          litSx(lit, litBy?.kind === "persona" ? "persona" : "concept"),
+          focusSx(peek),
+          filtered ? fadedSx(filtered.capabilities) : null,
+        ]}
       />
       <Box ref={header} sx={[topSx, peek ? { right: { sm: PEEK_ROOM } } : null]}>
-        <LensBar lens={lens} onLens={setLens} />
+        <ColorByBar coloring={coloring} onColoring={setColoring} />
         {filters.length ? <FilterBar state={state} filters={filters} onOpen={open} onRemove={toggleFilter} onClear={() => setFilters([])} /> : null}
       </Box>
       {peek ? (
@@ -144,8 +149,8 @@ export default function MapPage({ state, layoutKey }: { state: DocqetState; layo
           onClose={close}
           filtering={filters.some((f) => same(f, peek))}
           onFilter={() => toggleFilter(peek)}
-          lens={lens}
-          onLens={setLens}
+          coloring={coloring}
+          onColoring={setColoring}
         />
       ) : null}
     </>
@@ -188,7 +193,7 @@ const BAND_COLOR: Record<RiskBand["id"], (t: Theme) => string> = {
 };
 
 /*
- * Each lens tints rows, and the cards of capabilities in no feature, by its
+ * Each coloring tints rows, and the cards of capabilities in no feature, by its
  * own data attribute on them (see `line` in FeatureMap), each value in its
  * color: a bar at the left, and a wash unless `bare`. Tinted under the card's
  * own background, and at a lower specificity than hovering or what the peek
@@ -211,11 +216,11 @@ function tints(attr: string, values: { id: string; color: (t: Theme) => string; 
 }
 
 /*
- * By lens: readiness by its quarter, in its own colors, each the middle of
+ * By coloring: readiness by its quarter, in its own colors, each the middle of
  * its quarter; maturity by each capability's level, in the level's color;
  * exposure by its band, low exposure getting the bar alone.
  */
-const TINTS: Record<Lens, SystemStyleObject<Theme>> = {
+const TINTS: Record<Coloring, SystemStyleObject<Theme>> = {
   readiness: tints(
     "data-readiness",
     READINESS_BANDS.map((b) => ({ id: quarterId(b), color: readinessColor(b.from + 12.5) })),
@@ -231,16 +236,16 @@ const TINTS: Record<Lens, SystemStyleObject<Theme>> = {
 };
 
 /*
- * Each lens shows only its own marks on the canvas, and tints by its own.
+ * Each coloring shows only its own marks on the canvas, and tints by its own.
  * The peek shows all three, and a persona's readiness always shows on their
  * card. Nothing to show, such as no gaps or only drafts, takes no room.
  */
-function lensSx(lens: Lens): SystemStyleObject<Theme> {
-  const hidden = LENSES.filter((l) => l.id !== lens).map((l) => `& .lens-${l.id}`);
+function coloringSx(coloring: Coloring): SystemStyleObject<Theme> {
+  const hidden = COLORINGS.filter((l) => l.id !== coloring).map((l) => `& .shows-${l.id}`);
   return {
-    "& .lens-risk:empty": { display: "none" },
+    "& .shows-risk:empty": { display: "none" },
     [hidden.join(", ")]: { display: "none !important" },
-    ...TINTS[lens],
+    ...TINTS[coloring],
   };
 }
 
@@ -286,23 +291,24 @@ function isPick(state: DocqetState, pick: Pick): boolean {
   return pickList(state, pick.kind).some((d) => d.id === pick.id);
 }
 
-/* The rings and pies in a lens's legend, each filled to the top of its band. */
+/* The rings and pies in a coloring's legend, each filled to the top of its band. */
 const LEGEND_RING = 14;
 
 /*
- * What the map shows, floating over the top left of the canvas: one view at
- * a time, as a segmented control, with what each color means beside it.
+ * What the map is colored by, floating over the top left of the canvas: one
+ * at a time, as a segmented control, with what each color means beside it.
+ * It's how things are shown, not which, so it's never called a scope.
  */
-function LensBar({ lens, onLens }: { lens: Lens; onLens: (lens: Lens) => void }) {
+function ColorByBar({ coloring, onColoring }: { coloring: Coloring; onColoring: (coloring: Coloring) => void }) {
   return (
     <Box
       sx={[panelSx, { display: "flex", flexWrap: "wrap", alignItems: "center", gap: "6px 10px", p: "4px 6px 4px 10px", maxWidth: "100%" }]}
       data-no-pan
       role="group"
-      aria-label="Show on the map"
+      aria-label="Color the map by"
     >
       <Box component="span" sx={{ fontSize: 12.5, color: "text.secondary" }}>
-        Show
+        Color by
       </Box>
       <Box
         component="span"
@@ -314,23 +320,23 @@ function LensBar({ lens, onLens }: { lens: Lens; onLens: (lens: Lens) => void })
           bgcolor: (t) => `color-mix(in srgb, ${t.vars.palette.text.primary} 5%, transparent)`,
         }}
       >
-        {LENSES.map((l) => (
+        {COLORINGS.map((l) => (
           <Tooltip key={l.id} title={l.tip}>
-            <Box component="button" type="button" sx={choiceSx} aria-pressed={lens === l.id} onClick={() => onLens(l.id)}>
+            <Box component="button" type="button" sx={choiceSx} aria-pressed={coloring === l.id} onClick={() => onColoring(l.id)}>
               {l.label}
             </Box>
           </Tooltip>
         ))}
       </Box>
       <Box component="span" sx={legendSx}>
-        {lens === "readiness"
+        {coloring === "readiness"
           ? READINESS_BANDS.map((b) => (
               <span key={b.name}>
                 <Pie percent={b.from + 25} size={LEGEND_RING} sx={{ color: readinessColor(b.from + 12.5) }} />
                 {b.name}
               </span>
             ))
-          : lens === "risk"
+          : coloring === "risk"
             ? RISK_BANDS.map((b) => (
                 <span key={b.id}>
                   <RiskRing percent={b.from + 25} size={LEGEND_RING} figure={false} band={b.id} />
@@ -348,7 +354,7 @@ function LensBar({ lens, onLens }: { lens: Lens; onLens: (lens: Lens) => void })
   );
 }
 
-/* One of the lens bar's choices. */
+/* One of the coloring bar's choices. */
 const choiceSx: SystemStyleObject<Theme> = {
   font: "inherit",
   fontSize: 12.5,
@@ -377,7 +383,7 @@ const legendSx: SystemStyleObject<Theme> = {
 
 /*
  * The filters the map has, as a row of its own across the top of the
- * canvas, under the lens bar: each one's name, which peeks at it, and its ×,
+ * canvas, under the coloring bar: each one's name, which peeks at it, and its ×,
  * which takes it away, or all of them. Filters are only set from the peek,
  * for what it's showing.
  */

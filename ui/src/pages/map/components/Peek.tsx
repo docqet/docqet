@@ -37,7 +37,7 @@ import {
 import { gapsAcross } from "../../../model";
 import { InitiativeTags, initiativesOf } from "../../../components/Initiatives";
 import { panelSx } from "./Canvas";
-import { LENSES, type Lens } from "./lenses";
+import { COLORINGS, type Coloring } from "./coloring";
 
 /* Each kind's icon and name, as the peek and the map's filter bar say them. */
 export const PICK_KINDS: Record<Pick["kind"], { one: string; icon: (size: number) => ReactNode }> = {
@@ -187,7 +187,7 @@ function summarize(state: DocqetState, at: Pick): Summary | null {
  * A slim panel at the right of the map, for whatever was clicked on it: a
  * glance at what it is, not all of it. The same for every kind, and
  * whatever the map is colored by: its kind, name, where it stands (its
- * readiness, maturity and exposure, the map's lens picked out), its one
+ * readiness, maturity and exposure, the map's coloring picked out), its one
  * sentence, three figures,
  * each linking to where its page lists them, a persona's problems, which say
  * why what serves them is built, the three steps that would make it most
@@ -202,8 +202,8 @@ export default function Peek({
   onClose,
   filtering,
   onFilter,
-  lens,
-  onLens,
+  coloring,
+  onColoring,
   ref,
 }: {
   state: DocqetState;
@@ -213,8 +213,8 @@ export default function Peek({
   filtering: boolean;
   onFilter: () => void;
   /* What the map's cards are colored by, picked out where it stands, and coloring them by another. */
-  lens: Lens;
-  onLens: (lens: Lens) => void;
+  coloring: Coloring;
+  onColoring: (coloring: Coloring) => void;
   ref?: Ref<HTMLElement>;
 }) {
   /* Esc closes it, unless it's closing a popover or clearing the search. */
@@ -266,8 +266,8 @@ export default function Peek({
       <InitiativeTags state={state} ids={s.initiatives ?? initiativesOf(state, s.within ?? [])} block />
       {readiness ? (
         <Standing
-          lens={lens}
-          onLens={onLens}
+          coloring={coloring}
+          onColoring={onColoring}
           marks={{
             readiness: <ReadinessMark readiness={readiness} of={`Readiness ${at.kind === "persona" ? "for" : "of"} ${s.name}`} inButton />,
             stability: s.mark,
@@ -386,18 +386,18 @@ export default function Peek({
  * colored by is picked out, so the peek reads with the canvas; each of the
  * others colors them by itself.
  */
-function Standing({ lens, onLens, marks }: { lens: Lens; onLens: (lens: Lens) => void; marks: Record<Lens, ReactNode> }) {
+function Standing({ coloring, onColoring, marks }: { coloring: Coloring; onColoring: (coloring: Coloring) => void; marks: Record<Coloring, ReactNode> }) {
   return (
     <Box role="group" aria-label="Where it stands" sx={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 0.75 }}>
-      {LENSES.map((l) => (
+      {COLORINGS.map((l) => (
         <Box
           key={l.id}
           component="button"
           type="button"
           sx={standingSx}
-          aria-pressed={lens === l.id}
-          aria-label={lens === l.id ? `${l.label}: the map is colored by it` : `Color the map by ${l.label.toLowerCase()}`}
-          onClick={() => onLens(l.id)}
+          aria-pressed={coloring === l.id}
+          aria-label={coloring === l.id ? `${l.label}: the map is colored by it` : `Color the map by ${l.label.toLowerCase()}`}
+          onClick={() => onColoring(l.id)}
         >
           <Box component="span" sx={{ fontSize: 11.5, lineHeight: 1.3, fontWeight: 500, color: "text.secondary" }}>
             {l.label}

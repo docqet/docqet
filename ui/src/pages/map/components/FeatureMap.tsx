@@ -12,7 +12,7 @@ import { PersonaCard } from "../../../components/Personas";
 import { ProjectIcon } from "../../../components/shell/ProductPicker";
 import { RiskScore } from "../../../components/risk/RiskScore";
 import { ReadinessMark } from "../../../components/Readiness";
-import { quarterId } from "./lenses";
+import { quarterId } from "./coloring";
 import {
   areaGroup,
   capabilityCard,
@@ -46,8 +46,8 @@ const ROW_RING = 22;
 /*
  * A capability's line on a card: its name, any contradiction, its readiness,
  * the exposure from its gaps, and its level. `data` is what each of the map's
- * lenses tints its row or card by: its readiness's quarter, its level, and
- * its exposure's band, as View's lens styles read them. Clicking it opens it
+ * colorings tints its row or card by: its readiness's quarter, its level, and
+ * its exposure's band, as View's coloring styles read them. Clicking it opens it
  * in the peek.
  */
 function line(state: DocqetState, c: Capability) {
@@ -60,7 +60,7 @@ function line(state: DocqetState, c: Capability) {
       <>
         <ContradictionHint messages={contradictions} />
         <ReadinessMarks readiness={c.readiness} of={c.name} size={ROW_RING} />
-        <span className="lens-risk">
+        <span className="shows-risk">
           <RiskScore risk={risk} exposure={exposure} of={c.name} size={ROW_RING} inButton />
         </span>
       </>
@@ -237,12 +237,12 @@ export function mapGroups(state: DocqetState, onOpen: (pick: Pick) => void): Can
               ) : null}
             </Box>
           </Tooltip>
-          <Box component="span" sx={{ display: "contents", "& > :is(.lens-risk, .lens-readiness)": areaEndSx }} data-no-pan>
+          <Box component="span" sx={{ display: "contents", "& > :is(.shows-risk, .shows-readiness)": areaEndSx }} data-no-pan>
             <ReadinessMarks readiness={area.readiness} of={area.name} size={24} />
             <AreaMarks risk={area.readiness.gaps} exposure={area.exposure} of={area.name} />
           </Box>
           {area.maturity !== null ? (
-            <Box component="span" className="lens-stability" sx={areaEndSx} data-no-pan>
+            <Box component="span" className="shows-stability" sx={areaEndSx} data-no-pan>
               <MaturityRing
                 progress={area.maturity}
                 subject="area"
@@ -273,7 +273,7 @@ export function mapGroups(state: DocqetState, onOpen: (pick: Pick) => void): Can
 
 const ellipsisSx: SystemStyleObject<Theme> = { minWidth: 0, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" };
 
-/* At the right of the area's line, as what the map shows sits at the right of every card and row: only the lens's own shows, so only it takes the room. */
+/* At the right of the area's line, as what the map shows sits at the right of every card and row: only the coloring's own shows, so only it takes the room. */
 const areaEndSx: SystemStyleObject<Theme> = { flex: "none", ml: "auto", cursor: "default" };
 
 /*
@@ -286,7 +286,7 @@ const areaEndSx: SystemStyleObject<Theme> = { flex: "none", ml: "auto", cursor: 
 function AreaMarks({ risk, exposure, of }: { risk: RiskAcross<Gap> | undefined; exposure: Exposure | undefined; of: string }) {
   if (!risk?.items.length || !exposure || exposure.percent === null || !exposure.band) return null;
   return (
-    <span className="lens-risk">
+    <span className="shows-risk">
       <RiskScore risk={risk} exposure={exposure} of={of} size={24} inButton />
     </span>
   );
@@ -299,7 +299,7 @@ function AreaMarks({ risk, exposure, of }: { risk: RiskAcross<Gap> | undefined; 
 function ReadinessMarks({ readiness, of, size }: { readiness: Readiness; of: string; size: number }) {
   if (readiness.percent === null) return null;
   return (
-    <Box component="span" className="lens-readiness" sx={{ display: "inline-flex", alignItems: "center" }}>
+    <Box component="span" className="shows-readiness" sx={{ display: "inline-flex", alignItems: "center" }}>
       <ReadinessMark readiness={readiness} of={`Readiness of ${of}`} size={size} bare inButton />
     </Box>
   );

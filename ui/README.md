@@ -87,7 +87,7 @@ through it.
 On the map, clicking something opens a small peek beside the canvas: what it
 is, where it stands (its readiness, maturity and exposure side by side),
 three figures, its biggest steps and a link to its page, the same whatever's
-showing. "Show" chooses what the canvas is colored by, one at a time:
+showing. "Color by" chooses what the canvas is colored by, one at a time:
 Readiness (each capability's, feature's and area's readiness, with rows
 tinted by its quarter), Maturity (each capability's level, and each
 feature's and area's maturity, with rows tinted by level) or Exposure (what

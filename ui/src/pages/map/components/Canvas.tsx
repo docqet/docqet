@@ -119,7 +119,7 @@ const clamp = (zoom: number) => Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, zoom));
  * bring one of them into view too. `links` draws a line from one card to each
  * of some others, under the cards, such as from a persona to what serves them.
  * `sx` is the page's styles for what's on the canvas, such as which marks a
- * lens shows or what's lit, so they change without the cards rebuilding.
+ * coloring shows or what's lit, so they change without the cards rebuilding.
  */
 export default function Canvas({
   items,
