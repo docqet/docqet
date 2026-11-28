@@ -4,8 +4,8 @@ import FilterCenterFocusRoundedIcon from "@mui/icons-material/FilterCenterFocusR
 import Box from "@mui/material/Box";
 import type { Theme } from "@mui/material/styles";
 import type { SystemStyleObject } from "@mui/system";
-import { routeOf, withParam } from "../../routes";
-import { SCOPE_PARAM, isScoped, scopeOf, scopeRelation, scopedOf, type ScopeKind } from "../../scope";
+import { withParam } from "../../routes";
+import { SCOPE_PARAM, scopeOf, scopedOf, type ScopeKind } from "../../scope";
 
 const NAMES: Record<ScopeKind | "initiative", { one: string; many: string }> = {
   initiative: { one: "initiative", many: "initiatives" },
@@ -13,46 +13,6 @@ const NAMES: Record<ScopeKind | "initiative", { one: string; many: string }> = {
   feature: { one: "feature", many: "features" },
   persona: { one: "persona", many: "personas" },
 };
-
-/*
- * What a page says about the scope, under its header, when it does anything
- * but narrow as every page does: a page listing the kind the scope is
- * narrowed by lists only those chosen, and says how to see them all again;
- * a page the scope doesn't apply to says so. A page that narrows says
- * nothing, since the chips in the header already say what's in scope.
- */
-export function ScopeNote() {
-  const search = window.location.search;
-  const scope = scopeOf(search);
-  if (!isScoped(scope)) return null;
-  const relation = scopeRelation(routeOf(search));
-  if (relation.kind === "unscoped") {
-    return (
-      <Box component="p" sx={noteSx}>
-        <FilterCenterFocusRoundedIcon aria-hidden sx={{ fontSize: 16 }} />
-        The scope doesn&rsquo;t apply here: this page is the same whatever&rsquo;s in it.
-      </Box>
-    );
-  }
-  if (relation.kind !== "self") return null;
-  const n =
-    relation.of === "initiative"
-      ? scope.initiative && scope.initiative !== "any" && scope.initiative !== "none"
-        ? 1
-        : 0
-      : scopedOf(scope, relation.of).length;
-  if (!n) return null;
-  const names = NAMES[relation.of];
-  return (
-    <Box component="p" sx={noteSx}>
-      <FilterCenterFocusRoundedIcon aria-hidden sx={{ fontSize: 16 }} />
-      <span>
-        Only the {n === 1 ? names.one : `${n} ${names.many}`} in scope {n === 1 ? "shows" : "show"} here.{" "}
-        <a href={withParam(SCOPE_PARAM[relation.of], null)}>Show every {names.one}</a>
-      </span>
-    </Box>
-  );
-}
 
 /*
  * On an area's, feature's, persona's or initiative's page: a button to see
@@ -84,17 +44,6 @@ export function ScopeTo({ kind, id }: { kind: ScopeKind | "initiative"; id: stri
     </Box>
   );
 }
-
-const noteSx: SystemStyleObject<Theme> = {
-  display: "flex",
-  alignItems: "center",
-  gap: 0.75,
-  m: 0,
-  fontSize: 12.5,
-  color: "text.secondary",
-  "& svg": { color: "primary.main", flex: "none" },
-  "& a": { color: "primary.main", fontWeight: 600 },
-};
 
 const scopeToSx: SystemStyleObject<Theme> = {
   display: "inline-flex",

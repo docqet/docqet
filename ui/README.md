@@ -63,11 +63,20 @@ where it is among that doc's: `?decision=capability:waitlist#0`. A count in a he
 Every link opens in the same tab, so back returns, and the product, the
 projects and the initiative showing ride along in the address.
 
-Scope, in the top bar, narrows the whole product: by initiative
-(everything, what's part of any, what's in none, or one), and to some
-areas, features, personas and projects. Each part that's on is a chip
-beside it with a × to take it off. Every page shows only what's in all of
-it, every number counts only that, and the address says which:
+Scope narrows the whole product: by initiative (everything, what's part
+of any, what's in none, or one), and to some areas, features, personas and
+projects. It floats at the top right of every page, attached to the edge,
+listing each part that's on with a × to take it off, and folds to one line
+(remembered in the browser; folded to start with on a phone). Page headers,
+and the map's own overlays, keep clear of it. Clicking it opens a panel
+from that edge: one search across every part, what's in scope now, then a
+section per part that folds open and shut, each offering only what's
+within the parts above it (projects hold areas, areas hold features;
+initiatives and personas need something in the features left) and saying
+how many it hides and why. A change that leaves something below outside
+its parent takes it out and says so, as does opening an address that
+does. Every page shows only what's in all of it, every number counts only
+that, and the address says which:
 `?scope=<initiative-id>` (or `any`, `none`), `&areas=`, `&features=` and
 `&personas=`, comma lists. Switching product clears it. An area's,
 feature's, persona's or initiative's page has "Scope to this" in its
@@ -78,8 +87,9 @@ component or gap shows those of its capabilities.
 Every page respects the scope, not just its numbers, and
 `scopeRelation` in `src/scope.ts` says how each one relates to it: most are
 narrowed; Personas and Initiatives list only those chosen while that kind
-is in the scope, and say how to see them all; the glossary is the same
-whatever's in scope, so its chips fade and it says so. The server leaves out whatever they leave
+is in the scope, and the floating scope says how to see them all; the
+glossary is the same whatever's in scope, so the floating scope fades its
+parts and says so. The server leaves out whatever they leave
 nothing of, the mechanisms and components nothing left in relies on, their
 gaps and tradeoffs, and the findings about docs that went, so a list never
 shows a row the scope rules out. Initiatives are always read, so the scope
@@ -197,6 +207,11 @@ decisions and tradeoffs.
   the others, and the gaps can be ordered by risk or grouped by any of them,
   or by what they're on, riskiest first within each. All of it is in the
   address.
+- **Open decisions** each have a page: the topic, what it's on, the
+  question in full, its risk profile as a gap's when it's rated, or that
+  it isn't and so carries none, then the gaps waiting on its answer, the
+  tradeoffs it reopens and the expected outcomes it leaves open. Wherever a
+  decision is named, its question opens that page.
 - **Tradeoffs** are listed by what they're on, with no risk, since each is
   chosen: on the pages of what they're on, each line opening in place, and
   all together on the Tradeoffs page, to search, narrow by kind and by
@@ -210,10 +225,5 @@ decisions and tradeoffs.
   choice (a tradeoff affects it), open (a decision affects it), met with evidence (a mechanism or component the capability is
   built on meets it), or met on its level's word.
 
-- **Open decisions** each have a page: the topic, what it's on, the
-  question in full, its risk profile as a gap's when it's rated, or that
-  it isn't and so carries none, then the gaps waiting on its answer, the
-  tradeoffs it reopens and the expected outcomes it leaves open. Wherever a
-  decision is named, its question opens that page.
 `npm run build` writes the UI to `dist/`, which `go build` embeds in the
 binary, so `docqet serve` and `docqet ui` serve it beside the API it reads.

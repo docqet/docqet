@@ -27,4 +27,14 @@ it alone, and take it out again once they do. While areas, features,
 personas or an initiative are chosen, the list of that kind holds only
 those chosen and says how to see them all again, and whatever the scope
 doesn't change, such as what Docqet's own words mean, says so rather than
-seeming to ignore it.
+seeming to ignore it. What's in scope is always in sight, however much is
+chosen.
+
+The scope's parts nest: projects hold areas and areas hold features, so
+only the areas in the projects showing can be chosen, and only the
+features in those and in the areas chosen. Initiatives and personas cut
+across them, so only those with something in the features left can be.
+Each part says how many it isn't offering and why. Narrowing a part takes
+out whatever below it is no longer within it, an address that chose
+something outside its parent is tidied the same way, and either says what
+went, so nothing chosen is quietly shown as nothing.

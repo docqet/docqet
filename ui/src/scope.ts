@@ -68,3 +68,99 @@ export function scopeRelation(route: Route): ScopeRelation {
 
 /* The doc kinds that can be a scope, as a doc page offers it. */
 export const SCOPABLE: DocKind[] = ["area", "feature", "persona", "initiative"];
+
+/* ——— How the scope's parts nest ——— */
+
+/*
+ * An area, feature, persona or initiative to choose, read through no scope:
+ * the projects it's in, a feature's area, and the features a persona's or
+ * initiative's capabilities are in.
+ */
+export type ScopeChoice = { id: string; name: string; hint?: string; projects: string[]; area?: string | null; features?: string[] };
+export type ScopeChoices = Record<ScopeKind | "initiative", ScopeChoice[]>;
+
+/* What each kind offers, given the rest of the scope, by ID. */
+export type Offered = Record<ScopeKind | "initiative", Set<string>>;
+
+/*
+ * The structure nests: projects hold areas, and areas hold features, so an
+ * area is offered only when it's in a project showing, and a feature only
+ * when it's in one and in a chosen area, if any are. Initiatives and
+ * personas cut across it, so each is offered when it's in a project showing
+ * and, with areas or features chosen, something it's for is in the features
+ * left: those chosen, or else every one offered. Otherwise every one in a
+ * project showing is, even one nothing serves yet.
+ */
+export function offeredIn(scope: Scope, projects: string[], choices: ScopeChoices): Offered {
+  const inProjects = (c: ScopeChoice) => c.projects.some((p) => projects.includes(p));
+  const areas = choices.area.filter(inProjects);
+  const chosenAreas = scope.areas.filter((id) => areas.some((a) => a.id === id));
+  const features = choices.feature.filter((f) => inProjects(f) && (!chosenAreas.length || (f.area != null && chosenAreas.includes(f.area))));
+  const chosenFeatures = scope.features.filter((id) => features.some((f) => f.id === id));
+  const left = new Set(chosenFeatures.length ? chosenFeatures : features.map((f) => f.id));
+  const narrowed = chosenAreas.length > 0 || chosenFeatures.length > 0;
+  const across = (c: ScopeChoice) => inProjects(c) && (!narrowed || (c.features ?? []).some((f) => left.has(f)));
+  return {
+    area: new Set(areas.map((a) => a.id)),
+    feature: new Set(features.map((f) => f.id)),
+    persona: new Set(choices.persona.filter(across).map((p) => p.id)),
+    initiative: new Set(choices.initiative.filter(across).map((i) => i.id)),
+  };
+}
+
+/* What a scope took out because what holds it no longer offers it: each kind's names. */
+export type Dropped = { kind: ScopeKind | "initiative"; names: string[] }[];
+
+/*
+ * The scope with nothing chosen that what it's within doesn't offer, a
+ * level at a time, since taking out an area can take out features, and
+ * those personas and an initiative: areas outside the projects showing,
+ * then features outside them or the areas left, then personas and an
+ * initiative with nothing in the features left. Any and none span every
+ * initiative, so they always stay. Choices not read yet take nothing out.
+ */
+export function withinParents(scope: Scope, projects: string[], choices: ScopeChoices): { scope: Scope; dropped: Dropped } {
+  const dropped: Dropped = [];
+  const nameOf = (kind: ScopeKind | "initiative", id: string) => choices[kind].find((c) => c.id === id)?.name ?? id;
+  const keep = (kind: ScopeKind | "initiative", ids: string[], offered: Set<string>) => {
+    if (!choices[kind].length) return ids;
+    const gone = ids.filter((id) => !offered.has(id));
+    if (gone.length) dropped.push({ kind, names: gone.map((id) => nameOf(kind, id)) });
+    return ids.filter((id) => offered.has(id));
+  };
+  let next = { ...scope };
+  next = { ...next, areas: keep("area", next.areas, offeredIn(next, projects, choices).area) };
+  next = { ...next, features: keep("feature", next.features, offeredIn(next, projects, choices).feature) };
+  const offered = offeredIn(next, projects, choices);
+  next = { ...next, personas: keep("persona", next.personas, offered.persona) };
+  if (next.initiative && next.initiative !== ANY_INITIATIVE && next.initiative !== NO_INITIATIVE) {
+    next = { ...next, initiative: keep("initiative", [next.initiative], offered.initiative)[0] ?? null };
+  }
+  return { scope: next, dropped };
+}
+
+/* The address params a scope sets, `null` for each it doesn't, to apply over the current address. */
+export function scopeParams(scope: Scope): Record<string, string | null> {
+  const join = (ids: string[]) => (ids.length ? ids.join(",") : null);
+  return {
+    [SCOPE_PARAM.initiative]: scope.initiative,
+    [SCOPE_PARAM.area]: join(scope.areas),
+    [SCOPE_PARAM.feature]: join(scope.features),
+    [SCOPE_PARAM.persona]: join(scope.personas),
+  };
+}
+
+/* What a scope took out, in a sentence, or null when it took out nothing. */
+export function droppedSentence(dropped: Dropped): string | null {
+  if (!dropped.length) return null;
+  const names = dropped.flatMap((d) => d.names);
+  const list = names.length <= 3 ? names.join(", ") : `${names.slice(0, 2).join(", ")} and ${names.length - 2} more`;
+  return `Took ${list} out of the scope: ${names.length === 1 ? "it isn't" : "they aren't"} in what's left of it.`;
+}
+
+/* Tell the scope bar what a change to the scope took out, so it can say so. */
+export const SCOPE_DROPPED = "docqet:scope-dropped";
+export function announceDropped(dropped: Dropped) {
+  const sentence = droppedSentence(dropped);
+  if (sentence) window.dispatchEvent(new CustomEvent(SCOPE_DROPPED, { detail: sentence }));
+}

@@ -111,7 +111,7 @@ export function showingParams(search = window.location.search): URLSearchParams 
   return params;
 }
 
-const withParams = (params: URLSearchParams, hash?: string) => `${params.size ? `?${params}` : window.location.pathname}${hash ? `#${hash}` : ""}`;
+export const withParams = (params: URLSearchParams, hash?: string) => `${params.size ? `?${params}` : window.location.pathname}${hash ? `#${hash}` : ""}`;
 
 /* A section, such as `?view=left`, with any extra params it takes, such as a filter. The overview needs no view. */
 export function sectionHref(section: Section, extra: Record<string, string | null | undefined> = {}): string {

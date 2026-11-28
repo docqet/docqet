@@ -519,13 +519,14 @@ const peekSx: SystemStyleObject<Theme> = {
   p: "12px 16px 16px",
   overflowY: "auto",
   bgcolor: "background.paper",
-  top: { xs: "auto", sm: 12 },
+  /* Under the floating scope, which shares the map's top right. */
+  top: { xs: "auto", sm: "calc(var(--scope-float-height, 0px) + 12px)" },
   right: { xs: 0, sm: 12 },
   bottom: { xs: 0, sm: "auto" },
   left: { xs: 0, sm: "auto" },
   width: { xs: "auto", sm: 340 },
   maxWidth: { sm: "calc(100% - 24px)" },
-  maxHeight: { xs: "55%", sm: "calc(100% - 80px)" },
+  maxHeight: { xs: "55%", sm: "calc(100% - 80px - var(--scope-float-height, 0px))" },
   borderRadius: { xs: "14px 14px 0 0", sm: "8px" },
   borderWidth: { xs: "1px 0 0", sm: "1px" },
 };

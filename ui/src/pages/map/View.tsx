@@ -136,7 +136,7 @@ export default function MapPage({ state, layoutKey }: { state: DocqetState; layo
           filtered ? fadedSx(filtered.capabilities) : null,
         ]}
       />
-      <Box ref={header} sx={[topSx, peek ? { right: { sm: PEEK_ROOM } } : null]}>
+      <Box ref={header} sx={[topSx, peek ? { right: { sm: `max(${PEEK_ROOM}px, ${SCOPE_ROOM})` } } : null]}>
         <ColorByBar coloring={coloring} onColoring={setColoring} />
         {filters.length ? <FilterBar state={state} filters={filters} onOpen={open} onRemove={toggleFilter} onClear={() => setFilters([])} /> : null}
       </Box>
@@ -157,19 +157,23 @@ export default function MapPage({ state, layoutKey }: { state: DocqetState; layo
   );
 }
 
+/* How much of the map's top right the floating scope covers, with room beside it. */
+const SCOPE_ROOM = "calc(var(--scope-float-width, 0px) + 20px)";
+
 /* How much of the map's right edge the peek covers, with the room around it: its width in Peek, and 12px either side. */
 const PEEK_ROOM = 340 + 24;
 
 /*
  * Across the top of the canvas: what the cards are colored by, and the
- * filters, if any. The canvas fits its content below it. With the peek open
- * at the right, it stops short of it.
+ * filters, if any. The canvas fits its content below it. It stops short of
+ * the scope floating at the top right, and, with the peek open at the
+ * right, short of that too.
  */
 const topSx: SystemStyleObject<Theme> = {
   position: "absolute",
   top: 12,
   left: 12,
-  right: 12,
+  right: SCOPE_ROOM,
   display: "flex",
   flexWrap: "wrap",
   alignItems: "flex-start",

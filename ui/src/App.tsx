@@ -1,4 +1,4 @@
-import { useMemo, type ReactNode } from "react";
+import { useEffect, useMemo, type ReactNode } from "react";
 import Logo from "./components/shell/Logo";
 import BuiltPage from "./pages/built/List";
 import DecisionPage from "./pages/decisions/View";
@@ -40,12 +40,12 @@ import { ReadError, useDelayed } from "./components/ReadFallback";
 import { ShellSkeleton } from "./components/shell/ShellSkeleton";
 import { loadProduct, useRead } from "./model";
 import { listProducts, type ProductResource } from "./services/docqet/products";
-import { SCOPE_PARAM, scopeOf, type ScopeKind } from "./scope";
+import { announceDropped, scopeOf, scopeParams, withinParents, type ScopeChoices } from "./scope";
 import { listAreas } from "./services/docqet/areas";
 import { listFeatures } from "./services/docqet/features";
+import { listInitiatives } from "./services/docqet/initiatives";
 import { listPersonas } from "./services/docqet/personas";
 import { wholeProduct } from "./services/docqet/client";
-import type { ScopeChoice } from "./components/shell/Scope";
 import Shell from "./components/shell/Shell";
 import type { DocqetState, Product } from "./state";
 
@@ -102,13 +102,56 @@ export default function App() {
     (signal) => loadProduct({ product: product!.id, projects: projects ? projects.split(",") : [], initiative, areas, features, personas }, signal),
   );
   /*
-   * Every area, feature and persona of the product, through no scope, to
-   * choose a scope from: once some are chosen, what's read holds only those.
-   * Only the projects showing offer theirs.
+   * Every area, feature, persona and initiative of the product, through no
+   * scope, to choose a scope from: once some are chosen, what's read holds
+   * only those. Each says the projects it's in, a feature its area, and a
+   * persona or initiative the features it's for, so the scope can offer
+   * only what's within the rest of it.
    */
   const areaChoices = useRead(product ? `areas|${product.id}` : null, (signal) => listAreas(wholeProduct(product!.id), signal)).data;
   const featureChoices = useRead(product ? `features|${product.id}` : null, (signal) => listFeatures(wholeProduct(product!.id), signal)).data;
   const personaChoices = useRead(product ? `personas|${product.id}` : null, (signal) => listPersonas(wholeProduct(product!.id), signal)).data;
+  const initiativeChoices = useRead(product ? `initiatives|${product.id}` : null, (signal) => listInitiatives(wholeProduct(product!.id), signal)).data;
+  const ready = Boolean(areaChoices && featureChoices && personaChoices && initiativeChoices);
+  const choices: ScopeChoices = useMemo(() => {
+    const projectsOf = (d: { from: { project: string }[] }) => d.from.map((c) => c.project);
+    const areaName = (id: string | null) => (id ? (areaChoices?.find((a) => a.id === id)?.name ?? id) : undefined);
+    return {
+      area: (areaChoices ?? []).map((a) => ({ id: a.id, name: a.name, hint: a.description || "Area", projects: projectsOf(a) })),
+      feature: (featureChoices ?? []).map((f) => ({ id: f.id, name: f.name, hint: areaName(f.area) ?? "In no area", projects: projectsOf(f), area: f.area })),
+      persona: (personaChoices ?? []).map((p) => ({
+        id: p.id,
+        name: p.name,
+        hint: p.role || p.title || "Persona",
+        projects: projectsOf(p),
+        features: p.features,
+      })),
+      initiative: (initiativeChoices ?? []).map((i) => ({
+        id: i.id,
+        name: i.name,
+        hint: i.description || "Initiative",
+        projects: projectsOf(i),
+        features: i.features,
+      })),
+    };
+  }, [areaChoices, featureChoices, personaChoices, initiativeChoices]);
+  /*
+   * An address whose scope chooses something outside what holds it, such as
+   * a feature in an area that isn't chosen, from an old link, is tidied as
+   * soon as there's enough to tell, replacing its entry, and says what went.
+   */
+  useEffect(() => {
+    if (!ready) return;
+    const { scope: next, dropped } = withinParents(scope, chosen, choices);
+    if (!dropped.length) return;
+    const params = new URLSearchParams(window.location.search);
+    for (const [k, v] of Object.entries(scopeParams(next))) {
+      if (v === null) params.delete(k);
+      else params.set(k, v);
+    }
+    navigate(params.size ? `?${params}` : window.location.pathname, true);
+    announceDropped(dropped);
+  }, [ready, scope, chosen, choices]);
   /*
    * What shows: the product as read for what's showing, or, while another
    * set of its projects or another initiative is read, what was showing
@@ -133,16 +176,19 @@ export default function App() {
     if (productId !== product?.id) for (const key of [...params.keys()]) if (key !== "view") params.delete(key);
     params.delete("product");
     params.delete("project");
-    /* An area, feature or persona chosen that none of the projects left has goes, since the server would refuse it. */
-    const left = new Set(projects.length ? projects : of.projects.map((p) => p.id));
-    const prune = (param: string, ids: string[], all: { id: string; from: { project: string }[] }[] | null | undefined) => {
-      const kept = ids.filter((id) => all?.find((a) => a.id === id)?.from.some((c) => left.has(c.project)) ?? true);
-      if (productId === product?.id && kept.length) params.set(param, kept.join(","));
-      else params.delete(param);
-    };
-    prune(SCOPE_PARAM.area, areas, areaChoices);
-    prune(SCOPE_PARAM.feature, features, featureChoices);
-    prune(SCOPE_PARAM.persona, personas, personaChoices);
+    /*
+     * What the projects left don't hold goes from the scope, a level at a
+     * time, as everywhere the scope changes, saying what went.
+     */
+    if (productId === product?.id && ready) {
+      const left = projects.length ? projects : of.projects.map((p) => p.id);
+      const { scope: next, dropped } = withinParents(scope, left, choices);
+      for (const [k, v] of Object.entries(scopeParams(next))) {
+        if (v === null) params.delete(k);
+        else params.set(k, v);
+      }
+      announceDropped(dropped);
+    }
     if (products.length > 1) params.set("product", productId);
     if (projects.length) params.set("project", projects.join(","));
     navigate(params.size ? `?${params}` : window.location.pathname);
@@ -180,13 +226,6 @@ export default function App() {
   }
   if (!state || !product) return slow ? <ShellSkeleton /> : null;
 
-  const inChosen = (d: { from: { project: string }[] }) => d.from.some((c) => chosen.includes(c.project));
-  const areaName = (id: string | null) => (id ? (areaChoices?.find((a) => a.id === id)?.name ?? id) : undefined);
-  const choices: Record<ScopeKind, ScopeChoice[]> = {
-    area: (areaChoices ?? []).filter(inChosen).map((a) => ({ id: a.id, name: a.name, hint: a.description || "Area" })),
-    feature: (featureChoices ?? []).filter(inChosen).map((f) => ({ id: f.id, name: f.name, hint: areaName(f.area) ?? "Feature" })),
-    persona: (personaChoices ?? []).filter(inChosen).map((p) => ({ id: p.id, name: p.name, hint: p.role || p.title || "Persona" })),
-  };
   /* Keyed by the product's projects, so each product has a canvas of its own and a different set starts it afresh. */
   const layoutKey = product.projects.map((p) => p.id).join(",");
   return (
@@ -225,6 +264,10 @@ function content(state: DocqetState, route: Route, layoutKey: string): ReactNode
         return <RulePage key={id} {...props} />;
       case "gap":
         return <GapPage key={id} {...props} />;
+      case "decision":
+        return <DecisionPage key={id} {...props} />;
+      case "tradeoff":
+        return <TradeoffPage key={id} {...props} />;
       case "capability":
         return <CapabilityView key={id} {...props} />;
       case "feature":
@@ -264,10 +307,6 @@ function content(state: DocqetState, route: Route, layoutKey: string): ReactNode
     case "language":
       return <LanguagePage state={state} route={route} />;
     case "built":
-      case "decision":
-        return <DecisionPage key={id} {...props} />;
-      case "tradeoff":
-        return <TradeoffPage key={id} {...props} />;
       return <BuiltPage state={state} route={route} />;
     case "steps":
       return <StepsPage state={state} route={route} />;
@@ -275,11 +314,11 @@ function content(state: DocqetState, route: Route, layoutKey: string): ReactNode
       return <GapsPage state={state} route={route} />;
     case "decisions":
       return <DecisionsPage state={state} route={route} />;
+    case "tradeoffs":
+      return <TradeoffsPage state={state} route={route} />;
     case "findings":
       return <FindingsPage state={state} route={route} />;
     case "glossary":
       return <GlossaryPage state={state} route={route} />;
   }
 }
-    case "tradeoffs":
-      return <TradeoffsPage state={state} route={route} />;
