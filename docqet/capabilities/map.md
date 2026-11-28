@@ -8,7 +8,8 @@ description: >-
 stability: prototype
 within: feature:seeing-it-whole
 solves:
-  - problem:work-not-tied-to-a-need
+  - problem:unclear-what-to-rely-on
+  - problem:intent-in-peoples-heads
   - problem:newcomers-cant-find-their-way
   - problem:no-shared-picture-of-how-its-built
 included-in: [initiative:why-first-class]
