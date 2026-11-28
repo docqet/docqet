@@ -46,8 +46,9 @@ doing, and when to stop, is for people to decide.
 - Promoting every capability in a feature or an area to its next level is
   one step too, where that's more than one capability.
 - Steps are grouped by kind: gaps to close, capabilities to promote and
-  decisions to answer, each marked as gaps, decisions and levels are
-  everywhere else, and each kind most first.
+  decisions to answer, gaps and decisions marked as they are everywhere
+  else and promotions marked as a step up, and each kind most first. A
+  promotion names its levels, each in its level's color.
 - Steps are rolled up by part, one level below what's being looked at:
   a product's or project's areas; an area's, a persona's or an
   initiative's features; a feature's capabilities; and a capability's own

@@ -4,6 +4,7 @@ import ChevronRightRoundedIcon from "@mui/icons-material/ChevronRightRounded";
 import EastRoundedIcon from "@mui/icons-material/EastRounded";
 import ExtensionOutlinedIcon from "@mui/icons-material/ExtensionOutlined";
 import HubOutlinedIcon from "@mui/icons-material/HubOutlined";
+import KeyboardDoubleArrowUpRoundedIcon from "@mui/icons-material/KeyboardDoubleArrowUpRounded";
 import WidgetsOutlinedIcon from "@mui/icons-material/WidgetsOutlined";
 import Box from "@mui/material/Box";
 import { keyframes, type Theme } from "@mui/material/styles";
@@ -11,15 +12,14 @@ import type { SystemStyleObject } from "@mui/system";
 import type { ReactNode } from "react";
 import { docHref, sectionHref } from "../../routes";
 import { find, nextLevel, subjectOf, type Capability, type Doc, type DocqetState, type Level, type Readiness, type Step } from "../../state";
-import { readinessColor } from "../Readiness";
 import { decisionHref } from "../Fields";
+import { readinessColor } from "../Readiness";
 import { tabHref } from "../doc/DocPage";
 import { LeftMark, gapKind } from "../left/LeftMark";
 import { InlineMarkdown, plainText } from "../markdown/Markdown";
 import { AreaIcon } from "../names";
 import { Section, Stat } from "../shell/layout";
 import { STABILITY, levelColor } from "../stability/stability";
-import { StabilityTrack } from "../stability/StabilityTrack";
 
 /*
  * Steps: what would make something more ready, and by how much, as the
@@ -164,23 +164,22 @@ const countOf = (s: Step) =>
 
 /* ——— Marks ——— */
 
-/* A level's Track and name, in its color. */
+/* A level's name, in its color. */
 function LevelMark({ level }: { level: Level }) {
   return (
     <Box
       component="span"
       sx={[
-        { display: "inline-flex", alignItems: "center", gap: "5px", fontSize: 11, fontWeight: 650, letterSpacing: "0.04em", textTransform: "uppercase" },
+        { display: "inline-flex", alignItems: "center", fontSize: 11, fontWeight: 650, letterSpacing: "0.04em", textTransform: "uppercase" },
         levelColor(level),
       ]}
     >
-      <StabilityTrack level={level} />
       {STABILITY[level].name}
     </Box>
   );
 }
 
-/* A promotion's move: the Track and name now, an arrow, then next, each in its level's color. */
+/* A promotion's move: the level's name now, an arrow, then next, each in its level's color. */
 function LevelMove({ from, to }: { from: Level | null; to: Level }) {
   return (
     <Box component="span" sx={{ display: "inline-flex", alignItems: "center", gap: "6px", flex: "none", whiteSpace: "nowrap" }}>
@@ -236,15 +235,11 @@ export function WhereChip({ where }: { where: Where }) {
   );
 }
 
-/* A kind's mark, before its section's title: a gap's dotted circle, a decision's question mark, or a promotion's Track. */
+/* A kind's mark, before its section's title: a gap's dotted circle, a decision's question mark, or a promotion's chevrons up, a level up. */
 function GroupMark({ group }: { group: StepGroup }) {
   if (group === "gap") return <LeftMark kind="product-gap" size={16} decorative />;
   if (group === "decision") return <LeftMark kind="decision" size={16} decorative />;
-  return (
-    <Box component="span" aria-hidden sx={{ display: "inline-flex", color: "text.primary", fontSize: 14 }}>
-      <StabilityTrack level="beta" />
-    </Box>
-  );
+  return <KeyboardDoubleArrowUpRoundedIcon aria-hidden sx={{ fontSize: 18, color: "text.primary" }} />;
 }
 
 /* ——— The bar ——— */
@@ -373,7 +368,7 @@ function StepWhat({ row, named }: { row: Row; named: boolean }) {
       band,
     ]);
   } else if (s.kind === "answer" && s.decision) {
-    const { decision, on } = s.decision;
+    const { decision } = s.decision;
     title = <InlineMarkdown text={decision.topic ?? decision.question} />;
     href = decisionHref(s.decision);
     detail = quiet(["Open decision", s.capabilities.length > 1 && `on ${s.capabilities.length} capabilities`, band]);
