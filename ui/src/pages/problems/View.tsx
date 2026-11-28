@@ -26,10 +26,10 @@ export default function ProblemView({ state, id, route }: { state: DocqetState; 
 }
 
 /*
- * A problem: who has it, and how ready what solves it is, by
- * feature, then the capabilities that solve it, by feature, their
- * improvements and what's open in them (only what someone using it would
- * notice), and its body. Like a persona's page, everything on it counts only
+ * A problem: what it is, more about it from its body, who has it, and how
+ * ready what solves it is, by feature, then the capabilities that solve it,
+ * by feature, their improvements and what's open in them (only what someone
+ * using it would notice). Like a persona's page, everything on it counts only
  * the capabilities that solve it. One nothing solves says so.
  */
 export function ProblemPage({ problem, route, ...go }: DocPageProps & { problem: Problem }) {
@@ -48,7 +48,6 @@ export function ProblemPage({ problem, route, ...go }: DocPageProps & { problem:
     { id: "readiness", label: "Readiness", term: "readiness" as const },
     { id: "solves", label: "What solves it", term: "capability" as const, count: capabilities.length },
     { id: IMPROVEMENTS_TAB, label: "Improvements", term: "improvement" as const, count: readiness.parts.length || undefined },
-    ...(hasBody(problem) ? [{ id: "about", label: "About" }] : []),
   ];
   const tab = currentTab(route, tabs);
   return (
@@ -92,6 +91,11 @@ export function ProblemPage({ problem, route, ...go }: DocPageProps & { problem:
       {tab === "readiness" ? (
         <>
           <Sources {...go} kind="problem" doc={problem} title="What it is" />
+          {hasBody(problem) ? (
+            <Section title={MORE_ABOUT}>
+              <Bodies {...go} doc={problem} />
+            </Section>
+          ) : null}
           <Section title="Who has it" term="persona" count={personas.length}>
             {personas.length ? (
               <PersonaRows state={state} personas={personas} onOpen={onOpen} />
@@ -162,15 +166,11 @@ export function ProblemPage({ problem, route, ...go }: DocPageProps & { problem:
           ) : null}
           {!capabilities.length ? <Empty>Nothing solves it yet.</Empty> : null}
         </>
-      ) : tab === IMPROVEMENTS_TAB ? (
+      ) : (
         <>
           <ImprovementsList readiness={readiness} />
           <OpenTab {...go} open={open} nothing="Nothing open: no open decisions or product gaps are written down in what solves it." />
         </>
-      ) : (
-        <Section title={MORE_ABOUT}>
-          <Bodies {...go} doc={problem} />
-        </Section>
       )}
     </DocView>
   );
