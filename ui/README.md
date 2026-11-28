@@ -28,23 +28,27 @@ DOCQET_API=http://localhost:8090 npm run dev  # or another server, such as make 
 ### How it's laid out
 
 A bar across the top says where you are and finds anything: the product and
-its projects, the initiative showing, search, and the glossary of Docqet's
-words. A nav down the side picks which question you're asking:
+its lenses, search, and the glossary of Docqet's words. A nav down the side
+picks which question you're asking. It groups the sections by the space what
+they show is in, so reading down goes from why the software exists to what
+it does and how it's built, then to where it stands. The overview and the
+map span every space, and steps, choices made and findings are about docs in
+any.
 
-| Section        | Answers                                                                                                                                                                 | Address                        |
-| -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------ |
-| Overview       | How is it doing? Maturity, readiness and what it still needs, who it's least ready for, where each area stands, the riskiest gaps                                       | (none)                         |
-| Map            | How does it fit together? Areas, features and capabilities on a canvas, with their personas                                                                             | `?view=map`                    |
-| Features       | What can it do? Areas, features and capabilities as a tree                                                                                                              | `?view=features`               |
-| Personas       | Who it serves, and how ready it is for each                                                                                                                             | `?view=personas`               |
-| Problems       | Why it exists: the problems it solves, who has each, and how ready what solves it is, with those nothing solves yet shown as such                                       | `?view=problems`               |
-| Constraints    | What it must keep to that nobody on the team can change, such as laws and contracts, and how ready what keeps to each is, with those nothing respects yet shown as such | `?view=constraints`            |
-| Initiatives    | Bodies of work, such as the MVP, and how ready each is                                                                                                                  | `?view=initiatives`            |
-| Language       | The product's words: concepts, and the rules that must hold                                                                                                             | `?view=language`               |
-| How it's built | Mechanisms and components                                                                                                                                               | `?view=built`                  |
-| Steps          | What would make it more ready, then every gap and open decision, for everything or one project, persona, initiative, area, feature or capability                        | `?view=steps&for=persona:<id>` |
-| Decided        | Tradeoffs and non-goals                                                                                                                                                 | `?view=decided`                |
-| Findings       | Contradictions and mistakes in the docs, then advice that never fails a check                                                                                           | `?view=findings`               |
+| Group                     | Section        | Answers                                                                                                                                                                 | Address                        |
+| ------------------------- | -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------ |
+|                           | Overview       | How is it doing? Maturity, readiness and what it still needs, who it's least ready for, where each area stands, the riskiest gaps                                       | (none)                         |
+|                           | Map            | How does it fit together? Areas, features and capabilities on a canvas, with their personas                                                                             | `?view=map`                    |
+| Problem space             | Personas       | Who it serves, and how ready it is for each                                                                                                                             | `?view=personas`               |
+| Problem space             | Problems       | Why it exists: the problems it solves, who has each, and how ready what solves it is, with those nothing solves yet shown as such                                       | `?view=problems`               |
+| Problem space             | Constraints    | What it must keep to that nobody on the team can change, such as laws and contracts, and how ready what keeps to each is, with those nothing respects yet shown as such | `?view=constraints`            |
+| Solution space, product   | Features       | What can it do? Areas, features and capabilities as a tree                                                                                                              | `?view=features`               |
+| Solution space, product   | Initiatives    | Bodies of work, such as the MVP, and how ready each is                                                                                                                  | `?view=initiatives`            |
+| Solution space, product   | Language       | The product's words: concepts, and the rules that must hold                                                                                                             | `?view=language`               |
+| Solution space, technical | How it's built | Mechanisms and components                                                                                                                                               | `?view=built`                  |
+| State                     | Steps          | What would make it more ready, then every gap and open decision, for everything or one project, persona, initiative, area, feature or capability                        | `?view=steps&for=persona:<id>` |
+| State                     | Decided        | Tradeoffs and non-goals                                                                                                                                                 | `?view=decided`                |
+| State                     | Findings       | Contradictions and mistakes in the docs, then advice that never fails a check                                                                                           | `?view=findings`               |
 
 Every area, feature, capability, persona, problem, constraint, initiative, concept, rule,
 mechanism, component and gap has a page of its own, such as

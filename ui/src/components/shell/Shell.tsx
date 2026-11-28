@@ -25,7 +25,7 @@ import Lenses, { InitiativeIcon, type AreaChoice } from "./Lenses";
 import type { Scope } from "../../scope";
 import { followLink, navigate, sectionHref, sectionOf, docHref, type Route, type Section } from "../../routes";
 import Search, { type Selection } from "./Search";
-import { failingFindings, pageHref, type DocqetState, type Product } from "../../state";
+import { failingFindings, initiativesShowing, pageHref, type DocqetState, type Product } from "../../state";
 import { stepCount } from "../steps/Steps";
 
 /*
@@ -156,152 +156,193 @@ export default function Shell({
 }
 
 type NavItem = { section: Section; label: string; icon: ReactNode; question: string; count?: number };
+/* A group of the side nav: the space its sections are in, if any, and those sections, under labels of their own where the space has sides. */
+type NavGroup = { label?: string; sides: { label?: string; items: NavItem[] }[] };
 
-/* Which question the reader is asking: a link per section, grouped, each with how many it holds. `onGo` runs when one is chosen, to close the drawer. */
+/*
+ * Which question the reader is asking: a link per section, each with how
+ * many it holds, grouped by the space what it shows is in. The problem space
+ * comes first, why the software exists, then the solution space, what it
+ * does seen from outside and how it's built seen from inside, so reading
+ * down goes from why to what to how, then to where it stands. The overview
+ * and the map span every space, and steps, choices made and findings are
+ * about docs in any. `onGo` runs when one is chosen, to close the drawer.
+ */
 function SideNav({ state, at, onGo }: { state: DocqetState; at: Section; onGo: () => void }) {
-  const groups: { label?: string; items: NavItem[] }[] = [
+  const initiatives = initiativesShowing(state);
+  const groups: NavGroup[] = [
     {
-      items: [
-        { section: "overview", label: "Overview", icon: <InsightsOutlinedIcon />, question: "How is it doing?" },
-        { section: "map", label: "Map", icon: <HubOutlinedIcon />, question: "How does it all fit together?" },
-      ],
-    },
-    {
-      label: "Product",
-      items: [
+      sides: [
         {
-          section: "features",
-          label: "Features",
-          icon: <WidgetsOutlinedIcon />,
-          question: "What can it do? Areas, features and capabilities",
-          count: state.features.length,
-        },
-        {
-          section: "personas",
-          label: "Personas",
-          icon: <PersonaIcon size={20} />,
-          question: "Who it serves, and how ready it is for them",
-          count: state.personas.length,
-        },
-        {
-          section: "problems",
-          label: "Problems",
-          icon: <ProblemIcon size={20} />,
-          question: "Why it exists: the problems it solves, and how ready what solves each is",
-          count: state.problems.length,
-        },
-        {
-          section: "constraints",
-          label: "Constraints",
-          icon: <ConstraintIcon size={20} />,
-          question: "What it must respect: laws, contracts and facts nobody here can change",
-          count: state.constraints.length,
-        },
-        ...(state.initiatives.length
-          ? [
-              {
-                section: "initiatives" as const,
-                label: "Initiatives",
-                icon: <InitiativeIcon size={20} />,
-                question: "Bodies of work, such as the MVP, and how ready each is",
-                count: state.initiatives.length,
-              },
-            ]
-          : []),
-        {
-          section: "language",
-          label: "Language",
-          icon: <ConceptIcon size={20} />,
-          question: "The product's words, and the rules that must hold",
-          count: state.concepts.length + state.rules.length,
+          items: [
+            { section: "overview", label: "Overview", icon: <InsightsOutlinedIcon />, question: "How is it doing?" },
+            { section: "map", label: "Map", icon: <HubOutlinedIcon />, question: "How does it all fit together?" },
+          ],
         },
       ],
     },
     {
-      label: "Engineering",
-      items: [
+      label: "Problem space",
+      sides: [
         {
-          section: "built",
-          label: "How it's built",
-          icon: <BuildOutlinedIcon />,
-          question: "Mechanisms and components",
-          count: state.mechanisms.length + state.components.length,
+          items: [
+            {
+              section: "personas",
+              label: "Personas",
+              icon: <PersonaIcon size={20} />,
+              question: "Who it serves, and how ready it is for them",
+              count: state.personas.length,
+            },
+            {
+              section: "problems",
+              label: "Problems",
+              icon: <ProblemIcon size={20} />,
+              question: "Why it exists: the problems it solves, and how ready what solves each is",
+              count: state.problems.length,
+            },
+            {
+              section: "constraints",
+              label: "Constraints",
+              icon: <ConstraintIcon size={20} />,
+              question: "What it must respect: laws, contracts and facts nobody here can change",
+              count: state.constraints.length,
+            },
+          ],
+        },
+      ],
+    },
+    {
+      label: "Solution space",
+      sides: [
+        {
+          label: "Product",
+          items: [
+            {
+              section: "features",
+              label: "Features",
+              icon: <WidgetsOutlinedIcon />,
+              question: "What can it do? Areas, features and capabilities",
+              count: state.features.length,
+            },
+            ...(state.initiatives.length
+              ? [
+                  {
+                    section: "initiatives" as const,
+                    label: "Initiatives",
+                    icon: <InitiativeIcon size={20} />,
+                    question: "Bodies of work, such as the MVP, and how ready each is",
+                    count: initiatives.length,
+                  },
+                ]
+              : []),
+            {
+              section: "language",
+              label: "Language",
+              icon: <ConceptIcon size={20} />,
+              question: "The product's words, and the rules that must hold",
+              count: state.concepts.length + state.rules.length,
+            },
+          ],
+        },
+        {
+          label: "Technical",
+          items: [
+            {
+              section: "built",
+              label: "How it's built",
+              icon: <BuildOutlinedIcon />,
+              question: "Mechanisms and components",
+              count: state.mechanisms.length + state.components.length,
+            },
+          ],
         },
       ],
     },
     {
       label: "State",
-      items: [
+      sides: [
         {
-          section: "steps",
-          label: "Steps",
-          icon: <TrendingUpRoundedIcon />,
-          question: "What would make it more ready, with every gap and open decision",
-          count: stepCount(state.status.readiness),
-        },
-        { section: "decided", label: "Decided", icon: <TaskAltRoundedIcon />, question: "Tradeoffs and non-goals", count: state.tradeoffs.length },
-        {
-          section: "findings",
-          label: "Findings",
-          icon: <WarningAmberRoundedIcon />,
-          question: "Contradictions and mistakes in the docs, and advice",
-          count: failingFindings(state).length,
+          items: [
+            {
+              section: "steps",
+              label: "Steps",
+              icon: <TrendingUpRoundedIcon />,
+              question: "What would make it more ready, with every gap and open decision",
+              count: stepCount(state.status.readiness),
+            },
+            { section: "decided", label: "Decided", icon: <TaskAltRoundedIcon />, question: "Tradeoffs and non-goals", count: state.tradeoffs.length },
+            {
+              section: "findings",
+              label: "Findings",
+              icon: <WarningAmberRoundedIcon />,
+              question: "Contradictions and mistakes in the docs, and advice",
+              count: failingFindings(state).length,
+            },
+          ],
         },
       ],
     },
   ];
+  const link = (item: NavItem) => (
+    <Tooltip key={item.section} title={item.question} placement="right">
+      <Box
+        component="a"
+        href={sectionHref(item.section)}
+        onClick={onGo}
+        aria-current={at === item.section ? "page" : undefined}
+        sx={{
+          display: "flex",
+          alignItems: "center",
+          gap: 1.25,
+          px: 1.25,
+          py: "7px",
+          fontSize: 13.5,
+          fontWeight: 550,
+          color: "text.secondary",
+          textDecoration: "none",
+          borderRadius: "7px",
+          "&:hover": { color: "text.primary", bgcolor: (t) => `color-mix(in srgb, ${t.vars.palette.text.primary} 4%, transparent)` },
+          "&[aria-current=page]": { color: "primary.main", bgcolor: "surface.accentSoft" },
+        }}
+      >
+        <Box
+          component="span"
+          aria-hidden
+          sx={{ display: "inline-flex", flex: "none", "& svg": { fontSize: 19, width: 19, height: 19, color: "inherit !important" } }}
+        >
+          {item.icon}
+        </Box>
+        <Box component="span" sx={{ flex: 1, minWidth: 0, overflow: "hidden", whiteSpace: "nowrap", textOverflow: "ellipsis" }}>
+          {item.label}
+        </Box>
+        {item.count ? (
+          <Box
+            component="span"
+            sx={{
+              fontSize: 11.5,
+              fontWeight: 600,
+              fontVariantNumeric: "tabular-nums",
+              color: at === item.section ? "primary.main" : "text.disabled",
+            }}
+          >
+            {item.count}
+          </Box>
+        ) : null}
+      </Box>
+    </Tooltip>
+  );
   return (
     <Box component="nav" aria-label="Sections" sx={{ display: "flex", flexDirection: "column", gap: 1.75, px: 1.25, py: 1.75 }}>
       {groups.map((g, i) => (
-        <Box key={i} sx={{ display: "flex", flexDirection: "column", gap: "1px" }}>
-          {g.label ? <Box sx={{ px: 1.25, pb: 0.5, typography: "overline", color: "text.disabled" }}>{g.label}</Box> : null}
-          {g.items.map((item) => (
-            <Tooltip key={item.section} title={item.question} placement="right">
-              <Box
-                component="a"
-                href={sectionHref(item.section)}
-                onClick={onGo}
-                aria-current={at === item.section ? "page" : undefined}
-                sx={{
-                  display: "flex",
-                  alignItems: "center",
-                  gap: 1.25,
-                  px: 1.25,
-                  py: "7px",
-                  fontSize: 13.5,
-                  fontWeight: 550,
-                  color: "text.secondary",
-                  textDecoration: "none",
-                  borderRadius: "7px",
-                  "&:hover": { color: "text.primary", bgcolor: (t) => `color-mix(in srgb, ${t.vars.palette.text.primary} 4%, transparent)` },
-                  "&[aria-current=page]": { color: "primary.main", bgcolor: "surface.accentSoft" },
-                }}
-              >
-                <Box
-                  component="span"
-                  aria-hidden
-                  sx={{ display: "inline-flex", flex: "none", "& svg": { fontSize: 19, width: 19, height: 19, color: "inherit !important" } }}
-                >
-                  {item.icon}
-                </Box>
-                <Box component="span" sx={{ flex: 1, minWidth: 0, overflow: "hidden", whiteSpace: "nowrap", textOverflow: "ellipsis" }}>
-                  {item.label}
-                </Box>
-                {item.count ? (
-                  <Box
-                    component="span"
-                    sx={{
-                      fontSize: 11.5,
-                      fontWeight: 600,
-                      fontVariantNumeric: "tabular-nums",
-                      color: at === item.section ? "primary.main" : "text.disabled",
-                    }}
-                  >
-                    {item.count}
-                  </Box>
-                ) : null}
-              </Box>
-            </Tooltip>
+        <Box key={i} component={g.label ? "section" : "div"} aria-label={g.label} sx={{ display: "flex", flexDirection: "column", gap: 1 }}>
+          {g.label ? <Box sx={{ px: 1.25, mb: -0.5, typography: "overline", color: "text.disabled" }}>{g.label}</Box> : null}
+          {g.sides.map((side, j) => (
+            <Box key={j} sx={{ display: "flex", flexDirection: "column", gap: "1px" }}>
+              {side.label ? (
+                <Box sx={{ px: 1.25, pt: 0.25, pb: 0.25, fontSize: 11.5, fontWeight: 600, color: "text.secondary", opacity: 0.75 }}>{side.label}</Box>
+              ) : null}
+              {side.items.map(link)}
+            </Box>
           ))}
         </Box>
       ))}

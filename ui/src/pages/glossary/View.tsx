@@ -51,11 +51,12 @@ export default function GlossaryPage({ state, route }: { state: DocqetState; rou
 
 /* ——— Terms ——— */
 
-/* The terms in groups. Any not named here go last. */
+/* The terms in groups, the spaces in the side nav's order: why it exists, then what it does, then how it's built. Any not named here go last. */
 const GROUPS: { title: string; ids: TermId[] }[] = [
-  { title: "The product", ids: ["product", "project", "contradiction", "area", "feature", "capability", "rule", "concept"] },
+  { title: "Products and projects", ids: ["product", "project", "contradiction"] },
   { title: "The problem space", ids: ["persona", "problem", "constraint"] },
-  { title: "How it's built", ids: ["mechanism", "component"] },
+  { title: "The solution space: product", ids: ["area", "feature", "capability", "rule", "concept", "initiative"] },
+  { title: "The solution space: technical", ids: ["mechanism", "component"] },
   { title: "Where intention and reality differ", ids: ["open-decision", "gap", "product-gap", "technical-gap", "tradeoff", "risk", "spread"] },
   { title: "Stability and readiness", ids: ["stability", "maturity", "exposure", "rubric", "readiness", "step", "part"] },
   { title: "Evidence", ids: ["evidence"] },
