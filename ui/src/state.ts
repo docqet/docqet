@@ -1006,10 +1006,8 @@ function showingParams(): URLSearchParams {
 /* A detail page, as `?capability=deposits` or `?view=gaps`, showing the same product and projects as this page. */
 export function pageHref(pick: PageAt, section?: string): string {
   const params = showingParams();
-  if (pick.kind === "gaps") {
-    params.set("view", "steps");
-    params.set("tab", "gaps");
-  } else params.set(pick.kind, pick.id);
+  if (pick.kind === "gaps") params.set("view", "gaps");
+  else params.set(pick.kind, pick.id);
   return `?${params}${section ? `#${section}` : ""}`;
 }
 

@@ -27,6 +27,7 @@ import { followLink, navigate, sectionHref, sectionOf, docHref, type Route, type
 import Search, { type Selection } from "./Search";
 import { failingFindings, initiativesShowing, pageHref, type DocqetState, type Product } from "../../state";
 import { stepCount } from "../steps/Steps";
+import { GapIcon } from "../left/LeftMark";
 
 /*
  * Every view's frame: a bar across the top that says where the reader is and
@@ -269,6 +270,13 @@ function SideNav({ state, at, onGo }: { state: DocqetState; at: Section; onGo: (
               icon: <TrendingUpRoundedIcon />,
               question: "What would make it more ready",
               count: stepCount(state.status.readiness),
+            },
+            {
+              section: "gaps",
+              label: "Gaps",
+              icon: <GapIcon />,
+              question: "Everything written down as missing, and what's at stake in each: search, filter and sort them",
+              count: state.gaps.length,
             },
             { section: "decided", label: "Decided", icon: <TaskAltRoundedIcon />, question: "Tradeoffs and non-goals", count: state.tradeoffs.length },
             {

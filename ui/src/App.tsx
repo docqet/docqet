@@ -4,6 +4,7 @@ import BuiltPage from "./pages/built/List";
 import DecidedPage from "./pages/decided/List";
 import FeaturesPage from "./pages/features/List";
 import GapPage from "./pages/gaps/View";
+import GapsPage from "./pages/gaps/List";
 import GlossaryPage from "./pages/glossary/View";
 import LanguagePage from "./pages/language/List";
 import StepsPage from "./pages/steps/List";
@@ -242,6 +243,8 @@ function content(state: DocqetState, route: Route, layoutKey: string): ReactNode
       return <BuiltPage state={state} route={route} />;
     case "steps":
       return <StepsPage state={state} route={route} />;
+    case "gaps":
+      return <GapsPage state={state} route={route} />;
     case "decided":
       return <DecidedPage state={state} route={route} />;
     case "findings":
