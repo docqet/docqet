@@ -35,13 +35,25 @@ type On = { key: string; icon: ReactNode; name: string; detail: string; off: () 
 /* One of a group's options. */
 type Item = { id: string; name: string; hint: ReactNode };
 
+/*
+ * The choices by initiative that span every initiative rather than being
+ * one: in the group's heading, like All and None over a group where any can
+ * be ticked, so they don't read as initiatives themselves.
+ */
+const SPANS: { id: string | null; label: string; hint: string }[] = [
+  { id: null, label: "All", hint: "Everything, including what's in no initiative" },
+  { id: ANY_INITIATIVE, label: "In any", hint: "Only what at least one initiative includes" },
+  { id: NO_INITIATIVE, label: "In none", hint: "Only what no initiative includes" },
+];
+
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
 /*
  * The lenses the whole product is seen through, in the header beside the
  * product: by initiative, some areas and some of the product's projects. By
  * initiative is one choice: everything, what's part of any initiative, what's
- * part of none, or one initiative.
+ * part of none, or one initiative. The first three are quick choices in the
+ * group's heading and the initiatives are the options under it.
  * Every page and number follows them, counting only what's in all of them. A
  * button opens a menu of every lens, grouped by kind, and stays open so
  * several can be set at once. Beside it, each lens that's on is a chip, with
@@ -170,23 +182,29 @@ export default function Lenses({
         anchorOrigin={{ vertical: "bottom", horizontal: "left" }}
         slotProps={{ paper: { sx: { ...menuSlots(anchor).paper.sx, minWidth: 280, maxWidth: 380 } } }}
       >
-        {byInitiative ? <GroupHead label="Initiative" /> : null}
+        {byInitiative ? (
+          <GroupHead label="Initiative">
+            {SPANS.map((q) => {
+              const chosen = q.id === scope.initiative;
+              return (
+                <Tooltip key={q.label} title={q.hint} placement="top">
+                  <Box component="button" type="button" sx={quickSx} aria-pressed={chosen} onClick={() => setInitiative(q.id)}>
+                    {q.label}
+                  </Box>
+                </Tooltip>
+              );
+            })}
+          </GroupHead>
+        ) : null}
         {byInitiative
-          ? [
-              { id: null, name: "Everything", hint: "Including what's in no initiative" },
-              { id: ANY_INITIATIVE, name: "Part of any initiative", hint: "Only what at least one initiative includes" },
-              { id: NO_INITIATIVE, name: "Not in any initiative", hint: "Only what no initiative includes" },
-              ...initiatives.map((i) => ({ id: i.id as string | null, name: i.name, hint: i.description ?? "Initiative" })),
-            ].flatMap((c, n) => {
-              const chosen = c.id === scope.initiative;
-              const item = (
-                <MenuItem key={c.id ?? "everything"} role="menuitemradio" aria-checked={chosen} selected={chosen} onClick={() => setInitiative(c.id)}>
+          ? initiatives.map((i) => {
+              const chosen = i.id === scope.initiative;
+              return (
+                <MenuItem key={i.id} role="menuitemradio" aria-checked={chosen} selected={chosen} onClick={() => setInitiative(i.id)}>
                   <Radio on={chosen} />
-                  <Option icon={<InitiativeIcon />} name={c.name} hint={c.hint} />
+                  <Option icon={<InitiativeIcon />} name={i.name} hint={i.description ?? "Initiative"} />
                 </MenuItem>
               );
-              /* The initiatives themselves are set apart from the choices that span them. */
-              return n === 3 ? [<Divider key="one" sx={{ my: 0.5 }} />, item] : [item];
             })
           : null}
         {byArea ? (
@@ -311,7 +329,7 @@ function Many({
   );
 }
 
-/* A small text button: a group's All and None, and an option's Only. */
+/* A small text button: a group's quick choices, and an option's Only. A quick choice that's a state, not an action, is tinted while it's on. */
 const quickSx: SystemStyleObject<Theme> = {
   px: 0.75,
   py: "1px",
@@ -325,6 +343,7 @@ const quickSx: SystemStyleObject<Theme> = {
   cursor: "pointer",
   "&:hover": { bgcolor: "surface.accentSoft" },
   "&:disabled": { color: "text.disabled", cursor: "default", bgcolor: "transparent" },
+  "&[aria-pressed=true]": { color: "text.primary", bgcolor: "surface.accentSoft", cursor: "default" },
   "&:focus-visible": { outline: 2, outlineColor: "primary.main" },
 };
 
