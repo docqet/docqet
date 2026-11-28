@@ -134,7 +134,7 @@ export function FeaturePage({ feature, route, ...go }: DocPageProps & { feature:
         )
       ) : tab === STEPS_TAB ? (
         <>
-          <StepsList state={state} readiness={readiness} lens={`feature:${feature.id}`} here={feature} />
+          <StepsList state={state} readiness={readiness} forRef={`feature:${feature.id}`} here={feature} />
           <OpenTab {...go} open={open} here={feature} />
         </>
       ) : tab === "personas" ? (

@@ -240,7 +240,7 @@ export function CapabilityPage({ capability, route, ...go }: DocPageProps & { ca
         </>
       ) : tab === STEPS_TAB ? (
         <>
-          <StepsList state={state} readiness={readiness} lens={`capability:${capability.id}`} here={capability} />
+          <StepsList state={state} readiness={readiness} forRef={`capability:${capability.id}`} here={capability} />
           <OpenTab {...go} open={open} here={capability} />
         </>
       ) : tab === "rules" ? (

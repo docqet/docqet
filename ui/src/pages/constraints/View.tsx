@@ -229,7 +229,7 @@ export function ConstraintPage({ constraint, route, ...go }: DocPageProps & { co
         </>
       ) : tab === STEPS_TAB ? (
         <>
-          <StepsList state={state} readiness={readiness} lens={`constraint:${constraint.id}`} />
+          <StepsList state={state} readiness={readiness} forRef={`constraint:${constraint.id}`} />
           <OpenTab {...go} open={open} nothing="Nothing open: no open decisions or product gaps are written down in what keeps to it." />
         </>
       ) : (

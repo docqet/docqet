@@ -174,7 +174,7 @@ export default function OverviewPage({ state }: { state: DocqetState; route: Rou
         note="What would raise readiness most, by kind, with each area's steps of a kind as one row: open one to see each. They're what could be done, not a finish line: what's worth doing is yours to judge."
         aside={bestStep(readiness) ? <a href={sectionHref("steps")}>See all steps</a> : null}
       >
-        <StepSections state={state} readiness={readiness} lens={null} limit={3} />
+        <StepSections state={state} readiness={readiness} forRef={null} limit={3} />
       </Section>
 
       {state.areas.length ? (

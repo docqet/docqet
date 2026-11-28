@@ -90,7 +90,7 @@ export default function StepsPage({ state }: { state: DocqetState; route: Route 
               : STEPS_NOTE
           }
         >
-          <StepSections state={state} readiness={readiness} lens={lens?.key ?? null} here={part?.doc} />
+          <StepSections state={state} readiness={readiness} forRef={lens?.key ?? null} here={part?.doc} />
         </Section>
       ) : (
         <ReadFallback read={status} what="the steps" skeleton={<Skeleton variant="rounded" height={240} />} />

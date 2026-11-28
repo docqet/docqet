@@ -28,7 +28,7 @@ import { StabilityTrack } from "../stability/StabilityTrack";
  * decisions to answer, each marked as it is everywhere else, and each kind
  * most first. They're rolled up by part, one level below what's being
  * looked at: an area's or a feature's gaps are one row, closing them all,
- * and so are its decisions and its promotions, so a high lens shows a few
+ * and so are its decisions and its promotions, so looking higher up shows a few
  * big steps rather than many small ones. Opening a rolled-up row looks
  * into that part, where its steps show one by one, each still adding what
  * it adds here. A step that holds back more than one part stays a row of
@@ -117,12 +117,12 @@ const keyOf = (s: Step) =>
 
 /*
  * A readiness's steps as rows: each part's, each kind rolled up into one,
- * and each step that spans more than one part. `lens` is what the
+ * and each step that spans more than one part. `forRef` is what the
  * readiness is of, as a reference, or null for everything showing; a
- * rolled-up row opens its part within it. Without `lens`, a rolled-up row
+ * rolled-up row opens its part within it. Without `forRef`, a rolled-up row
  * opens nothing, and without `state`, no row says where it is.
  */
-function rowsOf(state: DocqetState | null, readiness: Readiness, lens: string | null | undefined): Row[] {
+function rowsOf(state: DocqetState | null, readiness: Readiness, forRef: string | null | undefined): Row[] {
   const seen = new Set<string>();
   const rows: Row[] = [];
   for (const part of readiness.parts) {
@@ -134,7 +134,7 @@ function rowsOf(state: DocqetState | null, readiness: Readiness, lens: string | 
       rows.push({
         step,
         where: state ? whereOf(state, step) : null,
-        opens: rolled(step) && of && lens !== undefined ? sectionHref("steps", { for: lens, in: of }) : null,
+        opens: rolled(step) && of && forRef !== undefined ? sectionHref("steps", { for: forRef, in: of }) : null,
       });
     }
   }
@@ -582,7 +582,7 @@ function GroupSection({ group, rows, now, here, limit }: { group: StepGroup; row
 
 /*
  * A readiness's steps, by kind, each kind's section ordered by the most
- * its biggest step adds. `lens` is what the readiness is of, as a
+ * its biggest step adds. `forRef` is what the readiness is of, as a
  * reference, or null for everything showing, so a rolled-up row opens its
  * part within it; `here` is the doc a page is about, which a row needn't
  * name. With `limit`, each kind shows its first few. With none, a line
@@ -591,13 +591,13 @@ function GroupSection({ group, rows, now, here, limit }: { group: StepGroup; row
 export function StepSections({
   state,
   readiness,
-  lens,
+  forRef,
   here,
   limit,
 }: {
   state: DocqetState;
   readiness: Readiness;
-  lens: string | null;
+  forRef: string | null;
   here?: Doc;
   limit?: number;
 }) {
@@ -608,7 +608,7 @@ export function StepSections({
         Nothing started yet, so there&rsquo;s no readiness to raise.
       </Box>
     );
-  const rows = rowsOf(state, readiness, lens);
+  const rows = rowsOf(state, readiness, forRef);
   if (!rows.length)
     return (
       <Box component="p" sx={lineSx}>
@@ -683,20 +683,20 @@ function CompactStepRow({ row, now, here }: { row: Row; now: number; here?: Doc 
 /*
  * The few biggest steps, rolled up as everywhere else, for a narrow space
  * such as the map's peek, most first, whatever their kind, each row as
- * CompactStepRow draws it. `lens` and `here` as for StepSections. Its page
+ * CompactStepRow draws it. `forRef` and `here` as for StepSections. Its page
  * lists them all, by kind. With none, a line saying so, and never that
  * anything is done.
  */
 export function StepRows({
   state,
   readiness,
-  lens,
+  forRef,
   here,
   limit = 3,
 }: {
   state: DocqetState;
   readiness: Readiness;
-  lens: string | null;
+  forRef: string | null;
   here?: Doc;
   limit?: number;
 }) {
@@ -707,7 +707,7 @@ export function StepRows({
         Nothing started yet, so there&rsquo;s no readiness to raise.
       </Box>
     );
-  const rows = rowsOf(state, readiness, lens).slice(0, limit);
+  const rows = rowsOf(state, readiness, forRef).slice(0, limit);
   if (!rows.length)
     return (
       <Box component="p" sx={lineSx}>
@@ -728,10 +728,10 @@ export const STEPS_NOTE =
   "What would raise readiness, by kind, most first. Where a part has more than one of a kind, they're one row: open it to see each. The bar is readiness now, with what the step would add hatched on its end. What's worth doing is yours to judge.";
 
 /* The Steps tab: every step, by kind. */
-export function StepsList({ state, readiness, lens, here }: { state: DocqetState; readiness: Readiness; lens: string | null; here?: Doc }) {
+export function StepsList({ state, readiness, forRef, here }: { state: DocqetState; readiness: Readiness; forRef: string | null; here?: Doc }) {
   return (
     <Section title="Steps" term="step" note={STEPS_NOTE}>
-      <StepSections state={state} readiness={readiness} lens={lens} here={here} />
+      <StepSections state={state} readiness={readiness} forRef={forRef} here={here} />
     </Section>
   );
 }

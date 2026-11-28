@@ -166,7 +166,7 @@ export function ProblemPage({ problem, route, ...go }: DocPageProps & { problem:
         </>
       ) : (
         <>
-          <StepsList state={state} readiness={readiness} lens={`problem:${problem.id}`} />
+          <StepsList state={state} readiness={readiness} forRef={`problem:${problem.id}`} />
           <OpenTab {...go} open={open} nothing="Nothing open: no open decisions or product gaps are written down in what solves it." />
         </>
       )}

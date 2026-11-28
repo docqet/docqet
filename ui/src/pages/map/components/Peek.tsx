@@ -322,7 +322,7 @@ export default function Peek({
           <Box component="h3" sx={{ mb: 0.25, typography: "overline", color: "text.disabled" }}>
             Biggest <Term id="step">steps</Term>
           </Box>
-          <StepRows state={state} readiness={readiness} lens={`${at.kind}:${at.id}`} here={doc} limit={PEEK_STEPS} />
+          <StepRows state={state} readiness={readiness} forRef={`${at.kind}:${at.id}`} here={doc} limit={PEEK_STEPS} />
           {stepCount(readiness) > PEEK_STEPS ? (
             <Box component="a" sx={[linkSx, { display: "inline-block", mt: 0.75, fontSize: 12.5 }]} href={page(STEPS_TAB)}>
               See all steps

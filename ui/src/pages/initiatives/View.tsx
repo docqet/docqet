@@ -163,7 +163,7 @@ export function InitiativePage({ initiative, route, ...go }: DocPageProps & { in
         </>
       ) : tab === STEPS_TAB ? (
         <>
-          <StepsList state={state} readiness={readiness} lens={`initiative:${initiative.id}`} />
+          <StepsList state={state} readiness={readiness} forRef={`initiative:${initiative.id}`} />
           <OpenTab {...go} open={open} nothing="Nothing open in it: no open decisions or product gaps are written down on its capabilities." />
         </>
       ) : (
