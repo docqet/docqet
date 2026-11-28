@@ -18,7 +18,7 @@ import type { SystemStyleObject } from "@mui/system";
 import { AreaIcon } from "../names";
 import { Indexed, Option, ProjectIcon, Radio, menuSlots, projectCount } from "./ProductPicker";
 import { navigate, withParam } from "../../routes";
-import type { Scope } from "../../scope";
+import { ANY_INITIATIVE, NO_INITIATIVE, type Scope } from "../../scope";
 import type { Initiative, Product, Project } from "../../state";
 
 /* An initiative's mark, wherever one is named. */
@@ -39,7 +39,9 @@ const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one :
 
 /*
  * The lenses the whole product is seen through, in the header beside the
- * product: one initiative, some areas and some of the product's projects.
+ * product: by initiative, some areas and some of the product's projects. By
+ * initiative is one choice: everything, what's part of any initiative, what's
+ * part of none, or one initiative.
  * Every page and number follows them, counting only what's in all of them. A
  * button opens a menu of every lens, grouped by kind, and stays open so
  * several can be set at once. Beside it, each lens that's on is a chip, with
@@ -77,13 +79,13 @@ export default function Lenses({
   const on: On[] = [];
   if (scope.initiative !== null) {
     const id = scope.initiative;
-    on.push({
-      key: "initiative",
-      icon: <InitiativeIcon size={15} />,
-      name: initiatives.find((i) => i.id === id)?.name ?? id,
-      detail: "Initiative: only what's part of it",
-      off: () => setInitiative(null),
-    });
+    const [name, detail] =
+      id === ANY_INITIATIVE
+        ? ["Any initiative", "Initiative: only what's part of at least one"]
+        : id === NO_INITIATIVE
+          ? ["No initiative", "Initiative: only what's part of none"]
+          : [initiatives.find((i) => i.id === id)?.name ?? id, "Initiative: only what's part of it"];
+    on.push({ key: "initiative", icon: <InitiativeIcon size={15} />, name, detail, off: () => setInitiative(null) });
   }
   if (scope.areas.length) {
     on.push({
@@ -171,16 +173,20 @@ export default function Lenses({
         {byInitiative ? <GroupHead label="Initiative" /> : null}
         {byInitiative
           ? [
-              { id: null, name: "Every initiative", hint: "And what's in none" },
+              { id: null, name: "Everything", hint: "Including what's in no initiative" },
+              { id: ANY_INITIATIVE, name: "Part of any initiative", hint: "Only what at least one initiative includes" },
+              { id: NO_INITIATIVE, name: "Not in any initiative", hint: "Only what no initiative includes" },
               ...initiatives.map((i) => ({ id: i.id as string | null, name: i.name, hint: i.description ?? "Initiative" })),
-            ].map((c) => {
+            ].flatMap((c, n) => {
               const chosen = c.id === scope.initiative;
-              return (
-                <MenuItem key={c.id ?? "all"} role="menuitemradio" aria-checked={chosen} selected={chosen} onClick={() => setInitiative(c.id)}>
+              const item = (
+                <MenuItem key={c.id ?? "everything"} role="menuitemradio" aria-checked={chosen} selected={chosen} onClick={() => setInitiative(c.id)}>
                   <Radio on={chosen} />
                   <Option icon={<InitiativeIcon />} name={c.name} hint={c.hint} />
                 </MenuItem>
               );
+              /* The initiatives themselves are set apart from the choices that span them. */
+              return n === 3 ? [<Divider key="one" sx={{ my: 0.5 }} />, item] : [item];
             })
           : null}
         {byArea ? (

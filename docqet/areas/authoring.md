@@ -105,8 +105,8 @@ there to keep to one. What each level generally means and expects is in the
 An **[initiative](../concepts/initiative.md)** is a body of work, such as the
 MVP or the hotel's busy season. Each capability says which initiatives it's
 part of, and each initiative names the personas its work is for, so Docqet
-can show the whole product or one initiative alone, and every number counts
-only what's showing.
+can show the whole product, one initiative alone, or what's part of any
+initiative or of none, and every number counts only what's showing.
 
 How the software is meant to be built is written down beside that, in the
 code's words: **[mechanisms](../concepts/mechanism.md)**, each how something

@@ -7,7 +7,7 @@
  * internal/handlers/http/resources.go defines them.
  */
 
-/* What a read shows of a product: some of its projects, or all of them, one initiative, or everything, and some areas, or every one. */
+/* What a read shows of a product: some of its projects, or all of them, one initiative, what's in any or none, or everything, and some areas, or every one. */
 export type Showing = { product: string; projects: string[]; initiative: string | null; areas: string[] };
 
 const base = "./api/v1";

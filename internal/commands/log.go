@@ -11,7 +11,7 @@ func LogCommand() *cli.Command {
 		Usage:        "How one thing changed over time",
 		ArgsUsage:    "<ref or kind>",
 		Flags: withSourceFlags(
-			&cli.StringFlag{Name: "initiative", Usage: "only initiative `ID`"},
+			&cli.StringFlag{Name: "initiative", Usage: "only initiative `ID`, or what's in any (any) or none (none)"},
 			&cli.StringFlag{Name: "since", Usage: "only changes since `DATE`"},
 		),
 		Action: notBuiltAction,

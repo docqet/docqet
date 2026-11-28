@@ -1601,7 +1601,11 @@ components:
       name: initiative
       in: query
       required: false
-      description: Show only what's part of this initiative, by ID.
+      description: >-
+        Show only what's part of this initiative, by ID, or, as `any`, only
+        what's part of at least one initiative, or, as `none`, only what's
+        part of none. An initiative whose ID is `any` or `none` can't be
+        shown on its own.
       schema:
         type: string
         example: mvp

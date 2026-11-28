@@ -331,7 +331,9 @@ docqet list tradeoffs --on component:ledger
 
 The overview, in the terminal: capabilities at each level, maturity and
 readiness, what readiness still needs, the riskiest gaps, open decisions and
-findings. `--initiative` and `--for` narrow it as the UI does.
+findings. `--initiative` and `--for` narrow it as the UI does:
+`--initiative any` and `--initiative none` show what's part of any
+initiative, or of none.
 
 ```sh
 docqet status

@@ -57,7 +57,7 @@ const choiceOf = (p: ProductResource): ProductChoice => ({
 /*
  * Docqet: one product's projects at a time, in the shell's frame, at the view
  * or doc page the address names, all of it read from the server's API. The
- * page can be seen through lenses: some of the product's projects, one
+ * page can be seen through lenses: some of the product's projects, by
  * initiative and some areas. The address says which, and the server narrows
  * what it serves to them.
  */

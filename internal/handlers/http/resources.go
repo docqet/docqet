@@ -10,7 +10,7 @@ import "github.com/docqet/docqet/internal/state"
 //
 // Every product route is under /api/v1/products/{product}, and takes
 // ?project=a,b, to show only some of its projects, and ?initiative=, to show
-// only what's part of one. Every list is a bare JSON array, paged with
+// only what's part of one, or, as any or none, of any or of none. Every list is a bare JSON array, paged with
 // ?page= and ?size=, with Link and X-Total-Count headers.
 //
 //	GET /products                                   []ProductResource

@@ -91,8 +91,8 @@ doing, and when to stop, is for people to decide.
 - Each thing's steps are in one place where it's shown, with every gap and
   decision still open on it beside them. Elsewhere it shows only how much
   its biggest step would add, leading there.
-- With one initiative showing, steps count only what's in it, as
-  every other figure does.
+- Seen by initiative, steps count only what's showing, as every other
+  figure does.
 - Something with nothing that would raise its readiness, such as a feature
   whose capabilities are all GA with no gaps, shows no steps, without
   saying it's done.

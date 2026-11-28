@@ -32,7 +32,7 @@ kind is refused.`,
 		ArgValidator: maxArgs(1),
 		Flags: withSourceFlags(
 			&cli.StringFlag{Name: "stability", Usage: "only at `LEVEL`"},
-			&cli.StringFlag{Name: "initiative", Usage: "only in initiative `ID`"},
+			&cli.StringFlag{Name: "initiative", Usage: "only in initiative `ID`, or in any (any) or none (none)"},
 			&cli.StringFlag{Name: "area", Usage: "only in area `ID`"},
 			&cli.StringFlag{Name: "for", Usage: "only what affects `REF`, such as persona:front-desk-clerk"},
 			&cli.StringFlag{Name: "on", Usage: "only what's on `REF`, such as component:ledger"},

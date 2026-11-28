@@ -130,6 +130,8 @@ way, from the capabilities that list it.
 
 Showing one initiative narrows every capability showing to its own, the way
 showing only some projects does, so every maturity counts only those.
+Showing what's part of any initiative, or of none, narrows them the same
+way.
 
 ## How it's written
 

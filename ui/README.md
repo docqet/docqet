@@ -54,10 +54,12 @@ tabs, each answering one question about it, kept in the address as
 Every link opens in the same tab, so back returns, and the product, the
 projects and the initiative showing ride along in the address.
 
-Initiative, in the top bar, shows Everything or one initiative. It's hidden
-when the product has none. Showing one initiative, every page shows only its
+Lenses, in the top bar, chooses by initiative: Everything, what's part of
+any initiative, what's in none, or one initiative. It's hidden when the
+product has no initiatives. Showing one, every page shows only its
 capabilities and personas, every number counts only those, and
-`?scope=<initiative-id>` in the address says which. Switching product goes
+`?scope=<initiative-id>` in the address says which, or `?scope=any` and
+`?scope=none` for the other two. Switching product goes
 back to Everything. Wherever a capability or persona is shown, tags name the
 initiatives it's part of, and a feature, area, rule, concept, mechanism,
 component or gap shows those of its capabilities.

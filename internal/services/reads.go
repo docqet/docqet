@@ -78,7 +78,8 @@ func (s *ReadService) Products(ctx context.Context) ([]ProductSummary, error) {
 
 // Scope narrows what a read shows. Projects, when set, shows only those of
 // the product's projects. Initiative, when set, shows only what's part of
-// it, as the initiative concept says. Areas, when set, shows only what's in
+// it, as the initiative concept says, or, as combine.AnyInitiative or
+// combine.NoInitiative, only what's part of any initiative, or of none. Areas, when set, shows only what's in
 // those areas. Set together, it shows what's in all of them.
 type Scope struct {
 	Projects   []string
@@ -127,8 +128,12 @@ func (s *ReadService) View(ctx context.Context, product string, scope Scope) (*V
 	}
 	states = combine.Narrow(states, combine.Lens{Initiative: scope.Initiative, Areas: scope.Areas})
 	v := &View{Product: combine.Combine(states), States: states}
-	if scope.Initiative != "" && v.Initiative(scope.Initiative) == nil {
-		return nil, fmt.Errorf("%w: %s isn't showing", ErrInvalidScope, state.DocRef(state.TypeInitiative, scope.Initiative))
+	switch scope.Initiative {
+	case "", combine.AnyInitiative, combine.NoInitiative:
+	default:
+		if v.Initiative(scope.Initiative) == nil {
+			return nil, fmt.Errorf("%w: %s isn't showing", ErrInvalidScope, state.DocRef(state.TypeInitiative, scope.Initiative))
+		}
 	}
 	return v, nil
 }
