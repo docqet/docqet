@@ -183,14 +183,14 @@ export const TERMS: Record<TermId, TermEntry> = {
   step: {
     name: "Step",
     means:
-      "Something that would make it more ready, and by how much: promoting a capability, or every capability in a feature or area, to its next level, which raises maturity, or closing a gap or answering a rated open decision, which lowers exposure. They're shown by part, one level down, each with its potential and its next step.",
+      "Something that would make it more ready, and by how much: promoting a capability to its next level, which raises maturity, or closing a gap or answering a rated open decision, which lowers exposure. They're grouped by kind, and rolled up by part, one level down: a feature's gaps are one step, closing them all, and so are its decisions and its promotions.",
     more: "They're what could be done, not a finish line: software that keeps growing is never done, and whether any of it is worth doing, and when to stop, is yours to judge. A gap that isn't the riskiest on any capability raises nothing yet, so it isn't one until it is.",
   },
   part: {
     name: "Part",
     means:
       "Where readiness could rise, one level below what's being looked at: a product's parts are its areas, an area's its features, a feature's its capabilities, and a capability's its steps. A gap or decision that's the riskiest in more than one part is a part of its own.",
-    more: "A part's potential is how ready what's being looked at could be with all of the part settled, every capability in it at GA with nothing open; its next step is the one thing in it that would raise readiness most. Potentials overlap, so they don't add up. Open a part to see its own parts.",
+    more: "A part's steps of one kind are one row, worked out with all of them done at once, so the higher up you look, the fewer and bigger the steps. Open one to see its steps one level down, each still adding what it adds where you were.",
   },
   stability: {
     name: "Stability",

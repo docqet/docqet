@@ -10,8 +10,8 @@ import { ExposureStat, MaturityStat } from "../../components/indexParts";
 import { docHref, type Route } from "../../routes";
 import { Empty, Section, Stat, Tabs, currentTab, type TabDef } from "../../components/shell/layout";
 import { cardSx, docGo, Crumb, DocHeader, DocView, AreaTrail, levelsSx, lineSx, tabHref, type DocPageProps } from "../../components/doc/DocPage";
-import { openAcross, OpenTab, TopGaps } from "../../components/doc/Open";
-import { StepsList, StepsSection, StepsStat, STEPS_TAB } from "../../components/steps/Steps";
+import { openAcross, OpenTab } from "../../components/doc/Open";
+import { StepsList, StepsStat, STEPS_TAB, stepCount } from "../../components/steps/Steps";
 import { Bodies, hasBody, Sources } from "../../components/doc/About";
 import { ReadinessFor, ReadinessStat } from "../../components/doc/ReadinessParts";
 import { CapabilityTable } from "../../components/doc/CapabilityTable";
@@ -52,7 +52,7 @@ export function ConstraintPage({ constraint, route, ...go }: DocPageProps & { co
   const tabs: TabDef[] = [
     { id: "readiness", label: "Readiness", term: "readiness" as const },
     { id: "respects", label: "What respects it", term: "rule" as const, count },
-    { id: STEPS_TAB, label: "Steps", term: "step" as const, count: readiness.parts.length || undefined },
+    { id: STEPS_TAB, label: "Steps", term: "step" as const, count: stepCount(readiness) || undefined },
     ...(hasBody(constraint) ? [{ id: "about", label: "About" }] : []),
   ];
   const tab = currentTab(route, tabs);
@@ -134,7 +134,6 @@ export function ConstraintPage({ constraint, route, ...go }: DocPageProps & { co
           <Sources {...go} kind="constraint" doc={constraint} title="What it is" />
           {capabilities.length ? (
             <>
-              <StepsSection readiness={readiness} />
               <Section title="By feature" count={features.length} note="How ready each feature is, from its capabilities that keep to it.">
                 {features.length ? (
                   <Box component="ul" sx={levelsSx}>
@@ -153,7 +152,6 @@ export function ConstraintPage({ constraint, route, ...go }: DocPageProps & { co
                   </Box>
                 )}
               </Section>
-              <TopGaps state={state} open={open} />
             </>
           ) : (
             <Section title="What keeps to it" term="capability">
@@ -231,7 +229,7 @@ export function ConstraintPage({ constraint, route, ...go }: DocPageProps & { co
         </>
       ) : tab === STEPS_TAB ? (
         <>
-          <StepsList readiness={readiness} />
+          <StepsList state={state} readiness={readiness} lens={`constraint:${constraint.id}`} />
           <OpenTab {...go} open={open} nothing="Nothing open: no open decisions or product gaps are written down in what keeps to it." />
         </>
       ) : (

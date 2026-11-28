@@ -152,7 +152,10 @@ func newReadinessResource(p *combine.Product, r derive.Readiness) ReadinessResou
 }
 
 func newPartResource(p *combine.Product, a derive.Part) PartResource {
-	r := PartResource{Kind: string(a.Kind), Capabilities: capabilityIDs(a.Capabilities), Potential: a.Potential}
+	r := PartResource{Kind: string(a.Kind), Capabilities: capabilityIDs(a.Capabilities), Steps: make([]StepResource, len(a.Steps))}
+	for i, s := range a.Steps {
+		r.Steps[i] = newStepResource(p, s)
+	}
 	if a.Area != nil {
 		r.Area = &a.Area.ID
 	}
@@ -161,10 +164,6 @@ func newPartResource(p *combine.Product, a derive.Part) PartResource {
 	}
 	if a.Capability != nil {
 		r.Capability = &a.Capability.ID
-	}
-	if a.Next != nil {
-		next := newStepResource(p, *a.Next)
-		r.Next = &next
 	}
 	return r
 }
@@ -197,6 +196,12 @@ func newStepResource(p *combine.Product, s derive.Step) StepResource {
 	}
 	if s.Band != nil {
 		r.Band = &s.Band.Name
+	}
+	if len(s.Steps) > 0 {
+		r.Steps = make([]StepResource, len(s.Steps))
+		for i, m := range s.Steps {
+			r.Steps[i] = newStepResource(p, m)
+		}
 	}
 	return r
 }
@@ -270,9 +275,11 @@ func newProductResource(v *services.View) ProductResource {
 }
 
 // newStatusResource is the product at a glance, or, with within not nil,
-// the figures of the capabilities a ?for= names, with its readiness's areas
-// grouped by by. Counts are always what's showing in the product.
-func newStatusResource(v *services.View, within []*combine.Capability, by derive.Grouping) StatusResource {
+// the figures of the capabilities a ?for= names, with its readiness's parts
+// grouped by by. With in not nil, its readiness's steps and parts are only
+// those among in, a ?in='s, while every figure stays its own. Counts are
+// always what's showing in the product.
+func newStatusResource(v *services.View, within, in []*combine.Capability, by derive.Grouping) StatusResource {
 	p := v.Product
 	maturity := derive.ProductMaturity(p)
 	capabilities := p.Capabilities
@@ -280,7 +287,7 @@ func newStatusResource(v *services.View, within []*combine.Capability, by derive
 		maturity = derive.CapabilitiesMaturity(within)
 		capabilities = within
 	}
-	readiness := derive.ReadinessOf(p, capabilities, by)
+	readiness := derive.ReadinessIn(p, capabilities, in, by)
 	listed := v.ListGaps(within, nil, false)
 	gaps := make([]*combine.Gap, len(listed))
 	for i, l := range listed {

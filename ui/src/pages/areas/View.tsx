@@ -15,8 +15,8 @@ import { docHref, type Route } from "../../routes";
 import { Empty, Section, Stat, Tabs, currentTab, type TabDef } from "../../components/shell/layout";
 import { type DocPageProps } from "../../components/doc/DocPage";
 import { tabHref } from "../../components/doc/DocPage";
-import { openAcross, OpenTab, TopGaps } from "../../components/doc/Open";
-import { StepsList, StepsSection, StepsStat, STEPS_TAB } from "../../components/steps/Steps";
+import { openAcross, OpenTab } from "../../components/doc/Open";
+import { StepsList, StepsStat, STEPS_TAB, stepCount } from "../../components/steps/Steps";
 import { DocView } from "../../components/doc/DocPage";
 import { DocHeader } from "../../components/doc/DocPage";
 import { Sources } from "../../components/doc/About";
@@ -64,7 +64,7 @@ export function AreaPage({ area, route, ...go }: DocPageProps & { area: Area }) 
   const tabs: TabDef[] = [
     { id: "overview", label: "Overview" },
     { id: "features", label: "Features", term: "feature" as const, count: features.length },
-    { id: STEPS_TAB, label: "Steps", term: "step" as const, count: readiness.parts.length || undefined },
+    { id: STEPS_TAB, label: "Steps", term: "step" as const, count: stepCount(readiness) || undefined },
     ...(hasBody(area) ? [{ id: "about", label: "About" }] : []),
   ];
   const tab = currentTab(route, tabs);
@@ -112,8 +112,6 @@ export function AreaPage({ area, route, ...go }: DocPageProps & { area: Area }) 
               </Box>
             )}
           </Section>
-          <StepsSection readiness={readiness} here={area} />
-          <TopGaps state={state} open={open} />
         </>
       ) : tab === "features" ? (
         <Section title={<Term id="feature">Features</Term>} count={features.length}>
@@ -155,7 +153,7 @@ export function AreaPage({ area, route, ...go }: DocPageProps & { area: Area }) 
         </Section>
       ) : tab === STEPS_TAB ? (
         <>
-          <StepsList readiness={readiness} here={area} />
+          <StepsList state={state} readiness={readiness} lens={`area:${area.id}`} here={area} />
           <OpenTab {...go} open={open} here={area} />
         </>
       ) : (

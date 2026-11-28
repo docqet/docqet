@@ -13,8 +13,8 @@ import { type Route } from "../../routes";
 import { Empty, Section, Stat, Tabs, currentTab, type TabDef } from "../../components/shell/layout";
 import { type DocPageProps } from "../../components/doc/DocPage";
 import { tabHref } from "../../components/doc/DocPage";
-import { openAcross, OpenTab, TopGaps } from "../../components/doc/Open";
-import { StepsList, StepsSection, StepsStat, STEPS_TAB } from "../../components/steps/Steps";
+import { openAcross, OpenTab } from "../../components/doc/Open";
+import { StepsList, StepsStat, STEPS_TAB, stepCount } from "../../components/steps/Steps";
 import { DocView } from "../../components/doc/DocPage";
 import { DocHeader } from "../../components/doc/DocPage";
 import { AreaCrumb } from "../../components/doc/DocPage";
@@ -52,7 +52,7 @@ export function FeaturePage({ feature, route, ...go }: DocPageProps & { feature:
   const tabs: TabDef[] = [
     { id: "overview", label: "Overview" },
     { id: "capabilities", label: "Capabilities", term: "capability" as const, count: capabilities.length },
-    { id: STEPS_TAB, label: "Steps", term: "step" as const, count: readiness.parts.length || undefined },
+    { id: STEPS_TAB, label: "Steps", term: "step" as const, count: stepCount(readiness) || undefined },
     ...(personas.length ? [{ id: "personas", label: "Personas", term: "persona" as const, count: personas.length }] : []),
     ...(decided ? [{ id: "decided", label: "Decided", count: decided }] : []),
     ...(hasBody(feature) ? [{ id: "about", label: "About" }] : []),
@@ -111,8 +111,6 @@ export function FeaturePage({ feature, route, ...go }: DocPageProps & { feature:
               </Box>
             )}
           </Section>
-          <StepsSection readiness={readiness} here={feature} />
-          <TopGaps state={state} open={open} />
           {concepts.length ? (
             <Section
               title={
@@ -136,7 +134,7 @@ export function FeaturePage({ feature, route, ...go }: DocPageProps & { feature:
         )
       ) : tab === STEPS_TAB ? (
         <>
-          <StepsList readiness={readiness} here={feature} />
+          <StepsList state={state} readiness={readiness} lens={`feature:${feature.id}`} here={feature} />
           <OpenTab {...go} open={open} here={feature} />
         </>
       ) : tab === "personas" ? (

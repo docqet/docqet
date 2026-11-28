@@ -26,6 +26,7 @@ import type { Scope } from "../../scope";
 import { followLink, navigate, sectionHref, sectionOf, docHref, type Route, type Section } from "../../routes";
 import Search, { type Selection } from "./Search";
 import { failingFindings, pageHref, type DocqetState, type Product } from "../../state";
+import { stepCount } from "../steps/Steps";
 
 /*
  * Every view's frame: a bar across the top that says where the reader is and
@@ -236,7 +237,7 @@ function SideNav({ state, at, onGo }: { state: DocqetState; at: Section; onGo: (
           label: "Steps",
           icon: <TrendingUpRoundedIcon />,
           question: "What would make it more ready, with every gap and open decision",
-          count: state.status.readiness.parts.length,
+          count: stepCount(state.status.readiness),
         },
         { section: "decided", label: "Decided", icon: <TaskAltRoundedIcon />, question: "Tradeoffs and non-goals", count: state.tradeoffs.length },
         {

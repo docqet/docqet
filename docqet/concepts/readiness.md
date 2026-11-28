@@ -95,19 +95,17 @@ that could be done:
 - **Closing** the riskiest gap on a capability, which lowers its exposure
   to the next riskiest gap or decision on it.
 - **Answering** the riskiest rated decision on a capability, the same way.
+- **Closing or answering several**: every gap, or every decision, that's a
+  step in a feature or an area, where that's more than one, all at once.
 
-One capability among many moves readiness little, so readers show
-steps by part, one level below what they're of: a product's or
-project's areas; an area's, persona's or initiative's features; a
-feature's capabilities; and a capability's own steps. A gap or decision
-that's the riskiest on capabilities in more than one part is a part of its
-own. Each part has:
-
-- **Its potential**: what readiness would be with all of it settled, every
-  capability in it at GA with nothing open on it. Parts are ordered by it,
-  most first. Potentials overlap, so they don't add up.
-- **Its next step**: the step in it that would raise readiness
-  most, promoting all of it a level among them.
+One capability among many moves readiness little, so readers group
+steps by kind, gaps, promotions and decisions, and roll them up by part,
+one level below what they're of: a product's or project's areas; an
+area's, persona's or initiative's features; a feature's capabilities; and
+a capability's own steps. A part's steps of one kind are one step, all of
+them done at once, and a part with one of a kind shows that one. A gap or
+decision that's the riskiest on capabilities in more than one part stays a
+step of its own.
 
 Three features of ten capabilities each, all at Prototype with no gaps, are
 15% ready. Promoting any one capability adds about 1%:
@@ -116,16 +114,17 @@ Three features of ten capabilities each, all at Prototype with no gaps, are
 (29 × 15 × 2 + 35 × 3) ÷ (29 × 2 + 3) = 975 ÷ 61 ≈ 16%
 ```
 
-Each feature's next step, promoting its ten to Alpha, would make it 24%,
-and its potential, its ten at GA, is 66%:
+So each feature shows one promotion, its ten to Alpha, which would make it
+24%, adding 9%, rather than ten that add about 1% each:
 
 ```text
-next step   (20 × 15 × 2 + 10 × 35 × 3) ÷ (20 × 2 + 10 × 3) = 1650 ÷ 70 ≈ 24%
-potential   (20 × 15 × 2 + 10 × 100 × 6) ÷ (20 × 2 + 10 × 6) = 6600 ÷ 100 = 66%
+(20 × 15 × 2 + 10 × 35 × 3) ÷ (20 × 2 + 10 × 3) = 1650 ÷ 70 ≈ 24%
 ```
 
-Opening a part shows its own parts, one level down, and so on down to
-the steps.
+What a rolled-up step adds is worked out with all of it done at once, not
+added up, since steps overlap. Opening one looks into its part: its steps
+one level down, each still adding what it adds to what was being looked
+at, and so on down to the single steps.
 
 Only what would raise it is listed. A gap or decision that isn't the
 riskiest on any capability raises nothing yet, so it isn't one until it is,

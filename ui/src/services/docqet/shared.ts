@@ -42,7 +42,7 @@ export type DecisionResource = {
 export type HeldDecisionResource = DecisionResource & { on: string; risk: RiskResource | null };
 /* Something that would raise a readiness: promoting a capability, or every capability in a feature or an area, closing a gap, or answering a rated decision. */
 export type StepResource = {
-  kind: "promote" | "promote-feature" | "promote-area" | "close" | "answer";
+  kind: "promote" | "promote-feature" | "promote-area" | "close" | "answer" | "close-several" | "answer-several";
   capability: string | null;
   from: string | null;
   to: string | null;
@@ -50,6 +50,8 @@ export type StepResource = {
   area: string | null;
   gap: string | null;
   decision: HeldDecisionResource | null;
+  /* For closing or answering several at once, each on its own. */
+  steps: StepResource[] | null;
   capabilities: string[];
   readiness: number;
   maturity: number;
@@ -72,15 +74,14 @@ export type ReadinessResource = {
   steps: StepResource[];
   parts: PartResource[];
 };
-/* Somewhere a readiness could rise: an area, feature or capability, or one step, with what readiness would be with all of it settled, and its best next step. */
+/* Somewhere a readiness could rise: an area, feature or capability, or one step, with the steps that would raise it there, each kind rolled up into one. */
 export type PartResource = {
   kind: "area" | "feature" | "capability" | "gap" | "decision" | "promotion";
   area: string | null;
   feature: string | null;
   capability: string | null;
   capabilities: string[];
-  potential: number;
-  next: StepResource | null;
+  steps: StepResource[];
 };
 /* The figures an area, feature, persona or initiative carries. */
 export type FiguresResource = { maturity: MaturityResource; readiness: ReadinessResource; exposure: ExposureResource };

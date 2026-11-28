@@ -11,8 +11,8 @@ import { docHref, type Route } from "../../routes";
 import { Empty, Section, Stat, Tabs, currentTab, type TabDef } from "../../components/shell/layout";
 import { type DocPageProps } from "../../components/doc/DocPage";
 import { tabHref } from "../../components/doc/DocPage";
-import { openAcross, OpenTab, TopGaps } from "../../components/doc/Open";
-import { StepsList, StepsSection, StepsStat, STEPS_TAB } from "../../components/steps/Steps";
+import { openAcross, OpenTab } from "../../components/doc/Open";
+import { StepsList, StepsStat, STEPS_TAB, stepCount } from "../../components/steps/Steps";
 import { DocView } from "../../components/doc/DocPage";
 import { DocHeader } from "../../components/doc/DocPage";
 import { AreaTrail } from "../../components/doc/DocPage";
@@ -49,7 +49,7 @@ export function InitiativePage({ initiative, route, ...go }: DocPageProps & { in
   const tabs: TabDef[] = [
     { id: "readiness", label: "Readiness", term: "readiness" as const },
     { id: "capabilities", label: "Capabilities", term: "capability" as const, count: capabilities.length },
-    { id: STEPS_TAB, label: "Steps", term: "step" as const, count: readiness.parts.length || undefined },
+    { id: STEPS_TAB, label: "Steps", term: "step" as const, count: stepCount(readiness) || undefined },
     ...(hasBody(initiative) ? [{ id: "about", label: "About" }] : []),
   ];
   const tab = currentTab(route, tabs);
@@ -86,7 +86,6 @@ export function InitiativePage({ initiative, route, ...go }: DocPageProps & { in
       <Tabs tabs={tabs} current={tab} />
       {tab === "readiness" ? (
         <>
-          <StepsSection readiness={readiness} />
           <Section title="Who it's for" term="persona" count={personas.length} note="How ready it is for each, from its capabilities that serve them.">
             {personas.length ? (
               <Box component="ul" sx={levelsSx}>
@@ -123,7 +122,6 @@ export function InitiativePage({ initiative, route, ...go }: DocPageProps & { in
               </Box>
             )}
           </Section>
-          <TopGaps state={state} open={open} />
         </>
       ) : tab === "capabilities" ? (
         <>
@@ -158,7 +156,7 @@ export function InitiativePage({ initiative, route, ...go }: DocPageProps & { in
         </>
       ) : tab === STEPS_TAB ? (
         <>
-          <StepsList readiness={readiness} />
+          <StepsList state={state} readiness={readiness} lens={`initiative:${initiative.id}`} />
           <OpenTab {...go} open={open} nothing="Nothing open in it: no open decisions or product gaps are written down on its capabilities." />
         </>
       ) : (

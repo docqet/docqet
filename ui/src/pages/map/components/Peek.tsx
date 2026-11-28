@@ -17,16 +17,14 @@ import { docHref, type DocKind } from "../../../routes";
 import { InlineMarkdown } from "../../../components/markdown/Markdown";
 import { GapRiskMark, RiskScore } from "../../../components/risk/RiskScore";
 import { StabilityMark } from "../../../components/stability/StabilityMark";
-import { STEPS_TAB, StepRows } from "../../../components/steps/Steps";
+import { STEPS_TAB, StepRows, stepCount } from "../../../components/steps/Steps";
 import { Term } from "../../../components/term/Term";
 import {
   areaCapabilities,
   find,
   pickList,
   type Capability,
-  type Area,
   type DocqetState,
-  type Feature,
   type Gap,
   type Pick,
   type Problem,
@@ -55,8 +53,7 @@ type Figure = { label: string; value: ReactNode; tab: string };
 
 /*
  * What the peek says about one thing: its mark, three figures, and the
- * steps that would make it more ready, most first: `readiness`, with `here`,
- * the capability, feature or area it is, which a step needn't name. A
+ * steps that would make it more ready, most first: `readiness`. A
  * concept has no readiness, so it has the gaps that say a rule about it
  * doesn't hold yet instead, riskiest first: `risk`. `within`: its
  * capabilities, for the initiatives they're part of.
@@ -70,7 +67,6 @@ type Summary = {
   mark: ReactNode;
   figures: Figure[];
   readiness?: Readiness;
-  here?: Capability | Feature | Area;
   risk?: RiskAcross<Gap>;
   within?: Capability[];
   initiatives?: string[];
@@ -97,12 +93,11 @@ function summarize(state: DocqetState, at: Pick): Summary | null {
         </Box>
       ),
       figures: [
-        { label: "Steps", value: c.readiness.parts.length, tab: "steps" },
+        { label: "Steps", value: stepCount(c.readiness), tab: "steps" },
         { label: "Rules held", value: rules.length ? `${held} / ${rules.length}` : 0, tab: "rules" },
         { label: "Personas served", value: c.personas.filter((id) => find(state.personas, id)).length, tab: "overview" },
       ],
       readiness: c.readiness,
-      here: c,
       within: [c],
     };
   }
@@ -115,11 +110,10 @@ function summarize(state: DocqetState, at: Pick): Summary | null {
       mark: <Maturity value={f.maturity} of="none of its capabilities has a level" spread={capabilities.map((c) => c.stability)} />,
       figures: [
         { label: "Capabilities", value: capabilities.length, tab: "capabilities" },
-        { label: "Steps", value: f.readiness.parts.length, tab: "steps" },
+        { label: "Steps", value: stepCount(f.readiness), tab: "steps" },
         { label: "Personas served", value: new Set(capabilities.flatMap((c) => c.personas)).size, tab: "personas" },
       ],
       readiness: f.readiness,
-      here: f,
       within: capabilities,
     };
   }
@@ -141,10 +135,9 @@ function summarize(state: DocqetState, at: Pick): Summary | null {
       figures: [
         { label: "Features", value: d.features.length, tab: "features" },
         { label: "Capabilities", value: capabilities.length, tab: "features" },
-        { label: "Steps", value: d.readiness.parts.length, tab: "steps" },
+        { label: "Steps", value: stepCount(d.readiness), tab: "steps" },
       ],
       readiness: d.readiness,
-      here: d,
       within: capabilities,
     };
   }
@@ -178,7 +171,7 @@ function summarize(state: DocqetState, at: Pick): Summary | null {
     figures: [
       { label: "Capabilities", value: capabilities.length, tab: "serves" },
       { label: "Features", value: p.features.length, tab: "readiness" },
-      { label: "Steps", value: p.readiness.parts.length, tab: "steps" },
+      { label: "Steps", value: stepCount(p.readiness), tab: "steps" },
     ],
     readiness: p.readiness,
     within: capabilities,
@@ -300,8 +293,8 @@ export default function Peek({
           <Box component="h3" sx={{ mb: 0.25, typography: "overline", color: "text.disabled" }}>
             Biggest <Term id="step">steps</Term>
           </Box>
-          <StepRows readiness={readiness} limit={PEEK_STEPS} here={s.here} brief />
-          {readiness.steps.length > PEEK_STEPS ? (
+          <StepRows readiness={readiness} limit={PEEK_STEPS} />
+          {stepCount(readiness) > PEEK_STEPS ? (
             <Box component="a" sx={[linkSx, { display: "inline-block", mt: 0.75, fontSize: 12.5 }]} href={page(STEPS_TAB)}>
               See all steps
             </Box>

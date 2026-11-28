@@ -2,17 +2,7 @@ import { DecisionList } from "../Fields";
 import { LeftLabel } from "../left/LeftMark";
 import { NAMES } from "../names";
 import { TechnicalLink } from "../Technical";
-import {
-  inRiskOrder,
-  openDecisions,
-  type Readiness,
-  type Capability,
-  type Doc,
-  type DocqetState,
-  type Gap,
-  type RiskAcross,
-  type TechnicalDoc,
-} from "../../state";
+import { inRiskOrder, openDecisions, type Readiness, type Capability, type Doc, type Gap, type RiskAcross, type TechnicalDoc } from "../../state";
 import { someOf } from "../../model";
 import { GapRows, LeftFigure } from "../risk/GapRows";
 import { docHref } from "../../routes";
@@ -153,19 +143,5 @@ export function OpenTab({ open: left, here, nothing, ...go }: DocGo & { open: Op
         </Section>
       ) : null}
     </>
-  );
-}
-
-/* On a first tab, the few riskiest gaps, with a way to all of them. */
-export function TopGaps({ state, open: left, here }: { state: DocqetState; open: OpenHere; here?: Doc }) {
-  if (!left.gaps.length) return null;
-  const shown = left.gaps.slice(0, 3);
-  return (
-    <Section
-      title="Riskiest gaps"
-      aside={<a href={tabHref(STEPS_TAB)}>{openTotal(left) > shown.length ? `See all ${openTotal(left)} open items` : "See what's open"}</a>}
-    >
-      <GapRows state={state} rows={shown} here={here} grouped={false} />
-    </Section>
   );
 }

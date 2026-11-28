@@ -45,31 +45,32 @@ doing, and when to stop, is for people to decide.
   maturity.
 - Promoting every capability in a feature or an area to its next level is
   one step too, where that's more than one capability.
-- Steps are shown by part, one level below what's being looked at:
+- Steps are grouped by kind: gaps to close, capabilities to promote and
+  decisions to answer, each marked as gaps, decisions and levels are
+  everywhere else, and each kind most first.
+- Steps are rolled up by part, one level below what's being looked at:
   a product's or project's areas; an area's, a persona's or an
   initiative's features; a feature's capabilities; and a capability's own
   steps. Where everything falls in one part, they're the next level down.
-  One capability among many moves readiness little, so this shows where
-  the larger steps are, and what holds readiness where it is.
+  An area's or a feature's gaps are one step, closing them all at once, and
+  so are its decisions, answering them all, and its capabilities, promoting
+  them all. One capability among many moves readiness little, so the
+  higher up what's being looked at, the fewer and bigger the steps.
+- A part with only one step of a kind shows that step, not a roll-up of
+  one.
 - A gap or decision that's the riskiest on capabilities in more than one
-  part is a part of its own, so it isn't hidden in any one.
-- Each part shows its potential: how ready what's being looked at could be
-  with all of the part settled, every capability in it at GA with nothing
-  open on it. Parts are ordered by potential, most first. Potentials
-  overlap, since a capability can be in more than one part, so they don't
-  add up.
-- Each part shows its next step too: the one step in it that would
-  raise readiness most, promoting all of it a level among them, and where
-  readiness would be after it. Where no one step raises it, it says so.
-- Each part's readiness now, where its next step would take it, and its
-  potential are drawn together, so how far each could go shows at a
-  glance, and pointing at a part shows the change its next step would
-  make.
-- Opening a part shows its own steps, by part one level down, so
-  anyone can follow what holds readiness down to the steps that would
-  raise it.
-- Everyone can also see every step one at a time, each a single
-  step, most first.
+  part stays a step of its own, so it isn't hidden in any one.
+- What a rolled-up step would add is worked out with all of it done at
+  once, not added up, since steps overlap.
+- Opening a rolled-up step looks into its part: its steps one level down,
+  each adding what it adds to what was being looked at, so they read the
+  same as the step that was opened, and anyone can follow what holds
+  readiness down to the single steps that would raise it.
+- Each step shows one figure, how much it would add, drawn on readiness
+  now as a bar, with what it would add carried on from the end of it.
+  Pointing at a step shows the bar as it would be with the step taken.
+- Steps that would add less than 1% are folded away, still there for
+  anyone who opens them.
 - Closing the riskiest gap on a capability is a step, lowering
   exposure by the difference between it and the next riskiest gap or
   decision.
@@ -85,9 +86,11 @@ doing, and when to stop, is for people to decide.
   area, is one step, counting all of them.
 - Each step says when it would move readiness into the next
   quarter, such as from Partial to Viable.
-- In a list of capabilities, features or areas, each shows the next
-  step that would raise its readiness most, and how many more parts there
-  are.
+- In a list of capabilities, features or areas, each shows how much the
+  step that would raise its readiness most would add.
+- Each thing's steps are in one place where it's shown, with every gap and
+  decision still open on it beside them. Elsewhere it shows only how much
+  its biggest step would add, leading there.
 - With one initiative showing, steps count only what's in it, as
   every other figure does.
 - Something with nothing that would raise its readiness, such as a feature

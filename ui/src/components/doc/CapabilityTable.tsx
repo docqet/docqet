@@ -9,7 +9,7 @@ import type { Theme } from "@mui/material/styles";
 import type { SystemStyleObject } from "@mui/system";
 import { Excerpt } from "../markdown/Markdown";
 import { Term } from "../term/Term";
-import { StepsFigure, STEPS_TAB } from "../steps/Steps";
+import { StepsFigure, STEPS_TAB, bestStep } from "../steps/Steps";
 import { InitiativeTags } from "../Initiatives";
 import { find, type Capability, type DocqetState } from "../../state";
 import { docHref } from "../../routes";
@@ -94,7 +94,7 @@ export function CapabilityTable({
                 </TableCell>
                 {/* Its steps read as the row's text, not as its name. */}
                 <TableCell sx={{ ...rest, "& a": { fontWeight: 400, textDecoration: "none" } }}>
-                  {c.readiness.parts.length ? (
+                  {bestStep(c.readiness) ? (
                     <a href={docHref("capability", c.id, STEPS_TAB)}>
                       <StepsFigure readiness={c.readiness} />
                     </a>

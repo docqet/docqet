@@ -803,14 +803,16 @@ export type Risk = {
  * works it out: promoting a capability to its next level, or every
  * capability in a feature (`feature`) or an area (`area`) to its own next
  * level, which raises maturity, or closing a gap or answering a rated
- * decision, which lowers exposure. `capabilities` is where it changes
+ * decision, which lowers exposure, or closing or answering several of a
+ * feature's or an area's at once, each of them in `steps`, worked out as
+ * if they were all done together. `capabilities` is where it changes
  * something among those counted: for a promotion of several, those promoted. Readiness, maturity and exposure are what they'd be after it,
  * unrounded, and `gain` how much readiness it adds. `band` is the quarter
  * readiness would move into, or null when it stays in the same one. It's
  * what could be done, not what has to be.
  */
 export type Step = {
-  kind: "promote" | "promote-feature" | "promote-area" | "close" | "answer";
+  kind: "promote" | "promote-feature" | "promote-area" | "close" | "answer" | "close-several" | "answer-several";
   capability: Capability | null;
   from: Level | null;
   to: Level | null;
@@ -818,6 +820,8 @@ export type Step = {
   area: Area | null;
   gap: Gap | null;
   decision: HeldDecision | null;
+  /* Closing or answering several: each of them on its own. Empty for the others. */
+  steps: Step[];
   capabilities: Capability[];
   readiness: number;
   maturity: number;
@@ -830,11 +834,11 @@ export type Step = {
  * Somewhere a readiness could rise, as the server works it out, one level
  * below what the readiness is of: an area, feature or capability among
  * those counted, a gap or decision spanning more than one of them, or, for
- * a capability, one step. `potential` is what readiness would be with all
- * of it settled, every capability in it at GA with nothing open, or its
- * step taken, unrounded; `next` the step in it that would raise readiness
- * most, null when no one step does. Potentials overlap, so they don't add
- * up.
+ * a capability, one step. `steps` is what would raise readiness there,
+ * most first, each kind rolled up into one: an area's or a feature's gaps
+ * closed together, its decisions answered together and its capabilities
+ * promoted together, where there's more than one of a kind. A gap,
+ * decision or promotion part has its one step.
  */
 export type Part = {
   kind: "area" | "feature" | "capability" | "gap" | "decision" | "promotion";
@@ -842,8 +846,7 @@ export type Part = {
   feature: Feature | null;
   capability: Capability | null;
   capabilities: Capability[];
-  potential: number;
-  next: Step | null;
+  steps: Step[];
 };
 
 /* The gaps that show on a capability: its own, and those of the mechanisms and components it's built on. */

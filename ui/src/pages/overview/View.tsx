@@ -10,7 +10,7 @@ import { ExposureStat, MaturityStat } from "../../components/indexParts";
 import { ExposureMark } from "../../components/risk/RiskScore";
 import { PersonaAvatar } from "../../components/Personas";
 import { ReadinessMark } from "../../components/Readiness";
-import { PartRows, StepsFigure, bestStep, stepWords } from "../../components/steps/Steps";
+import { StepSections, StepsFigure, bestStep, stepWords } from "../../components/steps/Steps";
 import { InlineMarkdown } from "../../components/markdown/Markdown";
 import { MaturityRing } from "../../components/maturity/MaturityRing";
 import { MATURITY_BANDS } from "../../components/maturity/maturity";
@@ -145,7 +145,7 @@ export default function OverviewPage({ state }: { state: DocqetState; route: Rou
               label="Steps"
               term="step"
               href={sectionHref("steps")}
-              value={readiness.parts.length ? <StepsFigure readiness={readiness} /> : "None now"}
+              value={bestStep(readiness) ? <StepsFigure readiness={readiness} /> : "None now"}
               note={
                 bestStep(readiness)
                   ? `Most from ${stepWords(bestStep(readiness)!)}`
@@ -171,10 +171,10 @@ export default function OverviewPage({ state }: { state: DocqetState; route: Rou
         id="steps"
         title="Steps"
         term="step"
-        note="Where it could become more ready, by potential: how ready it could be with all of each settled, and where the next step would take it. They're what could be done, not a finish line: what's worth doing is yours to judge."
-        aside={readiness.parts.length > 5 ? <a href={sectionHref("steps")}>See all {readiness.parts.length}</a> : null}
+        note="What would raise readiness most, by kind, with each area's steps of a kind as one row: open one to see each. They're what could be done, not a finish line: what's worth doing is yours to judge."
+        aside={bestStep(readiness) ? <a href={sectionHref("steps")}>See all steps</a> : null}
       >
-        <PartRows readiness={readiness} limit={5} />
+        <StepSections state={state} readiness={readiness} lens={null} limit={3} />
       </Section>
 
       {state.areas.length ? (

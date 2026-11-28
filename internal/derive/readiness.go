@@ -2,6 +2,7 @@ package derive
 
 import (
 	"math"
+	"slices"
 
 	"github.com/docqet/docqet/internal/combine"
 )
@@ -47,6 +48,17 @@ type Readiness struct {
 // parts one level below what it's of.
 // docqet:implements capability:readiness
 func ReadinessOf(p *combine.Product, capabilities []*combine.Capability, by Grouping) Readiness {
+	return ReadinessIn(p, capabilities, nil, by)
+}
+
+// ReadinessIn returns the readiness of some capabilities, as ReadinessOf
+// does, looking into some of them for what would raise it: those in one
+// of its parts, such as a feature of a persona's. Its figures are of them
+// all, so what each step adds reads the same as it did one level up, but
+// its steps are only those that change something among in, and its parts
+// one level below them, as by says. With in nil, it looks into them all.
+// docqet:implements capability:readiness capability:steps
+func ReadinessIn(p *combine.Product, capabilities, in []*combine.Capability, by Grouping) Readiness {
 	var gaps []*combine.Gap
 	seen := map[*combine.Gap]bool{}
 	for _, c := range capabilities {
@@ -75,7 +87,15 @@ func ReadinessOf(p *combine.Product, capabilities []*combine.Capability, by Grou
 		percent := int(math.Round(f.readiness))
 		r.Maturity, r.Percent = &f.maturity, &percent
 		r.Steps = stepsOf(p, parts, f)
-		r.Parts = partsOf(p, parts, f, r.Steps, by)
+		var looked []bool
+		if in != nil {
+			looked = make([]bool, len(parts))
+			for n, part := range parts {
+				looked[n] = slices.Contains(in, part.capability)
+			}
+			r.Steps = slices.DeleteFunc(r.Steps, func(s Step) bool { return !touches(s.Capabilities, in) })
+		}
+		r.Parts = partsOf(p, parts, f, r.Steps, by, looked)
 	}
 	return r
 }

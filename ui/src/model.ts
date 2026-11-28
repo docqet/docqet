@@ -529,7 +529,8 @@ function converters(state: DocqetState) {
       (x.kind === "promote-feature" && !feature) ||
       (x.kind === "promote-area" && !area) ||
       (x.kind === "close" && !gap) ||
-      (x.kind === "answer" && !decided)
+      (x.kind === "answer" && !decided) ||
+      ((x.kind === "close-several" || x.kind === "answer-several") && !feature && !area)
     )
       return [];
     return [
@@ -542,6 +543,7 @@ function converters(state: DocqetState) {
         area,
         gap,
         decision: decided,
+        steps: (x.steps ?? []).flatMap(step),
         capabilities: some(capabilities, x.capabilities),
         readiness: x.readiness,
         maturity: x.maturity,
@@ -556,10 +558,10 @@ function converters(state: DocqetState) {
     const area = x.area ? (areas.get(x.area) ?? null) : null;
     const feature = x.feature ? (features.get(x.feature) ?? null) : null;
     const capability = x.capability ? (capabilities.get(x.capability) ?? null) : null;
-    const next = x.next ? (step(x.next)[0] ?? null) : null;
+    const steps = x.steps.flatMap(step);
     if ((x.kind === "area" && !area) || (x.kind === "feature" && !feature) || (x.kind === "capability" && !capability)) return [];
-    if ((x.kind === "gap" || x.kind === "decision" || x.kind === "promotion") && !next) return [];
-    return [{ kind: x.kind, area, feature, capability, capabilities: some(capabilities, x.capabilities), potential: x.potential, next }];
+    if ((x.kind === "gap" || x.kind === "decision" || x.kind === "promotion") && !steps.length) return [];
+    return [{ kind: x.kind, area, feature, capability, capabilities: some(capabilities, x.capabilities), steps }];
   };
   const affected = (a: AffectedResource): Affected[] => {
     if (a.kind === "outcome") {
@@ -661,12 +663,14 @@ export function useRead<T>(key: string | null, read: (signal: AbortSignal) => Pr
  * The figures of the capabilities a for names, as the server works them out,
  * for a set no doc's own figures cover: those in a feature that serve a
  * persona, as `persona:<id>,feature:<id>`. With initiative, within that
- * initiative instead of what's showing. With no for, nothing is read.
+ * initiative instead of what's showing. With in, one of its parts, its
+ * steps are that part's, while its figures stay its own; with in and no
+ * for, a part of everything showing. With neither, nothing is read.
  */
-export function useStatusFor(state: DocqetState, forRef: string | null, initiative?: string | null): Read<Status> {
-  return useRead(forRef ? `${idOf(state)}|${forRef}|${initiative ?? ""}` : null, async (signal) => {
+export function useStatusFor(state: DocqetState, forRef: string | null, initiative?: string | null, inRef?: string | null): Read<Status> {
+  return useRead(forRef || inRef ? `${idOf(state)}|${forRef ?? ""}|${initiative ?? ""}|${inRef ?? ""}` : null, async (signal) => {
     const showing = initiative === undefined ? state.showing : { ...state.showing, initiative };
-    const r = await getStatus(showing, forRef!, signal);
+    const r = await getStatus(showing, forRef, signal, inRef);
     const { readiness, exposure, across } = converters(state);
     return {
       maturity: r.maturity?.percent ?? null,

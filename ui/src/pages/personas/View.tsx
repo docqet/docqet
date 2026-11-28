@@ -12,8 +12,8 @@ import { docHref, type Route } from "../../routes";
 import { Empty, Section, Stat, Tabs, currentTab, type TabDef } from "../../components/shell/layout";
 import { type DocPageProps } from "../../components/doc/DocPage";
 import { tabHref } from "../../components/doc/DocPage";
-import { openAcross, OpenTab, TopGaps } from "../../components/doc/Open";
-import { StepsList, StepsSection, StepsStat, STEPS_TAB } from "../../components/steps/Steps";
+import { openAcross, OpenTab } from "../../components/doc/Open";
+import { StepsList, StepsStat, STEPS_TAB, stepCount } from "../../components/steps/Steps";
 import { DocView } from "../../components/doc/DocPage";
 import { DocHeader } from "../../components/doc/DocPage";
 import { AreaTrail } from "../../components/doc/DocPage";
@@ -52,7 +52,7 @@ export function PersonaPage({ persona, route, ...go }: DocPageProps & { persona:
     { id: "readiness", label: "Readiness", term: "readiness" as const },
     { id: "problems", label: "Their problems", term: "problem" as const, count: problems.length },
     { id: "serves", label: "What serves them", term: "capability" as const, count: capabilities.length },
-    { id: STEPS_TAB, label: "Steps", term: "step" as const, count: readiness.parts.length || undefined },
+    { id: STEPS_TAB, label: "Steps", term: "step" as const, count: stepCount(readiness) || undefined },
     ...(hasBody(persona) ? [{ id: "about", label: "About" }] : []),
   ];
   const tab = currentTab(route, tabs);
@@ -104,7 +104,6 @@ export function PersonaPage({ persona, route, ...go }: DocPageProps & { persona:
       {tab === "readiness" ? (
         <>
           <Sources {...go} kind="persona" doc={persona} title="Who they are" />
-          <StepsSection readiness={readiness} />
           <Section title="By feature" count={features.length} note="How ready each feature is for them, from its capabilities that serve them.">
             {features.length ? (
               <Box component="ul" sx={levelsSx}>
@@ -123,7 +122,6 @@ export function PersonaPage({ persona, route, ...go }: DocPageProps & { persona:
               </Box>
             )}
           </Section>
-          <TopGaps state={state} open={open} />
         </>
       ) : tab === "problems" ? (
         <Section title="Their problems" term="problem" count={problems.length} note="What goes wrong for them today, and how ready what solves each is.">
@@ -162,7 +160,7 @@ export function PersonaPage({ persona, route, ...go }: DocPageProps & { persona:
         </>
       ) : tab === STEPS_TAB ? (
         <>
-          <StepsList readiness={readiness} />
+          <StepsList state={state} readiness={readiness} lens={`persona:${persona.id}`} />
           <OpenTab {...go} open={open} nothing="Nothing open for them: no open decisions or product gaps are written down in what serves them." />
         </>
       ) : (

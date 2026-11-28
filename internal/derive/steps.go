@@ -10,7 +10,8 @@ import (
 
 // StepKind is what a step does: promote a capability to its
 // next level, promote every capability in a feature or an area to its next
-// level, close a gap, or answer a rated decision.
+// level, close a gap, answer a rated decision, or close or answer several
+// of a feature's or an area's at once.
 type StepKind string
 
 // The kinds of step.
@@ -20,7 +21,15 @@ const (
 	PromoteArea    StepKind = "promote-area"
 	Close          StepKind = "close"
 	Answer         StepKind = "answer"
+	CloseSeveral   StepKind = "close-several"
+	AnswerSeveral  StepKind = "answer-several"
 )
+
+// Promotes reports whether a step raises maturity by promoting, rather
+// than lowering exposure.
+func (k StepKind) Promotes() bool {
+	return k == Promote || k == PromoteFeature || k == PromoteArea
+}
 
 // Step is something that would raise the readiness of some
 // capabilities, and by how much. It's what could be done, not what has to
@@ -29,9 +38,11 @@ const (
 // A promotion names the capability and the level it would reach. Promoting
 // a feature or an area names it, and takes each of its capabilities to its
 // own next level. Closing a gap names the gap,
-// and answering a decision the decision. Capabilities is where it changes
-// something among those counted: those promoted, or those the gap or
-// decision is the riskiest on. Readiness, Maturity and
+// and answering a decision the decision. Closing or answering several
+// names the feature or area they're in, with Steps, each of them on its
+// own, worked out as if they were all done at once. Capabilities is where
+// it changes something among those counted: those promoted, or those the
+// gap or decision is the riskiest on. Readiness, Maturity and
 // Exposure are what they'd be after it, unrounded, and Gain how much
 // readiness it adds. Band is the quarter it would move readiness into, nil
 // when it stays in the same one.
@@ -43,6 +54,7 @@ type Step struct {
 	Area         *combine.Area
 	Gap          *combine.Gap
 	Decision     *HeldDecision
+	Steps        []Step
 	Capabilities []*combine.Capability
 	Readiness    float64
 	Maturity     float64
@@ -138,7 +150,8 @@ func promoteSeveral(p *combine.Product, parts []capabilityShare, base figures, i
 //
 // Only what would raise readiness is listed: a gap that isn't the riskiest
 // anywhere raises nothing yet, and an unrated decision never does.
-// Promoting several at once is worked out with the areas, in areasOf.
+// Promoting, closing or answering several at once is worked out with the
+// parts, in rolledUp.
 // docqet:implements capability:steps
 func stepsOf(p *combine.Product, parts []capabilityShare, base figures) []Step {
 	var out []Step
@@ -178,7 +191,7 @@ func stepsOf(p *combine.Product, parts []capabilityShare, base figures) []Step {
 			e := parts[n].riskiest
 			i.Gap, i.Decision = e.gap, e.decision
 			i.Capabilities = append(i.Capabilities, parts[n].capability)
-			changed[n].riskiest, changed[n].next = parts[n].next, exposedTo{}
+			settle(changed, parts, n)
 		}
 		i.Kind = Close
 		if i.Decision != nil {
@@ -187,6 +200,39 @@ func stepsOf(p *combine.Product, parts []capabilityShare, base figures) []Step {
 		add(i, changed)
 	}
 
-	slices.SortStableFunc(out, func(a, b Step) int { return cmp.Compare(b.Gain, a.Gain) })
+	sortSteps(out)
 	return out
+}
+
+// settle changes the share at n, among changed, to what it would be with
+// its riskiest gap or decision closed or answered: exposed to the next
+// riskiest there, as parts has it.
+func settle(changed, parts []capabilityShare, n int) {
+	changed[n].riskiest, changed[n].next = parts[n].next, exposedTo{}
+}
+
+// several returns closing or answering some steps, each closing a gap or
+// answering a decision among a feature's or an area's capabilities, as one
+// step, worked out as if they were all done at once, or false when it
+// would raise nothing. kind is CloseSeveral or AnswerSeveral, and i names
+// the feature or area.
+func several(parts []capabilityShare, base figures, i Step, these []Step) (Step, bool) {
+	changed := slices.Clone(parts)
+	for _, s := range these {
+		for _, c := range s.Capabilities {
+			if n := slices.IndexFunc(parts, func(p capabilityShare) bool { return p.capability == c }); n >= 0 {
+				settle(changed, parts, n)
+				if !slices.Contains(i.Capabilities, c) {
+					i.Capabilities = append(i.Capabilities, c)
+				}
+			}
+		}
+	}
+	i.Steps = these
+	return improve(i, base, changed)
+}
+
+// sortSteps orders steps by how much each adds, most first.
+func sortSteps(steps []Step) {
+	slices.SortStableFunc(steps, func(a, b Step) int { return cmp.Compare(b.Gain, a.Gain) })
 }

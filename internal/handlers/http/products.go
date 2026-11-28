@@ -103,8 +103,9 @@ func (h *ProductsHandler) GetProduct(w http.ResponseWriter, r *http.Request) {
 }
 
 // GetStatus returns the product at a glance, or the figures of what a ?for=
-// names.
-// docqet:implements capability:overview capability:readiness
+// names. With ?in=, its steps are those of one of its parts, such as a
+// feature of a persona's, while its figures stay its own.
+// docqet:implements capability:overview capability:readiness capability:steps
 func (h *ProductsHandler) GetStatus(w http.ResponseWriter, r *http.Request) {
 	v, ok := h.view(w, r)
 	if !ok {
@@ -114,7 +115,19 @@ func (h *ProductsHandler) GetStatus(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
-	render.JSON(w, r, newStatusResource(v, within, groupingFor(r.URL.Query().Get("for"))))
+	by := groupingFor(r.URL.Query().Get("for"))
+	var in []*combine.Capability
+	if ref := r.URL.Query().Get("in"); ref != "" {
+		caps, err := v.Within(ref)
+		if err != nil {
+			h.fail(w, r, err)
+			return
+		}
+		// Never nil, so a part with nothing counted shows no steps rather than all of them.
+		in = slices.DeleteFunc(slices.Clone(list(caps)), func(c *combine.Capability) bool { return within != nil && !slices.Contains(within, c) })
+		by = max(by, groupingFor(ref))
+	}
+	render.JSON(w, r, newStatusResource(v, within, in, by))
 }
 
 // groupingFor returns what a readiness's parts are for what a ?for= names:

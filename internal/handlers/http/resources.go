@@ -131,18 +131,17 @@ type ReadinessResource struct {
 // PartResource is somewhere a readiness could rise: an area, feature or
 // capability (Kind area, feature or capability, with Area, Feature or
 // Capability), or one step (gap, decision or promotion). Capabilities is
-// those counted in it. Potential is what readiness would be with all of it
-// settled, unrounded, and Next the step in it that would raise readiness
-// most, null when no one step does. Potentials overlap, so they don't add
-// up.
+// those counted in it. Steps is what would raise readiness there, most
+// first, each kind rolled up into one step: an area's or a feature's gaps
+// closed together, its decisions answered together and its capabilities
+// promoted together, where there's more than one of a kind.
 type PartResource struct {
-	Kind         string        `json:"kind"`
-	Area         *string       `json:"area"`
-	Feature      *string       `json:"feature"`
-	Capability   *string       `json:"capability"`
-	Capabilities []string      `json:"capabilities"`
-	Potential    float64       `json:"potential"`
-	Next         *StepResource `json:"next"`
+	Kind         string         `json:"kind"`
+	Area         *string        `json:"area"`
+	Feature      *string        `json:"feature"`
+	Capability   *string        `json:"capability"`
+	Capabilities []string       `json:"capabilities"`
+	Steps        []StepResource `json:"steps"`
 }
 
 // StepResource is something that would raise a readiness: promoting
@@ -151,7 +150,10 @@ type PartResource struct {
 // Feature) or an area (promote-area, with Area) to its next level,
 // closing a
 // gap (close, with Gap) or answering a rated decision (answer, with
-// Decision). Capabilities is where it changes something among those
+// Decision), or closing or answering several of a feature's or an area's
+// at once (close-several or answer-several, with Feature or Area, and
+// Steps, each of them on its own; null for the others). Capabilities is
+// where it changes something among those
 // counted: for a promotion of several, those promoted. Readiness, Maturity and Exposure are what they'd be after
 // it, unrounded, and Gain how much readiness it adds. Band is the quarter
 // readiness would move into, null when it stays in the same one.
@@ -164,6 +166,7 @@ type StepResource struct {
 	Area         *string               `json:"area"`
 	Gap          *string               `json:"gap"`
 	Decision     *HeldDecisionResource `json:"decision"`
+	Steps        []StepResource        `json:"steps"`
 	Capabilities []string              `json:"capabilities"`
 	Readiness    float64               `json:"readiness"`
 	Maturity     float64               `json:"maturity"`

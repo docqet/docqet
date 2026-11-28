@@ -14,7 +14,7 @@ import { Term } from "../../components/term/Term";
 import { docHref, withParam, type Route } from "../../routes";
 import { Empty, PageHeader, Section, Stat, View } from "../../components/shell/layout";
 import { areaName, find, gapsOn, RISK_BANDS, type Area, type Capability, type CapabilityLevel, type DocqetState, type Feature } from "../../state";
-import { StepsFigure, STEPS_TAB } from "../../components/steps/Steps";
+import { StepsFigure, STEPS_TAB, bestStep } from "../../components/steps/Steps";
 import type { Readiness } from "../../state";
 import { DocLink, LevelMark, PersonaFaces, ExposureStat, ellipsisSx, whereSx } from "../../components/indexParts";
 import { InitiativeTags, initiativesOf } from "../../components/Initiatives";
@@ -235,9 +235,9 @@ function CapabilityRow({ state, capability, where }: { state: DocqetState; capab
   );
 }
 
-/* Steps in a row: the most one would add, and how many more, linking to the tab that lists them. */
+/* Steps in a row: the most one would add, linking to the tab that lists them. */
 function StepsLink({ readiness, href }: { readiness: Readiness; href: string }) {
-  if (!readiness.parts.length) return <StepsFigure readiness={readiness} />;
+  if (!bestStep(readiness)) return <StepsFigure readiness={readiness} />;
   return (
     <Box component="a" href={href} sx={{ textDecoration: "none", "&&": { color: "inherit", fontWeight: "inherit", "&:hover": { color: "primary.main" } } }}>
       <StepsFigure readiness={readiness} />

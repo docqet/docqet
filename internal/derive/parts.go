@@ -36,17 +36,20 @@ const (
 	PartPromotion  PartKind = "promotion"
 )
 
-// Part is somewhere a readiness could rise, with how far, so the reader can
-// see what holds it where it is and look further into each.
+// Part is somewhere a readiness could rise, with the steps that would raise
+// it there, so the reader can see what holds it where it is and look
+// further into each.
 //
 // An area, feature or capability names itself. A gap, decision or
-// promotion is one step, its Next. Capabilities is those counted that are
-// in it. Potential is what the readiness would be with all of it settled,
-// unrounded: every capability in it at GA with nothing open on it, or the
-// step taken. Next is the step in it that would raise the readiness most,
-// nil when no one step raises it, such as two equally risky gaps on one
-// capability. Potentials overlap, a capability can be in more than one
-// part, so they don't add up.
+// promotion is one step, its only one in Steps. Capabilities is those
+// counted that are in it. Steps is what would raise readiness there, each
+// kind rolled up into one step, most first: an area's or a feature's gaps
+// closed together, its decisions answered together and its capabilities
+// promoted together, where there's more than one of a kind, and the step
+// itself where there's one. Potential is what the readiness would be with
+// all of it settled, unrounded: every capability in it at GA with nothing
+// open on it, or the step taken. Potentials overlap, a capability can be
+// in more than one part, so they don't add up.
 type Part struct {
 	Kind         PartKind
 	Area         *combine.Area
@@ -54,7 +57,7 @@ type Part struct {
 	Capability   *combine.Capability
 	Capabilities []*combine.Capability
 	Potential    float64
-	Next         *Step
+	Steps        []Step
 }
 
 // group is an area, feature or capability among those counted, with where
@@ -65,21 +68,23 @@ type group struct {
 }
 
 // groupsOf returns the areas, features or capabilities some started
-// capabilities fall in, as a grouping says. A capability in none of them is
+// capabilities fall in, as a grouping says, counting only the shares in
+// says are in, or every one when it's nil. A capability in none of them is
 // a group of its own, and one can be in several.
-func groupsOf(p *combine.Product, parts []capabilityShare, by Grouping) []group {
+func groupsOf(p *combine.Product, parts []capabilityShare, by Grouping, in []bool) []group {
 	var groups []group
 	grouped := make([]bool, len(parts))
+	counted := func(n int) bool { return in == nil || in[n] }
 	add := func(a Part, members []*combine.Capability) {
-		var in []int
+		var at []int
 		for n, part := range parts {
-			if slices.Contains(members, part.capability) {
-				in = append(in, n)
+			if counted(n) && slices.Contains(members, part.capability) {
+				at = append(at, n)
 				grouped[n] = true
 			}
 		}
-		if len(in) > 0 {
-			groups = append(groups, group{part: a, in: in})
+		if len(at) > 0 {
+			groups = append(groups, group{part: a, in: at})
 		}
 	}
 	switch by {
@@ -93,7 +98,7 @@ func groupsOf(p *combine.Product, parts []capabilityShare, by Grouping) []group 
 		}
 	}
 	for n, part := range parts {
-		if !grouped[n] {
+		if counted(n) && !grouped[n] {
 			groups = append(groups, group{part: Part{Kind: PartCapability, Capability: part.capability}, in: []int{n}})
 		}
 	}
@@ -105,21 +110,26 @@ func groupsOf(p *combine.Product, parts []capabilityShare, by Grouping) []group 
 // rise, as a grouping says, by how far each could raise it, most first:
 //
 //   - each area, feature or capability they fall in, with its potential,
-//     every capability in it at GA with nothing open, and its next step:
-//     the step in it that would raise readiness most, promoting all of it
-//     to the next level among them;
+//     every capability in it at GA with nothing open, and its steps, each
+//     kind rolled up into one;
 //   - each gap or decision that's the riskiest on capabilities in more than
 //     one of them, so it isn't hidden in any one.
+//
+// in, when it isn't nil, says which of the shares to look into, such as
+// those in one feature of a persona's: the parts are of those alone, while
+// every figure is still worked out on them all, so what each would add
+// reads the same as it did one level up. steps are then only those that
+// change something among them.
 //
 // Where everything falls in one of them, it's the next grouping down, and
 // at the finest, a capability's, each step is a part of its own. Only what
 // would raise readiness is listed.
 // docqet:implements capability:steps
-func partsOf(p *combine.Product, parts []capabilityShare, base figures, steps []Step, by Grouping) []Part {
-	groups := groupsOf(p, parts, by)
+func partsOf(p *combine.Product, parts []capabilityShare, base figures, steps []Step, by Grouping, in []bool) []Part {
+	groups := groupsOf(p, parts, by, in)
 	for by < ByStep && len(groups) == 1 {
 		by++
-		groups = groupsOf(p, parts, by)
+		groups = groupsOf(p, parts, by, in)
 	}
 	if by == ByStep {
 		return stepParts(steps)
@@ -143,28 +153,14 @@ func partsOf(p *combine.Product, parts []capabilityShare, base figures, steps []
 		}
 		a.Potential = f.readiness
 
-		var next *Step
-		consider := func(i Step) {
-			if next == nil || i.Gain > next.Gain {
-				next = &i
-			}
-		}
+		var mine []Step
 		for k, s := range steps {
 			if within(s.Capabilities, a.Capabilities) {
 				inSome[k] = true
-				consider(s)
+				mine = append(mine, s)
 			}
 		}
-		several := Step{Kind: PromoteFeature, Feature: a.Feature}
-		if a.Kind == PartArea {
-			several = Step{Kind: PromoteArea, Area: a.Area}
-		}
-		if a.Kind != PartCapability {
-			if i, ok := promoteSeveral(p, parts, base, several, g.in); ok {
-				consider(i)
-			}
-		}
-		a.Next = next
+		a.Steps = rolledUp(p, parts, base, a, g.in, mine)
 		out = append(out, a)
 	}
 
@@ -175,6 +171,57 @@ func partsOf(p *combine.Product, parts []capabilityShare, base figures, steps []
 	}
 
 	sortParts(out)
+	return out
+}
+
+// rolledUp returns what would raise readiness in an area, feature or
+// capability, whose shares are at these, from its steps one at a time,
+// each kind rolled up into one step, most first. In an area or a feature,
+// closing more than one gap is one step, closing them all at once, and so
+// are answering more than one decision and promoting more than one
+// capability. A kind with one step is that step. A capability's steps are
+// each its own, since it holds at most one of each kind.
+func rolledUp(p *combine.Product, parts []capabilityShare, base figures, a Part, these []int, steps []Step) []Step {
+	if a.Kind == PartCapability {
+		out := slices.Clone(steps)
+		sortSteps(out)
+		return out
+	}
+	var closes, answers, promotes []Step
+	for _, s := range steps {
+		switch s.Kind {
+		case Close:
+			closes = append(closes, s)
+		case Answer:
+			answers = append(answers, s)
+		case Promote:
+			promotes = append(promotes, s)
+		}
+	}
+	var out []Step
+	roll := func(kind StepKind, these []Step) {
+		switch {
+		case len(these) == 1:
+			out = append(out, these[0])
+		case len(these) > 1:
+			if s, ok := several(parts, base, Step{Kind: kind, Feature: a.Feature, Area: a.Area}, these); ok {
+				out = append(out, s)
+			}
+		}
+	}
+	roll(CloseSeveral, closes)
+	roll(AnswerSeveral, answers)
+
+	promoteAll := Step{Kind: PromoteFeature, Feature: a.Feature}
+	if a.Kind == PartArea {
+		promoteAll = Step{Kind: PromoteArea, Area: a.Area}
+	}
+	if s, ok := promoteSeveral(p, parts, base, promoteAll, these); ok && len(promotes) > 1 {
+		out = append(out, s)
+	} else {
+		out = append(out, promotes...)
+	}
+	sortSteps(out)
 	return out
 }
 
@@ -191,7 +238,7 @@ func stepParts(steps []Step) []Part {
 // stepPart returns one step as a part: its potential is what it would
 // make readiness.
 func stepPart(s Step) Part {
-	a := Part{Kind: PartPromotion, Capabilities: s.Capabilities, Potential: s.Readiness, Next: &s}
+	a := Part{Kind: PartPromotion, Capabilities: s.Capabilities, Potential: s.Readiness, Steps: []Step{s}}
 	switch s.Kind {
 	case Close:
 		a.Kind = PartGap
@@ -202,13 +249,13 @@ func stepPart(s Step) Part {
 }
 
 // sortParts orders parts by their potential, most first, then by how much
-// their next step adds.
+// their biggest step adds.
 func sortParts(parts []Part) {
 	gain := func(a Part) float64 {
-		if a.Next == nil {
+		if len(a.Steps) == 0 {
 			return 0
 		}
-		return a.Next.Gain
+		return a.Steps[0].Gain
 	}
 	slices.SortStableFunc(parts, func(a, b Part) int {
 		if c := cmp.Compare(b.Potential, a.Potential); c != 0 {
@@ -226,4 +273,9 @@ func within(these, others []*combine.Capability) bool {
 		}
 	}
 	return true
+}
+
+// touches reports whether any of some capabilities is among others.
+func touches(these, others []*combine.Capability) bool {
+	return slices.ContainsFunc(these, func(c *combine.Capability) bool { return slices.Contains(others, c) })
 }

@@ -1,9 +1,10 @@
 // docqet:implements capability:steps component:steps-page
 import { useState, type ReactNode } from "react";
 import TrendingUpRoundedIcon from "@mui/icons-material/TrendingUpRounded";
-import { PartRows, StepRows, StepsFigure, partsNote, bestStep, stepWords } from "../../components/steps/Steps";
+import { STEPS_NOTE, StepSections, StepsFigure, WhereChip, bestStep, stepCount, stepWords, type Where } from "../../components/steps/Steps";
 import { ReadinessMark } from "../../components/Readiness";
 import { useStatusFor } from "../../model";
+import ChevronRightRoundedIcon from "@mui/icons-material/ChevronRightRounded";
 import ExpandMoreRoundedIcon from "@mui/icons-material/ExpandMoreRounded";
 import Menu from "@mui/material/Menu";
 import MenuItem from "@mui/material/MenuItem";
@@ -18,7 +19,7 @@ import { GapRiskMark, RiskBars, RiskScore, VERDICT_NAMES } from "../../component
 import { STABILITY } from "../../components/stability/stability";
 import { docHref, navigate, sectionHref, withParam, type Route } from "../../routes";
 import { Count, Empty, PageHeader, Section, Stat, Tabs, View, currentTab } from "../../components/shell/layout";
-import { VERDICTS, bySubject, openDecisions, subjectOf, type DecisionHolder, type DocqetState, type Level, type Verdict } from "../../state";
+import { VERDICTS, bySubject, find, openDecisions, subjectOf, type DecisionHolder, type DocqetState, type Level, type Verdict } from "../../state";
 import {
   PARTS,
   PART_IDS,
@@ -62,16 +63,18 @@ export default function StepsPage({ state, route }: { state: DocqetState; route:
   const search = new URLSearchParams(window.location.search);
   const scope = scopeOf(state, search.get("for"));
   const read = useRowsFor(state, scope);
-  /* The readiness of what's chosen, with its steps: everything's from the page, anything else's from the server. */
-  const status = useStatusFor(state, scope.kind === "all" ? null : scope.key);
-  const readiness = scope.kind === "all" ? state.status.readiness : (status.data?.readiness ?? null);
+  /* A part of what's chosen to look into, such as a feature of a persona's: its steps, each adding what it adds to what's chosen. */
+  const part = partOf(state, search.get("in"));
+  /* The readiness of what's chosen, with its steps: everything's from the page, anything else's, or a part's, from the server. */
+  const status = useStatusFor(state, scope.kind === "all" ? null : scope.key, undefined, part ? `${part.kind}:${part.doc.id}` : null);
+  const readiness = scope.kind === "all" && !part ? state.status.readiness : (status.data?.readiness ?? null);
   /* While another scope's gaps are read, the last ones stay on screen, marked as refreshing. */
   const shown = read.data ?? read.previous;
   const rows = shown ?? [];
   const holders = holdersIn(state, holdersOf(state), scope).filter((h) => openDecisions(h.doc).length);
   const decisions = holders.reduce((n, h) => n + openDecisions(h.doc).length, 0);
   const tabs = [
-    { id: "steps", label: "Steps", count: readiness ? readiness.parts.length : undefined },
+    { id: "steps", label: "Steps", count: readiness ? stepCount(readiness) : undefined },
     {
       id: "gaps",
       label: (
@@ -84,8 +87,6 @@ export default function StepsPage({ state, route }: { state: DocqetState; route:
     { id: "decisions", label: <LeftLabel kind="decision" size={14} hoverOnly />, count: decisions },
   ];
   const tab = currentTab(route, tabs);
-  /* The steps by part, or each single step on asking. */
-  const oneAtATime = search.get("show") === "steps";
   /* On a phone the picker sits over the name, the width of the page, rather than squeezing the name and its sentence at the right. */
   const phone = useMediaQuery(useTheme().breakpoints.down("sm"), { noSsr: true });
   const picker = <ScopePicker state={state} scope={scope} />;
@@ -129,7 +130,7 @@ export default function StepsPage({ state, route }: { state: DocqetState; route:
             <Stat
               label="Steps"
               term="step"
-              value={!readiness ? <Skeleton width={40} /> : readiness.parts.length ? <StepsFigure readiness={readiness} /> : "None now"}
+              value={!readiness ? <Skeleton width={40} /> : bestStep(readiness) ? <StepsFigure readiness={readiness} /> : "None now"}
               note={readiness && bestStep(readiness) ? `Most from ${stepWords(bestStep(readiness)!)}` : undefined}
               href={withParam("tab", "steps")}
             />
@@ -155,27 +156,17 @@ export default function StepsPage({ state, route }: { state: DocqetState; route:
       <Tabs tabs={tabs} current={tab} />
       {tab === "steps" ? (
         readiness ? (
-          oneAtATime ? (
-            <Section
-              title="One at a time"
-              term="step"
-              count={readiness.steps.length || undefined}
-              note="Each single step by how much it would raise readiness, most first: promoting a capability raises maturity, and closing a gap or answering a rated decision lowers exposure."
-              aside={<ShowToggle oneAtATime />}
-            >
-              <StepRows readiness={readiness} limit={50} />
-            </Section>
-          ) : (
-            <Section
-              title={scope.kind === "capability" ? "Steps" : `By ${PART_LEVELS[scope.kind]}`}
-              term="step"
-              count={readiness.parts.length || undefined}
-              note={partsNote(readiness)}
-              aside={<ShowToggle oneAtATime={false} />}
-            >
-              <PartRows readiness={readiness} limit={50} />
-            </Section>
-          )
+          <Section
+            title={part ? <LookingInto scope={scope} part={part} /> : "Steps"}
+            term={part ? undefined : "step"}
+            note={
+              part
+                ? `Its steps one level down, each adding what it adds to ${scope.kind === "all" ? "everything showing" : scope.name}, so they read the same as the row you opened.`
+                : STEPS_NOTE
+            }
+          >
+            <StepSections state={state} readiness={readiness} lens={scope.kind === "all" ? null : scope.key} here={part?.doc} />
+          </Section>
         ) : (
           <ReadFallback read={status} what="the steps for this scope" skeleton={<Skeleton variant="rounded" height={240} />} />
         )
@@ -195,20 +186,28 @@ export default function StepsPage({ state, route }: { state: DocqetState; route:
   );
 }
 
-/* What the parts are, one level below what's chosen. */
-const PART_LEVELS: Record<ScopeKind, string> = {
-  all: "area",
-  project: "area",
-  persona: "feature",
-  initiative: "feature",
-  area: "feature",
-  feature: "capability",
-  capability: "step",
-};
+/* The part an `in` names, an area, feature or capability showing, or null. */
+function partOf(state: DocqetState, ref: string | null): Where | null {
+  const colon = ref?.indexOf(":") ?? -1;
+  if (!ref || colon < 0) return null;
+  const kind = ref.slice(0, colon);
+  const id = ref.slice(colon + 1);
+  const doc =
+    kind === "area" ? find(state.areas, id) : kind === "feature" ? find(state.features, id) : kind === "capability" ? find(state.capabilities, id) : undefined;
+  return doc ? { kind: kind as Where["kind"], doc } : null;
+}
 
-/* Between the steps by part and each single step, kept in the address. */
-function ShowToggle({ oneAtATime }: { oneAtATime: boolean }) {
-  return oneAtATime ? <a href={withParam("show", null)}>By part</a> : <a href={withParam("show", "steps")}>One at a time</a>;
+/* Where the steps are, looking into a part: back to what's chosen, then the part. */
+function LookingInto({ scope, part }: { scope: Scope; part: Where }) {
+  return (
+    <Box component="span" sx={{ display: "inline-flex", alignItems: "center", flexWrap: "wrap", gap: 1 }}>
+      <Box component="a" href={withParam("in", null)} sx={{ fontSize: 14, fontWeight: 500, color: "text.secondary" }}>
+        {scope.kind === "all" ? "Steps" : scope.name}
+      </Box>
+      <ChevronRightRoundedIcon aria-hidden sx={{ fontSize: 18, color: "text.disabled" }} />
+      <WhereChip where={part} />
+    </Box>
+  );
 }
 
 /* The gaps' risk spread, under their count: the bar, then how many there are of each risk, each in its color, each showing only those. */

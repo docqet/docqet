@@ -11,7 +11,9 @@ export type StatusResource = {
 
 /*
  * The figures of what's showing, or, with `forRef`, of the capabilities it
- * names: several references, comma-separated, for those they share.
+ * names: several references, comma-separated, for those they share. With
+ * `inRef`, one of its parts, the steps are that part's, while the figures
+ * stay its own.
  */
-export const getStatus = (showing: Showing, forRef?: string, signal?: AbortSignal) =>
-  getOne<StatusResource>(productPath(showing, "/status", forRef ? { for: forRef } : {}), signal);
+export const getStatus = (showing: Showing, forRef?: string | null, signal?: AbortSignal, inRef?: string | null) =>
+  getOne<StatusResource>(productPath(showing, "/status", { ...(forRef ? { for: forRef } : {}), ...(inRef ? { in: inRef } : {}) }), signal);

@@ -6,6 +6,8 @@ get:
     The product at a glance: its maturity, readiness and exposure, every gap's
     risk, and how many of each doc there are. With `?for=`, the figures are
     those of the capabilities it names, as `docqet status --for` shows them.
+    With `?in=`, the steps are those of one of its parts, while the figures
+    stay its own.
   tags:
     - Products
   # No sign-in yet: a server is only reachable by its client's people.
@@ -16,6 +18,7 @@ get:
     - $ref: "../../schemas.yml#/components/parameters/Initiative"
     - $ref: "../../schemas.yml#/components/parameters/Area"
     - $ref: "../../schemas.yml#/components/parameters/For"
+    - $ref: "../../schemas.yml#/components/parameters/In"
   responses:
     "200":
       description: The status.

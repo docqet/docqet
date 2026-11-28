@@ -18,8 +18,8 @@ import { docHref, type Route } from "../../routes";
 import { Section, Stat, Tabs, currentTab, type TabDef } from "../../components/shell/layout";
 import { type DocPageProps } from "../../components/doc/DocPage";
 import { tabHref } from "../../components/doc/DocPage";
-import { openAcross, OpenTab, TopGaps } from "../../components/doc/Open";
-import { StepsList, StepsSection, StepsStat, STEPS_TAB, stepWords } from "../../components/steps/Steps";
+import { openAcross, OpenTab } from "../../components/doc/Open";
+import { StepsList, StepsStat, STEPS_TAB, stepCount, stepWords } from "../../components/steps/Steps";
 import { DocView } from "../../components/doc/DocPage";
 import { DocHeader } from "../../components/doc/DocPage";
 import { AreaCrumb } from "../../components/doc/DocPage";
@@ -74,7 +74,7 @@ export function CapabilityPage({ capability, route, ...go }: DocPageProps & { ca
 
   const tabs: TabDef[] = [
     { id: "overview", label: "Overview" },
-    { id: STEPS_TAB, label: "Steps", term: "step" as const, count: readiness.parts.length || undefined },
+    { id: STEPS_TAB, label: "Steps", term: "step" as const, count: stepCount(readiness) || undefined },
     ...(rules.length ? [{ id: "rules", label: "Rules", term: "rule" as const, count: rules.length }] : []),
     ...(state.rubric ? [{ id: "stability", label: "Stability", term: "rubric" as const }] : []),
     ...(on.length || places ? [{ id: "built", label: "How it's built", count: on.length || undefined }] : []),
@@ -211,8 +211,6 @@ export function CapabilityPage({ capability, route, ...go }: DocPageProps & { ca
               )}
             </Box>
           </Section>
-          <StepsSection readiness={readiness} here={capability} />
-          <TopGaps state={state} open={open} here={capability} />
           <Section title="What it solves" term="problem" count={problems.length || undefined}>
             {problems.length ? (
               <ProblemRows problems={problems} />
@@ -242,7 +240,7 @@ export function CapabilityPage({ capability, route, ...go }: DocPageProps & { ca
         </>
       ) : tab === STEPS_TAB ? (
         <>
-          <StepsList readiness={readiness} here={capability} />
+          <StepsList state={state} readiness={readiness} lens={`capability:${capability.id}`} here={capability} />
           <OpenTab {...go} open={open} here={capability} />
         </>
       ) : tab === "rules" ? (

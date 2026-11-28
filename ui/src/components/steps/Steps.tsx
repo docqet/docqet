@@ -1,35 +1,44 @@
 // docqet:implements capability:steps
-import NorthRoundedIcon from "@mui/icons-material/NorthRounded";
+import BoltOutlinedIcon from "@mui/icons-material/BoltOutlined";
+import ChevronRightRoundedIcon from "@mui/icons-material/ChevronRightRounded";
+import EastRoundedIcon from "@mui/icons-material/EastRounded";
+import ExtensionOutlinedIcon from "@mui/icons-material/ExtensionOutlined";
+import HubOutlinedIcon from "@mui/icons-material/HubOutlined";
+import WidgetsOutlinedIcon from "@mui/icons-material/WidgetsOutlined";
 import Box from "@mui/material/Box";
 import { keyframes, type Theme } from "@mui/material/styles";
 import type { SystemStyleObject } from "@mui/system";
 import type { ReactNode } from "react";
 import { docHref, sectionHref } from "../../routes";
-import { nextLevel, type Area, type Capability, type Feature, type Step, type Part, type Readiness } from "../../state";
+import { find, nextLevel, subjectOf, type Capability, type Doc, type DocqetState, type Level, type Readiness, type Step } from "../../state";
 import { readinessColor } from "../Readiness";
 import { tabHref } from "../doc/DocPage";
 import { LeftMark, gapKind } from "../left/LeftMark";
 import { InlineMarkdown, plainText } from "../markdown/Markdown";
+import { AreaIcon } from "../names";
 import { Section, Stat } from "../shell/layout";
-import { STABILITY } from "../stability/stability";
+import { STABILITY, levelColor } from "../stability/stability";
+import { StabilityTrack } from "../stability/StabilityTrack";
 
 /*
- * Steps: what would make something more ready, and by how much, as
- * the server works them out with its readiness.
+ * Steps: what would make something more ready, and by how much, as the
+ * server works them out with its readiness.
  *
- * They're shown by part, one level below what's being looked at: a
- * product's areas, an area's, persona's or initiative's features, a
- * feature's capabilities, and a capability's own steps, with any gap or
- * decision spanning more than one of them as a part of its own. Each part
- * has its potential, what readiness would be with all of it settled, and
- * its next step, the one thing in it that would raise readiness most, drawn
- * together on a bar of the readiness: now, where the next step lands, and
- * the potential. Parts are ordered by potential, most first, and each opens
- * its own steps, so the reader can go down level by level.
+ * They're grouped by kind, gaps to close, capabilities to promote and
+ * decisions to answer, each marked as it is everywhere else, and each kind
+ * most first. They're rolled up by part, one level below what's being
+ * looked at: an area's or a feature's gaps are one row, closing them all,
+ * and so are its decisions and its promotions, so a high lens shows a few
+ * big steps rather than many small ones. Opening a rolled-up row looks
+ * into that part, where its steps show one by one, each still adding what
+ * it adds here. A step that holds back more than one part stays a row of
+ * its own, and a part with one step of a kind shows that step. Steps that
+ * add less than 1% fold away.
  *
- * One at a time, each step is listed flat too: promoting a capability to
- * its next level raises maturity; closing a gap or answering a rated
- * decision lowers exposure.
+ * Each row shows one figure, what it would add, on a bar of readiness:
+ * now, solid in readiness's color, and what it would add carried on from
+ * it, hatched. Pointing at a row shows the bar as it would be, the gain
+ * glowing.
  *
  * They're what could be done, not a finish line: nothing here says anything
  * is done, or has to be. With none, it says only that nothing written down
@@ -46,496 +55,651 @@ export const gainText = (gain: number) => (gain < 0.5 ? "+<1%" : `+${Math.round(
 export const STEPS_TAB = "steps";
 
 /* What a step is about, in a few plain words, for a note or a label: "closing Calendar needs a mouse". */
-export function stepWords(i: Step): string {
-  if (i.kind === "promote" && i.capability && i.to) return `${i.capability.name} reaching ${STABILITY[i.to].name}`;
-  if (i.kind === "promote-feature" && i.feature) return `promoting the ${i.capabilities.length} capabilities in ${i.feature.name}`;
-  if (i.kind === "promote-area" && i.area) return `promoting the ${i.capabilities.length} capabilities in ${i.area.name}`;
-  if (i.kind === "close" && i.gap) return `closing ${plainText(i.gap.name)}`;
-  if (i.kind === "answer" && i.decision) return `answering ${plainText(i.decision.decision.topic ?? i.decision.decision.question)}`;
+export function stepWords(s: Step): string {
+  const of = s.feature ?? s.area;
+  if (s.kind === "promote" && s.capability && s.to) return `${s.capability.name} reaching ${STABILITY[s.to].name}`;
+  if ((s.kind === "promote-feature" || s.kind === "promote-area") && of) return `promoting ${of.name}’s ${s.capabilities.length} capabilities`;
+  if (s.kind === "close" && s.gap) return `closing ${plainText(s.gap.name)}`;
+  if (s.kind === "answer" && s.decision) return `answering ${plainText(s.decision.decision.topic ?? s.decision.decision.question)}`;
+  if (s.kind === "close-several" && of) return `closing ${of.name}’s ${s.steps.length} gaps`;
+  if (s.kind === "answer-several" && of) return `answering ${of.name}’s ${s.steps.length} decisions`;
   return "";
 }
 
-/* The quieter part of a line. */
-function Faint({ children }: { children: ReactNode }) {
+/* ——— Rows ——— */
+
+/* The three kinds of step, as their sections are headed. */
+type StepGroup = "gap" | "promotion" | "decision";
+const groupOf = (s: Step): StepGroup =>
+  s.kind === "close" || s.kind === "close-several" ? "gap" : s.kind === "answer" || s.kind === "answer-several" ? "decision" : "promotion";
+const GROUPS: Record<StepGroup, { title: string; one: string; many: string }> = {
+  gap: { title: "Gaps to close", one: "gap", many: "gaps" },
+  promotion: { title: "Promotions", one: "promotion", many: "promotions" },
+  decision: { title: "Decisions to answer", one: "decision", many: "decisions" },
+};
+
+/* Whether a step is several rolled into one, which opens into them. */
+const rolled = (s: Step) => s.kind === "close-several" || s.kind === "answer-several" || s.kind === "promote-feature" || s.kind === "promote-area";
+
+/* Where a step is: the part it's rolled up from, the capability it promotes, or what its gap or decision is on. */
+export type Where = { kind: "area" | "feature" | "capability" | "mechanism" | "component"; doc: Doc };
+
+function whereOf(state: DocqetState, s: Step): Where | null {
+  if (s.feature && rolled(s)) return { kind: "feature", doc: s.feature };
+  if (s.area && rolled(s)) return { kind: "area", doc: s.area };
+  if (s.kind === "promote" && s.capability) return { kind: "capability", doc: s.capability };
+  if (s.kind === "answer" && s.decision) return s.decision.on;
+  if (s.kind === "close" && s.gap) {
+    const { type, id } = subjectOf(s.gap);
+    const doc =
+      type === "capability"
+        ? find(state.capabilities, id)
+        : type === "feature"
+          ? find(state.features, id)
+          : type === "area"
+            ? find(state.areas, id)
+            : type === "mechanism"
+              ? find(state.mechanisms, id)
+              : type === "component"
+                ? find(state.components, id)
+                : undefined;
+    return doc ? { kind: type as Where["kind"], doc } : null;
+  }
+  return null;
+}
+
+/* A step to show, with where it is and, for several rolled into one, the part to open. */
+type Row = { step: Step; where: Where | null; opens: string | null };
+
+/* One step's identity, so a step in more than one part is one row. */
+const keyOf = (s: Step) =>
+  [s.kind, s.capability?.id, s.to, s.feature?.id, s.area?.id, s.gap?.id, s.decision ? `${s.decision.on.doc.id}|${s.decision.decision.question}` : ""].join("/");
+
+/*
+ * A readiness's steps as rows: each part's, each kind rolled up into one,
+ * and each step that spans more than one part. `lens` is what the
+ * readiness is of, as a reference, or null for everything showing; a
+ * rolled-up row opens its part within it. Without `lens`, a rolled-up row
+ * opens nothing, and without `state`, no row says where it is.
+ */
+function rowsOf(state: DocqetState | null, readiness: Readiness, lens: string | null | undefined): Row[] {
+  const seen = new Set<string>();
+  const rows: Row[] = [];
+  for (const part of readiness.parts) {
+    const of = part.feature ? `feature:${part.feature.id}` : part.area ? `area:${part.area.id}` : null;
+    for (const step of part.steps) {
+      const key = keyOf(step);
+      if (seen.has(key)) continue;
+      seen.add(key);
+      rows.push({
+        step,
+        where: state ? whereOf(state, step) : null,
+        opens: rolled(step) && of && lens !== undefined ? sectionHref("steps", { for: lens, in: of }) : null,
+      });
+    }
+  }
+  return rows.sort((a, b) => b.step.gain - a.step.gain);
+}
+
+/* How many rows a readiness's steps make: each part's, rolled up, and each that spans parts, once each. */
+export function stepCount(readiness: Readiness): number {
+  return new Set(readiness.parts.flatMap((part) => part.steps.map(keyOf))).size;
+}
+
+/* The step that would add most, rolled up or not, if any. */
+export function bestStep(readiness: Readiness): Step | null {
+  let best: Step | null = null;
+  for (const part of readiness.parts) for (const s of part.steps) if (!best || s.gain > best.gain) best = s;
+  return best;
+}
+
+/* How many single steps a row stands for: its gaps, decisions or capabilities when rolled up. */
+const countOf = (s: Step) =>
+  s.kind === "close-several" || s.kind === "answer-several"
+    ? s.steps.length
+    : s.kind === "promote-feature" || s.kind === "promote-area"
+      ? s.capabilities.length
+      : 1;
+
+/* ——— Marks ——— */
+
+/* A level's Track and name, in its color. */
+function LevelMark({ level }: { level: Level }) {
   return (
-    <Box component="span" sx={{ color: "text.disabled" }}>
-      {children}
+    <Box
+      component="span"
+      sx={[
+        { display: "inline-flex", alignItems: "center", gap: "5px", fontSize: 11, fontWeight: 650, letterSpacing: "0.04em", textTransform: "uppercase" },
+        levelColor(level),
+      ]}
+    >
+      <StabilityTrack level={level} />
+      {STABILITY[level].name}
+    </Box>
+  );
+}
+
+/* A promotion's move: the Track and name now, an arrow, then next, each in its level's color. */
+function LevelMove({ from, to }: { from: Level | null; to: Level }) {
+  return (
+    <Box component="span" sx={{ display: "inline-flex", alignItems: "center", gap: "6px", flex: "none", whiteSpace: "nowrap" }}>
+      {from ? (
+        <>
+          <LevelMark level={from} />
+          <EastRoundedIcon aria-hidden sx={{ fontSize: 12, color: "text.secondary" }} />
+        </>
+      ) : null}
+      <LevelMark level={to} />
+    </Box>
+  );
+}
+
+const WHERE: Record<Where["kind"], { one: string; color: string; icon: ReactNode }> = {
+  area: { one: "Area", color: "text.secondary", icon: <AreaIcon size={14} /> },
+  feature: { one: "Feature", color: "secondary.main", icon: <WidgetsOutlinedIcon sx={{ fontSize: 14, color: "secondary.main" }} /> },
+  capability: { one: "Capability", color: "primary.main", icon: <BoltOutlinedIcon sx={{ fontSize: 15, color: "primary.main" }} /> },
+  mechanism: { one: "Mechanism", color: "text.secondary", icon: <HubOutlinedIcon sx={{ fontSize: 13, color: "text.secondary" }} /> },
+  component: { one: "Component", color: "text.secondary", icon: <ExtensionOutlinedIcon sx={{ fontSize: 13, color: "text.secondary" }} /> },
+};
+
+/* Where a step is, as a chip: its kind's icon, in its color, and its name, on a tint of that color. */
+export function WhereChip({ where }: { where: Where }) {
+  const { one, color, icon } = WHERE[where.kind];
+  return (
+    <Box
+      component="span"
+      title={`${one}: ${where.doc.name}`}
+      sx={{
+        display: "inline-flex",
+        alignItems: "center",
+        gap: "6px",
+        maxWidth: "100%",
+        px: "8px",
+        py: "3px",
+        borderRadius: "5px",
+        fontSize: 12.5,
+        fontWeight: 600,
+        lineHeight: 1.3,
+        color: "text.primary",
+        bgcolor: (t) =>
+          `color-mix(in srgb, ${color === "text.secondary" ? t.vars.palette.text.primary : color === "secondary.main" ? t.vars.palette.secondary.main : t.vars.palette.primary.main} ${color === "text.secondary" ? 7 : 10}%, transparent)`,
+      }}
+    >
+      <Box component="span" role="img" aria-label={one} sx={{ display: "inline-flex", flex: "none" }}>
+        {icon}
+      </Box>
+      <Box component="span" sx={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+        {where.doc.name}
+      </Box>
+    </Box>
+  );
+}
+
+/* A kind's mark, before its section's title: a gap's dotted circle, a decision's question mark, or a promotion's Track. */
+function GroupMark({ group }: { group: StepGroup }) {
+  if (group === "gap") return <LeftMark kind="product-gap" size={16} decorative />;
+  if (group === "decision") return <LeftMark kind="decision" size={16} decorative />;
+  return (
+    <Box component="span" aria-hidden sx={{ display: "inline-flex", color: "text.primary", fontSize: 14 }}>
+      <StabilityTrack level="beta" />
+    </Box>
+  );
+}
+
+/* ——— The bar ——— */
+
+/*
+ * While a row is pointed at or focused, the gain glows in the color
+ * readiness would turn, and the bar takes that color, as it would be.
+ * Without motion, the glow holds still.
+ */
+const glow = keyframes`
+  0%, 100% { box-shadow: inset 2px 0 0 color-mix(in srgb, white 75%, transparent), 0 0 4px 1px color-mix(in srgb, var(--to) 40%, transparent); }
+  50% { box-shadow: inset 2px 0 0 color-mix(in srgb, white 75%, transparent), 0 0 16px 5px color-mix(in srgb, var(--to) 75%, transparent); }
+`;
+
+const lit = {
+  "& .step-fill": { bgcolor: "var(--to)" },
+  "& .step-gain": {
+    background: "var(--to)",
+    animation: `${glow} 1.6s ease-in-out infinite`,
+    "@media (prefers-reduced-motion: reduce)": {
+      animation: "none",
+      boxShadow: "inset 2px 0 0 color-mix(in srgb, white 75%, transparent), 0 0 12px 3px color-mix(in srgb, var(--to) 60%, transparent)",
+    },
+  },
+  "& .step-tick-x": { bgcolor: "var(--to)", boxShadow: "0 0 8px 2px color-mix(in srgb, var(--to) 70%, transparent)" },
+  "& .step-figure": { color: "var(--to)" },
+};
+
+/*
+ * Readiness now and what a step would add, as a bar 0 to 100: now, solid
+ * in readiness's color, and the gain carried on from it, hatched in the
+ * color readiness would turn. The quarters' edges are breaks in it, and
+ * the one the step would cross reaches out of it. Its row sets `--to`, the
+ * color it would turn, and lights it while pointed at.
+ */
+function StepBar({ now, gain }: { now: number; gain: number }) {
+  const at = (n: number) => `${Math.min(Math.max(n, 0), 100)}%`;
+  const to = Math.min(now + gain, 100);
+  const seg: SystemStyleObject<Theme> = { position: "absolute", top: 0, bottom: 0 };
+  return (
+    <Box
+      role="img"
+      aria-label={`Readiness ${Math.round(now)}%, and what this would add: ${gain < 0.5 ? "less than 1%" : `${Math.round(gain)}%`}`}
+      sx={{ position: "relative", height: 10, borderRadius: "5px", bgcolor: (t) => `color-mix(in srgb, ${t.vars.palette.text.primary} 8%, transparent)` }}
+    >
+      <Box
+        aria-hidden
+        className="step-gain"
+        sx={{
+          ...seg,
+          left: at(now),
+          width: `max(2px, ${at(to - now)})`,
+          borderRadius: "0 5px 5px 0",
+          background: "repeating-linear-gradient(-45deg, var(--to) 0 2.5px, color-mix(in srgb, var(--to) 28%, transparent) 2.5px 5.5px)",
+          transition: "background 220ms, box-shadow 220ms",
+        }}
+      />
+      <Box
+        aria-hidden
+        className="step-fill"
+        sx={{ ...seg, left: 0, width: at(now), borderRadius: "5px 0 0 5px", bgcolor: readinessColor(now), transition: "background-color 220ms" }}
+      />
+      {[25, 50, 75].map((q) =>
+        now < q && to >= q ? (
+          <Box
+            key={q}
+            aria-hidden
+            className="step-tick-x"
+            sx={{
+              position: "absolute",
+              left: `calc(${q}% - 1px)`,
+              width: "2px",
+              top: -4,
+              bottom: -4,
+              borderRadius: "1px",
+              bgcolor: "text.secondary",
+              transition: "background-color 220ms, box-shadow 220ms",
+            }}
+          />
+        ) : (
+          <Box key={q} aria-hidden sx={{ ...seg, left: `${q}%`, width: "1.5px", bgcolor: "background.paper" }} />
+        ),
+      )}
+    </Box>
+  );
+}
+
+/* ——— A row ——— */
+
+/*
+ * What a step would do, as its row's words: a link to what it's about, or
+ * to the part it opens, and a quieter line under it. `named` when a chip or
+ * the page already says where it is; otherwise its words name the
+ * capability it promotes or the part it rolls up.
+ */
+function StepWhat({ row, named }: { row: Row; named: boolean }) {
+  const { step: s, opens } = row;
+  const of = s.feature ?? s.area;
+  const its = named || !of ? "its" : `${of.name}’s`;
+  const band = s.band ? `reaches ${s.band.name}` : null;
+  const quiet = (parts: (string | null | false)[]) => parts.filter(Boolean).join(" · ");
+  let title: ReactNode = null;
+  let href: string | null = opens;
+  let detail = "";
+  let lead: ReactNode = null;
+  if (s.kind === "close-several") {
+    title = `Close ${its} ${s.steps.length} gaps`;
+    detail = s.steps.map((m) => (m.gap ? plainText(m.gap.name) : "")).join(", ");
+  } else if (s.kind === "answer-several") {
+    title = `Answer ${its} ${s.steps.length} decisions`;
+    detail = s.steps.map((m) => (m.decision ? plainText(m.decision.decision.topic ?? m.decision.decision.question) : "")).join(", ");
+  } else if (s.kind === "promote-feature" || s.kind === "promote-area") {
+    title = `Promote ${its} ${s.capabilities.length} capabilities`;
+    detail = levelSteps(s.capabilities);
+  } else if (s.kind === "promote" && s.capability && s.to) {
+    lead = <LevelMove from={s.from} to={s.to} />;
+    title = named ? `Reaching ${STABILITY[s.to].name}` : s.capability.name;
+    href = docHref("capability", s.capability.id);
+    detail = quiet(["Raises maturity", band]);
+  } else if (s.kind === "close" && s.gap) {
+    title = <InlineMarkdown text={s.gap.name} />;
+    href = docHref("gap", s.gap.id);
+    detail = quiet([
+      gapKind(s.gap) === "technical-gap" ? "Technical gap" : "Product gap",
+      s.capabilities.length > 1 && `on ${s.capabilities.length} capabilities`,
+      band,
+    ]);
+  } else if (s.kind === "answer" && s.decision) {
+    const { decision, on } = s.decision;
+    title = <InlineMarkdown text={decision.topic ?? decision.question} />;
+    href = docHref(on.kind, on.doc.id);
+    detail = quiet(["Open decision", s.capabilities.length > 1 && `on ${s.capabilities.length} capabilities`, band]);
+  }
+  return (
+    <Box sx={{ display: "flex", flexDirection: "column", gap: "3px", minWidth: 0 }}>
+      <Box component="span" sx={{ display: "flex", alignItems: "center", gap: 1, minWidth: 0 }}>
+        {lead}
+        {href ? (
+          <Box
+            component="a"
+            href={href}
+            sx={{
+              fontSize: 14,
+              fontWeight: 600,
+              color: "text.primary",
+              overflow: "hidden",
+              textOverflow: "ellipsis",
+              whiteSpace: "nowrap",
+              /* The whole row opens it. */
+              "&::after": { content: '""', position: "absolute", inset: 0, borderRadius: "6px" },
+              "&:focus-visible": { outline: "none" },
+              "&:focus-visible::after": { outline: "2px solid", outlineColor: "primary.main", outlineOffset: -2 },
+            }}
+          >
+            {title}
+          </Box>
+        ) : (
+          <Box component="span" sx={{ fontSize: 14, fontWeight: 600 }}>
+            {title}
+          </Box>
+        )}
+      </Box>
+      {detail ? (
+        <Box component="span" sx={{ fontSize: 12.5, color: "text.secondary", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+          {detail}
+        </Box>
+      ) : null}
     </Box>
   );
 }
 
 /* How the capabilities a promotion of several promotes move, most first: "7 Prototype to Alpha, 2 Alpha to Beta". */
-function levelPromotions(capabilities: Capability[]): string {
-  const moves = new Map<string, number>();
+function levelSteps(capabilities: Capability[]): string {
+  const steps = new Map<string, number>();
   for (const c of capabilities) {
     const to = nextLevel(c.stability);
     if (c.stability && to) {
-      const move = `${STABILITY[c.stability].name} to ${STABILITY[to].name}`;
-      moves.set(move, (moves.get(move) ?? 0) + 1);
+      const step = `${STABILITY[c.stability].name} to ${STABILITY[to].name}`;
+      steps.set(step, (steps.get(step) ?? 0) + 1);
     }
   }
-  return [...moves]
+  return [...steps]
     .sort((a, b) => b[1] - a[1])
-    .map(([move, n]) => `${n} ${move}`)
+    .map(([step, n]) => `${n} ${step}`)
     .join(", ");
 }
 
-/* Promoting: an arrow up, in the text's color, apart from gaps' amber and decisions' violet. */
-function PromoteMark() {
-  return (
-    <Box component="span" aria-hidden sx={{ display: "inline-flex", flex: "none", color: "text.primary" }}>
-      <NorthRoundedIcon sx={{ fontSize: 14 }} />
-    </Box>
-  );
-}
-
-/* What a page or a part is about, which a step needn't name. */
-type Here = Capability | Feature | Area;
-
-/* What a step does, as a line: its mark, then, conditionally, what would happen. `here` is the capability, feature or area the page or part is about, which needn't be named. */
-function StepWhat({ step: i, here }: { step: Step; here?: Here }) {
-  const several = i.kind === "promote-feature" ? i.feature : i.kind === "promote-area" ? i.area : null;
-  if (several)
-    return (
-      <>
-        <PromoteMark />
-        <span>
-          Promoting{" "}
-          {several === here ? (
-            `all ${i.capabilities.length} of its capabilities`
-          ) : (
-            <>
-              <a href={docHref(i.kind === "promote-feature" ? "feature" : "area", several.id)}>{several.name}</a>&rsquo;s {i.capabilities.length} capabilities
-            </>
-          )}
-          <Faint> · each to its next level: {levelPromotions(i.capabilities)}</Faint>
-        </span>
-      </>
-    );
-  if (i.kind === "promote" && i.capability && i.to)
-    return (
-      <>
-        <PromoteMark />
-        <span>
-          {i.capability === here ? (
-            "Reaching"
-          ) : (
-            <>
-              <a href={docHref("capability", i.capability.id)}>{i.capability.name}</a> reaching
-            </>
-          )}{" "}
-          {STABILITY[i.to].name}
-          {i.from ? <Faint> · now {STABILITY[i.from].name}</Faint> : null}
-        </span>
-      </>
-    );
-  if (i.kind === "close" && i.gap) {
-    const kind = gapKind(i.gap);
-    return (
-      <>
-        <LeftMark kind={kind} size={14} />
-        <span>
-          Closing{" "}
-          <a href={docHref("gap", i.gap.id)}>
-            <InlineMarkdown text={i.gap.name} />
-          </a>
-          <Faint> · {kind === "technical-gap" ? "technical" : "product"} gap</Faint>
-        </span>
-      </>
-    );
-  }
-  if (i.kind === "answer" && i.decision) {
-    const { decision, on } = i.decision;
-    return (
-      <>
-        <LeftMark kind="decision" size={14} />
-        <span>
-          Answering{" "}
-          <a href={docHref(on.kind, on.doc.id)}>
-            <InlineMarkdown text={decision.topic ?? decision.question} />
-          </a>
-          <Faint> · open decision{on.doc === here ? "" : ` on ${on.doc.name}`}</Faint>
-        </span>
-      </>
-    );
-  }
-  return null;
-}
-
-/* Why it would help, quieter: which figure it moves and from what to what, where, and the quarter it would reach. */
-function stepWhy(i: Step, readiness: Readiness): string {
-  const pct = (n: number) => `${Math.round(n)}%`;
-  const parts: string[] = [];
-  if (i.kind === "promote" || i.kind === "promote-feature" || i.kind === "promote-area") {
-    parts.push(`would raise maturity from ${pct(readiness.maturity ?? 0)} to ${pct(i.maturity)}`);
-    const before = readiness.exposure.percent ?? 0;
-    if (Math.round(i.exposure) !== Math.round(before)) parts.push(`exposure would be ${pct(i.exposure)}`);
-  } else {
-    parts.push(`would lower exposure from ${pct(readiness.exposure.percent ?? 0)} to ${pct(i.exposure)}`);
-    if (i.capabilities.length > 1) parts.push(`on ${plural(i.capabilities.length, "capability", "capabilities")}`);
-  }
-  if (i.band) parts.push(`would make it ${i.band.name}`);
-  return parts.join(" · ");
-}
-
+/* A row's columns: where, what, the bar, the figure, and the arrow of one that opens. On a phone, where and what stack, and the bar takes its own line. */
 const rowSx: SystemStyleObject<Theme> = {
+  position: "relative",
   display: "grid",
-  gridTemplateColumns: "64px minmax(0, 1fr)",
-  alignItems: "baseline",
-  gap: "2px 12px",
-  py: 1,
-  borderBottom: 1,
-  borderColor: "divider",
+  gridTemplateColumns: { xs: "minmax(0, 1fr) 52px 16px", md: "minmax(0, 1fr) 280px 52px 16px" },
+  alignItems: "center",
+  columnGap: 2,
+  rowGap: 1,
+  py: 1.25,
+  px: 1.25,
+  mx: -1.25,
+  borderRadius: "6px",
+  transition: "background-color 150ms",
+  "& .step-bar": { gridColumn: { xs: "1 / -1", md: "auto" }, gridRow: { xs: 2, md: "auto" } },
+  "&:hover, &:focus-within": { bgcolor: (t) => `color-mix(in srgb, ${t.vars.palette.primary.main} 5%, transparent)`, ...lit },
+  "&:hover .step-open, &:focus-within .step-open": { color: "primary.main", transform: "translateX(3px)" },
 };
 
-const whatSx: SystemStyleObject<Theme> = { display: "flex", alignItems: "flex-start", gap: 0.75, "& > :first-of-type": { mt: "3px" } };
-
-/* A brief row, as in the map's narrow peek: a narrower gain, and what it would take without why. */
-const briefRowSx: SystemStyleObject<Theme> = { gridTemplateColumns: "44px minmax(0, 1fr)", gap: "2px 8px", py: 0.75, fontSize: 13 };
-
-function StepRow({ step, readiness, here, brief }: { step: Step; readiness: Readiness; here?: Here; brief?: boolean }) {
+function StepRow({ row, now, here }: { row: Row; now: number; here?: Doc }) {
+  const { step, where, opens } = row;
+  const to = Math.min(now + step.gain, 100);
   return (
-    <Box component="li" sx={[rowSx, brief ? briefRowSx : null]}>
+    <Box component="li" sx={[rowSx, (t) => ({ "--to": readinessColor(to)(t) })]}>
       <Box
-        component="strong"
-        sx={{ fontSize: brief ? 13.5 : 15, fontWeight: 700, fontVariantNumeric: "tabular-nums", color: "text.primary" }}
+        sx={{
+          display: "grid",
+          gridTemplateColumns: { xs: "minmax(0, 1fr)", md: "180px minmax(0, 1fr)" },
+          alignItems: "center",
+          gap: { xs: 0.75, md: 2 },
+          minWidth: 0,
+        }}
+      >
+        <Box sx={{ minWidth: 0, display: { xs: where && where.doc !== here ? "block" : "none", md: "block" } }}>
+          {where && where.doc !== here ? <WhereChip where={where} /> : null}
+        </Box>
+        <StepWhat row={row} named={where !== null} />
+      </Box>
+      <Box className="step-bar">
+        <StepBar now={now} gain={step.gain} />
+      </Box>
+      <Box
+        component="span"
+        className="step-figure"
+        sx={{ fontSize: 16, fontWeight: 700, textAlign: "right", whiteSpace: "nowrap", fontVariantNumeric: "tabular-nums", transition: "color 150ms" }}
         title="How much readiness it would add"
       >
         {gainText(step.gain)}
       </Box>
-      <Box sx={{ display: "flex", flexDirection: "column", gap: "2px", minWidth: 0 }}>
-        <Box sx={whatSx}>
-          <StepWhat step={step} here={here} />
-        </Box>
-        {brief ? null : (
-          <Box component="span" sx={{ fontSize: 12.5, color: "text.secondary" }}>
-            {stepWhy(step, readiness)}
-          </Box>
-        )}
+      <Box component="span" aria-hidden sx={{ display: "inline-flex" }}>
+        {opens ? (
+          <ChevronRightRoundedIcon className="step-open" sx={{ fontSize: 18, color: "text.disabled", transition: "transform 150ms, color 150ms" }} />
+        ) : null}
       </Box>
     </Box>
   );
 }
 
-/*
- * A readiness's steps one at a time, most first: each with how much
- * readiness it would add, what it would take, and which figure it would
- * move. Past `limit`, the rest are folded. With none, a line saying so, and
- * never that anything is done. `brief`, as in the map's peek, leaves out
- * which figure each would move, and the rest past `limit`, which its page lists.
- */
-export function StepRows({ readiness, limit = 8, here, brief = false }: { readiness: Readiness; limit?: number; here?: Here; brief?: boolean }) {
-  const { steps } = readiness;
-  const lineSx: SystemStyleObject<Theme> = { fontSize: 13.5, color: "text.secondary" };
-  if (readiness.percent === null)
-    return (
-      <Box component="p" sx={lineSx}>
-        Nothing started yet, so there&rsquo;s no readiness to raise.
-      </Box>
-    );
-  if (!steps.length)
-    return (
-      <Box component="p" sx={lineSx}>
-        Nothing written down would raise its readiness now.
-      </Box>
-    );
-  const rest = steps.slice(limit);
-  return (
-    <Box sx={listSx}>
-      <Box component="ul" sx={{ display: "flex", flexDirection: "column" }}>
-        {steps.slice(0, limit).map((i, n) => (
-          <StepRow key={n} step={i} readiness={readiness} here={here} brief={brief} />
-        ))}
-      </Box>
-      {rest.length && !brief ? (
-        <details>
-          <Box component="summary" sx={{ cursor: "pointer", color: "text.secondary" }}>
-            {plural(rest.length, "more step", "more steps")}, each adding less
-          </Box>
-          <Box component="ul" sx={{ display: "flex", flexDirection: "column" }}>
-            {rest.map((i, n) => (
-              <StepRow key={n} step={i} readiness={readiness} here={here} />
-            ))}
-          </Box>
-        </details>
-      ) : null}
-    </Box>
-  );
-}
+/* ——— Sections ——— */
 
-/* A list of steps or parts, its links in the text's color. */
-const listSx: SystemStyleObject<Theme> = {
-  display: "flex",
-  flexDirection: "column",
-  gap: 1,
-  fontSize: 13.5,
-  "& a": { color: "text.primary" },
-  "& a:hover": { color: "primary.main" },
-};
+/* A list of steps, its links in the text's color. */
+const listSx: SystemStyleObject<Theme> = { display: "flex", flexDirection: "column", gap: 1.5, fontSize: 13.5 };
 
-/* ——— Parts ——— */
-
-const pct = (n: number) => `${Math.round(n)}%`;
-
-/* The step a part would take next, if any: the one that would raise readiness most. */
-export function bestStep(readiness: Readiness): Step | null {
-  let best: Step | null = null;
-  for (const a of readiness.parts) if (a.next && (!best || a.next.gain > best.gain)) best = a.next;
-  return best ?? readiness.steps[0] ?? null;
-}
-
-/* What a part is, which its step needn't name. */
-const hereOf = (a: Part): Here | undefined => a.area ?? a.feature ?? a.capability ?? undefined;
-
-/* Whether a part is one step, rather than an area, feature or capability with steps in it. */
-const isStep = (a: Part) => a.kind === "gap" || a.kind === "decision" || a.kind === "promotion";
-
-const PART_KINDS = { area: "Area", feature: "Feature", capability: "Capability" } as const;
-
-/* Where a part's own steps are: the Steps page, for it. */
-function partHref(a: Part): string | null {
-  const doc = a.area ?? a.feature ?? a.capability;
-  return doc && !isStep(a) ? sectionHref("steps", { for: `${a.kind}:${doc.id}` }) : null;
-}
-
-/*
- * The next step's part of the bar glowing while its row is hovered or
- * focused: the change the step would make to readiness, lit in the accent,
- * since readiness's own color is near grey while it's low.
- */
-const glow = (t: Theme) => keyframes`
-  0%, 100% { box-shadow: 0 0 2px 0 color-mix(in srgb, ${t.vars.palette.primary.main} 40%, transparent); }
-  50% { box-shadow: 0 0 12px 3px color-mix(in srgb, ${t.vars.palette.primary.main} 65%, transparent); }
-`;
-
-/*
- * A readiness, and how far a part could raise it, as a bar 0 to 100: now,
- * solid in readiness's color; where its next step would land, the same
- * color, lighter; and its potential, faint and dashed. The quarters' edges
- * are ticks, so a step into Partial, Viable or Ready shows. The row it's in
- * makes the next step glow while hovered or focused, and its label says it
- * all for screen readers.
- */
-function RiseBar({ now, next, potential, label }: { now: number; next: number | null; potential: number; label: string }) {
-  const at = (n: number) => `${Math.min(Math.max(n, 0), 100)}%`;
-  const lands = next ?? now;
-  const seg: SystemStyleObject<Theme> = { position: "absolute", top: 0, bottom: 0 };
+/* The quarters over a section's bars, where there's room for them. */
+function Quarters() {
   return (
     <Box
-      role="img"
-      aria-label={label}
-      sx={{ position: "relative", height: 8, borderRadius: "4px", bgcolor: (t) => `color-mix(in srgb, ${t.vars.palette.text.primary} 8%, transparent)` }}
+      aria-hidden
+      sx={{
+        display: { xs: "none", md: "grid" },
+        width: 280,
+        gridTemplateColumns: "repeat(4, minmax(0, 1fr))",
+        fontSize: 10.5,
+        fontWeight: 650,
+        letterSpacing: "0.05em",
+        textTransform: "uppercase",
+        color: "text.secondary",
+      }}
     >
-      {[25, 50, 75].map((q) => (
-        <Box key={q} aria-hidden sx={{ ...seg, left: at(q), width: "1px", top: -2, bottom: -2, bgcolor: "divider", zIndex: 0 }} />
-      ))}
-      {potential > lands ? (
-        <Box
-          aria-hidden
-          className="rise-potential"
-          sx={{
-            ...seg,
-            left: at(lands),
-            width: at(potential - lands),
-            borderRadius: "0 4px 4px 0",
-            border: "1px dashed",
-            borderColor: (t) => `color-mix(in srgb, ${t.vars.palette.text.primary} 30%, transparent)`,
-            bgcolor: (t) => `color-mix(in srgb, ${t.vars.palette.text.primary} 6%, transparent)`,
-            transition: "border-color 150ms",
-          }}
-        />
-      ) : null}
-      {next !== null && next > now ? (
-        <Box
-          aria-hidden
-          className="rise-next"
-          sx={{
-            ...seg,
-            left: at(now),
-            width: at(next - now),
-            borderRadius: "0 4px 4px 0",
-            bgcolor: (t) => `color-mix(in srgb, ${readinessColor(next)(t)} 55%, transparent)`,
-            transition: "background-color 200ms",
-            zIndex: 1,
-          }}
-        />
-      ) : null}
-      <Box aria-hidden sx={{ ...seg, left: 0, width: at(now), borderRadius: "4px", bgcolor: readinessColor(now), zIndex: 2 }} />
+      <span>Unready</span>
+      <span>Partial</span>
+      <span>Viable</span>
+      <span>Ready</span>
     </Box>
   );
 }
 
-/* While a row is hovered or focused, its next step lights up in the accent and glows, with its figure, and its potential firms up; without motion, the glow holds still. */
-const partRowSx: SystemStyleObject<Theme> = {
-  display: "flex",
-  flexDirection: "column",
-  gap: 0.75,
-  py: 1.25,
-  px: 1,
-  mx: -1,
-  borderBottom: 1,
-  borderColor: "divider",
-  borderRadius: "6px",
-  transition: "background-color 150ms",
-  "&:hover, &:focus-within": {
-    bgcolor: (t) => `color-mix(in srgb, ${t.vars.palette.text.primary} 2.5%, transparent)`,
-    "& .rise-next": {
-      bgcolor: "primary.main",
-      animation: (t: Theme) => `${glow(t)} 1.6s ease-in-out infinite`,
-      "@media (prefers-reduced-motion: reduce)": {
-        animation: "none",
-        boxShadow: (t: Theme) => `0 0 10px 2px color-mix(in srgb, ${t.vars.palette.primary.main} 55%, transparent)`,
-      },
-    },
-    "& .rise-next-figure": { color: "primary.main" },
-    "& .rise-potential": { borderColor: "text.secondary" },
-  },
-};
-
-/* A part's figures at the right: where its next step lands, and its potential. */
-function PartFigures({ part, next }: { part: Part; next: Step | null }) {
-  const step = isStep(part);
+/* One kind's steps, most first, those adding under 1% folded, or, with `limit`, the first few. */
+function GroupSection({ group, rows, now, here, limit }: { group: StepGroup; rows: Row[]; now: number; here?: Doc; limit?: number }) {
+  const { title, one, many } = GROUPS[group];
+  const count = rows.reduce((n, r) => n + countOf(r.step), 0);
+  const big = rows.filter((r) => r.step.gain >= 1);
+  const shown = limit ? rows.slice(0, limit) : big.length ? big : rows;
+  const rest = limit ? [] : big.length ? rows.filter((r) => r.step.gain < 1) : [];
+  const more = limit ? rows.length - shown.length : 0;
   return (
-    <Box component="span" sx={{ ml: "auto", display: "inline-flex", alignItems: "baseline", gap: 1, whiteSpace: "nowrap", fontVariantNumeric: "tabular-nums" }}>
-      {next ? (
-        <Box component="span" sx={{ fontSize: 12.5, color: "text.secondary" }} title="Where readiness would be after the next step">
-          {step ? "to " : "next "}
-          <Box component="strong" className="rise-next-figure" sx={{ color: "text.primary", fontWeight: 650, transition: "color 150ms" }}>
-            {pct(next.readiness)}
-          </Box>{" "}
-          <Faint>({gainText(next.gain)})</Faint>
+    <Box
+      component="section"
+      aria-label={title}
+      sx={{ border: 1, borderColor: "divider", borderRadius: "8px", bgcolor: "background.paper", px: 2.5, pt: 1.5, pb: 0.75 }}
+    >
+      <Box sx={{ display: "flex", alignItems: "center", gap: 1, pb: 1, borderBottom: 1, borderColor: "divider" }}>
+        <GroupMark group={group} />
+        <Box component="h3" sx={{ m: 0, fontSize: 14, fontWeight: 650 }}>
+          {title}
         </Box>
-      ) : null}
-      {!step ? (
         <Box
           component="span"
-          sx={{ fontSize: 12.5, color: "text.secondary" }}
-          title="What readiness would be with all of it settled: every capability at GA, nothing open"
+          title={plural(count, one, many)}
+          sx={{
+            fontSize: 12,
+            fontWeight: 600,
+            color: "text.secondary",
+            bgcolor: (t) => `color-mix(in srgb, ${t.vars.palette.text.primary} 7%, transparent)`,
+            borderRadius: 999,
+            px: 1,
+          }}
         >
-          · potential{" "}
-          <Box component="strong" sx={{ fontSize: 14, color: "text.primary", fontWeight: 700 }}>
-            up to {pct(part.potential)}
-          </Box>
+          {count}
         </Box>
-      ) : null}
-    </Box>
-  );
-}
-
-/* What a part is, as its row's heading: an area, feature or capability, linking to its own steps, or the step it is. */
-function PartHead({ part, here }: { part: Part; here?: Here }) {
-  if (isStep(part) && part.next)
-    return (
-      <Box component="span" sx={whatSx}>
-        <StepWhat step={part.next} here={here} />
-      </Box>
-    );
-  const doc = part.area ?? part.feature ?? part.capability;
-  const href = partHref(part);
-  if (!doc) return null;
-  return (
-    <Box component="span" sx={{ display: "inline-flex", alignItems: "baseline", flexWrap: "wrap", gap: "2px 8px", minWidth: 0 }}>
-      <Box component="span" sx={{ fontSize: 11, fontWeight: 650, letterSpacing: "0.06em", textTransform: "uppercase", color: "text.disabled" }}>
-        {PART_KINDS[part.kind as keyof typeof PART_KINDS]}
-      </Box>
-      {href ? (
-        <Box component="a" href={href} sx={{ fontWeight: 600 }}>
-          {doc.name}
+        <Box sx={{ ml: "auto", display: "flex", gap: 2, mr: "84px" }}>
+          <Quarters />
         </Box>
-      ) : (
-        <strong>{doc.name}</strong>
-      )}
-      <Faint>{part.capability?.stability ? STABILITY[part.capability.stability].name : plural(part.capabilities.length, "capability", "capabilities")}</Faint>
-    </Box>
-  );
-}
-
-/*
- * One part: what it is, where its next step would land and its potential,
- * the bar, then its next step, or, for a step, what it would change.
- */
-function PartRow({ part, readiness, here }: { part: Part; readiness: Readiness; here?: Here }) {
-  const now = readiness.percent ?? 0;
-  const { next } = part;
-  const step = isStep(part);
-  const label = step
-    ? `Readiness ${pct(now)}, ${next ? `to ${pct(next.readiness)} with this step` : ""}`
-    : `Readiness ${pct(now)}${next ? `, ${pct(next.readiness)} after its next step` : ""}, up to ${pct(part.potential)} with all of it settled`;
-  return (
-    <Box component="li" sx={partRowSx}>
-      <Box sx={{ display: "flex", flexWrap: "wrap", alignItems: "baseline", gap: "4px 12px" }}>
-        <PartHead part={part} here={here} />
-        <PartFigures part={part} next={next} />
       </Box>
-      <RiseBar now={now} next={next?.readiness ?? null} potential={part.potential} label={label} />
-      <Box component="span" sx={{ fontSize: 12.5, color: "text.secondary" }}>
-        {step && next ? (
-          stepWhy(next, readiness)
-        ) : next ? (
-          <Box component="span" sx={[whatSx, { display: "inline-flex", flexWrap: "wrap", columnGap: 0.75 }]}>
-            <Faint>Next:</Faint>
-            <StepWhat step={next} here={hereOf(part)} />
-          </Box>
-        ) : (
-          "No one step raises it alone: what's open on it has to be closed together."
-        )}
-      </Box>
-    </Box>
-  );
-}
-
-/*
- * Where a readiness could rise, by part, most first: each with its bar, its
- * next step and its potential. Past `limit`, the rest are folded. With
- * none, a line saying so, and never that anything is done.
- */
-export function PartRows({ readiness, limit = 6, here }: { readiness: Readiness; limit?: number; here?: Here }) {
-  const lineSx: SystemStyleObject<Theme> = { fontSize: 13.5, color: "text.secondary" };
-  if (readiness.percent === null)
-    return (
-      <Box component="p" sx={lineSx}>
-        Nothing started yet, so there&rsquo;s no readiness to raise.
-      </Box>
-    );
-  if (!readiness.parts.length)
-    return (
-      <Box component="p" sx={lineSx}>
-        Nothing written down would raise its readiness now.
-      </Box>
-    );
-  const shown = readiness.parts.slice(0, limit);
-  const rest = readiness.parts.slice(limit);
-  return (
-    <Box sx={listSx}>
-      <Box component="ul" sx={{ display: "flex", flexDirection: "column" }}>
-        {shown.map((a, n) => (
-          <PartRow key={n} part={a} readiness={readiness} here={here} />
+      <Box component="ul" sx={{ m: 0, p: 0, listStyle: "none" }}>
+        {shown.map((r) => (
+          <StepRow key={keyOf(r.step)} row={r} now={now} here={here} />
         ))}
       </Box>
       {rest.length ? (
-        <details>
-          <Box component="summary" sx={{ cursor: "pointer", color: "text.secondary" }}>
-            {plural(rest.length, "more part", "more parts")}, each with less potential
+        <Box component="details" sx={{ borderTop: 1, borderColor: "divider", py: 0.75 }}>
+          <Box component="summary" sx={{ cursor: "pointer", fontSize: 12.5, color: "text.secondary", py: 0.5 }}>
+            {plural(rest.length, "smaller step", "smaller steps")}, under 1% each
           </Box>
-          <Box component="ul" sx={{ display: "flex", flexDirection: "column" }}>
-            {rest.map((a, n) => (
-              <PartRow key={n} part={a} readiness={readiness} here={here} />
+          <Box component="ul" sx={{ m: 0, p: 0, listStyle: "none" }}>
+            {rest.map((r) => (
+              <StepRow key={keyOf(r.step)} row={r} now={now} here={here} />
             ))}
           </Box>
-        </details>
+        </Box>
+      ) : null}
+      {more > 0 ? (
+        <Box sx={{ borderTop: 1, borderColor: "divider", py: 1, fontSize: 12.5, color: "text.secondary" }}>
+          {plural(more, "more", "more")}, each adding less
+        </Box>
       ) : null}
     </Box>
   );
 }
 
 /*
- * Steps as a figure, in a table's cell or a tile: what the next step
- * that would add most adds, and how many more parts there are, "+14% · 3
- * more"; a quiet dash with none, never "done".
+ * A readiness's steps, by kind, each kind's section ordered by the most
+ * its biggest step adds. `lens` is what the readiness is of, as a
+ * reference, or null for everything showing, so a rolled-up row opens its
+ * part within it; `here` is the doc a page is about, which a row needn't
+ * name. With `limit`, each kind shows its first few. With none, a line
+ * saying so, and never that anything is done.
+ */
+export function StepSections({
+  state,
+  readiness,
+  lens,
+  here,
+  limit,
+}: {
+  state: DocqetState;
+  readiness: Readiness;
+  lens: string | null;
+  here?: Doc;
+  limit?: number;
+}) {
+  const lineSx: SystemStyleObject<Theme> = { m: 0, fontSize: 13.5, color: "text.secondary" };
+  if (readiness.percent === null)
+    return (
+      <Box component="p" sx={lineSx}>
+        Nothing started yet, so there&rsquo;s no readiness to raise.
+      </Box>
+    );
+  const rows = rowsOf(state, readiness, lens);
+  if (!rows.length)
+    return (
+      <Box component="p" sx={lineSx}>
+        Nothing written down would raise its readiness now.
+      </Box>
+    );
+  const groups = (["gap", "promotion", "decision"] as StepGroup[])
+    .map((g) => ({ group: g, rows: rows.filter((r) => groupOf(r.step) === g) }))
+    .filter((g) => g.rows.length)
+    .sort((a, b) => b.rows[0].step.gain - a.rows[0].step.gain);
+  return (
+    <Box sx={listSx}>
+      {groups.map((g) => (
+        <GroupSection key={g.group} group={g.group} rows={g.rows} now={readiness.percent!} here={here} limit={limit} />
+      ))}
+    </Box>
+  );
+}
+
+/*
+ * The few biggest steps, rolled up as everywhere else, for a narrow space
+ * such as the map's peek: each one's figure, then what it would do. Its
+ * page lists them all. With none, a line saying so, and never that
+ * anything is done.
+ */
+export function StepRows({ readiness, limit = 3 }: { readiness: Readiness; limit?: number }) {
+  const lineSx: SystemStyleObject<Theme> = { m: 0, fontSize: 13, color: "text.secondary" };
+  if (readiness.percent === null)
+    return (
+      <Box component="p" sx={lineSx}>
+        Nothing started yet, so there&rsquo;s no readiness to raise.
+      </Box>
+    );
+  const rows = rowsOf(null, readiness, undefined).slice(0, limit);
+  if (!rows.length)
+    return (
+      <Box component="p" sx={lineSx}>
+        Nothing written down would raise its readiness now.
+      </Box>
+    );
+  return (
+    <Box component="ul" sx={{ m: 0, p: 0, listStyle: "none", display: "flex", flexDirection: "column" }}>
+      {rows.map((r) => (
+        <Box
+          component="li"
+          key={keyOf(r.step)}
+          sx={{
+            position: "relative",
+            display: "grid",
+            gridTemplateColumns: "44px minmax(0, 1fr)",
+            alignItems: "baseline",
+            columnGap: 1,
+            py: 0.75,
+            fontSize: 13,
+          }}
+        >
+          <Box
+            component="strong"
+            title="How much readiness it would add"
+            sx={{ fontSize: 13.5, fontWeight: 700, fontVariantNumeric: "tabular-nums", whiteSpace: "nowrap" }}
+          >
+            {gainText(r.step.gain)}
+          </Box>
+          <StepWhat row={r} named={false} />
+        </Box>
+      ))}
+    </Box>
+  );
+}
+
+/* What a list of steps shows. */
+export const STEPS_NOTE =
+  "What would raise readiness, by kind, most first. Where a part has more than one of a kind, they're one row: open it to see each. The bar is readiness now, with what the step would add hatched on its end. What's worth doing is yours to judge.";
+
+/* The Steps tab: every step, by kind. */
+export function StepsList({ state, readiness, lens, here }: { state: DocqetState; readiness: Readiness; lens: string | null; here?: Doc }) {
+  return (
+    <Section title="Steps" term="step" note={STEPS_NOTE}>
+      <StepSections state={state} readiness={readiness} lens={lens} here={here} />
+    </Section>
+  );
+}
+
+/* ——— Figures ——— */
+
+/*
+ * Steps as a figure, in a table's cell or a tile: what the step that would
+ * add most adds, "+14%"; a quiet dash with none, never "done".
  */
 export function StepsFigure({ readiness }: { readiness: Readiness }) {
   const top = bestStep(readiness);
-  const more = Math.max(readiness.parts.length - 1, 0);
   if (!top)
     return (
       <Box component="span" sx={{ color: "text.disabled" }} aria-label="No steps">
@@ -543,15 +707,12 @@ export function StepsFigure({ readiness }: { readiness: Readiness }) {
       </Box>
     );
   return (
-    <Box component="span" sx={{ display: "inline-flex", alignItems: "baseline", gap: 0.75, whiteSpace: "nowrap" }} title={`Most from ${stepWords(top)}`}>
-      <Box component="strong" sx={{ fontWeight: 700, fontVariantNumeric: "tabular-nums", color: "text.primary" }}>
-        {gainText(top.gain)}
-      </Box>
-      {more ? (
-        <Box component="span" sx={{ fontSize: "0.9em", color: "text.secondary" }}>
-          · {more} more
-        </Box>
-      ) : null}
+    <Box
+      component="strong"
+      title={`Most from ${stepWords(top)}`}
+      sx={{ fontWeight: 700, fontVariantNumeric: "tabular-nums", color: "text.primary", whiteSpace: "nowrap" }}
+    >
+      {gainText(top.gain)}
     </Box>
   );
 }
@@ -573,31 +734,5 @@ export function StepsStat({ readiness }: { readiness: Readiness }) {
       }
       href={top ? tabHref(STEPS_TAB) : undefined}
     />
-  );
-}
-
-/* What a list of parts shows: parts with their potential, or, at a capability, its steps. */
-export function partsNote(readiness: Readiness): string {
-  return readiness.parts.length && readiness.parts.every(isStep)
-    ? "Each step by where it would take readiness, most first. The bar shows readiness now and where the step would take it. What's worth doing is yours to judge."
-    : "Where it could become more ready, by potential: how ready it could be with all of each settled. The bar shows readiness now, where the next step would take it, and the potential. Open one to see what's in it. What's worth doing is yours to judge.";
-}
-
-/* On a first tab, the few parts with most potential, with a way to all of them. */
-export function StepsSection({ readiness, here, limit = 3 }: { readiness: Readiness; here?: Here; limit?: number }) {
-  const n = readiness.parts.length;
-  return (
-    <Section id="steps" title="Steps" term="step" note={partsNote(readiness)} aside={n > limit ? <a href={tabHref(STEPS_TAB)}>See all {n}</a> : null}>
-      <PartRows readiness={readiness} limit={limit} here={here} />
-    </Section>
-  );
-}
-
-/* The Steps tab: every part, most first. */
-export function StepsList({ readiness, here }: { readiness: Readiness; here?: Here }) {
-  return (
-    <Section title="Steps" term="step" count={readiness.parts.length || undefined} note={partsNote(readiness)}>
-      <PartRows readiness={readiness} limit={50} here={here} />
-    </Section>
   );
 }
