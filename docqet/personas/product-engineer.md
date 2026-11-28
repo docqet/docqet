@@ -8,6 +8,7 @@ description: >-
   with agents.
 role: Engineer
 title: Product engineer
+image: https://randomuser.me/api/portraits/men/86.jpg
 ---
 
 Not a product owner who codes, nor an engineer who's been handed a roadmap:

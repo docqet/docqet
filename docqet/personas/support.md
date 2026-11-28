@@ -7,6 +7,7 @@ description: >-
   what it's meant to do, and what they can promise, without reading code.
 role: Stakeholder
 title: Support lead
+image: https://randomuser.me/api/portraits/women/47.jpg
 ---
 
 ## Knows

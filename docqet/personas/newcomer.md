@@ -8,6 +8,7 @@ description: >-
   it, and how its parts fit together.
 role: null
 title: null
+image: https://randomuser.me/api/portraits/women/65.jpg
 ---
 
 ## Knows

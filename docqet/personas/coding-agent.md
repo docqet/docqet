@@ -7,6 +7,7 @@ description: >-
   agent kit and the `docqet` command.
 role: Agent
 title: null
+image: https://api.dicebear.com/9.x/bottts/svg?seed=Ada
 ---
 
 Not a person, but someone Docqet is written for all the same: much of the
