@@ -22,7 +22,8 @@ func GapsOn(p *combine.Product, c *combine.Capability) []*combine.Gap {
 // in short and weighted flat by capability, not by band: nil with nothing
 // started. Levels is each capability's level, Draft for a draft. Gaps is
 // every gap on them, their own and those of what they're built on, each
-// scored on them. Started is how many it's worked out from, and NotStarted
+// scored on them, and Decisions how the open decisions on them spread
+// across the verdicts. Started is how many it's worked out from, and NotStarted
 // the drafts, which never count. Steps is what would raise it, one
 // thing at a time, most first, and Parts where it could rise, one level
 // below what it's of, by how far, most first.
@@ -32,6 +33,7 @@ type Readiness struct {
 	Exposure   Exposure
 	Levels     []string
 	Gaps       Across
+	Decisions  DecisionSpread
 	Started    int
 	NotStarted []*combine.Capability
 	Steps      []Step
@@ -57,10 +59,11 @@ func ReadinessOf(p *combine.Product, capabilities []*combine.Capability, by Grou
 	}
 	parts := sharesOf(p, capabilities)
 	r := Readiness{
-		Exposure: exposureOf(parts),
-		Levels:   make([]string, len(capabilities)),
-		Gaps:     RiskAcross(p, gaps, capabilities),
-		Started:  len(parts),
+		Exposure:  exposureOf(parts),
+		Levels:    make([]string, len(capabilities)),
+		Gaps:      RiskAcross(p, gaps, capabilities),
+		Decisions: DecisionSpreadOn(p, capabilities),
+		Started:   len(parts),
 	}
 	for i, c := range capabilities {
 		r.Levels[i] = c.Stability

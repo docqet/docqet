@@ -319,12 +319,34 @@ components:
           items:
             $ref: "#/components/schemas/ScoredGap"
 
+    DecisionSpread:
+      type: object
+      description: >-
+        How the open decisions on some capabilities spread across the
+        verdicts: how many rated ones fall in each, each at its highest score
+        on those capabilities, and how many aren't rated, which have no risk.
+      required: [counts, unrated]
+      properties:
+        counts:
+          type: object
+          description: How many rated decisions fall in each verdict.
+          additionalProperties:
+            type: integer
+          example:
+            unacceptable: 0
+            tolerable: 1
+            acceptable: 2
+        unrated:
+          type: integer
+          description: How many aren't rated.
+          example: 1
+
     Readiness:
       type: object
       description: >-
         How ready people can rely on some capabilities being, with its
         steps: what would raise it, most first.
-      required: [percent, band, maturity, exposure, levels, gaps, started, notStarted, steps, parts]
+      required: [percent, band, maturity, exposure, levels, gaps, decisions, started, notStarted, steps, parts]
       properties:
         percent:
           type: integer
@@ -348,6 +370,8 @@ components:
           $ref: "#/components/schemas/StringList"
         gaps:
           $ref: "#/components/schemas/RiskSummary"
+        decisions:
+          $ref: "#/components/schemas/DecisionSpread"
         started:
           type: integer
           description: How many started capabilities it's worked out from.

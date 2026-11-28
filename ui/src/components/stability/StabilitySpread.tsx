@@ -22,8 +22,8 @@ const ORDER: CapabilityLevel[] = [null, ...STABILITY_LEVEL_IDS];
 /* A level's color, in the shade for the color scheme. */
 export const levelTone = (level: Level) => (theme: Theme) => theme.vars.palette.stability[level];
 
-/* A draft's hatch, for its part of a bar or its swatch, at `strength` percent of the faint text color. */
-const hatch = (strength: number) => (theme: Theme) =>
+/* A draft's hatch, for its part of a bar or its swatch, at `strength` percent of the faint text color: also an unrated decision's, since neither has a score. */
+export const hatch = (strength: number) => (theme: Theme) =>
   `repeating-linear-gradient(135deg, color-mix(in srgb, ${theme.vars.palette.text.disabled} ${strength}%, transparent) 0 2px, transparent 2px 4px)`;
 
 /*

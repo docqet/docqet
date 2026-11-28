@@ -870,12 +870,17 @@ export type Readiness = {
   levels: CapabilityLevel[];
   /* Every gap on them, their own and those of what they're built on, each scored on them: what the exposure is worked out from. */
   gaps: RiskAcross<Gap>;
+  /* How the open decisions on them spread across the verdicts, each at its highest score on them, and how many aren't rated. */
+  decisions: DecisionSpread;
   started: number;
   notStarted: Capability[];
   steps: Step[];
   /* Where it could rise, one level below what it's of, by how far, most first. */
   parts: Part[];
 };
+
+/* How some open decisions spread: how many rated ones fall in each verdict, and how many aren't rated, which have no risk. */
+export type DecisionSpread = { counts: Record<Verdict, number>; unrated: number };
 
 /* How many it's worked out from: the started ones. */
 export const startedOf = (r: Readiness) => r.started;

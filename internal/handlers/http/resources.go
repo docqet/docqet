@@ -96,25 +96,36 @@ type ScoredGapResource struct {
 	Verdict    string  `json:"verdict"`
 }
 
+// DecisionSpreadResource is how some open decisions spread across the
+// verdicts: how many rated ones fall in each (unacceptable, tolerable,
+// acceptable), each at its highest score on the capabilities they're on,
+// and how many aren't rated, which have no risk.
+type DecisionSpreadResource struct {
+	Counts  map[string]int `json:"counts"`
+	Unrated int            `json:"unrated"`
+}
+
 // ReadinessResource is how ready people can rely on some capabilities being,
 // with its steps: what would raise it, one thing at a time, most
 // first, and its parts: where it could rise, one level below what it's of,
 // by how far, most first. Percent is
 // rounded and Band is Unready, Partial, Viable or Ready, both null with
 // nothing started. Maturity is the capabilities' own, unrounded, weighted by
-// level. Started is how many it's worked out from, and NotStarted the
+// level. Decisions is how the open decisions on them spread across the
+// verdicts. Started is how many it's worked out from, and NotStarted the
 // drafts, which never count.
 type ReadinessResource struct {
-	Percent    *int                `json:"percent"`
-	Band       *string             `json:"band"`
-	Maturity   *float64            `json:"maturity"`
-	Exposure   ExposureResource    `json:"exposure"`
-	Levels     []string            `json:"levels"`
-	Gaps       RiskSummaryResource `json:"gaps"`
-	Started    int                 `json:"started"`
-	NotStarted []string            `json:"notStarted"`
-	Steps      []StepResource      `json:"steps"`
-	Parts      []PartResource      `json:"parts"`
+	Percent    *int                   `json:"percent"`
+	Band       *string                `json:"band"`
+	Maturity   *float64               `json:"maturity"`
+	Exposure   ExposureResource       `json:"exposure"`
+	Levels     []string               `json:"levels"`
+	Gaps       RiskSummaryResource    `json:"gaps"`
+	Decisions  DecisionSpreadResource `json:"decisions"`
+	Started    int                    `json:"started"`
+	NotStarted []string               `json:"notStarted"`
+	Steps      []StepResource         `json:"steps"`
+	Parts      []PartResource         `json:"parts"`
 }
 
 // PartResource is somewhere a readiness could rise: an area, feature or

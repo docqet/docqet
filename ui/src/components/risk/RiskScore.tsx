@@ -7,7 +7,7 @@ import { RISK_BAND_COLORS, RiskRing } from "./RiskRing";
 import { RiskDetails } from "../popovers/RiskDetails";
 import { ExposureDetails } from "../popovers/ExposureDetails";
 import { GapRiskDetails } from "../popovers/GapRiskDetails";
-import { SpreadCount, spreadBarSx, spreadCountsSx, spreadMarkSx, spreadSx } from "../stability/StabilitySpread";
+import { SpreadCount, hatch, spreadBarSx, spreadCountsSx, spreadMarkSx, spreadSx } from "../stability/StabilitySpread";
 
 /*
  * Risk: what's at stake in leaving a gap open, from 0 to 100, and the
@@ -270,11 +270,16 @@ export function ExposureMark({
 }
 
 /* How many fall in each verdict, worst first, leaving out any with none. */
-const spreadOf = (risk: RiskAcross<unknown>) =>
+const spreadOf = (risk: Pick<RiskAcross<unknown>, "counts">) =>
   VERDICTS.map((v) => ({ key: v, n: risk.counts[v], name: VERDICT_NAMES[v].name.toLowerCase() })).filter((p) => p.n);
 
-/* A bar split by how many fall in each verdict, worst first, unlabeled: small beside a name, or `wide` across a popover. */
-export function RiskSpreadBar({ risk, wide = false }: { risk: RiskAcross<unknown>; wide?: boolean }) {
+/*
+ * A bar split by how many fall in each verdict, worst first, unlabeled:
+ * small beside a name, or `wide` across a popover. `unrated` adds a hatched
+ * part at the end for those with no risk, as open decisions that aren't
+ * rated.
+ */
+export function RiskSpreadBar({ risk, unrated = 0, wide = false }: { risk: Pick<RiskAcross<unknown>, "counts">; unrated?: number; wide?: boolean }) {
   return (
     <Box
       component="span"
@@ -284,21 +289,28 @@ export function RiskSpreadBar({ risk, wide = false }: { risk: RiskAcross<unknown
       {spreadOf(risk).map((p) => (
         <Box key={p.key} component="span" sx={{ bgcolor: VERDICT_COLORS[p.key] }} style={{ flexGrow: p.n }} />
       ))}
+      {unrated ? <Box component="span" sx={{ background: hatch(45) }} style={{ flexGrow: unrated }} /> : null}
     </Box>
   );
 }
 
-/* How several spread across the verdicts: the bar, with the counts under it in its order, each with its part's swatch and its number in that color. */
-export function VerdictSpread({ risk }: { risk: RiskAcross<unknown> }) {
+/*
+ * How several spread across the verdicts: the bar, with the counts under it
+ * in its order, each with its part's swatch and its number in that color.
+ * `unrated` counts those with no risk last, hatched, as open decisions that
+ * aren't rated.
+ */
+export function VerdictSpread({ risk, unrated = 0 }: { risk: Pick<RiskAcross<unknown>, "counts">; unrated?: number }) {
   return (
     <Box sx={spreadSx}>
-      <RiskSpreadBar risk={risk} wide />
+      <RiskSpreadBar risk={risk} unrated={unrated} wide />
       <Box component="span" sx={spreadCountsSx}>
         {spreadOf(risk).map((p) => (
           <SpreadCount key={p.key} color={verdictTone(p.key)} n={p.n}>
             {p.name}
           </SpreadCount>
         ))}
+        {unrated ? <SpreadCount n={unrated}>unrated</SpreadCount> : null}
       </Box>
     </Box>
   );

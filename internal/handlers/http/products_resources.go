@@ -86,6 +86,14 @@ func newRiskSummaryResource(a derive.Across) RiskSummaryResource {
 	return r
 }
 
+func newDecisionSpreadResource(s derive.DecisionSpread) DecisionSpreadResource {
+	r := DecisionSpreadResource{Counts: map[string]int{}, Unrated: s.Unrated}
+	for v, n := range s.Counts {
+		r.Counts[string(v)] = n
+	}
+	return r
+}
+
 func newDecisionResource(d state.Decision) DecisionResource {
 	return DecisionResource{
 		Topic: d.Topic, Question: d.Question, Affects: list(d.Affects),
@@ -125,6 +133,7 @@ func newReadinessResource(p *combine.Product, r derive.Readiness) ReadinessResou
 		Exposure:   newExposureResource(r.Exposure),
 		Levels:     list(r.Levels),
 		Gaps:       newRiskSummaryResource(r.Gaps),
+		Decisions:  newDecisionSpreadResource(r.Decisions),
 		Started:    r.Started,
 		NotStarted: capabilityIDs(r.NotStarted),
 		Steps:      make([]StepResource, len(r.Steps)),

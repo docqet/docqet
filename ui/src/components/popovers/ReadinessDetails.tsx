@@ -8,7 +8,7 @@ import { MATURITY_BANDS, maturityBand } from "../maturity/maturity";
 import { RISK_BAND_COLORS, RiskRing } from "../risk/RiskRing";
 import { VerdictSpread } from "../risk/RiskScore";
 import { Pie } from "../ring/Pie";
-import { exposureText, readinessBand, startedOf, type Readiness } from "../../state";
+import { VERDICTS, exposureText, readinessBand, startedOf, type Readiness } from "../../state";
 import { readinessColor } from "../Readiness";
 import { plural } from "../names";
 
@@ -29,13 +29,14 @@ function Factor({ ring, name, children }: { ring: ReactNode; name: string; child
  * Readiness for its popover, laid out as maturity's and exposure's are:
  * its quarter, percentage and bar, what that recommends, then why it's
  * there: the maturity and exposure it's worked out from, each as its
- * ring, and how its capabilities spread across the levels and its gaps
- * across the verdicts. Then what readiness is, and how it's worked out.
+ * ring, and how its capabilities spread across the levels, and its gaps
+ * and open decisions across the verdicts. Then what readiness is, and how it's worked out.
  * What each capability still needs is on the page, not here.
  */
 export function ReadinessDetails({ readiness, of }: { readiness: Readiness; of: string }) {
   const started = startedOf(readiness);
-  const { exposure, levels, gaps } = readiness;
+  const { exposure, levels, gaps, decisions } = readiness;
+  const open = VERDICTS.reduce((n, v) => n + decisions.counts[v], decisions.unrated);
   const maturity = Math.round(readiness.maturity!);
   const band = maturityBand(maturity);
   const color = readinessColor(readiness.percent!);
@@ -72,15 +73,21 @@ export function ReadinessDetails({ readiness, of }: { readiness: Readiness; of: 
           <VerdictSpread risk={gaps} />
         </>
       ) : null}
+      {open ? (
+        <>
+          <DetailsHead>{plural(open, "open decision", "open decisions")} by risk</DetailsHead>
+          <VerdictSpread risk={decisions} unrated={decisions.unrated} />
+        </>
+      ) : null}
       <Box sx={{ mt: 1.25, color: "text.secondary", fontSize: "0.92em" }}>
-        Our view of how ready this is to serve people in production, from the stability levels, gaps and impacts written down, for you to judge.
+        Our view of how ready this is to serve people in production, from the stability levels, gaps, open decisions and impacts written down, for you to judge.
       </Box>
       <DetailsWorkings>
         <Box sx={{ color: "text.primary", fontWeight: 600, fontVariantNumeric: "tabular-nums" }}>
           {maturity}% mature × (1 − {exposureText(exposure.percent ?? 0)} exposure) = {readiness.percent}%
         </Box>
         <div>
-          Its maturity, less the share of the most its open gaps could put at stake, both from its{" "}
+          Its maturity, less the share of the most its open gaps and rated decisions could put at stake, both from its{" "}
           {plural(started, "started capability", "started capabilities")}. Drafts don&rsquo;t count.
         </div>
         <div>Each quarter is a band: unready, partial, viable and ready.</div>

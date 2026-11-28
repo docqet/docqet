@@ -57,6 +57,8 @@ export type StepResource = {
   gain: number;
   band: string | null;
 };
+/* How some open decisions spread across the verdicts: how many rated ones fall in each, and how many aren't rated. */
+export type DecisionSpreadResource = { counts: Record<string, number>; unrated: number };
 export type ReadinessResource = {
   percent: number | null;
   band: string | null;
@@ -64,6 +66,7 @@ export type ReadinessResource = {
   exposure: ExposureResource;
   levels: string[];
   gaps: RiskSummaryResource;
+  decisions: DecisionSpreadResource;
   started: number;
   notStarted: string[];
   steps: StepResource[];

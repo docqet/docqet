@@ -144,3 +144,49 @@ func DecisionRiskOf(p *combine.Product, h HeldDecision) *Risk {
 	risk := riskFrom(r, on)
 	return &risk
 }
+
+// DecisionSpread is how the open decisions on some capabilities spread
+// across the verdicts: how many rated ones fall in each, each at its
+// highest score on those capabilities, as a gap's is in Across, and how
+// many aren't rated, which have no risk.
+type DecisionSpread struct {
+	Counts  map[Verdict]int
+	Unrated int
+}
+
+// DecisionSpreadOn returns how the open decisions on some capabilities
+// spread across the verdicts: those scored on each, its own, its
+// feature's, its area's and those of what it's built on, each counted once.
+func DecisionSpreadOn(p *combine.Product, capabilities []*combine.Capability) DecisionSpread {
+	within := map[string]bool{}
+	for _, c := range capabilities {
+		within[c.ID] = true
+	}
+	s := DecisionSpread{Counts: map[Verdict]int{}}
+	for _, v := range Verdicts {
+		s.Counts[v] = 0
+	}
+	seen := map[string]bool{}
+	for _, c := range capabilities {
+		for _, h := range DecisionsOn(p, c) {
+			if seen[h.Key()] {
+				continue
+			}
+			seen[h.Key()] = true
+			risk := DecisionRiskOf(p, h)
+			if risk == nil {
+				s.Unrated++
+				continue
+			}
+			score := 0
+			for _, o := range risk.On {
+				if within[o.Capability.ID] {
+					score = o.Score
+					break
+				}
+			}
+			s.Counts[VerdictOf(score)]++
+		}
+	}
+	return s
+}

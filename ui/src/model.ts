@@ -142,6 +142,7 @@ const noReadiness = (): Readiness => ({
   exposure: noExposure,
   levels: [],
   gaps: noAcross(),
+  decisions: { counts: { unacceptable: 0, tolerable: 0, acceptable: 0 }, unrated: 0 },
   started: 0,
   notStarted: [],
   steps: [],
@@ -497,6 +498,14 @@ function converters(state: DocqetState) {
     exposure: exposure(x.exposure),
     levels: x.levels.map(level),
     gaps: across(x.gaps),
+    decisions: {
+      counts: {
+        unacceptable: x.decisions.counts.unacceptable ?? 0,
+        tolerable: x.decisions.counts.tolerable ?? 0,
+        acceptable: x.decisions.counts.acceptable ?? 0,
+      },
+      unrated: x.decisions.unrated,
+    },
     started: x.started,
     notStarted: some(capabilities, x.notStarted),
     steps: x.steps.flatMap(step),
