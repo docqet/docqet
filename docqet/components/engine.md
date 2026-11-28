@@ -5,14 +5,14 @@ name: Engine
 description: >-
   What the CLI and the server both use to read Docqet: indexing a project,
   checking it, putting a product's projects together, and working out
-  maturity, readiness, risk and improvements.
+  maturity, readiness, risk and steps.
 is: archetype:library
 serves:
   - capability:indexing
   - capability:checking
   - capability:product-view
   - capability:readiness
-  - capability:improvements
+  - capability:steps
   - capability:initiative-scope
   - capability:problems
   - capability:constraints

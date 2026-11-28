@@ -1,7 +1,7 @@
-// docqet:implements capability:improvements component:improvements-page
+// docqet:implements capability:steps component:steps-page
 import { useState, type ReactNode } from "react";
 import TrendingUpRoundedIcon from "@mui/icons-material/TrendingUpRounded";
-import { PartRows, ImprovementRows, ImprovementsFigure, partsNote, bestStep, improvementWords } from "../../components/improvements/Improvements";
+import { PartRows, StepRows, StepsFigure, partsNote, bestStep, stepWords } from "../../components/steps/Steps";
 import { ReadinessMark } from "../../components/Readiness";
 import { useStatusFor } from "../../model";
 import ExpandMoreRoundedIcon from "@mui/icons-material/ExpandMoreRounded";
@@ -47,22 +47,22 @@ import { ReadError, ReadFallback } from "../../components/ReadFallback";
 import { menuSlots } from "../../components/shell/ProductFilter";
 
 /*
- * What would make it more ready: its improvements, most first, for
+ * What would make it more ready: its steps, most first, for
  * everything showing, or for one project, persona, initiative, area,
  * feature or capability. Then every gap still open and every question still
- * to answer, which is what the improvements are drawn from. Tradeoffs are
+ * to answer, which is what the steps are drawn from. Tradeoffs are
  * decided, so they're on the Decided page. Each gap is scored on the
  * capabilities of what's chosen. Gaps can be filtered by each part of the risk model, its
  * verdict, impact, likelihood, reach, stability and whether it breaks a claim,
  * and by kind, and ordered by any of them, riskiest first within each. All of
  * it is in the address, so a view can be linked to.
  */
-export default function ImprovementsPage({ state, route }: { state: DocqetState; route: Route }) {
+export default function StepsPage({ state, route }: { state: DocqetState; route: Route }) {
   const go = goFor(state);
   const search = new URLSearchParams(window.location.search);
   const scope = scopeOf(state, search.get("for"));
   const read = useRowsFor(state, scope);
-  /* The readiness of what's chosen, with its improvements: everything's from the page, anything else's from the server. */
+  /* The readiness of what's chosen, with its steps: everything's from the page, anything else's from the server. */
   const status = useStatusFor(state, scope.kind === "all" ? null : scope.key);
   const readiness = scope.kind === "all" ? state.status.readiness : (status.data?.readiness ?? null);
   /* While another scope's gaps are read, the last ones stay on screen, marked as refreshing. */
@@ -71,7 +71,7 @@ export default function ImprovementsPage({ state, route }: { state: DocqetState;
   const holders = holdersIn(state, holdersOf(state), scope).filter((h) => openDecisions(h.doc).length);
   const decisions = holders.reduce((n, h) => n + openDecisions(h.doc).length, 0);
   const tabs = [
-    { id: "improvements", label: "Improvements", count: readiness ? readiness.parts.length : undefined },
+    { id: "steps", label: "Steps", count: readiness ? readiness.parts.length : undefined },
     {
       id: "gaps",
       label: (
@@ -84,13 +84,13 @@ export default function ImprovementsPage({ state, route }: { state: DocqetState;
     { id: "decisions", label: <LeftLabel kind="decision" size={14} hoverOnly />, count: decisions },
   ];
   const tab = currentTab(route, tabs);
-  /* The improvements by part, or each single step on asking. */
+  /* The steps by part, or each single step on asking. */
   const oneAtATime = search.get("show") === "steps";
   /* On a phone the picker sits over the name, the width of the page, rather than squeezing the name and its sentence at the right. */
   const phone = useMediaQuery(useTheme().breakpoints.down("sm"), { noSsr: true });
   const picker = <ScopePicker state={state} scope={scope} />;
   return (
-    <View title="Improvements" wide>
+    <View title="Steps" wide>
       <PageHeader
         kind={
           <>
@@ -100,7 +100,7 @@ export default function ImprovementsPage({ state, route }: { state: DocqetState;
               : `For ${SCOPE_KINDS[scope.kind].toLowerCase()} ${scope.name}`}
           </>
         }
-        title="Improvements"
+        title="Steps"
         lede={
           <>
             What would make it more ready, most first, then every gap still open and every question still to answer, riskiest first
@@ -127,11 +127,11 @@ export default function ImprovementsPage({ state, route }: { state: DocqetState;
               }
             />
             <Stat
-              label="Improvements"
-              term="improvement"
-              value={!readiness ? <Skeleton width={40} /> : readiness.parts.length ? <ImprovementsFigure readiness={readiness} /> : "None now"}
-              note={readiness && bestStep(readiness) ? `Most from ${improvementWords(bestStep(readiness)!)}` : undefined}
-              href={withParam("tab", "improvements")}
+              label="Steps"
+              term="step"
+              value={!readiness ? <Skeleton width={40} /> : readiness.parts.length ? <StepsFigure readiness={readiness} /> : "None now"}
+              note={readiness && bestStep(readiness) ? `Most from ${stepWords(bestStep(readiness)!)}` : undefined}
+              href={withParam("tab", "steps")}
             />
             <Stat
               wide
@@ -153,22 +153,22 @@ export default function ImprovementsPage({ state, route }: { state: DocqetState;
         }
       />
       <Tabs tabs={tabs} current={tab} />
-      {tab === "improvements" ? (
+      {tab === "steps" ? (
         readiness ? (
           oneAtATime ? (
             <Section
               title="One at a time"
-              term="improvement"
-              count={readiness.improvements.length || undefined}
+              term="step"
+              count={readiness.steps.length || undefined}
               note="Each single step by how much it would raise readiness, most first: promoting a capability raises maturity, and closing a gap or answering a rated decision lowers exposure."
               aside={<ShowToggle oneAtATime />}
             >
-              <ImprovementRows readiness={readiness} limit={50} />
+              <StepRows readiness={readiness} limit={50} />
             </Section>
           ) : (
             <Section
               title={scope.kind === "capability" ? "Steps" : `By ${PART_LEVELS[scope.kind]}`}
-              term="improvement"
+              term="step"
               count={readiness.parts.length || undefined}
               note={partsNote(readiness)}
               aside={<ShowToggle oneAtATime={false} />}
@@ -177,7 +177,7 @@ export default function ImprovementsPage({ state, route }: { state: DocqetState;
             </Section>
           )
         ) : (
-          <ReadFallback read={status} what="the improvements for this scope" skeleton={<Skeleton variant="rounded" height={240} />} />
+          <ReadFallback read={status} what="the steps for this scope" skeleton={<Skeleton variant="rounded" height={240} />} />
         )
       ) : tab !== "gaps" ? (
         <DecisionsTab holders={holders} go={go} />
@@ -206,7 +206,7 @@ const PART_LEVELS: Record<ScopeKind, string> = {
   capability: "step",
 };
 
-/* Between the improvements by part and each single step, kept in the address. */
+/* Between the steps by part and each single step, kept in the address. */
 function ShowToggle({ oneAtATime }: { oneAtATime: boolean }) {
   return oneAtATime ? <a href={withParam("show", null)}>By part</a> : <a href={withParam("show", "steps")}>One at a time</a>;
 }

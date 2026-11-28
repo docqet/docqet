@@ -10,7 +10,7 @@ import (
 // Grouping is what a readiness's parts are: what's one level below what
 // it's of. A product's are its areas, an area's, a persona's or an
 // initiative's its features, a feature's its capabilities, and a
-// capability's its steps, one improvement each.
+// capability's its steps, each a part of its own.
 type Grouping int
 
 // The groupings, from the broadest.
@@ -54,7 +54,7 @@ type Part struct {
 	Capability   *combine.Capability
 	Capabilities []*combine.Capability
 	Potential    float64
-	Next         *Improvement
+	Next         *Step
 }
 
 // group is an area, feature or capability among those counted, with where
@@ -101,7 +101,7 @@ func groupsOf(p *combine.Product, parts []capabilityShare, by Grouping) []group 
 }
 
 // partsOf returns where the readiness of some started capabilities, whose
-// figures are base and whose improvements one at a time are steps, could
+// figures are base, with steps their steps one at a time, could
 // rise, as a grouping says, by how far each could raise it, most first:
 //
 //   - each area, feature or capability they fall in, with its potential,
@@ -114,8 +114,8 @@ func groupsOf(p *combine.Product, parts []capabilityShare, by Grouping) []group 
 // Where everything falls in one of them, it's the next grouping down, and
 // at the finest, a capability's, each step is a part of its own. Only what
 // would raise readiness is listed.
-// docqet:implements capability:improvements
-func partsOf(p *combine.Product, parts []capabilityShare, base figures, steps []Improvement, by Grouping) []Part {
+// docqet:implements capability:steps
+func partsOf(p *combine.Product, parts []capabilityShare, base figures, steps []Step, by Grouping) []Part {
 	groups := groupsOf(p, parts, by)
 	for by < ByStep && len(groups) == 1 {
 		by++
@@ -143,8 +143,8 @@ func partsOf(p *combine.Product, parts []capabilityShare, base figures, steps []
 		}
 		a.Potential = f.readiness
 
-		var next *Improvement
-		consider := func(i Improvement) {
+		var next *Step
+		consider := func(i Step) {
 			if next == nil || i.Gain > next.Gain {
 				next = &i
 			}
@@ -155,9 +155,9 @@ func partsOf(p *combine.Product, parts []capabilityShare, base figures, steps []
 				consider(s)
 			}
 		}
-		several := Improvement{Kind: PromoteFeature, Feature: a.Feature}
+		several := Step{Kind: PromoteFeature, Feature: a.Feature}
 		if a.Kind == PartArea {
-			several = Improvement{Kind: PromoteArea, Area: a.Area}
+			several = Step{Kind: PromoteArea, Area: a.Area}
 		}
 		if a.Kind != PartCapability {
 			if i, ok := promoteSeveral(p, parts, base, several, g.in); ok {
@@ -179,7 +179,7 @@ func partsOf(p *combine.Product, parts []capabilityShare, base figures, steps []
 }
 
 // stepParts returns each step as a part of its own, most first.
-func stepParts(steps []Improvement) []Part {
+func stepParts(steps []Step) []Part {
 	out := make([]Part, len(steps))
 	for k, s := range steps {
 		out[k] = stepPart(s)
@@ -190,7 +190,7 @@ func stepParts(steps []Improvement) []Part {
 
 // stepPart returns one step as a part: its potential is what it would
 // make readiness.
-func stepPart(s Improvement) Part {
+func stepPart(s Step) Part {
 	a := Part{Kind: PartPromotion, Capabilities: s.Capabilities, Potential: s.Readiness, Next: &s}
 	switch s.Kind {
 	case Close:

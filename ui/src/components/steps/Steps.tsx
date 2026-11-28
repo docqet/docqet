@@ -1,11 +1,11 @@
-// docqet:implements capability:improvements
+// docqet:implements capability:steps
 import NorthRoundedIcon from "@mui/icons-material/NorthRounded";
 import Box from "@mui/material/Box";
 import { keyframes, type Theme } from "@mui/material/styles";
 import type { SystemStyleObject } from "@mui/system";
 import type { ReactNode } from "react";
 import { docHref, sectionHref } from "../../routes";
-import { nextLevel, type Area, type Capability, type Feature, type Improvement, type Part, type Readiness } from "../../state";
+import { nextLevel, type Area, type Capability, type Feature, type Step, type Part, type Readiness } from "../../state";
 import { readinessColor } from "../Readiness";
 import { tabHref } from "../doc/DocPage";
 import { LeftMark, gapKind } from "../left/LeftMark";
@@ -14,7 +14,7 @@ import { Section, Stat } from "../shell/layout";
 import { STABILITY } from "../stability/stability";
 
 /*
- * Improvements: what would make something more ready, and by how much, as
+ * Steps: what would make something more ready, and by how much, as
  * the server works them out with its readiness.
  *
  * They're shown by part, one level below what's being looked at: a
@@ -25,7 +25,7 @@ import { STABILITY } from "../stability/stability";
  * its next step, the one thing in it that would raise readiness most, drawn
  * together on a bar of the readiness: now, where the next step lands, and
  * the potential. Parts are ordered by potential, most first, and each opens
- * its own improvements, so the reader can go down level by level.
+ * its own steps, so the reader can go down level by level.
  *
  * One at a time, each step is listed flat too: promoting a capability to
  * its next level raises maturity; closing a gap or answering a rated
@@ -39,14 +39,14 @@ import { STABILITY } from "../stability/stability";
 
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
-/* How much readiness an improvement would add, as a whole percentage: "+14%", or "+<1%" for a sliver. */
+/* How much readiness a step would add, as a whole percentage: "+14%", or "+<1%" for a sliver. */
 export const gainText = (gain: number) => (gain < 0.5 ? "+<1%" : `+${Math.round(gain)}%`);
 
-/* The tab on a page that lists its improvements. */
-export const IMPROVEMENTS_TAB = "improvements";
+/* The tab on a page that lists its steps. */
+export const STEPS_TAB = "steps";
 
-/* What an improvement is about, in a few plain words, for a note or a label: "closing Calendar needs a mouse". */
-export function improvementWords(i: Improvement): string {
+/* What a step is about, in a few plain words, for a note or a label: "closing Calendar needs a mouse". */
+export function stepWords(i: Step): string {
   if (i.kind === "promote" && i.capability && i.to) return `${i.capability.name} reaching ${STABILITY[i.to].name}`;
   if (i.kind === "promote-feature" && i.feature) return `promoting the ${i.capabilities.length} capabilities in ${i.feature.name}`;
   if (i.kind === "promote-area" && i.area) return `promoting the ${i.capabilities.length} capabilities in ${i.area.name}`;
@@ -65,18 +65,18 @@ function Faint({ children }: { children: ReactNode }) {
 }
 
 /* How the capabilities a promotion of several promotes move, most first: "7 Prototype to Alpha, 2 Alpha to Beta". */
-function levelSteps(capabilities: Capability[]): string {
-  const steps = new Map<string, number>();
+function levelPromotions(capabilities: Capability[]): string {
+  const moves = new Map<string, number>();
   for (const c of capabilities) {
     const to = nextLevel(c.stability);
     if (c.stability && to) {
-      const step = `${STABILITY[c.stability].name} to ${STABILITY[to].name}`;
-      steps.set(step, (steps.get(step) ?? 0) + 1);
+      const move = `${STABILITY[c.stability].name} to ${STABILITY[to].name}`;
+      moves.set(move, (moves.get(move) ?? 0) + 1);
     }
   }
-  return [...steps]
+  return [...moves]
     .sort((a, b) => b[1] - a[1])
-    .map(([step, n]) => `${n} ${step}`)
+    .map(([move, n]) => `${n} ${move}`)
     .join(", ");
 }
 
@@ -89,11 +89,11 @@ function PromoteMark() {
   );
 }
 
-/* What a page or a part is about, which an improvement needn't name. */
+/* What a page or a part is about, which a step needn't name. */
 type Here = Capability | Feature | Area;
 
-/* What an improvement does, as a line: its mark, then, conditionally, what would happen. `here` is the capability, feature or area the page or part is about, which needn't be named. */
-function ImprovementWhat({ improvement: i, here }: { improvement: Improvement; here?: Here }) {
+/* What a step does, as a line: its mark, then, conditionally, what would happen. `here` is the capability, feature or area the page or part is about, which needn't be named. */
+function StepWhat({ step: i, here }: { step: Step; here?: Here }) {
   const several = i.kind === "promote-feature" ? i.feature : i.kind === "promote-area" ? i.area : null;
   if (several)
     return (
@@ -108,7 +108,7 @@ function ImprovementWhat({ improvement: i, here }: { improvement: Improvement; h
               <a href={docHref(i.kind === "promote-feature" ? "feature" : "area", several.id)}>{several.name}</a>&rsquo;s {i.capabilities.length} capabilities
             </>
           )}
-          <Faint> · each to its next level: {levelSteps(i.capabilities)}</Faint>
+          <Faint> · each to its next level: {levelPromotions(i.capabilities)}</Faint>
         </span>
       </>
     );
@@ -163,7 +163,7 @@ function ImprovementWhat({ improvement: i, here }: { improvement: Improvement; h
 }
 
 /* Why it would help, quieter: which figure it moves and from what to what, where, and the quarter it would reach. */
-function improvementWhy(i: Improvement, readiness: Readiness): string {
+function stepWhy(i: Step, readiness: Readiness): string {
   const pct = (n: number) => `${Math.round(n)}%`;
   const parts: string[] = [];
   if (i.kind === "promote" || i.kind === "promote-feature" || i.kind === "promote-area") {
@@ -190,7 +190,7 @@ const rowSx: SystemStyleObject<Theme> = {
 
 const whatSx: SystemStyleObject<Theme> = { display: "flex", alignItems: "flex-start", gap: 0.75, "& > :first-of-type": { mt: "3px" } };
 
-function ImprovementRow({ improvement, readiness, here }: { improvement: Improvement; readiness: Readiness; here?: Here }) {
+function StepRow({ step, readiness, here }: { step: Step; readiness: Readiness; here?: Here }) {
   return (
     <Box component="li" sx={rowSx}>
       <Box
@@ -198,14 +198,14 @@ function ImprovementRow({ improvement, readiness, here }: { improvement: Improve
         sx={{ fontSize: 15, fontWeight: 700, fontVariantNumeric: "tabular-nums", color: "text.primary" }}
         title="How much readiness it would add"
       >
-        {gainText(improvement.gain)}
+        {gainText(step.gain)}
       </Box>
       <Box sx={{ display: "flex", flexDirection: "column", gap: "2px", minWidth: 0 }}>
         <Box sx={whatSx}>
-          <ImprovementWhat improvement={improvement} here={here} />
+          <StepWhat step={step} here={here} />
         </Box>
         <Box component="span" sx={{ fontSize: 12.5, color: "text.secondary" }}>
-          {improvementWhy(improvement, readiness)}
+          {stepWhy(step, readiness)}
         </Box>
       </Box>
     </Box>
@@ -213,13 +213,13 @@ function ImprovementRow({ improvement, readiness, here }: { improvement: Improve
 }
 
 /*
- * A readiness's improvements one at a time, most first: each with how much
+ * A readiness's steps one at a time, most first: each with how much
  * readiness it would add, what it would take, and which figure it would
  * move. Past `limit`, the rest are folded. With none, a line saying so, and
  * never that anything is done.
  */
-export function ImprovementRows({ readiness, limit = 8, here }: { readiness: Readiness; limit?: number; here?: Here }) {
-  const { improvements } = readiness;
+export function StepRows({ readiness, limit = 8, here }: { readiness: Readiness; limit?: number; here?: Here }) {
+  const { steps } = readiness;
   const lineSx: SystemStyleObject<Theme> = { fontSize: 13.5, color: "text.secondary" };
   if (readiness.percent === null)
     return (
@@ -227,28 +227,28 @@ export function ImprovementRows({ readiness, limit = 8, here }: { readiness: Rea
         Nothing started yet, so there&rsquo;s no readiness to raise.
       </Box>
     );
-  if (!improvements.length)
+  if (!steps.length)
     return (
       <Box component="p" sx={lineSx}>
         Nothing written down would raise its readiness now.
       </Box>
     );
-  const rest = improvements.slice(limit);
+  const rest = steps.slice(limit);
   return (
     <Box sx={listSx}>
       <Box component="ul" sx={{ display: "flex", flexDirection: "column" }}>
-        {improvements.slice(0, limit).map((i, n) => (
-          <ImprovementRow key={n} improvement={i} readiness={readiness} here={here} />
+        {steps.slice(0, limit).map((i, n) => (
+          <StepRow key={n} step={i} readiness={readiness} here={here} />
         ))}
       </Box>
       {rest.length ? (
         <details>
           <Box component="summary" sx={{ cursor: "pointer", color: "text.secondary" }}>
-            {plural(rest.length, "more improvement", "more improvements")}, each adding less
+            {plural(rest.length, "more step", "more steps")}, each adding less
           </Box>
           <Box component="ul" sx={{ display: "flex", flexDirection: "column" }}>
             {rest.map((i, n) => (
-              <ImprovementRow key={n} improvement={i} readiness={readiness} here={here} />
+              <StepRow key={n} step={i} readiness={readiness} here={here} />
             ))}
           </Box>
         </details>
@@ -257,7 +257,7 @@ export function ImprovementRows({ readiness, limit = 8, here }: { readiness: Rea
   );
 }
 
-/* A list of improvements or parts, its links in the text's color. */
+/* A list of steps or parts, its links in the text's color. */
 const listSx: SystemStyleObject<Theme> = {
   display: "flex",
   flexDirection: "column",
@@ -272,10 +272,10 @@ const listSx: SystemStyleObject<Theme> = {
 const pct = (n: number) => `${Math.round(n)}%`;
 
 /* The step a part would take next, if any: the one that would raise readiness most. */
-export function bestStep(readiness: Readiness): Improvement | null {
-  let best: Improvement | null = null;
+export function bestStep(readiness: Readiness): Step | null {
+  let best: Step | null = null;
   for (const a of readiness.parts) if (a.next && (!best || a.next.gain > best.gain)) best = a.next;
-  return best ?? readiness.improvements[0] ?? null;
+  return best ?? readiness.steps[0] ?? null;
 }
 
 /* What a part is, which its step needn't name. */
@@ -286,10 +286,10 @@ const isStep = (a: Part) => a.kind === "gap" || a.kind === "decision" || a.kind 
 
 const PART_KINDS = { area: "Area", feature: "Feature", capability: "Capability" } as const;
 
-/* Where a part's own improvements are: the Improvements page, for it. */
+/* Where a part's own steps are: the Steps page, for it. */
 function partHref(a: Part): string | null {
   const doc = a.area ?? a.feature ?? a.capability;
-  return doc && !isStep(a) ? sectionHref("improvements", { for: `${a.kind}:${doc.id}` }) : null;
+  return doc && !isStep(a) ? sectionHref("steps", { for: `${a.kind}:${doc.id}` }) : null;
 }
 
 /*
@@ -387,7 +387,7 @@ const partRowSx: SystemStyleObject<Theme> = {
 };
 
 /* A part's figures at the right: where its next step lands, and its potential. */
-function PartFigures({ part, next }: { part: Part; next: Improvement | null }) {
+function PartFigures({ part, next }: { part: Part; next: Step | null }) {
   const step = isStep(part);
   return (
     <Box component="span" sx={{ ml: "auto", display: "inline-flex", alignItems: "baseline", gap: 1, whiteSpace: "nowrap", fontVariantNumeric: "tabular-nums" }}>
@@ -416,12 +416,12 @@ function PartFigures({ part, next }: { part: Part; next: Improvement | null }) {
   );
 }
 
-/* What a part is, as its row's heading: an area, feature or capability, linking to its own improvements, or the step it is. */
+/* What a part is, as its row's heading: an area, feature or capability, linking to its own steps, or the step it is. */
 function PartHead({ part, here }: { part: Part; here?: Here }) {
   if (isStep(part) && part.next)
     return (
       <Box component="span" sx={whatSx}>
-        <ImprovementWhat improvement={part.next} here={here} />
+        <StepWhat step={part.next} here={here} />
       </Box>
     );
   const doc = part.area ?? part.feature ?? part.capability;
@@ -464,11 +464,11 @@ function PartRow({ part, readiness, here }: { part: Part; readiness: Readiness; 
       <RiseBar now={now} next={next?.readiness ?? null} potential={part.potential} label={label} />
       <Box component="span" sx={{ fontSize: 12.5, color: "text.secondary" }}>
         {step && next ? (
-          improvementWhy(next, readiness)
+          stepWhy(next, readiness)
         ) : next ? (
           <Box component="span" sx={[whatSx, { display: "inline-flex", flexWrap: "wrap", columnGap: 0.75 }]}>
             <Faint>Next:</Faint>
-            <ImprovementWhat improvement={next} here={hereOf(part)} />
+            <StepWhat step={next} here={hereOf(part)} />
           </Box>
         ) : (
           "No one step raises it alone: what's open on it has to be closed together."
@@ -523,21 +523,21 @@ export function PartRows({ readiness, limit = 6, here }: { readiness: Readiness;
 }
 
 /*
- * Improvements as a figure, in a table's cell or a tile: what the next step
+ * Steps as a figure, in a table's cell or a tile: what the next step
  * that would add most adds, and how many more parts there are, "+14% · 3
  * more"; a quiet dash with none, never "done".
  */
-export function ImprovementsFigure({ readiness }: { readiness: Readiness }) {
+export function StepsFigure({ readiness }: { readiness: Readiness }) {
   const top = bestStep(readiness);
   const more = Math.max(readiness.parts.length - 1, 0);
   if (!top)
     return (
-      <Box component="span" sx={{ color: "text.disabled" }} aria-label="No improvements">
+      <Box component="span" sx={{ color: "text.disabled" }} aria-label="No steps">
         —
       </Box>
     );
   return (
-    <Box component="span" sx={{ display: "inline-flex", alignItems: "baseline", gap: 0.75, whiteSpace: "nowrap" }} title={`Most from ${improvementWords(top)}`}>
+    <Box component="span" sx={{ display: "inline-flex", alignItems: "baseline", gap: 0.75, whiteSpace: "nowrap" }} title={`Most from ${stepWords(top)}`}>
       <Box component="strong" sx={{ fontWeight: 700, fontVariantNumeric: "tabular-nums", color: "text.primary" }}>
         {gainText(top.gain)}
       </Box>
@@ -550,22 +550,22 @@ export function ImprovementsFigure({ readiness }: { readiness: Readiness }) {
   );
 }
 
-/* Improvements as a figure in a page's header: the most one step would add, and what it is. It links to the tab that lists them all. */
-export function ImprovementsStat({ readiness }: { readiness: Readiness }) {
+/* Steps as a figure in a page's header: the most one step would add, and what it is. It links to the tab that lists them all. */
+export function StepsStat({ readiness }: { readiness: Readiness }) {
   const top = bestStep(readiness);
   return (
     <Stat
-      label="Improvements"
-      term="improvement"
-      value={top ? <ImprovementsFigure readiness={readiness} /> : readiness.percent === null ? "Not started" : "None now"}
+      label="Steps"
+      term="step"
+      value={top ? <StepsFigure readiness={readiness} /> : readiness.percent === null ? "Not started" : "None now"}
       note={
         top
-          ? `Most from ${improvementWords(top)}`
+          ? `Most from ${stepWords(top)}`
           : readiness.percent === null
             ? "Nothing started to make more ready"
             : "Nothing written down would raise readiness now"
       }
-      href={top ? tabHref(IMPROVEMENTS_TAB) : undefined}
+      href={top ? tabHref(STEPS_TAB) : undefined}
     />
   );
 }
@@ -578,25 +578,19 @@ export function partsNote(readiness: Readiness): string {
 }
 
 /* On a first tab, the few parts with most potential, with a way to all of them. */
-export function ImprovementsSection({ readiness, here, limit = 3 }: { readiness: Readiness; here?: Here; limit?: number }) {
+export function StepsSection({ readiness, here, limit = 3 }: { readiness: Readiness; here?: Here; limit?: number }) {
   const n = readiness.parts.length;
   return (
-    <Section
-      id="improvements"
-      title="Improvements"
-      term="improvement"
-      note={partsNote(readiness)}
-      aside={n > limit ? <a href={tabHref(IMPROVEMENTS_TAB)}>See all {n}</a> : null}
-    >
+    <Section id="steps" title="Steps" term="step" note={partsNote(readiness)} aside={n > limit ? <a href={tabHref(STEPS_TAB)}>See all {n}</a> : null}>
       <PartRows readiness={readiness} limit={limit} here={here} />
     </Section>
   );
 }
 
-/* The Improvements tab: every part, most first. */
-export function ImprovementsList({ readiness, here }: { readiness: Readiness; here?: Here }) {
+/* The Steps tab: every part, most first. */
+export function StepsList({ readiness, here }: { readiness: Readiness; here?: Here }) {
   return (
-    <Section title="Improvements" term="improvement" count={readiness.parts.length || undefined} note={partsNote(readiness)}>
+    <Section title="Steps" term="step" count={readiness.parts.length || undefined} note={partsNote(readiness)}>
       <PartRows readiness={readiness} limit={50} here={here} />
     </Section>
   );

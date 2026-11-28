@@ -76,7 +76,7 @@ function summarize(state: DocqetState, at: Pick): Summary | null {
         </Box>
       ),
       figures: [
-        { label: "Improvements", value: c.readiness.parts.length, tab: "improvements" },
+        { label: "Steps", value: c.readiness.parts.length, tab: "steps" },
         { label: "Rules held", value: rules.length ? `${held} / ${rules.length}` : 0, tab: "rules" },
         { label: "Personas served", value: c.personas.filter((id) => find(state.personas, id)).length, tab: "overview" },
       ],
@@ -94,7 +94,7 @@ function summarize(state: DocqetState, at: Pick): Summary | null {
       mark: <Maturity value={f.maturity} of="none of its capabilities has a level" spread={capabilities.map((c) => c.stability)} />,
       figures: [
         { label: "Capabilities", value: capabilities.length, tab: "capabilities" },
-        { label: "Improvements", value: f.readiness.parts.length, tab: "improvements" },
+        { label: "Steps", value: f.readiness.parts.length, tab: "steps" },
         { label: "Personas served", value: new Set(capabilities.flatMap((c) => c.personas)).size, tab: "personas" },
       ],
       risk: f.readiness.gaps,
@@ -120,7 +120,7 @@ function summarize(state: DocqetState, at: Pick): Summary | null {
       figures: [
         { label: "Features", value: d.features.length, tab: "features" },
         { label: "Capabilities", value: capabilities.length, tab: "features" },
-        { label: "Improvements", value: d.readiness.parts.length, tab: "improvements" },
+        { label: "Steps", value: d.readiness.parts.length, tab: "steps" },
       ],
       risk: d.readiness.gaps,
       exposure: d.exposure,
@@ -157,7 +157,7 @@ function summarize(state: DocqetState, at: Pick): Summary | null {
     figures: [
       { label: "Capabilities", value: capabilities.length, tab: "serves" },
       { label: "Features", value: p.features.length, tab: "readiness" },
-      { label: "Improvements", value: p.readiness.parts.length, tab: "improvements" },
+      { label: "Steps", value: p.readiness.parts.length, tab: "steps" },
     ],
     /* Only what someone using the product would notice: their capabilities' own gaps, each scored on what serves them. */
     risk: someOf(p.readiness.gaps, (g) => capabilities.some((c) => c.open.gaps.includes(g))),
@@ -282,7 +282,7 @@ export default function Peek({
             ))}
           </Box>
           {risk.items.length > riskiest.length ? (
-            <Box component="a" sx={[linkSx, { display: "inline-block", mt: 0.5, fontSize: 12.5 }]} href={page("improvements")}>
+            <Box component="a" sx={[linkSx, { display: "inline-block", mt: 0.5, fontSize: 12.5 }]} href={page("steps")}>
               All {risk.items.length} gaps
             </Box>
           ) : null}

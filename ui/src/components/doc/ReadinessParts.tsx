@@ -7,7 +7,7 @@ import { tabHref } from "./DocPage";
 import Skeleton from "@mui/material/Skeleton";
 import { ReadFallback } from "../ReadFallback";
 
-/* How ready it is, as a figure in the header, as its pie, linking to its improvements on `tab`. `of` heads its popover. */
+/* How ready it is, as a figure in the header, as its pie, linking to its steps on `tab`. `of` heads its popover. */
 export function ReadinessStat({ readiness, tab, of }: { readiness: Readiness; tab: string; of: string }) {
   const note = [
     ...(readiness.started ? [`From ${readiness.started} started`] : []),
@@ -19,7 +19,7 @@ export function ReadinessStat({ readiness, tab, of }: { readiness: Readiness; ta
       term="readiness"
       value={readiness.percent === null ? "Nothing started" : <ReadinessMark readiness={readiness} of={of} inButton />}
       note={note || "Drafts don't count"}
-      href={`${tabHref(tab)}#improvements`}
+      href={`${tabHref(tab)}#steps`}
     />
   );
 }

@@ -88,7 +88,7 @@ function PersonaRow({ state, persona }: { state: DocqetState; persona: Persona }
           exposure={{ exposure: persona.exposure, risk: persona.readiness.gaps }}
           kind="product-gap"
           of={`what serves ${name}`}
-          href={docHref("persona", persona.id, "improvements")}
+          href={docHref("persona", persona.id, "steps")}
         />
       </TableCell>
     </TableRow>

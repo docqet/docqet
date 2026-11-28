@@ -19,7 +19,7 @@ import { Section, Stat, Tabs, currentTab, type TabDef } from "../../components/s
 import { type DocPageProps } from "../../components/doc/DocPage";
 import { tabHref } from "../../components/doc/DocPage";
 import { openAcross, OpenTab, TopGaps } from "../../components/doc/Open";
-import { ImprovementsList, ImprovementsSection, ImprovementsStat, IMPROVEMENTS_TAB, improvementWords } from "../../components/improvements/Improvements";
+import { StepsList, StepsSection, StepsStat, STEPS_TAB, stepWords } from "../../components/steps/Steps";
 import { DocView } from "../../components/doc/DocPage";
 import { DocHeader } from "../../components/doc/DocPage";
 import { AreaCrumb } from "../../components/doc/DocPage";
@@ -42,7 +42,7 @@ export default function CapabilityView({ state, id, route }: { state: DocqetStat
 }
 
 /*
- * A capability: what it does and where it stands, then its improvements, the
+ * A capability: what it does and where it stands, then its steps, the
  * rules it follows, what its level expects, how it's built,
  * what's been decided, and its body.
  */
@@ -69,12 +69,12 @@ export function CapabilityPage({ capability, route, ...go }: DocPageProps & { ca
   const open = openAcross([capability], readiness);
   const decided = capability.tradeoffs.length;
   const ruleCount = (s: "gap" | "evidence" | "trust") => rules.filter((r) => capability.ruleStandings[r.id] === s).length;
-  /* What would make it more ready: the improvement that would add most, and nothing asked of a draft. */
-  const best = level ? (readiness.improvements[0] ?? null) : null;
+  /* What would make it more ready: the step that would add most, and nothing asked of a draft. */
+  const best = level ? (readiness.steps[0] ?? null) : null;
 
   const tabs: TabDef[] = [
     { id: "overview", label: "Overview" },
-    { id: IMPROVEMENTS_TAB, label: "Improvements", term: "improvement" as const, count: readiness.parts.length || undefined },
+    { id: STEPS_TAB, label: "Steps", term: "step" as const, count: readiness.parts.length || undefined },
     ...(rules.length ? [{ id: "rules", label: "Rules", term: "rule" as const, count: rules.length }] : []),
     ...(state.rubric ? [{ id: "stability", label: "Stability", term: "rubric" as const }] : []),
     ...(on.length || places ? [{ id: "built", label: "How it's built", count: on.length || undefined }] : []),
@@ -129,11 +129,11 @@ export function CapabilityPage({ capability, route, ...go }: DocPageProps & { ca
               label="Readiness"
               term="readiness"
               value={readiness.percent === null ? "Not started" : <ReadinessMark readiness={readiness} of={`Readiness of ${capability.name}`} inButton />}
-              note={!level ? "A draft doesn't count" : best ? `Most from ${improvementWords(best)}` : "Nothing written down would raise it now"}
-              href={best ? tabHref(IMPROVEMENTS_TAB) : undefined}
+              note={!level ? "A draft doesn't count" : best ? `Most from ${stepWords(best)}` : "Nothing written down would raise it now"}
+              href={best ? tabHref(STEPS_TAB) : undefined}
             />
             <ExposureStat exposure={capability.exposure} risk={capability.risk} of={capability.name} />
-            <ImprovementsStat readiness={readiness} />
+            <StepsStat readiness={readiness} />
             <Stat
               label="Rules"
               term="rule"
@@ -211,7 +211,7 @@ export function CapabilityPage({ capability, route, ...go }: DocPageProps & { ca
               )}
             </Box>
           </Section>
-          <ImprovementsSection readiness={readiness} here={capability} />
+          <StepsSection readiness={readiness} here={capability} />
           <TopGaps state={state} open={open} here={capability} />
           <Section title="What it solves" term="problem" count={problems.length || undefined}>
             {problems.length ? (
@@ -240,9 +240,9 @@ export function CapabilityPage({ capability, route, ...go }: DocPageProps & { ca
             </Section>
           ) : null}
         </>
-      ) : tab === IMPROVEMENTS_TAB ? (
+      ) : tab === STEPS_TAB ? (
         <>
-          <ImprovementsList readiness={readiness} here={capability} />
+          <StepsList readiness={readiness} here={capability} />
           <OpenTab {...go} open={open} here={capability} />
         </>
       ) : tab === "rules" ? (

@@ -37,7 +37,7 @@ can share it and capabilities can link to it.
   someone is and what they need, not what they're allowed to do.
 - **It has no stability level.** It has a
   [readiness](readiness.md): how ready they can rely
-  on what they need being, with its improvements.
+  on what they need being, with its steps.
 
 ## How it's written
 

@@ -9,7 +9,7 @@ import type { Theme } from "@mui/material/styles";
 import type { SystemStyleObject } from "@mui/system";
 import { Excerpt } from "../markdown/Markdown";
 import { Term } from "../term/Term";
-import { ImprovementsFigure, IMPROVEMENTS_TAB } from "../improvements/Improvements";
+import { StepsFigure, STEPS_TAB } from "../steps/Steps";
 import { InitiativeTags } from "../Initiatives";
 import { find, type Capability, type DocqetState } from "../../state";
 import { docHref } from "../../routes";
@@ -34,7 +34,7 @@ export const cellSubSx: SystemStyleObject<Theme> = { display: "block", mt: "2px"
 export const wideOnly: SystemStyleObject<Theme> = { display: { xs: "none", sm: "table-cell" } };
 
 /*
- * Capabilities as a table: each one's name, opening its page, its level, its improvements, what would make it more ready,
+ * Capabilities as a table: each one's name, opening its page, its level, its steps, what would make it more ready,
  * opening that tab of its page, and who it serves. On a phone, who it serves
  * is left out.
  */
@@ -45,7 +45,7 @@ export function CapabilityTable({
 }: {
   state: DocqetState;
   capabilities: Capability[];
-  /* Just each one's level, name and improvements, for where it stands. */
+  /* Just each one's level, name and steps, for where it stands. */
   compact?: boolean;
 }) {
   if (!capabilities.length) return <Empty>None yet.</Empty>;
@@ -63,8 +63,8 @@ export function CapabilityTable({
             </TableCell>
             <TableCell>Level</TableCell>
             <TableCell>
-              <Term id="improvement" hoverOnly>
-                Improvements
+              <Term id="step" hoverOnly>
+                Steps
               </Term>
             </TableCell>
             {compact ? null : (
@@ -92,14 +92,14 @@ export function CapabilityTable({
                 <TableCell sx={rest}>
                   <LevelName level={c.stability} name={c.name} />
                 </TableCell>
-                {/* Its improvements read as the row's text, not as its name. */}
+                {/* Its steps read as the row's text, not as its name. */}
                 <TableCell sx={{ ...rest, "& a": { fontWeight: 400, textDecoration: "none" } }}>
                   {c.readiness.parts.length ? (
-                    <a href={docHref("capability", c.id, IMPROVEMENTS_TAB)}>
-                      <ImprovementsFigure readiness={c.readiness} />
+                    <a href={docHref("capability", c.id, STEPS_TAB)}>
+                      <StepsFigure readiness={c.readiness} />
                     </a>
                   ) : (
-                    <ImprovementsFigure readiness={c.readiness} />
+                    <StepsFigure readiness={c.readiness} />
                   )}
                 </TableCell>
                 {compact ? null : (

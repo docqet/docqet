@@ -24,7 +24,7 @@ confused-with:
       how far along the same capabilities are.
   - concept: "concept:readiness"
     summary: >-
-      maturity less the exposure, with its improvements.
+      maturity less the exposure, with its steps.
   - concept: "concept:stability-level"
     summary: >-
       how much you can depend on one capability, as declared. Exposure never changes it.

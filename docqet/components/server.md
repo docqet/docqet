@@ -11,7 +11,7 @@ serves:
   - capability:api-reference
   - capability:product-view
   - capability:readiness
-  - capability:improvements
+  - capability:steps
   - capability:initiative-scope
   - capability:problems
   - capability:constraints

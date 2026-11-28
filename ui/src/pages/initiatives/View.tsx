@@ -12,7 +12,7 @@ import { Empty, Section, Stat, Tabs, currentTab, type TabDef } from "../../compo
 import { type DocPageProps } from "../../components/doc/DocPage";
 import { tabHref } from "../../components/doc/DocPage";
 import { openAcross, OpenTab, TopGaps } from "../../components/doc/Open";
-import { ImprovementsList, ImprovementsSection, ImprovementsStat, IMPROVEMENTS_TAB } from "../../components/improvements/Improvements";
+import { StepsList, StepsSection, StepsStat, STEPS_TAB } from "../../components/steps/Steps";
 import { DocView } from "../../components/doc/DocPage";
 import { DocHeader } from "../../components/doc/DocPage";
 import { AreaTrail } from "../../components/doc/DocPage";
@@ -33,7 +33,7 @@ export default function InitiativeView({ state, id, route }: { state: DocqetStat
 
 /*
  * An initiative: how ready its work is, and what it still needs, then its
- * capabilities, by feature, its improvements and what's open in them, and its body. Like a
+ * capabilities, by feature, its steps and what's open in them, and its body. Like a
  * persona's page, everything on it counts only its capabilities.
  */
 export function InitiativePage({ initiative, route, ...go }: DocPageProps & { initiative: Initiative }) {
@@ -49,7 +49,7 @@ export function InitiativePage({ initiative, route, ...go }: DocPageProps & { in
   const tabs: TabDef[] = [
     { id: "readiness", label: "Readiness", term: "readiness" as const },
     { id: "capabilities", label: "Capabilities", term: "capability" as const, count: capabilities.length },
-    { id: IMPROVEMENTS_TAB, label: "Improvements", term: "improvement" as const, count: readiness.parts.length || undefined },
+    { id: STEPS_TAB, label: "Steps", term: "step" as const, count: readiness.parts.length || undefined },
     ...(hasBody(initiative) ? [{ id: "about", label: "About" }] : []),
   ];
   const tab = currentTab(route, tabs);
@@ -79,14 +79,14 @@ export function InitiativePage({ initiative, route, ...go }: DocPageProps & { in
             />
             <ExposureStat exposure={initiative.exposure} risk={initiative.readiness.gaps} of={name} />
             <ReadinessStat readiness={readiness} tab="readiness" of={`Readiness of ${name}`} />
-            <ImprovementsStat readiness={readiness} />
+            <StepsStat readiness={readiness} />
           </>
         }
       />
       <Tabs tabs={tabs} current={tab} />
       {tab === "readiness" ? (
         <>
-          <ImprovementsSection readiness={readiness} />
+          <StepsSection readiness={readiness} />
           <Section title="Who it's for" term="persona" count={personas.length} note="How ready it is for each, from its capabilities that serve them.">
             {personas.length ? (
               <Box component="ul" sx={levelsSx}>
@@ -156,9 +156,9 @@ export function InitiativePage({ initiative, route, ...go }: DocPageProps & { in
           ) : null}
           {!capabilities.length ? <Empty>None of its capabilities is in the scope showing.</Empty> : null}
         </>
-      ) : tab === IMPROVEMENTS_TAB ? (
+      ) : tab === STEPS_TAB ? (
         <>
-          <ImprovementsList readiness={readiness} />
+          <StepsList readiness={readiness} />
           <OpenTab {...go} open={open} nothing="Nothing open in it: no open decisions or product gaps are written down on its capabilities." />
         </>
       ) : (

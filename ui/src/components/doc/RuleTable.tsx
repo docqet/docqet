@@ -16,7 +16,7 @@ import { Empty } from "../shell/layout";
 import { CapabilityTable, cellSubSx, tableCardSx, wideOnly } from "./CapabilityTable";
 import { faintSx, lineSx } from "./DocPage";
 
-/* Where something stands: each of its capabilities, with its stability beside its improvements. Past `limit`, a link to them all. */
+/* Where something stands: each of its capabilities, with its stability beside its steps. Past `limit`, a link to them all. */
 export function StandingSummary({ state, capabilities, limit = 8, all }: { state: DocqetState; capabilities: Capability[]; limit?: number; all: string }) {
   const shown = capabilities.slice(0, limit);
   return (

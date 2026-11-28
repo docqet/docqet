@@ -120,21 +120,21 @@ func newHeldDecisionResources(p *combine.Product, hs []derive.HeldDecision) []He
 
 func newReadinessResource(p *combine.Product, r derive.Readiness) ReadinessResource {
 	res := ReadinessResource{
-		Percent:      r.Percent,
-		Maturity:     r.Maturity,
-		Exposure:     newExposureResource(r.Exposure),
-		Levels:       list(r.Levels),
-		Gaps:         newRiskSummaryResource(r.Gaps),
-		Started:      r.Started,
-		NotStarted:   capabilityIDs(r.NotStarted),
-		Improvements: make([]ImprovementResource, len(r.Improvements)),
-		Parts:        make([]PartResource, len(r.Parts)),
+		Percent:    r.Percent,
+		Maturity:   r.Maturity,
+		Exposure:   newExposureResource(r.Exposure),
+		Levels:     list(r.Levels),
+		Gaps:       newRiskSummaryResource(r.Gaps),
+		Started:    r.Started,
+		NotStarted: capabilityIDs(r.NotStarted),
+		Steps:      make([]StepResource, len(r.Steps)),
+		Parts:      make([]PartResource, len(r.Parts)),
 	}
 	if b := r.Band(); b != nil {
 		res.Band = &b.Name
 	}
-	for i, im := range r.Improvements {
-		res.Improvements[i] = newImprovementResource(p, im)
+	for i, s := range r.Steps {
+		res.Steps[i] = newStepResource(p, s)
 	}
 	for i, a := range r.Parts {
 		res.Parts[i] = newPartResource(p, a)
@@ -154,40 +154,40 @@ func newPartResource(p *combine.Product, a derive.Part) PartResource {
 		r.Capability = &a.Capability.ID
 	}
 	if a.Next != nil {
-		next := newImprovementResource(p, *a.Next)
+		next := newStepResource(p, *a.Next)
 		r.Next = &next
 	}
 	return r
 }
 
-// docqet:implements capability:improvements
-func newImprovementResource(p *combine.Product, im derive.Improvement) ImprovementResource {
-	r := ImprovementResource{
-		Kind:         string(im.Kind),
-		Capabilities: capabilityIDs(im.Capabilities),
-		Readiness:    im.Readiness,
-		Maturity:     im.Maturity,
-		Exposure:     im.Exposure,
-		Gain:         im.Gain,
+// docqet:implements capability:steps
+func newStepResource(p *combine.Product, s derive.Step) StepResource {
+	r := StepResource{
+		Kind:         string(s.Kind),
+		Capabilities: capabilityIDs(s.Capabilities),
+		Readiness:    s.Readiness,
+		Maturity:     s.Maturity,
+		Exposure:     s.Exposure,
+		Gain:         s.Gain,
 	}
-	if im.Capability != nil {
-		r.Capability, r.From, r.To = &im.Capability.ID, &im.Capability.Stability, ptr(im.To)
+	if s.Capability != nil {
+		r.Capability, r.From, r.To = &s.Capability.ID, &s.Capability.Stability, ptr(s.To)
 	}
-	if im.Feature != nil {
-		r.Feature = &im.Feature.ID
+	if s.Feature != nil {
+		r.Feature = &s.Feature.ID
 	}
-	if im.Area != nil {
-		r.Area = &im.Area.ID
+	if s.Area != nil {
+		r.Area = &s.Area.ID
 	}
-	if im.Gap != nil {
-		r.Gap = &im.Gap.ID
+	if s.Gap != nil {
+		r.Gap = &s.Gap.ID
 	}
-	if im.Decision != nil {
-		d := newHeldDecisionResource(p, *im.Decision)
+	if s.Decision != nil {
+		d := newHeldDecisionResource(p, *s.Decision)
 		r.Decision = &d
 	}
-	if im.Band != nil {
-		r.Band = &im.Band.Name
+	if s.Band != nil {
+		r.Band = &s.Band.Name
 	}
 	return r
 }

@@ -55,10 +55,10 @@ it, never by the view that answers it today, just as
 | [Seeing what changed](../features/history.md)              | How has it changed?                                           |
 | [One shared picture](../features/sharing.md)               | Is everyone looking at the same, current picture?             |
 
-Readiness and improvements are a pair. [Readiness](../capabilities/readiness.md)
+Readiness and steps are a pair. [Readiness](../capabilities/readiness.md)
 answers what's holding the software back: capabilities at lower levels pull
 its maturity down, and the gaps and rated open decisions on them add
-exposure. [Improvements](../capabilities/improvements.md) answers what to do
+exposure. [Steps](../capabilities/steps.md) answers what to do
 about it, and what each step would be worth. One shared picture answers no
 question of its own: its capabilities are how every answer reaches everyone.
 
@@ -79,7 +79,7 @@ choosing one. From the result they work out:
   capabilities' levels. Each falls in a [band](../concepts/band.md).
 - **[Readiness](../concepts/readiness.md)**: how ready people can rely on each
   capability, feature, area, project, persona and initiative being, as a
-  recommendation, with its improvements: what would raise it, and by how
+  recommendation, with its steps: what would raise it, and by how
   much. It's maturity less exposure.
 
 Read them in that order, since each builds on the one before. None of them

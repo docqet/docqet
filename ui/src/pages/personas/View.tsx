@@ -13,7 +13,7 @@ import { Empty, Section, Stat, Tabs, currentTab, type TabDef } from "../../compo
 import { type DocPageProps } from "../../components/doc/DocPage";
 import { tabHref } from "../../components/doc/DocPage";
 import { openAcross, OpenTab, TopGaps } from "../../components/doc/Open";
-import { ImprovementsList, ImprovementsSection, ImprovementsStat, IMPROVEMENTS_TAB } from "../../components/improvements/Improvements";
+import { StepsList, StepsSection, StepsStat, STEPS_TAB } from "../../components/steps/Steps";
 import { DocView } from "../../components/doc/DocPage";
 import { DocHeader } from "../../components/doc/DocPage";
 import { AreaTrail } from "../../components/doc/DocPage";
@@ -35,7 +35,7 @@ export default function PersonaView({ state, id, route }: { state: DocqetState; 
 
 /*
  * A persona: how ready the software is for them, and what it still needs to
- * be, then the problems they have, what serves them, by feature, its improvements, and what's open for them (only what
+ * be, then the problems they have, what serves them, by feature, its steps, and what's open for them (only what
  * someone using it would notice), and their body.
  */
 export function PersonaPage({ persona, route, ...go }: DocPageProps & { persona: Persona }) {
@@ -52,7 +52,7 @@ export function PersonaPage({ persona, route, ...go }: DocPageProps & { persona:
     { id: "readiness", label: "Readiness", term: "readiness" as const },
     { id: "problems", label: "Their problems", term: "problem" as const, count: problems.length },
     { id: "serves", label: "What serves them", term: "capability" as const, count: capabilities.length },
-    { id: IMPROVEMENTS_TAB, label: "Improvements", term: "improvement" as const, count: readiness.parts.length || undefined },
+    { id: STEPS_TAB, label: "Steps", term: "step" as const, count: readiness.parts.length || undefined },
     ...(hasBody(persona) ? [{ id: "about", label: "About" }] : []),
   ];
   const tab = currentTab(route, tabs);
@@ -96,7 +96,7 @@ export function PersonaPage({ persona, route, ...go }: DocPageProps & { persona:
             />
             <ExposureStat exposure={persona.exposure} risk={persona.readiness.gaps} of={`what serves ${persona.name}`} />
             <ReadinessStat readiness={readiness} tab="readiness" of={`Readiness for ${name}`} />
-            <ImprovementsStat readiness={readiness} />
+            <StepsStat readiness={readiness} />
           </>
         }
       />
@@ -104,7 +104,7 @@ export function PersonaPage({ persona, route, ...go }: DocPageProps & { persona:
       {tab === "readiness" ? (
         <>
           <Sources {...go} kind="persona" doc={persona} title="Who they are" />
-          <ImprovementsSection readiness={readiness} />
+          <StepsSection readiness={readiness} />
           <Section title="By feature" count={features.length} note="How ready each feature is for them, from its capabilities that serve them.">
             {features.length ? (
               <Box component="ul" sx={levelsSx}>
@@ -160,9 +160,9 @@ export function PersonaPage({ persona, route, ...go }: DocPageProps & { persona:
           ) : null}
           {!capabilities.length ? <Empty>Nothing serves them yet.</Empty> : null}
         </>
-      ) : tab === IMPROVEMENTS_TAB ? (
+      ) : tab === STEPS_TAB ? (
         <>
-          <ImprovementsList readiness={readiness} />
+          <StepsList readiness={readiness} />
           <OpenTab {...go} open={open} nothing="Nothing open for them: no open decisions or product gaps are written down in what serves them." />
         </>
       ) : (

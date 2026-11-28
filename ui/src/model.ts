@@ -32,7 +32,7 @@ import type {
   ExposureResource,
   HeldDecisionResource,
   PartResource,
-  ImprovementResource,
+  StepResource,
   MaturityResource,
   ReadinessResource,
   RiskSummaryResource,
@@ -61,7 +61,7 @@ import {
   type HeldDecision,
   type Impact,
   type Part,
-  type Improvement,
+  type Step,
   type Initiative,
   type Level,
   type Likelihood,
@@ -144,7 +144,7 @@ const noReadiness = (): Readiness => ({
   gaps: noAcross(),
   started: 0,
   notStarted: [],
-  improvements: [],
+  steps: [],
   parts: [],
 });
 const noRisk = (g: GapResource): Risk => ({
@@ -499,7 +499,7 @@ function converters(state: DocqetState) {
     gaps: across(x.gaps),
     started: x.started,
     notStarted: some(capabilities, x.notStarted),
-    improvements: x.improvements.flatMap(improvement),
+    steps: x.steps.flatMap(step),
     parts: x.parts.flatMap(part),
   });
   /* An open decision with the doc it's on: the very decision that doc holds, so its risk, once found, is the same one everywhere. */
@@ -509,7 +509,7 @@ function converters(state: DocqetState) {
     const same = openDecisions(on.doc).find((x) => x.question === d.question && x.topic === d.topic);
     return [{ decision: same ?? decision(d), on }];
   };
-  const improvement = (x: ImprovementResource): Improvement[] => {
+  const step = (x: StepResource): Step[] => {
     const capability = x.capability ? (capabilities.get(x.capability) ?? null) : null;
     const gap = x.gap ? (gaps.get(x.gap) ?? null) : null;
     const decided = x.decision ? (held(x.decision)[0] ?? null) : null;
@@ -547,7 +547,7 @@ function converters(state: DocqetState) {
     const area = x.area ? (areas.get(x.area) ?? null) : null;
     const feature = x.feature ? (features.get(x.feature) ?? null) : null;
     const capability = x.capability ? (capabilities.get(x.capability) ?? null) : null;
-    const next = x.next ? (improvement(x.next)[0] ?? null) : null;
+    const next = x.next ? (step(x.next)[0] ?? null) : null;
     if ((x.kind === "area" && !area) || (x.kind === "feature" && !feature) || (x.kind === "capability" && !capability)) return [];
     if ((x.kind === "gap" || x.kind === "decision" || x.kind === "promotion") && !next) return [];
     return [{ kind: x.kind, area, feature, capability, capabilities: some(capabilities, x.capabilities), potential: x.potential, next }];

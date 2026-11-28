@@ -12,7 +12,7 @@ import { docHref, type Route } from "../../routes";
 import { Empty, Section, Stat, Tabs, currentTab, type TabDef } from "../../components/shell/layout";
 import { Avatars, docGo, Crumb, DocHeader, DocView, AreaTrail, levelsSx, lineSx, tabHref, type DocPageProps } from "../../components/doc/DocPage";
 import { openAcross, OpenTab, TopGaps } from "../../components/doc/Open";
-import { ImprovementsList, ImprovementsSection, ImprovementsStat, IMPROVEMENTS_TAB } from "../../components/improvements/Improvements";
+import { StepsList, StepsSection, StepsStat, STEPS_TAB } from "../../components/steps/Steps";
 import { Bodies, hasBody, Sources } from "../../components/doc/About";
 import { ReadinessFor, ReadinessStat } from "../../components/doc/ReadinessParts";
 import { CapabilityTable } from "../../components/doc/CapabilityTable";
@@ -28,7 +28,7 @@ export default function ProblemView({ state, id, route }: { state: DocqetState; 
 /*
  * A problem: what it is, more about it from its body, who has it, and how
  * ready what solves it is, by feature, then the capabilities that solve it,
- * by feature, their improvements and what's open in them (only what someone
+ * by feature, their steps and what's open in them (only what someone
  * using it would notice). Like a persona's page, everything on it counts only
  * the capabilities that solve it. One nothing solves says so.
  */
@@ -47,7 +47,7 @@ export function ProblemPage({ problem, route, ...go }: DocPageProps & { problem:
   const tabs: TabDef[] = [
     { id: "readiness", label: "Readiness", term: "readiness" as const },
     { id: "solves", label: "What solves it", term: "capability" as const, count: capabilities.length },
-    { id: IMPROVEMENTS_TAB, label: "Improvements", term: "improvement" as const, count: readiness.parts.length || undefined },
+    { id: STEPS_TAB, label: "Steps", term: "step" as const, count: readiness.parts.length || undefined },
   ];
   const tab = currentTab(route, tabs);
   return (
@@ -83,7 +83,7 @@ export function ProblemPage({ problem, route, ...go }: DocPageProps & { problem:
             />
             <ExposureStat exposure={problem.exposure} risk={readiness.gaps} of={of} />
             <ReadinessStat readiness={readiness} tab="readiness" of={`Readiness of ${of}`} />
-            <ImprovementsStat readiness={readiness} />
+            <StepsStat readiness={readiness} />
           </>
         }
       />
@@ -108,7 +108,7 @@ export function ProblemPage({ problem, route, ...go }: DocPageProps & { problem:
           {problem.constraints.length ? <SubjectTo state={state} problem={problem} /> : null}
           {capabilities.length ? (
             <>
-              <ImprovementsSection readiness={readiness} />
+              <StepsSection readiness={readiness} />
               <Section title="By feature" count={features.length} note="How ready each feature is, from its capabilities that solve it.">
                 {features.length ? (
                   <Box component="ul" sx={levelsSx}>
@@ -168,7 +168,7 @@ export function ProblemPage({ problem, route, ...go }: DocPageProps & { problem:
         </>
       ) : (
         <>
-          <ImprovementsList readiness={readiness} />
+          <StepsList readiness={readiness} />
           <OpenTab {...go} open={open} nothing="Nothing open: no open decisions or product gaps are written down in what solves it." />
         </>
       )}

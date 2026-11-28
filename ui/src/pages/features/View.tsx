@@ -14,7 +14,7 @@ import { Empty, Section, Stat, Tabs, currentTab, type TabDef } from "../../compo
 import { type DocPageProps } from "../../components/doc/DocPage";
 import { tabHref } from "../../components/doc/DocPage";
 import { openAcross, OpenTab, TopGaps } from "../../components/doc/Open";
-import { ImprovementsList, ImprovementsSection, ImprovementsStat, IMPROVEMENTS_TAB } from "../../components/improvements/Improvements";
+import { StepsList, StepsSection, StepsStat, STEPS_TAB } from "../../components/steps/Steps";
 import { DocView } from "../../components/doc/DocPage";
 import { DocHeader } from "../../components/doc/DocPage";
 import { AreaCrumb } from "../../components/doc/DocPage";
@@ -38,7 +38,7 @@ export default function FeatureView({ state, id, route }: { state: DocqetState; 
 
 /*
  * A feature: what it is, how mature and how ready, with what would make it
- * more ready, then its capabilities, its improvements and what's open across them, who it
+ * more ready, then its capabilities, its steps and what's open across them, who it
  * serves, what it's decided, and its body.
  */
 export function FeaturePage({ feature, route, ...go }: DocPageProps & { feature: Feature }) {
@@ -52,7 +52,7 @@ export function FeaturePage({ feature, route, ...go }: DocPageProps & { feature:
   const tabs: TabDef[] = [
     { id: "overview", label: "Overview" },
     { id: "capabilities", label: "Capabilities", term: "capability" as const, count: capabilities.length },
-    { id: IMPROVEMENTS_TAB, label: "Improvements", term: "improvement" as const, count: readiness.parts.length || undefined },
+    { id: STEPS_TAB, label: "Steps", term: "step" as const, count: readiness.parts.length || undefined },
     ...(personas.length ? [{ id: "personas", label: "Personas", term: "persona" as const, count: personas.length }] : []),
     ...(decided ? [{ id: "decided", label: "Decided", count: decided }] : []),
     ...(hasBody(feature) ? [{ id: "about", label: "About" }] : []),
@@ -85,7 +85,7 @@ export function FeaturePage({ feature, route, ...go }: DocPageProps & { feature:
             />
             <ExposureStat exposure={feature.exposure} risk={feature.readiness.gaps} of={feature.name} />
             <ReadinessStat readiness={readiness} tab="overview" of={`Readiness of ${feature.name}`} />
-            <ImprovementsStat readiness={readiness} />
+            <StepsStat readiness={readiness} />
             <Stat
               label="Serves"
               value={personas.length ? <Avatars personas={personas} /> : "Nobody yet"}
@@ -111,7 +111,7 @@ export function FeaturePage({ feature, route, ...go }: DocPageProps & { feature:
               </Box>
             )}
           </Section>
-          <ImprovementsSection readiness={readiness} here={feature} />
+          <StepsSection readiness={readiness} here={feature} />
           <TopGaps state={state} open={open} />
           {concepts.length ? (
             <Section
@@ -134,9 +134,9 @@ export function FeaturePage({ feature, route, ...go }: DocPageProps & { feature:
         ) : (
           <Empty>A part the software doesn't have yet.</Empty>
         )
-      ) : tab === IMPROVEMENTS_TAB ? (
+      ) : tab === STEPS_TAB ? (
         <>
-          <ImprovementsList readiness={readiness} here={feature} />
+          <StepsList readiness={readiness} here={feature} />
           <OpenTab {...go} open={open} here={feature} />
         </>
       ) : tab === "personas" ? (

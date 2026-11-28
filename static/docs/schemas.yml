@@ -323,8 +323,8 @@ components:
       type: object
       description: >-
         How ready people can rely on some capabilities being, with its
-        improvements: what would raise it, most first.
-      required: [percent, band, maturity, exposure, levels, gaps, started, notStarted, improvements, parts]
+        steps: what would raise it, most first.
+      required: [percent, band, maturity, exposure, levels, gaps, started, notStarted, steps, parts]
       properties:
         percent:
           type: integer
@@ -357,11 +357,11 @@ components:
           description: The capabilities still drafts, which never count.
           items:
             type: string
-        improvements:
+        steps:
           type: array
           description: What would raise it, one thing at a time, most first. Only what would raise it is listed.
           items:
-            $ref: "#/components/schemas/Improvement"
+            $ref: "#/components/schemas/Step"
         parts:
           type: array
           description: >-
@@ -416,9 +416,9 @@ components:
           type: object
           nullable: true
           allOf:
-            - $ref: "#/components/schemas/Improvement"
+            - $ref: "#/components/schemas/Step"
 
-    Improvement:
+    Step:
       type: object
       description: >-
         Something that would raise a readiness, and by how much: promoting a

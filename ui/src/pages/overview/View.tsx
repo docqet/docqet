@@ -10,7 +10,7 @@ import { ExposureStat, MaturityStat } from "../../components/indexParts";
 import { ExposureMark } from "../../components/risk/RiskScore";
 import { PersonaAvatar } from "../../components/Personas";
 import { ReadinessMark } from "../../components/Readiness";
-import { PartRows, ImprovementsFigure, bestStep, improvementWords } from "../../components/improvements/Improvements";
+import { PartRows, StepsFigure, bestStep, stepWords } from "../../components/steps/Steps";
 import { InlineMarkdown } from "../../components/markdown/Markdown";
 import { MaturityRing } from "../../components/maturity/MaturityRing";
 import { MATURITY_BANDS } from "../../components/maturity/maturity";
@@ -62,7 +62,7 @@ const nameRowSx: SystemStyleObject<Theme> = { ...rowSx, display: "flex", alignIt
 /*
  * How the product is doing, at a glance, with no panning: its maturity, how
  * far along the work is, its readiness, whether people can use it, who it's
- * least ready for, its improvements and what's wrong in the docs, as tiles
+ * least ready for, its steps and what's wrong in the docs, as tiles
  * that each link to where they're explained; then what would make it more
  * ready, how stable each area is, how ready it is for each persona, and
  * the few riskiest gaps. Summary only: every count links on rather than
@@ -110,7 +110,7 @@ export default function OverviewPage({ state }: { state: DocqetState; route: Rou
             <Stat
               label="Readiness"
               term="readiness"
-              href="#improvements"
+              href="#steps"
               value={
                 readiness.percent === null ? (
                   <Box component="span" sx={faintSx}>
@@ -142,13 +142,13 @@ export default function OverviewPage({ state }: { state: DocqetState; route: Rou
               />
             ) : null}
             <Stat
-              label="Improvements"
-              term="improvement"
-              href={sectionHref("improvements")}
-              value={readiness.parts.length ? <ImprovementsFigure readiness={readiness} /> : "None now"}
+              label="Steps"
+              term="step"
+              href={sectionHref("steps")}
+              value={readiness.parts.length ? <StepsFigure readiness={readiness} /> : "None now"}
               note={
                 bestStep(readiness)
-                  ? `Most from ${improvementWords(bestStep(readiness)!)}`
+                  ? `Most from ${stepWords(bestStep(readiness)!)}`
                   : `${plural(state.gaps.length, "gap", "gaps")} and ${plural(decisions, "open decision", "open decisions")} written down`
               }
             />
@@ -168,11 +168,11 @@ export default function OverviewPage({ state }: { state: DocqetState; route: Rou
       />
 
       <Section
-        id="improvements"
-        title="Improvements"
-        term="improvement"
+        id="steps"
+        title="Steps"
+        term="step"
         note="Where it could become more ready, by potential: how ready it could be with all of each settled, and where the next step would take it. They're what could be done, not a finish line: what's worth doing is yours to judge."
-        aside={readiness.parts.length > 5 ? <a href={sectionHref("improvements")}>See all {readiness.parts.length}</a> : null}
+        aside={readiness.parts.length > 5 ? <a href={sectionHref("steps")}>See all {readiness.parts.length}</a> : null}
       >
         <PartRows readiness={readiness} limit={5} />
       </Section>
@@ -185,7 +185,7 @@ export default function OverviewPage({ state }: { state: DocqetState; route: Rou
             </>
           }
           count={state.areas.length}
-          note="Its maturity and its capabilities' stability, beside their exposure and its improvements, least mature first."
+          note="Its maturity and its capabilities' stability, beside their exposure and its steps, least mature first."
         >
           <AreaStability state={state} />
         </Section>
@@ -219,7 +219,7 @@ export default function OverviewPage({ state }: { state: DocqetState; route: Rou
       <Section
         title="Riskiest gaps"
         count={state.gaps.length}
-        aside={state.gaps.length > riskiest.length ? <a href={sectionHref("improvements", { tab: "gaps" })}>See all →</a> : null}
+        aside={state.gaps.length > riskiest.length ? <a href={sectionHref("steps", { tab: "gaps" })}>See all →</a> : null}
       >
         {riskiest.length ? (
           <ul>
@@ -295,7 +295,7 @@ const levelLabel = (level: CapabilityLevel) => (level ? STABILITY[level].name : 
 
 /*
  * Where each area stands, a line each: its maturity, its capabilities as a
- * bar split by stability level, and its exposure and improvements. One key
+ * bar split by stability level, and its exposure and steps. One key
  * under the list says which color is which level. Least mature first. Below
  * md, the name and maturity share a line, and the bar and the figures each
  * take one of their own.
@@ -353,7 +353,7 @@ function AreaStability({ state }: { state: DocqetState }) {
                   {levels.length}
                 </Box>
               </Box>
-              {/* Its exposure and improvements, linking to its Improvements tab. */}
+              {/* Its exposure and steps, linking to its Steps tab. */}
               <Box
                 component="span"
                 sx={{ display: "flex", justifyContent: { xs: "flex-start", md: "flex-end" }, gridColumn: { xs: "1 / -1", md: "auto" }, whiteSpace: "nowrap" }}
@@ -362,10 +362,10 @@ function AreaStability({ state }: { state: DocqetState }) {
                   <ExposureMark exposure={area.exposure} risk={area.readiness.gaps} of={area.name} />
                   <Box
                     component="a"
-                    href={docHref("area", area.id, "improvements")}
+                    href={docHref("area", area.id, "steps")}
                     sx={{ textDecoration: "none", color: "inherit", "&:hover": { color: "primary.main" } }}
                   >
-                    <ImprovementsFigure readiness={area.readiness} />
+                    <StepsFigure readiness={area.readiness} />
                   </Box>
                 </Box>
               </Box>

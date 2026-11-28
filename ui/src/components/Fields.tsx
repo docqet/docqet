@@ -206,9 +206,7 @@ export function HeldDecisionLine({ held }: { held: HeldDecision }) {
         }}
       >
         on{" "}
-        <a href={docHref(held.on.kind, held.on.doc.id, held.on.kind === "mechanism" || held.on.kind === "component" ? "open" : "improvements")}>
-          {held.on.doc.name}
-        </a>
+        <a href={docHref(held.on.kind, held.on.doc.id, held.on.kind === "mechanism" || held.on.kind === "component" ? "open" : "steps")}>{held.on.doc.name}</a>
       </Box>
     </Box>
   );

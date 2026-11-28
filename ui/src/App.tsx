@@ -6,7 +6,7 @@ import FeaturesPage from "./pages/features/List";
 import GapPage from "./pages/gaps/View";
 import GlossaryPage from "./pages/glossary/View";
 import LanguagePage from "./pages/language/List";
-import ImprovementsPage from "./pages/improvements/List";
+import StepsPage from "./pages/steps/List";
 import MapPage from "./pages/map/View";
 import OverviewPage from "./pages/overview/View";
 import InitiativesPage from "./pages/initiatives/List";
@@ -229,8 +229,8 @@ function content(state: DocqetState, route: Route, layoutKey: string): ReactNode
       return <LanguagePage state={state} route={route} />;
     case "built":
       return <BuiltPage state={state} route={route} />;
-    case "improvements":
-      return <ImprovementsPage state={state} route={route} />;
+    case "steps":
+      return <StepsPage state={state} route={route} />;
     case "decided":
       return <DecidedPage state={state} route={route} />;
     case "findings":

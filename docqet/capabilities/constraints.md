@@ -19,9 +19,9 @@ decisions:
   - topic: Unaddressed constraints in readiness
     question: >-
       A problem shows each constraint nothing solving it says it keeps to,
-      but that doesn't change its readiness or show among its improvements.
+      but that doesn't change its readiness or show among its steps.
       Should an unaddressed constraint lower the problem's readiness, as a
-      gap would, and show as an improvement, respecting it?
+      gap would, and show as a step, respecting it?
     impact: inconvenient
     likelihood: expected
     reach: some

@@ -25,7 +25,7 @@ export const SECTIONS = [
   "initiatives",
   "language",
   "built",
-  "improvements",
+  "steps",
   "decided",
   "findings",
   "glossary",
@@ -64,14 +64,15 @@ const SECTION_OF_DOC: Record<DocKind, Section> = {
   rule: "language",
   mechanism: "built",
   component: "built",
-  gap: "improvements",
+  gap: "steps",
 };
 
 export const sectionOf = (route: Route): Section => (route.kind === "section" ? route.section : SECTION_OF_DOC[route.doc]);
 
 export function routeOf(search: string): Route {
   const params = new URLSearchParams(search);
-  const tab = params.get("tab");
+  /* Older addresses: Steps was Improvements. */
+  const tab = params.get("tab") === "improvements" ? "steps" : params.get("tab");
   for (const doc of DOC_KINDS) {
     const id = params.get(doc);
     if (id) return { kind: "doc", doc, id, tab };
@@ -81,9 +82,11 @@ export function routeOf(search: string): Route {
   const domain = params.get("domain");
   if (domain) return { kind: "doc", doc: "area", id: domain, tab };
   if (view === "domains") return { kind: "section", section: "features", tab };
+  /* Steps' page, once Improvements. */
+  if (view === "improvements") return { kind: "section", section: "steps", tab };
   /* The gaps page, What's left, and the map opening on something. */
-  if (view === "gaps") return { kind: "section", section: "improvements", tab: tab ?? "gaps" };
-  if (view === "left") return { kind: "section", section: "improvements", tab: tab === "decisions" ? tab : (tab ?? "gaps") };
+  if (view === "gaps") return { kind: "section", section: "steps", tab: tab ?? "gaps" };
+  if (view === "left") return { kind: "section", section: "steps", tab: tab === "decisions" ? tab : (tab ?? "gaps") };
   if (!view && params.get("show")) return { kind: "section", section: "map", tab };
   const section = (SECTIONS as readonly string[]).includes(view ?? "") ? (view as Section) : "overview";
   return { kind: "section", section, tab };

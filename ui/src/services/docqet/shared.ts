@@ -41,7 +41,7 @@ export type DecisionResource = {
 /* An open decision, with the doc it's on and its risk: null when it isn't rated. */
 export type HeldDecisionResource = DecisionResource & { on: string; risk: RiskResource | null };
 /* Something that would raise a readiness: promoting a capability, or every capability in a feature or an area, closing a gap, or answering a rated decision. */
-export type ImprovementResource = {
+export type StepResource = {
   kind: "promote" | "promote-feature" | "promote-area" | "close" | "answer";
   capability: string | null;
   from: string | null;
@@ -66,7 +66,7 @@ export type ReadinessResource = {
   gaps: RiskSummaryResource;
   started: number;
   notStarted: string[];
-  improvements: ImprovementResource[];
+  steps: StepResource[];
   parts: PartResource[];
 };
 /* Somewhere a readiness could rise: an area, feature or capability, or one step, with what readiness would be with all of it settled, and its best next step. */
@@ -77,7 +77,7 @@ export type PartResource = {
   capability: string | null;
   capabilities: string[];
   potential: number;
-  next: ImprovementResource | null;
+  next: StepResource | null;
 };
 /* The figures an area, feature, persona or initiative carries. */
 export type FiguresResource = { maturity: MaturityResource; readiness: ReadinessResource; exposure: ExposureResource };

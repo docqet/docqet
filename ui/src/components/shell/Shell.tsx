@@ -229,8 +229,8 @@ function SideNav({ state, at, onGo }: { state: DocqetState; at: Section; onGo: (
       label: "State",
       items: [
         {
-          section: "improvements",
-          label: "Improvements",
+          section: "steps",
+          label: "Steps",
           icon: <TrendingUpRoundedIcon />,
           question: "What would make it more ready, with every gap and open decision",
           count: state.status.readiness.parts.length,

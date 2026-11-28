@@ -23,19 +23,19 @@ func GapsOn(p *combine.Product, c *combine.Capability) []*combine.Gap {
 // started. Levels is each capability's level, Draft for a draft. Gaps is
 // every gap on them, their own and those of what they're built on, each
 // scored on them. Started is how many it's worked out from, and NotStarted
-// the drafts, which never count. Improvements is what would raise it, one
+// the drafts, which never count. Steps is what would raise it, one
 // thing at a time, most first, and Parts where it could rise, one level
 // below what it's of, by how far, most first.
 type Readiness struct {
-	Percent      *int
-	Maturity     *float64
-	Exposure     Exposure
-	Levels       []string
-	Gaps         Across
-	Started      int
-	NotStarted   []*combine.Capability
-	Improvements []Improvement
-	Parts        []Part
+	Percent    *int
+	Maturity   *float64
+	Exposure   Exposure
+	Levels     []string
+	Gaps       Across
+	Started    int
+	NotStarted []*combine.Capability
+	Steps      []Step
+	Parts      []Part
 }
 
 // ReadinessOf returns the readiness of some capabilities, as of a
@@ -71,8 +71,8 @@ func ReadinessOf(p *combine.Product, capabilities []*combine.Capability, by Grou
 	if f, ok := figuresOf(parts); ok {
 		percent := int(math.Round(f.readiness))
 		r.Maturity, r.Percent = &f.maturity, &percent
-		r.Improvements = improvementsOf(p, parts, f)
-		r.Parts = partsOf(p, parts, f, r.Improvements, by)
+		r.Steps = stepsOf(p, parts, f)
+		r.Parts = partsOf(p, parts, f, r.Steps, by)
 	}
 	return r
 }

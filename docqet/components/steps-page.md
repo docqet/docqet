@@ -1,12 +1,12 @@
 ---
 docqet: component
-id: improvements-page
-name: Improvements page
+id: steps-page
+name: Steps page
 description: >-
-  Improvements, `ui/src/pages/improvements`: what would raise readiness most,
+  Steps, `ui/src/pages/steps`: what would raise readiness most,
   by area, for whatever is in scope, with gaps and open decisions beside it.
 within: component:ui
-serves: [capability:improvements]
+serves: [capability:steps]
 gaps:
   - id: decisions-as-work
     name: Open decisions show as work to do

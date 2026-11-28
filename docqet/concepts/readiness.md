@@ -7,7 +7,7 @@ description: >-
   the engineering judgement written down beside it: each capability's
   [stability level](stability-level.md), and its [gaps](gap.md), rated
   [open decisions](open-decision.md) and their [risk](risk.md). It's a percentage, with its
-  improvements, what would raise it, and a recommendation: people judge.
+  steps, what would raise it, and a recommendation: people judge.
   Nobody writes it down.
 confused-with:
   - concept: "concept:maturity"
@@ -81,10 +81,10 @@ maturity's, nor in a level's color.
 The quarter comes from the percentage alone. An unacceptable gap or
 decision lowers it a lot, through exposure, but doesn't cap it.
 
-## Its improvements
+## Its steps
 
 Readers show with it what would raise it, and by how much, most first:
-its [improvements](../capabilities/improvements.md). Each is one thing
+its [steps](../capabilities/steps.md). Each is one thing
 that could be done:
 
 - **Promoting** a started capability to its next level, which raises
@@ -97,7 +97,7 @@ that could be done:
 - **Answering** the riskiest rated decision on a capability, the same way.
 
 One capability among many moves readiness little, so readers show
-improvements by part, one level below what they're of: a product's or
+steps by part, one level below what they're of: a product's or
 project's areas; an area's, persona's or initiative's features; a
 feature's capabilities; and a capability's own steps. A gap or decision
 that's the riskiest on capabilities in more than one part is a part of its
@@ -106,7 +106,7 @@ own. Each part has:
 - **Its potential**: what readiness would be with all of it settled, every
   capability in it at GA with nothing open on it. Parts are ordered by it,
   most first. Potentials overlap, so they don't add up.
-- **Its next step**: the improvement in it that would raise readiness
+- **Its next step**: the step in it that would raise readiness
   most, promoting all of it a level among them.
 
 Three features of ten capabilities each, all at Prototype with no gaps, are
@@ -130,12 +130,12 @@ the steps.
 Only what would raise it is listed. A gap or decision that isn't the
 riskiest on any capability raises nothing yet, so it isn't one until it is,
 and a decision with no ratings never is. One that's the riskiest on several
-capabilities is one improvement, counting all of them.
+capabilities is one step, counting all of them.
 
 There's no finish line. Software that keeps growing is never done, and an
-improvement says what could be done, not what has to be: whether it's
+step says what could be done, not what has to be: whether it's
 worth doing, and when to stop, is for people to judge. Something with no
-improvements shows none, without saying it's done. Drafts are listed as
+steps shows none, without saying it's done. Drafts are listed as
 not started.
 
 ## Reading it
@@ -180,7 +180,7 @@ exposure        (75 × 4 + 40 × 4 + 100 × 3 + 50 × 6 + 50 × 2 + 50 × 2) ÷ 
 readiness       59% × (1 − 60%) ≈ 24%
 ```
 
-That's Unready, just short of Partial. Its improvements one at a time,
+That's Unready, just short of Partial. Its steps one at a time,
 most first, are:
 
 ```text

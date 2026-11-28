@@ -10,7 +10,7 @@ serves:
   - capability:overview
   - capability:map
   - capability:readiness
-  - capability:improvements
+  - capability:steps
   - capability:personas
   - capability:initiative-scope
   - capability:product-view
@@ -35,7 +35,7 @@ gaps:
     reach: some
     description: >-
       An initiative is a page of its own and a header filter, rather than a
-      scope every view takes the way improvements takes a problem or persona,
+      scope every view takes the way Steps takes a problem or persona,
       so seeing one initiative across views means choosing it again.
   - id: findings-a-section
     name: Findings take a section of their own

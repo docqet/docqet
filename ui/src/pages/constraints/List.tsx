@@ -107,7 +107,7 @@ function ConstraintRow({ state, constraint }: { state: DocqetState; constraint: 
           exposure={{ exposure: constraint.exposure, risk: constraint.readiness.gaps }}
           kind="product-gap"
           of="what keeps to it"
-          href={docHref("constraint", constraint.id, "improvements")}
+          href={docHref("constraint", constraint.id, "steps")}
         />
       </TableCell>
     </TableRow>

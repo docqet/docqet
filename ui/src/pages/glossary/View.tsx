@@ -57,7 +57,7 @@ const GROUPS: { title: string; ids: TermId[] }[] = [
   { title: "The problem space", ids: ["persona", "problem", "constraint"] },
   { title: "How it's built", ids: ["mechanism", "component"] },
   { title: "Where intention and reality differ", ids: ["open-decision", "gap", "product-gap", "technical-gap", "tradeoff", "risk", "spread"] },
-  { title: "Stability and readiness", ids: ["stability", "maturity", "exposure", "rubric", "readiness", "improvement", "part"] },
+  { title: "Stability and readiness", ids: ["stability", "maturity", "exposure", "rubric", "readiness", "step", "part"] },
   { title: "Evidence", ids: ["evidence"] },
 ];
 
@@ -297,9 +297,9 @@ function Levels() {
           {TERMS.readiness.more}
         </Box>
         <Box component="p" sx={noteSx}>
-          It's a recommendation, and you're the judge. Every page lists its improvements by part, one level down, each with its potential, how ready it could be
-          with all of the part settled, and its next step: promoting a capability, or a feature&rsquo;s or area&rsquo;s capabilities, to their next level,
-          closing a gap, or answering a rated open decision. They're what could be done, not a finish line. A draft is not started, and never counts.
+          It's a recommendation, and you're the judge. Every page lists its steps by part, one level down, each with its potential, how ready it could be with
+          all of the part settled, and its next step: promoting a capability, or a feature&rsquo;s or area&rsquo;s capabilities, to their next level, closing a
+          gap, or answering a rated open decision. They're what could be done, not a finish line. A draft is not started, and never counts.
         </Box>
         <TableContainer sx={narrowTableSx}>
           <Table aria-label="Readiness bands">

@@ -130,7 +130,7 @@ type TechnicalGap struct {
 // its known gaps, and the technical gaps of what it's built on. Evidence
 // isn't among them: what's declared holds unless a gap says otherwise.
 // Tradeoffs aren't either: they're decided. What would make it more ready
-// is its improvements, from its readiness.
+// is its steps, from its readiness.
 type Open struct {
 	Decisions []state.Decision
 	Gaps      []*combine.Gap

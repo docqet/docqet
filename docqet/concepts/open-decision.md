@@ -106,7 +106,7 @@ people relying on it are relying on something nobody can vouch for yet.
 
 A rated decision counts in [exposure](exposure.md)
 beside gaps, so answering it can be one of the
-[improvements](../capabilities/improvements.md) that would
+[steps](../capabilities/steps.md) that would
 make something more ready.
 
 ## What it affects

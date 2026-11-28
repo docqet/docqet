@@ -97,7 +97,7 @@ type ScoredGapResource struct {
 }
 
 // ReadinessResource is how ready people can rely on some capabilities being,
-// with its improvements: what would raise it, one thing at a time, most
+// with its steps: what would raise it, one thing at a time, most
 // first, and its parts: where it could rise, one level below what it's of,
 // by how far, most first. Percent is
 // rounded and Band is Unready, Partial, Viable or Ready, both null with
@@ -105,16 +105,16 @@ type ScoredGapResource struct {
 // level. Started is how many it's worked out from, and NotStarted the
 // drafts, which never count.
 type ReadinessResource struct {
-	Percent      *int                  `json:"percent"`
-	Band         *string               `json:"band"`
-	Maturity     *float64              `json:"maturity"`
-	Exposure     ExposureResource      `json:"exposure"`
-	Levels       []string              `json:"levels"`
-	Gaps         RiskSummaryResource   `json:"gaps"`
-	Started      int                   `json:"started"`
-	NotStarted   []string              `json:"notStarted"`
-	Improvements []ImprovementResource `json:"improvements"`
-	Parts        []PartResource        `json:"parts"`
+	Percent    *int                `json:"percent"`
+	Band       *string             `json:"band"`
+	Maturity   *float64            `json:"maturity"`
+	Exposure   ExposureResource    `json:"exposure"`
+	Levels     []string            `json:"levels"`
+	Gaps       RiskSummaryResource `json:"gaps"`
+	Started    int                 `json:"started"`
+	NotStarted []string            `json:"notStarted"`
+	Steps      []StepResource      `json:"steps"`
+	Parts      []PartResource      `json:"parts"`
 }
 
 // PartResource is somewhere a readiness could rise: an area, feature or
@@ -125,16 +125,16 @@ type ReadinessResource struct {
 // most, null when no one step does. Potentials overlap, so they don't add
 // up.
 type PartResource struct {
-	Kind         string               `json:"kind"`
-	Area         *string              `json:"area"`
-	Feature      *string              `json:"feature"`
-	Capability   *string              `json:"capability"`
-	Capabilities []string             `json:"capabilities"`
-	Potential    float64              `json:"potential"`
-	Next         *ImprovementResource `json:"next"`
+	Kind         string        `json:"kind"`
+	Area         *string       `json:"area"`
+	Feature      *string       `json:"feature"`
+	Capability   *string       `json:"capability"`
+	Capabilities []string      `json:"capabilities"`
+	Potential    float64       `json:"potential"`
+	Next         *StepResource `json:"next"`
 }
 
-// ImprovementResource is something that would raise a readiness: promoting
+// StepResource is something that would raise a readiness: promoting
 // a capability to its next level (Kind promote, with Capability, From and
 // To), promoting every capability in a feature (promote-feature, with
 // Feature) or an area (promote-area, with Area) to its next level,
@@ -144,7 +144,7 @@ type PartResource struct {
 // counted: for a promotion of several, those promoted. Readiness, Maturity and Exposure are what they'd be after
 // it, unrounded, and Gain how much readiness it adds. Band is the quarter
 // readiness would move into, null when it stays in the same one.
-type ImprovementResource struct {
+type StepResource struct {
 	Kind         string                `json:"kind"`
 	Capability   *string               `json:"capability"`
 	From         *string               `json:"from"`

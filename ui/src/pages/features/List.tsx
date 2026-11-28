@@ -14,7 +14,7 @@ import { Term } from "../../components/term/Term";
 import { docHref, withParam, type Route } from "../../routes";
 import { Empty, PageHeader, Section, Stat, View } from "../../components/shell/layout";
 import { areaName, find, gapsOn, RISK_BANDS, type Area, type Capability, type CapabilityLevel, type DocqetState, type Feature } from "../../state";
-import { ImprovementsFigure, IMPROVEMENTS_TAB } from "../../components/improvements/Improvements";
+import { StepsFigure, STEPS_TAB } from "../../components/steps/Steps";
 import type { Readiness } from "../../state";
 import { DocLink, LevelMark, PersonaFaces, ExposureStat, ellipsisSx, whereSx } from "../../components/indexParts";
 import { InitiativeTags, initiativesOf } from "../../components/Initiatives";
@@ -25,7 +25,7 @@ const GROUPS: Group[] = ["area", "stability", "exposure"];
 /*
  * Every area, feature and capability, and how far along each is. By
  * default a tree: each area, its features, by name, and their capabilities,
- * by name, each with its level, the risk it is exposed to, its improvements
+ * by name, each with its level, the risk it is exposed to, its steps
  * and who it serves; then the features in no area, and the capabilities in no
  * feature. Areas and features show
  * their maturity and exposure in the same columns, as rings, as the map does;
@@ -192,7 +192,7 @@ function ColumnHeads({ first }: { first: ReactNode }) {
         <Term id="exposure" />
       </Box>
       <Box component="span" sx={leftSx}>
-        <Term id="improvement">Improvements</Term>
+        <Term id="step">Steps</Term>
       </Box>
       <Box component="span" sx={whoSx}>
         Serves
@@ -203,7 +203,7 @@ function ColumnHeads({ first }: { first: ReactNode }) {
 
 /*
  * A capability's row: its name, linking to its page, and `where` it is when
- * that isn't plain from where the row sits; its level; its exposure; its improvements, what would make it more
+ * that isn't plain from where the row sits; its level; its exposure; its steps, what would make it more
  * ready; and the personas it serves.
  */
 function CapabilityRow({ state, capability, where }: { state: DocqetState; capability: Capability; where?: ReactNode }) {
@@ -226,7 +226,7 @@ function CapabilityRow({ state, capability, where }: { state: DocqetState; capab
         <ExposureMark exposure={capability.exposure} risk={capability.risk} of={capability.name} />
       </Box>
       <Box component="span" sx={leftSx}>
-        <ImprovementsLink readiness={capability.readiness} href={docHref("capability", capability.id, IMPROVEMENTS_TAB)} />
+        <StepsLink readiness={capability.readiness} href={docHref("capability", capability.id, STEPS_TAB)} />
       </Box>
       <Box component="span" sx={whoSx}>
         <PersonaFaces personas={personas} />
@@ -235,12 +235,12 @@ function CapabilityRow({ state, capability, where }: { state: DocqetState; capab
   );
 }
 
-/* Improvements in a row: the most one would add, and how many more, linking to the tab that lists them. */
-function ImprovementsLink({ readiness, href }: { readiness: Readiness; href: string }) {
-  if (!readiness.parts.length) return <ImprovementsFigure readiness={readiness} />;
+/* Steps in a row: the most one would add, and how many more, linking to the tab that lists them. */
+function StepsLink({ readiness, href }: { readiness: Readiness; href: string }) {
+  if (!readiness.parts.length) return <StepsFigure readiness={readiness} />;
   return (
     <Box component="a" href={href} sx={{ textDecoration: "none", "&&": { color: "inherit", fontWeight: "inherit", "&:hover": { color: "primary.main" } } }}>
-      <ImprovementsFigure readiness={readiness} />
+      <StepsFigure readiness={readiness} />
     </Box>
   );
 }
@@ -256,8 +256,8 @@ function FoldEmpty({ children }: { children: ReactNode }) {
 
 /*
  * A row that folds what's under it, open to begin with: its `head`, then its
- * maturity, exposure and improvements under the capability rows' Stability,
- * Exposure and Improvements columns. An area's row is a little larger, with more room above it, and
+ * maturity, exposure and steps under the capability rows' Stability,
+ * Exposure and Steps columns. An area's row is a little larger, with more room above it, and
  * what's under each is indented by about its chevron.
  */
 function FoldRow({
@@ -265,14 +265,14 @@ function FoldRow({
   head,
   maturity,
   exposure,
-  improvements,
+  steps,
   children,
 }: {
   area?: boolean;
   head: ReactNode;
   maturity: ReactNode;
   exposure: ReactNode;
-  improvements?: ReactNode;
+  steps?: ReactNode;
   children: ReactNode;
 }) {
   return (
@@ -312,7 +312,7 @@ function FoldRow({
           {exposure}
         </Box>
         <Box component="span" sx={leftSx}>
-          {improvements}
+          {steps}
         </Box>
         <Box component="span" sx={whoSx} />
       </Box>
@@ -384,7 +384,7 @@ function AreaBranch({ state, area }: { state: DocqetState; area: Area }) {
         )
       }
       exposure={<ExposureMark exposure={area.exposure} risk={area.readiness.gaps} of={area.name} />}
-      improvements={<ImprovementsLink readiness={area.readiness} href={docHref("area", area.id, IMPROVEMENTS_TAB)} />}
+      steps={<StepsLink readiness={area.readiness} href={docHref("area", area.id, STEPS_TAB)} />}
       head={<DocLink kind="area" id={area.id} name={area.name} sx={{ ...nameLinkSx, fontWeight: 700 }} />}
     >
       {!features.length ? <FoldEmpty>No feature names it yet.</FoldEmpty> : null}
@@ -395,7 +395,7 @@ function AreaBranch({ state, area }: { state: DocqetState; area: Area }) {
   );
 }
 
-/* A feature: its maturity, exposure and improvements, and its capabilities, by name. */
+/* A feature: its maturity, exposure and steps, and its capabilities, by name. */
 function FeatureBranch({ state, feature }: { state: DocqetState; feature: Feature }) {
   const capabilities = feature.capabilities.flatMap((id) => find(state.capabilities, id) ?? []);
   const levels = capabilities.map((c) => c.stability);
@@ -414,7 +414,7 @@ function FeatureBranch({ state, feature }: { state: DocqetState; feature: Featur
         )
       }
       exposure={<ExposureMark exposure={feature.exposure} risk={feature.readiness.gaps} of={feature.name} />}
-      improvements={<ImprovementsLink readiness={feature.readiness} href={docHref("feature", feature.id, IMPROVEMENTS_TAB)} />}
+      steps={<StepsLink readiness={feature.readiness} href={docHref("feature", feature.id, STEPS_TAB)} />}
       head={
         <>
           <DocLink kind="feature" id={feature.id} name={feature.name} sx={nameLinkSx} />

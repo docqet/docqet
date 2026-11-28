@@ -28,7 +28,7 @@ export type TermId =
   | "exposure"
   | "evidence"
   | "readiness"
-  | "improvement"
+  | "step"
   | "part"
   | "stability"
   | "maturity"
@@ -178,10 +178,10 @@ export const TERMS: Record<TermId, TermEntry> = {
     name: "Readiness",
     means:
       "Our view of how ready the software is to serve people in production, from the engineering judgement written down beside it: each capability's stability level, and its gaps, rated open decisions and their risk. It's a recommendation, and you're the judge.",
-    more: "It's maturity less the exposure: maturity × (1 − exposure), and it always comes with its improvements: what would raise it. A persona at 70% is Viable: most of what they need can be relied on day to day.",
+    more: "It's maturity less the exposure: maturity × (1 − exposure), and it always comes with its steps: what would raise it. A persona at 70% is Viable: most of what they need can be relied on day to day.",
   },
-  improvement: {
-    name: "Improvement",
+  step: {
+    name: "Step",
     means:
       "Something that would make it more ready, and by how much: promoting a capability, or every capability in a feature or area, to its next level, which raises maturity, or closing a gap or answering a rated open decision, which lowers exposure. They're shown by part, one level down, each with its potential and its next step.",
     more: "They're what could be done, not a finish line: software that keeps growing is never done, and whether any of it is worth doing, and when to stop, is yours to judge. A gap that isn't the riskiest on any capability raises nothing yet, so it isn't one until it is.",

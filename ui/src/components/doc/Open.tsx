@@ -17,7 +17,7 @@ import { someOf } from "../../model";
 import { GapRows, LeftFigure } from "../risk/GapRows";
 import { docHref } from "../../routes";
 import { Section, Stat } from "../shell/layout";
-import { IMPROVEMENTS_TAB } from "../improvements/Improvements";
+import { STEPS_TAB } from "../steps/Steps";
 import Box from "@mui/material/Box";
 import { type DocGo } from "./DocPage";
 import { tabHref } from "./DocPage";
@@ -74,7 +74,7 @@ export function OpenStat({ open, of, tab }: { open: OpenHere; of: string; tab: s
 export function HolderLink({ holder }: { holder: Holder }) {
   const { kind, doc } = holder;
   if (kind === "mechanism" || kind === "component") return <TechnicalLink doc={doc as TechnicalDoc} />;
-  if (kind === "capability") return <CapabilityLink capability={doc as Capability} tab={IMPROVEMENTS_TAB} />;
+  if (kind === "capability") return <CapabilityLink capability={doc as Capability} tab={STEPS_TAB} />;
   return (
     <Crumb href={docHref(kind, doc.id)} icon={NAMES[kind].icon}>
       {doc.name}
@@ -96,7 +96,7 @@ export function OpenDecisions({ doc, ...go }: DocGo & { doc: Doc }) {
 
 /*
  * What's open: open decisions, under what each is on, then gaps, riskiest
- * first, under a page's improvements or on a technical doc's own tab. `here`
+ * first, under a page's steps or on a technical doc's own tab. `here`
  * is the page's own doc, which needn't be named. With nothing open, it says
  * so in a line.
  */
@@ -163,7 +163,7 @@ export function TopGaps({ state, open: left, here }: { state: DocqetState; open:
   return (
     <Section
       title="Riskiest gaps"
-      aside={<a href={tabHref(IMPROVEMENTS_TAB)}>{openTotal(left) > shown.length ? `See all ${openTotal(left)} open items` : "See what's open"}</a>}
+      aside={<a href={tabHref(STEPS_TAB)}>{openTotal(left) > shown.length ? `See all ${openTotal(left)} open items` : "See what's open"}</a>}
     >
       <GapRows state={state} rows={shown} here={here} grouped={false} />
     </Section>

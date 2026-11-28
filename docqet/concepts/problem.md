@@ -46,7 +46,7 @@ check-in are capabilities that solve it.
   that solve the same problem share its ID. A problem names personas the project defines.
 - **It has no stability level.** It has a
   [readiness](readiness.md): how ready people can
-  rely on the capabilities that solve it being, with its improvements.
+  rely on the capabilities that solve it being, with its steps.
 
 Problems and personas are the problem space, why the software exists, and
 everything else is the solution space, as

@@ -723,7 +723,7 @@ export type TechnicalGap = { gap: Gap; on: TechnicalDoc };
  * gaps, and the technical gaps of what it's built on. Evidence isn't among
  * them: what's declared holds unless a gap says otherwise. Tradeoffs aren't
  * open either: they're decided. What would make it more ready is its
- * improvements, on its readiness.
+ * steps, on its readiness.
  */
 export type Open = { decisions: Decision[]; gaps: Gap[]; technical: TechnicalGap[] };
 
@@ -809,7 +809,7 @@ export type Risk = {
  * readiness would move into, or null when it stays in the same one. It's
  * what could be done, not what has to be.
  */
-export type Improvement = {
+export type Step = {
   kind: "promote" | "promote-feature" | "promote-area" | "close" | "answer";
   capability: Capability | null;
   from: Level | null;
@@ -843,7 +843,7 @@ export type Part = {
   capability: Capability | null;
   capabilities: Capability[];
   potential: number;
-  next: Improvement | null;
+  next: Step | null;
 };
 
 /* The gaps that show on a capability: its own, and those of the mechanisms and components it's built on. */
@@ -858,7 +858,7 @@ export const gapsOn = (state: DocqetState, capability: Capability) => [
  * maturity, each at its level in short, less their exposure:
  * maturity × (1 − exposure). With it, the two it's worked out from, how
  * many are started, the drafts, not started, which never count, and its
- * improvements, what would raise it, most first. Nothing started, it's null.
+ * steps, what would raise it, most first. Nothing started, it's null.
  */
 export type Readiness = {
   percent: number | null;
@@ -872,7 +872,7 @@ export type Readiness = {
   gaps: RiskAcross<Gap>;
   started: number;
   notStarted: Capability[];
-  improvements: Improvement[];
+  steps: Step[];
   /* Where it could rise, one level below what it's of, by how far, most first. */
   parts: Part[];
 };
@@ -985,7 +985,7 @@ function showingParams(): URLSearchParams {
 export function pageHref(pick: PageAt, section?: string): string {
   const params = showingParams();
   if (pick.kind === "gaps") {
-    params.set("view", "improvements");
+    params.set("view", "steps");
     params.set("tab", "gaps");
   } else params.set(pick.kind, pick.id);
   return `?${params}${section ? `#${section}` : ""}`;

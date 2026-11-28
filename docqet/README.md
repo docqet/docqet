@@ -22,7 +22,7 @@ the definition of the format. There's no separate spec.
   introduces declaring intention, keeping it current, and how the concepts
   fit together. [Understanding](areas/understanding.md) introduces
   the questions Docqet answers for everyone involved, and what it works out
-  to answer them: maturity, readiness, risk and improvements.
+  to answer them: maturity, readiness, risk and steps.
 - **A concept defines a word for any project.** The
   [rule](concepts/rule.md) concept says what a rule is
   wherever Docqet is used.

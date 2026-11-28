@@ -37,7 +37,7 @@ What each level generally expects, quality by quality, is in the
 - **Stability isn't perfection.** GA software still has bugs, and it can
   still have known [gaps](gap.md).
 - **Beta is the bar for real use.** Reaching each next level is one of the
-  improvements [readiness](readiness.md) lists.
+  steps [readiness](readiness.md) lists.
 - **Only capabilities have one.** A feature's, area's, project's,
   persona's and initiative's
   [maturity](maturity.md) and

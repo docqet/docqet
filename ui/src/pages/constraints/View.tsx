@@ -11,7 +11,7 @@ import { docHref, type Route } from "../../routes";
 import { Empty, Section, Stat, Tabs, currentTab, type TabDef } from "../../components/shell/layout";
 import { cardSx, docGo, Crumb, DocHeader, DocView, AreaTrail, levelsSx, lineSx, tabHref, type DocPageProps } from "../../components/doc/DocPage";
 import { openAcross, OpenTab, TopGaps } from "../../components/doc/Open";
-import { ImprovementsList, ImprovementsSection, ImprovementsStat, IMPROVEMENTS_TAB } from "../../components/improvements/Improvements";
+import { StepsList, StepsSection, StepsStat, STEPS_TAB } from "../../components/steps/Steps";
 import { Bodies, hasBody, Sources } from "../../components/doc/About";
 import { ReadinessFor, ReadinessStat } from "../../components/doc/ReadinessParts";
 import { CapabilityTable } from "../../components/doc/CapabilityTable";
@@ -28,7 +28,7 @@ export default function ConstraintView({ state, id, route }: { state: DocqetStat
 /*
  * A constraint: where it comes from, and how ready what keeps to it is, by
  * feature, then the rules and mechanisms that respect it, with the
- * capabilities they bear on, their improvements and what's open in them
+ * capabilities they bear on, their steps and what's open in them
  * (only what someone using it would notice), and its body. Everything on it
  * counts only the capabilities it bears on: those following its rules, and
  * those its mechanisms apply to. One nothing respects says so.
@@ -52,7 +52,7 @@ export function ConstraintPage({ constraint, route, ...go }: DocPageProps & { co
   const tabs: TabDef[] = [
     { id: "readiness", label: "Readiness", term: "readiness" as const },
     { id: "respects", label: "What respects it", term: "rule" as const, count },
-    { id: IMPROVEMENTS_TAB, label: "Improvements", term: "improvement" as const, count: readiness.parts.length || undefined },
+    { id: STEPS_TAB, label: "Steps", term: "step" as const, count: readiness.parts.length || undefined },
     ...(hasBody(constraint) ? [{ id: "about", label: "About" }] : []),
   ];
   const tab = currentTab(route, tabs);
@@ -100,7 +100,7 @@ export function ConstraintPage({ constraint, route, ...go }: DocPageProps & { co
             />
             <ExposureStat exposure={constraint.exposure} risk={readiness.gaps} of={of} />
             <ReadinessStat readiness={readiness} tab="readiness" of={`Readiness of ${of}`} />
-            <ImprovementsStat readiness={readiness} />
+            <StepsStat readiness={readiness} />
           </>
         }
         under={
@@ -134,7 +134,7 @@ export function ConstraintPage({ constraint, route, ...go }: DocPageProps & { co
           <Sources {...go} kind="constraint" doc={constraint} title="What it is" />
           {capabilities.length ? (
             <>
-              <ImprovementsSection readiness={readiness} />
+              <StepsSection readiness={readiness} />
               <Section title="By feature" count={features.length} note="How ready each feature is, from its capabilities that keep to it.">
                 {features.length ? (
                   <Box component="ul" sx={levelsSx}>
@@ -229,9 +229,9 @@ export function ConstraintPage({ constraint, route, ...go }: DocPageProps & { co
             ) : null}
           </Section>
         </>
-      ) : tab === IMPROVEMENTS_TAB ? (
+      ) : tab === STEPS_TAB ? (
         <>
-          <ImprovementsList readiness={readiness} />
+          <StepsList readiness={readiness} />
           <OpenTab {...go} open={open} nothing="Nothing open: no open decisions or product gaps are written down in what keeps to it." />
         </>
       ) : (

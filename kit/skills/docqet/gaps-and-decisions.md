@@ -204,7 +204,7 @@ decisions:
 
 A decision uses a gap's three ratings, `impact`, `likelihood` and `reach`,
 and has a risk worked out from them the same way, which counts in exposure
-and so lowers readiness. Answering it is then one of the improvements that
+and so lowers readiness. Answering it is then one of the steps that
 would raise readiness. The ratings are optional, but all three or none:
 
 - **Rate it when its answer could change what people rely on now.** Leave

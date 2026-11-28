@@ -8,21 +8,21 @@ import (
 	"github.com/docqet/docqet/internal/combine"
 )
 
-// ImprovementKind is what an improvement does: promote a capability to its
+// StepKind is what a step does: promote a capability to its
 // next level, promote every capability in a feature or an area to its next
 // level, close a gap, or answer a rated decision.
-type ImprovementKind string
+type StepKind string
 
-// The kinds of improvement.
+// The kinds of step.
 const (
-	Promote        ImprovementKind = "promote"
-	PromoteFeature ImprovementKind = "promote-feature"
-	PromoteArea    ImprovementKind = "promote-area"
-	Close          ImprovementKind = "close"
-	Answer         ImprovementKind = "answer"
+	Promote        StepKind = "promote"
+	PromoteFeature StepKind = "promote-feature"
+	PromoteArea    StepKind = "promote-area"
+	Close          StepKind = "close"
+	Answer         StepKind = "answer"
 )
 
-// Improvement is something that would raise the readiness of some
+// Step is something that would raise the readiness of some
 // capabilities, and by how much. It's what could be done, not what has to
 // be: whether it's worth doing is for people to judge.
 //
@@ -35,8 +35,8 @@ const (
 // Exposure are what they'd be after it, unrounded, and Gain how much
 // readiness it adds. Band is the quarter it would move readiness into, nil
 // when it stays in the same one.
-type Improvement struct {
-	Kind         ImprovementKind
+type Step struct {
+	Kind         StepKind
 	Capability   *combine.Capability
 	To           string
 	Feature      *combine.Feature
@@ -78,10 +78,10 @@ func figuresOf(parts []capabilityShare) (figures, bool) {
 // gainsNothing is a gain too small to count, from rounding.
 const gainsNothing = 1e-9
 
-// improve returns an improvement with what readiness, maturity and exposure
+// improve returns a step with what readiness, maturity and exposure
 // would be once some capabilities' parts are changed, and how much it
 // gains on base, or false when it would raise nothing.
-func improve(i Improvement, base figures, changed []capabilityShare) (Improvement, bool) {
+func improve(i Step, base figures, changed []capabilityShare) (Step, bool) {
 	f, ok := figuresOf(changed)
 	if !ok {
 		return i, false
@@ -110,9 +110,9 @@ func promotedPart(p *combine.Product, part capabilityShare) (capabilityShare, bo
 }
 
 // promoteSeveral returns promoting each of some capabilities, by where they
-// are in parts, to its next level, as one improvement, or false when fewer
+// are in parts, to its next level, as one step, or false when fewer
 // than two can be promoted or it would raise nothing.
-func promoteSeveral(p *combine.Product, parts []capabilityShare, base figures, i Improvement, these []int) (Improvement, bool) {
+func promoteSeveral(p *combine.Product, parts []capabilityShare, base figures, i Step, these []int) (Step, bool) {
 	changed := slices.Clone(parts)
 	for _, n := range these {
 		if promoted, ok := promotedPart(p, parts[n]); ok {
@@ -126,7 +126,7 @@ func promoteSeveral(p *combine.Product, parts []capabilityShare, base figures, i
 	return improve(i, base, changed)
 }
 
-// improvementsOf returns what would raise the readiness of some started
+// stepsOf returns what would raise the readiness of some started
 // capabilities, whose figures are base, one thing at a time, most first:
 //
 //   - promoting each one below GA to its next level, which raises maturity,
@@ -134,15 +134,15 @@ func promoteSeveral(p *combine.Product, parts []capabilityShare, base figures, i
 //     level makes;
 //   - closing each gap, or answering each rated decision, that's the
 //     riskiest on one of them, which lowers exposure to the next riskiest
-//     there. One that's the riskiest on several is one improvement.
+//     there. One that's the riskiest on several is one step.
 //
 // Only what would raise readiness is listed: a gap that isn't the riskiest
 // anywhere raises nothing yet, and an unrated decision never does.
 // Promoting several at once is worked out with the areas, in areasOf.
-// docqet:implements capability:improvements
-func improvementsOf(p *combine.Product, parts []capabilityShare, base figures) []Improvement {
-	var out []Improvement
-	add := func(i Improvement, changed []capabilityShare) {
+// docqet:implements capability:steps
+func stepsOf(p *combine.Product, parts []capabilityShare, base figures) []Step {
+	var out []Step
+	add := func(i Step, changed []capabilityShare) {
 		if i, ok := improve(i, base, changed); ok {
 			out = append(out, i)
 		}
@@ -155,7 +155,7 @@ func improvementsOf(p *combine.Product, parts []capabilityShare, base figures) [
 		}
 		changed := slices.Clone(parts)
 		changed[n] = promoted
-		add(Improvement{Kind: Promote, Capability: part.capability, To: promoted.capability.Stability, Capabilities: []*combine.Capability{part.capability}}, changed)
+		add(Step{Kind: Promote, Capability: part.capability, To: promoted.capability.Stability, Capabilities: []*combine.Capability{part.capability}}, changed)
 	}
 
 	// Each gap or decision that's the riskiest somewhere, in the order first
@@ -173,7 +173,7 @@ func improvementsOf(p *combine.Product, parts []capabilityShare, base figures) [
 	}
 	for _, key := range keys {
 		changed := slices.Clone(parts)
-		i := Improvement{}
+		i := Step{}
 		for _, n := range riskiest[key] {
 			e := parts[n].riskiest
 			i.Gap, i.Decision = e.gap, e.decision
@@ -187,6 +187,6 @@ func improvementsOf(p *combine.Product, parts []capabilityShare, base figures) [
 		add(i, changed)
 	}
 
-	slices.SortStableFunc(out, func(a, b Improvement) int { return cmp.Compare(b.Gain, a.Gain) })
+	slices.SortStableFunc(out, func(a, b Step) int { return cmp.Compare(b.Gain, a.Gain) })
 	return out
 }
