@@ -9,8 +9,11 @@ within: component:ui
 serves: [capability:open-gaps]
 ---
 
-Each gap is scored where it scores highest, as the server gave it, through
-the lenses; nothing here rescores it for a narrower scope. The search, every
+Each gap is scored where it scores highest, as the server gave it, within
+the scope; nothing here rescores it for a narrower one. Grouping by area,
+feature, initiative or persona is `ui/src/components/structure.tsx`, through
+the capabilities each gap's risk shows on, or, for an open decision with no
+rating, the capabilities of what holds it. The search, every
 filter and the order are in the address, so a view can be linked to. The table
 is `ui/src/components/risk/RiskList.tsx`, shared with the Decisions page.
 One gap's own page is `ui/src/pages/gaps/View.tsx`, beside it.

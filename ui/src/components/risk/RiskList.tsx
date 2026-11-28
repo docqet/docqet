@@ -4,6 +4,7 @@ import SearchRoundedIcon from "@mui/icons-material/SearchRounded";
 import Box from "@mui/material/Box";
 import Menu from "@mui/material/Menu";
 import MenuItem from "@mui/material/MenuItem";
+import ListSubheader from "@mui/material/ListSubheader";
 import Tooltip from "@mui/material/Tooltip";
 import type { Theme } from "@mui/material/styles";
 import type { SystemStyleObject } from "@mui/system";
@@ -13,6 +14,7 @@ import { IMPACT_NAMES, ImpactBadge, JudgementBadge, LIKELIHOOD_NAMES, PartTag, R
 import { GapRiskMark, RiskBars, VERDICT_NAMES } from "./RiskScore";
 import { STABILITY, STABILITY_LEVEL_IDS } from "../stability/stability";
 import { SubjectLink } from "../SubjectLink";
+import { STRUCTURE_KINDS, STRUCTURE_NAMES, StructureHead, byStructure, capabilitiesOfSubject, type StructureKind } from "../structure";
 import { visuallyHiddenSx } from "../indexParts";
 import { menuSlots } from "../shell/ProductPicker";
 import { Count, Empty, Section } from "../shell/layout";
@@ -140,8 +142,13 @@ function valueName(part: PartId, value: string): string {
   }
 }
 
-/* How rows can be ordered: riskiest first, or grouped by a part of the risk model or by what they're on, riskiest first within each. */
-const ORDERS = ["risk", "verdict", "impact", "likelihood", "reach", "stability", "subject"] as const;
+/*
+ * How rows can be ordered: riskiest first, or grouped by a part of the risk
+ * model, by what they're on, or by the area, feature, initiative or persona
+ * they're for, riskiest first within each.
+ */
+const RISK_ORDERS = ["risk", "verdict", "impact", "likelihood", "reach", "stability", "subject"] as const;
+const ORDERS = [...RISK_ORDERS, ...STRUCTURE_KINDS] as const;
 type Order = (typeof ORDERS)[number];
 const ORDER_NAMES: Record<Order, string> = {
   risk: "Riskiest first",
@@ -151,7 +158,16 @@ const ORDER_NAMES: Record<Order, string> = {
   reach: "Reach",
   stability: "Stability",
   subject: "What it's on",
+  area: STRUCTURE_NAMES.area.one,
+  feature: STRUCTURE_NAMES.feature.one,
+  initiative: STRUCTURE_NAMES.initiative.one,
+  persona: STRUCTURE_NAMES.persona.one,
 };
+const isStructure = (order: Order): order is StructureKind => (STRUCTURE_KINDS as readonly string[]).includes(order);
+
+/* The capabilities a row is on: where its risk shows, or, for an open decision that isn't rated, what holds it. */
+const capabilitiesOfRow = (state: DocqetState, r: RiskRow) =>
+  r.risk?.on.length ? r.risk.on.map((o) => o.capability) : capabilitiesOfSubject(state, r.subject.type, r.subject.id);
 
 /* Each verdict's color: unacceptable the alarm color, tolerable the soft yellow, and acceptable neutral, since it may rightly stay open for good. */
 const VERDICT_COLOR: Record<Verdict, string> = { unacceptable: "error.main", tolerable: "impact.inconvenient", acceptable: "text.disabled" };
@@ -218,7 +234,9 @@ export function RiskList({
           shown.length
             ? order === "risk"
               ? "Riskiest first. Open a score to see how it's worked out."
-              : `By ${ORDER_NAMES[order].toLowerCase()}, worst first, and riskiest first within each. Open a score to see how it's worked out.`
+              : isStructure(order)
+                ? `By the ${STRUCTURE_NAMES[order].one.toLowerCase()} they're for, riskiest first within each. One that's for several shows in each.`
+                : `By ${ORDER_NAMES[order].toLowerCase()}, worst first, and riskiest first within each. Open a score to see how it's worked out.`
             : undefined
         }
       >
@@ -226,6 +244,10 @@ export function RiskList({
           <Empty>No {of.many} match.</Empty>
         ) : order === "risk" ? (
           <RiskTable state={state} rows={shown} of={of} first={50} />
+        ) : isStructure(order) ? (
+          byStructure(state, shown, (r) => capabilitiesOfRow(state, r), order).map((g) => (
+            <RowGroup key={g.id ?? "none"} head={<StructureHead kind={order} group={g} />} state={state} rows={g.items} of={of} figure={groupFigure} />
+          ))
         ) : order === "subject" ? (
           bySubjectOf(shown).map((g) => (
             <RowGroup
@@ -262,7 +284,7 @@ function bySubjectOf(rows: RiskRow[]): { type: string; id: string; rows: RiskRow
   return [...groups.values()];
 }
 
-/* The address with the search and every filter cleared, keeping the order, the tab and the lenses. */
+/* The address with the search and every filter cleared, keeping the order, the tab and the scope. */
 function clearHref() {
   const params = new URLSearchParams(window.location.search);
   for (const id of PART_IDS) params.delete(id);
@@ -443,8 +465,14 @@ function OrderMenu({ order }: { order: Order }) {
         <ExpandMoreRoundedIcon aria-hidden sx={{ fontSize: 16 }} />
       </Box>
       <Menu anchorEl={anchor} open={Boolean(anchor)} onClose={() => setAnchor(null)} slotProps={menuSlots(anchor)}>
-        {ORDERS.map((o) => (
+        {RISK_ORDERS.map((o) => (
           <MenuItem key={o} component="a" href={withParam("order", o === "risk" ? null : o)} selected={o === order}>
+            {ORDER_NAMES[o]}
+          </MenuItem>
+        ))}
+        <ListSubheader sx={{ lineHeight: "32px", typography: "overline", color: "text.disabled", bgcolor: "transparent" }}>What it&rsquo;s for</ListSubheader>
+        {STRUCTURE_KINDS.map((o) => (
+          <MenuItem key={o} component="a" href={withParam("order", o)} selected={o === order}>
             {ORDER_NAMES[o]}
           </MenuItem>
         ))}

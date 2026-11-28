@@ -85,6 +85,11 @@ one initiative, only it. A doc's page the scope rules out says so, and links
 to the same page with no scope, or, for another initiative, to looking
 through it.
 
+The scope says what's in a list; grouping says how it's arranged. Gaps and
+Decisions can be ordered by the area, feature, initiative or persona each
+is for, under "What it's for" in their Order by menu, so "every open gap,
+per persona" needs no scope at all.
+
 On the map, clicking something opens a small peek beside the canvas: what it
 is, where it stands (its readiness, maturity and exposure side by side),
 three figures, its biggest steps and a link to its page, the same whatever's
