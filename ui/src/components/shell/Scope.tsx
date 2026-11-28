@@ -1,13 +1,16 @@
 // docqet:implements capability:initiative-scope
 // docqet:implements capability:area-scope
+// docqet:implements capability:feature-scope
+// docqet:implements capability:persona-scope
 // docqet:implements capability:product-view
 import { useState, type ReactNode } from "react";
 import CheckBoxOutlineBlankRoundedIcon from "@mui/icons-material/CheckBoxOutlineBlankRounded";
 import CheckBoxRoundedIcon from "@mui/icons-material/CheckBoxRounded";
 import CloseRoundedIcon from "@mui/icons-material/CloseRounded";
-import FilterListRoundedIcon from "@mui/icons-material/FilterListRounded";
+import FilterCenterFocusRoundedIcon from "@mui/icons-material/FilterCenterFocusRounded";
 import KeyboardArrowDownRoundedIcon from "@mui/icons-material/KeyboardArrowDownRounded";
 import RocketLaunchOutlinedIcon from "@mui/icons-material/RocketLaunchOutlined";
+import WidgetsOutlinedIcon from "@mui/icons-material/WidgetsOutlined";
 import Box from "@mui/material/Box";
 import Divider from "@mui/material/Divider";
 import Menu from "@mui/material/Menu";
@@ -16,9 +19,10 @@ import Tooltip from "@mui/material/Tooltip";
 import type { Theme } from "@mui/material/styles";
 import type { SystemStyleObject } from "@mui/system";
 import { AreaIcon } from "../names";
+import { PersonaIcon } from "../Personas";
 import { Indexed, Option, ProjectIcon, Radio, menuSlots, projectCount } from "./ProductPicker";
 import { navigate, withParam } from "../../routes";
-import { ANY_INITIATIVE, NO_INITIATIVE, type Scope } from "../../scope";
+import { ANY_INITIATIVE, NO_INITIATIVE, SCOPE_PARAM, SCOPE_PARAMS, scopedOf, type Scope, type ScopeKind, type ScopeRelation } from "../../scope";
 import type { Initiative, Product, Project } from "../../state";
 
 /* An initiative's mark, wherever one is named. */
@@ -26,10 +30,23 @@ export function InitiativeIcon({ size = 16 }: { size?: number }) {
   return <RocketLaunchOutlinedIcon sx={{ fontSize: size, flex: "none", color: "text.secondary" }} />;
 }
 
-/* An area to choose as a lens. */
-export type AreaChoice = { id: string; name: string; description?: string };
+/* A feature's mark, in the scope. */
+function FeatureIcon({ size = 16 }: { size?: number }) {
+  return <WidgetsOutlinedIcon sx={{ fontSize: size, flex: "none", color: "secondary.main" }} />;
+}
 
-/* A lens that's on: what it narrows to, and how to take it off. */
+/* An area, feature or persona to choose as a scope, with what it is in a few words. */
+export type ScopeChoice = { id: string; name: string; hint?: string };
+
+/* Each kind the scope can be narrowed to many of: what it's called and its mark. */
+const KINDS: Record<ScopeKind, { one: string; many: string; icon: (size: number) => ReactNode }> = {
+  area: { one: "area", many: "areas", icon: (size) => <AreaIcon size={size} /> },
+  feature: { one: "feature", many: "features", icon: (size) => <FeatureIcon size={size} /> },
+  persona: { one: "persona", many: "personas", icon: (size) => <PersonaIcon size={size} /> },
+};
+const KIND_ORDER: ScopeKind[] = ["area", "feature", "persona"];
+
+/* Part of the scope that's on: what it narrows to, and how to take it off. */
 type On = { key: string; icon: ReactNode; name: string; detail: string; off: () => void };
 
 /* One of a group's options. */
@@ -49,44 +66,49 @@ const SPANS: { id: string | null; label: string; hint: string }[] = [
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
 /*
- * The lenses the whole product is seen through, in the header beside the
- * product: by initiative, some areas and some of the product's projects. By
- * initiative is one choice: everything, what's part of any initiative, what's
- * part of none, or one initiative. The first three are quick choices in the
- * group's heading and the initiatives are the options under it.
- * Every page and number follows them, counting only what's in all of them. A
- * button opens a menu of every lens, grouped by kind, and stays open so
- * several can be set at once. Beside it, each lens that's on is a chip, with
+ * The scope the whole product is seen through, in the header beside the
+ * product: by initiative, some areas, some features, some personas and some
+ * of the product's projects. By initiative is one choice: everything,
+ * what's part of any initiative, what's part of none, or one initiative.
+ * Every page and number follows it, counting only what's in all of it. A
+ * button opens a menu of every choice, grouped by kind, and stays open so
+ * several can be set at once. Beside it, each part that's on is a chip, with
  * a × to take it off, so what's narrowing the page is always in sight: on a
- * phone they wrap under one another rather than being cut short. With
- * nothing to choose, it's left out.
+ * phone they wrap under one another rather than being cut short. On a page
+ * the scope doesn't apply to, the chips stay but are faded, and say so.
+ * With nothing to choose, it's left out.
  */
-export default function Lenses({
+export default function ScopePicker({
   scope,
   initiatives,
-  areas,
+  choices,
   product,
   showing,
+  relation,
   onProjects,
 }: {
   scope: Scope;
   initiatives: Initiative[];
-  areas: AreaChoice[];
+  /* Every area, feature and persona of the product, through no scope, to choose from. */
+  choices: Record<ScopeKind, ScopeChoice[]>;
   product: Product;
   showing: Project[];
+  /* How the page showing relates to the scope. */
+  relation: ScopeRelation;
   onProjects: (ids: string[]) => void;
 }) {
   const [anchor, setAnchor] = useState<HTMLElement | null>(null);
   const all = product.projects;
   const byInitiative = initiatives.length > 0 || scope.initiative !== null;
-  const byArea = areas.length > 1 || scope.areas.length > 0;
+  const byKind = (kind: ScopeKind) => choices[kind].length > 1 || scopedOf(scope, kind).length > 0;
   const byProject = all.length > 1;
-  if (!byInitiative && !byArea && !byProject) return null;
+  if (!byInitiative && !KIND_ORDER.some(byKind) && !byProject) return null;
 
-  const setInitiative = (id: string | null) => navigate(withParam("scope", id));
-  /* Every area ticked is no lens at all. */
-  const setAreas = (ids: string[]) => navigate(withParam("areas", ids.length && ids.length < areas.length ? ids.join(",") : null));
-  const areaName = (id: string) => areas.find((a) => a.id === id)?.name ?? id;
+  const setInitiative = (id: string | null) => navigate(withParam(SCOPE_PARAM.initiative, id));
+  /* Every one of a kind ticked is no scope by it at all. */
+  const setMany = (kind: ScopeKind, ids: string[]) =>
+    navigate(withParam(SCOPE_PARAM[kind], ids.length && ids.length < choices[kind].length ? ids.join(",") : null));
+  const nameOf = (kind: ScopeKind, id: string) => choices[kind].find((a) => a.id === id)?.name ?? id;
 
   const on: On[] = [];
   if (scope.initiative !== null) {
@@ -99,13 +121,16 @@ export default function Lenses({
           : [initiatives.find((i) => i.id === id)?.name ?? id, "Initiative: only what's part of it"];
     on.push({ key: "initiative", icon: <InitiativeIcon size={15} />, name, detail, off: () => setInitiative(null) });
   }
-  if (scope.areas.length) {
+  for (const kind of KIND_ORDER) {
+    const ids = scopedOf(scope, kind);
+    if (!ids.length) continue;
+    const k = KINDS[kind];
     on.push({
-      key: "areas",
-      icon: <AreaIcon size={15} />,
-      name: scope.areas.length === 1 ? areaName(scope.areas[0]) : plural(scope.areas.length, "area", "areas"),
-      detail: `Areas: ${scope.areas.map(areaName).join(", ")}`,
-      off: () => setAreas([]),
+      key: kind,
+      icon: k.icon(15),
+      name: ids.length === 1 ? nameOf(kind, ids[0]) : plural(ids.length, k.one, k.many),
+      detail: `${k.many[0].toUpperCase()}${k.many.slice(1)}: ${ids.map((id) => nameOf(kind, id)).join(", ")}`,
+      off: () => setMany(kind, []),
     });
   }
   if (showing.length < all.length) {
@@ -121,9 +146,10 @@ export default function Lenses({
   const takeAllOff = () => {
     setAnchor(null);
     const params = new URLSearchParams(window.location.search);
-    for (const key of ["scope", "areas", "project"]) params.delete(key);
+    for (const key of [...SCOPE_PARAMS, "project"]) params.delete(key);
     navigate(params.size ? `?${params}` : window.location.pathname);
   };
+  const unscoped = relation.kind === "unscoped" && on.length > 0;
 
   return (
     <Box sx={{ display: "flex", alignItems: "center", gap: 0.75, minWidth: 0, flex: { xs: "1 1 0", sm: "0 1 auto" } }}>
@@ -133,12 +159,12 @@ export default function Lenses({
         sx={buttonSx}
         aria-haspopup="menu"
         aria-expanded={anchor ? true : undefined}
-        aria-label={on.length ? `Lenses, ${on.length} on` : "Lenses, none on"}
-        data-on={on.length > 0 || undefined}
+        aria-label={on.length ? `Scope, ${on.length} on` : "Scope, whole product"}
+        data-on={(on.length > 0 && !unscoped) || undefined}
         onClick={(e) => setAnchor(e.currentTarget)}
       >
-        <FilterListRoundedIcon aria-hidden sx={{ fontSize: 17 }} />
-        <span>Lenses</span>
+        <FilterCenterFocusRoundedIcon aria-hidden sx={{ fontSize: 17 }} />
+        <span>Scope</span>
         {on.length ? (
           <Box component="span" aria-hidden sx={countSx}>
             {on.length}
@@ -147,29 +173,41 @@ export default function Lenses({
         <KeyboardArrowDownRoundedIcon aria-hidden sx={{ fontSize: 17, color: "text.disabled" }} />
       </Box>
       {on.length ? (
-        <Box
-          component="ul"
-          aria-label="Lenses on"
-          sx={{ display: "flex", flexWrap: { xs: "wrap", sm: "nowrap" }, gap: 0.5, minWidth: 0, m: 0, p: 0, listStyle: "none" }}
-        >
-          {on.map((l) => (
-            <Box component="li" key={l.key} sx={{ display: "flex", minWidth: 0 }}>
-              <Tooltip title={l.detail}>
-                <Box component="span" sx={chipSx}>
-                  <Box component="span" aria-hidden sx={{ display: "inline-flex", "& svg": { color: "primary.main" } }}>
-                    {l.icon}
+        <Tooltip title={unscoped ? "This page is the same whatever's in scope" : ""}>
+          <Box
+            component="ul"
+            aria-label={unscoped ? "Scope, not applying to this page" : "Scope"}
+            data-unscoped={unscoped || undefined}
+            sx={{
+              display: "flex",
+              flexWrap: { xs: "wrap", sm: "nowrap" },
+              gap: 0.5,
+              minWidth: 0,
+              m: 0,
+              p: 0,
+              listStyle: "none",
+              "&[data-unscoped]": { opacity: 0.45 },
+            }}
+          >
+            {on.map((l) => (
+              <Box component="li" key={l.key} sx={{ display: "flex", minWidth: 0 }}>
+                <Tooltip title={unscoped ? "" : l.detail}>
+                  <Box component="span" sx={chipSx}>
+                    <Box component="span" aria-hidden sx={{ display: "inline-flex", "& svg": { color: "primary.main" } }}>
+                      {l.icon}
+                    </Box>
+                    <Box component="span" sx={{ minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                      {l.name}
+                    </Box>
+                    <Box component="button" type="button" aria-label={`Take ${l.name} out of the scope`} sx={chipOffSx} onClick={l.off}>
+                      <CloseRoundedIcon sx={{ fontSize: 14 }} />
+                    </Box>
                   </Box>
-                  <Box component="span" sx={{ minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-                    {l.name}
-                  </Box>
-                  <Box component="button" type="button" aria-label={`Take off ${l.name}`} sx={chipOffSx} onClick={l.off}>
-                    <CloseRoundedIcon sx={{ fontSize: 14 }} />
-                  </Box>
-                </Box>
-              </Tooltip>
-            </Box>
-          ))}
-        </Box>
+                </Tooltip>
+              </Box>
+            ))}
+          </Box>
+        </Tooltip>
       ) : (
         <Box component="span" sx={{ display: { xs: "none", sm: "inline" }, fontSize: 12.5, color: "text.disabled", whiteSpace: "nowrap" }}>
           Whole product
@@ -180,7 +218,7 @@ export default function Lenses({
         open={Boolean(anchor)}
         onClose={() => setAnchor(null)}
         anchorOrigin={{ vertical: "bottom", horizontal: "left" }}
-        slotProps={{ paper: { sx: { ...menuSlots(anchor).paper.sx, minWidth: 280, maxWidth: 380 } } }}
+        slotProps={{ paper: { sx: { ...menuSlots(anchor).paper.sx, minWidth: 280, maxWidth: 380, maxHeight: "min(640px, 80vh)" } } }}
       >
         {byInitiative ? (
           <GroupHead label="Initiative">
@@ -207,15 +245,16 @@ export default function Lenses({
               );
             })
           : null}
-        {byArea ? (
+        {KIND_ORDER.filter(byKind).map((kind) => (
           <Many
-            label="Areas"
-            icon={<AreaIcon size={16} />}
-            items={areas.map((a) => ({ id: a.id, name: a.name, hint: a.description ?? "Area" }))}
-            ticked={scope.areas.length ? scope.areas : areas.map((a) => a.id)}
-            onChange={setAreas}
+            key={kind}
+            label={KINDS[kind].many[0].toUpperCase() + KINDS[kind].many.slice(1)}
+            icon={KINDS[kind].icon(16)}
+            items={choices[kind].map((a) => ({ id: a.id, name: a.name, hint: a.hint ?? KINDS[kind].one }))}
+            ticked={scopedOf(scope, kind).length ? scopedOf(scope, kind) : choices[kind].map((a) => a.id)}
+            onChange={(ids) => setMany(kind, ids)}
           />
-        ) : null}
+        ))}
         {byProject ? (
           <Many
             label="Projects"
@@ -228,7 +267,7 @@ export default function Lenses({
         {on.length ? <Divider /> : null}
         {on.length ? (
           <MenuItem onClick={takeAllOff} sx={{ fontSize: 13.5, fontWeight: 550, color: "text.secondary" }}>
-            Take every lens off
+            Clear the scope
           </MenuItem>
         ) : null}
       </Menu>
@@ -353,7 +392,7 @@ const rowSx: SystemStyleObject<Theme> = {
   "&:hover .only, &.Mui-focusVisible .only": { visibility: "visible" },
 };
 
-/* The button opening the lenses: outlined while none is on, tinted once one is. */
+/* The button opening the scope: outlined while nothing narrows it, tinted once something does. */
 const buttonSx: SystemStyleObject<Theme> = {
   display: "inline-flex",
   alignItems: "center",
@@ -376,7 +415,7 @@ const buttonSx: SystemStyleObject<Theme> = {
   "&:focus-visible": { outline: 2, outlineColor: "primary.main", outlineOffset: 1 },
 };
 
-/* How many lenses are on, as a small badge in the button. */
+/* How many parts of the scope are on, as a small badge in the button. */
 const countSx: SystemStyleObject<Theme> = {
   display: "inline-grid",
   placeItems: "center",
@@ -391,7 +430,7 @@ const countSx: SystemStyleObject<Theme> = {
   fontVariantNumeric: "tabular-nums",
 };
 
-/* A lens that's on: its mark and name, cut short if the bar is narrow, then its ×. */
+/* Part of the scope that's on: its mark and name, cut short if the bar is narrow, then its ×. */
 const chipSx: SystemStyleObject<Theme> = {
   display: "inline-flex",
   alignItems: "center",

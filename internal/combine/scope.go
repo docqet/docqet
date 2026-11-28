@@ -8,15 +8,23 @@ import (
 	"github.com/docqet/docqet/internal/state"
 )
 
-// Lens is what a read is narrowed to: by initiative, some areas, or both.
-// Initiative is one initiative's ID, AnyInitiative or NoInitiative. Either
-// left empty doesn't narrow.
-type Lens struct {
+// Scope is what a read is narrowed to: by initiative, some areas, some
+// features, some personas, or any of them together. Initiative is one
+// initiative's ID, AnyInitiative or NoInitiative. Any left empty doesn't
+// narrow.
+type Scope struct {
 	Initiative string
 	Areas      []string
+	Features   []string
+	Personas   []string
 }
 
-// The two values of a lens's Initiative that name no one initiative: what's
+// empty is whether the scope narrows nothing.
+func (l Scope) empty() bool {
+	return l.Initiative == "" && len(l.Areas) == 0 && len(l.Features) == 0 && len(l.Personas) == 0
+}
+
+// The two values of a scope's Initiative that name no one initiative: what's
 // part of any initiative, and what's part of none. An initiative whose ID is
 // one of them can't be chosen on its own.
 // docqet:tradeoff capability:initiative-scope#any-and-none-are-reserved
@@ -25,33 +33,40 @@ const (
 	NoInitiative  = "none"
 )
 
-// Narrow narrows each project's state to the lens, before the states are
+// Narrow narrows each project's state to the scope, before the states are
 // combined, so everything worked out from the result counts only what's in
 // it. A capability is in when it's part of the initiative, if one is chosen,
 // part of at least one, for AnyInitiative, or part of none, for NoInitiative,
-// and in a feature within one of the areas, if any are. That's decided across
+// in a feature within one of the areas, if any are, in one of the features,
+// if any are, and solves a problem one of the personas has, if any are.
+// That's decided across
 // every project first, since projects contribute to the same docs: a
 // capability is part of an initiative when any contribution says so, and a
 // feature is in an area when any project's feature doc names it. A persona is
 // in when the initiative names them, or when any does, or, for no
 // initiative, when none does or a capability that's in solves a problem
-// they have, and has a problem a capability that's in solves, if areas are. A feature is in when a
+// they have, and has a problem a capability that's in solves, if areas or
+// features are. Personas chosen keep only themselves, still within the
+// initiative and the areas or features, if any are. A feature is in when a
 // capability in it is in, an area when such a feature names it, and a
-// problem when a capability in it solves it, in any project. A mechanism or
+// problem when a capability in it solves it, in any project, and, with
+// personas chosen, one of them has it. A mechanism or
 // component is in when a capability that's in relies on it, with the bigger
 // components it's within and its archetype, and a finding when what it's
 // about is. It returns new
-// states and never changes the ones it's given. With nothing in the lens, it
+// states and never changes the ones it's given. With nothing in the scope, it
 // returns them as they are.
 // docqet:implements capability:initiative-scope
 // docqet:implements capability:area-scope
-func Narrow(states []*state.State, lens Lens) []*state.State {
-	if lens.Initiative == "" && len(lens.Areas) == 0 {
+// docqet:implements capability:feature-scope
+// docqet:implements capability:persona-scope
+func Narrow(states []*state.State, sc Scope) []*state.State {
+	if sc.empty() {
 		return states
 	}
-	initiative := state.DocRef(state.TypeInitiative, lens.Initiative)
+	initiative := state.DocRef(state.TypeInitiative, sc.Initiative)
 	chosenAreas := map[string]bool{}
-	for _, a := range lens.Areas {
+	for _, a := range sc.Areas {
 		chosenAreas[state.DocRef(state.TypeArea, a)] = true
 	}
 	inAreas := map[string]bool{}
@@ -59,6 +74,23 @@ func Narrow(states []*state.State, lens Lens) []*state.State {
 		for _, f := range st.Features {
 			if f.Area != nil && chosenAreas[state.DocRef(state.TypeArea, idOf(*f.Area))] {
 				inAreas[state.DocRef(state.TypeFeature, f.ID)] = true
+			}
+		}
+	}
+	chosenFeatures := map[string]bool{}
+	for _, f := range sc.Features {
+		chosenFeatures[state.DocRef(state.TypeFeature, f)] = true
+	}
+	chosenPersonas := map[string]bool{}
+	for _, p := range sc.Personas {
+		chosenPersonas[state.DocRef(state.TypePersona, p)] = true
+	}
+	// The problems the personas chosen have, in any project.
+	theirs := map[string]bool{}
+	for _, st := range states {
+		for _, pr := range st.Problems {
+			if slices.ContainsFunc(pr.Personas, func(raw string) bool { return chosenPersonas[state.DocRef(state.TypePersona, idOf(raw))] }) {
+				theirs[state.DocRef(state.TypeProblem, pr.ID)] = true
 			}
 		}
 	}
@@ -71,7 +103,7 @@ func Narrow(states []*state.State, lens Lens) []*state.State {
 		}
 	}
 	partOf := func(c state.Capability) bool {
-		switch lens.Initiative {
+		switch sc.Initiative {
 		case "":
 			return true
 		case AnyInitiative:
@@ -88,6 +120,12 @@ func Narrow(states []*state.State, lens Lens) []*state.State {
 				continue
 			}
 			if len(chosenAreas) > 0 && (c.Feature == nil || !inAreas[state.DocRef(state.TypeFeature, idOf(*c.Feature))]) {
+				continue
+			}
+			if len(chosenFeatures) > 0 && (c.Feature == nil || !chosenFeatures[state.DocRef(state.TypeFeature, idOf(*c.Feature))]) {
+				continue
+			}
+			if len(chosenPersonas) > 0 && !slices.ContainsFunc(c.Solves, func(raw string) bool { return theirs[state.DocRef(state.TypeProblem, idOf(raw))] }) {
 				continue
 			}
 			kept[state.DocRef(state.TypeCapability, c.ID)] = true
@@ -116,7 +154,24 @@ func Narrow(states []*state.State, lens Lens) []*state.State {
 			}
 		}
 	}
-	personas := personasIn(states, lens.Initiative, len(chosenAreas) > 0, problems)
+	personas := personasIn(states, sc.Initiative, len(chosenAreas) > 0 || len(chosenFeatures) > 0, problems)
+	if len(chosenPersonas) > 0 {
+		// A persona chosen stays even when nothing serves them yet, unless
+		// the initiative, areas or features leave them out.
+		narrowed := sc.Initiative != "" || len(chosenAreas) > 0 || len(chosenFeatures) > 0
+		mine := map[string]bool{}
+		for p := range chosenPersonas {
+			if !narrowed || personas[p] {
+				mine[p] = true
+			}
+		}
+		personas = mine
+		for pr := range problems {
+			if !theirs[pr] {
+				delete(problems, pr)
+			}
+		}
+	}
 	in := keep{capabilities: kept, personas: personas, problems: problems, features: features, areas: areas}
 	out := make([]*state.State, 0, len(states))
 	for _, st := range states {
@@ -166,7 +221,7 @@ func Narrow(states []*state.State, lens Lens) []*state.State {
 	return out
 }
 
-// narrowTechnical leaves, in states already narrowed to a lens, only the
+// narrowTechnical leaves, in states already narrowed to a scope, only the
 // technical docs something in it relies on: a mechanism or component a
 // capability left in relies on, in any project, the bigger components those
 // are within, and the archetypes they are. The gaps and tradeoffs on those
@@ -222,7 +277,7 @@ func narrowTechnical(states []*state.State) {
 	}
 }
 
-// narrowFindings leaves, in states already narrowed to a lens, only the
+// narrowFindings leaves, in states already narrowed to a scope, only the
 // findings about something in it: those whose subject is a doc still in any
 // project, or that name a capability left in, and those about no doc, such
 // as a file whose frontmatter can't be read.
@@ -287,9 +342,9 @@ func narrowFindings(states []*state.State, kept map[string]bool) {
 	}
 }
 
-// personasIn is the personas a lens keeps, by reference: those the
+// personasIn is the personas a scope keeps, by reference: those the
 // initiative names, or any initiative names, or, for no initiative, those
-// no initiative names and those with one of problems, when the lens is by
+// no initiative names and those with one of problems, when the scope is by
 // initiative, who have one of problems, when areas are chosen.
 func personasIn(states []*state.State, initiative string, byArea bool, problems map[string]bool) map[string]bool {
 	inSome := map[string]bool{}
@@ -343,7 +398,7 @@ func personasIn(states []*state.State, initiative string, byArea bool, problems 
 	return both
 }
 
-// keep is what's in a lens, by reference, across every project.
+// keep is what's in a scope, by reference, across every project.
 type keep struct {
 	capabilities, personas, problems, features, areas map[string]bool
 }

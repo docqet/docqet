@@ -1619,6 +1619,28 @@ components:
       schema:
         type: string
         example: guest-stays,payments
+    Feature:
+      name: feature
+      in: query
+      required: false
+      description: >-
+        Show only what's in these features, by ID, comma-separated. With any
+        other narrowing, only what's in all of them.
+      schema:
+        type: string
+        example: front-desk
+    Persona:
+      name: persona
+      in: query
+      required: false
+      description: >-
+        Show only what serves these personas, by ID, comma-separated: the
+        capabilities that solve a problem one of them has, with those
+        personas and their problems. With any other narrowing, only what's
+        in all of them.
+      schema:
+        type: string
+        example: front-desk-clerk
     For:
       name: for
       in: query

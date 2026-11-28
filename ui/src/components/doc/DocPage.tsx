@@ -1,4 +1,5 @@
 import { Fragment, useEffect, useRef, type ReactNode } from "react";
+import { ScopeTo } from "../shell/ScopeNote";
 import Box from "@mui/material/Box";
 import type { Theme } from "@mui/material/styles";
 import type { SystemStyleObject } from "@mui/system";
@@ -11,7 +12,7 @@ import { TECHNICAL_NAMES, NAMES, type ExploreKind } from "../names";
 import { ConstraintIcon, AreaIcon, ProblemIcon } from "../names";
 import { PersonaAvatar, personaNameAndRole } from "../Personas";
 import { ProjectIcon } from "../shell/ProductPicker";
-import { InitiativeIcon } from "../shell/Lenses";
+import { InitiativeIcon } from "../shell/Scope";
 import { InitiativeTags } from "../Initiatives";
 import {
   areaName,
@@ -152,7 +153,8 @@ export function DocView({ title, route, children }: { title: string; route: Rout
 /*
  * The top of a doc's page: where it is, as a trail of links, its kind, name
  * and the mark beside it, what it is in a sentence, its figures, and any
- * contradictions. Where several sources say what it is, each says so on its
+ * contradictions. An area, feature, persona or initiative offers to scope
+ * every page to it. Where several sources say what it is, each says so on its
  * first tab, so there's no one sentence here.
  */
 export function DocHeader({
@@ -215,6 +217,7 @@ export function DocHeader({
         marks={marks}
         lede={single && doc.description ? doc.description : undefined}
         stats={stats}
+        actions={kind === "area" || kind === "feature" || kind === "persona" || kind === "initiative" ? <ScopeTo kind={kind} id={doc.id} /> : undefined}
       />
       {under}
       {/* A contradiction, as a callout of its own, under the header and over the tabs. */}

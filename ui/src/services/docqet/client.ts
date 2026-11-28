@@ -7,8 +7,11 @@
  * internal/handlers/http/resources.go defines them.
  */
 
-/* What a read shows of a product: some of its projects, or all of them, one initiative, what's in any or none, or everything, and some areas, or every one. */
-export type Showing = { product: string; projects: string[]; initiative: string | null; areas: string[] };
+/* What a read shows of a product: some of its projects, or all of them, one initiative, what's in any or none, or everything, and some areas, features and personas, or every one of each. */
+export type Showing = { product: string; projects: string[]; initiative: string | null; areas: string[]; features: string[]; personas: string[] };
+
+/* A read of the whole product, through no scope, such as to choose a scope from. */
+export const wholeProduct = (product: string): Showing => ({ product, projects: [], initiative: null, areas: [], features: [], personas: [] });
 
 const base = "./api/v1";
 
@@ -18,6 +21,8 @@ function query(showing: Showing, extra: Record<string, string> = {}): string {
   if (showing.projects.length) params.set("project", showing.projects.join(","));
   if (showing.initiative) params.set("initiative", showing.initiative);
   if (showing.areas.length) params.set("area", showing.areas.join(","));
+  if (showing.features.length) params.set("feature", showing.features.join(","));
+  if (showing.personas.length) params.set("persona", showing.personas.join(","));
   for (const [k, v] of Object.entries(extra)) if (v) params.set(k, v);
   return params.size ? `?${params}` : "";
 }

@@ -21,3 +21,10 @@ narrow the same way: a mechanism or component stays when something left in
 relies on it, its gaps and tradeoffs with it, and a finding stays when what
 it's about does. An initiative stays when something left in is part of it,
 and nothing names one that doesn't.
+
+Anyone looking at one area, or one initiative, can see everything through
+it alone, and take it out again once they do. While areas, features,
+personas or an initiative are chosen, the list of that kind holds only
+those chosen and says how to see them all again, and whatever the scope
+doesn't change, such as what Docqet's own words mean, says so rather than
+seeming to ignore it.

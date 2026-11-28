@@ -3,14 +3,14 @@ docqet: component
 id: steps-page
 name: Steps page
 description: >-
-  Steps, `ui/src/pages/steps`: what would raise readiness most, through
-  the lenses, grouped by kind, each kind most first.
+  Steps, `ui/src/pages/steps`: what would raise readiness most, within
+  the scope, grouped by kind, each kind most first.
 within: component:ui
 serves: [capability:steps]
 ---
 
 It answers "what should we do next, and how much would it help?" for
-whatever the lenses leave showing, and has no filter of its own. It shows
+whatever the scope leaves showing, and has no filter of its own. It shows
 only the steps, not every open gap and decision: those are on the pages of
 what they're on. A doc page's rolled-up step opens it with `?for=` naming
 that doc as well as `?in=`, so the figures stay that doc's.

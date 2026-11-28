@@ -3,7 +3,7 @@ import type { Theme } from "@mui/material/styles";
 import type { SystemStyleObject } from "@mui/system";
 import Tooltip from "@mui/material/Tooltip";
 import { docHref } from "../routes";
-import { InitiativeIcon } from "./shell/Lenses";
+import { InitiativeIcon } from "./shell/Scope";
 import { find, initiativesShowing, type Capability, type DocqetState } from "../state";
 
 /*

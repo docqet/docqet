@@ -17,6 +17,8 @@ get:
     - $ref: "../../schemas.yml#/components/parameters/ProjectsShown"
     - $ref: "../../schemas.yml#/components/parameters/Initiative"
     - $ref: "../../schemas.yml#/components/parameters/Area"
+    - $ref: "../../schemas.yml#/components/parameters/Feature"
+    - $ref: "../../schemas.yml#/components/parameters/Persona"
     - $ref: "../../schemas.yml#/components/parameters/For"
     - $ref: "../../schemas.yml#/components/parameters/In"
   responses:

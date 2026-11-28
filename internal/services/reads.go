@@ -80,11 +80,14 @@ func (s *ReadService) Products(ctx context.Context) ([]ProductSummary, error) {
 // the product's projects. Initiative, when set, shows only what's part of
 // it, as the initiative concept says, or, as combine.AnyInitiative or
 // combine.NoInitiative, only what's part of any initiative, or of none. Areas, when set, shows only what's in
-// those areas. Set together, it shows what's in all of them.
+// those areas, Features only what's in those features, and Personas only
+// what serves those personas. Set together, it shows what's in all of them.
 type Scope struct {
 	Projects   []string
 	Initiative string
 	Areas      []string
+	Features   []string
+	Personas   []string
 }
 
 // View is a product as one read shows it: its projects' states, narrowed to
@@ -97,7 +100,7 @@ type View struct {
 
 // View returns a product put together within scope, or ErrProductNotFound,
 // or ErrInvalidScope for a project that isn't the product's, or an
-// initiative or area that isn't showing.
+// initiative, area, feature or persona that isn't showing.
 func (s *ReadService) View(ctx context.Context, product string, scope Scope) (*View, error) {
 	products, err := s.Products(ctx)
 	if err != nil {
@@ -126,7 +129,21 @@ func (s *ReadService) View(ctx context.Context, product string, scope Scope) (*V
 			return nil, fmt.Errorf("%w: %s isn't showing", ErrInvalidScope, state.DocRef(state.TypeArea, a))
 		}
 	}
-	states = combine.Narrow(states, combine.Lens{Initiative: scope.Initiative, Areas: scope.Areas})
+	for _, f := range scope.Features {
+		if !slices.ContainsFunc(states, func(st *state.State) bool {
+			return slices.ContainsFunc(st.Features, func(x state.Feature) bool { return x.ID == f })
+		}) {
+			return nil, fmt.Errorf("%w: %s isn't showing", ErrInvalidScope, state.DocRef(state.TypeFeature, f))
+		}
+	}
+	for _, p := range scope.Personas {
+		if !slices.ContainsFunc(states, func(st *state.State) bool {
+			return slices.ContainsFunc(st.Personas, func(x state.Persona) bool { return x.ID == p })
+		}) {
+			return nil, fmt.Errorf("%w: %s isn't showing", ErrInvalidScope, state.DocRef(state.TypePersona, p))
+		}
+	}
+	states = combine.Narrow(states, combine.Scope{Initiative: scope.Initiative, Areas: scope.Areas, Features: scope.Features, Personas: scope.Personas})
 	v := &View{Product: combine.Combine(states), States: states}
 	switch scope.Initiative {
 	case "", combine.AnyInitiative, combine.NoInitiative:

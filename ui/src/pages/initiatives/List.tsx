@@ -8,7 +8,7 @@ import TableRow from "@mui/material/TableRow";
 import { Term } from "../../components/term/Term";
 import { ReadinessMark } from "../../components/Readiness";
 import { docHref, type Route } from "../../routes";
-import { InitiativeIcon } from "../../components/shell/Lenses";
+import { InitiativeIcon } from "../../components/shell/Scope";
 import { Empty, PageHeader, View } from "../../components/shell/layout";
 import { capabilitiesById, find, gapsById, initiativesShowing, type Capability, type DocqetState, type Initiative } from "../../state";
 import { GapsCell, NameLink, Num, numSx, wideOnlySx } from "../../components/indexParts";

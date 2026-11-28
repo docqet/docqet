@@ -28,7 +28,7 @@ DOCQET_API=http://localhost:8090 npm run dev  # or another server, such as make 
 ### How it's laid out
 
 A bar across the top says where you are and finds anything: the product and
-its lenses, search, and the glossary of Docqet's words. A nav down the side
+its scope, search, and the glossary of Docqet's words. A nav down the side
 picks which question you're asking. It groups the sections by the space what
 they show is in, so reading down goes from why the software exists to what
 it does and how it's built, then to where it stands. The overview and the
@@ -58,25 +58,30 @@ tabs, each answering one question about it, kept in the address as
 Every link opens in the same tab, so back returns, and the product, the
 projects and the initiative showing ride along in the address.
 
-Lenses, in the top bar, chooses by initiative: Everything, what's part of
-any initiative, what's in none, or one initiative. It's hidden when the
-product has no initiatives. Showing one, every page shows only its
-capabilities and personas, every number counts only those, and
-`?scope=<initiative-id>` in the address says which, or `?scope=any` and
-`?scope=none` for the other two. Switching product goes
-back to Everything. Wherever a capability or persona is shown, tags name the
+Scope, in the top bar, narrows the whole product: by initiative
+(everything, what's part of any, what's in none, or one), and to some
+areas, features, personas and projects. Each part that's on is a chip
+beside it with a × to take it off. Every page shows only what's in all of
+it, every number counts only that, and the address says which:
+`?scope=<initiative-id>` (or `any`, `none`), `&areas=`, `&features=` and
+`&personas=`, comma lists. Switching product clears it. An area's,
+feature's, persona's or initiative's page has "Scope to this" in its
+header, and says "In scope" once it's the only one of its kind chosen. Wherever a capability or persona is shown, tags name the
 initiatives it's part of, and a feature, area, rule, concept, mechanism,
 component or gap shows those of its capabilities.
 
-Every page respects the lenses, the projects, the initiative and the areas
-showing, not just its numbers. The server leaves out whatever they leave
+Every page respects the scope, not just its numbers, and
+`scopeRelation` in `src/scope.ts` says how each one relates to it: most are
+narrowed; Personas and Initiatives list only those chosen while that kind
+is in the scope, and say how to see them all; the glossary is the same
+whatever's in scope, so its chips fade and it says so. The server leaves out whatever they leave
 nothing of, the mechanisms and components nothing left in relies on, their
 gaps and tradeoffs, and the findings about docs that went, so a list never
-shows a row the lenses rule out. Initiatives are always read, so the lens can
-offer each, but the Initiatives page, the nav's count, search, the Steps
-picker and the tags name only those the lenses leave something of: through
-one initiative, only it. A doc's page the lenses rule out says so, and links
-to the same page through no lens, or, for another initiative, to looking
+shows a row the scope rules out. Initiatives are always read, so the scope
+can offer each, but the Initiatives page, the nav's count, search, the Steps
+picker and the tags name only those the scope leaves something of: through
+one initiative, only it. A doc's page the scope rules out says so, and links
+to the same page with no scope, or, for another initiative, to looking
 through it.
 
 On the map, clicking something opens a small peek beside the canvas: what it

@@ -69,8 +69,9 @@ tags:
       What a product's projects define, put together, with the figures worked
       out for it: what the UI reads. Every route but the list of products
       takes `?project=`, to show only some of the product's projects,
-      `?initiative=`, to show only what's part of one, and `?area=`, to show
-      only what's in some areas.
+      `?initiative=`, to show only what's part of one, `?area=`, to show
+      only what's in some areas, `?feature=`, to show only what's in some
+      features, and `?persona=`, to show only what serves some personas.
 paths:
   /readyz:
     $ref: "./paths/health/readyz.yml"

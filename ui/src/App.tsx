@@ -37,8 +37,12 @@ import { ReadError, useDelayed } from "./components/ReadFallback";
 import { ShellSkeleton } from "./components/shell/ShellSkeleton";
 import { loadProduct, useRead } from "./model";
 import { listProducts, type ProductResource } from "./services/docqet/products";
-import { scopeOf } from "./scope";
+import { SCOPE_PARAM, scopeOf, type ScopeKind } from "./scope";
 import { listAreas } from "./services/docqet/areas";
+import { listFeatures } from "./services/docqet/features";
+import { listPersonas } from "./services/docqet/personas";
+import { wholeProduct } from "./services/docqet/client";
+import type { ScopeChoice } from "./components/shell/Scope";
 import Shell from "./components/shell/Shell";
 import type { DocqetState, Product } from "./state";
 
@@ -58,9 +62,9 @@ const choiceOf = (p: ProductResource): ProductChoice => ({
 /*
  * Docqet: one product's projects at a time, in the shell's frame, at the view
  * or doc page the address names, all of it read from the server's API. The
- * page can be seen through lenses: some of the product's projects, by
- * initiative and some areas. The address says which, and the server narrows
- * what it serves to them.
+ * page can be seen through a scope: some of the product's projects, by
+ * initiative, and some areas, features and personas. The address says
+ * which, and the server narrows what it serves to it.
  */
 export default function App() {
   const search = useSearch();
@@ -89,14 +93,19 @@ export default function App() {
   }, [product, wanted]);
   /* Some of the product's projects, or all of them, as the server is asked for them. */
   const projects = chosen.length === product?.projects.length ? "" : chosen.join(",");
-  const { initiative, areas } = scope;
-  const loaded = useRead(product ? `${product.id}|${projects}|${initiative ?? ""}|${areas.join(",")}` : null, (signal) =>
-    loadProduct({ product: product!.id, projects: projects ? projects.split(",") : [], initiative, areas }, signal),
+  const { initiative, areas, features, personas } = scope;
+  const loaded = useRead(
+    product ? `${product.id}|${projects}|${initiative ?? ""}|${areas.join(",")}|${features.join(",")}|${personas.join(",")}` : null,
+    (signal) => loadProduct({ product: product!.id, projects: projects ? projects.split(",") : [], initiative, areas, features, personas }, signal),
   );
-  /* Every area of the product, through no lens, to choose areas from: once some are chosen, what's read holds only those. Only the projects showing offer theirs. */
-  const areaChoices = useRead(product ? `areas|${product.id}` : null, (signal) =>
-    listAreas({ product: product!.id, projects: [], initiative: null, areas: [] }, signal),
-  ).data;
+  /*
+   * Every area, feature and persona of the product, through no scope, to
+   * choose a scope from: once some are chosen, what's read holds only those.
+   * Only the projects showing offer theirs.
+   */
+  const areaChoices = useRead(product ? `areas|${product.id}` : null, (signal) => listAreas(wholeProduct(product!.id), signal)).data;
+  const featureChoices = useRead(product ? `features|${product.id}` : null, (signal) => listFeatures(wholeProduct(product!.id), signal)).data;
+  const personaChoices = useRead(product ? `personas|${product.id}` : null, (signal) => listPersonas(wholeProduct(product!.id), signal)).data;
   /*
    * What shows: the product as read for what's showing, or, while another
    * set of its projects or another initiative is read, what was showing
@@ -121,11 +130,16 @@ export default function App() {
     if (productId !== product?.id) for (const key of [...params.keys()]) if (key !== "view") params.delete(key);
     params.delete("product");
     params.delete("project");
-    /* An area chosen that none of the projects left has goes, since the server would refuse it. */
+    /* An area, feature or persona chosen that none of the projects left has goes, since the server would refuse it. */
     const left = new Set(projects.length ? projects : of.projects.map((p) => p.id));
-    const kept = areas.filter((id) => areaChoices?.find((a) => a.id === id)?.from.some((c) => left.has(c.project)) ?? true);
-    if (productId === product?.id && kept.length) params.set("areas", kept.join(","));
-    else params.delete("areas");
+    const prune = (param: string, ids: string[], all: { id: string; from: { project: string }[] }[] | null | undefined) => {
+      const kept = ids.filter((id) => all?.find((a) => a.id === id)?.from.some((c) => left.has(c.project)) ?? true);
+      if (productId === product?.id && kept.length) params.set(param, kept.join(","));
+      else params.delete(param);
+    };
+    prune(SCOPE_PARAM.area, areas, areaChoices);
+    prune(SCOPE_PARAM.feature, features, featureChoices);
+    prune(SCOPE_PARAM.persona, personas, personaChoices);
     if (products.length > 1) params.set("product", productId);
     if (projects.length) params.set("project", projects.join(","));
     navigate(params.size ? `?${params}` : window.location.pathname);
@@ -163,6 +177,13 @@ export default function App() {
   }
   if (!state || !product) return slow ? <ShellSkeleton /> : null;
 
+  const inChosen = (d: { from: { project: string }[] }) => d.from.some((c) => chosen.includes(c.project));
+  const areaName = (id: string | null) => (id ? (areaChoices?.find((a) => a.id === id)?.name ?? id) : undefined);
+  const choices: Record<ScopeKind, ScopeChoice[]> = {
+    area: (areaChoices ?? []).filter(inChosen).map((a) => ({ id: a.id, name: a.name, hint: a.description || "Area" })),
+    feature: (featureChoices ?? []).filter(inChosen).map((f) => ({ id: f.id, name: f.name, hint: areaName(f.area) ?? "Feature" })),
+    persona: (personaChoices ?? []).filter(inChosen).map((p) => ({ id: p.id, name: p.name, hint: p.role || p.title || "Persona" })),
+  };
   /* Keyed by the product's projects, so each product has a canvas of its own and a different set starts it afresh. */
   const layoutKey = product.projects.map((p) => p.id).join(",");
   return (
@@ -171,7 +192,7 @@ export default function App() {
       product={product}
       products={products}
       scope={scope}
-      areas={(areaChoices ?? []).filter((a) => a.from.some((c) => chosen.includes(c.project)))}
+      choices={choices}
       route={route}
       onProduct={(id) => choose(id)}
       onProjects={(ids) => choose(product.id, ids)}

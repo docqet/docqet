@@ -1,6 +1,6 @@
 import type { Showing } from "./services/docqet/client";
 import { STABILITY_LEVEL_IDS, type StabilityLevelId } from "./components/stability/stability";
-import { ANY_INITIATIVE, NO_INITIATIVE } from "./scope";
+import { ANY_INITIATIVE, NO_INITIATIVE, SCOPE_PARAMS } from "./scope";
 
 /*
  * What the pages hold about the product showing (DocqetState): each doc, put
@@ -500,14 +500,14 @@ export const areaOfCapability = (state: DocqetState, capability: Capability) =>
 export const capabilitiesById = (state: DocqetState, ids: string[]) => ids.flatMap((id) => find(state.capabilities, id) ?? []);
 
 /*
- * The initiatives the lenses leave something of: every one through no
- * initiative or area lens, only the one showing through one initiative, or
- * else those with a capability showing. Every initiative is still read
- * whatever the lenses, so the lens can offer each.
+ * The initiatives the scope leaves something of: every one through no
+ * scope, only the one showing through one initiative, or else those with a
+ * capability showing. Every initiative is still read whatever the scope, so
+ * the scope can offer each.
  */
 export function initiativesShowing(state: DocqetState): Initiative[] {
-  const { initiative, areas } = state.showing;
-  if (!initiative && !areas.length) return state.initiatives;
+  const { initiative, areas, features, personas } = state.showing;
+  if (!initiative && !areas.length && !features.length && !personas.length) return state.initiatives;
   if (initiative && initiative !== ANY_INITIATIVE && initiative !== NO_INITIATIVE) return state.initiatives.filter((i) => i.id === initiative);
   return state.initiatives.filter((i) => i.capabilities.some((id) => find(state.capabilities, id)));
 }
@@ -996,7 +996,7 @@ const PAGE_KINDS: Exclude<PageAt["kind"], "gaps">[] = [
 function showingParams(): URLSearchParams {
   const now = new URLSearchParams(window.location.search);
   const params = new URLSearchParams();
-  for (const key of ["product", "project", "scope", "areas"]) {
+  for (const key of ["product", "project", ...SCOPE_PARAMS]) {
     const value = now.get(key);
     if (value) params.set(key, value);
   }

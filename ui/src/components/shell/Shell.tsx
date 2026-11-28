@@ -21,8 +21,8 @@ import Logo from "./Logo";
 import { PersonaIcon } from "../Personas";
 import { ConstraintIcon, ProblemIcon } from "../names";
 import ProductPicker, { type ProductChoice } from "./ProductPicker";
-import Lenses, { InitiativeIcon, type AreaChoice } from "./Lenses";
-import type { Scope } from "../../scope";
+import ScopePicker, { InitiativeIcon, type ScopeChoice } from "./Scope";
+import { scopeRelation, type Scope, type ScopeKind } from "../../scope";
 import { followLink, navigate, sectionHref, sectionOf, docHref, type Route, type Section } from "../../routes";
 import Search, { type Selection } from "./Search";
 import { failingFindings, initiativesShowing, pageHref, type DocqetState, type Product } from "../../state";
@@ -31,12 +31,12 @@ import { GapIcon } from "../left/LeftMark";
 
 /*
  * Every view's frame: a bar across the top that says where the reader is and
- * lets them find anything (the product, the lenses it's seen through,
+ * lets them find anything (the product, the scope it's seen through,
  * search, the glossary), a nav down the side for which question they're asking, and the
  * view itself filling the rest. The view scrolls on its own, so the bar and
  * nav stay put. Below md the nav folds into a drawer, opened from a button at
  * the start of the bar, and on a phone the bar wraps, putting the product and
- * its lenses on a line of their own. Clicks on in-app links anywhere inside
+ * its scope on a line of their own. Clicks on in-app links anywhere inside
  * move without reloading.
  */
 export default function Shell({
@@ -44,7 +44,7 @@ export default function Shell({
   product,
   products,
   scope,
-  areas,
+  choices,
   route,
   onProduct,
   onProjects,
@@ -54,8 +54,8 @@ export default function Shell({
   product: Product;
   products: ProductChoice[];
   scope: Scope;
-  /* Every area of the product, to choose areas to see it through. */
-  areas: AreaChoice[];
+  /* Every area, feature and persona of the product, to choose a scope from. */
+  choices: Record<ScopeKind, ScopeChoice[]>;
   route: Route;
   onProduct: (id: string) => void;
   onProjects: (ids: string[]) => void;
@@ -109,7 +109,15 @@ export default function Shell({
         <Box component="span" aria-hidden sx={{ display: { xs: "none", sm: "block" }, width: "1px", height: 22, bgcolor: "divider" }} />
         <Box sx={{ order: { xs: 1, sm: 0 }, flexBasis: { xs: "100%", sm: "auto" }, display: "flex", alignItems: "center", gap: 2, minWidth: 0 }}>
           <ProductPicker product={product} products={products} onProduct={onProduct} />
-          <Lenses scope={scope} initiatives={state.initiatives} areas={areas} product={product} showing={state.projects} onProjects={onProjects} />
+          <ScopePicker
+            scope={scope}
+            initiatives={state.initiatives}
+            choices={choices}
+            product={product}
+            showing={state.projects}
+            relation={scopeRelation(route)}
+            onProjects={onProjects}
+          />
         </Box>
         <Box sx={{ flex: 1, display: "flex", justifyContent: { xs: "flex-end", sm: "center" }, minWidth: 0 }}>
           <Search state={state} all={product.projects} onSelect={select} />

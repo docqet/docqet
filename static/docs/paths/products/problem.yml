@@ -15,6 +15,8 @@ get:
     - $ref: "../../schemas.yml#/components/parameters/ProjectsShown"
     - $ref: "../../schemas.yml#/components/parameters/Initiative"
     - $ref: "../../schemas.yml#/components/parameters/Area"
+    - $ref: "../../schemas.yml#/components/parameters/Feature"
+    - $ref: "../../schemas.yml#/components/parameters/Persona"
   responses:
     "200":
       description: The problem.
