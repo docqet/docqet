@@ -2,7 +2,7 @@ import SpaceDashboardOutlinedIcon from "@mui/icons-material/SpaceDashboardOutlin
 import { type ReactNode } from "react";
 import BoltOutlinedIcon from "@mui/icons-material/BoltOutlined";
 import ExtensionOutlinedIcon from "@mui/icons-material/ExtensionOutlined";
-import GavelOutlinedIcon from "@mui/icons-material/GavelOutlined";
+import LockOutlinedIcon from "@mui/icons-material/LockOutlined";
 import HubOutlinedIcon from "@mui/icons-material/HubOutlined";
 import ReportOutlinedIcon from "@mui/icons-material/ReportOutlined";
 import WidgetsOutlinedIcon from "@mui/icons-material/WidgetsOutlined";
@@ -41,7 +41,7 @@ export function ProblemIcon({ size = 16 }: { size?: number }) {
 
 /* A constraint's mark, wherever one is named. */
 export function ConstraintIcon({ size = 16 }: { size?: number }) {
-  return <GavelOutlinedIcon sx={{ fontSize: size, flex: "none", color: "constraint.main" }} />;
+  return <LockOutlinedIcon sx={{ fontSize: size, flex: "none", color: "constraint.main" }} />;
 }
 
 /* An area's mark, wherever one is named. */
