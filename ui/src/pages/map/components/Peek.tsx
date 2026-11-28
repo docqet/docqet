@@ -268,6 +268,7 @@ export default function Peek({
         <Standing
           coloring={coloring}
           onColoring={onColoring}
+          labels={at.kind === "capability" ? { stability: "Stability" } : undefined}
           marks={{
             readiness: <ReadinessMark readiness={readiness} of={`Readiness ${at.kind === "persona" ? "for" : "of"} ${s.name}`} inButton />,
             stability: s.mark,
@@ -386,27 +387,42 @@ export default function Peek({
  * colored by is picked out, so the peek reads with the canvas; each of the
  * others colors them by itself.
  */
-function Standing({ coloring, onColoring, marks }: { coloring: Coloring; onColoring: (coloring: Coloring) => void; marks: Record<Coloring, ReactNode> }) {
+function Standing({
+  coloring,
+  onColoring,
+  marks,
+  labels,
+}: {
+  coloring: Coloring;
+  onColoring: (coloring: Coloring) => void;
+  marks: Record<Coloring, ReactNode>;
+  /* A cell's own name where it isn't the coloring's: a capability's maturity is its stability level, so it's called that. */
+  labels?: Partial<Record<Coloring, string>>;
+}) {
   return (
-    <Box role="group" aria-label="Where it stands" sx={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 0.75 }}>
-      {COLORINGS.map((l) => (
-        <Box
-          key={l.id}
-          component="button"
-          type="button"
-          sx={standingSx}
-          aria-pressed={coloring === l.id}
-          aria-label={coloring === l.id ? `${l.label}: the map is colored by it` : `Color the map by ${l.label.toLowerCase()}`}
-          onClick={() => onColoring(l.id)}
-        >
-          <Box component="span" sx={{ fontSize: 11.5, lineHeight: 1.3, fontWeight: 500, color: "text.secondary" }}>
-            {l.label}
+    /* Each column as wide as its longest word at least, such as "Experimental", the others giving up the room, so none spills out of its cell. */
+    <Box role="group" aria-label="Where it stands" sx={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(min-content, 1fr))", gap: 0.75 }}>
+      {COLORINGS.map((l) => {
+        const label = labels?.[l.id] ?? l.label;
+        return (
+          <Box
+            key={l.id}
+            component="button"
+            type="button"
+            sx={standingSx}
+            aria-pressed={coloring === l.id}
+            aria-label={coloring === l.id ? `${label}: the map is colored by it` : `Color the map by ${l.label.toLowerCase()}`}
+            onClick={() => onColoring(l.id)}
+          >
+            <Box component="span" sx={{ fontSize: 11.5, lineHeight: 1.3, fontWeight: 500, color: "text.secondary" }}>
+              {label}
+            </Box>
+            <Box component="span" sx={{ display: "flex", alignItems: "center", alignSelf: "stretch", minWidth: 0, minHeight: 24, "& > *": { minWidth: 0 } }}>
+              {marks[l.id]}
+            </Box>
           </Box>
-          <Box component="span" sx={{ display: "flex", alignItems: "center", alignSelf: "stretch", minWidth: 0, minHeight: 24, "& > *": { minWidth: 0 } }}>
-            {marks[l.id]}
-          </Box>
-        </Box>
-      ))}
+        );
+      })}
     </Box>
   );
 }
@@ -428,7 +444,11 @@ function LevelStanding({ level, of }: { level: StabilityLevelId; of: string }) {
         className="explore-level"
         sx={[{ display: "inline-flex", alignItems: "center", gap: 1, fontSize: 13.5, cursor: "help" }, levelColor(level)]}
       >
-        <Box component="span" sx={{ display: "inline-flex", alignItems: "center", gap: 0.75, fontWeight: 600 }}>
+        {/* Wraps its name under the Track when the cell is too narrow for both, as the stability word wraps under them. */}
+        <Box
+          component="span"
+          sx={{ display: "inline-flex", flexWrap: "wrap", alignItems: "center", columnGap: 0.75, rowGap: "2px", minWidth: 0, fontWeight: 600 }}
+        >
           <Box component="span" sx={{ display: "inline-flex", fontSize: 19 }}>
             <StabilityTrack level={level} />
           </Box>
@@ -450,7 +470,6 @@ const standingSx: SystemStyleObject<Theme> = {
   flexDirection: "column",
   alignItems: "flex-start",
   gap: "4px",
-  minWidth: 0,
   p: "7px 9px 8px",
   font: "inherit",
   textAlign: "left",
@@ -460,7 +479,14 @@ const standingSx: SystemStyleObject<Theme> = {
   borderColor: "divider",
   borderRadius: "7px",
   cursor: "pointer",
-  "& :is(.explore-level, .exposure-named, .readiness)": { flex: "0 1 auto", flexWrap: "wrap", rowGap: "2px", columnGap: 0.75, fontSize: 13 },
+  "& :is(.explore-level, .exposure-named, .readiness)": {
+    flex: "0 1 auto",
+    flexWrap: "wrap",
+    rowGap: "2px",
+    columnGap: 0.75,
+    fontSize: 13,
+    whiteSpace: "normal",
+  },
   "&:hover": { borderColor: "surface.borderStrong" },
   "&[aria-pressed=true]": { borderColor: "primary.main", bgcolor: "surface.accentSoft", cursor: "default" },
 };
