@@ -33,7 +33,9 @@ picks which question you're asking. The overview, the map, steps and findings
 span everything, so they come first, under no heading. Then the problem, why
 the software exists, then the solution in two parts: the product, what it
 does, and the technical side, how it's built. Each heading says which
-question it answers, so reading down goes from why to what to how. Each
+question it answers, so reading down goes from why to what to how: its
+"why", "what" or "how", underlined with dots, opens what that space holds
+and how it links to the others. The links carry no counts. Each
 part of the solution ends with its risks: a row that folds its gaps,
 decisions and tradeoffs, since each is scored as a risk, open while one of
 them is the page. They're the same three pages, each showing one side, as
@@ -135,7 +137,7 @@ parts and says so. The server leaves out whatever they leave
 nothing of, the mechanisms and components nothing left in relies on, their
 gaps and tradeoffs, and the findings about docs that went, so a list never
 shows a row the scope rules out. Initiatives are always read, so the scope
-can offer each, but the Initiatives page, the nav's count, search, the Steps
+can offer each, but the Initiatives page, search, the Steps
 picker and the tags name only those the scope leaves something of: through
 one initiative, only it. A doc's page the scope rules out says so, and links
 to the same page with no scope, or, for another initiative, to looking

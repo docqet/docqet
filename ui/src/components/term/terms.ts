@@ -12,6 +12,9 @@ export type TermId =
   | "capability"
   | "rule"
   | "concept"
+  | "problem-space"
+  | "solution-product"
+  | "solution-technical"
   | "persona"
   | "problem"
   | "constraint"
@@ -37,6 +40,8 @@ export type TermId =
   | "contradiction";
 
 export type TermEntry = {
+  /** What it's part of, above its name in its popover, such as "Solution space". */
+  within?: string;
   name: string;
   /** What it is, in a sentence or two. */
   means: string;
@@ -86,6 +91,26 @@ export const TERMS: Record<TermId, TermEntry> = {
     means:
       "What one of the product's words means: what it is, what it's made of, how it relates to other concepts and what states it moves through. A word that means two things is two concepts.",
     more: "A booking: “a guest's hold on one room for a stay”.",
+  },
+  "problem-space": {
+    name: "Problem space · Why",
+    means:
+      "Why the software exists: its personas, problems and constraints. The pain, who has it, and what any solution must keep to, in the words of the people who have it. It would still be true if the software didn't exist.",
+    more: "The rest is the solution space: its product side says what the software does about the why, its technical side how that's built. Links only point toward why, so a problem never names what solves it.",
+  },
+  "solution-product": {
+    within: "Solution space",
+    name: "Product · What",
+    means:
+      "What the software does, seen from outside, in the business's words: its areas, features, capabilities, rules, concepts and initiatives. The half of the solution anyone using it can see.",
+    more: "Each capability answers a why, naming the problems it solves, and stays the same however it's built. The how serves it, and the what never names the how.",
+  },
+  "solution-technical": {
+    within: "Solution space",
+    name: "Technical · How",
+    means:
+      "How the software is built, seen from inside, in the code's words: its mechanisms and components. The half of the solution nobody using it can tell.",
+    more: "Each mechanism and component names the capabilities it serves, the what, and could be rebuilt completely without changing them. The code points back at it.",
   },
   persona: {
     name: "Persona",
