@@ -45,10 +45,17 @@ doing, and when to stop, is for people to decide.
   maturity.
 - Promoting every capability in a feature or an area to its next level is
   one step too, where that's more than one capability.
-- Steps are grouped by kind: gaps to close, capabilities to promote and
-  decisions to answer, gaps and decisions marked as they are everywhere
-  else and promotions marked as a step up, and each kind most first. A
-  promotion names its levels, each in its level's color.
+- Every step is one of three kinds, named and marked the same wherever it
+  shows, so it's clear what would be done: a Promotion, marked as a step
+  up; a Gap; or a Decision, gaps and decisions marked as they are
+  everywhere else. A list of every step groups them by kind, under the
+  kind's name, each kind most first. A promotion names its levels, each in
+  its level's color, and a gap whether it's a product or a technical gap.
+- Where kinds are mixed, such as the few biggest steps, each step shows
+  only what's needed to choose between them: its kind, what it's about,
+  and how much it would add. What it's about is the capability it promotes
+  and the level it would reach, the gap or decision, or the part it rolls
+  up. The rest, such as what a gap is on, shows when it's pointed at.
 - Steps are rolled up by part, one level below what's being looked at:
   a product's or project's areas; an area's, a persona's or an
   initiative's features; a feature's capabilities; and a capability's own
@@ -67,6 +74,11 @@ doing, and when to stop, is for people to decide.
   each adding what it adds to what was being looked at, so they read the
   same as the step that was opened, and anyone can follow what holds
   readiness down to the single steps that would raise it.
+- Looking into a part keeps the way there: what the steps were first
+  opened from, and every part opened since, each leading back to its
+  steps. Whichever way a part was reached, through an area, a feature, a
+  persona, an initiative or anything else that cuts across them, it leads
+  back the same way, so nobody loses their place.
 - Each step shows one figure, how much it would add, drawn on readiness
   now as a bar, with what it would add carried on from the end of it.
   Pointing at a step shows the bar as it would be with the step taken.

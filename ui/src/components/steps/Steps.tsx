@@ -14,6 +14,7 @@ import { docHref, sectionHref } from "../../routes";
 import { find, nextLevel, subjectOf, type Capability, type Doc, type DocqetState, type Level, type Readiness, type Step } from "../../state";
 import { decisionHref } from "../Fields";
 import { readinessColor } from "../Readiness";
+import { visuallyHiddenSx } from "../indexParts";
 import { tabHref } from "../doc/DocPage";
 import { LeftMark, gapKind } from "../left/LeftMark";
 import { InlineMarkdown, plainText } from "../markdown/Markdown";
@@ -25,9 +26,11 @@ import { STABILITY, levelColor } from "../stability/stability";
  * Steps: what would make something more ready, and by how much, as the
  * server works them out with its readiness.
  *
- * They're grouped by kind, gaps to close, capabilities to promote and
- * decisions to answer, each marked as it is everywhere else, and each kind
- * most first. They're rolled up by part, one level below what's being
+ * They're of three kinds, Promotion, Gap and Decision, each named and
+ * marked the same wherever a step shows. A full list groups them by kind,
+ * each kind most first, under its name; where kinds are mixed, such as the
+ * map's peek, each row is tagged with its kind. They're rolled up by part,
+ * one level below what's being
  * looked at: an area's or a feature's gaps are one row, closing them all,
  * and so are its decisions and its promotions, so looking higher up shows a few
  * big steps rather than many small ones. Opening a rolled-up row looks
@@ -69,14 +72,18 @@ export function stepWords(s: Step): string {
 
 /* ——— Rows ——— */
 
-/* The three kinds of step, as their sections are headed. */
+/*
+ * The three kinds of step, Promotion, Gap and Decision, named and marked the
+ * same wherever a step shows: as a section's heading, or as a tag on a row
+ * among other kinds.
+ */
 type StepGroup = "gap" | "promotion" | "decision";
 const groupOf = (s: Step): StepGroup =>
   s.kind === "close" || s.kind === "close-several" ? "gap" : s.kind === "answer" || s.kind === "answer-several" ? "decision" : "promotion";
-const GROUPS: Record<StepGroup, { title: string; one: string; many: string }> = {
-  gap: { title: "Gaps to close", one: "gap", many: "gaps" },
-  promotion: { title: "Promotions", one: "promotion", many: "promotions" },
-  decision: { title: "Decisions to answer", one: "decision", many: "decisions" },
+const GROUPS: Record<StepGroup, { title: string; name: string; one: string; many: string }> = {
+  promotion: { title: "Promotions", name: "Promotion", one: "promotion", many: "promotions" },
+  gap: { title: "Gaps", name: "Gap", one: "gap", many: "gaps" },
+  decision: { title: "Decisions", name: "Decision", one: "decision", many: "decisions" },
 };
 
 /* Whether a step is several rolled into one, which opens into them. */
@@ -120,10 +127,12 @@ const keyOf = (s: Step) =>
  * A readiness's steps as rows: each part's, each kind rolled up into one,
  * and each step that spans more than one part. `forRef` is what the
  * readiness is of, as a reference, or null for everything showing; a
- * rolled-up row opens its part within it. Without `forRef`, a rolled-up row
- * opens nothing, and without `state`, no row says where it is.
+ * rolled-up row opens its part within it, after `trail`, the parts already
+ * opened to get here, so the way back keeps every one of them. Without
+ * `forRef`, a rolled-up row opens nothing, and without `state`, no row says
+ * where it is.
  */
-function rowsOf(state: DocqetState | null, readiness: Readiness, forRef: string | null | undefined): Row[] {
+function rowsOf(state: DocqetState | null, readiness: Readiness, forRef: string | null | undefined, trail: string[] = []): Row[] {
   const seen = new Set<string>();
   const rows: Row[] = [];
   for (const part of readiness.parts) {
@@ -135,7 +144,7 @@ function rowsOf(state: DocqetState | null, readiness: Readiness, forRef: string 
       rows.push({
         step,
         where: state ? whereOf(state, step) : null,
-        opens: rolled(step) && of && forRef !== undefined ? sectionHref("steps", { for: forRef, in: of }) : null,
+        opens: rolled(step) && of && forRef !== undefined ? sectionHref("steps", { for: forRef, in: [...trail, of].join(",") }) : null,
       });
     }
   }
@@ -235,11 +244,45 @@ export function WhereChip({ where }: { where: Where }) {
   );
 }
 
-/* A kind's mark, before its section's title: a gap's dotted circle, a decision's question mark, or a promotion's chevrons up, a level up. */
-function GroupMark({ group }: { group: StepGroup }) {
-  if (group === "gap") return <LeftMark kind="product-gap" size={16} decorative />;
-  if (group === "decision") return <LeftMark kind="decision" size={16} decorative />;
-  return <KeyboardDoubleArrowUpRoundedIcon aria-hidden sx={{ fontSize: 18, color: "text.primary" }} />;
+/* A kind's mark, before its name: a gap's dotted circle, a decision's question mark, or a promotion's chevrons up, a level up. */
+function GroupMark({ group, size = 16 }: { group: StepGroup; size?: number }) {
+  if (group === "gap") return <LeftMark kind="product-gap" size={size} decorative />;
+  if (group === "decision") return <LeftMark kind="decision" size={size} decorative />;
+  return <KeyboardDoubleArrowUpRoundedIcon aria-hidden sx={{ fontSize: size + 2, color: "text.primary" }} />;
+}
+
+/* Each kind's color, for its tag: gaps amber and decisions violet, as they're marked everywhere, and promotions in the text's color, their levels carrying color. */
+const TAG_COLOR: Record<StepGroup, "warning" | "primary" | "text"> = { gap: "warning", decision: "primary", promotion: "text" };
+
+/* A step's kind as a tag, for a row among other kinds: its mark and name, "Gap", on a tint of its color; "3 Gaps" for several rolled into one. */
+function KindTag({ group, count }: { group: StepGroup; count: number }) {
+  const { name, title } = GROUPS[group];
+  const color = TAG_COLOR[group];
+  return (
+    <Box
+      component="span"
+      sx={{
+        display: "inline-flex",
+        alignItems: "center",
+        gap: "4px",
+        flex: "none",
+        pl: "5px",
+        pr: "7px",
+        fontSize: 11,
+        fontWeight: 650,
+        lineHeight: "18px",
+        letterSpacing: "0.04em",
+        textTransform: "uppercase",
+        color: color === "text" ? "text.primary" : `${color}.main`,
+        bgcolor: (t) =>
+          `color-mix(in srgb, ${color === "text" ? t.vars.palette.text.primary : t.vars.palette[color].main} ${color === "text" ? 9 : 14}%, transparent)`,
+        borderRadius: "4px",
+      }}
+    >
+      <GroupMark group={group} size={12} />
+      {count > 1 ? `${count} ${title}` : name}
+    </Box>
+  );
 }
 
 /* ——— The bar ——— */
@@ -580,20 +623,23 @@ function GroupSection({ group, rows, now, here, limit }: { group: StepGroup; row
  * A readiness's steps, by kind, each kind's section ordered by the most
  * its biggest step adds. `forRef` is what the readiness is of, as a
  * reference, or null for everything showing, so a rolled-up row opens its
- * part within it; `here` is the doc a page is about, which a row needn't
- * name. With `limit`, each kind shows its first few. With none, a line
- * saying so, and never that anything is done.
+ * part within it, after `trail`, the parts opened to get here; `here` is
+ * the doc a page is about, which a row needn't name. With `limit`, each kind
+ * shows its first few. With none, a line saying so, and never that anything
+ * is done.
  */
 export function StepSections({
   state,
   readiness,
   forRef,
+  trail,
   here,
   limit,
 }: {
   state: DocqetState;
   readiness: Readiness;
   forRef: string | null;
+  trail?: string[];
   here?: Doc;
   limit?: number;
 }) {
@@ -604,7 +650,7 @@ export function StepSections({
         Nothing started yet, so there&rsquo;s no readiness to raise.
       </Box>
     );
-  const rows = rowsOf(state, readiness, forRef);
+  const rows = rowsOf(state, readiness, forRef, trail);
   if (!rows.length)
     return (
       <Box component="p" sx={lineSx}>
@@ -625,11 +671,14 @@ export function StepSections({
 }
 
 /*
- * A step's row trimmed to a narrow space, such as the map's peek: the same
- * parts as everywhere else, stacked rather than side by side. Where it is,
- * unless it's `here`; what it would do, with its quieter line; then the bar
- * of readiness with what it would add, the figure beside it, and the arrow
- * of one that opens. It lights the same way while pointed at.
+ * A step's row trimmed to a narrow space, such as the map's peek, where
+ * kinds are mixed: only what's needed to choose between them. Its kind's
+ * tag and what it's about, on one line: the capability it promotes, and the
+ * level it would reach, the gap or decision, or the part it rolls up. Under
+ * them, the bar of readiness with what it would add, the figure beside it,
+ * and the arrow of one that opens. The rest, such as where a gap is and
+ * which quarter it would reach, shows when it's pointed at. It lights the
+ * same way while pointed at.
  */
 const compactRowSx: SystemStyleObject<Theme> = {
   position: "relative",
@@ -643,20 +692,98 @@ const compactRowSx: SystemStyleObject<Theme> = {
   mx: -1,
   borderRadius: "6px",
   transition: "background-color 150ms",
-  "& > .step-head": { gridColumn: "1 / -1", display: "flex", flexDirection: "column", alignItems: "flex-start", gap: 0.75, minWidth: 0 },
-  "& > .step-head > :last-child": { alignSelf: "stretch" },
+  "& > .step-head": { gridColumn: "1 / -1", display: "flex", alignItems: "center", gap: 1, minWidth: 0 },
   "&:hover, &:focus-within": { bgcolor: (t) => `color-mix(in srgb, ${t.vars.palette.primary.main} 5%, transparent)`, ...lit },
   "&:hover .step-open, &:focus-within .step-open": { color: "primary.main", transform: "translateX(3px)" },
 };
 
+/* What a compact row is about, where it leads, the level a promotion would reach, and the rest, in words, for when it's pointed at. */
+function compactWhat(row: Row, here?: Doc): { name: ReactNode; href: string | null; to: Level | null; more: string } {
+  const { step: s, where, opens } = row;
+  const on = where && where.doc !== here ? `on ${where.doc.name}` : null;
+  const band = s.band ? `reaches ${s.band.name}` : null;
+  const many = s.capabilities.length > 1 ? `on ${s.capabilities.length} capabilities` : null;
+  const more = (parts: (string | null)[]) => parts.filter(Boolean).join(" · ");
+  if (s.kind === "promote" && s.capability && s.to) {
+    const self = s.capability.id === here?.id;
+    return {
+      name: self ? `Reaching ${STABILITY[s.to].name}` : s.capability.name,
+      href: docHref("capability", s.capability.id),
+      to: self ? null : s.to,
+      more: more([s.from ? `${STABILITY[s.from].name} to ${STABILITY[s.to].name}` : null, "raises maturity", band]),
+    };
+  }
+  if (s.kind === "close" && s.gap)
+    return {
+      name: <InlineMarkdown text={s.gap.name} />,
+      href: docHref("gap", s.gap.id),
+      to: null,
+      more: more([gapKind(s.gap) === "technical-gap" ? "Technical gap" : "Product gap", on, many, band]),
+    };
+  if (s.kind === "answer" && s.decision) {
+    const { decision } = s.decision;
+    return {
+      name: <InlineMarkdown text={decision.topic ?? decision.question} />,
+      href: decisionHref(s.decision),
+      to: null,
+      more: more(["Open decision", on, many, band]),
+    };
+  }
+  const of = where?.doc ?? s.feature ?? s.area;
+  const each =
+    s.kind === "promote-feature" || s.kind === "promote-area"
+      ? levelSteps(s.capabilities)
+      : s.steps.map((m) => plainText(m.gap?.name ?? m.decision?.decision.topic ?? m.decision?.decision.question ?? "")).join(", ");
+  return { name: of?.name ?? "", href: opens, to: null, more: more([each, band]) };
+}
+
 function CompactStepRow({ row, now, here }: { row: Row; now: number; here?: Doc }) {
-  const { step, where, opens } = row;
+  const { step } = row;
   const to = Math.min(now + step.gain, 100);
+  const what = compactWhat(row, here);
+  const nameSx: SystemStyleObject<Theme> = {
+    minWidth: 0,
+    fontSize: 13.5,
+    fontWeight: 600,
+    color: "text.primary",
+    overflow: "hidden",
+    textOverflow: "ellipsis",
+    whiteSpace: "nowrap",
+  };
   return (
     <Box component="li" sx={[compactRowSx, (t) => ({ "--to": readinessColor(to)(t) })]}>
-      <Box className="step-head">
-        {where && where.doc !== here ? <WhereChip where={where} /> : null}
-        <StepWhat row={row} named={where !== null} />
+      <Box className="step-head" title={what.more || undefined}>
+        <KindTag group={groupOf(step)} count={countOf(step)} />
+        {what.href ? (
+          <Box
+            component="a"
+            href={what.href}
+            sx={{
+              ...nameSx,
+              /* The whole row opens it. */
+              "&::after": { content: '""', position: "absolute", inset: 0, borderRadius: "6px" },
+              "&:focus-visible": { outline: "none" },
+              "&:focus-visible::after": { outline: "2px solid", outlineColor: "primary.main", outlineOffset: -2 },
+            }}
+          >
+            {what.name}
+            {what.more ? (
+              <Box component="span" sx={visuallyHiddenSx}>
+                {`, ${what.more}`}
+              </Box>
+            ) : null}
+          </Box>
+        ) : (
+          <Box component="span" sx={nameSx}>
+            {what.name}
+          </Box>
+        )}
+        {what.to ? (
+          <Box component="span" sx={{ display: "inline-flex", alignItems: "center", gap: "4px", flex: "none" }}>
+            <EastRoundedIcon aria-hidden sx={{ fontSize: 12, color: "text.secondary" }} />
+            <LevelMark level={what.to} />
+          </Box>
+        ) : null}
       </Box>
       <StepBar now={now} gain={step.gain} />
       <Box
@@ -668,7 +795,7 @@ function CompactStepRow({ row, now, here }: { row: Row; now: number; here?: Doc 
         {gainText(step.gain)}
       </Box>
       <Box component="span" aria-hidden sx={{ display: "inline-flex" }}>
-        {opens ? (
+        {row.opens ? (
           <ChevronRightRoundedIcon className="step-open" sx={{ fontSize: 18, color: "text.disabled", transition: "transform 150ms, color 150ms" }} />
         ) : null}
       </Box>

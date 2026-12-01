@@ -20,4 +20,7 @@ doc page's Steps tab, which is the one place a doc page shows them: its
 first tab and header only show how much the biggest step would add, linking
 there. A rolled-up step opens this page with `?in=` naming its part, and the
 server's `/status?in=` keeps every figure that of the scope, so the part's
-steps add what they added one level up.
+steps add what they added one level up. The page's `?in=` is the whole way
+there, each part opened in turn, comma-separated, such as
+`area:guests,feature:stays`: its breadcrumb is drawn from it, and only the
+last part goes to the server.

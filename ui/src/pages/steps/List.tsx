@@ -22,12 +22,19 @@ import { ReadFallback } from "../../components/ReadFallback";
  * A doc page's rolled-up step opens here with `for` naming that doc and
  * `in` its part, so the part's steps add what they add to that doc. Nothing
  * here chooses `for`: the lenses say what's showing.
+ *
+ * `in` is the way here, every part opened in turn, such as
+ * `area:guests,feature:stays`, and the steps are those of the last. Opening
+ * a rolled-up row adds its part to the way, so however a part was reached,
+ * through whichever area, feature or lens, the breadcrumb leads back the
+ * same way, a part at a time.
  */
 export default function StepsPage({ state }: { state: DocqetState; route: Route }) {
   const search = new URLSearchParams(window.location.search);
   const lens = forOf(state, search.get("for"));
-  /* A part of what's being looked at, such as a feature of a persona's: its steps, each adding what it adds to that. */
-  const part = partOf(state, search.get("in"));
+  /* The parts opened to get here, and the last of them, such as a feature of a persona's: its steps, each adding what it adds to that. */
+  const trail = trailOf(state, search.get("in"));
+  const part = trail.at(-1) ?? null;
   /* The readiness, with its steps: everything showing's from the page, a doc's or a part's from the server. */
   const status = useStatusFor(state, lens?.key ?? null, undefined, part ? `${part.kind}:${part.doc.id}` : null);
   const readiness = !lens && !part ? state.status.readiness : (status.data?.readiness ?? null);
@@ -80,7 +87,7 @@ export default function StepsPage({ state }: { state: DocqetState; route: Route 
       />
       {readiness ? (
         <Section
-          title={part ? <LookingInto lens={lens} part={part} /> : "Steps"}
+          title={part ? <LookingInto lens={lens} trail={trail} /> : "Steps"}
           term={part ? undefined : "step"}
           note={
             part
@@ -88,7 +95,7 @@ export default function StepsPage({ state }: { state: DocqetState; route: Route 
               : STEPS_NOTE
           }
         >
-          <StepSections state={state} readiness={readiness} forRef={lens?.key ?? null} here={part?.doc} />
+          <StepSections state={state} readiness={readiness} forRef={lens?.key ?? null} trail={trail.map(refOf)} here={part?.doc} />
         </Section>
       ) : (
         <ReadFallback read={status} what="the steps" skeleton={<Skeleton variant="rounded" height={240} />} />
@@ -120,10 +127,21 @@ function forOf(state: DocqetState, ref: string | null): { key: string; kind: Len
   return { key: ref, kind, doc, name: kind === "persona" ? personaNameAndRole(doc as Persona).name : doc.name };
 }
 
-/* The part an `in` names, an area, feature or capability showing, or null. */
-function partOf(state: DocqetState, ref: string | null): Where | null {
-  const colon = ref?.indexOf(":") ?? -1;
-  if (!ref || colon < 0) return null;
+/* A part as a reference, as `in` names it: `feature:stays`. */
+const refOf = (part: Where) => `${part.kind}:${part.doc.id}`;
+
+/* The parts an `in` names, in the order they were opened, leaving out any that isn't an area, feature or capability showing. */
+function trailOf(state: DocqetState, refs: string | null): Where[] {
+  return (refs ?? "")
+    .split(",")
+    .map((ref) => partOf(state, ref))
+    .filter((part): part is Where => part !== null);
+}
+
+/* The part a reference names, an area, feature or capability showing, or null. */
+function partOf(state: DocqetState, ref: string): Where | null {
+  const colon = ref.indexOf(":");
+  if (colon < 0) return null;
   const kind = ref.slice(0, colon);
   const id = ref.slice(colon + 1);
   const doc =
@@ -131,15 +149,42 @@ function partOf(state: DocqetState, ref: string | null): Where | null {
   return doc ? { kind: kind as Where["kind"], doc } : null;
 }
 
-/* Where the steps are, looking into a part: back to what's chosen, then the part. */
-function LookingInto({ lens, part }: { lens: { name: string } | null; part: Where }) {
+/*
+ * Where the steps are, looking into a part: back to what's chosen, then each
+ * part opened on the way here, each leading back to its steps, then the part
+ * they're of.
+ */
+function LookingInto({ lens, trail }: { lens: { name: string } | null; trail: Where[] }) {
+  const chevron = <ChevronRightRoundedIcon aria-hidden sx={{ fontSize: 18, color: "text.disabled" }} />;
   return (
-    <Box component="span" sx={{ display: "inline-flex", alignItems: "center", flexWrap: "wrap", gap: 1 }}>
+    <Box component="nav" aria-label="Breadcrumb" sx={{ display: "inline-flex", alignItems: "center", flexWrap: "wrap", gap: 1 }}>
       <Box component="a" href={withParam("in", null)} sx={{ fontSize: 14, fontWeight: 500, color: "text.secondary" }}>
         {lens ? lens.name : "Steps"}
       </Box>
-      <ChevronRightRoundedIcon aria-hidden sx={{ fontSize: 18, color: "text.disabled" }} />
-      <WhereChip where={part} />
+      {trail.map((part, i) => (
+        <Box component="span" key={refOf(part)} sx={{ display: "inline-flex", alignItems: "center", gap: 1, minWidth: 0 }}>
+          {chevron}
+          {i < trail.length - 1 ? (
+            <Box
+              component="a"
+              href={withParam(
+                "in",
+                trail
+                  .slice(0, i + 1)
+                  .map(refOf)
+                  .join(","),
+              )}
+              sx={{ display: "inline-flex", minWidth: 0, borderRadius: "5px", opacity: 0.8, "&:hover, &:focus-visible": { opacity: 1 } }}
+            >
+              <WhereChip where={part} />
+            </Box>
+          ) : (
+            <Box component="span" aria-current="page" sx={{ display: "inline-flex", minWidth: 0 }}>
+              <WhereChip where={part} />
+            </Box>
+          )}
+        </Box>
+      ))}
     </Box>
   );
 }
