@@ -12,9 +12,7 @@ serves: [capability:map]
 It answers "how does it all fit together?" Cards sit where each browser last
 left them, under a key per product, so the layout is a person's own and never
 written to the docs. Clicking peeks rather than navigates, so the whole stays
-in view while one part is read. The scope floats over the map's top right,
-as on every page, so the peek opens under it and what's across the top
-stops short of it, by the size it reports.
+in view while one part is read.
 
 The cards are colored by one of readiness, maturity or exposure at a time,
 each tinting every capability's row by its own and showing only its own

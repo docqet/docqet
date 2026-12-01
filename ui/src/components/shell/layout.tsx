@@ -52,17 +52,8 @@ export function View({ title, wide = false, children }: { title: string; wide?: 
  * as its area and feature, as links; `lede` its one sentence; `marks` what
  * sits beside the name, such as its stability level; `stats` a row of Stat
  * tiles under it; `actions` anything at the far right. The name is the
- * page's one h1. It keeps clear of the scope floating at the page's top
- * right, by as much as that reaches into the page's column, which on a wide
- * screen is nothing.
+ * page's one h1.
  */
-/*
- * How far the floating scope reaches into a page's column, and a little
- * room, or nothing where it sits in the margin beside it: its width, less
- * the gap between the column and the page's edge, which is half of what the
- * page is wider than the column, since the column is centered.
- */
-const SCOPE_CLEARANCE = "max(0px, calc(var(--scope-float-width, 0px) + 12px - (100cqw - 100%) / 2))";
 
 export function PageHeader({
   kind,
@@ -82,7 +73,7 @@ export function PageHeader({
   actions?: ReactNode;
 }) {
   return (
-    <Box component="header" sx={{ display: "flex", flexDirection: "column", gap: 1.25, mb: 3, pr: SCOPE_CLEARANCE }}>
+    <Box component="header" sx={{ display: "flex", flexDirection: "column", gap: 1.25, mb: 3 }}>
       {trail ? (
         <Box
           sx={{

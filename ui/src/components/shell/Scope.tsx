@@ -3,13 +3,11 @@
 // docqet:implements capability:feature-scope
 // docqet:implements capability:persona-scope
 // docqet:implements capability:product-view
-import { Fragment, useEffect, useLayoutEffect, useRef, useState, type ChangeEvent, type ReactNode } from "react";
+import { Fragment, useEffect, useRef, useState, type ChangeEvent, type ReactNode } from "react";
 import CheckBoxOutlineBlankRoundedIcon from "@mui/icons-material/CheckBoxOutlineBlankRounded";
 import CheckBoxRoundedIcon from "@mui/icons-material/CheckBoxRounded";
 import ChevronRightRoundedIcon from "@mui/icons-material/ChevronRightRounded";
 import CloseRoundedIcon from "@mui/icons-material/CloseRounded";
-import ExpandLessRoundedIcon from "@mui/icons-material/ExpandLessRounded";
-import ExpandMoreRoundedIcon from "@mui/icons-material/ExpandMoreRounded";
 import FilterCenterFocusRoundedIcon from "@mui/icons-material/FilterCenterFocusRounded";
 import RocketLaunchOutlinedIcon from "@mui/icons-material/RocketLaunchOutlined";
 import SearchRoundedIcon from "@mui/icons-material/SearchRounded";
@@ -93,23 +91,31 @@ function clearAll() {
 
 /* ——— What's on ——— */
 
-/* One part of the scope that's on: what it's narrowed to, by name, and how to take it off. */
-type On = { part: ScopePart; names: string[]; detail?: string; off: () => void };
+/* One thing in the scope: its part, its name, and how to take it, and only it, out. */
+type On = { part: ScopePart; key: string; name: string; detail?: string; off: () => void };
 
+/* Everything in the scope, one apiece, in the order its parts nest. */
 function onOf(props: ScopeProps): On[] {
   const { scope, choices, product, showing } = props;
   const nameOf = (kind: ScopeKind | "initiative", id: string) => choices[kind].find((c) => c.id === id)?.name ?? id;
   const on: On[] = [];
   if (showing.length < product.projects.length) {
-    on.push({ part: "project", names: showing.map((p) => p.name), off: () => props.onProjects(product.projects.map((p) => p.id)) });
+    const all = product.projects.map((p) => p.id);
+    for (const p of showing) {
+      const rest = showing.filter((q) => q.id !== p.id).map((q) => q.id);
+      /* Taking out the only project showing shows them all, as clearing it would. */
+      on.push({ part: "project", key: `project:${p.id}`, name: p.name, off: () => props.onProjects(rest.length ? rest : all) });
+    }
   }
   const many = (kind: ScopeKind) => {
+    const key = kind === "area" ? "areas" : kind === "feature" ? "features" : "personas";
     const ids = scopedOf(scope, kind);
-    if (ids.length)
+    for (const id of ids)
       on.push({
         part: kind,
-        names: ids.map((id) => nameOf(kind, id)),
-        off: () => change({ ...scope, [kind === "area" ? "areas" : kind === "feature" ? "features" : "personas"]: [] }, props),
+        key: `${kind}:${id}`,
+        name: nameOf(kind, id),
+        off: () => change({ ...scope, [key]: ids.filter((x) => x !== id) }, props),
       });
   };
   many("area");
@@ -122,161 +128,137 @@ function onOf(props: ScopeProps): On[] {
         : id === NO_INITIATIVE
           ? ["In no initiative", "Only what's part of none"]
           : [nameOf("initiative", id), undefined];
-    on.push({ part: "initiative", names: [name], detail, off: () => change({ ...scope, initiative: null }, props) });
+    on.push({ part: "initiative", key: `initiative:${id}`, name, detail, off: () => change({ ...scope, initiative: null }, props) });
   }
   many("persona");
   return on;
 }
 
-export const scopeCount = (props: ScopeProps) => onOf(props).length;
-
-/* Whether the floating scope is folded to its heading, remembered in this browser. */
-const FOLDED_KEY = "docqet:scope-folded";
-const readFolded = () => {
-  try {
-    return window.localStorage.getItem(FOLDED_KEY) === "1";
-  } catch {
-    return false;
-  }
-};
+/* How long the pointer must be off the scope before its list goes, so crossing to the list doesn't drop it. */
+const IN_DELAY = 140;
 
 /*
- * The scope, floating at the top right of every page, attached to the edge
- * its panel comes out of: what it is, how many parts are on, and each part
- * that's on, a line apiece naming what it's narrowed to, up to two by name
- * and then how many more, opening the panel at that part, with a × to take
- * it off. What the page does with the scope is said under them: a page
- * listing the kind the scope is narrowed by lists only those, and a page
- * the scope doesn't apply to says so, with the parts faded. It folds to its
- * heading, remembered in the browser, and on a phone starts folded.
- *
- * It says how big it is, as `--scope-float-width` and `--scope-float-height`
- * on what it floats in, so a page's header and the map's own overlays can
- * keep clear of it. When a change takes something out of the scope, it says
- * what, for a few seconds.
+ * The scope, in the top bar beside the glossary: its mark, and how many
+ * things are in scope, tinted while any are, so that something's in scope is
+ * in sight at a glance on every page. Pointed at, or reached with the
+ * keyboard, it drops a list under it naming each thing in scope on a line
+ * of its own, never grouped by part, cut short where it's long, and nothing
+ * to do there: clicking it, or anywhere on the list, opens the panel, its
+ * search ready, where the scope is changed. On a touch screen, where nothing
+ * is pointed at, a tap opens the panel. A page listing the kind the scope is
+ * narrowed by says in the list that it lists only those, with a link to
+ * them all, and a page the scope doesn't apply to says so, with the scope
+ * faded. When a change takes something out of the scope, it says what, for
+ * a few seconds.
  */
-export function ScopeFloat(props: ScopeProps & { relation: ScopeRelation; onOpen: (part: ScopePart | null) => void }) {
+export function ScopeButton(props: ScopeProps & { relation: ScopeRelation; onOpen: (part: ScopePart | null) => void }) {
   const { relation, onOpen } = props;
   const [dropped, setDropped] = useState<string | null>(null);
-  const [folded, setFolded] = useState(() => readFolded() || window.matchMedia("(max-width: 599.95px)").matches);
-  const ref = useRef<HTMLElement>(null);
+  const [out, setOut] = useState(false);
+  const timer = useRef<number | undefined>(undefined);
   useEffect(() => {
     const on = (e: Event) => setDropped((e as CustomEvent<string>).detail);
     window.addEventListener(SCOPE_DROPPED, on);
-    return () => window.removeEventListener(SCOPE_DROPPED, on);
-  }, []);
-  useLayoutEffect(() => {
-    const el = ref.current;
-    const host = el?.parentElement;
-    if (!el || !host) return;
-    const say = () => {
-      host.style.setProperty("--scope-float-width", `${el.offsetWidth}px`);
-      host.style.setProperty("--scope-float-height", `${el.offsetHeight + el.offsetTop}px`);
+    return () => {
+      window.removeEventListener(SCOPE_DROPPED, on);
+      window.clearTimeout(timer.current);
     };
-    say();
-    const observer = new ResizeObserver(say);
-    observer.observe(el);
-    return () => observer.disconnect();
   }, []);
-  const fold = (to: boolean) => {
-    setFolded(to);
-    try {
-      window.localStorage.setItem(FOLDED_KEY, to ? "1" : "0");
-    } catch {
-      /* A browser that won't remember just doesn't. */
-    }
+  const show = (to: boolean, after = 0) => {
+    window.clearTimeout(timer.current);
+    if (after) timer.current = window.setTimeout(() => setOut(to), after);
+    else setOut(to);
   };
   const on = onOf(props);
   const unscoped = relation.kind === "unscoped" && on.length > 0;
   const self = relation.kind === "self" ? selfNote(relation.of, props.scope) : null;
+  const said = on.map((o) => `${PARTS[o.part].one} ${o.name}`).join(", ");
   return (
-    <Box component="aside" ref={ref} aria-label="Scope" data-on={on.length > 0 || undefined} data-unscoped={unscoped || undefined} sx={floatSx}>
-      <Box sx={{ display: "flex", alignItems: "center" }}>
-        <Box
-          component="button"
-          type="button"
-          aria-haspopup="dialog"
-          aria-label={on.length ? `Scope, ${on.length} on. Change it` : "Scope, whole product. Change it"}
-          onClick={() => onOpen(null)}
-          sx={floatHeadSx}
-        >
-          <FilterCenterFocusRoundedIcon aria-hidden sx={{ fontSize: 17 }} />
-          <span>Scope</span>
-          {on.length ? (
-            <Box component="span" aria-hidden sx={countSx}>
-              {on.length}
-            </Box>
-          ) : (
-            <Box component="span" sx={{ fontWeight: 500, color: "text.disabled" }}>
-              Whole product
-            </Box>
-          )}
-        </Box>
+    <Box
+      data-on={on.length > 0 || undefined}
+      data-unscoped={unscoped || undefined}
+      data-out={out || undefined}
+      sx={{ position: "relative", flex: "none", display: "flex" }}
+      onPointerEnter={(e) => e.pointerType === "mouse" && show(true)}
+      onPointerLeave={(e) => e.pointerType === "mouse" && show(false, IN_DELAY)}
+      /* Reached with the keyboard from outside, it drops its list; focus put back on it after the panel closes doesn't drop it again. */
+      onFocus={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget) && e.target.matches(":focus-visible")) show(true);
+      }}
+      onBlur={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget)) show(false);
+      }}
+      onKeyDown={(e) => {
+        if (e.key === "Escape" && out) show(false);
+      }}
+      /* A click on it or anywhere on its list opens the panel, except on a link the list says. */
+      onClick={(e) => {
+        if ((e.target as Element).closest("a")) return;
+        show(false);
+        onOpen(null);
+      }}
+    >
+      <Box
+        component="button"
+        type="button"
+        aria-haspopup="dialog"
+        aria-label={on.length ? `Scope, ${on.length} in it: ${said}. Change it` : "Scope, whole product. Change it"}
+        sx={scopeButtonSx}
+      >
+        <FilterCenterFocusRoundedIcon aria-hidden sx={{ fontSize: 20 }} />
         {on.length ? (
-          <Tooltip title={folded ? "Show what's in scope" : "Fold"}>
-            <IconButton
-              size="small"
-              aria-expanded={!folded}
-              aria-label={folded ? "Show what's in scope" : "Fold the scope"}
-              onClick={() => fold(!folded)}
-              sx={{ mr: 0.5 }}
-            >
-              {folded ? <ExpandMoreRoundedIcon sx={{ fontSize: 18 }} /> : <ExpandLessRoundedIcon sx={{ fontSize: 18 }} />}
-            </IconButton>
-          </Tooltip>
+          <Box component="span" aria-hidden key={on.length} sx={countSx}>
+            {on.length}
+          </Box>
         ) : null}
       </Box>
-      {on.length && !folded ? (
-        <>
-          <Box component="ul" sx={{ m: 0, px: 0.5, pb: 0.5, listStyle: "none", opacity: unscoped ? 0.5 : 1 }}>
-            {on.map((o) => {
-              const k = PARTS[o.part];
-              const label = o.names.length <= 2 ? o.names.join(", ") : `${o.names.slice(0, 2).join(", ")} +${o.names.length - 2}`;
-              return (
-                <Box component="li" key={o.part} sx={lineSx}>
-                  <Tooltip title={o.detail ?? `${k.many}: ${o.names.join(", ")}`} placement="left">
-                    <Box
-                      component="button"
-                      type="button"
-                      onClick={() => onOpen(o.part)}
-                      sx={lineButtonSx}
-                      aria-label={`${k.many}: ${o.names.join(", ")}. Change`}
-                    >
-                      <Box component="span" aria-hidden sx={{ display: "inline-flex", "& svg": { color: "primary.main" } }}>
-                        {k.icon(15)}
-                      </Box>
-                      <Box component="span" sx={{ minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-                        {label}
-                      </Box>
-                    </Box>
-                  </Tooltip>
-                  <Box component="button" type="button" aria-label={`Take ${o.names.join(", ")} out of the scope`} sx={offSx} onClick={o.off}>
-                    <CloseRoundedIcon sx={{ fontSize: 14 }} />
-                  </Box>
-                </Box>
-              );
-            })}
+      <Box sx={dropSx}>
+        <Box sx={{ display: "flex", alignItems: "baseline", gap: 0.75, px: 1.5, pt: 1.25, pb: 0.75 }}>
+          <Box component="span" sx={{ fontSize: 13, fontWeight: 700, color: "primary.main" }}>
+            Scope
           </Box>
+          <Box component="span" sx={{ fontSize: 12, color: "text.secondary" }}>
+            {on.length ? `${on.length} in scope` : "Whole product"}
+          </Box>
+        </Box>
+        {on.length ? (
+          <Box component="ul" sx={{ m: 0, px: 1.5, pb: 1, listStyle: "none", maxHeight: "min(60vh, 440px)", overflowY: "auto", opacity: unscoped ? 0.5 : 1 }}>
+            {on.map((o) => (
+              <Box component="li" key={o.key} title={o.detail ?? o.name} sx={lineSx}>
+                <Box component="span" sx={{ display: "inline-flex", flex: "none", "& svg": { color: "primary.main" } }}>
+                  {PARTS[o.part].icon(15)}
+                </Box>
+                <Box component="span" sx={{ minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                  {o.name}
+                </Box>
+              </Box>
+            ))}
+          </Box>
+        ) : (
+          <Box component="p" sx={{ m: 0, px: 1.5, pb: 1.25, fontSize: 12, color: "text.secondary" }}>
+            Every page shows everything. Click to narrow it.
+          </Box>
+        )}
+        {unscoped || self ? (
           <Box
             sx={{
-              px: 1.25,
-              pb: 1,
+              px: 1.5,
+              py: 1,
               display: "flex",
               flexDirection: "column",
               gap: 0.5,
+              borderTop: 1,
+              borderColor: "divider",
               fontSize: 12,
               color: "text.secondary",
               "& a": { color: "primary.main", fontWeight: 600 },
             }}
           >
-            {unscoped ? <span>This page is the same whatever&rsquo;s in scope.</span> : <span>Every page shows only this.</span>}
+            {unscoped ? <span>This page is the same whatever&rsquo;s in scope.</span> : null}
             {self}
-            <Box component="button" type="button" sx={[textButtonSx, { alignSelf: "flex-start", ml: -0.75 }]} onClick={clearAll}>
-              Clear the scope
-            </Box>
           </Box>
-        </>
-      ) : null}
+        ) : null}
+      </Box>
       <Snackbar
         open={dropped !== null}
         autoHideDuration={6000}
@@ -310,9 +292,12 @@ const matches = (q: string, name: string, hint?: ReactNode) => !q || `${name} ${
 
 /*
  * The panel the scope is changed in, coming out of the right edge, with the
- * page in view behind it following each change as it's made. One search at
- * the top finds options in every part at once. Under it, what's in scope
- * now, each with a ×. Then a section per part, in the order they nest, each
+ * page in view behind it following each change as it's made. At the top,
+ * how many things are in scope and a way to clear it, then each thing in
+ * scope as a chip of its own, never grouped by part, cut short past one
+ * width, with a × to take just it out. Under them, one search finds options
+ * in every part at once, opened ready when the panel is opened from the
+ * tab rather than at a part. Then a section per part, in the order they nest, each
  * folding open and shut, offering only what's within the parts above it:
  * the areas in the projects showing, the features in those and in the
  * areas chosen, grouped by area, and the initiatives and personas with
@@ -477,11 +462,40 @@ function ScopePanel(props: ScopeProps & { focus: ScopePart | null; onClose: () =
             <CloseRoundedIcon sx={{ fontSize: 20 }} />
           </IconButton>
         </Box>
+        <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 1, mt: 1.5, minHeight: 26 }}>
+          <Box component="span" aria-live="polite" sx={{ fontSize: 12.5, fontWeight: 600, color: on.length ? "text.primary" : "text.secondary" }}>
+            {on.length ? `${on.length} in scope` : "Nothing in scope: the whole product"}
+          </Box>
+          {on.length ? (
+            <Box component="button" type="button" sx={[textButtonSx, { mr: -0.75 }]} onClick={clearAll}>
+              Clear the scope
+            </Box>
+          ) : null}
+        </Box>
+        {on.length ? (
+          <Box component="ul" aria-label="In scope now" sx={summarySx}>
+            {on.map((o) => (
+              <Box component="li" key={o.key} title={o.detail ?? o.name} sx={summaryChipSx}>
+                <Box component="span" aria-hidden sx={{ display: "inline-flex", flex: "none", "& svg": { color: "primary.main" } }}>
+                  {PARTS[o.part].icon(14)}
+                </Box>
+                <Box component="span" sx={{ flex: 1, minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                  {o.name}
+                </Box>
+                <Box component="button" type="button" aria-label={`Take ${o.name} out of the scope`} sx={offSx} onClick={o.off}>
+                  <CloseRoundedIcon sx={{ fontSize: 13 }} />
+                </Box>
+              </Box>
+            ))}
+          </Box>
+        ) : null}
         <Box component="label" sx={searchSx}>
           <SearchRoundedIcon aria-hidden sx={{ fontSize: 17, color: "text.disabled" }} />
           <Box
             component="input"
             type="search"
+            /* Opened from the tab rather than at a part, it's to find something, so the search is ready. */
+            autoFocus={!focus}
             value={query}
             placeholder="Find an area, feature, initiative or persona"
             aria-label="Find an area, feature, initiative or persona"
@@ -489,23 +503,6 @@ function ScopePanel(props: ScopeProps & { focus: ScopePart | null; onClose: () =
             sx={{ flex: 1, minWidth: 0, border: 0, outline: 0, bgcolor: "transparent", color: "text.primary", font: "inherit", fontSize: 13.5 }}
           />
         </Box>
-        {on.length ? (
-          <Box component="ul" aria-label="In scope now" sx={{ display: "flex", flexWrap: "wrap", gap: 0.5, m: 0, mt: 1.25, p: 0, listStyle: "none" }}>
-            {on.map((o) => (
-              <Box component="li" key={o.part} sx={summaryChipSx}>
-                <Box component="span" aria-hidden sx={{ display: "inline-flex", "& svg": { color: "primary.main" } }}>
-                  {PARTS[o.part].icon(14)}
-                </Box>
-                <Box component="span" sx={{ minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-                  {o.names.length <= 2 ? o.names.join(", ") : `${o.names.length} ${o.part === "initiative" ? "initiatives" : PARTS[o.part].many.toLowerCase()}`}
-                </Box>
-                <Box component="button" type="button" aria-label={`Take ${o.names.join(", ")} out of the scope`} sx={offSx} onClick={o.off}>
-                  <CloseRoundedIcon sx={{ fontSize: 13 }} />
-                </Box>
-              </Box>
-            ))}
-          </Box>
-        ) : null}
       </Box>
       <Box sx={{ flex: 1, overflowY: "auto", px: 1, py: 1 }}>
         {parts}
@@ -515,16 +512,6 @@ function ScopePanel(props: ScopeProps & { focus: ScopePart | null; onClose: () =
           </Box>
         ) : null}
       </Box>
-      {on.length ? (
-        <Box sx={{ px: 2.5, py: 1.5, borderTop: 1, borderColor: "divider", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-          <Box component="span" sx={{ fontSize: 12.5, color: "text.secondary" }}>
-            {on.length} {on.length === 1 ? "part" : "parts"} on
-          </Box>
-          <Box component="button" type="button" sx={textButtonSx} onClick={clearAll}>
-            Clear the scope
-          </Box>
-        </Box>
-      ) : null}
     </Box>
   );
 }
@@ -841,96 +828,105 @@ const searchSx: SystemStyleObject<Theme> = {
 
 /* How many parts of the scope are on, as a small badge. */
 const countSx: SystemStyleObject<Theme> = {
-  display: "inline-grid",
-  placeItems: "center",
-  minWidth: 17,
-  height: 17,
-  px: 0.5,
+  display: "inline-flex",
+  alignItems: "center",
+  justifyContent: "center",
+  flex: "none",
+  minWidth: 18,
+  height: 18,
+  px: "5px",
+  boxSizing: "border-box",
   borderRadius: "9px",
   bgcolor: "primary.main",
   color: "primary.contrastText",
   fontSize: 11,
   fontWeight: 700,
+  lineHeight: 1,
   fontVariantNumeric: "tabular-nums",
+  /* A new count, keyed afresh, pops so a change to the scope is noticed. */
+  animation: "scope-count-pop 320ms ease-out",
+  "@keyframes scope-count-pop": { "0%": { transform: "scale(0.6)" }, "60%": { transform: "scale(1.2)" }, "100%": { transform: "scale(1)" } },
+  "@media (prefers-reduced-motion: reduce)": { animation: "none" },
+};
+
+/* The scope in the top bar: muted with nothing in scope, lit in the accent with its count while something is, faded where the page doesn't follow it. */
+const scopeButtonSx: SystemStyleObject<Theme> = {
+  display: "inline-flex",
+  alignItems: "center",
+  gap: 0.5,
+  p: { xs: 1.25, sm: 0.75 },
+  border: 0,
+  borderRadius: "6px",
+  bgcolor: "transparent",
+  color: "text.secondary",
+  font: "inherit",
+  cursor: "pointer",
+  transition: "background-color 120ms, color 120ms",
+  "&:hover, [data-out] > &": { color: "primary.main", bgcolor: "surface.accentSoft" },
+  "[data-on] > &": { color: "primary.main", bgcolor: "surface.accentSoft", pr: { xs: 1, sm: 0.625 } },
+  "[data-unscoped] > &": { color: "text.secondary", bgcolor: "transparent", "& > span": { bgcolor: "text.disabled" } },
+  "&:focus-visible": { outline: 2, outlineColor: "primary.main" },
 };
 
 /*
- * The floating scope: a card attached to the page's right edge, where the
- * panel comes out, square on that side. Tinted in the accent's border while
- * something's in scope, so it reads as framing the page.
+ * The list the scope drops under it, at its right edge, coming in with a
+ * short fade and drop. A strip above it bridges the gap to the button, so
+ * the pointer crossing it doesn't leave.
  */
-const floatSx: SystemStyleObject<Theme> = {
+const dropSx: SystemStyleObject<Theme> = {
   position: "absolute",
-  top: 12,
+  top: "calc(100% + 8px)",
   right: 0,
-  zIndex: 6,
-  width: { xs: "auto", sm: 260 },
-  maxWidth: "calc(100% - 24px)",
+  zIndex: 20,
+  width: 280,
+  maxWidth: "calc(100vw - 24px)",
   bgcolor: "background.paper",
   border: 1,
-  borderRight: 0,
   borderColor: "divider",
-  borderRadius: "10px 0 0 10px",
-  boxShadow: (t) => `0 2px 10px color-mix(in srgb, ${t.vars.palette.text.primary} 8%, transparent)`,
-  "&[data-on]": { borderColor: (t) => `color-mix(in srgb, ${t.vars.palette.primary.main} 35%, transparent)` },
-  "&[data-unscoped]": { borderColor: "divider" },
-};
-
-const floatHeadSx: SystemStyleObject<Theme> = {
-  display: "flex",
-  alignItems: "center",
-  gap: 0.75,
-  flex: 1,
-  minWidth: 0,
-  px: 1.25,
-  py: 0.875,
-  border: 0,
-  bgcolor: "transparent",
-  color: "primary.main",
-  font: "inherit",
-  fontSize: 13,
-  fontWeight: 650,
-  textAlign: "left",
+  borderRadius: "10px",
+  boxShadow: (t) => `0 8px 28px color-mix(in srgb, ${t.vars.palette.text.primary} 16%, transparent)`,
   cursor: "pointer",
-  borderRadius: "10px 0 0 10px",
-  "&:hover": { bgcolor: "surface.accentSoft" },
-  "&:focus-visible": { outline: 2, outlineColor: "primary.main", outlineOffset: -2 },
+  opacity: 0,
+  visibility: "hidden",
+  transform: "translateY(-4px)",
+  transformOrigin: "top right",
+  transition: "opacity 140ms ease-out, transform 140ms ease-out, visibility 0s 140ms",
+  "&::before": { content: '""', position: "absolute", left: 0, right: 0, top: -9, height: 9 },
+  "[data-out] > &": { opacity: 1, visibility: "visible", transform: "none", transition: "opacity 140ms ease-out, transform 140ms ease-out, visibility 0s" },
+  "&:hover": { borderColor: (t) => `color-mix(in srgb, ${t.vars.palette.primary.main} 45%, transparent)` },
+  "@media (prefers-reduced-motion: reduce)": { transition: "none", "[data-out] > &": { transition: "none" } },
 };
 
-/* A part that's on, as a line of the floating scope. */
+/* A thing in scope, as a line of the scope's list. */
 const lineSx: SystemStyleObject<Theme> = {
   display: "flex",
   alignItems: "center",
-  borderRadius: "6px",
-  "&:hover": { bgcolor: "action.hover" },
-};
-
-const lineButtonSx: SystemStyleObject<Theme> = {
-  display: "flex",
-  alignItems: "center",
   gap: 0.75,
-  flex: 1,
-  minWidth: 0,
-  px: 0.75,
-  py: 0.5,
-  border: 0,
-  bgcolor: "transparent",
+  py: 0.375,
   color: "text.primary",
-  font: "inherit",
   fontSize: 12.5,
   fontWeight: 600,
-  textAlign: "left",
-  cursor: "pointer",
-  borderRadius: "6px",
-  "&:focus-visible": { outline: 2, outlineColor: "primary.main", outlineOffset: -2 },
 };
 
-/* A part that's on, in the panel's summary. */
+/* What's in scope, at the top of the panel, one chip apiece, scrolling past a few rows so the options stay in view. */
+const summarySx: SystemStyleObject<Theme> = {
+  display: "flex",
+  flexWrap: "wrap",
+  gap: 0.5,
+  m: 0,
+  mt: 0.75,
+  p: 0,
+  listStyle: "none",
+  maxHeight: 112,
+  overflowY: "auto",
+};
+
+/* A thing in scope, in the panel's summary, cut short past a set width so every chip is near one size. */
 const summaryChipSx: SystemStyleObject<Theme> = {
   display: "inline-flex",
   alignItems: "center",
   gap: 0.5,
-  maxWidth: 200,
+  maxWidth: 168,
   height: 24,
   pl: 0.75,
   borderRadius: "12px",

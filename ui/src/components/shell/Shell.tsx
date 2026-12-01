@@ -21,7 +21,7 @@ import Logo from "./Logo";
 import { PersonaIcon } from "../Personas";
 import { ConstraintIcon, ProblemIcon } from "../names";
 import ProductPicker, { type ProductChoice } from "./ProductPicker";
-import { InitiativeIcon, ScopeDrawer, ScopeFloat, type ScopePart } from "./Scope";
+import { InitiativeIcon, ScopeButton, ScopeDrawer, type ScopePart } from "./Scope";
 import { scopeRelation, type Scope, type ScopeChoices } from "../../scope";
 import { followLink, navigate, sectionHref, sectionOf, docHref, type Route, type Section } from "../../routes";
 import Search, { type Selection } from "./Search";
@@ -31,12 +31,12 @@ import { GapIcon } from "../left/LeftMark";
 
 /*
  * Every view's frame: a bar across the top that says where the reader is and
- * lets them find anything (the product, search, the glossary), a nav down
- * the side for which question they're asking, and the view itself filling
- * the rest, with the scope floating at its top right, listing what's in it,
- * so it's never out of sight that every page follows it, and opening the
- * panel it's changed in from that edge. The view scrolls on its own, so the
- * bar, the nav and the scope stay put. Below md the nav folds into a drawer, opened from a button at
+ * lets them find anything (the product, search, the glossary) and shows the
+ * scope, with how many things are in it, so it's never out of sight that
+ * every page follows it, opening the panel it's changed in from the right
+ * edge; a nav down the side for which question they're asking; and the view
+ * itself filling the rest. The view scrolls on its own, so the bar and the
+ * nav stay put. Below md the nav folds into a drawer, opened from a button at
  * the start of the bar, and on a phone the bar wraps, putting the product on
  * a line of its own. Clicks on in-app links anywhere inside
  * move without reloading.
@@ -118,6 +118,7 @@ export default function Shell({
         <Box sx={{ flex: 1, display: "flex", justifyContent: { xs: "flex-end", sm: "center" }, minWidth: 0 }}>
           <Search state={state} all={product.projects} onSelect={select} />
         </Box>
+        <ScopeButton {...scopeProps} relation={scopeRelation(route)} onOpen={(focus) => setScoping({ focus })} />
         <Tooltip title="What Docqet's words mean">
           <Box
             component="a"
@@ -152,12 +153,9 @@ export default function Shell({
           position: "relative",
           minHeight: 0,
           overflow: "hidden",
-          /* So a page's header can work out how far the floating scope reaches into it. */
-          containerType: "inline-size",
         }}
       >
         {children}
-        <ScopeFloat {...scopeProps} relation={scopeRelation(route)} onOpen={(focus) => setScoping({ focus })} />
       </Box>
       <ScopeDrawer {...scopeProps} open={scoping !== null} focus={scoping?.focus ?? null} onClose={() => setScoping(null)} />
     </Box>

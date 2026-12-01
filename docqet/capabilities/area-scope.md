@@ -27,8 +27,11 @@ it alone, and take it out again once they do. While areas, features,
 personas or an initiative are chosen, the list of that kind holds only
 those chosen and says how to see them all again, and whatever the scope
 doesn't change, such as what Docqet's own words mean, says so rather than
-seeming to ignore it. What's in scope is always in sight, however much is
-chosen.
+seeming to ignore it. That something is in scope, and how many things, is
+always in sight at a glance, however much is chosen. One look more names
+each of them, one apiece and never grouped, and one click opens where
+they're found and changed, with how many there are and a way to clear them
+first.
 
 The scope's parts nest: projects hold areas and areas hold features, so
 only the areas in the projects showing can be chosen, and only the
