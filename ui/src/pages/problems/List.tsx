@@ -98,7 +98,7 @@ function ProblemRow({ state, problem }: { state: DocqetState; problem: Problem }
       <TableCell>
         <GapsCell
           gaps={gaps}
-          exposure={{ exposure: problem.exposure, risk: problem.readiness.gaps }}
+          exposure={{ exposure: problem.exposure, risk: problem.readiness.gaps, decisions: problem.readiness.decisions }}
           kind="product-gap"
           of="what solves it"
           href={docHref("problem", problem.id, "steps")}

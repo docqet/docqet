@@ -13,7 +13,7 @@ import { InitiativeIcon } from "./shell/Scope";
 import { GapIcon, LEFT_KINDS, LeftMark, type LeftKind } from "./left/LeftMark";
 import Tooltip from "@mui/material/Tooltip";
 import { docHref, type DocKind } from "../routes";
-import { type CapabilityLevel, type Exposure, type Gap, type Level, type Persona, type RiskAcross } from "../state";
+import { isExposed, type CapabilityLevel, type DecisionSpread, type Exposure, type Gap, type Level, type Persona, type RiskAcross } from "../state";
 import { ExposureMark, RiskScore } from "./risk/RiskScore";
 import { Stat } from "./shell/layout";
 import Box from "@mui/material/Box";
@@ -166,14 +166,15 @@ export function GapsCell({
   /* How the gaps spread across the verdicts, for gaps on no capabilities, such as a component's. */
   risk?: RiskAcross<Gap>;
   /* The capabilities they're on, to show their exposure instead, as aggregated risk is everywhere, with the server's figures for them when they're a doc's. */
-  exposure?: { exposure: Exposure; risk: RiskAcross<Gap> };
+  exposure?: { exposure: Exposure; risk: RiskAcross<Gap>; decisions: DecisionSpread };
   /* Which gaps they are: product, technical, or "gap" for both. */
   kind: "product-gap" | "technical-gap" | "gap";
   of?: string;
   decisions?: number;
   href?: string;
 }) {
-  if (!gaps.length && !decisions)
+  const exposed = exposure && isExposed(exposure.exposure, exposure.risk, exposure.decisions);
+  if (!gaps.length && !decisions && !exposed)
     return (
       <Box component="span" sx={faintSx}>
         None
@@ -206,8 +207,8 @@ export function GapsCell({
       ) : (
         counts
       )}
-      {gaps.length && exposure ? (
-        <ExposureMark exposure={exposure.exposure} risk={exposure.risk} of={of ?? "these"} />
+      {exposed ? (
+        <ExposureMark exposure={exposure.exposure} risk={exposure.risk} decisions={exposure.decisions} of={of ?? "these"} />
       ) : gaps.length && risk ? (
         <RiskScore risk={risk} of={of ?? "these"} />
       ) : null}
@@ -379,25 +380,27 @@ export function ExposureStat({
   of,
   exposure,
   risk,
+  decisions,
 }: {
   of: string;
-  /* Some capabilities' exposure and the risk across their gaps, as the server works them out. */
+  /* Some capabilities' exposure, the risk across their gaps, and how their open decisions spread, as the server works them out. */
   exposure: Exposure;
   risk: RiskAcross<Gap>;
+  decisions: DecisionSpread;
 }) {
-  const atRisk = exposure.percent !== null && risk.items.length > 0;
+  const atRisk = isExposed(exposure, risk, decisions);
   return (
     <Stat
       label="Exposure"
       term="exposure"
-      value={atRisk ? <ExposureMark exposure={exposure} risk={risk} of={of} named /> : "None"}
+      value={atRisk ? <ExposureMark exposure={exposure} risk={risk} decisions={decisions} of={of} named /> : "None"}
       tone={atRisk ? undefined : "ok"}
       note={
         exposure.percent === null
           ? "Nothing started yet"
           : atRisk
             ? `Across ${exposure.capabilities === 1 ? "1 capability" : `${exposure.capabilities} capabilities`}`
-            : "No gaps on its capabilities"
+            : "No gaps or rated decisions on its capabilities"
       }
     />
   );

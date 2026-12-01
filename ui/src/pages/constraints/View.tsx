@@ -98,7 +98,7 @@ export function ConstraintPage({ constraint, route, ...go }: DocPageProps & { co
               spread={capabilities.map((c) => c.stability)}
               of={of}
             />
-            <ExposureStat exposure={constraint.exposure} risk={readiness.gaps} of={of} />
+            <ExposureStat exposure={constraint.exposure} risk={readiness.gaps} decisions={readiness.decisions} of={of} />
             <ReadinessStat readiness={readiness} tab="readiness" of={`Readiness of ${of}`} />
             <StepsStat readiness={readiness} />
           </>

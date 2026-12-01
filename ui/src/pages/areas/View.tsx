@@ -93,7 +93,7 @@ export function AreaPage({ area, route, ...go }: DocPageProps & { area: Area }) 
               spread={features.map((f) => f.band)}
               of={area.name}
             />
-            <ExposureStat exposure={area.exposure} risk={area.readiness.gaps} of={area.name} />
+            <ExposureStat exposure={area.exposure} risk={area.readiness.gaps} decisions={area.readiness.decisions} of={area.name} />
             <ReadinessStat readiness={readiness} tab="overview" of={`Readiness of ${area.name}`} />
             <StepsStat readiness={readiness} />
           </>

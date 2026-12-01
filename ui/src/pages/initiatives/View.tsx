@@ -84,7 +84,7 @@ export function InitiativePage({ initiative, route, ...go }: DocPageProps & { in
               spread={capabilities.map((c) => c.stability)}
               of={name}
             />
-            <ExposureStat exposure={initiative.exposure} risk={initiative.readiness.gaps} of={name} />
+            <ExposureStat exposure={initiative.exposure} risk={initiative.readiness.gaps} decisions={initiative.readiness.decisions} of={name} />
             <ReadinessStat readiness={readiness} tab="readiness" of={`Readiness of ${name}`} />
             <StepsStat readiness={readiness} />
           </>

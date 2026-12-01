@@ -20,11 +20,13 @@ import {
   contradictionsOf,
   featureCard,
   find,
+  isExposed,
   personaCard,
   projectName,
   type Area,
   type Capability,
   type Doc,
+  type DecisionSpread,
   type DocqetState,
   type Exposure,
   type Gap,
@@ -61,14 +63,14 @@ function line(state: DocqetState, c: Capability) {
         <ContradictionHint messages={contradictions} />
         <ReadinessMarks readiness={c.readiness} of={c.name} size={ROW_RING} />
         <span className="shows-risk">
-          <RiskScore risk={risk} exposure={exposure} of={c.name} size={ROW_RING} inButton />
+          <RiskScore risk={risk} exposure={exposure} decisions={c.readiness.decisions} of={c.name} size={ROW_RING} inButton />
         </span>
       </>
     ),
     data: {
       "data-readiness": c.readiness.band ? quarterId(c.readiness.band) : undefined,
       "data-level": c.stability ?? undefined,
-      "data-risk-band": risk.items.length ? exposure.band?.id : undefined,
+      "data-risk-band": isExposed(exposure, risk, c.readiness.decisions) ? exposure.band?.id : undefined,
     },
   };
 }
@@ -145,7 +147,7 @@ export function mapItems(state: DocqetState, onOpen: (pick: Pick) => void, cards
               hint={
                 <>
                   <ReadinessMarks readiness={feature.readiness} of={feature.name} size={24} />
-                  <AreaMarks risk={feature.readiness.gaps} exposure={feature.exposure} of={feature.name} />
+                  <AreaMarks risk={feature.readiness.gaps} decisions={feature.readiness.decisions} exposure={feature.exposure} of={feature.name} />
                 </>
               }
               capabilities={feature.capabilities.flatMap((cid) => {
@@ -239,7 +241,7 @@ export function mapGroups(state: DocqetState, onOpen: (pick: Pick) => void): Can
           </Tooltip>
           <Box component="span" sx={{ display: "contents", "& > :is(.shows-risk, .shows-readiness)": areaEndSx }} data-no-pan>
             <ReadinessMarks readiness={area.readiness} of={area.name} size={24} />
-            <AreaMarks risk={area.readiness.gaps} exposure={area.exposure} of={area.name} />
+            <AreaMarks risk={area.readiness.gaps} decisions={area.readiness.decisions} exposure={area.exposure} of={area.name} />
           </Box>
           {area.maturity !== null ? (
             <Box component="span" className="shows-stability" sx={areaEndSx} data-no-pan>
@@ -279,15 +281,26 @@ const areaEndSx: SystemStyleObject<Theme> = { flex: "none", ml: "auto", cursor: 
 /*
  * What the map shows about a feature's or area's capabilities beyond
  * maturity, each only in its view: their exposure, from every gap on
- * them, their own and those of what they're built on, each scored on them,
- * as the server works it out. Nothing when there are no gaps or none of
- * them is started, since drafts aren't exposed to anything.
+ * them, their own and those of what they're built on, and every rated
+ * decision on them, each scored on them, as the server works it out.
+ * Nothing when there are no gaps or rated decisions, or none of them is
+ * started, since drafts aren't exposed to anything.
  */
-function AreaMarks({ risk, exposure, of }: { risk: RiskAcross<Gap> | undefined; exposure: Exposure | undefined; of: string }) {
-  if (!risk?.items.length || !exposure || exposure.percent === null || !exposure.band) return null;
+function AreaMarks({
+  risk,
+  decisions,
+  exposure,
+  of,
+}: {
+  risk: RiskAcross<Gap> | undefined;
+  decisions: DecisionSpread | undefined;
+  exposure: Exposure | undefined;
+  of: string;
+}) {
+  if (!risk || !decisions || !exposure || !isExposed(exposure, risk, decisions)) return null;
   return (
     <span className="shows-risk">
-      <RiskScore risk={risk} exposure={exposure} of={of} size={24} inButton />
+      <RiskScore risk={risk} exposure={exposure} decisions={decisions} of={of} size={24} inButton />
     </span>
   );
 }

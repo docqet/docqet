@@ -13,7 +13,7 @@ import { STABILITY, STABILITY_LEVEL_IDS } from "../../components/stability/stabi
 import { Term } from "../../components/term/Term";
 import { docHref, withParam, type Route } from "../../routes";
 import { Empty, PageHeader, Section, Stat, View } from "../../components/shell/layout";
-import { areaName, find, gapsOn, RISK_BANDS, type Area, type Capability, type CapabilityLevel, type DocqetState, type Feature } from "../../state";
+import { areaName, find, isExposed, RISK_BANDS, type Area, type Capability, type CapabilityLevel, type DocqetState, type Feature } from "../../state";
 import { StepsFigure, STEPS_TAB, bestStep } from "../../components/steps/Steps";
 import type { Readiness } from "../../state";
 import { DocLink, LevelMark, PersonaFaces, ExposureStat, ellipsisSx, whereSx } from "../../components/indexParts";
@@ -62,7 +62,12 @@ export default function FeaturesPage({ state }: { state: DocqetState; route: Rou
               }
               note={`Across ${plural(state.features.length, "feature", "features")}`}
             />
-            <ExposureStat exposure={state.status.exposure} risk={state.status.risk} of="every capability showing" />
+            <ExposureStat
+              exposure={state.status.exposure}
+              risk={state.status.risk}
+              decisions={state.status.readiness.decisions}
+              of="every capability showing"
+            />
             <Stat
               label="Capabilities"
               term="capability"
@@ -223,7 +228,7 @@ function CapabilityRow({ state, capability, where }: { state: DocqetState; capab
         <LevelMark name={capability.name} level={capability.stability} />
       </Box>
       <Box component="span" sx={riskSx}>
-        <ExposureMark exposure={capability.exposure} risk={capability.risk} of={capability.name} />
+        <ExposureMark exposure={capability.exposure} risk={capability.risk} decisions={capability.readiness.decisions} of={capability.name} />
       </Box>
       <Box component="span" sx={leftSx}>
         <StepsLink readiness={capability.readiness} href={docHref("capability", capability.id, STEPS_TAB)} />
@@ -383,7 +388,7 @@ function AreaBranch({ state, area }: { state: DocqetState; area: Area }) {
           />
         )
       }
-      exposure={<ExposureMark exposure={area.exposure} risk={area.readiness.gaps} of={area.name} />}
+      exposure={<ExposureMark exposure={area.exposure} risk={area.readiness.gaps} decisions={area.readiness.decisions} of={area.name} />}
       steps={<StepsLink readiness={area.readiness} href={docHref("area", area.id, STEPS_TAB)} />}
       head={<DocLink kind="area" id={area.id} name={area.name} sx={{ ...nameLinkSx, fontWeight: 700 }} />}
     >
@@ -413,7 +418,7 @@ function FeatureBranch({ state, feature }: { state: DocqetState; feature: Featur
           />
         )
       }
-      exposure={<ExposureMark exposure={feature.exposure} risk={feature.readiness.gaps} of={feature.name} />}
+      exposure={<ExposureMark exposure={feature.exposure} risk={feature.readiness.gaps} decisions={feature.readiness.decisions} of={feature.name} />}
       steps={<StepsLink readiness={feature.readiness} href={docHref("feature", feature.id, STEPS_TAB)} />}
       head={
         <>
@@ -460,18 +465,19 @@ function ByStability({ state }: { state: DocqetState }) {
 
 /*
  * Every capability under the band of its exposure, most exposed first,
- * and riskiest first within each; then those with no gaps, then drafts,
+ * and riskiest first within each; then those with no gaps or rated
+ * decisions, then drafts,
  * which aren't exposed to anything. Each says where it is, as grouped by stability.
  */
 function ByExposure({ state }: { state: DocqetState }) {
-  const scored = state.capabilities.map((c) => ({ c, exposure: c.exposure, gaps: gapsOn(state, c).length }));
+  const scored = state.capabilities.map((c) => ({ c, exposure: c.exposure, exposed: isExposed(c.exposure, c.risk, c.readiness.decisions) }));
   const groups = [
     ...[...RISK_BANDS].reverse().map((band) => ({
       key: band.id,
       title: band.name,
-      rows: scored.filter((s) => s.gaps && s.exposure.band?.id === band.id).sort((a, b) => (b.exposure.percent ?? 0) - (a.exposure.percent ?? 0)),
+      rows: scored.filter((s) => s.exposed && s.exposure.band?.id === band.id).sort((a, b) => (b.exposure.percent ?? 0) - (a.exposure.percent ?? 0)),
     })),
-    { key: "none", title: "No gaps", rows: scored.filter((s) => !s.gaps && s.c.stability) },
+    { key: "none", title: "Not exposed", rows: scored.filter((s) => !s.exposed && s.c.stability) },
     { key: "draft", title: "Draft", rows: scored.filter((s) => !s.c.stability) },
   ];
   return (

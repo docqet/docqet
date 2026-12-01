@@ -94,7 +94,13 @@ function Row({ state, initiative: i }: { state: DocqetState; initiative: Initiat
         <Num n={personas} />
       </TableCell>
       <TableCell>
-        <GapsCell gaps={gaps} exposure={{ exposure: i.exposure, risk: i.readiness.gaps }} kind="product-gap" of={name} href={left} />
+        <GapsCell
+          gaps={gaps}
+          exposure={{ exposure: i.exposure, risk: i.readiness.gaps, decisions: i.readiness.decisions }}
+          kind="product-gap"
+          of={name}
+          href={left}
+        />
       </TableCell>
     </TableRow>
   );

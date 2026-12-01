@@ -94,7 +94,12 @@ export function PersonaPage({ persona, route, ...go }: DocPageProps & { persona:
               spread={capabilities.map((c) => c.stability)}
               of={`what serves ${persona.name}`}
             />
-            <ExposureStat exposure={persona.exposure} risk={persona.readiness.gaps} of={`what serves ${persona.name}`} />
+            <ExposureStat
+              exposure={persona.exposure}
+              risk={persona.readiness.gaps}
+              decisions={persona.readiness.decisions}
+              of={`what serves ${persona.name}`}
+            />
             <ReadinessStat readiness={readiness} tab="readiness" of={`Readiness for ${name}`} />
             <StepsStat readiness={readiness} />
           </>

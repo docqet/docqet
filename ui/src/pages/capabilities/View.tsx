@@ -124,7 +124,7 @@ export function CapabilityPage({ capability, route, ...go }: DocPageProps & { ca
               note={!level ? "A draft doesn't count" : best ? `Most from ${stepWords(best)}` : "Nothing written down would raise it now"}
               href={best ? tabHref(STEPS_TAB) : undefined}
             />
-            <ExposureStat exposure={capability.exposure} risk={capability.risk} of={capability.name} />
+            <ExposureStat exposure={capability.exposure} risk={capability.risk} decisions={capability.readiness.decisions} of={capability.name} />
             <StepsStat readiness={readiness} />
             <Stat
               label="Rules"

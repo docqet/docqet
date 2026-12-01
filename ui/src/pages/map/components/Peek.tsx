@@ -33,6 +33,7 @@ import {
   type Problem,
   type Readiness,
   type RiskAcross,
+  isExposed,
 } from "../../../state";
 import { gapsAcross } from "../../../model";
 import { InitiativeTags, initiativesOf } from "../../../components/Initiatives";
@@ -266,14 +267,13 @@ export default function Peek({
           marks={{
             readiness: <ReadinessMark readiness={readiness} of={`Readiness ${at.kind === "persona" ? "for" : "of"} ${s.name}`} inButton />,
             stability: s.mark,
-            risk:
-              readiness.gaps.items.length && readiness.exposure.percent !== null ? (
-                <ExposureMark exposure={readiness.exposure} risk={readiness.gaps} of={s.name} named inButton />
-              ) : (
-                <Box component="span" sx={{ color: "text.disabled" }}>
-                  {readiness.percent === null ? "Nothing started" : "No gaps"}
-                </Box>
-              ),
+            risk: isExposed(readiness.exposure, readiness.gaps, readiness.decisions) ? (
+              <ExposureMark exposure={readiness.exposure} risk={readiness.gaps} decisions={readiness.decisions} of={s.name} named inButton />
+            ) : (
+              <Box component="span" sx={{ color: "text.disabled" }}>
+                {readiness.percent === null ? "Nothing started" : "Not exposed"}
+              </Box>
+            ),
           }}
         />
       ) : null}

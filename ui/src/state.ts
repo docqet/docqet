@@ -922,6 +922,16 @@ export type Readiness = {
 /* How some open decisions spread: how many rated ones fall in each verdict, and how many aren't rated, which have no risk. */
 export type DecisionSpread = { counts: Record<Verdict, number>; unrated: number };
 
+/* How many open decisions are rated, so count in exposure. */
+export const ratedDecisions = (d: DecisionSpread) => VERDICTS.reduce((n, v) => n + d.counts[v], 0);
+
+/*
+ * Whether some capabilities are exposed to anything: started, with a gap or
+ * a rated decision on them. Unrated decisions never count.
+ */
+export const isExposed = (exposure: Exposure, gaps: RiskAcross<unknown>, decisions: DecisionSpread) =>
+  exposure.percent !== null && exposure.band !== null && (gaps.items.length > 0 || ratedDecisions(decisions) > 0);
+
 /* How many it's worked out from: the started ones. */
 export const startedOf = (r: Readiness) => r.started;
 
@@ -959,16 +969,16 @@ export type RiskAcross<T> = {
 };
 
 /*
- * Exposure's quarters, its bands: how much the gaps still open on some
- * capabilities put at stake together, as the server works it out, at least
- * moderate while any gap is unacceptable on one of them. It isn't their
+ * Exposure's quarters, its bands: how much the gaps and rated decisions
+ * still open on some capabilities put at stake together, as the server works
+ * it out, at least moderate while any of them is unacceptable on one. It isn't their
  * stability: that's declared, and says how much people can depend on them.
  */
 export const RISK_BANDS = [
-  { id: "low", from: 0, name: "Low", says: "Little is at stake in its open gaps." },
-  { id: "minor", from: 25, name: "Minor", says: "Its open gaps could cost people a little, or seldom." },
-  { id: "moderate", from: 50, name: "Moderate", says: "Some of its open gaps could cost people if they bite." },
-  { id: "high", from: 75, name: "High", says: "Its open gaps are likely to cost people, or to cost them a lot." },
+  { id: "low", from: 0, name: "Low", says: "Little is at stake in what's open on it." },
+  { id: "minor", from: 25, name: "Minor", says: "What's open on it could cost people a little, or seldom." },
+  { id: "moderate", from: 50, name: "Moderate", says: "Some of what's open on it could cost people if it bites or changes." },
+  { id: "high", from: 75, name: "High", says: "What's open on it is likely to cost people, or to cost them a lot." },
 ] as const;
 export type RiskBand = (typeof RISK_BANDS)[number];
 

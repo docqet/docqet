@@ -106,7 +106,12 @@ export default function OverviewPage({ state }: { state: DocqetState; route: Rou
               spread={state.features.map((f) => f.band)}
               of={several ? "every project showing" : "this project"}
             />
-            <ExposureStat exposure={state.status.exposure} risk={state.status.risk} of={several ? "every project showing" : "this project"} />
+            <ExposureStat
+              exposure={state.status.exposure}
+              risk={state.status.risk}
+              decisions={state.status.readiness.decisions}
+              of={several ? "every project showing" : "this project"}
+            />
             <Stat
               label="Readiness"
               term="readiness"
@@ -355,7 +360,7 @@ function AreaStability({ state }: { state: DocqetState }) {
                 sx={{ display: "flex", justifyContent: { xs: "flex-start", md: "flex-end" }, gridColumn: { xs: "1 / -1", md: "auto" }, whiteSpace: "nowrap" }}
               >
                 <Box component="span" sx={{ display: "inline-flex", alignItems: "center", gap: 1.5 }}>
-                  <ExposureMark exposure={area.exposure} risk={area.readiness.gaps} of={area.name} />
+                  <ExposureMark exposure={area.exposure} risk={area.readiness.gaps} decisions={area.readiness.decisions} of={area.name} />
                   <Box
                     component="a"
                     href={docHref("area", area.id, "steps")}

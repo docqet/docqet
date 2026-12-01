@@ -83,7 +83,7 @@ export function FeaturePage({ feature, route, ...go }: DocPageProps & { feature:
               spread={capabilities.map((c) => c.stability)}
               of={feature.name}
             />
-            <ExposureStat exposure={feature.exposure} risk={feature.readiness.gaps} of={feature.name} />
+            <ExposureStat exposure={feature.exposure} risk={feature.readiness.gaps} decisions={feature.readiness.decisions} of={feature.name} />
             <ReadinessStat readiness={readiness} tab="overview" of={`Readiness of ${feature.name}`} />
             <StepsStat readiness={readiness} />
             <Stat

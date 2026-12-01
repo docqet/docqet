@@ -81,7 +81,7 @@ export function ProblemPage({ problem, route, ...go }: DocPageProps & { problem:
               spread={capabilities.map((c) => c.stability)}
               of={of}
             />
-            <ExposureStat exposure={problem.exposure} risk={readiness.gaps} of={of} />
+            <ExposureStat exposure={problem.exposure} risk={readiness.gaps} decisions={readiness.decisions} of={of} />
             <ReadinessStat readiness={readiness} tab="readiness" of={`Readiness of ${of}`} />
             <StepsStat readiness={readiness} />
           </>
