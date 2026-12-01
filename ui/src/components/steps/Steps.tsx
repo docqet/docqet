@@ -43,7 +43,7 @@ import { STABILITY, levelColor } from "../stability/stability";
  * Each row shows one figure, what it would add, on a bar of readiness:
  * now, solid in readiness's color, and what it would add carried on from
  * it, hatched. Pointing at a row shows the bar as it would be, the gain
- * glowing.
+ * glowing, and pointing at the figure says readiness now and with it.
  *
  * They're what could be done, not a finish line: nothing here says anything
  * is done, or has to be. With none, it says only that nothing written down
@@ -55,6 +55,13 @@ const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one :
 
 /* How much readiness a step would add, as a whole percentage: "+14%", or "+<1%" for a sliver. */
 export const gainText = (gain: number) => (gain < 0.5 ? "+<1%" : `+${Math.round(gain)}%`);
+
+/* Readiness now and as it would be with a step taken: "Readiness 31% now, 45% with this". */
+function readinessMove(now: number, gain: number): string {
+  const from = Math.round(now);
+  const to = Math.round(Math.min(now + gain, 100));
+  return `Readiness ${from}% now, ${to === from ? `still about ${to}%` : `${to}%`} with this`;
+}
 
 /* The tab on a page that lists its steps. */
 export const STEPS_TAB = "steps";
@@ -317,7 +324,7 @@ function StepBar({ now, gain }: { now: number; gain: number }) {
   return (
     <Box
       role="img"
-      aria-label={`Readiness ${Math.round(now)}%, and what this would add: ${gain < 0.5 ? "less than 1%" : `${Math.round(gain)}%`}`}
+      aria-label={readinessMove(now, gain)}
       sx={{ position: "relative", height: 10, borderRadius: "5px", bgcolor: (t) => `color-mix(in srgb, ${t.vars.palette.text.primary} 8%, transparent)` }}
     >
       <Box
@@ -504,7 +511,7 @@ function StepRow({ row, now, here }: { row: Row; now: number; here?: Doc }) {
       <Box className="step-bar">
         <StepBar now={now} gain={step.gain} />
       </Box>
-      <Tooltip title="How much readiness it would add">
+      <Tooltip title={readinessMove(now, step.gain)}>
         <Box
           component="span"
           className="step-figure"
@@ -784,7 +791,7 @@ function CompactStepRow({ row, now, here }: { row: Row; now: number; here?: Doc 
         </Box>
       </Tooltip>
       <StepBar now={now} gain={step.gain} />
-      <Tooltip title="How much readiness it would add">
+      <Tooltip title={readinessMove(now, step.gain)}>
         <Box
           component="span"
           className="step-figure"

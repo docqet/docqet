@@ -74,7 +74,8 @@ doing, and when to stop, is for people to decide.
   back the same way, so nobody loses their place.
 - Each step shows one figure, how much it would add, drawn on readiness
   now as a bar, with what it would add carried on from the end of it.
-  Pointing at a step shows the bar as it would be with the step taken.
+  Pointing at a step shows the bar as it would be with the step taken,
+  and pointing at its figure says readiness now and with the step taken.
 - Steps that would add less than 1% are folded away, still there for
   anyone who opens them.
 - Closing the riskiest gap on a capability is a step, lowering
