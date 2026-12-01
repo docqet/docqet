@@ -54,9 +54,10 @@ docqet check                              # exit 1 on any finding but advisory o
 ```
 
 The kit's [README](../kit/README.md) says what `docqet kit` writes, for which
-agents, and how they use it, and its
-[`adopting.md`](../kit/skills/docqet/adopting.md) how an agent helps write the
-first docs.
+agents, and how they use it. To write the first docs, ask your agent to adopt
+the repository with the kit's
+[`docqet-adopt`](../kit/skills/docqet-adopt/SKILL.md) skill: `/docqet-adopt`
+in Claude Code.
 
 ## In CI
 

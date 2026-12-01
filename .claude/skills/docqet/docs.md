@@ -37,16 +37,102 @@
 - **Nothing private.** Docs are checked in, so they never hold secrets,
   accounts, a real person's details, or real client data.
 
-## Two spaces
+## Placing it
 
-Docs are in two spaces. **Problem docs**, personas, problems and
-constraints, are the problem space: why the software exists, and what any
-solution must keep to, never naming the software. The solution space holds **product docs**: what
-the software does, seen from outside, in the business's words, never naming the
-implementation. And **technical docs**: how it's built, seen from inside, in
-the code's words. Links only point toward why: technical docs link to
-capabilities, capabilities to the problems they solve, and whatever keeps to
-a constraint to the constraint it respects, never the other way. The spaces say what a doc describes, not who decides it.
+Before writing anything, work out which space it's in, then which type.
+Most mistakes in Docqet docs are something written in the wrong space: a
+problem that names the software, or a capability that names the code.
+
+### Two spaces
+
+| Space              | Docs                                                                            | Say                                                    | In whose words                |
+| ------------------ | ------------------------------------------------------------------------------- | ------------------------------------------------------ | ----------------------------- |
+| **Problem space**  | **Problem docs**: personas, problems and constraints                            | **Why**: the pain, who has it, what any solution must keep to | The persona's, or the world's |
+| **Solution space** | **Product docs**: areas, features, capabilities, rules, concepts and initiatives | **What** the software does, seen from outside          | The business's                |
+|                    | **Technical docs**: mechanisms, components and archetypes                       | **How** it's built, seen from inside                   | The code's                    |
+
+- **Problem docs never name the software.** They'd still be true if it
+  didn't exist, so they stay true whatever solves them.
+- **Product docs never name the implementation.** They'd be the same if the
+  software were rebuilt any other way, so a rewrite doesn't make them wrong.
+- **Product and technical docs differ by what can be seen, not by detail.**
+  "A room is never booked twice for one night" is detailed, and still
+  product: anyone using the software can see it hold. "Each release replaces
+  the running one only once it's healthy" is broad, and still technical:
+  nobody using it can tell.
+- **Links only point toward why**: technical docs link to capabilities,
+  capabilities to the problems they solve, and whatever keeps to a constraint
+  to the constraint it respects, never the other way. See [links](#links).
+- **The spaces say what a doc describes, not who decides it.** Engineers
+  write problems, and product people write capabilities.
+
+### Four questions
+
+Ask them in order, about whatever you're about to write:
+
+1. **Problem or capability?** Would it still be true if the software didn't
+   exist? Then it's a problem.
+2. **Constraint or rule?** Would it still apply if the software were rebuilt
+   from scratch, any way the team liked? Then it's a constraint, and any rule
+   is the software's own promise to keep to it.
+3. **Capability or technical?** Could it be built a completely different way
+   and still be the same? Then it's product: a capability, a rule or a
+   concept. Otherwise it's a mechanism or a component, or nothing, since most
+   code needs no doc.
+4. **Feature or capability?** Would someone using it name it as a part of the
+   product they come to? Then it's a feature. One result, with a level, is a
+   capability.
+
+### Feature, capability or neither
+
+| What it is                                                        | Write                                                                   |
+| ----------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| A pain nothing in the software answers yet                        | A problem, then whatever below answers it                               |
+| A part of the software it didn't have at all                      | A feature, with the capabilities that start it                          |
+| A new result in a part the software already has                   | A capability of that feature, a draft until it's started                |
+| Another way to reach a result a capability already produces       | Nothing new: it's part of that capability                               |
+| Making a capability better at what it does                        | A change to that capability, often closing one of its gaps              |
+| Only how something is built                                       | Nothing in product docs; maybe a mechanism's or component's gap         |
+
+Some things are never features or capabilities:
+
+- **A step or action**, such as picking dates, is part of a capability,
+  unless it produces a result of value by itself.
+- **A screen, page, endpoint, command or service** is how a capability is
+  delivered, not what it is. Delivery isn't a capability: the same result
+  through an app as well as the web is the same capability.
+- **A problem** is why a capability exists.
+- **A rule** is a promise capabilities keep while they do their job.
+- **A quality**, such as being fast, accessible or secure, is how well
+  capabilities do their job. Where one falls short, it's a gap on the
+  capability.
+
+### Words that don't belong
+
+- **In problems, constraints and personas**: the software's name, its
+  screens, features or capabilities, and anything it does. A problem that
+  reads as "can't" or "no way to" followed by something the software would do
+  is a capability with "can't" in front.
+- **In areas, features, capabilities, rules and concepts**: screens, pages,
+  buttons, forms, fields, endpoints, APIs, commands, services, databases,
+  tables, columns, queues, jobs, functions, classes, files, languages,
+  frameworks, libraries and vendors. Say what people get, in the business's
+  words, the way they'd say it.
+- **In mechanisms and components**: nothing is out of bounds. Use the code's
+  own names, so whoever opens the code recognizes them.
+
+### Rewrites
+
+| Type       | Wrong                                                                  | Why                                     | Right                                                                                                  |
+| ---------- | ---------------------------------------------------------------------- | --------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| Problem    | Clerks can't see room availability in the booking screen               | Names the software and its screen       | I can promise a room for a night it's already taken, and find out when the second guest arrives       |
+| Problem    | No online booking                                                      | A capability with "no" in front         | Guests who call after hours book with another hotel                                                    |
+| Capability | The bookings API creates a reservation row                             | Names an endpoint and a table           | Clerks book a free room for a guest's stay                                                             |
+| Capability | Booking form with a date picker                                        | A screen and a step                     | Clerks book a free room for a guest's stay, and the date picking is part of it                         |
+| Rule       | A unique index on room and night stops duplicate rows                  | How it's enforced, not what's promised  | A room is never booked twice for one night (the index is a `docqet:implements` on it)                  |
+| Feature    | The bookings service                                                   | How it's delivered                      | Reservations: taking bookings and handling changes to them, before the guest arrives                  |
+| Constraint | Invoices use a Postgres sequence                                       | A choice the team made                  | The tax office requires invoices numbered in one sequence, with none missing or used twice            |
+| Capability | Fast search                                                            | A quality, not a result                 | A gap on the capability where it falls short, such as search taking too long for a full hotel         |
 
 ## Problem docs
 

@@ -19,21 +19,31 @@ agents now read:
 - **`AGENTS.md`**, which Codex, Cursor, GitHub Copilot, Windsurf and Claude
   Code load in every session. The kit's part is short: what Docqet is, and
   the handful of things an agent must always do.
-- **An [Agent Skills](https://agentskills.io) skill**, `docqet`, which agents
-  load when the work calls for it. It has the details: which command to run
-  when, what to update when, what to ask, and how to write each doc, gap,
-  tradeoff, decision and annotation.
+- **Two [Agent Skills](https://agentskills.io) skills**, which agents load
+  when the work calls for them:
+  - `docqet` has the details of everyday work: which command to run when,
+    what to update when, what to ask, and how to place and write each doc,
+    gap, tradeoff, decision and annotation.
+  - `docqet-adopt` brings Docqet to code that has no docs yet, when someone
+    asks for it. It reviews the repository, or the part it's scoped to, with
+    read-only subagents, proposes personas, problems, capabilities, rules and
+    the rest in batches, and writes only what a person confirms. A memory
+    file, if they want one, carries the work across sessions.
 
 ```text
 kit/
 ├── AGENTS.md                    # the always-on part, written into a project's AGENTS.md
-└── skills/docqet/
-    ├── SKILL.md                 # the commands, before a change, keeping it current, what to ask, finishing, committing
-    ├── docs.md                  # each doc type's fields, and how to write it
-    ├── gaps-and-decisions.md    # gaps and rating their impact, tradeoffs, decisions
-    ├── annotations.md           # docqet:implements, verifies, gap and tradeoff
-    ├── stability.md             # levels, what a change may break, the rubric, promoting
-    └── adopting.md              # bringing Docqet to a repository that doesn't have it
+└── skills/
+    ├── docqet/
+    │   ├── SKILL.md             # the commands, before a change, keeping it current, what to ask, finishing, committing
+    │   ├── docs.md              # placing a doc in its space and type, each type's fields, and how to write it
+    │   ├── gaps-and-decisions.md  # gaps and rating their impact, tradeoffs, decisions
+    │   ├── annotations.md       # docqet:implements, verifies, gap and tradeoff
+    │   └── stability.md         # levels, what a change may break, the rubric, promoting
+    └── docqet-adopt/
+        ├── SKILL.md             # scope, resuming, reviewing, proposing in batches, writing what's confirmed
+        ├── reviewers.md         # the brief for each read-only reviewer, and what it returns
+        └── memory-file.md       # docqet-adopt.md, which carries an adoption across sessions
 ```
 
 These files are the kit's source. They're built into `docqet`, so each
@@ -59,8 +69,8 @@ project, so everyone working on it gets it:
 
 | Written                  | When                              | What for                                                                           |
 | ------------------------ | --------------------------------- | ---------------------------------------------------------------------------------- |
-| `.agents/skills/docqet/` | For any agent but Claude Code     | The skill, where Codex, Cursor, Gemini CLI, Windsurf and Copilot look for it       |
-| `.claude/skills/docqet/` | For Claude Code                   | The skill, where Claude Code looks for it                                          |
+| `.agents/skills/docqet/`, `.agents/skills/docqet-adopt/` | For any agent but Claude Code | The skills, where Codex, Cursor, Gemini CLI, Windsurf and Copilot look for them |
+| `.claude/skills/docqet/`, `.claude/skills/docqet-adopt/` | For Claude Code               | The skills, where Claude Code looks for them                                      |
 | `AGENTS.md`              | For any agent but Claude Code     | The kit's block, between `<!-- docqet-kit:start -->` and `<!-- docqet-kit:end -->` |
 | `CLAUDE.md`              | For Claude Code                   | The block, when it's only for Claude Code. With other agents too, `@AGENTS.md`     |
 | `CLAUDE.md`              | For other agents, if it exists    | `@AGENTS.md`, since Claude Code reads `AGENTS.md` only without a `CLAUDE.md`       |
@@ -68,9 +78,9 @@ project, so everyone working on it gets it:
 | `.docqetignore`          | Always                            | Each skill folder, so its example annotations aren't read as the project's own     |
 
 - **The block is written once.** It's in `AGENTS.md` whenever the kit is
-  installed for an agent that reads it, and names `.agents/skills/docqet/`.
-  Installed only for Claude Code, it's in `CLAUDE.md`, and names
-  `.claude/skills/docqet/`.
+  installed for an agent that reads it, and names the skills in
+  `.agents/skills/`. Installed only for Claude Code, it's in `CLAUDE.md`, and
+  names them in `.claude/skills/`.
 - **Each skill folder is a real copy**, not a link, since a committed link
   breaks on checkouts without symlinks, such as Windows'.
 - **The project's own text is kept.** The block is added at the end of
@@ -97,7 +107,7 @@ Each reports every file as `added`, `updated`, `removed` or `ok`, and changes
 only what's the kit's: its skill folders, which it makes match the kit
 exactly, what's between its markers, the lines it adds, and its lock.
 
-Don't hand-edit the skill or the block, since the next `docqet kit update`
+Don't hand-edit the skills or the block, since the next `docqet kit update`
 overwrites them. To change the kit for every project, change it here. To
 change it for one project, see below.
 
@@ -108,7 +118,7 @@ prints the same list.
 
 | Agent                                         | `--agent`  | What it reads                                    | Kit installed in                | Notes                                                                                     |
 | --------------------------------------------- | ---------- | ------------------------------------------------ | ------------------------------- | ----------------------------------------------------------------------------------------- |
-| Claude Code                                   | `claude`   | `CLAUDE.md`, or `AGENTS.md` without one; `.claude/skills/` | `.claude/skills/`, `CLAUDE.md` | Without `--agent claude`, it reads the skill only because the block says where it is, and `/docqet` doesn't invoke it |
+| Claude Code                                   | `claude`   | `CLAUDE.md`, or `AGENTS.md` without one; `.claude/skills/` | `.claude/skills/`, `CLAUDE.md` | Without `--agent claude`, it reads the skills only because the block says where they are, and `/docqet` and `/docqet-adopt` don't invoke them |
 | Codex                                         | `codex`    | `AGENTS.md`, `.agents/skills/`                   | `.agents/skills/`, `AGENTS.md`  |                                                                                           |
 | Cursor                                        | `cursor`   | `AGENTS.md`, `.agents/skills/`                   | `.agents/skills/`, `AGENTS.md`  |                                                                                           |
 | GitHub Copilot (CLI, cloud agent, VS Code)    | `copilot`  | `AGENTS.md`; `.agents/skills/` in the CLI and cloud agent | `.agents/skills/`, `AGENTS.md`  | Copilot in VS Code reads skills only from `.github/skills/`, so it finds the skill through `AGENTS.md` |
@@ -161,6 +171,6 @@ the kit: it's part of the format, built into `docqet`, and agents read it with
 ## Known gaps
 
 The kit's gaps and tradeoffs are on
-[Agent guidance](../docqet/capabilities/agent-guidance.md),
-in Docqet's own docs, and how it's installed is
-[Installing the kit](../docqet/capabilities/kit-install.md).
+[Agent guidance](../docqet/capabilities/agent-guidance.md), in Docqet's own
+docs, and adopting's are on
+[Adopting an existing repository](../docqet/capabilities/adopting.md).

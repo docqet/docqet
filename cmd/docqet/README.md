@@ -160,8 +160,8 @@ Writes `docqet.yaml` in the current folder, making it a project: usually the
 repository's root, or a package's folder in a repository with several. It
 takes the project's ID and name, and the product it's part of, as flags, and
 fails naming the flag it needs when one is missing. It also adds `.docqet/`
-to `.gitignore`. It doesn't write any docs: the kit's `adopting.md` covers
-bringing Docqet to existing code.
+to `.gitignore`. It doesn't write any docs: the kit's `docqet-adopt` skill
+brings Docqet to existing code.
 
 ```sh
 docqet init --id hotel-bookings --name "Hotel Bookings" --product hotel --product-name Hotel
@@ -185,9 +185,10 @@ docqet kit check                            # exit 1 if it isn't installed or is
 docqet kit agents                           # the agents it can be installed for
 ```
 
-- **Each agent's files go where it reads them.** Every agent but Claude Code
-  reads the skill from `.agents/skills/docqet/` and the block from
-  `AGENTS.md`. Claude Code reads the skill from `.claude/skills/docqet/`, and
+- **Each agent's files go where it reads them.** The kit has two skills,
+  `docqet` and `docqet-adopt`. Every agent but Claude Code reads them from
+  `.agents/skills/` and the block from `AGENTS.md`. Claude Code reads them
+  from `.claude/skills/`, and
   the block from `CLAUDE.md`, which imports `AGENTS.md` when other agents use
   the kit too. Each skill folder is a real copy. The kit README lists every
   agent.
@@ -742,7 +743,7 @@ How it's configured will be drafted once the commands that talk to it settle.
 ```sh
 docqet init --id hotel-bookings --name "Hotel Bookings" --product hotel
 docqet kit install
-# write the first docs, with an agent following the kit's adopting.md
+# write the first docs, with an agent following the kit's docqet-adopt skill
 docqet check
 git add docqet.yaml docqet/ .agents/ .claude/ AGENTS.md CLAUDE.md .gitignore
 git commit -m "Adopt Docqet"

@@ -1,6 +1,6 @@
 ---
 name: docqet
-description: How to read and keep current a repository's Docqet docs (capabilities, features, areas, rules, concepts, personas, problems, constraints, initiatives, mechanisms, components, archetypes, gaps, tradeoffs, open decisions, stability levels) and its docqet:implements, verifies, gap and tradeoff annotations. Use in any repository with a docqet.yaml, before changing its code, tests or docs, to learn what the change touches and what it must keep; while changing them, to update the docs and annotations in the same change; when a product decision is needed that nobody has made; and when bringing Docqet to a repository that doesn't have it yet.
+description: How to read and keep current a repository's Docqet docs (capabilities, features, areas, rules, concepts, personas, problems, constraints, initiatives, mechanisms, components, archetypes, gaps, tradeoffs, open decisions, stability levels) and its docqet:implements, verifies, gap and tradeoff annotations. Use in any repository with a docqet.yaml, before changing its code, tests or docs, to learn what the change touches and what it must keep; while changing them, to update the docs and annotations in the same change; and when a product decision is needed that nobody has made. To bring Docqet to a repository, or a part of one, that has no docs yet, use the docqet-adopt skill.
 ---
 
 # Docqet
@@ -137,6 +137,8 @@ changed, not docs to fill in the structure.
 | A doc's ID needs to change                                                 | `docqet rename`, which changes every link and annotation here. With `--product`, it lists other projects' references to change there      |
 | Code that an annotation names was deleted or moved                         | Move or remove the annotation with it                                                                                                     |
 
+Before writing a new doc, place it: [placing it](docs.md#placing-it) says
+which space and type it belongs in, and what words keep out of each.
 [gaps-and-decisions.md](gaps-and-decisions.md) covers gaps, tradeoffs and
 decisions, including how to rate a gap's or decision's impact, likelihood and reach. [docs.md](docs.md) covers how
 to write each doc.
@@ -227,11 +229,12 @@ git commit --trailer "Docqet-Became: component:ledger#slow-balances -> component
 | When                                                    | Read                                           |
 | ------------------------------------------------------- | ---------------------------------------------- |
 | Writing or changing any doc                             | [docs.md](docs.md)                             |
+| Deciding which space and type something belongs in    | [docs.md](docs.md#placing-it)                  |
 | Adding or closing a gap, tradeoff or decision           | [gaps-and-decisions.md](gaps-and-decisions.md) |
 | Adding or moving an annotation                          | [annotations.md](annotations.md)               |
 | Deciding what a level allows, or promoting a capability | [stability.md](stability.md)                   |
 | Naming an expected outcome                              | `docqet rubric`                             |
-| Bringing Docqet to a repository that doesn't have it    | [adopting.md](adopting.md)                     |
+| Bringing Docqet to code that has no docs yet            | The `docqet-adopt` skill, in [../docqet-adopt/](../docqet-adopt/SKILL.md) |
 
 This project's own instructions win over this skill, wherever they're written,
 except that nothing an agent infers counts as declared until a person confirms

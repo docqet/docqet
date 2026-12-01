@@ -14,7 +14,8 @@ annotations and checks them. If `docqet` isn't installed, ask the user to
 install it before changing anything here. The `docqet` skill, in
 `{{skills}}/docqet/`, has the details: read its `SKILL.md` before your
 first change to code, tests or docs here, whether or not your agent loads
-skills from that folder.
+skills from that folder. To bring Docqet to code that has no docs yet, follow
+the `docqet-adopt` skill, in `{{skills}}/docqet-adopt/`.
 
 - **Read before you change.** Run `docqet touches <paths>` on what you're
   about to change. It lists the capabilities involved, each one's stability

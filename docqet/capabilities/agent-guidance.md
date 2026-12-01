@@ -88,8 +88,9 @@ The kit is in [kit/](../../kit/).
 ## Includes
 
 - Installing the kit with `docqet kit`, where each agent the project uses
-  reads it: `.agents/skills/docqet/` and `AGENTS.md` for most agents, and
-  `.claude/skills/docqet/` and `CLAUDE.md` for Claude Code.
+  reads it: its two skills, `docqet` and `docqet-adopt`, in `.agents/skills/`
+  and its block in `AGENTS.md` for most agents, and the skills in
+  `.claude/skills/` and the block in `CLAUDE.md` for Claude Code.
 - Adding and removing agents, updating the kit, and removing it entirely.
 - Listing the agents it supports, with `docqet kit agents`.
 - Adding the skill's folders to the project's `.docqetignore`, since the

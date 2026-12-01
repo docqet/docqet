@@ -115,10 +115,6 @@ func applyKit(root string, targets []string, check bool) ([]fileChange, error) {
 	if err != nil {
 		return nil, err
 	}
-	skill, err := fs.Sub(kit.Files, "skills/docqet")
-	if err != nil {
-		return nil, err
-	}
 	block, err := kit.Files.ReadFile("AGENTS.md")
 	if err != nil {
 		return nil, err
@@ -126,22 +122,29 @@ func applyKit(root string, targets []string, check bool) ([]fileChange, error) {
 	var changes []fileChange
 	var want, unwanted []string
 	for _, t := range kitTargets {
-		pattern := "/" + t.dir() + "/**/*.md"
-		if slices.Contains(targets, t.Name) {
-			c, err := syncDir(root, t.dir(), skill, check)
+		for _, s := range kitSkills {
+			dir := t.skillDir(s)
+			pattern := "/" + dir + "/**/*.md"
+			if slices.Contains(targets, t.Name) {
+				skill, err := fs.Sub(kit.Files, "skills/"+s)
+				if err != nil {
+					return nil, err
+				}
+				c, err := syncDir(root, dir, skill, check)
+				if err != nil {
+					return nil, err
+				}
+				changes = append(changes, c...)
+				want = append(want, pattern)
+				continue
+			}
+			c, err := removeDir(root, dir, check)
 			if err != nil {
 				return nil, err
 			}
 			changes = append(changes, c...)
-			want = append(want, pattern)
-			continue
+			unwanted = append(unwanted, pattern)
 		}
-		c, err := removeDir(root, t.dir(), check)
-		if err != nil {
-			return nil, err
-		}
-		changes = append(changes, c...)
-		unwanted = append(unwanted, pattern)
 	}
 
 	agents, claude := slices.Contains(targets, "agents"), slices.Contains(targets, "claude")
@@ -370,8 +373,8 @@ func syncDir(root, dir string, src fs.FS, check bool) ([]fileChange, error) {
 	return changes, nil
 }
 
-// removeDir removes the kit's skill folder dir, or a link there, and then the
-// folders above it that holds, up to root, if that leaves them empty.
+// removeDir removes one of the kit's skill folders, dir, or a link there, and
+// then the folders above it, up to root, if that leaves them empty.
 func removeDir(root, dir string, check bool) ([]fileChange, error) {
 	target := filepath.Join(root, filepath.FromSlash(dir))
 	info, err := os.Lstat(target)

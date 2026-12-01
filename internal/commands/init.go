@@ -22,7 +22,7 @@ func InitCommand() *cli.Command {
 		Category: settingUp,
 		Usage:    "Make a folder a Docqet project",
 		Description: `Writes docqet.yaml in the current folder, and adds .docqet/ to .gitignore. It
-writes no docs: the kit's adopting.md covers bringing Docqet to existing code.
+writes no docs: the kit's docqet-adopt skill brings Docqet to existing code.
 Then run docqet kit to install the agent kit.`,
 		ArgValidator: maxArgs(0),
 		Flags: []cli.Flag{

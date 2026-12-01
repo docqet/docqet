@@ -16,14 +16,22 @@ import (
 )
 
 // kitTarget is a place agents read a project's skills from, and the kit's
-// skill folder there.
+// skill folders there.
 type kitTarget struct {
 	Name   string `json:"name"`
 	Skills string `json:"skills"` // the folder that holds every skill, such as .agents/skills
 }
 
-// dir is the kit's skill folder in the target.
-func (t kitTarget) dir() string { return t.Skills + "/docqet" }
+// dir is the kit's main skill folder in the target, docqet's. A kit installed
+// before the lock is found by it, since it's the one skill every kit had.
+func (t kitTarget) dir() string { return t.skillDir("docqet") }
+
+// skillDir is the folder of one of the kit's skills in the target.
+func (t kitTarget) skillDir(skill string) string { return t.Skills + "/" + skill }
+
+// kitSkills are the kit's skills, each a folder in kit/skills, installed side
+// by side in every target.
+var kitSkills = []string{"docqet", "docqet-adopt"}
 
 // kitTargets are the places the kit can be installed, in the order they're
 // written. agents is the default and comes first: when it's installed, the
@@ -66,10 +74,10 @@ func KitCommand() *cli.Command {
 		Name:     "kit",
 		Category: settingUp,
 		Usage:    "Install, update or remove the agent kit, for the agents the project uses",
-		Description: `The kit is the docqet skill and a block of instructions, built into this
-docqet. It's written where each agent the project uses reads it: for most
-agents, the skill in .agents/skills/docqet/ and the block in AGENTS.md, and for
-Claude Code, the skill in .claude/skills/docqet/. Without a subcommand, it
+		Description: `The kit is two skills, docqet and docqet-adopt, and a block of instructions,
+built into this docqet. It's written where each agent the project uses reads
+it: for most agents, the skills in .agents/skills/ and the block in AGENTS.md,
+and for Claude Code, the skills in .claude/skills/. Without a subcommand, it
 shows what's installed.`,
 		Action: func(ctx context.Context, cmd *cli.Command) error { return kitStatus(cmd) },
 		Commands: []*cli.Command{

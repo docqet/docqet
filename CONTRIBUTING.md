@@ -68,8 +68,9 @@ running the code you're changing.
 - **`examples/` holds separate projects**, used as fixtures. Their
   `.docqet/state.json` files are written by hand, so never run `docqet index`
   in them without `--stdout`.
-- **The agent kit's source is [`kit/`](kit/).** The copy in
-  `.claude/skills/docqet/`, and the Docqet block in `CLAUDE.md`, are
+- **The agent kit's source is [`kit/`](kit/).** The copies in
+  `.claude/skills/docqet/` and `.claude/skills/docqet-adopt/`, and the Docqet
+  block in `CLAUDE.md`, are
   generated. Edit `kit/`, then run `go run ./cmd/docqet kit update`. CI fails
   if they differ. A change to a command's flags or output that the kit names
   changes the kit too.

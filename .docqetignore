@@ -7,3 +7,4 @@
 
 # The agent kit's skill, written by docqet kit. Its examples aren't this project's.
 /.claude/skills/docqet/**/*.md
+/.claude/skills/docqet-adopt/**/*.md
