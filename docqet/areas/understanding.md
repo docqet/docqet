@@ -105,12 +105,12 @@ something they share, such as a rule they follow or a mechanism they rely
 on. Nothing is declared on a project, a persona or an initiative: theirs are
 worked out.
 
-| Declared on            | Open decisions                                                           | Gaps                                               | Tradeoffs                                            |
-| ---------------------- | ------------------------------------------------------------------------ | -------------------------------------------------- | ---------------------------------------------------- |
-| Area                   | Ones whose answer becomes a rule or concept                              | —                                                  | —                                                    |
-| Feature                | Ones whose answer adds a capability or rules one out                     | —                                                  | Non-goals: capabilities we've decided never to build |
-| Capability             | Ones whose answer changes what it does                                   | What people using it would notice                  | Limits it has by choice                              |
-| Mechanism or component | Ones whose answer becomes a tradeoff, a gap, or a mechanism or component | What only someone working on the code would notice | Technical choices                                    |
+| Declared on            | Open decisions                                                           | Gaps                                               | Tradeoffs                               |
+| ---------------------- | ------------------------------------------------------------------------ | -------------------------------------------------- | --------------------------------------- |
+| Area                   | Ones whose answer becomes a rule or concept                              | —                                                  | —                                       |
+| Feature                | Ones whose answer adds a capability or rules one out                     | —                                                  | Capabilities we've decided not to build |
+| Capability             | Ones whose answer changes what it does                                   | What people using it would notice                  | What it does a certain way on purpose   |
+| Mechanism or component | Ones whose answer becomes a tradeoff, a gap, or a mechanism or component | What only someone working on the code would notice | How it's built a certain way on purpose |
 
 A rule holds none of them. A rule is decided once its doc exists, and a gap
 that says a capability doesn't hold to a rule yet is the capability's.

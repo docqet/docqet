@@ -260,7 +260,7 @@ id: reservations
 name: Reservations
 description: Taking bookings and handling changes to them, before the guest arrives.
 within: area:guest-stays   # optional: the area it's in
-tradeoffs: []        # non-goals: capabilities we've decided never to build
+tradeoffs: []        # capabilities we've decided not to build
 decisions: []
 ---
 ```
@@ -301,8 +301,8 @@ decisions: []
 ```
 
 What a capability doesn't do goes elsewhere: what must always or never happen
-is a rule, what's missing for now is a gap, what's limited by choice is a
-tradeoff, and a whole result it doesn't produce yet is another capability, as
+is a rule, what's missing for now is a gap, what it does a certain way on
+purpose is a tradeoff, and a whole result it doesn't produce yet is another capability, as
 a draft. Following a rule claims the capability holds to it, unless one of its
 gaps names that rule.
 

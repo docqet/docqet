@@ -34,9 +34,9 @@ Who would notice a gap decides which doc that is:
 
 | Declared on | Gaps | Tradeoffs |
 | --- | --- | --- |
-| [Capability](capability.md) | What someone using the product would notice | Limits it has by choice |
-| [Feature](feature.md) | None: a capability it lacks is a draft capability | Non-goals: capabilities we've decided never to build |
-| [Mechanism](mechanism.md) or [component](component.md) | What only someone working on the code would notice | Technical choices |
+| [Capability](capability.md) | What someone using the product would notice | What it does a certain way on purpose |
+| [Feature](feature.md) | None: a capability it lacks is a draft capability | Capabilities we've decided not to build |
+| [Mechanism](mechanism.md) or [component](component.md) | What only someone working on the code would notice | How it's built a certain way on purpose |
 
 - **A product gap**, such as the room calendar not being usable from the
   keyboard, is written in the business's words.

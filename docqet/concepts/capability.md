@@ -57,8 +57,8 @@ What a capability doesn't do is said elsewhere:
   follows: "a room can't be double-booked".
 - **What's missing for now** is a known [gap](gap.md): "the room calendar
   can't be used from the keyboard".
-- **What's limited by choice** is a [tradeoff](tradeoff.md): "a booking holds
-  one room, not several".
+- **What it does a certain way on purpose** is a [tradeoff](tradeoff.md): "a
+  booking holds one room, not several".
 - **A whole result it doesn't produce yet** is another capability, as a draft
   until work starts on it: the waitlist, beside room booking.
 

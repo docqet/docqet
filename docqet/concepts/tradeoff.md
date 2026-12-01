@@ -108,7 +108,8 @@ The code it explains points at it with an [annotation](annotation.md):
 export function balance(bill: Bill): number {
 ```
 
-A feature's tradeoff is a non-goal, written the same way, on
+A feature's tradeoff, a capability we've decided not to build, is written
+the same way, on
 [Reservations](../../examples/hotel-bookings/docqet/features/reservations.md):
 
 ```yaml

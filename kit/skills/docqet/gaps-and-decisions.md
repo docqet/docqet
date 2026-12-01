@@ -3,16 +3,17 @@
 These are where intention and reality differ, each declared in frontmatter on
 the one doc it's about:
 
-| Declared on            | Gaps                                               | Tradeoffs                              | Decisions |
-| ---------------------- | -------------------------------------------------- | -------------------------------------- | --------- |
-| Capability             | What someone using it would notice                 | Limits it has by choice                | Yes       |
-| Feature                | None: a missing capability is a draft              | Non-goals: capabilities never to build | Yes       |
-| Area                   | None                                               | None                                   | Yes       |
-| Mechanism or component | What only someone working on the code would notice | Technical choices                      | Yes       |
+| Declared on            | Gaps                                               | Tradeoffs                                 | Decisions |
+| ---------------------- | -------------------------------------------------- | ----------------------------------------- | --------- |
+| Capability             | What someone using it would notice                 | What it does a certain way on purpose     | Yes       |
+| Feature                | None: a missing capability is a draft              | Capabilities we've decided not to build   | Yes       |
+| Area                   | None                                               | None                                      | Yes       |
+| Mechanism or component | What only someone working on the code would notice | How it's built a certain way on purpose   | Yes       |
 
-Rules, concepts, personas, problems, constraints and initiatives have none of
-them. A limit across a whole area is a rule, or a tradeoff on the mechanism
-that causes it.
+Those on a capability, feature or area are product gaps, tradeoffs and
+decisions. Those on a mechanism or component are technical. Rules, concepts,
+personas, problems, constraints and initiatives have none of them. A choice
+across a whole area is a rule, or a tradeoff on the mechanism behind it.
 
 ## Gaps
 
@@ -159,9 +160,9 @@ tradeoffs:
 - **The description says what was chosen, and instead of what.**
 - **Mark the code** with `docqet:tradeoff <tradeoff ID>` where it looks wrong
   on purpose, so nobody "fixes" it.
-- **A technical tradeoff you made while building is yours to record.** A limit
-  on what a capability does, or a non-goal on a feature, is a product choice:
-  record it once a person has made it.
+- **A technical tradeoff you made while building is yours to record.** A
+  product tradeoff, on a capability or a feature, is a person's choice:
+  record it once they've made it.
 - **A tradeoff isn't rated.** It carries no risk: someone already weighed its
   drawback and chose to live with it. A drawback that's worth worrying about
   means the choice isn't settled: record an open decision that affects it,
