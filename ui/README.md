@@ -29,52 +29,71 @@ DOCQET_API=http://localhost:8090 npm run dev  # or another server, such as make 
 
 A bar across the top says where you are and finds anything: the product and
 its scope, search, and the glossary of Docqet's words. A nav down the side
-picks which question you're asking. It groups the sections by the space what
-they show is in, so reading down goes from why the software exists to what
-it does and how it's built, then to where it stands. The overview and the
-map span every space, and steps, choices made and findings are about docs in
-any.
+picks which question you're asking. The overview, the map, steps and findings
+span every space, so they come first. Then it groups the sections by the
+space what they show is in, so reading down goes from why the software
+exists to what it does and how it's built. The product and the technical
+side each end, set slightly apart, with their own gaps, decisions and
+tradeoffs: the same three pages, each showing one side, as their kind
+filter, `&kind=product` or `&kind=technical`. A gap, decision or tradeoff is
+on the side of the doc it's on: mechanisms' and components' are technical,
+the rest product. Clearing the filter shows both.
 
-| Group                     | Section        | Answers                                                                                                                                                                 | Address             |
-| ------------------------- | -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------- |
-|                           | Overview       | How is it doing? Maturity, readiness and what it still needs, who it's least ready for, where each area stands, the riskiest gaps                                       | (none)              |
-|                           | Map            | How does it fit together? Areas, features and capabilities on a canvas, with their personas                                                                             | `?view=map`         |
-| Problem space             | Personas       | Who it serves, and how ready it is for each                                                                                                                             | `?view=personas`    |
-| Problem space             | Problems       | Why it exists: the problems it solves, who has each, and how ready what solves it is, with those nothing solves yet shown as such                                       | `?view=problems`    |
-| Problem space             | Constraints    | What it must keep to that nobody on the team can change, such as laws and contracts, and how ready what keeps to each is, with those nothing respects yet shown as such | `?view=constraints` |
-| Solution space, product   | Features       | What can it do? Areas, features and capabilities as a tree                                                                                                              | `?view=features`    |
-| Solution space, product   | Initiatives    | Bodies of work, such as the MVP, and how ready each is                                                                                                                  | `?view=initiatives` |
-| Solution space, product   | Language       | The product's words: concepts, and the rules that must hold                                                                                                             | `?view=language`    |
-| Solution space, technical | How it's built | Mechanisms and components                                                                                                                                               | `?view=built`       |
-| State                     | Steps          | What would make it more ready, by kind, each most first                                                                                                                 | `?view=steps`       |
-| State                     | Gaps           | Every open gap, to search, filter and order by any part of its risk                                                                                                     | `?view=gaps`        |
-| State                     | Decisions      | Every open decision, to search, filter and order by any part of its risk                                                                                                | `?view=decisions`   |
-| State                     | Tradeoffs      | Every tradeoff: what was chosen on purpose, to search, filter by kind and whether it's reopened, and group by what it's on                                              | `?view=tradeoffs`   |
-| State                     | Findings       | Contradictions and mistakes in the docs, then advice that never fails a check                                                                                           | `?view=findings`    |
+| Group         | Section     | Answers                                                                                                                                                                 | Address                          |
+| ------------- | ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------- |
+|               | Overview    | How is it doing? Maturity, readiness and what it still needs, who it's least ready for, where each area stands, the riskiest gaps                                       | (none)                           |
+|               | Map         | How does it fit together? Areas, features and capabilities on a canvas, with their personas                                                                             | `?view=map`                      |
+|               | Steps       | What would make it more ready, by kind, each most first                                                                                                                 | `?view=steps`                    |
+|               | Findings    | Contradictions and mistakes in the docs, then advice that never fails a check                                                                                           | `?view=findings`                 |
+| Problem space | Personas    | Who it serves, and how ready it is for each                                                                                                                             | `?view=personas`                 |
+| Problem space | Problems    | Why it exists: the problems it solves, who has each, and how ready what solves it is, with those nothing solves yet shown as such                                       | `?view=problems`                 |
+| Problem space | Constraints | What it must keep to that nobody on the team can change, such as laws and contracts, and how ready what keeps to each is, with those nothing respects yet shown as such | `?view=constraints`              |
+| Product       | Features    | What can it do? Areas, features and capabilities as a tree                                                                                                              | `?view=features`                 |
+| Product       | Initiatives | Bodies of work, such as the MVP, and how ready each is                                                                                                                  | `?view=initiatives`              |
+| Product       | Language    | The product's words: concepts, and the rules that must hold                                                                                                             | `?view=language`                 |
+| Product       | Gaps        | Every open product gap, to search, filter and order by any part of its risk                                                                                             | `?view=gaps&kind=product`        |
+| Product       | Decisions   | Every open decision on an area, feature or capability, to search, filter and order by any part of its risk                                                              | `?view=decisions&kind=product`   |
+| Product       | Tradeoffs   | Every tradeoff on a feature or capability: what was chosen on purpose, to search, filter by whether it's reopened, and group by what it's on                            | `?view=tradeoffs&kind=product`   |
+| Technical     | Mechanisms  | How it works across a whole project or product, worst gap first                                                                                                         | `?view=mechanisms`               |
+| Technical     | Components  | The parts of the code and what relies on each, worst gap first                                                                                                          | `?view=components`               |
+| Technical     | Gaps        | Every open technical gap, as the product's                                                                                                                              | `?view=gaps&kind=technical`      |
+| Technical     | Decisions   | Every open decision on a mechanism or component, as the product's                                                                                                       | `?view=decisions&kind=technical` |
+| Technical     | Tradeoffs   | Every tradeoff on a mechanism or component, as the product's                                                                                                            | `?view=tradeoffs&kind=technical` |
 
 Every area, feature, capability, persona, problem, constraint, initiative, concept, rule,
 mechanism, component, gap, open decision and tradeoff has a page of its own, such as
 `?capability=deposits`: a header saying what it is and how it's doing, then
 tabs, each answering one question about it, kept in the address as
-`&tab=left`. A gap's, an open decision's and a tradeoff's page has no tabs,
-and the three are laid out alike. Decisions have no IDs, so a decision's
-page is addressed as the server tells them apart, by the doc it's on and
-where it is among that doc's: `?decision=capability:waitlist#0`. A count in a header links to the tab that lists what it counts.
+`&tab=left`. A gap's, tradeoff's or decision's page is addressed by its ID,
+such as `?decision=capability:waitlist#who-goes-first`. A card in a header
+links to the tab or page that says more.
 Every doc page is laid out the same way, in three layers. First the thing
 itself: a trail that starts at its section in the nav and goes down through
 where it sits, such as Features › an area › a feature for a capability; its
-kind, name and sentence; and where it stands. A page with a readiness shows
-only readiness and the two it's worked out from, maturity (a capability's
-stability) and exposure, each saying in a few words what causes it, such as
-the gap its exposure comes from, and linking to a part apiece under "Why it
-stands where it does" on its first tab. Then, beside its tabs and always in
-sight, a rail of what it's related to across the hierarchy, as links: who
-it serves, what it solves, what it's built on, the words it uses, its
-initiatives. Where it sits is the trail's, so the rail doesn't repeat it.
+kind, name and sentence, its Markdown rendered; and at most three cards,
+chosen for its kind. A page with a readiness leads with it, saying how far
+along its capabilities are in words ("8 capabilities: 6 Prototype, 2 not
+started"), and most add what drags it most, by name, and the step that
+would raise it most. A persona adds their problems, a constraint whether
+it's kept, a gap what closing it moves, a decision what it holds up.
+Nothing not started is ever shown as fine.
+Then, beside its tabs and always in sight, a rail of what it's related to
+across the hierarchy, as links, its groups always in the side nav's order,
+so where one sits says which space it's in: why (personas, problems,
+constraints), what (areas, features, capabilities, the words it uses), how
+(mechanisms, components), work (initiatives), then what's open (gaps,
+decisions, tradeoffs). A group with nothing in it isn't shown, and a long
+one shows five, then "+N more". Where it sits is the trail's, so the rail
+doesn't repeat it.
 Last, its tabs. The first is always About: what it is, its fields and body,
-or that nothing more is written than its name and sentence. Next, on a
-page with a readiness, Overview: why it stands where it does. The rest list
-what's under it. Nothing in the header is repeated in the rail or a tab.
+or that nothing more is written than its name and sentence. A page lands
+on About unless that's all it would say, and then on the tab after it.
+Then the tabs listing what's under it, its steps, each gap and decision
+once, and, on a page with a readiness, last, "Why it stands here", the
+workings behind its readiness. A gap's, an open decision's and a
+tradeoff's page has the same three layers: About, then its risk or the
+code it's marked in. Whatever lists tradeoffs is called Tradeoffs.
+Nothing in the header is repeated in the rail or a tab.
 Every tooltip is MUI's, never a native title.
 Every link opens in the same tab, so back returns, and the product, the
 projects and the initiative showing ride along in the address.
@@ -199,10 +218,13 @@ and wherever it matters, with one mark per kind everywhere: gaps, open
 decisions and tradeoffs.
 
 - **Gaps** are listed one line each, by name, grouped by impact, worst first,
-  with the milder impacts folded. A gap's page has its name, what it's on, and
-  its risk profile, a section of its own: its risk, how it's worked out from
+  with the milder impacts folded. A gap's page has its name, what it's on,
+  cards for its risk, what closing it would move and whether anything is
+  planned for it, and its risk profile, on a tab of its own: its risk, its
+  score out of 100 and how that's worked out from
   its impact, likelihood, reach and stability, whether it breaks a claim
-  and why, and its score on each capability it's on. Then its links: the
+  and why, and its score on each capability it's on. Then its links: what
+  it threatens (the constraints and personas behind what it's on), the
   rules and expected outcomes it affects, the open decisions it waits on,
   what it shows on, and where the code marks it.
 - **Steps** are what would make something more ready, by how much
@@ -226,7 +248,8 @@ decisions and tradeoffs.
   address.
 - **Open decisions** each have a page: the topic, what it's on, the
   question in full, its risk profile as a gap's when it's rated, or that
-  it isn't and so carries none, then the gaps waiting on its answer, the
+  it isn't rated and what it holds up, never that it carries no risk; how
+  much answering it would add, then the gaps waiting on its answer, the
   tradeoffs it reopens and the expected outcomes it leaves open. Wherever a
   decision is named, its question opens that page.
 - **Tradeoffs** are listed by what they're on, with no risk, since each is

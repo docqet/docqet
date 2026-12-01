@@ -1,18 +1,28 @@
 // docqet:implements capability:choices component:tradeoffs-page
 import type { ReactNode } from "react";
 import Box from "@mui/material/Box";
-import { LeftLabel } from "../../components/left/LeftMark";
 import { InlineMarkdown } from "../../components/markdown/Markdown";
 import { capabilitiesOfSubject } from "../../components/structure";
 import { tradeoffKind } from "../../components/TradeoffRows";
 import { initiativesOf } from "../../components/Initiatives";
-import { PageHeader, Section, Stat } from "../../components/shell/layout";
+import { Stat, Tabs, currentTab, type TabDef } from "../../components/shell/layout";
 import { DocView } from "../../components/doc/DocPage";
-import { DocBody, RelatedGroup, relatedInitiatives } from "../../components/doc/Related";
+import { ABOUT_TAB } from "../../components/doc/About";
+import { DocBody, RelatedGroup, relatedConstraints, relatedInitiatives } from "../../components/doc/Related";
 import { Missing } from "../../components/doc/Missing";
 import type { Route } from "../../routes";
 import { subjectOf, type DocqetState, type Tradeoff } from "../../state";
-import { InTheCode, LeftTrail, OutcomeGroup, plainTitle, relatedDecisions } from "../../components/left/LeftDoc";
+import {
+  CODE_TAB,
+  InTheCode,
+  LeftAbout,
+  LeftHeader,
+  LeftTrail,
+  OutcomeGroup,
+  constraintsOn,
+  plainTitle,
+  relatedDecisions,
+} from "../../components/left/LeftDoc";
 
 /* A tradeoff's page, or what shows when it isn't in the projects showing. */
 export default function TradeoffPage({ state, id, route }: { state: DocqetState; id: string; route: Route }) {
@@ -22,74 +32,79 @@ export default function TradeoffPage({ state, id, route }: { state: DocqetState;
 }
 
 /*
- * A tradeoff, laid out as every doc page is. First the thing itself: where
- * it sits, from Tradeoffs down to what it's on, its kind, what was chosen in
- * a few words and in full, and its figure, where it stands: chosen, so it
- * carries no risk, or reopened, when an open decision has put it in
- * question. Then, beside what it says, always in sight, what it's related
- * to: the expected outcomes it falls short of on purpose, the open decisions
- * that reopen it, and the initiatives of the capabilities it covers. What it
- * says is the choice itself, its drawback beside its benefit, and where the
- * code marks it.
+ * A tradeoff, laid out as every doc page is. First where it sits, from
+ * its side's Tradeoffs down to what it's on, its kind, product or technical,
+ * and its name. Every tradeoff is chosen, so there's no figure to show,
+ * unless open decisions have reopened it, and then one says how many. Then
+ * its tabs: what was chosen, with its drawback beside its benefit, and where
+ * the code marks it. Beside them, always in sight, what it's related to: the
+ * constraints what it's on respects, the expected outcomes it falls short of
+ * on purpose, the initiatives of the capabilities it covers, and the open
+ * decisions that reopen it.
  */
 function TradeoffView({ state, tradeoff: t, route }: { state: DocqetState; tradeoff: Tradeoff; route: Route }) {
   const subject = subjectOf(t);
   const reopened = t.decisions;
   const capabilities = capabilitiesOfSubject(state, subject.type, subject.id);
+
+  const tabs: TabDef[] = [ABOUT_TAB, { ...CODE_TAB, count: t.places.length || undefined }];
+  const tab = currentTab(route, tabs);
+
   return (
     <DocView title={plainTitle(t.name)} route={route}>
-      <PageHeader
-        trail={<LeftTrail state={state} section="tradeoffs" label="Tradeoffs" subject={subject} />}
-        kind={<LeftLabel kind="tradeoff">{tradeoffKind(t)}</LeftLabel>}
+      <LeftHeader
+        trail={<LeftTrail state={state} section="tradeoffs" many="tradeoffs" subject={subject} />}
+        kind="tradeoff"
+        term="tradeoff"
+        name="Tradeoff"
+        note={tradeoffKind(t)}
         title={t.name}
-        lede={t.description ? <InlineMarkdown text={t.description} /> : undefined}
+        lede={t.description}
         stats={
-          <Stat
-            label="Standing"
-            term="tradeoff"
-            value={
-              reopened.length ? (
+          reopened.length ? (
+            <Stat
+              label="Reopened"
+              term="open-decision"
+              value={
                 <Box component="span" sx={{ color: "primary.main" }}>
-                  Reopened
+                  By {reopened.length} open {reopened.length === 1 ? "decision" : "decisions"}
                 </Box>
-              ) : (
-                "Chosen"
-              )
-            }
-            note={
-              reopened.length
-                ? `${reopened.length === 1 ? "An open decision puts" : `${reopened.length} open decisions put`} it in question`
-                : "It carries no risk, since it's chosen"
-            }
-          />
+              }
+              note={`Until ${reopened.length === 1 ? "it's" : "they're"} answered, the choice is in question`}
+            />
+          ) : undefined
         }
       />
       <DocBody
         related={
           <>
-            <OutcomeGroup label="Falls short of" affected={t.affected} empty="Nothing named" />
-            <RelatedGroup label="Reopened by" term="open-decision" items={relatedDecisions(reopened)} empty="No open decision" />
+            <RelatedGroup label="Keeps to" term="constraint" items={relatedConstraints(constraintsOn(state, subject))} />
+            <OutcomeGroup label="Falls short of" affected={t.affected} />
             <RelatedGroup label="Initiatives" term="initiative" items={relatedInitiatives(state, initiativesOf(state, capabilities))} />
+            <RelatedGroup label="Reopened by" term="open-decision" items={relatedDecisions(reopened)} />
           </>
         }
       >
-        <Section title="The choice">
-          <Box sx={{ display: "grid", gridTemplateColumns: { xs: "minmax(0, 1fr)", sm: "repeat(2, minmax(0, 1fr))" }, gap: 1.5 }}>
-            <Side label="Drawback" color="warning.main">
-              <InlineMarkdown text={t.drawback} />
-            </Side>
-            <Side label="Benefit" color="success.main">
-              {t.benefit?.trim() ? (
-                <InlineMarkdown text={t.benefit} />
-              ) : (
-                <Box component="span" sx={{ color: "text.disabled" }}>
-                  No benefit written down, so there&rsquo;s nothing to weigh the drawback against.
-                </Box>
-              )}
-            </Side>
-          </Box>
-        </Section>
-        <InTheCode state={state} places={t.places} />
+        <Tabs tabs={tabs} current={tab} />
+        {tab === ABOUT_TAB.id ? (
+          <LeftAbout>
+            <Box sx={{ display: "grid", gridTemplateColumns: { xs: "minmax(0, 1fr)", sm: "repeat(2, minmax(0, 1fr))" }, gap: 1.5, maxWidth: 820 }}>
+              <Side label="Drawback" color="warning.main">
+                <InlineMarkdown text={t.drawback} />
+              </Side>
+              <Side label="Benefit" color="success.main">
+                {t.benefit?.trim() ? (
+                  <InlineMarkdown text={t.benefit} />
+                ) : (
+                  <Box component="span" sx={{ color: "text.disabled" }}>
+                    No benefit written down, so there&rsquo;s nothing to weigh the drawback against.
+                  </Box>
+                )}
+              </Side>
+            </Box>
+          </LeftAbout>
+        ) : null}
+        {tab === CODE_TAB.id ? <InTheCode state={state} places={t.places} /> : null}
       </DocBody>
     </DocView>
   );

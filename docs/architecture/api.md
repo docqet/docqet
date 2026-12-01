@@ -69,9 +69,9 @@ route and resource.
   rest mean what `docqet list`'s `--initiative`, `--for` and `--sort` mean,
   since both call the read service. `?project=a,b` shows only some of a
   product's projects, as `--project` does.
-- **Search is an endpoint of its own**, since the UI searches every doc's
-  name, description and body, and a reader shouldn't page through every doc
-  to do it.
+- **Search is an endpoint of its own**, since the UI searches every doc's,
+  gap's and tradeoff's name, description and body, and a reader shouldn't
+  page through every doc to do it. Open decisions aren't searched yet.
 - **References become paths.** A gap or tradeoff is nested under the doc it's
   on, since `#` can't be in a path: `capability:room-booking#calendar-needs-a-mouse`
   is `/capabilities/room-booking/gaps/calendar-needs-a-mouse`.

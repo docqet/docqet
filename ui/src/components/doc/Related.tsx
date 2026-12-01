@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import Box from "@mui/material/Box";
 import Tooltip from "@mui/material/Tooltip";
 import RuleRoundedIcon from "@mui/icons-material/RuleRounded";
@@ -9,6 +9,7 @@ import { PersonaAvatar, personaNameAndRole } from "../Personas";
 import { InitiativeIcon } from "../shell/Scope";
 import { CapabilityStability } from "../CapabilityLabel";
 import { Term } from "../term/Term";
+import { STABILITY, STABILITY_LEVEL_IDS } from "../stability/stability";
 import type { TermId } from "../term/terms";
 import { docHref } from "../../routes";
 import {
@@ -28,9 +29,17 @@ import {
  * Every doc page's body below its header: the tabs, and beside them, always
  * in sight, what the doc is related to, each a link to its page. Where it
  * sits in the hierarchy is the header's trail, so the rail holds what it's
- * related to across it: who it serves, what it solves, what it's built on,
- * the words it uses, the initiatives it's in, and so on. Below md the rail
- * comes after the tabs instead.
+ * related to across it. Every page lists its groups in the side nav's order,
+ * so where a group sits says which space it's in:
+ *
+ * 1. Why: personas, problems and constraints.
+ * 2. What: areas, features, capabilities and the words it uses.
+ * 3. How: mechanisms, components, and what a component is or holds.
+ * 4. Work: initiatives.
+ * 5. Open: gaps, open decisions and tradeoffs that bear on it.
+ *
+ * A group with nothing in it isn't shown. Below md the rail comes after the
+ * tabs instead.
  */
 export function DocBody({ related, children }: { related: ReactNode; children: ReactNode }) {
   return (
@@ -56,34 +65,48 @@ export function DocBody({ related, children }: { related: ReactNode; children: R
 /* One thing in the rail: a link to its page, with its icon, and anything after its name, such as a capability's level. */
 export type RelatedItem = { key: string; href: string; icon: ReactNode; name: string; after?: ReactNode };
 
+/* How many of a relation the rail lists before "+N more". */
+export const RELATED_MAX = 5;
+
 /*
- * One kind of relation in the rail: its name, how many, and each as a link,
- * or `empty` when there are none. Without `empty`, a relation with none
- * isn't shown at all. `children` is for what isn't a list of links, such as
- * a doc's concepts as chips.
+ * One kind of relation in the rail: its name, how many, and each as a link.
+ * A relation with none isn't shown. Past `RELATED_MAX`, the rest are "+N
+ * more", linking to `all`, the tab or list that holds every one, or else
+ * opening them here. `summary` sums them up under the name, such as "all
+ * Prototype". `children` is for what isn't a list of links.
  */
 export function RelatedGroup({
   label,
   term,
   items,
-  empty,
+  all,
+  summary,
   children,
 }: {
   label: string;
   term?: TermId;
   items?: RelatedItem[];
-  empty?: string;
+  all?: string;
+  summary?: string;
   children?: ReactNode;
 }) {
+  const [open, setOpen] = useState(false);
   const count = items?.length ?? 0;
-  if (!count && !children && !empty) return null;
+  if (!count && !children) return null;
+  const more = count - RELATED_MAX;
+  const shown = more > 0 && !open ? items!.slice(0, RELATED_MAX) : items;
   return (
     <Box component="section" sx={{ display: "flex", flexDirection: "column", gap: "2px" }}>
       <Box component="h3" sx={{ display: "flex", alignItems: "center", gap: 0.75, mb: 0.25, typography: "overline", color: "text.disabled" }}>
         {term ? <Term id={term}>{label}</Term> : label}
         {count ? <Box component="span">{count}</Box> : null}
       </Box>
-      {items?.map((item) => (
+      {summary ? (
+        <Box component="p" sx={{ mt: -0.5, mb: 0.25, fontSize: 12, color: "text.secondary" }}>
+          {summary}
+        </Box>
+      ) : null}
+      {shown?.map((item) => (
         <Box key={item.key} component="a" href={item.href} sx={rowSx}>
           <Box component="span" sx={{ display: "inline-flex", flex: "none", "& svg": { fontSize: "15px !important" } }}>
             {item.icon}
@@ -96,14 +119,30 @@ export function RelatedGroup({
           {item.after}
         </Box>
       ))}
-      {children}
-      {!count && !children ? (
-        <Box component="span" sx={{ fontSize: 13, color: "text.disabled" }}>
-          {empty}
-        </Box>
+      {more > 0 && !open ? (
+        all ? (
+          <Box component="a" href={all} sx={moreSx}>
+            +{more} more
+          </Box>
+        ) : (
+          <Box component="button" type="button" onClick={() => setOpen(true)} sx={moreSx}>
+            +{more} more
+          </Box>
+        )
       ) : null}
+      {children}
     </Box>
   );
+}
+
+/* How some capabilities' levels sum up in a rail group, such as "all Prototype" or "10 Prototype · 2 Alpha · 1 not started". */
+export function levelSummary(capabilities: Capability[]): string | undefined {
+  if (capabilities.length < 2) return undefined;
+  const counts = [
+    ...STABILITY_LEVEL_IDS.map((id) => ({ n: capabilities.filter((c) => c.stability === id).length, name: STABILITY[id].name })),
+    { n: capabilities.filter((c) => !c.stability).length, name: "not started" },
+  ].filter((c) => c.n);
+  return counts.length === 1 ? `All ${counts[0].name}` : counts.map((c) => `${c.n} ${c.name}`).join(" · ");
 }
 
 /* ——— Each kind as the rail lists it ——— */
@@ -190,4 +229,19 @@ const rowSx: SystemStyleObject<Theme> = {
   textDecoration: "none",
   borderRadius: "6px",
   "&:hover": { color: "primary.main", bgcolor: "surface.accentSoft" },
+};
+
+const moreSx: SystemStyleObject<Theme> = {
+  alignSelf: "flex-start",
+  p: 0,
+  mt: 0.25,
+  font: "inherit",
+  fontSize: 12.5,
+  fontWeight: 600,
+  color: "primary.main",
+  bgcolor: "transparent",
+  border: 0,
+  cursor: "pointer",
+  textDecoration: "none",
+  "&:hover": { textDecoration: "underline" },
 };

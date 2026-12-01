@@ -9,20 +9,28 @@ import { NAMES } from "../../components/names";
 import { DRAFT, levelName } from "../../components/stability/stability";
 import { areaOfFeature, outcomesOf, builtOn, find, nextLevel, projectName, type Capability, type DocqetState } from "../../state";
 import { CapabilityWhy } from "./components/Why";
-import { ExposureFigure, ReadinessFigure, whyHref } from "../../components/doc/Standing";
-import { DocBody, RelatedGroup, relatedInitiatives, relatedPersonas, relatedProblems, relatedTechnical } from "../../components/doc/Related";
+import { DragFigure, ReadinessFigure, WHY_TAB, whyHref } from "../../components/doc/Standing";
+import {
+  DocBody,
+  RelatedGroup,
+  relatedConstraints,
+  relatedInitiatives,
+  relatedPersonas,
+  relatedProblems,
+  relatedTechnical,
+} from "../../components/doc/Related";
 import { docHref, type Route } from "../../routes";
 import { Section, Stat, Tabs, currentTab, type TabDef } from "../../components/shell/layout";
 import { type DocPageProps } from "../../components/doc/DocPage";
-import { openAcross, OpenTab } from "../../components/doc/Open";
-import { StepsList, STEPS_TAB, stepCount } from "../../components/steps/Steps";
+import { openAcross, StepsTab } from "../../components/doc/Open";
+import { STEPS_TAB, stepCount } from "../../components/steps/Steps";
 import { DocView } from "../../components/doc/DocPage";
 import { DocHeader } from "../../components/doc/DocPage";
 import { AreaCrumb } from "../../components/doc/DocPage";
 import { ProjectIcon } from "../../components/shell/ProductPicker";
 import { LevelName } from "../../components/doc/DocPage";
-import { ABOUT_TAB, About } from "../../components/doc/About";
-import { DecidedTab } from "../../components/doc/DecidedTab";
+import { ABOUT_TAB, About, aboutIsEmpty, landingTab } from "../../components/doc/About";
+import { TradeoffsTab } from "../../components/doc/TradeoffsTab";
 import { RuleTable } from "../../components/doc/RuleTable";
 import { EvidencePair } from "../../components/doc/EvidencePair";
 import { Missing } from "../../components/doc/Missing";
@@ -38,12 +46,15 @@ export default function CapabilityView({ state, id, route }: { state: DocqetStat
 /*
  * A capability, laid out as every doc page is. First the thing itself:
  * where it sits, from its section down through its area and feature, its
- * name, what it does in a sentence, and where it stands, readiness,
- * stability and exposure, each saying in a few words what causes it. Then,
- * beside its tabs, always in sight, what it's related to. Its first tab is
- * what it is, its fields and body, and why it stands where it does; the
- * rest are what's under it: its steps, rules, rubric, evidence and what's
- * been decided.
+ * name, what it does in a sentence, and three cards: how ready it is, its
+ * stability, with how many of its level's outcomes it meets, and what drags
+ * it most. Then, beside its tabs, always in sight, what it's related to: who
+ * it serves, what it solves, the constraints it respects, the words it uses,
+ * what it's built on and the initiatives it's in. Its tabs are what it is,
+ * its fields and body; then what's under it: its rules, its rubric, its
+ * evidence and its tradeoffs, each when it has any; its steps; and last why
+ * it stands where it does, with its level in each project it's in, when
+ * it's in several.
  */
 export function CapabilityPage({ capability, route, ...go }: DocPageProps & { capability: Capability }) {
   const { state, onConcept } = go;
@@ -51,6 +62,7 @@ export function CapabilityPage({ capability, route, ...go }: DocPageProps & { ca
   const rules = capability.rules.flatMap((id) => find(state.rules, id) ?? []);
   const personas = capability.personas.flatMap((id) => find(state.personas, id) ?? []);
   const problems = capability.solves.flatMap((id) => find(state.problems, id) ?? []);
+  const constraints = state.constraints.filter((c) => c.capabilities.includes(capability.id));
   const level = capability.stability;
   const next = nextLevel(level);
   const counts = rubricCounts(state, capability);
@@ -66,7 +78,7 @@ export function CapabilityPage({ capability, route, ...go }: DocPageProps & { ca
   const places = capability.evidence.implements.length + capability.evidence.verifies.length;
   const readiness = capability.readiness;
   const open = openAcross([capability], readiness);
-  const decided = capability.tradeoffs.length;
+  const tradeoffs = capability.tradeoffs.length;
   const notHeld = rules.filter((r) => capability.ruleStandings[r.id] === "gap").length;
   /* What would make it more ready: the step that would add most, and nothing asked of a draft. */
   const best = level ? (readiness.steps[0] ?? null) : null;
@@ -74,19 +86,21 @@ export function CapabilityPage({ capability, route, ...go }: DocPageProps & { ca
 
   const tabs: TabDef[] = [
     ABOUT_TAB,
-    { id: "overview", label: "Overview" },
-    { id: STEPS_TAB, label: "Steps", term: "step" as const, count: stepCount(readiness) || undefined },
     ...(rules.length ? [{ id: "rules", label: notHeld ? `Rules · ${notHeld} not held` : "Rules", term: "rule" as const, count: rules.length }] : []),
     ...(state.rubric ? [{ id: "stability", label: "Stability rubric", term: "rubric" as const }] : []),
     ...(places ? [{ id: "built", label: "Evidence", term: "evidence" as const, count: places }] : []),
-    ...(decided ? [{ id: "decided", label: "Decided", count: decided }] : []),
+    ...(tradeoffs ? [{ id: "tradeoffs", label: "Tradeoffs", term: "tradeoff" as const, count: tradeoffs }] : []),
+    { id: STEPS_TAB, label: "Steps", term: "step", count: stepCount(readiness) || undefined },
+    WHY_TAB,
   ];
+  const landing = landingTab(tabs, aboutIsEmpty("capability", capability, go));
   /* Links to the rubric can name it as a section, #rubric, or as older ones did, #expectations or #checklist. */
   const tab = currentTab(
     !route.tab && ["#checklist", "#expectations", "#rubric"].includes(window.location.hash) ? { ...route, tab: "stability" } : route,
     tabs,
+    landing,
   );
-  const first = tab === "overview";
+  const onWhy = tab === WHY_TAB.id;
 
   return (
     <DocView title={capability.name} route={route}>
@@ -115,7 +129,7 @@ export function CapabilityPage({ capability, route, ...go }: DocPageProps & { ca
         }
         stats={
           <>
-            <ReadinessFigure readiness={readiness} of={`Readiness of ${capability.name}`} href={whyHref(first, "readiness")} />
+            <ReadinessFigure readiness={readiness} of={`Readiness of ${capability.name}`} href={whyHref(onWhy, "readiness")} levels={false} />
             <Stat
               label="Stability"
               term="stability"
@@ -126,31 +140,59 @@ export function CapabilityPage({ capability, route, ...go }: DocPageProps & { ca
                   : "A draft claims nothing yet"
               }
               tone={counts?.notMet ? "warn" : undefined}
-              href={whyHref(first, "stability")}
+              href={whyHref(onWhy, "stability")}
             />
-            <ExposureFigure readiness={readiness} exposure={capability.exposure} of={capability.name} href={whyHref(first, "exposure")} own />
+            <DragFigure readiness={readiness} exposure={capability.exposure} whyHref={whyHref(onWhy, "exposure")} own />
           </>
         }
       />
       <DocBody
         related={
           <>
-            <RelatedGroup label="Solves" term="problem" items={relatedProblems(problems)} empty="No problem yet" />
-            <RelatedGroup label="Serves" term="persona" items={relatedPersonas(personas)} empty="Nobody yet" />
-            <RelatedGroup label="Built on" term="component" items={relatedTechnical(on)} empty="Nothing listed" />
+            <RelatedGroup label="Serves" term="persona" items={relatedPersonas(personas)} />
+            <RelatedGroup label="Solves" term="problem" items={relatedProblems(problems)} />
+            <RelatedGroup label="Respects" term="constraint" items={relatedConstraints(constraints)} />
             {concepts.length ? (
-              <RelatedGroup label="Uses" term="concept">
+              <RelatedGroup label="Words it uses" term="concept">
                 <ConceptChips concepts={concepts} onOpen={onConcept} />
               </RelatedGroup>
             ) : null}
+            <RelatedGroup label="Built on" term="component" items={relatedTechnical(on)} />
             <RelatedGroup label="Initiatives" term="initiative" items={relatedInitiatives(state, capability.initiatives)} />
           </>
         }
       >
-        <Tabs tabs={tabs} current={tab} />
+        <Tabs tabs={tabs} current={tab} landing={landing} />
         {tab === "about" ? (
           <About {...go} kind="capability" doc={capability} />
-        ) : tab === "overview" ? (
+        ) : tab === "rules" ? (
+          <Section
+            title={<Term id="rule">Rules</Term>}
+            note="Following a rule claims it holds. Evidence is optional: a rule with none holds on trust, unless a gap says it isn't held yet. Each rule's page has its evidence."
+          >
+            <RuleTable rules={rules} capability={capability} />
+          </Section>
+        ) : tab === "stability" && state.rubric ? (
+          <Section title={<Term id="rubric">Stability rubric</Term>} id="rubric">
+            <StabilityRubric key={capability.id} rubric={state.rubric} capability={capability} />
+          </Section>
+        ) : tab === "built" ? (
+          <Section
+            title={<Term id="evidence">Evidence</Term>}
+            note="Places in the code that name the capability itself, not one of its rules. What it's built on is beside this, under Related."
+          >
+            <EvidencePair state={state} doc={capability} />
+          </Section>
+        ) : tab === "tradeoffs" ? (
+          <TradeoffsTab
+            {...go}
+            doc={capability}
+            tradeoffs={capability.tradeoffs}
+            note="Choices it makes on purpose, each with the benefit and drawback that came with it."
+          />
+        ) : tab === STEPS_TAB ? (
+          <StepsTab {...go} readiness={readiness} forRef={`capability:${capability.id}`} open={open} here={capability} />
+        ) : (
           <>
             <CapabilityWhy
               state={state}
@@ -172,38 +214,6 @@ export function CapabilityPage({ capability, route, ...go }: DocPageProps & { ca
               </Section>
             ) : null}
           </>
-        ) : tab === STEPS_TAB ? (
-          <>
-            <StepsList state={state} readiness={readiness} forRef={`capability:${capability.id}`} here={capability} />
-            <OpenTab {...go} open={open} here={capability} />
-          </>
-        ) : tab === "rules" ? (
-          <Section
-            title={<Term id="rule">Rules</Term>}
-            count={rules.length}
-            note="Following a rule claims it holds. Evidence is optional: a rule with none holds on trust, unless a gap says it isn't held yet. Each rule's page has its evidence."
-          >
-            <RuleTable rules={rules} capability={capability} />
-          </Section>
-        ) : tab === "stability" && state.rubric ? (
-          <Section title={<Term id="rubric">Stability rubric</Term>} id="rubric">
-            <StabilityRubric key={capability.id} rubric={state.rubric} capability={capability} />
-          </Section>
-        ) : tab === "built" ? (
-          <Section
-            title={<Term id="evidence">Evidence</Term>}
-            count={places || undefined}
-            note="Places in the code that name the capability itself, not one of its rules. What it's built on is beside this, under Related."
-          >
-            <EvidencePair state={state} doc={capability} />
-          </Section>
-        ) : (
-          <DecidedTab
-            {...go}
-            doc={capability}
-            tradeoffs={capability.tradeoffs}
-            tradeoffNote="Limits it has by choice, each with the benefit and drawback that came with it."
-          />
         )}
       </DocBody>
     </DocView>

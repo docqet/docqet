@@ -27,12 +27,21 @@ export const placesOf = (r: Rule) => r.evidence.verifies.length + r.evidence.imp
  * a gap says it doesn't first; otherwise how many capabilities follow it and
  * how many places are its evidence. Evidence is optional, so none is no
  * warning. On a phone, the evidence is left out: each rule's page has it.
+ * With `evidenceFirst`, as where the question is whether something is kept,
+ * the evidence comes straight after the rule, and shows on a phone too.
  */
-export function RuleTable({ rules, capability }: { rules: Rule[]; capability?: Capability }) {
+export function RuleTable({ rules, capability, evidenceFirst = false }: { rules: Rule[]; capability?: Capability; evidenceFirst?: boolean }) {
   if (!rules.length) return <Empty>None written down yet.</Empty>;
   const sorted = capability
     ? [...rules].sort((a, b) => Number(capability.ruleStandings[b.id] === "gap") - Number(capability.ruleStandings[a.id] === "gap"))
     : rules;
+  const evidenceHead = (
+    <TableCell align={evidenceFirst ? "left" : "right"} sx={evidenceFirst ? undefined : wideOnly}>
+      <Term id="evidence" hoverOnly>
+        Evidence
+      </Term>
+    </TableCell>
+  );
   return (
     <TableContainer sx={tableCardSx}>
       <Table sx={{ "& .MuiTableBody-root .MuiTableCell-root": { verticalAlign: "top" } }}>
@@ -43,18 +52,26 @@ export function RuleTable({ rules, capability }: { rules: Rule[]; capability?: C
                 Rule
               </Term>
             </TableCell>
+            {evidenceFirst ? evidenceHead : null}
             {capability ? <TableCell>Standing</TableCell> : <TableCell align="right">Followed by</TableCell>}
-            <TableCell align="right" sx={wideOnly}>
-              <Term id="evidence" hoverOnly>
-                Evidence
-              </Term>
-            </TableCell>
+            {evidenceFirst ? null : evidenceHead}
           </TableRow>
         </TableHead>
         <TableBody>
           {sorted.map((r) => {
             const standing = capability ? capability.ruleStandings[r.id] : null;
             const places = placesOf(r);
+            const evidence = (
+              <TableCell align={evidenceFirst ? "left" : "right"} sx={evidenceFirst ? undefined : wideOnly}>
+                {places ? (
+                  plural(places, "place", "places")
+                ) : (
+                  <Box component="span" sx={faintSx}>
+                    None
+                  </Box>
+                )}
+              </TableCell>
+            );
             return (
               <TableRow key={r.id}>
                 <TableCell sx={{ minWidth: { xs: 160, sm: 280 } }}>
@@ -72,6 +89,7 @@ export function RuleTable({ rules, capability }: { rules: Rule[]; capability?: C
                     </span>
                   </Box>
                 </TableCell>
+                {evidenceFirst ? evidence : null}
                 {standing ? (
                   <TableCell
                     sx={{
@@ -91,15 +109,7 @@ export function RuleTable({ rules, capability }: { rules: Rule[]; capability?: C
                     )}
                   </TableCell>
                 )}
-                <TableCell align="right" sx={wideOnly}>
-                  {places ? (
-                    plural(places, "place", "places")
-                  ) : (
-                    <Box component="span" sx={faintSx}>
-                      None
-                    </Box>
-                  )}
-                </TableCell>
+                {evidenceFirst ? null : evidence}
               </TableRow>
             );
           })}

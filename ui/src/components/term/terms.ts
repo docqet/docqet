@@ -18,6 +18,7 @@ export type TermId =
   | "initiative"
   | "mechanism"
   | "component"
+  | "archetype"
   | "gap"
   | "product-gap"
   | "technical-gap"
@@ -120,6 +121,11 @@ export const TERMS: Record<TermId, TermEntry> = {
     name: "Component",
     means: "One part of the code, and what to know before changing it, named the way the code names it. One component can serve several capabilities.",
     more: "A booking app's bookings component is where a room is held and double-booking is prevented. Something that works across the whole project is a mechanism instead.",
+  },
+  archetype: {
+    name: "Archetype",
+    means: "A kind of thing components are, such as a CLI, a service, a web app or a job, as the project names its own kinds.",
+    more: "Each component says which it is, so anyone can see what kinds of thing build each capability. A part within a bigger component is that component's kind unless it names its own.",
   },
   gap: {
     name: "Gap",

@@ -31,8 +31,9 @@ import {
  * Why a capability stands where it does: its readiness, from its maturity
  * and exposure; its stability, from its level and the rubric; and its
  * exposure, from everything open on it, the riskiest picked out, since only
- * that one counts. The figures themselves are in the header, which links
- * to each part here.
+ * that one counts. The figures themselves are in the header: readiness and
+ * stability link to their parts here, and what drags it most to the gap or
+ * decision itself, which the exposure part puts beside the rest.
  */
 export function CapabilityWhy({
   state,

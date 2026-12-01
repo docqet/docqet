@@ -10,7 +10,7 @@ import WarningAmberRoundedIcon from "@mui/icons-material/WarningAmberRounded";
 import { ConceptChips } from "../../components/Concepts";
 import { RULE_STANDING_LABELS, plural } from "../../components/names";
 import { CapabilityStability } from "../../components/CapabilityLabel";
-import { Excerpt } from "../../components/markdown/Markdown";
+import { Excerpt, InlineMarkdown } from "../../components/markdown/Markdown";
 import { StandingMark } from "../../components/standing/StandingMark";
 import { Term } from "../../components/term/Term";
 import { ProjectIcon } from "../../components/shell/ProductPicker";
@@ -76,7 +76,7 @@ function RuleView({ rule, route, ...go }: DocGo & { rule: Rule; route: Route }) 
       <RuleHeader
         state={state}
         rule={rule}
-        lede={description ?? (written.length ? <Excerpt text={written[0].body} lines={3} /> : undefined)}
+        lede={description ? <InlineMarkdown text={description} /> : written.length ? <Excerpt text={written[0].body} lines={3} /> : undefined}
         stats={
           <>
             <Stat

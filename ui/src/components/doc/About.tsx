@@ -87,16 +87,28 @@ export function Bodies({ doc, ...go }: DocGo & { doc: Doc }) {
   );
 }
 
-/* The tab About is on, first on every doc page that has tabs. */
+/* The tab About is on, first on every doc page. */
 export const ABOUT_TAB = { id: "about", label: "About" } as const;
+
+/* Whether About would say nothing more than the header: no fields by its type, and no body. */
+export const aboutIsEmpty = (kind: string, doc: Doc, go: DocGo) =>
+  !hasBody(doc) && !doc.from.some((f) => facets(kind, f, go).length || (doc.from.length > 1 && f.description));
+
+/*
+ * The tab a doc's page lands on: About, unless it would say nothing more
+ * than the header, and then the tab after it, so the first thing seen is
+ * never "nothing more is written". About stays first, for anyone looking.
+ */
+export const landingTab = (tabs: { id: string }[], aboutEmpty: boolean) => (aboutEmpty && tabs.length > 1 ? tabs[1].id : tabs[0].id);
 
 /*
  * What a doc is, on its own tab, the first on its page: its fields, by its
  * type, then its body, as written. Every doc can have both, and they're the
  * doc itself, so the tab is always there, and says so when nothing more is
- * written than its name and sentence. Where several sources define it,
- * each gets a column. `children` is anything more about the doc itself,
- * such as the file it's written in, under the rest.
+ * written than its name and sentence, unless `children` says more. Where
+ * several sources define it, each gets a column. `children` is anything
+ * more about the doc itself, such as the file it's written in or a
+ * tradeoff's drawback and benefit, under the rest.
  */
 export function About({ kind, doc, children, ...go }: DocGo & { kind: string; doc: Doc; children?: ReactNode }) {
   const several = doc.from.length > 1;
@@ -122,7 +134,7 @@ export function About({ kind, doc, children, ...go }: DocGo & { kind: string; do
         <Facets items={facets(kind, fielded[0], go)} />
       ) : null}
       {written ? <Bodies {...go} doc={doc} /> : null}
-      {!fielded.length && !written ? <Empty>Nothing more is written about it than its name and sentence above.</Empty> : null}
+      {!fielded.length && !written && !children ? <Empty>Nothing more is written about it than its name and sentence above.</Empty> : null}
       {children}
     </Box>
   );

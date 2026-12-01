@@ -17,10 +17,8 @@ The table is `ui/src/components/risk/RiskList.tsx`, the same as the Gaps
 page's. A decision that isn't rated has no risk, so it's "not rated" in each
 part and comes last. Each links to its own page, `View.tsx`.
 
-Decisions have no IDs, so a decision's page is addressed as the server tells
-decisions apart: the doc it's on and where it is among that doc's, as
-`?decision=capability:waitlist#0`. Adding, removing or reordering that doc's
-decisions can move it to another address, so a link to one isn't stable
-across edits. Its page is laid out as a gap's is, with
-`ui/src/components/left/LeftDoc.tsx`, with its risk, or why it has none when
-it isn't rated.
+A decision's page is addressed by its ID, as
+`?decision=capability:waitlist#who-goes-first`. Its page is laid out as a gap's is, with
+`ui/src/components/left/LeftDoc.tsx`, with its risk on a tab of its own. One
+that isn't rated says so, and what it holds up, never that it carries no
+risk.

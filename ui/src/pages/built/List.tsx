@@ -9,32 +9,32 @@ import TableRow from "@mui/material/TableRow";
 import { plural } from "../../components/names";
 import { Term } from "../../components/term/Term";
 import { Excerpt } from "../../components/markdown/Markdown";
-import { docHref, type Route } from "../../routes";
-import { Empty, PageHeader, Tabs, View, currentTab, type TabDef } from "../../components/shell/layout";
+import { docHref } from "../../routes";
+import { Empty, PageHeader, View } from "../../components/shell/layout";
 import { gapsById, type DocqetState, type TechnicalDoc, type TechnicalKind } from "../../state";
 import { DocLink, GapsCell, Num, numSx, whereSx, wideOnlySx } from "../../components/indexParts";
 
 /*
- * How the software is meant to be built: its mechanisms and its components,
- * a tab each. Each row says what it is, what relies on it, its technical gaps
- * with the worst one's impact, and how many tradeoffs and expected outcomes
- * it has. The one with the worst gap comes first.
+ * How the software is meant to be built, a page for each kind: its
+ * mechanisms, which work across a whole project or product, or its
+ * components, each one part of the code. Each row says what it is, what
+ * relies on it, its technical gaps with the worst one's impact, and how many
+ * tradeoffs and expected outcomes it has. The one with the worst gap comes
+ * first.
  */
-export default function BuiltPage({ state, route }: { state: DocqetState; route: Route }) {
-  const tabs: TabDef[] = [
-    { id: "mechanisms", label: "Mechanisms", term: "mechanism" as const, count: state.mechanisms.length },
-    { id: "components", label: "Components", term: "component" as const, count: state.components.length },
-  ];
-  const tab = currentTab(route, tabs);
-  const kind: TechnicalKind = tab === "components" ? "component" : "mechanism";
+export default function TechnicalListPage({ state, kind }: { state: DocqetState; kind: TechnicalKind }) {
   const docs = kind === "component" ? state.components : state.mechanisms;
+  const title = kind === "component" ? "Components" : "Mechanisms";
   return (
-    <View title="How it's built" wide>
+    <View title={title} wide>
       <PageHeader
-        title="How it's built"
-        lede="How is it meant to be built? Mechanisms work across a whole project or product; components are one part of the code. Worst gap first."
+        title={title}
+        lede={
+          kind === "component"
+            ? "How is it meant to be built? Each component is one part of the code, and what relies on it. Worst gap first."
+            : "How is it meant to be built? Each mechanism works across a whole project or product, and applies to every capability there. Worst gap first."
+        }
       />
-      <Tabs tabs={tabs} current={tab} />
       {docs.length ? <TechnicalTable state={state} kind={kind} docs={docs} /> : <Empty>No {kind}s are written down yet.</Empty>}
     </View>
   );

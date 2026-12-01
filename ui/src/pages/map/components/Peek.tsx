@@ -95,7 +95,7 @@ function summarize(state: DocqetState, at: Pick): Summary | null {
       figures: [
         { label: "Steps", value: stepCount(c.readiness), tab: "steps" },
         { label: "Rules held", value: rules.length ? `${held} / ${rules.length}` : 0, tab: "rules" },
-        { label: "Personas served", value: c.personas.filter((id) => find(state.personas, id)).length, tab: "overview" },
+        { label: "Personas served", value: c.personas.filter((id) => find(state.personas, id)).length, tab: "about" },
       ],
       readiness: c.readiness,
       within: [c],

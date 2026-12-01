@@ -35,7 +35,7 @@ export const rowSx = (flat: boolean, risk = true): SystemStyleObject<Theme> => (
   "&:hover": { bgcolor: (t) => `color-mix(in srgb, ${t.vars.palette.text.primary} 2.5%, transparent)` },
 });
 
-/* A line's kind, quietly: "Product", "Technical", "Limit". */
+/* A line's kind, quietly: "Product" or "Technical". */
 export const kindSx: SystemStyleObject<Theme> = { fontSize: 11, fontWeight: 600, letterSpacing: "0.04em", textTransform: "uppercase", color: "text.disabled" };
 
 /* What a line says, cut to one line, opening its page. */

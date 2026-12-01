@@ -1,6 +1,6 @@
-import { useState, type ReactNode } from "react";
+import { cloneElement, useState, type MouseEvent, type ReactElement, type ReactNode } from "react";
 import BalanceRoundedIcon from "@mui/icons-material/BalanceRounded";
-import BuildOutlinedIcon from "@mui/icons-material/BuildOutlined";
+import ExtensionOutlinedIcon from "@mui/icons-material/ExtensionOutlined";
 import HelpOutlineRoundedIcon from "@mui/icons-material/HelpOutlineRounded";
 import HubOutlinedIcon from "@mui/icons-material/HubOutlined";
 import InsightsOutlinedIcon from "@mui/icons-material/InsightsOutlined";
@@ -23,7 +23,7 @@ import { ConstraintIcon, ProblemIcon } from "../names";
 import ProductPicker, { type ProductChoice } from "./ProductPicker";
 import { InitiativeIcon, ScopeButton, ScopeDrawer, type ScopePart } from "./Scope";
 import { scopeRelation, type Scope, type ScopeChoices } from "../../scope";
-import { followLink, navigate, sectionHref, sectionOf, docHref, type Route, type Section } from "../../routes";
+import { followLink, navigate, sectionHref, sectionOf, sideOf, sideOfKind, sideOfRef, docHref, type Route, type Section, type Side } from "../../routes";
 import Search, { type Selection } from "./Search";
 import { failingFindings, initiativesShowing, heldDecisions, pageHref, type DocqetState, type Product } from "../../state";
 import { stepCount } from "../steps/Steps";
@@ -71,9 +71,10 @@ export default function Shell({
   const select = (s: Selection) => {
     if ("pick" in s) navigate(pageHref(s.pick));
     else if ("rule" in s) navigate(docHref("rule", s.rule));
+    else if ("href" in s) navigate(s.href);
     else onProjects([s.project]);
   };
-  const nav = <SideNav state={state} at={sectionOf(route)} onGo={() => setDrawer(false)} />;
+  const nav = <SideNav state={state} at={sectionOf(route)} side={sideOf(route)} onGo={() => setDrawer(false)} />;
   return (
     <Box
       onClick={followLink}
@@ -162,173 +163,166 @@ export default function Shell({
   );
 }
 
-type NavItem = { section: Section; label: string; icon: ReactNode; question: string; count?: number };
-/* A group of the side nav: the space its sections are in, if any, and those sections, under labels of their own where the space has sides. */
-type NavGroup = { label?: string; sides: { label?: string; items: NavItem[] }[] };
+type NavItem = { section: Section; side?: Side; label: string; icon: ReactNode; question: string; count?: number };
+/* A group of the side nav: the space its sections are in, if any, and those sections, in blocks set slightly apart. */
+type NavGroup = { label?: string; blocks: NavItem[][] };
 
 /*
  * Which question the reader is asking: a link per section, each with how
- * many it holds, grouped by the space what it shows is in. The problem space
- * comes first, why the software exists, then the solution space, what it
- * does seen from outside and how it's built seen from inside, so reading
- * down goes from why to what to how, then to what's still open and what's
- * settled. The overview and the map span every space, and so do findings,
- * which are about the docs themselves, so they're at the top beside them.
- * What's open is steps, and the gaps and decisions steps are made from;
- * what's settled is the tradeoffs chosen on purpose. Each is about docs in
- * any space. `onGo` runs when one is chosen, to close the drawer.
+ * many it holds, grouped by the space what it shows is in. The overview,
+ * the map, steps and findings span every space, so they're at the top. Then
+ * the problem space, why the software exists, then the product, what it
+ * does seen from outside, then the technical side, how it's built seen from
+ * inside, so reading down goes from why to what to how. The product and the
+ * technical side each end, set apart, with their own gaps, decisions and
+ * tradeoffs: the same pages, showing one side. `at` and `side` say which
+ * link is lit. `onGo` runs when one is chosen, to close the drawer.
  */
-function SideNav({ state, at, onGo }: { state: DocqetState; at: Section; onGo: () => void }) {
+function SideNav({ state, at, side, onGo }: { state: DocqetState; at: Section; side: Side | null; onGo: () => void }) {
   const initiatives = initiativesShowing(state);
+  const decisions = heldDecisions(state);
+  /* A side's gaps, decisions and tradeoffs, each a link to its page showing only that side. */
+  const open = (on: Side): NavItem[] => [
+    {
+      section: "gaps",
+      side: on,
+      label: "Gaps",
+      icon: <GapIcon />,
+      question: `Everything written down as missing on the ${on} side, and what's at stake in each`,
+      count: state.gaps.filter((g) => sideOfRef(g.id) === on).length,
+    },
+    {
+      section: "decisions",
+      side: on,
+      label: "Decisions",
+      icon: <HelpOutlineRoundedIcon />,
+      question: `What's still to decide on the ${on} side, and what each answer could change`,
+      count: decisions.filter((h) => sideOfKind(h.on.kind) === on).length,
+    },
+    {
+      section: "tradeoffs",
+      side: on,
+      label: "Tradeoffs",
+      icon: <BalanceRoundedIcon />,
+      question: `What was chosen on purpose on the ${on} side, with what it gave up for what`,
+      count: state.tradeoffs.filter((t) => sideOfRef(t.id) === on).length,
+    },
+  ];
   const groups: NavGroup[] = [
     {
-      sides: [
-        {
-          items: [
-            { section: "overview", label: "Overview", icon: <InsightsOutlinedIcon />, question: "How is it doing?" },
-            { section: "map", label: "Map", icon: <HubOutlinedIcon />, question: "How does it all fit together?" },
-            {
-              section: "findings",
-              label: "Findings",
-              icon: <WarningAmberRoundedIcon />,
-              question: "Contradictions and mistakes in the docs, and advice",
-              count: failingFindings(state).length,
-            },
-          ],
-        },
+      blocks: [
+        [
+          { section: "overview", label: "Overview", icon: <InsightsOutlinedIcon />, question: "How is it doing?" },
+          { section: "map", label: "Map", icon: <HubOutlinedIcon />, question: "How does it all fit together?" },
+          {
+            section: "steps",
+            label: "Steps",
+            icon: <TrendingUpRoundedIcon />,
+            question: "What would make it more ready",
+            count: stepCount(state.status.readiness),
+          },
+          {
+            section: "findings",
+            label: "Findings",
+            icon: <WarningAmberRoundedIcon />,
+            question: "Contradictions and mistakes in the docs, and advice",
+            count: failingFindings(state).length,
+          },
+        ],
       ],
     },
     {
       label: "Problem space",
-      sides: [
-        {
-          items: [
-            {
-              section: "personas",
-              label: "Personas",
-              icon: <PersonaIcon size={20} />,
-              question: "Who it serves, and how ready it is for them",
-              count: state.personas.length,
-            },
-            {
-              section: "problems",
-              label: "Problems",
-              icon: <ProblemIcon size={20} />,
-              question: "Why it exists: the problems it solves, and how ready what solves each is",
-              count: state.problems.length,
-            },
-            {
-              section: "constraints",
-              label: "Constraints",
-              icon: <ConstraintIcon size={20} />,
-              question: "What it must respect: laws, contracts and facts nobody here can change",
-              count: state.constraints.length,
-            },
-          ],
-        },
+      blocks: [
+        [
+          {
+            section: "personas",
+            label: "Personas",
+            icon: <PersonaIcon size={20} />,
+            question: "Who it serves, and how ready it is for them",
+            count: state.personas.length,
+          },
+          {
+            section: "problems",
+            label: "Problems",
+            icon: <ProblemIcon size={20} />,
+            question: "Why it exists: the problems it solves, and how ready what solves each is",
+            count: state.problems.length,
+          },
+          {
+            section: "constraints",
+            label: "Constraints",
+            icon: <ConstraintIcon size={20} />,
+            question: "What it must respect: laws, contracts and facts nobody here can change",
+            count: state.constraints.length,
+          },
+        ],
       ],
     },
     {
-      label: "Solution space",
-      sides: [
-        {
-          label: "Product",
-          items: [
-            {
-              section: "features",
-              label: "Features",
-              icon: <WidgetsOutlinedIcon />,
-              question: "What can it do? Areas, features and capabilities",
-              count: state.features.length,
-            },
-            ...(state.initiatives.length
-              ? [
-                  {
-                    section: "initiatives" as const,
-                    label: "Initiatives",
-                    icon: <InitiativeIcon size={20} />,
-                    question: "Bodies of work, such as the MVP, and how ready each is",
-                    count: initiatives.length,
-                  },
-                ]
-              : []),
-            {
-              section: "language",
-              label: "Language",
-              icon: <ConceptIcon size={20} />,
-              question: "The product's words, and the rules that must hold",
-              count: state.concepts.length + state.rules.length,
-            },
-          ],
-        },
-        {
-          label: "Technical",
-          items: [
-            {
-              section: "built",
-              label: "How it's built",
-              icon: <BuildOutlinedIcon />,
-              question: "Mechanisms and components",
-              count: state.mechanisms.length + state.components.length,
-            },
-          ],
-        },
+      label: "Product",
+      blocks: [
+        [
+          {
+            section: "features",
+            label: "Features",
+            icon: <WidgetsOutlinedIcon />,
+            question: "What can it do? Areas, features and capabilities",
+            count: state.features.length,
+          },
+          ...(state.initiatives.length
+            ? [
+                {
+                  section: "initiatives" as const,
+                  label: "Initiatives",
+                  icon: <InitiativeIcon size={20} />,
+                  question: "Bodies of work, such as the MVP, and how ready each is",
+                  count: initiatives.length,
+                },
+              ]
+            : []),
+          {
+            section: "language",
+            label: "Language",
+            icon: <ConceptIcon size={20} />,
+            question: "The product's words, and the rules that must hold",
+            count: state.concepts.length + state.rules.length,
+          },
+        ],
+        open("product"),
       ],
     },
     {
-      label: "Open",
-      sides: [
-        {
-          items: [
-            {
-              section: "steps",
-              label: "Steps",
-              icon: <TrendingUpRoundedIcon />,
-              question: "What would make it more ready",
-              count: stepCount(state.status.readiness),
-            },
-            {
-              section: "gaps",
-              label: "Gaps",
-              icon: <GapIcon />,
-              question: "Everything written down as missing, and what's at stake in each: search, filter and sort them",
-              count: state.gaps.length,
-            },
-            {
-              section: "decisions",
-              label: "Decisions",
-              icon: <HelpOutlineRoundedIcon />,
-              question: "What's still to decide: every open decision, and what each answer could change",
-              count: openDecisionCount(state),
-            },
-          ],
-        },
-      ],
-    },
-    {
-      label: "Settled",
-      sides: [
-        {
-          items: [
-            {
-              section: "tradeoffs",
-              label: "Tradeoffs",
-              icon: <BalanceRoundedIcon />,
-              question: "What was chosen on purpose: every tradeoff, with what it gave up for what",
-              count: state.tradeoffs.length,
-            },
-          ],
-        },
+      label: "Technical",
+      blocks: [
+        [
+          {
+            section: "mechanisms",
+            label: "Mechanisms",
+            icon: <HubOutlinedIcon />,
+            question: "How it works across a whole project or product",
+            count: state.mechanisms.length,
+          },
+          {
+            section: "components",
+            label: "Components",
+            icon: <ExtensionOutlinedIcon />,
+            question: "The parts of the code, and what relies on each",
+            count: state.components.length,
+          },
+        ],
+        open("technical"),
       ],
     },
   ];
+  const lit = (item: NavItem) => at === item.section && (!item.side || item.side === side);
   const link = (item: NavItem) => (
-    <Tooltip key={item.section} title={item.question} placement="right">
+    <NavTip key={`${item.section}:${item.side ?? ""}`} title={item.question}>
       <Box
         component="a"
-        href={sectionHref(item.section)}
+        href={sectionHref(item.section, { kind: item.side })}
         onClick={onGo}
-        aria-current={at === item.section ? "page" : undefined}
+        aria-current={lit(item) ? "page" : undefined}
         sx={{
           display: "flex",
           alignItems: "center",
@@ -361,26 +355,23 @@ function SideNav({ state, at, onGo }: { state: DocqetState; at: Section; onGo: (
               fontSize: 11.5,
               fontWeight: 600,
               fontVariantNumeric: "tabular-nums",
-              color: at === item.section ? "primary.main" : "text.disabled",
+              color: lit(item) ? "primary.main" : "text.disabled",
             }}
           >
             {item.count}
           </Box>
         ) : null}
       </Box>
-    </Tooltip>
+    </NavTip>
   );
   return (
     <Box component="nav" aria-label="Sections" sx={{ display: "flex", flexDirection: "column", gap: 1.75, px: 1.25, py: 1.75 }}>
       {groups.map((g, i) => (
         <Box key={i} component={g.label ? "section" : "div"} aria-label={g.label} sx={{ display: "flex", flexDirection: "column", gap: 1 }}>
           {g.label ? <Box sx={{ px: 1.25, mb: -0.5, typography: "overline", color: "text.disabled" }}>{g.label}</Box> : null}
-          {g.sides.map((side, j) => (
+          {g.blocks.map((items, j) => (
             <Box key={j} sx={{ display: "flex", flexDirection: "column", gap: "1px" }}>
-              {side.label ? (
-                <Box sx={{ px: 1.25, pt: 0.25, pb: 0.25, fontSize: 11.5, fontWeight: 600, color: "text.secondary", opacity: 0.75 }}>{side.label}</Box>
-              ) : null}
-              {side.items.map(link)}
+              {items.map(link)}
             </Box>
           ))}
         </Box>
@@ -389,5 +380,22 @@ function SideNav({ state, at, onGo }: { state: DocqetState; at: Section; onGo: (
   );
 }
 
-/* How many open decisions are showing, on every kind of doc that holds them. */
-const openDecisionCount = (state: DocqetState) => heldDecisions(state).length;
+/*
+ * A nav link's question, on hover or focus. Going there closes it: the link
+ * keeps focus as the page changes, and a question left open would cover the
+ * top of the page it opened.
+ */
+function NavTip({ title, children }: { title: string; children: ReactElement<{ onClick?: (e: MouseEvent) => void }> }) {
+  const [open, setOpen] = useState(false);
+  const link = cloneElement(children, {
+    onClick: (e: MouseEvent) => {
+      setOpen(false);
+      children.props.onClick?.(e);
+    },
+  });
+  return (
+    <Tooltip title={title} placement="right" open={open} onOpen={() => setOpen(true)} onClose={() => setOpen(false)}>
+      {link}
+    </Tooltip>
+  );
+}

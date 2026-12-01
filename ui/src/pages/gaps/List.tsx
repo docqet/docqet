@@ -6,36 +6,41 @@ import { GapInitiatives } from "../../components/risk/GapRows";
 import { RiskList, RiskSpread, byRisk, type RiskRow } from "../../components/risk/RiskList";
 import { PageHeader, Stat, View } from "../../components/shell/layout";
 import { summed } from "../../model";
-import { docHref, sectionHref, type Route } from "../../routes";
+import { docHref, sectionHref, sideOf, sidedTitle, type Route } from "../../routes";
 import { find, subjectOf, technicalDoc, type Doc, type DocqetState, type Gap, type RiskAcross } from "../../state";
 
 /*
  * Every gap still open, through the lenses, as one table to search, filter
  * and order, each scored where it scores highest. Which to close first is
- * what Steps says.
+ * what Steps says. The side nav opens it on one side, product or technical,
+ * as its kind filter, and the title and figure follow that side.
  */
-export default function GapsPage({ state }: { state: DocqetState; route: Route }) {
+export default function GapsPage({ state, route }: { state: DocqetState; route: Route }) {
   const rows = rowsOf(state);
+  const side = sideOf(route);
+  const showing = side ? rows.filter((r) => r.kind === side) : rows;
+  const title = sidedTitle(side, "gaps");
   return (
-    <View title="Gaps" wide>
+    <View title={title} wide>
       <PageHeader
-        title="Gaps"
+        title={title}
         lede={
           <>
             Everything written down as missing, riskiest first: what&rsquo;s at stake in leaving each open, and what it&rsquo;s on. Which to close first is
-            under <a href={sectionHref("steps")}>Steps</a>; what&rsquo;s still to decide is under <a href={sectionHref("decisions")}>Decisions</a>.
+            under <a href={sectionHref("steps")}>Steps</a>; what&rsquo;s still to decide is under{" "}
+            <a href={sectionHref("decisions", { kind: side })}>{sidedTitle(side, "decisions")}</a>.
           </>
         }
         stats={
           <Stat
             wide
             label={
-              <LeftLabel kind="product-gap" term="gap" size={13} hoverOnly>
-                Gaps
+              <LeftLabel kind={side === "technical" ? "technical-gap" : "product-gap"} term="gap" size={13} hoverOnly>
+                {title}
               </LeftLabel>
             }
-            value={rows.length || "None"}
-            note={rows.length ? <RiskSpread rows={rows} /> : "Nothing written down to close"}
+            value={showing.length || "None"}
+            note={showing.length ? <RiskSpread rows={showing} /> : "Nothing written down to close"}
           />
         }
       />

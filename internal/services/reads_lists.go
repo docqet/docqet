@@ -113,10 +113,11 @@ type SearchResult struct {
 	Match       string
 }
 
-// Search returns the projects and docs whose text contains q, ignoring case:
-// those whose name matches first, then their description, then their body,
-// each in the product's order. Every project's contribution counts, and a
-// rule's why and a concept's confusions count as body.
+// Search returns the projects, docs, gaps and tradeoffs whose text contains
+// q, ignoring case: those whose name matches first, then their description,
+// then their body, each in the product's order. Every project's
+// contribution counts, and a rule's why, a concept's confusions and a
+// tradeoff's drawback and benefit count as body.
 func (v *View) Search(q string) []SearchResult {
 	q = strings.ToLower(q)
 	byMatch := map[string][]SearchResult{}
@@ -172,6 +173,22 @@ func (v *View) Search(q string) []SearchResult {
 	}
 	for _, i := range v.Initiatives {
 		add("initiative", i.Doc)
+	}
+	for _, m := range v.Mechanisms {
+		add("mechanism", m.Doc)
+	}
+	for _, c := range v.Components {
+		add("component", c.Doc)
+	}
+	for _, g := range v.Gaps {
+		add("gap", combine.Doc{ID: g.ID, Name: g.Name, Description: g.Description})
+	}
+	for _, t := range v.Tradeoffs {
+		body := t.Drawback
+		if t.Benefit != nil {
+			body += "\n" + *t.Benefit
+		}
+		add("tradeoff", combine.Doc{ID: t.ID, Name: t.Name, Description: t.Description, Body: body})
 	}
 	out := []SearchResult{}
 	for _, m := range []string{MatchName, MatchDescription, MatchBody} {

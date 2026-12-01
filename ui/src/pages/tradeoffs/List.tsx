@@ -17,33 +17,42 @@ import { SubjectLink } from "../../components/SubjectLink";
 import { visuallyHiddenSx } from "../../components/indexParts";
 import { menuSlots } from "../../components/shell/ProductPicker";
 import { Count, Empty, PageHeader, Section, Stat, View } from "../../components/shell/layout";
-import { navigate, sectionHref, withParam, type Route } from "../../routes";
+import { SIDES, SIDE_NAMES, navigate, sectionHref, sideOf, sideOfRef, sidedTitle, withParam, type Route, type Side } from "../../routes";
 import { bySubject, subjectOf, type DocqetState, type Tradeoff } from "../../state";
 
 /*
  * Every tradeoff showing: what was chosen on purpose, each with its
  * drawback, none of it left to do, so none of it carries risk. Listed by
- * what each is on, to search, narrow by kind and by whether an open decision
- * has reopened it, and group by kind or by the area, feature, initiative or
- * persona it's for. All of it is in the address, as on the Gaps page.
+ * what each is on, to search, narrow by kind, product or technical, and by
+ * whether an open decision has reopened it, and group by kind or by the
+ * area, feature, initiative or persona it's for. All of it is in the
+ * address, as on the Gaps page. The side nav opens it on one side, as its
+ * kind filter, and the title and figure follow that side.
  */
-export default function TradeoffsPage({ state }: { state: DocqetState; route: Route }) {
-  const all = state.tradeoffs;
+export default function TradeoffsPage({ state, route }: { state: DocqetState; route: Route }) {
+  const side = sideOf(route);
+  const all = side ? state.tradeoffs.filter((t) => sideOfRef(t.id) === side) : state.tradeoffs;
   const reopened = all.filter((t) => t.decisions.length).length;
+  const title = sidedTitle(side, "tradeoffs");
   return (
-    <View title="Tradeoffs" wide>
+    <View title={title} wide>
       <PageHeader
-        title="Tradeoffs"
+        title={title}
         lede={
           <>
             What was chosen on purpose, and what each gave up for it: none of it left to do, so none of it carries risk. What&rsquo;s missing is under{" "}
-            <a href={sectionHref("gaps")}>Gaps</a>; what&rsquo;s still to decide, under <a href={sectionHref("decisions")}>Decisions</a>.
+            <a href={sectionHref("gaps", { kind: side })}>{sidedTitle(side, "gaps")}</a>; what&rsquo;s still to decide, under{" "}
+            <a href={sectionHref("decisions", { kind: side })}>{sidedTitle(side, "decisions")}</a>.
           </>
         }
         stats={
           <Stat
             wide
-            label={<LeftLabel kind="tradeoff" size={13} hoverOnly />}
+            label={
+              <LeftLabel kind="tradeoff" size={13} hoverOnly>
+                {title}
+              </LeftLabel>
+            }
             value={all.length || "None"}
             note={
               !all.length ? (
@@ -57,22 +66,21 @@ export default function TradeoffsPage({ state }: { state: DocqetState; route: Ro
           />
         }
       />
-      <TradeoffList state={state} tradeoffs={all} />
+      <TradeoffList state={state} tradeoffs={state.tradeoffs} />
     </View>
   );
 }
 
 /* ——— Filters and order ——— */
 
-type Kind = "non-goal" | "limit" | "technical";
 type Standing = "reopened" | "settled";
 
 /* What a row can be narrowed by, each value with its name, and the value a tradeoff has. */
 const FILTERS = {
   kind: {
     label: "Kind",
-    values: { "non-goal": "Non-goal", limit: "Limit", technical: "Technical" } as Record<Kind, string>,
-    of: (t: Tradeoff): string => tradeoffKind(t).toLowerCase(),
+    values: SIDE_NAMES as Record<Side, string>,
+    of: (t: Tradeoff): string => sideOfRef(t.id),
   },
   standing: {
     label: "Standing",
@@ -137,7 +145,7 @@ function TradeoffList({ state, tradeoffs }: { state: DocqetState; tradeoffs: Tra
         items: g.items,
       }))
     : order === "kind"
-      ? (Object.keys(FILTERS.kind.values) as Kind[]).flatMap((k) => {
+      ? SIDES.flatMap((k) => {
           const items = shown.filter((t) => FILTERS.kind.of(t) === k);
           return items.length
             ? [
@@ -192,7 +200,7 @@ function TradeoffList({ state, tradeoffs }: { state: DocqetState; tradeoffs: Tra
             ? isStructure(order)
               ? `By the ${STRUCTURE_NAMES[order].one.toLowerCase()} they're for. One that's for several shows in each.`
               : order === "kind"
-                ? "By kind: non-goals on features, limits on capabilities, and technical ones on mechanisms and components."
+                ? "By kind: product ones on features and capabilities, technical ones on mechanisms and components."
                 : "By what each is on. Open one to see its drawback beside its benefit."
             : undefined
         }

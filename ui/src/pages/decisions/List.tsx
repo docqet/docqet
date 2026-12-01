@@ -4,7 +4,7 @@ import { LeftLabel } from "../../components/left/LeftMark";
 import { plainText } from "../../components/markdown/Markdown";
 import { RiskList, RiskSpread, byRisk, type RiskRow } from "../../components/risk/RiskList";
 import { decisionHref } from "../../components/Fields";
-import { navigate, param, sectionHref, type Route } from "../../routes";
+import { navigate, param, sectionHref, sideOf, sidedTitle, type Route } from "../../routes";
 import { PageHeader, Stat, View } from "../../components/shell/layout";
 import { decisionKey, heldDecisions, type Capability, type DocqetState } from "../../state";
 
@@ -14,8 +14,10 @@ import { decisionKey, heldDecisions, type Capability, type DocqetState } from ".
  * while it's open, as gaps are on the Gaps page. An answered decision is
  * deleted, written as whatever it became, so it isn't here. Each opens its
  * own page. Tradeoffs, chosen rather than open, are on the Tradeoffs page.
+ * The side nav opens it on one side, product or technical, as its kind
+ * filter, and the title and figure follow that side.
  */
-export default function DecisionsPage({ state }: { state: DocqetState; route: Route }) {
+export default function DecisionsPage({ state, route }: { state: DocqetState; route: Route }) {
   /* An older address, Decided's, becomes this page's in place, so its filters link here. Its tabs are gone. */
   useEffect(() => {
     if (param("view") !== "decided") return;
@@ -25,10 +27,13 @@ export default function DecisionsPage({ state }: { state: DocqetState; route: Ro
     navigate(`?${params}`, true);
   }, []);
   const open = decisionRows(state);
+  const side = sideOf(route);
+  const showing = side ? open.filter((r) => r.kind === side) : open;
+  const title = sidedTitle(side, "decisions");
   return (
-    <View title="Decisions" wide>
+    <View title={title} wide>
       <PageHeader
-        title="Decisions"
+        title={title}
         lede={
           <>
             What&rsquo;s still to decide, riskiest first: questions about what&rsquo;s intended that nobody has answered yet, and what each answer could change.
@@ -38,9 +43,13 @@ export default function DecisionsPage({ state }: { state: DocqetState; route: Ro
         stats={
           <Stat
             wide
-            label={<LeftLabel kind="decision" size={13} hoverOnly />}
-            value={open.length || "None"}
-            note={open.length ? <RiskSpread rows={open} /> : "Nothing waiting on an answer"}
+            label={
+              <LeftLabel kind="decision" size={13} hoverOnly>
+                {title}
+              </LeftLabel>
+            }
+            value={showing.length || "None"}
+            note={showing.length ? <RiskSpread rows={showing} /> : "Nothing waiting on an answer"}
           />
         }
       />

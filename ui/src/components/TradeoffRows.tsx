@@ -4,7 +4,7 @@ import Box from "@mui/material/Box";
 import { Fragment, type ReactNode } from "react";
 import { Excerpt, InlineMarkdown } from "./markdown/Markdown";
 import { STABILITY } from "./stability/stability";
-import { sectionHref, docHref } from "../routes";
+import { SIDE_NAMES, sectionHref, sideOfRef, docHref } from "../routes";
 import { HeldDecisions, tradeoffHref } from "./Fields";
 import { kindSx, onSx, rowSx } from "./risk/GapRows";
 import { expectedOutcome, find, outcomesAffected, subjectOf, technicalDoc, type DocqetState, type Tradeoff } from "../state";
@@ -28,11 +28,8 @@ export function TradeoffRows({ state, tradeoffs, here }: { state: DocqetState; t
   );
 }
 
-/* A tradeoff's kind, by what it's on: a feature's is a non-goal, a capability's a limit, and a mechanism's or component's technical. */
-export const tradeoffKind = (t: { id: string }) => {
-  const { type } = subjectOf(t);
-  return type === "feature" ? "Non-goal" : type === "capability" ? "Limit" : "Technical";
-};
+/* A tradeoff's kind, by what it's on: a mechanism's or component's is technical, a feature's or capability's product. */
+export const tradeoffKind = (t: { id: string }) => SIDE_NAMES[sideOfRef(t.id)];
 
 /* Each side's label: the drawback in the warning's color, the benefit in success's, and what reopened it in a decision's. */
 const SIDE_COLORS = { drawback: "warning.main", benefit: "success.main", reopened: "primary.main" } as const;

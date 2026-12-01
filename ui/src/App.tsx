@@ -1,6 +1,6 @@
 import { useEffect, useMemo, type ReactNode } from "react";
 import Logo from "./components/shell/Logo";
-import BuiltPage from "./pages/built/List";
+import TechnicalListPage from "./pages/built/List";
 import DecisionPage from "./pages/decisions/View";
 import DecisionsPage from "./pages/decisions/List";
 import FeaturesPage from "./pages/features/List";
@@ -306,8 +306,10 @@ function content(state: DocqetState, route: Route, layoutKey: string): ReactNode
       return <InitiativesPage state={state} route={route} />;
     case "language":
       return <LanguagePage state={state} route={route} />;
-    case "built":
-      return <BuiltPage state={state} route={route} />;
+    case "mechanisms":
+      return <TechnicalListPage state={state} kind="mechanism" />;
+    case "components":
+      return <TechnicalListPage state={state} kind="component" />;
     case "steps":
       return <StepsPage state={state} route={route} />;
     case "gaps":

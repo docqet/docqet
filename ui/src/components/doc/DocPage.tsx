@@ -5,6 +5,7 @@ import type { Theme } from "@mui/material/styles";
 import type { SystemStyleObject } from "@mui/system";
 import WarningAmberRoundedIcon from "@mui/icons-material/WarningAmberRounded";
 import { ConceptIcon } from "../Concepts";
+import { InlineMarkdown } from "../markdown/Markdown";
 import { DRAFT } from "../stability/stability";
 import { StabilityMark } from "../stability/StabilityMark";
 import { Term } from "../term/Term";
@@ -216,7 +217,7 @@ export function DocHeader({
         }
         title={title}
         marks={marks}
-        lede={single && doc.description ? doc.description : undefined}
+        lede={single && doc.description ? <InlineMarkdown text={doc.description} /> : undefined}
         stats={stats}
         actions={kind === "area" || kind === "feature" || kind === "persona" || kind === "initiative" ? <ScopeTo kind={kind} id={doc.id} /> : undefined}
       />

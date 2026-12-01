@@ -2,23 +2,22 @@
 import Box from "@mui/material/Box";
 import { InlineMarkdown } from "../../components/markdown/Markdown";
 import { Term } from "../../components/term/Term";
-import { NAMES } from "../../components/names";
+import { plural } from "../../components/names";
 import { TechnicalRows } from "../../components/Technical";
-import { byFeature, capabilitiesById, find, respecting, type Constraint, type DocqetState } from "../../state";
-import { MaturityStat } from "../../components/indexParts";
-import { docHref, type Route } from "../../routes";
-import { Empty, Section, Tabs, currentTab, type TabDef } from "../../components/shell/layout";
-import { cardSx, Crumb, DocHeader, DocView, SectionCrumb, docGo, levelsSx, lineSx, type DocPageProps } from "../../components/doc/DocPage";
-import { openAcross, OpenTab } from "../../components/doc/Open";
-import { StepsList, STEPS_TAB, stepCount } from "../../components/steps/Steps";
-import { ABOUT_TAB, About } from "../../components/doc/About";
-import { ReadinessFor } from "../../components/doc/ReadinessParts";
+import { byFeature, capabilitiesById, find, gapsById, respecting, tradeoffsById, type Constraint, type DocqetState, type Evidence } from "../../state";
+import { sectionHref, type Route } from "../../routes";
+import { Empty, Section, Stat, Tabs, currentTab, type TabDef } from "../../components/shell/layout";
+import { cardSx, DocHeader, DocView, SectionCrumb, docGo, lineSx, tabHref, type DocPageProps } from "../../components/doc/DocPage";
+import { openAcross, StepsTab } from "../../components/doc/Open";
+import { STEPS_TAB, stepCount } from "../../components/steps/Steps";
+import { ABOUT_TAB, About, aboutIsEmpty, landingTab } from "../../components/doc/About";
 import { CapabilityTable } from "../../components/doc/CapabilityTable";
 import { RuleTable } from "../../components/doc/RuleTable";
 import { Missing } from "../../components/doc/Missing";
 import { initiativesOf } from "../../components/Initiatives";
+import { relatedGaps, relatedTradeoffs } from "../../components/left/LeftDoc";
 import { DocBody, RelatedGroup, areasOfFeatures, relatedAreas, relatedFeatures, relatedInitiatives, relatedProblems } from "../../components/doc/Related";
-import { ExposureFigure, ExposureWhy, MaturityWhy, ReadinessFigure, ReadinessWhy, WhySection, whyHref } from "../../components/doc/Standing";
+import { DragFigure, ExposureWhy, MaturityWhy, ReadinessFigure, ReadinessWhy, WHY_TAB, WhySection, whyHref } from "../../components/doc/Standing";
 
 /* A constraint's page, or what shows when it isn't in the projects showing. */
 export default function ConstraintView({ state, id, route }: { state: DocqetState; id: string; route: Route }) {
@@ -27,19 +26,27 @@ export default function ConstraintView({ state, id, route }: { state: DocqetStat
   return <ConstraintPage constraint={constraint} route={route} {...docGo(state)} />;
 }
 
+/* How many places are evidence for something: annotated as implementing it, or as verifying it. */
+const placesOf = (evidence: Evidence) => evidence.implements.length + evidence.verifies.length;
+
+/* Each thing once, by its ID, in the order first seen. */
+const once = <T extends { id: string }>(items: T[]) => [...new Map(items.map((i) => [i.id, i])).values()];
+
 /*
  * A constraint, laid out as every doc page is: under Constraints, what it
- * is and where it comes from, and how ready what keeps to it is, its
- * maturity and exposure, each saying in a few words what causes it. Beside
- * its tabs, always in sight, the problems it applies to, the areas and
- * features that keep to it, and the initiatives they're in. Its first tab
- * is what it is and why what keeps to it stands where it does; then the
- * rules, capabilities, mechanisms and components that respect it, with how
- * ready each feature that keeps to it is and the capabilities it bears on,
- * and their steps and what's open in them (only what someone using it
- * would notice). Everything on it counts only the capabilities it bears
- * on: those following its rules, and those its mechanisms apply to. One
- * nothing respects says so.
+ * is and where it comes from; whether it's kept, by how many rules and
+ * whatever else respects it, and whether any of it has evidence; how ready
+ * what it bears on is; and the biggest risk to that. Beside its tabs,
+ * always in sight, the problems it applies to, the areas and features
+ * respecting it, the initiatives they're in, the tradeoffs made by what
+ * respects it, and the gaps in what respects it, riskiest first. Its tabs:
+ * what it is; the rules, capabilities, mechanisms and components that
+ * respect it, then every capability it bears on in one list, least ready
+ * first; its steps, with what's open that no step covers (only what
+ * someone using it would notice); and why it stands where it does.
+ * Everything on it counts only the capabilities it bears on: those
+ * following its rules, and those its mechanisms apply to. One nothing
+ * respects says so.
  */
 export function ConstraintPage({ constraint, route, ...go }: DocPageProps & { constraint: Constraint }) {
   const { state } = go;
@@ -58,14 +65,27 @@ export function ConstraintPage({ constraint, route, ...go }: DocPageProps & { co
   const name = constraint.name;
   const of = `what keeps to “${name}”`;
   const count = respecting(constraint);
+  /* What respects it, each with its evidence, and what that has made and left open. */
+  const keepers = [...rules, ...respectingCapabilities, ...mechanisms, ...components];
+  const evidenced = keepers.filter((k) => placesOf(k.evidence)).length;
+  const built = [...respectingCapabilities, ...mechanisms, ...components];
+  const tradeoffs = once(built.flatMap((d) => tradeoffsById(state, d.tradeoffs)));
+  const threats = once([...rules, ...built].flatMap((d) => gapsById(state, d.gaps))).sort((a, b) => b.risk.score - a.risk.score);
+  const keptBy = [
+    plural(rules.length, "rule", "rules"),
+    plural(respectingCapabilities.length, "capability", "capabilities"),
+    plural(mechanisms.length, "mechanism", "mechanisms"),
+    plural(components.length, "component", "components"),
+  ].filter((p) => !p.startsWith("0 "));
   const tabs: TabDef[] = [
     ABOUT_TAB,
-    { id: "overview", label: "Overview" },
     { id: "respects", label: "What respects it", term: "rule" as const, count },
     { id: STEPS_TAB, label: "Steps", term: "step" as const, count: stepCount(readiness) || undefined },
+    WHY_TAB,
   ];
-  const tab = currentTab(route, tabs);
-  const first = tab === "overview";
+  const landing = landingTab(tabs, aboutIsEmpty("constraint", constraint, go));
+  const tab = currentTab(route, tabs, landing);
+  const onWhy = tab === WHY_TAB.id;
   return (
     <DocView title={name} route={route}>
       <DocHeader
@@ -75,17 +95,25 @@ export function ConstraintPage({ constraint, route, ...go }: DocPageProps & { co
         trail={<SectionCrumb section="constraints" label="Constraints" />}
         stats={
           <>
-            <ReadinessFigure readiness={readiness} of={`Readiness of ${of}`} href={whyHref(first, "readiness")} />
-            <MaturityStat
-              maturity={constraint.maturity}
-              band={constraint.band}
-              subject="constraint"
-              count={capabilities.filter((c) => c.stability).length}
-              spread={capabilities.map((c) => c.stability)}
-              of={of}
-              href={whyHref(first, "maturity")}
+            <Stat
+              label="Kept?"
+              value={keptBy.length ? keptBy.length > 1 ? <span className="stat-name">{keptBy.join(", ")}</span> : keptBy[0] : "Nothing yet"}
+              note={
+                !keepers.length
+                  ? "Nothing says it keeps to it"
+                  : !evidenced
+                    ? "No evidence yet"
+                    : evidenced === keepers.length
+                      ? keepers.length === 1
+                        ? "With evidence"
+                        : "All with evidence"
+                      : `${evidenced} of ${keepers.length} with evidence`
+              }
+              tone={keepers.length ? undefined : "warn"}
+              href={tabHref("respects")}
             />
-            <ExposureFigure readiness={readiness} exposure={constraint.exposure} of={of} href={whyHref(first, "exposure")} />
+            <ReadinessFigure readiness={readiness} of={`Readiness of ${of}`} href={whyHref(onWhy, "readiness")} />
+            <DragFigure readiness={readiness} exposure={constraint.exposure} whyHref={whyHref(onWhy, "exposure")} label="Biggest risk to it" />
           </>
         }
         under={
@@ -116,38 +144,33 @@ export function ConstraintPage({ constraint, route, ...go }: DocPageProps & { co
       <DocBody
         related={
           <>
-            <RelatedGroup label="Applies to" term="problem" items={relatedProblems(problems)} empty={constraint.applies ? undefined : "No problem yet"}>
+            <RelatedGroup label="Applies to" term="problem" items={relatedProblems(problems)}>
               {constraint.applies ? (
-                <Box component="span" sx={{ fontSize: 13, color: "text.secondary" }}>
+                <Box
+                  component="a"
+                  href={sectionHref("problems")}
+                  sx={{ fontSize: 13, color: "text.secondary", textDecoration: "none", "&:hover": { color: "primary.main" } }}
+                >
                   Every problem in its {constraint.applies}
                 </Box>
               ) : null}
             </RelatedGroup>
-            <RelatedGroup label="Kept in" term="area" items={relatedAreas(areas)} />
-            <RelatedGroup label="Kept by" term="feature" items={relatedFeatures(features)} empty="Nothing yet" />
+            <RelatedGroup label="Respected in" term="area" items={relatedAreas(areas)} />
+            <RelatedGroup label="Respected by" term="feature" items={relatedFeatures(features)} />
             <RelatedGroup label="Initiatives" term="initiative" items={relatedInitiatives(state, initiativesOf(state, capabilities))} />
+            <RelatedGroup label="Tradeoffs that keep it" term="tradeoff" items={relatedTradeoffs(tradeoffs)} />
+            <RelatedGroup label="Gaps that threaten it" term="gap" items={relatedGaps(threats)} />
           </>
         }
       >
-        <Tabs tabs={tabs} current={tab} />
-        {tab === "about" ? (
+        <Tabs tabs={tabs} current={tab} landing={landing} />
+        {tab === ABOUT_TAB.id ? (
           <About {...go} kind="constraint" doc={constraint} />
-        ) : tab === "overview" ? (
-          <>
-            <WhySection>
-              <ReadinessWhy readiness={readiness} best={best} />
-              <MaturityWhy
-                capabilities={capabilities}
-                note="Each started capability it bears on scores by its level, and counts by its weight, so what's stable counts most."
-              />
-              <ExposureWhy readiness={readiness} exposure={constraint.exposure} />
-            </WhySection>
-          </>
         ) : tab === "respects" ? (
           <>
             {rules.length ? (
               <Section title={<Term id="rule">Rules</Term>} count={rules.length} note="The software's promises that keep to it.">
-                <RuleTable rules={rules} />
+                <RuleTable rules={rules} evidenceFirst />
               </Section>
             ) : null}
             {respectingCapabilities.length ? (
@@ -173,28 +196,14 @@ export function ConstraintPage({ constraint, route, ...go }: DocPageProps & { co
                 </Box>
               </Section>
             ) : null}
-            {features.length ? (
-              <Section title="By feature" count={features.length} note="How ready each feature is, from its capabilities that keep to it.">
-                <Box component="ul" sx={levelsSx}>
-                  {features.map((f) => (
-                    <li key={f.id}>
-                      <Crumb href={docHref("feature", f.id)} icon={NAMES.feature.icon}>
-                        {f.name}
-                      </Crumb>
-                      <ReadinessFor state={state} forRef={`constraint:${constraint.id},feature:${f.id}`} of={`${f.name}'s readiness for “${name}”`} />
-                    </li>
-                  ))}
-                </Box>
-              </Section>
-            ) : null}
             {capabilities.length ? (
               <Section
                 title="What it bears on"
                 term="capability"
                 count={capabilities.length}
-                note="The capabilities following its rules, and those its mechanisms apply to."
+                note="The capabilities following its rules, and those its mechanisms apply to, in whichever feature, least ready first."
               >
-                <CapabilityTable state={state} capabilities={capabilities} />
+                <CapabilityTable state={state} capabilities={capabilities} features />
               </Section>
             ) : count ? (
               <Section title="What it bears on" term="capability">
@@ -205,11 +214,23 @@ export function ConstraintPage({ constraint, route, ...go }: DocPageProps & { co
             ) : null}
             {!count ? <Empty>Nothing respects it yet: no rule, capability, mechanism or component says it keeps to it.</Empty> : null}
           </>
+        ) : tab === STEPS_TAB ? (
+          <StepsTab
+            {...go}
+            readiness={readiness}
+            forRef={`constraint:${constraint.id}`}
+            open={open}
+            nothing="Nothing open: no open decisions or product gaps are written down in what keeps to it."
+          />
         ) : (
-          <>
-            <StepsList state={state} readiness={readiness} forRef={`constraint:${constraint.id}`} />
-            <OpenTab {...go} open={open} nothing="Nothing open: no open decisions or product gaps are written down in what keeps to it." />
-          </>
+          <WhySection>
+            <ReadinessWhy readiness={readiness} best={best} />
+            <MaturityWhy
+              capabilities={capabilities}
+              note="Each started capability it bears on scores by its level, and counts by its weight, so what's stable counts most."
+            />
+            <ExposureWhy readiness={readiness} exposure={constraint.exposure} />
+          </WhySection>
         )}
       </DocBody>
     </DocView>

@@ -1,9 +1,9 @@
 ---
 docqet: component
 id: built-page
-name: How it's built pages
+name: Mechanisms and components pages
 description: >-
-  The mechanisms and components list and each one's page,
+  The Mechanisms and Components lists, a section each, and each one's page,
   `ui/src/pages/built`: how it's built, its technical gaps, where it is in
   the code, and the capabilities relying on it.
 within: component:ui

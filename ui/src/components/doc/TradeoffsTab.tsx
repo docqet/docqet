@@ -4,24 +4,17 @@ import { TradeoffRows } from "../TradeoffRows";
 import { Section } from "../shell/layout";
 import { type DocGo } from "./DocPage";
 
-/* The Decided tab: tradeoffs, chosen on purpose with their benefit and drawback. */
-export function DecidedTab({
-  doc,
-  tradeoffs,
-  tradeoffTitle,
-  tradeoffNote,
-  ...go
-}: DocGo & { doc: Doc; tradeoffs: string[]; tradeoffTitle?: string; tradeoffNote: string }) {
+/* The Tradeoffs tab: what was chosen on purpose, each with its benefit and drawback. The tab's badge counts them, so the section doesn't. */
+export function TradeoffsTab({ doc, tradeoffs, note, ...go }: DocGo & { doc: Doc; tradeoffs: string[]; note: string }) {
   const { state } = go;
   return (
     <Section
       title={
         <LeftLabel kind="tradeoff" size={16}>
-          {tradeoffTitle}
+          Tradeoffs
         </LeftLabel>
       }
-      count={tradeoffs.length}
-      note={tradeoffNote}
+      note={note}
     >
       <TradeoffRows state={state} tradeoffs={tradeoffsById(state, tradeoffs)} here={doc} />
     </Section>

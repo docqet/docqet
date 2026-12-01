@@ -163,6 +163,17 @@ export function Stat({
             letterSpacing: 0,
             "& strong": { fontWeight: 650 },
           },
+          /* A name as the figure, such as the gap that drags readiness most: smaller, and two lines at most. */
+          "& > .stat-name": {
+            display: "-webkit-box",
+            WebkitLineClamp: 2,
+            WebkitBoxOrient: "vertical",
+            overflow: "hidden",
+            fontSize: 14.5,
+            fontWeight: 650,
+            lineHeight: 1.35,
+            letterSpacing: 0,
+          },
         }}
       >
         {value}
@@ -223,24 +234,29 @@ export function Count({ n }: { n: number }) {
 /* A tab. `term` is kept for callers, but tabs open no popovers: they choose what's shown. */
 export type TabDef = { id: string; label: ReactNode; term?: TermId; count?: number };
 
-/* Which tab is showing: the one the address names, if it's one of these, or else the first. */
-export function currentTab(route: Route, tabs: TabDef[]): string {
-  return tabs.some((t) => t.id === route.tab) ? route.tab! : tabs[0].id;
+/*
+ * Which tab is showing: the one the address names, if it's one of these, or
+ * else the one the page lands on, `landing`, which is the first unless the
+ * page says otherwise.
+ */
+export function currentTab(route: Route, tabs: TabDef[], landing: string = tabs[0].id): string {
+  return tabs.some((t) => t.id === route.tab) ? route.tab! : landing;
 }
 
 /*
  * A page's tabs, each a link that changes `&tab=` in the address, so a tab
- * can be linked to and back returns. They wrap onto a second line on a
- * narrow screen rather than scrolling, so no scrollbar ever shows.
+ * can be linked to and back returns. The one the page lands on, `landing`,
+ * has no `&tab=`, so its address is the page's own. They wrap onto a second
+ * line on a narrow screen rather than scrolling, so no scrollbar ever shows.
  */
-export function Tabs({ tabs, current }: { tabs: TabDef[]; current: string }) {
+export function Tabs({ tabs, current, landing = tabs[0].id }: { tabs: TabDef[]; current: string; landing?: string }) {
   return (
     <Box component="nav" aria-label="Tabs" sx={{ display: "flex", flexWrap: "wrap", gap: "2px", mb: 3, borderBottom: 1, borderColor: "divider" }}>
-      {tabs.map((t, i) => (
+      {tabs.map((t) => (
         <Box
           component="a"
           key={t.id}
-          href={withParam("tab", i === 0 ? null : t.id)}
+          href={withParam("tab", t.id === landing ? null : t.id)}
           aria-current={t.id === current ? "page" : undefined}
           sx={{
             display: "inline-flex",

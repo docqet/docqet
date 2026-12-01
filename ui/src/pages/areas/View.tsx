@@ -8,25 +8,26 @@ import { CapabilityStability } from "../../components/CapabilityLabel";
 import { ConceptChips } from "../../components/Concepts";
 import { NAMES } from "../../components/names";
 import { initiativesOf } from "../../components/Initiatives";
+import { InlineMarkdown } from "../../components/markdown/Markdown";
 import { areaCapabilities, conceptsOf, find, type Area, type DocqetState } from "../../state";
-import { MaturityStat } from "../../components/indexParts";
 import { docHref, type Route } from "../../routes";
 import { Empty, Section, Tabs, currentTab, type TabDef } from "../../components/shell/layout";
 import { DocHeader, DocView, SectionCrumb, docGo, type DocPageProps } from "../../components/doc/DocPage";
-import { openAcross, OpenTab } from "../../components/doc/Open";
-import { StepsList, STEPS_TAB, stepCount } from "../../components/steps/Steps";
-import { ABOUT_TAB, About } from "../../components/doc/About";
+import { openAcross, StepsTab } from "../../components/doc/Open";
+import { STEPS_TAB, stepCount } from "../../components/steps/Steps";
+import { ABOUT_TAB, About, aboutIsEmpty, landingTab } from "../../components/doc/About";
 import { Missing } from "../../components/doc/Missing";
 import {
   DocBody,
   RelatedGroup,
   personasOfCapabilities,
   problemsOfCapabilities,
+  relatedConstraints,
   relatedInitiatives,
   relatedPersonas,
   relatedProblems,
 } from "../../components/doc/Related";
-import { ExposureFigure, ExposureWhy, ReadinessFigure, ReadinessWhy, WhySection, whyHref } from "../../components/doc/Standing";
+import { DragFigure, ExposureWhy, NextStepFigure, ReadinessFigure, ReadinessWhy, WHY_TAB, WhySection, whyHref } from "../../components/doc/Standing";
 import { AreaMaturityWhy } from "./components/MaturityWhy";
 
 /* A feature in an area, as a card that's a link to its page, lit in the accent on hover. */
@@ -53,32 +54,35 @@ export default function AreaView({ state, id, route }: { state: DocqetState; id:
 }
 
 /*
- * An area, laid out as every doc page is: where it sits, under Features in
- * the nav, its name and sentence, and where it stands, readiness, maturity
- * and exposure, each saying in a few words what causes it; beside its tabs,
- * what its capabilities are related to: who they serve, what they solve,
- * the words they use and the initiatives they're in. Its features aren't
- * there: they're its parts, on a tab of their own. Its first tab is what it
- * is and why it stands where it does, its maturity by feature, since that's
- * what an area's maturity weighs; then its features, each with its
- * capabilities, and its steps and what's open across it.
+ * An area, laid out as every doc page is: under Features in the nav, its
+ * name and sentence, and three cards: how ready it is, with how far along
+ * its capabilities are in words, what drags it most, and the step that would
+ * raise it most. Beside its tabs, what its capabilities are related to: who
+ * they serve, what they solve, the constraints they respect, the words they
+ * use and the initiatives they're in. Its features aren't there: they're its
+ * parts, on a tab of their own. Its tabs are what it is, its features, each
+ * with its capabilities, its steps, and last why it stands where it does,
+ * with its maturity by feature, since that's what an area's maturity weighs.
  */
 export function AreaPage({ area, route, ...go }: DocPageProps & { area: Area }) {
   const { state, onConcept } = go;
   const features = area.features.flatMap((id) => find(state.features, id) ?? []);
   const capabilities = areaCapabilities(state, area);
+  const ids = new Set(capabilities.map((c) => c.id));
   const concepts = conceptsOf(state, area.capabilities);
+  const constraints = state.constraints.filter((c) => c.capabilities.some((id) => ids.has(id)));
   const readiness = area.readiness;
   const open = openAcross(capabilities, readiness, { kind: "area", doc: area });
   const best = readiness.steps[0] ?? null;
   const tabs: TabDef[] = [
     ABOUT_TAB,
-    { id: "overview", label: "Overview" },
-    { id: "features", label: "Features", term: "feature" as const, count: features.length },
-    { id: STEPS_TAB, label: "Steps", term: "step" as const, count: stepCount(readiness) || undefined },
+    { id: "features", label: "Features", term: "feature", count: features.length },
+    { id: STEPS_TAB, label: "Steps", term: "step", count: stepCount(readiness) || undefined },
+    WHY_TAB,
   ];
-  const tab = currentTab(route, tabs);
-  const first = tab === "overview";
+  const landing = landingTab(tabs, aboutIsEmpty("area", area, go));
+  const tab = currentTab(route, tabs, landing);
+  const onWhy = tab === WHY_TAB.id;
   return (
     <DocView title={area.name} route={route}>
       <DocHeader
@@ -88,27 +92,20 @@ export function AreaPage({ area, route, ...go }: DocPageProps & { area: Area }) 
         trail={<SectionCrumb section="features" label="Features" />}
         stats={
           <>
-            <ReadinessFigure readiness={readiness} of={`Readiness of ${area.name}`} href={whyHref(first, "readiness")} />
-            <MaturityStat
-              maturity={area.maturity}
-              band={area.band}
-              subject="area"
-              count={features.filter((f) => f.maturity !== null).length}
-              spread={features.map((f) => f.band)}
-              of={area.name}
-              href={whyHref(first, "maturity")}
-            />
-            <ExposureFigure readiness={readiness} exposure={area.exposure} of={area.name} href={whyHref(first, "exposure")} />
+            <ReadinessFigure readiness={readiness} of={`Readiness of ${area.name}`} href={whyHref(onWhy, "readiness")} />
+            <DragFigure readiness={readiness} exposure={area.exposure} whyHref={whyHref(onWhy, "exposure")} />
+            <NextStepFigure readiness={readiness} start={capabilities.find((c) => !c.stability)?.name} />
           </>
         }
       />
       <DocBody
         related={
           <>
-            <RelatedGroup label="Serves" term="persona" items={relatedPersonas(personasOfCapabilities(state, capabilities))} empty="Nobody yet" />
-            <RelatedGroup label="Solves" term="problem" items={relatedProblems(problemsOfCapabilities(state, capabilities))} empty="No problem yet" />
+            <RelatedGroup label="Serves" term="persona" items={relatedPersonas(personasOfCapabilities(state, capabilities))} />
+            <RelatedGroup label="Solves" term="problem" items={relatedProblems(problemsOfCapabilities(state, capabilities))} />
+            <RelatedGroup label="Respects" term="constraint" items={relatedConstraints(constraints)} />
             {concepts.length ? (
-              <RelatedGroup label="Uses" term="concept">
+              <RelatedGroup label="Words it uses" term="concept">
                 <ConceptChips concepts={concepts} onOpen={onConcept} />
               </RelatedGroup>
             ) : null}
@@ -116,19 +113,11 @@ export function AreaPage({ area, route, ...go }: DocPageProps & { area: Area }) 
           </>
         }
       >
-        <Tabs tabs={tabs} current={tab} />
+        <Tabs tabs={tabs} current={tab} landing={landing} />
         {tab === "about" ? (
           <About {...go} kind="area" doc={area} />
-        ) : tab === "overview" ? (
-          <>
-            <WhySection>
-              <ReadinessWhy readiness={readiness} best={best} />
-              <AreaMaturityWhy features={features} readiness={readiness} />
-              <ExposureWhy readiness={readiness} exposure={area.exposure} />
-            </WhySection>
-          </>
         ) : tab === "features" ? (
-          <Section title={<Term id="feature">Features</Term>} count={features.length}>
+          <Section title={<Term id="feature">Features</Term>}>
             {features.length ? (
               <Box sx={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(min(260px, 100%), 1fr))", gap: 1.5 }}>
                 {features.map((f) => {
@@ -146,7 +135,7 @@ export function AreaPage({ area, route, ...go }: DocPageProps & { area: Area }) 
                       </Box>
                       {f.description ? (
                         <Box component="span" sx={{ fontSize: 13, color: "text.secondary" }}>
-                          {f.description}
+                          <InlineMarkdown text={f.description} />
                         </Box>
                       ) : null}
                       <Box component="ul" sx={{ display: "flex", flexDirection: "column", gap: 0.5, fontSize: 13 }}>
@@ -165,11 +154,14 @@ export function AreaPage({ area, route, ...go }: DocPageProps & { area: Area }) 
               <Empty>No feature names it yet.</Empty>
             )}
           </Section>
+        ) : tab === STEPS_TAB ? (
+          <StepsTab {...go} readiness={readiness} forRef={`area:${area.id}`} open={open} here={area} />
         ) : (
-          <>
-            <StepsList state={state} readiness={readiness} forRef={`area:${area.id}`} here={area} />
-            <OpenTab {...go} open={open} here={area} />
-          </>
+          <WhySection>
+            <ReadinessWhy readiness={readiness} best={best} />
+            <AreaMaturityWhy features={features} readiness={readiness} />
+            <ExposureWhy readiness={readiness} exposure={area.exposure} />
+          </WhySection>
         )}
       </DocBody>
     </DocView>

@@ -24,7 +24,8 @@ export const SECTIONS = [
   "constraints",
   "initiatives",
   "language",
-  "built",
+  "mechanisms",
+  "components",
   "steps",
   "gaps",
   "decisions",
@@ -66,14 +67,44 @@ const SECTION_OF_DOC: Record<DocKind, Section> = {
   initiative: "initiatives",
   concept: "language",
   rule: "language",
-  mechanism: "built",
-  component: "built",
+  mechanism: "mechanisms",
+  component: "components",
   gap: "gaps",
   decision: "decisions",
   tradeoff: "tradeoffs",
 };
 
 export const sectionOf = (route: Route): Section => (route.kind === "section" ? route.section : SECTION_OF_DOC[route.doc]);
+
+/*
+ * The two sides of the solution space: what it does, in the business's words,
+ * and how it's built, in the code's. Gaps, decisions and tradeoffs are each
+ * on one side, by the doc they're on, and their pages show one side at a time
+ * as `&kind=product` or `&kind=technical`.
+ */
+export const SIDES = ["product", "technical"] as const;
+export type Side = (typeof SIDES)[number];
+export const SIDE_NAMES: Record<Side, string> = { product: "Product", technical: "Technical" };
+
+/* The sections that show one side at a time. */
+const SIDED: Section[] = ["gaps", "decisions", "tradeoffs"];
+
+/* The side a kind of doc is on: mechanisms and components are technical, everything else product. */
+export const sideOfKind = (kind: string): Side => (kind === "mechanism" || kind === "component" ? "technical" : "product");
+
+/* The side a gap, tradeoff or decision is on, from its ID or key, which starts with the doc it's on. */
+export const sideOfRef = (ref: string): Side => sideOfKind(ref.slice(0, ref.indexOf(":")));
+
+/* The side the reader is on, if any: the one a sided section is showing, or that of the gap, decision or tradeoff whose page is open. */
+export function sideOf(route: Route, search = window.location.search): Side | null {
+  if (route.kind === "doc") return route.doc === "gap" || route.doc === "decision" || route.doc === "tradeoff" ? sideOfRef(route.id) : null;
+  if (!SIDED.includes(route.section)) return null;
+  const kind = new URLSearchParams(search).get("kind");
+  return (SIDES as readonly string[]).includes(kind ?? "") ? (kind as Side) : null;
+}
+
+/* A sided section's name, for the side showing: "Product gaps", or "Gaps" for both. */
+export const sidedTitle = (side: Side | null, many: string) => (side ? `${SIDE_NAMES[side]} ${many}` : many.charAt(0).toUpperCase() + many.slice(1));
 
 export function routeOf(search: string): Route {
   const params = new URLSearchParams(search);
@@ -96,6 +127,8 @@ export function routeOf(search: string): Route {
   /* Decided, now Decisions. */
   if (view === "decided") return { kind: "section", section: "decisions", tab: null };
   if (!view && params.get("show")) return { kind: "section", section: "map", tab };
+  /* How it's built, now Mechanisms and Components, its tabs once. */
+  if (view === "built") return { kind: "section", section: tab === "components" ? "components" : "mechanisms", tab: null };
   const section = (SECTIONS as readonly string[]).includes(view ?? "") ? (view as Section) : "overview";
   return { kind: "section", section, tab };
 }

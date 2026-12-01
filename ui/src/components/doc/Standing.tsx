@@ -5,7 +5,6 @@ import type { Theme } from "@mui/material/styles";
 import type { SystemStyleObject } from "@mui/system";
 import { InlineMarkdown } from "../markdown/Markdown";
 import { RISK_BAND_COLORS } from "../risk/RiskRing";
-import { ExposureMark } from "../risk/RiskScore";
 import { ReadinessMark } from "../Readiness";
 import { CapabilityStability } from "../CapabilityLabel";
 import { STABILITY, STABILITY_LEVEL_IDS } from "../stability/stability";
@@ -15,28 +14,61 @@ import { decisionHref } from "../Fields";
 import { Term } from "../term/Term";
 import type { TermId } from "../term/terms";
 import { Stat } from "../shell/layout";
-import { STEPS_TAB, stepWords } from "../steps/Steps";
+import { STEPS_TAB, gainText, stepWords } from "../steps/Steps";
 import { docHref } from "../../routes";
-import { RISK_BANDS, exposureText, isExposed, type Capability, type ExposedTo, type Exposure, type Readiness, type Step } from "../../state";
+import {
+  RISK_BANDS,
+  exposureText,
+  isExposed,
+  type Capability,
+  type CapabilityLevel,
+  type ExposedTo,
+  type Exposure,
+  type Readiness,
+  type Step,
+} from "../../state";
+import { plural } from "../names";
 import { tabHref } from "./DocPage";
 
 /*
  * Where something stands, and why, the same on every page that has a
- * readiness: three figures in its header, readiness and the two it's worked
- * out from, each saying in a few words what causes it, and on its first tab
- * a part apiece saying why, which each figure links to. The figures aren't
- * repeated there: the header has them, and the parts say what's behind them.
+ * readiness: in its header, readiness, saying in words how far along its
+ * capabilities are, and beside it the cards its kind needs, such as what
+ * drags readiness most and the step that would raise it most. On its "Why it
+ * stands here" tab, a part apiece saying why, which readiness links to. The
+ * header says what; the parts say what's behind it, so neither repeats the
+ * other.
  */
+
+/* The tab that says why something stands where it does, after the tabs listing what's under it. */
+export const WHY_TAB = { id: "why", label: "Why it stands here" } as const;
 
 /* Where each part of why is, for the header's figures to link to. */
 export const WHY_IDS = { readiness: "why-readiness", maturity: "why-maturity", stability: "why-stability", exposure: "why-exposure" } as const;
 export type WhyPartId = keyof typeof WHY_IDS;
 
 /*
- * A link to one part of why: on the first tab, the part itself; on any
- * other, the first tab, scrolled to it.
+ * A link to one part of why: on the why tab, the part itself; on any other,
+ * the why tab, scrolled to it.
  */
-export const whyHref = (onFirstTab: boolean, part: WhyPartId) => (onFirstTab ? `#${WHY_IDS[part]}` : `${tabHref("overview")}#${WHY_IDS[part]}`);
+export const whyHref = (onWhyTab: boolean, part: WhyPartId) => (onWhyTab ? `#${WHY_IDS[part]}` : `${tabHref(WHY_TAB.id)}#${WHY_IDS[part]}`);
+
+/*
+ * How far along some capabilities are, in words: how many, at which levels,
+ * and how many aren't started, such as "8 capabilities: 6 Prototype, 2 not
+ * started", or "7 capabilities, all Prototype".
+ */
+export function levelsText(levels: CapabilityLevel[]): string {
+  const n = levels.length;
+  if (!n) return "No capabilities yet";
+  const counts = [
+    ...STABILITY_LEVEL_IDS.map((id) => ({ n: levels.filter((l) => l === id).length, name: STABILITY[id].name })),
+    { n: levels.filter((l) => !l).length, name: "not started" },
+  ].filter((c) => c.n);
+  const all = plural(n, "capability", "capabilities");
+  if (counts.length === 1) return n === 1 ? `1 capability, ${counts[0].name}` : `${all}, all ${counts[0].name}`;
+  return `${all}: ${counts.map((c) => `${c.n} ${c.name}`).join(", ")}`;
+}
 
 /* What some capabilities' exposure comes from most: the capability that adds most, and its riskiest gap or decision. */
 export const exposureCause = (exposure: Exposure): ExposedTo | null => exposure.exposedTo[0] ?? null;
@@ -47,68 +79,85 @@ export const causeName = (cause: ExposedTo) => (cause.gap ? cause.gap.name : cau
 /* Where what a capability is exposed to is, its page. */
 export const causeHref = (cause: ExposedTo) => (cause.gap ? docHref("gap", cause.gap.id) : decisionHref(cause.decision!));
 
-/* Readiness as a header figure: its pie, and that it's maturity less exposure. */
-export function ReadinessFigure({ readiness, of, href }: { readiness: Readiness; of: string; href: string }) {
+/*
+ * Readiness as a header figure: its pie, and how far along its capabilities
+ * are, from `readiness.levels`. `levels` false leaves that out, for one
+ * capability, whose level has a figure of its own.
+ */
+export function ReadinessFigure({ readiness, of, href, levels = true }: { readiness: Readiness; of: string; href: string; levels?: boolean }) {
   return (
     <Stat
       label="Readiness"
       term="readiness"
       value={readiness.percent === null ? "Not started" : <ReadinessMark readiness={readiness} of={of} inButton />}
-      note={
-        readiness.percent === null
-          ? "Drafts don't count"
-          : `${Math.round(readiness.maturity ?? 0)}% mature, less ${exposureText(readiness.exposure.percent ?? 0)} exposure`
-      }
+      note={levels ? levelsText(readiness.levels) : readiness.percent === null ? "Drafts don't count" : undefined}
       href={href}
     />
   );
 }
 
 /*
- * Exposure as a header figure: its ring and band, and what it comes from
- * most, a capability's riskiest gap or decision. `own` says it's one
- * capability's, so the capability isn't named.
+ * What drags readiness most, as a header figure: the gap or decision that
+ * exposes it most, by name, saying what it's on and the exposure it costs,
+ * linking to its own page. With nothing started it says so, quietly; with
+ * nothing open that counts, it's lit as fine. `own` says it's one
+ * capability's, so the capability isn't named. `label` names it for a page
+ * where it's a risk to something, such as a constraint.
  */
-export function ExposureFigure({
+export function DragFigure({
   readiness,
   exposure,
-  of,
-  href,
+  whyHref: why,
   own = false,
+  label = "Biggest drag",
 }: {
   readiness: Readiness;
   exposure: Exposure;
-  of: string;
-  href: string;
+  whyHref: string;
   own?: boolean;
+  label?: string;
 }) {
   const exposed = isExposed(exposure, readiness.gaps, readiness.decisions);
   const cause = exposureCause(exposure);
+  if (readiness.percent === null) return <Stat label={label} term="exposure" value="Not started" note="Nothing started yet, so nothing drags it" href={why} />;
+  if (!exposed || !cause) return <Stat label={label} term="exposure" value="Nothing open" tone="ok" note="No gaps or rated decisions on it" href={why} />;
   return (
     <Stat
-      label="Exposure"
+      label={label}
       term="exposure"
-      value={exposed ? <ExposureMark exposure={exposure} risk={readiness.gaps} decisions={readiness.decisions} of={of} named inButton /> : "None"}
-      tone={exposed ? undefined : "ok"}
-      note={
-        exposed && cause ? (
-          <>
-            {own ? "From " : `Most from ${cause.capability.name}: `}
-            <InlineMarkdown text={causeName(cause)} />
-            {own && cause.tied ? ", tied with another" : ""}
-          </>
-        ) : readiness.percent === null ? (
-          "Nothing started yet"
-        ) : (
-          "No gaps or rated decisions"
-        )
+      value={
+        <span className="stat-name">
+          <InlineMarkdown text={causeName(cause)} />
+        </span>
       }
-      href={href}
+      note={
+        <>
+          {cause.gap ? "Gap" : "Decision"}
+          {own ? "" : ` on ${cause.capability.name}`} · costs {exposureText(exposure.percent ?? 0)} exposure
+          {exposure.band ? `, ${exposure.band.name}` : ""}
+          {cause.tied ? " · tied with another" : ""}
+        </>
+      }
+      href={causeHref(cause)}
     />
   );
 }
 
-/* The section that holds why, on a page's first tab. */
+/*
+ * The step that would raise readiness most, as a header figure: what it
+ * adds, and what it is, linking to the steps. With nothing started, the
+ * first thing to start, `start`, if there is one.
+ */
+export function NextStepFigure({ readiness, start }: { readiness: Readiness; start?: string }) {
+  const best = readiness.steps[0] ?? null;
+  const steps = tabHref(STEPS_TAB);
+  if (readiness.percent === null)
+    return <Stat label="Next step" term="step" value="Start it" note={start ? `Nothing is started: start ${start}` : "Nothing is started yet"} href={steps} />;
+  if (!best) return <Stat label="Next step" term="step" value="None" note="Nothing written down would raise it now" href={steps} />;
+  return <Stat label="Next step" term="step" value={gainText(best.gain)} note={stepWords(best)} href={steps} />;
+}
+
+/* The section that holds why, on the why tab. */
 export function WhySection({ children }: { children: ReactNode }) {
   return (
     <Box component="section" sx={{ mb: 4 }}>
