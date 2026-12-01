@@ -18,6 +18,7 @@ import InitiativesPage from "./pages/initiatives/List";
 import PersonasPage from "./pages/personas/List";
 import ProblemsPage from "./pages/problems/List";
 import ConstraintsPage from "./pages/constraints/List";
+import RulesPage from "./pages/rules/List";
 import FindingsPage from "./pages/findings/List";
 import RulePage from "./pages/rules/View";
 import CapabilityView from "./pages/capabilities/View";
@@ -305,6 +306,8 @@ function content(state: DocqetState, route: Route, layoutKey: string): ReactNode
       return <ConstraintsPage state={state} route={route} />;
     case "initiatives":
       return <InitiativesPage state={state} route={route} />;
+    case "rules":
+      return <RulesPage state={state} route={route} />;
     case "language":
       return <LanguagePage state={state} route={route} />;
     case "mechanisms":

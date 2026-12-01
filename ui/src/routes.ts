@@ -23,6 +23,7 @@ export const SECTIONS = [
   "problems",
   "constraints",
   "initiatives",
+  "rules",
   "language",
   "mechanisms",
   "components",
@@ -67,7 +68,7 @@ const SECTION_OF_DOC: Record<DocKind, Section> = {
   constraint: "constraints",
   initiative: "initiatives",
   concept: "language",
-  rule: "language",
+  rule: "rules",
   mechanism: "mechanisms",
   component: "components",
   gap: "gaps",
@@ -125,6 +126,8 @@ export function routeOf(search: string): Route {
   if (view === "built") return { kind: "section", section: tab === "components" ? "components" : "mechanisms", tab: null };
   /* The rubric, once a tab of the glossary. */
   if (view === "glossary" && tab === "rubric") return { kind: "section", section: "rubric", tab: null };
+  /* Rules, once a tab of Language. */
+  if (view === "language" && tab === "rules") return { kind: "section", section: "rules", tab: null };
   const section = (SECTIONS as readonly string[]).includes(view ?? "") ? (view as Section) : "overview";
   return { kind: "section", section, tab };
 }

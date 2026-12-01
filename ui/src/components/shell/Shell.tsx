@@ -6,6 +6,7 @@ import HelpOutlineRoundedIcon from "@mui/icons-material/HelpOutlineRounded";
 import HubOutlinedIcon from "@mui/icons-material/HubOutlined";
 import InsightsOutlinedIcon from "@mui/icons-material/InsightsOutlined";
 import MenuRoundedIcon from "@mui/icons-material/MenuRounded";
+import RuleRoundedIcon from "@mui/icons-material/RuleRounded";
 import StairsRoundedIcon from "@mui/icons-material/StairsRounded";
 import SignalCellularAltRoundedIcon from "@mui/icons-material/SignalCellularAltRounded";
 import TrendingUpRoundedIcon from "@mui/icons-material/TrendingUpRounded";
@@ -317,10 +318,16 @@ function SideNav({ state, at, side, onGo }: { state: DocqetState; at: Section; s
                 ]
               : []),
             {
+              section: "rules",
+              label: "Rules",
+              icon: <RuleRoundedIcon />,
+              question: "The promises it keeps, which the business decided, and whether each holds",
+            },
+            {
               section: "language",
               label: "Language",
               icon: <ConceptIcon size={20} />,
-              question: "The product's words, and the rules that must hold",
+              question: "The product's words: what each concept means",
             },
           ],
           fold: risks("product"),

@@ -17,7 +17,7 @@ import { ProjectIcon } from "../../components/shell/ProductPicker";
 import { docHref, type Route } from "../../routes";
 import { Empty, PageHeader, Section, Stat, Tabs, currentTab, type TabDef } from "../../components/shell/layout";
 import { byFeature, contradictionsOf, find, gapsById, projectName, type Capability, type DocqetState, type Rule } from "../../state";
-import { Crumb, DocView, SectionCrumb, TrailSep, docGo, faintSx, tabHref, type DocGo } from "../../components/doc/DocPage";
+import { Crumb, DocView, SectionCrumb, docGo, faintSx, tabHref, type DocGo } from "../../components/doc/DocPage";
 import { ABOUT_TAB, About } from "../../components/doc/About";
 import {
   DocBody,
@@ -43,7 +43,7 @@ export default function RulePage({ state, id, route }: { state: DocqetState; id:
 
 /*
  * A rule, laid out as every doc page is: what must always hold, and does
- * it? First where it sits in the language, its name and sentence, and
+ * it? First where it sits, under Rules, its name and sentence, and
  * whether the capabilities that follow it hold to it, each figure saying in
  * a few words why. Then, beside its tabs, what it's related to: the
  * concepts it's in the words of, the constraints it respects, the features
@@ -135,7 +135,7 @@ function RuleView({ rule, route, ...go }: DocGo & { rule: Rule; route: Route }) 
 /*
  * The top of a rule's page, as DocHeader lays out every other doc's: a
  * rule isn't one of DocHeader's kinds, so it's laid out here the same way.
- * Its trail, Language then Rules, and its project where only one defines
+ * Its trail, Rules, and its project where only one defines
  * it; its kind, name and sentence; its figures; and any contradictions, as
  * a callout under it.
  */
@@ -147,9 +147,7 @@ function RuleHeader({ state, rule, lede, stats }: { state: DocqetState; rule: Ru
       <PageHeader
         trail={
           <>
-            <SectionCrumb section="language" label="Language" />
-            <TrailSep />
-            <SectionCrumb section="language" label="Rules" tab="rules" />
+            <SectionCrumb section="rules" label="Rules" />
             {project ? (
               <>
                 <Box component="span" sx={faintSx}>
