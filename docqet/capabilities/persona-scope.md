@@ -20,7 +20,8 @@ gaps:
       personas. The command's reads can't, so what someone sees there and
       in a terminal can differ.
 decisions:
-  - topic: How much of a capability counts for a persona
+  - id: how-much-of-a-capability-counts-for-a-persona
+    topic: How much of a capability counts for a persona
     question: >-
       A capability that solves one of a persona's problems and another
       persona's too stays whole, with all its gaps, even those only the

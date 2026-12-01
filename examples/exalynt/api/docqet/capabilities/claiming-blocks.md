@@ -66,7 +66,8 @@ gaps:
       Before a block's week starts, clicking it on My Schedule unclaims it, so
       an engineer can't open its page from there until the week starts.
 decisions:
-  - topic: Unclaiming window
+  - id: unclaiming-window
+    topic: Unclaiming window
     question: >-
       An engineer can unclaim until a block's week starts, even hours
       before, leaving it with nobody as the week begins. Keep that, or

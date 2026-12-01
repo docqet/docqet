@@ -11,14 +11,6 @@ within: feature:working-with-agents
 solves: [problem:agents-guess-intention, problem:docs-slow-every-change]
 follows: [rule:nothing-only-an-agent-can-do, rule:inferred-intent-needs-a-person]
 gaps:
-  - id: decisions-not-named
-    name: Answered decisions can't be named
-    impact: negligible
-    likelihood: certain
-    reach: all
-    description: >-
-      Decisions have no key, so agents can't say in a trailer what an answered
-      decision became, and history shows it removed with nothing in its place.
   - id: claude-reads-skill-by-instruction
     name: Claude Code reads the skill only when told to
     impact: inconvenient

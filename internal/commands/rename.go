@@ -89,7 +89,7 @@ reads them. It prints the Docqet-Became trailer to commit the rename with.`,
 type renamePlan struct {
 	typ            string
 	oldID, newID   string
-	oldKey, newKey string // a gap's or tradeoff's keys
+	oldKey, newKey string // a gap's, tradeoff's or decision's keys
 	oldRef, newRef string
 	// docFiles are the files declaring the doc, or the doc the gap or
 	// tradeoff is on.
@@ -125,15 +125,15 @@ func planRename(st *state.State, oldArg, newArg string) (*renamePlan, error) {
 	p.oldRef, p.newRef = state.DocRef(o.Type, o.ID), state.DocRef(n.Type, n.ID)
 	switch {
 	case (o.Key == "") != (n.Key == ""):
-		return nil, errors.New("rename a doc to a doc, or a gap or tradeoff to one on the same doc")
+		return nil, errors.New("rename a doc to a doc, or a gap, tradeoff or decision to one on the same doc")
 	case o.Key != "":
 		if p.oldRef != p.newRef {
-			return nil, errors.New("a gap or tradeoff keeps its doc: rename only its key")
+			return nil, errors.New("a gap, tradeoff or decision keeps its doc: rename only its key")
 		}
 		p.oldKey, p.newKey = o.Key, n.Key
 		p.oldRef, p.newRef = p.oldRef+"#"+o.Key, p.newRef+"#"+n.Key
 		if !ids[p.oldRef] {
-			return nil, fmt.Errorf("%s isn't a gap or tradeoff in this project", p.oldRef)
+			return nil, fmt.Errorf("%s isn't a gap, tradeoff or decision in this project", p.oldRef)
 		}
 	default:
 		if !ids[p.oldRef] {
@@ -319,14 +319,15 @@ func (p *renamePlan) docFilesAll() []string {
 	return files
 }
 
-// rewriteLine renames what one line says: a doc's own id or gap key
-// when the line is in its own frontmatter, and any reference to it.
+// rewriteLine renames what one line says: a doc's own id, or a gap's,
+// tradeoff's or decision's key, when the line is in its own frontmatter,
+// and any reference to it.
 func (p *renamePlan) rewriteLine(line, file string, isDoc, own bool, section string) (string, string) {
 	if own && isDoc {
 		switch {
 		case p.oldKey == "" && section == "id" && strings.HasPrefix(line, "id:"):
 			return "id: " + p.newID, "id"
-		case p.oldKey != "" && (section == "gaps" || section == "tradeoffs"):
+		case p.oldKey != "" && (section == "gaps" || section == "tradeoffs" || section == "decisions"):
 			if m := itemID.FindStringSubmatch(line); m != nil && m[2] == p.oldKey {
 				return m[1] + p.newKey + m[3], section + " key"
 			}

@@ -6,12 +6,14 @@ description: >-
   Writing down in a repository what its software is meant to do, pointing its
   code and tests at it, and keeping both true as the software changes.
 decisions:
-  - topic: Other forms of evidence
+  - id: other-forms-of-evidence
+    topic: Other forms of evidence
     question: >-
       Which forms of evidence should count beyond annotations, such as test
       and QA results, deploys or pull requests, and how is each linked to the
       intention it's about?
-  - topic: How sure a problem is
+  - id: how-sure-a-problem-is
+    topic: How sure a problem is
     question: >-
       Should a problem say whether it's assumed or confirmed with the people
       who have it, so readers can see which capabilities answer a problem

@@ -184,10 +184,11 @@ Everything else names a doc by its **reference**, its type and ID.
   in a capability, in an annotation and in another project. A reference with
   `@` and a domain after its ID, as docs once had, is `invalid-frontmatter`
   in a doc and `invalid-annotation` in code.
-- **A gap's or tradeoff's ID** is its doc's reference plus its key:
-  `capability:room-booking#calendar-needs-a-mouse`,
-  `feature:reservations#front-desk-bookings-only` or
-  `component:ledger#balance-worked-out-on-read`.
+- **A gap's, tradeoff's or open decision's ID** is its doc's reference plus
+  its key: `capability:room-booking#calendar-needs-a-mouse`,
+  `feature:reservations#front-desk-bookings-only`,
+  `component:ledger#balance-worked-out-on-read` or
+  `area:guest-stays#early-arrivals`.
 - **An outcome's reference** is `outcome:` and its quality, level and own ID:
   `outcome:usability/beta/everyone`. Outcomes are what a level expects, in
   [the stability rubric](rubric.md). The rubric is part of the

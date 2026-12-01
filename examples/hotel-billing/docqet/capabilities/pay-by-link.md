@@ -23,7 +23,8 @@ tradeoffs:
       Their card provider converts it, at its own rate, so the amount on
       their statement can differ from the bill.
 decisions:
-  - question: Do guests pay before they leave, or wait until they're home?
+  - id: before-or-after-leaving
+    question: Do guests pay before they leave, or wait until they're home?
 ---
 
 ## Includes

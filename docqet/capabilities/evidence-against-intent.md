@@ -12,13 +12,15 @@ solves: [problem:planned-and-built-drift-apart, problem:unclear-what-to-rely-on]
 included-in: [initiative:why-first-class]
 uses: [concept:evidence, concept:gap, concept:rubric, concept:declared-and-derived]
 decisions:
-  - topic: Derived shortfalls
+  - id: derived-shortfalls
+    topic: Derived shortfalls
     question: >-
       Which of what a level expects can be worked out as missing from the
       evidence, such as a Beta capability whose rule nothing verifies, or a
       capability nothing implements? And can a person turn one into a
       declared gap, or say it doesn't apply?
-  - topic: Staleness
+  - id: staleness
+    topic: Staleness
     question: >-
       Should it show where the code a capability's annotations point at has
       changed while its docs haven't, and over how many commits or how long

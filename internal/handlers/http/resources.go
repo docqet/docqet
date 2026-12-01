@@ -195,6 +195,9 @@ type StepResource struct {
 // DecisionResource is an open decision. Impact, Likelihood and Reach rate
 // what its answer could change, all null when it isn't rated.
 type DecisionResource struct {
+	// ID is its key, unique among the gaps, tradeoffs and decisions of the
+	// doc it's on.
+	ID         string   `json:"id"`
 	Topic      *string  `json:"topic"`
 	Question   string   `json:"question"`
 	Affects    []string `json:"affects"`

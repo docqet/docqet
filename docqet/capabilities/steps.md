@@ -13,7 +13,8 @@ follows:
   - rule:drafts-claim-nothing
 uses: [concept:readiness, concept:maturity, concept:exposure, concept:risk]
 decisions:
-  - topic: Promoting with a gap against the new level
+  - id: promoting-with-a-gap-against-the-new-level
+    topic: Promoting with a gap against the new level
     question: >-
       Promoting a capability whose gap breaks a claim the new level makes can
       lower its readiness, through exposure. Is that shown as one step,

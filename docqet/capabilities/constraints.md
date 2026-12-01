@@ -16,7 +16,8 @@ follows:
   - rule:drafts-claim-nothing
 uses: [concept:constraint, concept:readiness, concept:maturity]
 decisions:
-  - topic: Unaddressed constraints in readiness
+  - id: unaddressed-constraints-in-readiness
+    topic: Unaddressed constraints in readiness
     question: >-
       A problem shows each constraint nothing solving it says it keeps to,
       but that doesn't change its readiness or show among its steps.

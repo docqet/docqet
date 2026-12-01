@@ -34,7 +34,8 @@ tradeoffs:
       Opening a bill gets slower as lines are added to it, which shows once a
       bill grows to thousands of lines, as on a long company stay.
 decisions:
-  - topic: Long company stays
+  - id: long-company-stays
+    topic: Long company stays
     question: >-
       Now that company stays of several months are being booked, should a
       bill's balance be stored and kept in step as lines are added, rather

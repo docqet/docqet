@@ -67,7 +67,8 @@ tradeoffs:
       Members and Billing see the organization's terms with Exalynt, not just
       its Admins.
 decisions:
-  - topic: Changing shared definitions
+  - id: changing-shared-definitions
+    topic: Changing shared definitions
     question: >-
       When a shared definition changes, how does that reach agreement versions
       that were already accepted?

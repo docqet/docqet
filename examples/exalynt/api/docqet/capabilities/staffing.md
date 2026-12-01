@@ -62,11 +62,13 @@ gaps:
       engineer's availability. That matters when an admin puts an engineer on
       a block they don't have the availability for.
 decisions:
-  - topic: Cross-team handoff
+  - id: cross-team-handoff
+    topic: Cross-team handoff
     question: >-
       Do leads confirm a handoff in the product, or coordinate outside the
       product and have the current engineer release the block?
-  - topic: Urgent blocks
+  - id: urgent-blocks
+    topic: Urgent blocks
     question: >-
       Are there reminders before the preferred week starts, and who owns
       escalation once a block is urgent? Which channels carry release and

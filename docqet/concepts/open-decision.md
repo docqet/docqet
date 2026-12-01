@@ -153,14 +153,20 @@ component in the first place.
 ## How it's written
 
 An open decision is an item in the `decisions` frontmatter field of the doc
-it's on, with its `question` and, optionally, a `topic` of a few words, what
-it `affects`, and its `impact`, `likelihood` and `reach`, all three or none.
-On the
+it's on, with its `id` and `question` and, optionally, a `topic` of a few
+words, what it `affects`, and its `impact`, `likelihood` and `reach`, all
+three or none. Its `id` is its key, unique among the gaps, tradeoffs and
+decisions of that doc across every project that writes the doc, as a
+[gap's](gap.md#how-its-written) is. Its ID is its doc's
+[reference](doc.md#references) plus its key, such as
+`area:guest-stays#early-arrivals`, which is how a
+[trailer](trailer.md) names what it became once it's answered. On the
 [Guest stays area](../../examples/hotel-bookings/docqet/areas/guest-stays.md):
 
 ```yaml
 decisions:
-  - topic: Early arrivals
+  - id: early-arrivals
+    topic: Early arrivals
     question: >-
       When a guest arrives before the room's usual check-in time, does
       their stay start that day, or is the night before part of it?
@@ -171,7 +177,8 @@ a draft capability:
 
 ```yaml
 decisions:
-  - topic: Who goes first
+  - id: who-goes-first
+    topic: Who goes first
     question: Whoever asked first, or whoever's stay fits the free nights best?
 ```
 
@@ -180,7 +187,8 @@ another draft:
 
 ```yaml
 decisions:
-  - topic: Where the money goes
+  - id: where-the-money-goes
+    topic: Where the money goes
     question: >-
       Always back to the card it came from, or to whichever card the guest
       has with them?
@@ -191,7 +199,8 @@ a question that a gap waits on, and that leaves an outcome open:
 
 ```yaml
 decisions:
-  - topic: Undoing a schema change
+  - id: undoing-a-schema-change
+    topic: Undoing a schema change
     question: >-
       Is restoring the night before's database enough to undo a release that
       changed the schema, or does every migration need a down step?
@@ -209,7 +218,8 @@ bookings capability at Beta, where clerks book a block of rooms on one bill:
 
 ```yaml
 decisions:
-  - topic: One bill or one each
+  - id: one-bill-or-one-each
+    topic: One bill or one each
     question: >-
       Does a group stay on one bill paid by its organiser, or does each guest
       pay for their own room?

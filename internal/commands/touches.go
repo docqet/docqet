@@ -296,7 +296,7 @@ func (t touches) print(out io.Writer) {
 			if i == 0 {
 				label = "decisions"
 			}
-			_, _ = fmt.Fprintf(tw, "  %s\t%s\n", label, oneLine(d.Question, 100))
+			_, _ = fmt.Fprintf(tw, "  %s\t%s: %s\n", label, d.ID, oneLine(d.Question, 100))
 		}
 		_ = tw.Flush()
 		_, _ = fmt.Fprintln(out)

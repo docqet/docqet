@@ -8,7 +8,8 @@ stability: draft
 within: feature:intent-vs-reality
 solves: [problem:knowledge-stuck-in-the-repository]
 decisions:
-  - topic: Matching tests to evidence
+  - id: matching-tests-to-evidence
+    topic: Matching tests to evidence
     question: >-
       JUnit names a test by its class or file and its name, while an
       annotation is on a file and line. How roughly does that match on real

@@ -47,6 +47,7 @@ export type RiskResource = {
 };
 /* An open decision, with its ratings, all null when it isn't rated. */
 export type DecisionResource = {
+  id: string;
   topic: string | null;
   question: string;
   affects: string[];

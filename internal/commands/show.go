@@ -362,14 +362,14 @@ func (s *shown) items(p *combine.Product, gaps, tradeoffs []string, on string, d
 	}
 	kind, _, _ := strings.Cut(on, ":")
 	s.Decisions = []decisionView{}
-	for i, decision := range derive.OpenDecisions(d) {
-		v := heldDecisionView(p, derive.HeldDecision{Decision: decision, Kind: kind, Doc: &d, Index: i})
+	for _, decision := range derive.OpenDecisions(d) {
+		v := heldDecisionView(p, derive.HeldDecision{Decision: decision, Kind: kind, Doc: &d})
 		v.On = ""
 		s.Decisions = append(s.Decisions, v)
 	}
 }
 
-// showItem shows a gap or tradeoff on its own.
+// showItem shows a gap, tradeoff or decision on its own.
 func showItem(p *combine.Product, r state.Ref) (*shown, error) {
 	doc := state.DocRef(r.Type, r.ID)
 	ref := doc + "#" + r.Key
@@ -403,7 +403,31 @@ func showItem(p *combine.Product, r state.Ref) (*shown, error) {
 		s.Tradeoffs = []tradeoffView{v}
 		return s, nil
 	}
-	return nil, fmt.Errorf("%s isn't a gap or tradeoff in this project", ref)
+	for _, h := range derive.HeldDecisions(p) {
+		if h.Key() != ref {
+			continue
+		}
+		v := heldDecisionView(p, h)
+		name := v.Question
+		if v.Topic != nil {
+			name = *v.Topic
+		}
+		s := &shown{Ref: ref, Type: "decision", Name: name, Fields: []field{}}
+		s.add("on", doc)
+		if v.Topic != nil {
+			s.add("question", oneLine(v.Question, 1000))
+		}
+		if r := v.ratingsText(); r != "" {
+			s.add("ratings", r)
+		}
+		s.add("affects", v.Affects...)
+		for _, on := range derive.DecisionCountsOn(p, h) {
+			s.add("counts on", fmt.Sprintf("capability:%s (%s)", on.ID, on.Stability))
+		}
+		s.Decisions = []decisionView{v}
+		return s, nil
+	}
+	return nil, fmt.Errorf("%s isn't a gap, tradeoff or decision in this project", ref)
 }
 
 // gapID is the combined ID of the gap with key on doc, or "".
@@ -450,11 +474,11 @@ func (s *shown) print(out io.Writer) {
 	if len(s.Decisions) > 0 {
 		_, _ = fmt.Fprintln(out, "\nOpen decisions")
 		for _, d := range s.Decisions {
-			on := ""
+			id := d.ID
 			if d.On != "" {
-				on = d.On + ": "
+				id = d.On + "#" + d.ID
 			}
-			_, _ = fmt.Fprintf(out, "  %s%s\n", on, oneLine(d.Question, 200))
+			_, _ = fmt.Fprintf(out, "  %s: %s\n", id, oneLine(d.Question, 200))
 			if r := d.ratingsText(); r != "" {
 				_, _ = fmt.Fprintf(out, "    %s\n", r)
 			}

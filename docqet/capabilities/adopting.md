@@ -21,7 +21,8 @@ gaps:
       unconfirmed, so the kit has agents propose it, and write it only once a
       person confirms it.
 decisions:
-  - topic: Unconfirmed intention
+  - id: unconfirmed-intention
+    topic: Unconfirmed intention
     question: >-
       How is intention an agent worked out from existing code marked, so it
       isn't counted as declared until a person confirms it? It isn't a draft

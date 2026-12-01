@@ -31,11 +31,13 @@ tradeoffs:
       column is added a release before it's used, and removed a release after
       the code stops reading it.
 decisions:
-  - topic: Second instance
+  - id: second-instance
+    topic: Second instance
     question: >-
       Once there's a second server, do releases switch over all at once,
       or one server at a time?
-  - topic: Undoing a schema change
+  - id: undoing-a-schema-change
+    topic: Undoing a schema change
     question: >-
       Is restoring the night before's database enough to undo a release that
       changed the schema, or does every migration need a down step?

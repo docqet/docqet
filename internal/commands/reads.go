@@ -205,9 +205,10 @@ func placesOf(places []combine.Place) []state.Place {
 	return out
 }
 
-// decisionView is an open decision as reads show it, with its ratings when
+// decisionView is an open decision as reads show it, by its key, with its ratings when
 // it's rated, and, where it's shown with the doc it's on, its risk.
 type decisionView struct {
+	ID         string   `json:"id"`
 	On         string   `json:"on,omitempty"`
 	Topic      *string  `json:"topic"`
 	Question   string   `json:"question"`
@@ -223,7 +224,7 @@ func decisionViews(on string, ds []state.Decision) []decisionView {
 	out := []decisionView{}
 	for _, d := range ds {
 		out = append(out, decisionView{
-			On: on, Topic: d.Topic, Question: d.Question, Affects: declaredAll(d.Affects),
+			ID: d.ID, On: on, Topic: d.Topic, Question: d.Question, Affects: declaredAll(d.Affects),
 			Impact: d.Impact, Likelihood: d.Likelihood, Reach: d.Reach,
 		})
 	}

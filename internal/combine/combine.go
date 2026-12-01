@@ -748,8 +748,8 @@ func (c *combiner) contradictions() {
 	differing(state.TypeArchetype, docs(c.p.Archetypes))
 }
 
-// duplicates adds a finding for each gap or tradeoff ID two projects both
-// declare. Within a project, its own check reports it.
+// duplicates adds a finding for each gap, tradeoff or decision ID two
+// projects both declare. Within a project, its own check reports it.
 func (c *combiner) duplicates() {
 	var refs []string
 	by := map[string][]string{}
@@ -766,6 +766,20 @@ func (c *combiner) duplicates() {
 	for _, t := range c.p.Tradeoffs {
 		add(t.ID, t.Project)
 	}
+	decisions := func(kind string, ds []*Doc) {
+		for _, d := range ds {
+			for _, f := range d.From {
+				for _, dec := range f.Decisions {
+					add(state.DocRef(kind, d.ID)+"#"+dec.ID+"@"+f.Project, f.Project)
+				}
+			}
+		}
+	}
+	decisions(state.TypeArea, docs(c.p.Areas))
+	decisions(state.TypeFeature, docs(c.p.Features))
+	decisions(state.TypeCapability, docs(c.p.Capabilities))
+	decisions(state.TypeMechanism, docs(c.p.Mechanisms))
+	decisions(state.TypeComponent, docs(c.p.Components))
 	for _, ref := range refs {
 		if len(by[ref]) < 2 {
 			continue

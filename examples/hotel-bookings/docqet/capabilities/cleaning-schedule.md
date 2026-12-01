@@ -8,7 +8,8 @@ within: feature:housekeeping
 solves: [problem:arrivals-wait-for-rooms]
 uses: [concept:room]
 decisions:
-  - question: >-
+  - id: arrival-or-floor
+    question: >-
       Is ordering by arrival time enough, or do housekeepers plan by
       floor?
 ---

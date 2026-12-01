@@ -154,7 +154,8 @@ tradeoffs:
       A role that manages members can do everything. That matters when someone
       is given a role that manages members but isn't meant to do everything.
 decisions:
-  - topic: Keeping a closed organization's data
+  - id: keeping-a-closed-organizations-data
+    topic: Keeping a closed organization's data
     question: How long is an organization's data kept after it closes?
 ---
 

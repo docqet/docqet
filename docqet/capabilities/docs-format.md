@@ -30,7 +30,8 @@ tradeoffs:
       A file can't be a Docqet doc and have example annotations ignored, which
       only matters to a doc that teaches annotations.
 decisions:
-  - topic: The format's name
+  - id: the-formats-name
+    topic: The format's name
     question: What should the format be called?
 ---
 

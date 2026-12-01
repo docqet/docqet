@@ -57,7 +57,8 @@ gaps:
       nobody reviews it: a copy accepted before then still says a block is
       fulfilled once it's reviewed and approved.
 decisions:
-  - topic: Changing shared definitions
+  - id: changing-shared-definitions
+    topic: Changing shared definitions
     question: >-
       When a shared definition changes, how does that reach agreement versions
       that were already accepted?

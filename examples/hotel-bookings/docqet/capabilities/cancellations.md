@@ -24,7 +24,8 @@ gaps:
       The late-cancellation fee isn't charged yet, so every cancellation is
       refunded in full.
 decisions:
-  - topic: No-shows
+  - id: no-shows
+    topic: No-shows
     question: >-
       Is a guest who never arrives treated as a late cancellation, or
       charged for the whole stay?

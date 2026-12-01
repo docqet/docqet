@@ -91,6 +91,7 @@ const band = (m: MaturityResource) => (m ? (m.band as Level) : null);
 
 /* An open decision, with its ratings; its risk is found once every capability is there to point at. */
 const decision = (d: DecisionResource): Decision => ({
+  id: d.id,
   topic: d.topic,
   question: d.question,
   affects: d.affects,
@@ -380,7 +381,7 @@ function modelOf(r: Awaited<ReturnType<typeof readProduct>>, showing: Showing): 
   /* Now every doc is there, find what each figure points at. Each resource and its doc are in the same order, so they're paired by place: gaps first, since every figure about them carries their risk. */
   const { risk, decisionRisk, across, exposure, readiness, held, affected, outcome, gaps, technicals, some } = converters(state);
   r.gaps.forEach((x, i) => (state.gaps[i].risk = risk(x)));
-  /* Each rated decision's risk, on the decision its doc holds, matched by what it asks: decisions have no IDs. */
+  /* Each rated decision's risk, on the decision its doc holds, matched by its key. */
   for (const d of r.decisions) {
     const found = held(d)[0];
     if (found) found.decision.risk = decisionRisk(d);
@@ -523,7 +524,7 @@ function converters(state: DocqetState) {
   const held = (d: HeldDecisionResource): HeldDecision[] => {
     const on = holders.get(d.on);
     if (!on) return [];
-    const same = openDecisions(on.doc).find((x) => x.question === d.question && x.topic === d.topic);
+    const same = openDecisions(on.doc).find((x) => x.id === d.id);
     return [{ decision: same ?? decision(d), on }];
   };
   const step = (x: StepResource): Step[] => {

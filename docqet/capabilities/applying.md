@@ -40,13 +40,15 @@ tradeoffs:
     drawback: >-
       A server to run for every client.
 decisions:
-  - topic: Signing in
+  - id: signing-in
+    topic: Signing in
     question: >-
       How do people sign in to a server, and what may each of them see once
       they have?
     affects:
       - capability:applying#no-sign-in
-  - topic: Which commits
+  - id: which-commits
+    topic: Which commits
     question: >-
       Does `docqet apply` index every commit, or only the head of each push?
       Every commit gives the finest history and should be cheap, since

@@ -66,10 +66,12 @@ type CapabilityTally struct {
 	GA        int `json:"ga"`
 }
 
-// Decision is an open question on a doc. Impact, Likelihood and Reach rate
+// Decision is an open question on a doc. ID is its key, unique among the
+// doc's gaps, tradeoffs and decisions. Impact, Likelihood and Reach rate
 // what its answer could change for the people relying on what's there now:
 // all three, or all nil when it isn't rated, and it then has no risk.
 type Decision struct {
+	ID         string   `json:"id"`
 	Topic      *string  `json:"topic"`
 	Question   string   `json:"question"`
 	Affects    []string `json:"affects"`
@@ -402,4 +404,32 @@ type Outcome struct {
 type Example struct {
 	Text  string   `json:"text"`
 	Kinds []string `json:"kinds"`
+}
+
+// DecisionIDs returns the ID of every open decision in a state, each its
+// doc's reference and its key, such as capability:waitlist#who-goes-first:
+// areas', then features', capabilities', mechanisms' and components'.
+func DecisionIDs(st *State) []string {
+	var ids []string
+	add := func(typ, id string, ds []Decision) {
+		for _, d := range ds {
+			ids = append(ids, DocRef(typ, id)+"#"+d.ID)
+		}
+	}
+	for _, a := range st.Areas {
+		add(TypeArea, a.ID, a.Decisions)
+	}
+	for _, f := range st.Features {
+		add(TypeFeature, f.ID, f.Decisions)
+	}
+	for _, c := range st.Capabilities {
+		add(TypeCapability, c.ID, c.Decisions)
+	}
+	for _, m := range st.Mechanisms {
+		add(TypeMechanism, m.ID, m.Decisions)
+	}
+	for _, c := range st.Components {
+		add(TypeComponent, c.ID, c.Decisions)
+	}
+	return ids
 }

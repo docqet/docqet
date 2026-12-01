@@ -33,8 +33,8 @@ const (
 // Change is one thing that changed.
 type Change struct {
 	Kind string `json:"kind"`
-	// Ref is what changed: a doc's, gap's or tradeoff's reference, or for a
-	// decision, the doc it's on.
+	// Ref is what changed: a doc's, gap's, tradeoff's or decision's
+	// reference.
 	Ref string `json:"ref"`
 	// From and To are a capability's levels, for a level change.
 	From string `json:"from,omitempty"`
@@ -50,7 +50,7 @@ type Change struct {
 type Diff struct {
 	Changes []Change `json:"changes"`
 	// Unexplained is what was removed with no trailer saying what it
-	// became. A decision can't be named, so it's never listed.
+	// became.
 	Unexplained []string `json:"unexplained"`
 }
 
@@ -77,16 +77,15 @@ func Compare(from, to *state.State, became map[string][]string) Diff {
 	d.items(oldTradeoffs, newTradeoffs, TradeoffAdded, TradeoffRemoved, became)
 
 	oldDecisions, newDecisions := decisionsOf(from), decisionsOf(to)
-	for _, k := range sortedKeys(oldDecisions) {
-		if !newDecisions[k] {
-			ref, q, _ := strings.Cut(k, "\x00")
-			d.Changes = append(d.Changes, Change{Kind: DecisionRemoved, Ref: ref, Detail: q})
+	for _, id := range sortedKeys(oldDecisions) {
+		if _, ok := newDecisions[id]; !ok {
+			d.removed(DecisionRemoved, id, became)
+			d.Changes[len(d.Changes)-1].Detail = oldDecisions[id]
 		}
 	}
-	for _, k := range sortedKeys(newDecisions) {
-		if !oldDecisions[k] {
-			ref, q, _ := strings.Cut(k, "\x00")
-			d.Changes = append(d.Changes, Change{Kind: DecisionAdded, Ref: ref, Detail: q})
+	for _, id := range sortedKeys(newDecisions) {
+		if _, ok := oldDecisions[id]; !ok {
+			d.Changes = append(d.Changes, Change{Kind: DecisionAdded, Ref: id, Detail: newDecisions[id]})
 		}
 	}
 
@@ -214,11 +213,12 @@ func docsOf(st *state.State) map[string]docOf {
 	return docs
 }
 
-func decisionsOf(st *state.State) map[string]bool {
-	out := map[string]bool{}
+// decisionsOf is every open decision's question, by its ID.
+func decisionsOf(st *state.State) map[string]string {
+	out := map[string]string{}
 	for ref, d := range docsOf(st) {
 		for _, dec := range d.decisions {
-			out[ref+"\x00"+strings.Join(strings.Fields(dec.Question), " ")] = true
+			out[ref+"#"+dec.ID] = strings.Join(strings.Fields(dec.Question), " ")
 		}
 	}
 	return out

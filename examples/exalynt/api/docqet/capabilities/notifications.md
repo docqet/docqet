@@ -58,8 +58,10 @@ tradeoffs:
       to go. Being always on means at least one channel, not all of them.
     drawback: Nobody can remove every channel to stop notifications altogether.
 decisions:
-  - question: Is this the right way to choose notifications?
-  - question: Which notifications do people want at all?
+  - id: choosing-notifications
+    question: Is this the right way to choose notifications?
+  - id: which-notifications
+    question: Which notifications do people want at all?
 ---
 
 ## Includes

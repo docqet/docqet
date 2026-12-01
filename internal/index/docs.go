@@ -45,7 +45,7 @@ type frontmatter struct {
 	Tradeoffs    []tradeoff     `yaml:"tradeoffs"`
 	Decisions    []decision     `yaml:"decisions"`
 	line         map[string]int // each field's line in the file
-	entryLines   map[string]int // each gap's and tradeoff's line, by key
+	entryLines   map[string]int // each gap's, tradeoff's and decision's line, by key
 }
 
 type confusion struct {
@@ -74,6 +74,7 @@ type tradeoff struct {
 }
 
 type decision struct {
+	ID         string   `yaml:"id"`
 	Topic      *string  `yaml:"topic"`
 	Question   string   `yaml:"question"`
 	Affects    []string `yaml:"affects"`
@@ -164,7 +165,7 @@ func readDoc(file string, data []byte) (d *doc, isDoc bool, findings []state.Fin
 	}
 	findings = append(findings, unknownFields(file, fm.Docqet, &node, at)...)
 
-	// Gaps and tradeoffs need a key to be one: without one, there's nothing to
+	// Gaps, tradeoffs and decisions need a key to be one: without one, there's nothing to
 	// call them by.
 	gaps := fm.Gaps[:0:0]
 	for _, g := range fm.Gaps {
@@ -184,12 +185,21 @@ func readDoc(file string, data []byte) (d *doc, isDoc bool, findings []state.Fin
 		tradeoffs = append(tradeoffs, t)
 	}
 	fm.Tradeoffs = tradeoffs
+	decisions := fm.Decisions[:0:0]
+	for _, d := range fm.Decisions {
+		if d.ID == "" {
+			findings = append(findings, fileFinding(state.InvalidFrontmatter, file, fm.line["decisions"], "A decision needs an id."))
+			continue
+		}
+		decisions = append(decisions, d)
+	}
+	fm.Decisions = decisions
 
 	return &doc{file: file, fm: fm, body: trimBody(string(body))}, true, findings
 }
 
-// fieldLines finds the line each top-level field is on, and each gap's and
-// tradeoff's, by its key.
+// fieldLines finds the line each top-level field is on, and each gap's,
+// tradeoff's and decision's, by its key.
 func fieldLines(node *yaml.Node, at func(int) int) (fields, entries map[string]int) {
 	fields, entries = map[string]int{}, map[string]int{}
 	if node.Kind != yaml.DocumentNode || len(node.Content) == 0 || node.Content[0].Kind != yaml.MappingNode {
@@ -199,7 +209,7 @@ func fieldLines(node *yaml.Node, at func(int) int) (fields, entries map[string]i
 	for i := 0; i+1 < len(m.Content); i += 2 {
 		key, value := m.Content[i], m.Content[i+1]
 		fields[key.Value] = at(key.Line)
-		if (key.Value == "gaps" || key.Value == "tradeoffs") && value.Kind == yaml.SequenceNode {
+		if (key.Value == "gaps" || key.Value == "tradeoffs" || key.Value == "decisions") && value.Kind == yaml.SequenceNode {
 			for _, item := range value.Content {
 				if item.Kind != yaml.MappingNode {
 					continue
@@ -312,7 +322,7 @@ func decisions(ds []decision) []state.Decision {
 	out := make([]state.Decision, 0, len(ds))
 	for _, d := range ds {
 		out = append(out, state.Decision{
-			Topic: d.Topic, Question: strings.TrimSpace(d.Question), Affects: list(d.Affects),
+			ID: d.ID, Topic: d.Topic, Question: strings.TrimSpace(d.Question), Affects: list(d.Affects),
 			Impact: d.Impact, Likelihood: d.Likelihood, Reach: d.Reach,
 		})
 	}

@@ -46,14 +46,16 @@ gaps:
       Real touch screens and screen readers haven't been tried. That matters
       for someone buying blocks on a touch screen or with a screen reader.
 decisions:
-  - topic: Buying without a call
+  - id: buying-without-a-call
+    topic: Buying without a call
     question: >-
       The site says blocks are "bought after a call, not from a card", but
       clients can purchase in the app. Does a client's first block, or
       every block, follow a call? A client can buy before it has a team,
       and Exalynt contacts a new client before its first block starts,
       outside the product.
-  - topic: Refunds and cancellation
+  - id: refunds-and-cancellation
+    topic: Refunds and cancellation
     question: >-
       We promise to fulfill or refund every block. When and how a refund
       happens, who can start one, and whether a client can cancel a block
@@ -61,7 +63,8 @@ decisions:
       happens to unfulfilled blocks when a client closes their account,
       and whether a refunded first purchase still opens a partnership's
       earning window.
-  - topic: Who sees the payout basis
+  - id: who-sees-the-payout-basis
+    topic: Who sees the payout basis
     question: >-
       Each type of block's Capacity Payout Basis is listed with its price
       for anyone signed in, clients included, so engineers can see what a

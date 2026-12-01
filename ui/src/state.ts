@@ -19,6 +19,8 @@ export type CapabilityLevel = Level | null;
  * what it's about. Answering one deletes it, so every decision is open.
  */
 export type Decision = {
+  /* Its key, unique among the gaps, tradeoffs and decisions of the doc it's on. */
+  id: string;
   topic: string | null;
   question: string;
   /*
@@ -729,12 +731,8 @@ export const decisionHolders = (state: DocqetState): DecisionHolder[] => [
 export const heldDecisions = (state: DocqetState): HeldDecision[] =>
   decisionHolders(state).flatMap((on) => openDecisions(on.doc).map((decision) => ({ decision, on })));
 
-/*
- * What tells one decision from another, as the server's: decisions have no
- * IDs, so it's the doc it's on and where it is among that doc's, such as
- * `capability:waitlist#0`. Editing the doc's decisions can move it.
- */
-export const decisionKey = ({ decision, on }: HeldDecision) => `${on.kind}:${on.doc.id}#${openDecisions(on.doc).indexOf(decision)}`;
+/* A decision's ID, as the server's: the doc it's on and its key, such as `capability:waitlist#who-goes-first`. */
+export const decisionKey = ({ decision, on }: HeldDecision) => `${on.kind}:${on.doc.id}#${decision.id}`;
 
 /* The open decision a key names, or undefined when there's none showing. */
 export const findDecision = (state: DocqetState, key: string): HeldDecision | undefined => heldDecisions(state).find((h) => decisionKey(h) === key);

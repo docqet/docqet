@@ -1,7 +1,6 @@
 package derive
 
 import (
-	"fmt"
 	"slices"
 
 	"github.com/docqet/docqet/internal/combine"
@@ -18,27 +17,25 @@ func OpenDecisions(d combine.Doc) []state.Decision {
 	return decisions
 }
 
-// HeldDecision is an open decision, with the doc it's held on, that doc's
-// kind (area, feature, capability, mechanism or component), and where it
-// is among that doc's open decisions.
+// HeldDecision is an open decision, with the doc it's held on and that
+// doc's kind (area, feature, capability, mechanism or component).
 type HeldDecision struct {
 	Decision state.Decision
 	Kind     string
 	Doc      *combine.Doc
-	Index    int
 }
 
-// Key is what tells one decision from another: decisions have no IDs, so
-// it's the doc it's on and where it is among that doc's.
+// Key is the decision's ID: the doc it's on and its key, such as
+// capability:waitlist#who-goes-first.
 func (h HeldDecision) Key() string {
-	return fmt.Sprintf("%s#%d", state.DocRef(h.Kind, h.Doc.ID), h.Index)
+	return state.DocRef(h.Kind, h.Doc.ID) + "#" + h.Decision.ID
 }
 
 // held returns a doc's open decisions, each held on it.
 func held(kind string, d *combine.Doc) []HeldDecision {
 	var out []HeldDecision
-	for i, decision := range OpenDecisions(*d) {
-		out = append(out, HeldDecision{Decision: decision, Kind: kind, Doc: d, Index: i})
+	for _, decision := range OpenDecisions(*d) {
+		out = append(out, HeldDecision{Decision: decision, Kind: kind, Doc: d})
 	}
 	return out
 }

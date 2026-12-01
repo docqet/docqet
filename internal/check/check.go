@@ -338,8 +338,8 @@ func (c *checker) tradeoffs() {
 	}
 }
 
-// entrySubject is a gap or tradeoff as a finding's subject, with the doc it's
-// on.
+// entrySubject is a gap, tradeoff or decision as a finding's subject, with
+// the doc it's on.
 func (c *checker) entrySubject(id string) subject {
 	s := subject{ref: id}
 	doc, _, _ := strings.Cut(id, "#")
@@ -584,11 +584,11 @@ func (c *checker) duplicates() {
 		check(state.TypeArchetype, a.ID, a.File)
 	}
 
-	// A doc's gaps and tradeoffs share their keys.
+	// A doc's gaps, tradeoffs and decisions share their keys.
 	entries := map[string]bool{}
 	entry := func(id string) {
 		if entries[id] {
-			c.add(state.DuplicateID, c.entrySubject(id), "Its key is used twice among its doc's gaps and tradeoffs.")
+			c.add(state.DuplicateID, c.entrySubject(id), "Its key is used twice among its doc's gaps, tradeoffs and decisions.")
 			return
 		}
 		entries[id] = true
@@ -598,5 +598,8 @@ func (c *checker) duplicates() {
 	}
 	for _, t := range c.st.Tradeoffs {
 		entry(t.ID)
+	}
+	for _, id := range state.DecisionIDs(c.st) {
+		entry(id)
 	}
 }

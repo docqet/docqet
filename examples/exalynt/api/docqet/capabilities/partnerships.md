@@ -67,11 +67,13 @@ gaps:
       Nothing hands a partnership to another manager, or sends it new terms.
       That matters once a partnership needs a new manager or new terms.
 decisions:
-  - topic: Referral codes over time
+  - id: referral-codes-over-time
+    topic: Referral codes over time
     question: >-
       Can a partner get a new code, for instance after sharing one too
       widely, and does the old one stop working?
-  - topic: Changing terms
+  - id: changing-terms
+    topic: Changing terms
     question: >-
       Terms are set when inviting a partnership. Can an admin change them
       afterwards, and if so, does a change reach clients already

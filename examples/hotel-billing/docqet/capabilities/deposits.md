@@ -14,7 +14,8 @@ follows:
   - rule:card-numbers-are-never-kept
 uses: [concept:payment, concept:bill]
 decisions:
-  - topic: Long stays
+  - id: long-stays
+    topic: Long stays
     question: Is a week's stay still secured by one night's deposit?
 ---
 

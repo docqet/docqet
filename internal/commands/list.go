@@ -235,7 +235,7 @@ func listRows(lo local, cmd *cli.Command, kind string) ([]listRow, error) {
 			if r := d.ratingsText(); r != "" {
 				detail += "   " + r
 			}
-			rows = append(rows, listRow{Ref: ref, Name: name, Detail: detail, Item: d})
+			rows = append(rows, listRow{Ref: h.Key(), Name: name, Detail: detail, Item: d})
 		}
 	}
 	return rows, nil

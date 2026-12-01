@@ -72,8 +72,8 @@ A tradeoff we reverse is deleted, or replaced by the new one.
 Tradeoffs are listed in the `tradeoffs` frontmatter field of the doc they're
 on. Each has:
 
-- **`id`**: its key, unique among the gaps and tradeoffs of that doc, as for
-  a [gap](gap.md#how-its-written).
+- **`id`**: its key, unique among the gaps, tradeoffs and decisions of that
+  doc, as for a [gap](gap.md#how-its-written).
 - **`name`**: what we chose, in a few words, such as
   `Front desk bookings only`.
 - **`description`**: what we chose, and what we didn't.

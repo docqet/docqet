@@ -82,16 +82,19 @@ gaps:
       A client isn't told when an engineer's reduction unschedules one of
       their blocks. It's back among the blocks they have to schedule.
 decisions:
-  - topic: Rescheduling window
+  - id: rescheduling-window
+    topic: Rescheduling window
     question: >-
       Until when can a client move or take back a scheduled block? Any
       time before its week starts, or only up to some point before it?
-  - topic: Unscheduled capacity
+  - id: unscheduled-capacity
+    topic: Unscheduled capacity
     question: >-
       Do clients get reminders to schedule? Can admins or leads schedule
       on a client's behalf? What happens to capacity that's never
       scheduled?
-  - topic: Preferred-week moves
+  - id: preferred-week-moves
+    topic: Preferred-week moves
     question: >-
       Is a reason shown to the client? Should moving the week of a block
       that has an assigned engineer require someone to acknowledge

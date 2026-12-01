@@ -107,7 +107,7 @@ func newDecisionSpreadResource(s derive.DecisionSpread) DecisionSpreadResource {
 
 func newDecisionResource(d state.Decision) DecisionResource {
 	return DecisionResource{
-		Topic: d.Topic, Question: d.Question, Affects: list(d.Affects),
+		ID: d.ID, Topic: d.Topic, Question: d.Question, Affects: list(d.Affects),
 		Impact: d.Impact, Likelihood: d.Likelihood, Reach: d.Reach,
 	}
 }

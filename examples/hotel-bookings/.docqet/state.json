@@ -44,6 +44,7 @@
       ],
       "decisions": [
         {
+          "id": "early-arrivals",
           "topic": "Early arrivals",
           "question": "When a guest arrives before the room's usual check-in time, does their stay start that day, or is the night before part of it?",
           "affects": [],
@@ -453,6 +454,7 @@
       "tradeoffs": [],
       "decisions": [
         {
+          "id": "no-shows",
           "topic": "No-shows",
           "question": "Is a guest who never arrives treated as a late cancellation, or charged for the whole stay?",
           "affects": [],
@@ -553,6 +555,7 @@
       "tradeoffs": [],
       "decisions": [
         {
+          "id": "arrival-or-floor",
           "topic": null,
           "question": "Is ordering by arrival time enough, or do housekeepers plan by floor?",
           "affects": [],
@@ -595,6 +598,7 @@
       "tradeoffs": [],
       "decisions": [
         {
+          "id": "one-booking-or-many",
           "topic": null,
           "question": "Do groups want one booking with many rooms, or many bookings linked together?",
           "affects": [],
@@ -630,6 +634,7 @@
       "tradeoffs": [],
       "decisions": [
         {
+          "id": "calendar-or-seasons",
           "topic": null,
           "question": "Do rates change often enough to need a calendar, or is a rate per season enough?",
           "affects": [],
@@ -719,6 +724,7 @@
       "tradeoffs": [],
       "decisions": [
         {
+          "id": "as-they-go-or-after",
           "topic": null,
           "question": "Will housekeepers update a room's status as they go, or at the end of their round?",
           "affects": [],
@@ -761,6 +767,7 @@
       "tradeoffs": [],
       "decisions": [
         {
+          "id": "who-goes-first",
           "topic": "Who goes first",
           "question": "Whoever asked first, or whoever's stay fits the free nights best?",
           "affects": [],
@@ -1037,6 +1044,7 @@
       },
       "decisions": [
         {
+          "id": "second-instance",
           "topic": "Second instance",
           "question": "Once there's a second server, do releases switch over all at once, or one server at a time?",
           "affects": [],
@@ -1045,6 +1053,7 @@
           "reach": null
         },
         {
+          "id": "undoing-a-schema-change",
           "topic": "Undoing a schema change",
           "question": "Is restoring the night before's database enough to undo a release that changed the schema, or does every migration need a down step?",
           "affects": [

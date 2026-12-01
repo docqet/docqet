@@ -585,8 +585,15 @@ components:
       description: >-
         An open decision, with what its answer could change rated as a gap's
         risk is, read about the change: all three null when it isn't rated.
-      required: [topic, question, affects, impact, likelihood, reach]
+      required: [id, topic, question, affects, impact, likelihood, reach]
       properties:
+        id:
+          type: string
+          description: >-
+            Its key, unique among the gaps, tradeoffs and decisions of the doc
+            it's on. Its ID is that doc's reference and its key, such as
+            `capability:room-booking#cancellations`.
+          example: cancellations
         topic:
           type: string
           nullable: true
@@ -1468,12 +1475,12 @@ components:
 
     SearchResult:
       type: object
-      description: A doc that matches a search.
+      description: A doc, gap or tradeoff that matches a search. A gap's or tradeoff's id is what it's on and its key, such as capability:deposits#no-refunds.
       required: [kind, id, name, description, match]
       properties:
         kind:
           type: string
-          enum: [project, area, feature, capability, rule, concept, persona, problem, constraint, initiative]
+          enum: [project, area, feature, capability, rule, concept, persona, problem, constraint, initiative, mechanism, component, gap, tradeoff]
         id:
           type: string
           example: room-booking

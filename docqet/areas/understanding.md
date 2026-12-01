@@ -7,7 +7,8 @@ description: >-
   meant to do, where it meets that and where it falls short, what would
   improve it, and how that's changed.
 decisions:
-  - topic: Results and changes
+  - id: results-and-changes
+    topic: Results and changes
     question: >-
       What are the test and QA results a server is sent, and the changes it
       works out as states are applied: what each holds, and what each is

@@ -11,5 +11,6 @@ solves: [problem:guests-billed-more-than-they-owe]
 follows: [rule:moving-charges-keeps-the-total]
 uses: [concept:bill, concept:charge]
 decisions:
-  - question: Do guests split evenly, or charge by charge?
+  - id: evenly-or-by-charge
+    question: Do guests split evenly, or charge by charge?
 ---

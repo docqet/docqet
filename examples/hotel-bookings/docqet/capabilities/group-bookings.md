@@ -14,7 +14,8 @@ follows:
   - rule:minimum-stay
 uses: [concept:booking]
 decisions:
-  - question: >-
+  - id: one-booking-or-many
+    question: >-
       Do groups want one booking with many rooms, or many bookings linked
       together?
 ---

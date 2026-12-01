@@ -21,7 +21,7 @@ it. When and how it's closed is up to them, so a gap never says.
 
 ```yaml
 gaps:
-  - id: calendar-needs-a-mouse        # unique on this doc, in every project that writes it
+  - id: calendar-needs-a-mouse        # unique among this doc's gaps, tradeoffs and decisions, in every project that writes it
     name: Calendar needs a mouse      # what falls short, in a few words
     affects:                          # optional: the claims it's why aren't true yet, see below
       - outcome:usability/beta/everyone
@@ -37,8 +37,8 @@ A gap's ID is its doc's reference plus its key:
 `capability:room-booking#calendar-needs-a-mouse`.
 A doc written in several projects, such as a capability, is still
 one doc, so check the keys it already has before choosing one:
-`docqet show <reference> --product` lists its gaps and tradeoffs from every
-project.
+`docqet show <reference> --product` lists its gaps, tradeoffs and decisions
+from every project.
 
 - **Most gaps affect nothing.** They're limits on what the capability does.
   A gap affects an outcome only when it's the reason the capability's level
@@ -175,7 +175,8 @@ common while a capability is a prototype.
 
 ```yaml
 decisions:
-  - topic: No-shows                   # optional, a few words
+  - id: no-shows                      # unique among this doc's gaps, tradeoffs and decisions
+    topic: No-shows                   # optional, a few words
     question: >-
       Is a guest who never arrives treated as a late cancellation, or charged
       for the whole stay?
@@ -186,6 +187,8 @@ decisions:
     reach: few
 ```
 
+- **Its ID is its doc's reference plus its key**, as a gap's is:
+  `capability:cancellations#no-shows`.
 - **Every decision written down is open**, and shows with the gaps as
   what's open.
 - **Record one** when a question about intention comes up that nobody has
@@ -193,9 +196,9 @@ decisions:
   someone without your context can answer it, and put any options in it.
 - **Answer one** only with a person's answer: delete it, and write the answer
   where it belongs, as a rule, concept, capability, gap, tradeoff or whatever
-  it became, in the same change. Nothing links back to the question; git has
-  its history. A decision answered with nothing to write down, such as "no",
-  is just deleted.
+  it became, in the same change, and say what it became in the commit's
+  `Docqet-Became` trailer, by its ID. A decision answered with nothing to
+  write down, such as "no", is just deleted.
 - **Stay on the decision's side.** A decision on an area, feature or
   capability becomes product docs, or their gaps or tradeoffs. One on a
   mechanism or component becomes technical docs, or theirs.

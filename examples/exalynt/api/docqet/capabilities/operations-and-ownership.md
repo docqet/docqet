@@ -10,36 +10,44 @@ within: feature:working-together
 solves: [problem:dependent-on-the-builder]
 included-in: [initiative:operations-and-ownership]
 decisions:
-  - topic: Choosing who operates
+  - id: choosing-who-operates
+    topic: Choosing who operates
     question: >-
       The client chooses how their software is operated and can decide any
       time before launch. Exalynt operates only software it built.
-  - topic: Operations fee
+  - id: operations-fee
+    topic: Operations fee
     question: >-
       For software Exalynt operates, the operations fee starts only once
       it's in production use. Infrastructure is passed through at cost.
-  - topic: Taking over
+  - id: taking-over
+    topic: Taking over
     question: >-
       A client can take over operations at any time. The handoff is
       one-way, and Exalynt doesn't take operations back.
-  - topic: Ownership
+  - id: ownership
+    topic: Ownership
     question: >-
       The client owns the custom software, its source code, and their
       data, and keeps them when they stop. Exalynt keeps its reusable
       libraries, tooling, and frameworks.
-  - topic: Going live
+  - id: going-live
+    topic: Going live
     question: >-
       Who marks software as live in production, which starts the
       operations fee?
-  - topic: Takeover handoff
+  - id: takeover-handoff
+    topic: Takeover handoff
     question: >-
       Who carries out a takeover, and how are source code, data, and
       deployment and configuration artifacts handed over?
-  - topic: Infrastructure charges
+  - id: infrastructure-charges
+    topic: Infrastructure charges
     question: >-
       Who records infrastructure pass-through charges, and how often are
       they billed?
-  - question: >-
+  - id: operations-as-a-whole
+    question: >-
       Operations needs fleshing out as a whole. Client capabilities and
       rules are written, but Exalynt's side isn't decided yet.
 ---

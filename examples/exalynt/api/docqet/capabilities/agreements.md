@@ -36,7 +36,8 @@ gaps:
       terms they choose from are a copy of the real catalog, and the list of
       engineers doesn't say whose agreements are in effect.
 decisions:
-  - topic: Changing shared definitions
+  - id: changing-shared-definitions
+    topic: Changing shared definitions
     question: >-
       When a shared definition changes, how does that reach agreement versions
       that were already accepted?

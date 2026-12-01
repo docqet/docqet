@@ -67,6 +67,7 @@
       ],
       "decisions": [
         {
+          "id": "early-arrivals",
           "topic": "Early arrivals",
           "question": "When a guest arrives before the room's usual check-in time, does their stay start that day, or is the night before part of it?",
           "affects": [],
@@ -600,6 +601,7 @@
       "tradeoffs": [],
       "decisions": [
         {
+          "id": "day-or-month",
           "topic": null,
           "question": "Is a day at a time what the accountant wants, or one export a month?",
           "affects": [],
@@ -644,6 +646,7 @@
       "tradeoffs": [],
       "decisions": [
         {
+          "id": "emailed-or-printed",
           "topic": null,
           "question": "Do guests want their bill emailed as they leave, or printed at the desk?",
           "affects": [],
@@ -788,6 +791,7 @@
       "tradeoffs": [],
       "decisions": [
         {
+          "id": "long-stays",
           "topic": "Long stays",
           "question": "Is a week's stay still secured by one night's deposit?",
           "affects": [],
@@ -986,6 +990,7 @@
       ],
       "decisions": [
         {
+          "id": "before-or-after-leaving",
           "topic": null,
           "question": "Do guests pay before they leave, or wait until they're home?",
           "affects": [],
@@ -1033,6 +1038,7 @@
       "tradeoffs": [],
       "decisions": [
         {
+          "id": "where-the-money-goes",
           "topic": "Where the money goes",
           "question": "Always back to the card it came from, or to whichever card the guest has with them?",
           "affects": [],
@@ -1074,6 +1080,7 @@
       "tradeoffs": [],
       "decisions": [
         {
+          "id": "evenly-or-by-charge",
           "topic": null,
           "question": "Do guests split evenly, or charge by charge?",
           "affects": [],
@@ -1721,6 +1728,7 @@
       },
       "decisions": [
         {
+          "id": "long-company-stays",
           "topic": "Long company stays",
           "question": "Now that company stays of several months are being booked, should a bill's balance be stored and kept in step as lines are added, rather than summed every time?",
           "affects": [

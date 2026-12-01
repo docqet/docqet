@@ -233,9 +233,9 @@ drawback.
 Gaps are listed in the `gaps` frontmatter field of the doc they're on. Each
 has:
 
-- **`id`**: its key, unique among the gaps and tradeoffs of that doc across
-  every project that writes the doc, so its ID means one gap or
-  tradeoff. A capability written in two projects can't have a gap with the
+- **`id`**: its key, unique among the gaps, tradeoffs and
+  [decisions](open-decision.md) of that doc across every project that
+  writes the doc, so its ID means one thing. A capability written in two projects can't have a gap with the
   same key in each. A second is a `duplicate-id` finding. The gap's ID is its
   doc's [reference](doc.md#references) plus its key, such as
   `capability:room-booking#calendar-needs-a-mouse`.

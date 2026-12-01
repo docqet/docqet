@@ -59,7 +59,8 @@ tradeoffs:
       Stream keeps a link made from a hash of their email address. That's only
       while Stream is the messaging provider.
 decisions:
-  - topic: Clients who can't join
+  - id: clients-who-cant-join
+    topic: Clients who can't join
     question: >-
       They're reached by email, outside the app. Whether anything should
       help with that is undecided.

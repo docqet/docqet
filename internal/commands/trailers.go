@@ -154,6 +154,9 @@ func declaredIDs(st *state.State) map[string]bool {
 	for _, t := range st.Tradeoffs {
 		ids[t.ID] = true
 	}
+	for _, id := range state.DecisionIDs(st) {
+		ids[id] = true
+	}
 	return ids
 }
 

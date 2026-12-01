@@ -52,7 +52,8 @@ tradeoffs:
       Getting one back means restoring a backup. That matters when someone
       deletes an estimate by mistake.
 decisions:
-  - topic: Asking for estimates and engineers
+  - id: asking-for-estimates-and-engineers
+    topic: Asking for estimates and engineers
     question: >-
       Is asking for an estimate, or for a particular engineer, a flow of
       its own? _At MVP:_ no. Clients ask Exalynt outside the product.
