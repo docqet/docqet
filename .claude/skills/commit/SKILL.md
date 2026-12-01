@@ -18,11 +18,14 @@ The goal is a history someone can read: each commit is one related change with
 a message that says what it is. Grouping well matters more than speed.
 
 Do this in the main session, without subagents. Staging and committing share
-the git index, and grouping needs the whole diff in view.
+the git index, and grouping needs every change in scope in view.
 
 ## 1. Read the state
 
-Run `git status`, `git diff`, `git diff --cached`, and `git log --oneline -15`.
+Run `git status`, `git diff --stat`, `git diff --cached --stat`, and
+`git log --oneline -15`. Then read `git diff <file>` for each file in scope,
+as grouping needs it. Never read a whole-tree diff: with many changed files it
+fills the session, and out-of-scope files' diffs are never needed.
 If the session touched more than one repository, handle each one separately.
 
 If something is already staged, it was staged deliberately. Treat it as a

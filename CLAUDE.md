@@ -138,12 +138,14 @@ level: draft, prototype, alpha, beta, or ga. A feature is a group of
 capabilities.
 
 **With Docqet**, when there's a `docqet.yaml` at the working directory or
-above it, within the repository: the Docqet kit, its block in this file and
-its `docqet` skill, is the authority on each capability's level, its business
-rules, the personas it serves, its gaps, tradeoffs, and open decisions, and
-what each level expects (`docqet rubric`). Read them with `docqet touches`,
-`docqet show`, and `docqet list`. Forge's skills record intention only the
-kit's way, and only after a person confirms it.
+above it, within the repository: each capability's level, its business rules,
+the personas it serves, its gaps, tradeoffs, and open decisions are recorded
+in Docqet, and `docqet rubric` says what each level generally expects. Docqet
+is the tool that holds them, not the authority on what they mean. The Docqet
+kit, its block in this file and its `docqet` skill, says how to read and
+record them. Read them with `docqet touches`, `docqet show`, and
+`docqet list`. Forge's skills record intention only the kit's way, and only
+after a person confirms it.
 
 **Without Docqet**: a capability's level is whatever the user says. Ask only
 when the answer changes the work. Nothing about intention is recorded: no
@@ -151,13 +153,11 @@ levels, rules, personas, or gaps written anywhere. The only record is the code
 and tests the user approves. The `stability-review` and `promote` skills need
 Docqet, and say so.
 
-### Precedence
-
-On intention, Docqet's instructions win over forge's. This project's own
-instructions win over both, except for Docqet's rule that nothing an agent
-infers counts as declared until a person confirms it. Project-specific
-architecture and domain rules belong in the project's own instructions,
-outside this block.
+On how intention is recorded, Docqet's instructions win over forge's. This
+project's own instructions win over both, except that nothing an agent infers
+counts as declared until a person confirms it. Project-specific architecture
+and domain rules belong in the project's own instructions, outside this
+block.
 
 ### Conventions
 
@@ -174,27 +174,16 @@ of them. Security and privacy, above, apply whatever any layer says.
 ### Skills
 
 Forge's skills are in `.claude/skills/<name>/SKILL.md`. An agent that doesn't
-load skills from there reads a skill's `SKILL.md` when its work comes up, or
-when someone asks for it by name ("use implement", "/implement"). The ones marked "on request" run only when someone asks.
+load skills from there reads a skill's whole `SKILL.md`, not just its start,
+when its work comes up or when someone asks for it by name ("use implement",
+"/implement").
 
-- `implement` (on request): build a feature, improvement, or fix on the
-  current branch, or in its own worktree and pull request when asked.
-- `commit` (on request): commit changes as small, related commits.
-- `pr` (on request): commit, push, and open or update a pull request labeled
-  with its stability level.
-- `qa` (on request): QA a capability end to end against its business rules.
-- `ux` (on request): walk a main flow as a type of user and report the
-  friction.
-- `use` (on request): usability test a flow with one player per person.
-- `stability-review`: review work against a level, for what's missing and
-  what's premature. Needs Docqet.
-- `promote` (on request): move a capability to a higher level, doing only the
-  delta. Needs Docqet.
-- `standards`: conventions for every project, whenever you write or change
-  code, APIs, schemas, CI, or UI.
-- `testing`: how we write and organize tests, whenever you write or change
-  them.
-- `observability`: how we add traces, logs, and metrics.
-- Language and stack skills, such as `go`, `go-http`, `typescript`, or
-  `typescript-react`, where installed: conventions for that kind of code.
+- **Only when someone asks:** `implement`, `commit`, `pr`, `qa`, `ux`, `use`,
+  and `promote`, which needs Docqet.
+- `stability-review`: review work against a level. Needs Docqet.
+- `standards`, then the language and stack skills installed, such as `go` or
+  `typescript-react`: whenever you write or change code, APIs, schemas, CI, or
+  UI.
+- `testing`, whenever you write or change tests, and `observability`, for
+  traces, logs, and metrics.
 <!-- forge:end -->

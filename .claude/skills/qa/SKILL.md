@@ -14,6 +14,10 @@ cost the run spends (see "Effort"). Without one, use `medium`. If no
 capability is given, ask. A feature, a group of capabilities, can be named
 too: QA each of its capabilities, sharing the setup.
 
+Effort is most of the cost, since every page read stays in context for the
+rest of the run. Below high, take a full snapshot of a page once, then use
+`browser_find` or a targeted snapshot, as "Effort" says.
+
 QA checks that the capability does what it's supposed to, through the paths
 people actually take. It judges behavior. Read code to understand or explain
 behavior, not to review it.

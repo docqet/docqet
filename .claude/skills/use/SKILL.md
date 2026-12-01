@@ -13,6 +13,11 @@ finance admin". A role can name a persona. The effort is `low`, `medium`, or
 `high`, and sets how much time and cost the test spends (see "Effort").
 Without one, use `medium`. If no flow is given, ask.
 
+Effort is most of the cost, since each person reads full pages for as long as
+the test runs. Below high, run each person on a smaller, cheaper model, look
+at the page only as "Effort" says, and stop each person at their step limit.
+Never run more than four people.
+
 A usability test asks: can each person actually do what they need to do, and
 does the whole flow get done? It's run like a session with real people. You're
 the facilitator. Each person is played separately, knowing only what that
@@ -137,7 +142,8 @@ How the people are played depends on your agent:
   a screenshot at each choice), and how to reach the people they'd already
   know how to reach, if your agent lets helpers message each other. Below
   high effort, run them on a smaller, cheaper model if your agent lets you
-  choose. At high, use the session's. When
+  choose, such as `model: "sonnet"` on each helper in Claude Code. At high,
+  use the session's. When
   someone new becomes reachable, pass that on to the people who'd know them.
   Without messaging between helpers, relay what one person sends to another
   yourself, word for word, as it would reach them.
@@ -223,11 +229,13 @@ and **low** do less of:
 | Model (4)      | A smaller, cheaper one, where you can     | A smaller, cheaper one, where you can |
 | Looking (4)    | Snapshot new pages; evidence shots only   | Also snapshot after big changes    |
 | Stalls (4)     | One nudge, then stop and report           | As described in step 4             |
+| Steps (4)      | About 30 per person, then stop and report | About 60 per person, then stop and report |
 
 Low and medium run the main flow once. **High** also runs the variations a
 person would hit: the mistake each person is most likely to make, someone
-coming back after an interruption, and the second time through. List anything
-skipped under "Not tested".
+coming back after an interruption, and the second time through, with no step
+limit. List anything skipped, or left when a person reached their step limit,
+under "Not tested".
 
 ## 6. Check what you can't judge alone
 

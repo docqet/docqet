@@ -15,6 +15,10 @@ cost the walkthrough spends (see "Effort"). Without one, use `medium`. If no
 capability is given, ask. Anything after the user type narrows the
 walkthrough to part of the flow.
 
+Effort is most of the cost, since every page read stays in context for the
+rest of the run. Below high, take a full snapshot of a page once, then use
+`browser_find` or a targeted snapshot, as "Effort" says.
+
 A walkthrough asks how it is for this user to get the main flow done. It
 judges experience, not correctness. A flow can be bug-free and still slow,
 confusing, or easy to get wrong. Bugs found along the way get reported, but
