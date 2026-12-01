@@ -171,9 +171,12 @@ type NavGroup = { label?: string; sides: { label?: string; items: NavItem[] }[] 
  * many it holds, grouped by the space what it shows is in. The problem space
  * comes first, why the software exists, then the solution space, what it
  * does seen from outside and how it's built seen from inside, so reading
- * down goes from why to what to how, then to where it stands. The overview
- * and the map span every space, and steps, choices made and findings are
- * about docs in any. `onGo` runs when one is chosen, to close the drawer.
+ * down goes from why to what to how, then to what's still open and what's
+ * settled. The overview and the map span every space, and so do findings,
+ * which are about the docs themselves, so they're at the top beside them.
+ * What's open is steps, and the gaps and decisions steps are made from;
+ * what's settled is the tradeoffs chosen on purpose. Each is about docs in
+ * any space. `onGo` runs when one is chosen, to close the drawer.
  */
 function SideNav({ state, at, onGo }: { state: DocqetState; at: Section; onGo: () => void }) {
   const initiatives = initiativesShowing(state);
@@ -184,6 +187,13 @@ function SideNav({ state, at, onGo }: { state: DocqetState; at: Section; onGo: (
           items: [
             { section: "overview", label: "Overview", icon: <InsightsOutlinedIcon />, question: "How is it doing?" },
             { section: "map", label: "Map", icon: <HubOutlinedIcon />, question: "How does it all fit together?" },
+            {
+              section: "findings",
+              label: "Findings",
+              icon: <WarningAmberRoundedIcon />,
+              question: "Contradictions and mistakes in the docs, and advice",
+              count: failingFindings(state).length,
+            },
           ],
         },
       ],
@@ -266,7 +276,7 @@ function SideNav({ state, at, onGo }: { state: DocqetState; at: Section; onGo: (
       ],
     },
     {
-      label: "State",
+      label: "Open",
       sides: [
         {
           items: [
@@ -291,19 +301,21 @@ function SideNav({ state, at, onGo }: { state: DocqetState; at: Section; onGo: (
               question: "What's still to decide: every open decision, and what each answer could change",
               count: openDecisionCount(state),
             },
+          ],
+        },
+      ],
+    },
+    {
+      label: "Settled",
+      sides: [
+        {
+          items: [
             {
               section: "tradeoffs",
               label: "Tradeoffs",
               icon: <BalanceRoundedIcon />,
               question: "What was chosen on purpose: every tradeoff, with what it gave up for what",
               count: state.tradeoffs.length,
-            },
-            {
-              section: "findings",
-              label: "Findings",
-              icon: <WarningAmberRoundedIcon />,
-              question: "Contradictions and mistakes in the docs, and advice",
-              count: failingFindings(state).length,
             },
           ],
         },
