@@ -224,14 +224,16 @@ export function ScopeButton(props: ScopeProps & { relation: ScopeRelation; onOpe
         {on.length ? (
           <Box component="ul" sx={{ m: 0, px: 1.5, pb: 1, listStyle: "none", maxHeight: "min(60vh, 440px)", overflowY: "auto", opacity: unscoped ? 0.5 : 1 }}>
             {on.map((o) => (
-              <Box component="li" key={o.key} title={o.detail ?? o.name} sx={lineSx}>
-                <Box component="span" sx={{ display: "inline-flex", flex: "none", "& svg": { color: "primary.main" } }}>
-                  {PARTS[o.part].icon(15)}
+              <Tooltip key={o.key} title={o.detail ?? o.name}>
+                <Box component="li" sx={lineSx}>
+                  <Box component="span" sx={{ display: "inline-flex", flex: "none", "& svg": { color: "primary.main" } }}>
+                    {PARTS[o.part].icon(15)}
+                  </Box>
+                  <Box component="span" sx={{ minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                    {o.name}
+                  </Box>
                 </Box>
-                <Box component="span" sx={{ minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-                  {o.name}
-                </Box>
-              </Box>
+              </Tooltip>
             ))}
           </Box>
         ) : (
@@ -475,17 +477,19 @@ function ScopePanel(props: ScopeProps & { focus: ScopePart | null; onClose: () =
         {on.length ? (
           <Box component="ul" aria-label="In scope now" sx={summarySx}>
             {on.map((o) => (
-              <Box component="li" key={o.key} title={o.detail ?? o.name} sx={summaryChipSx}>
-                <Box component="span" aria-hidden sx={{ display: "inline-flex", flex: "none", "& svg": { color: "primary.main" } }}>
-                  {PARTS[o.part].icon(14)}
+              <Tooltip key={o.key} title={o.detail ?? o.name}>
+                <Box component="li" sx={summaryChipSx}>
+                  <Box component="span" aria-hidden sx={{ display: "inline-flex", flex: "none", "& svg": { color: "primary.main" } }}>
+                    {PARTS[o.part].icon(14)}
+                  </Box>
+                  <Box component="span" sx={{ flex: 1, minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                    {o.name}
+                  </Box>
+                  <Box component="button" type="button" aria-label={`Take ${o.name} out of the scope`} sx={offSx} onClick={o.off}>
+                    <CloseRoundedIcon sx={{ fontSize: 13 }} />
+                  </Box>
                 </Box>
-                <Box component="span" sx={{ flex: 1, minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-                  {o.name}
-                </Box>
-                <Box component="button" type="button" aria-label={`Take ${o.name} out of the scope`} sx={offSx} onClick={o.off}>
-                  <CloseRoundedIcon sx={{ fontSize: 13 }} />
-                </Box>
-              </Box>
+              </Tooltip>
             ))}
           </Box>
         ) : null}

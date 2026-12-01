@@ -2,6 +2,7 @@
 // docqet:implements capability:persona-scope
 import FilterCenterFocusRoundedIcon from "@mui/icons-material/FilterCenterFocusRounded";
 import Box from "@mui/material/Box";
+import Tooltip from "@mui/material/Tooltip";
 import type { Theme } from "@mui/material/styles";
 import type { SystemStyleObject } from "@mui/system";
 import { withParam } from "../../routes";
@@ -27,21 +28,19 @@ export function ScopeTo({ kind, id }: { kind: ScopeKind | "initiative"; id: stri
   const label = only ? "In scope" : `Scope to this ${NAMES[kind].one}`;
   const href = withParam(param, only ? null : id);
   return (
-    <Box
-      component="a"
-      href={href}
+    <Tooltip
       title={only ? `Everything is seen through this ${NAMES[kind].one}. Take it out of the scope` : `See every page through this ${NAMES[kind].one} alone`}
-      data-on={only || undefined}
-      sx={scopeToSx}
     >
-      <FilterCenterFocusRoundedIcon aria-hidden sx={{ fontSize: 16 }} />
-      {label}
-      {only ? (
-        <Box component="span" aria-hidden sx={{ color: "text.secondary", fontWeight: 500 }}>
-          · take out
-        </Box>
-      ) : null}
-    </Box>
+      <Box component="a" href={href} data-on={only || undefined} sx={scopeToSx}>
+        <FilterCenterFocusRoundedIcon aria-hidden sx={{ fontSize: 16 }} />
+        {label}
+        {only ? (
+          <Box component="span" aria-hidden sx={{ color: "text.secondary", fontWeight: 500 }}>
+            · take out
+          </Box>
+        ) : null}
+      </Box>
+    </Tooltip>
   );
 }
 

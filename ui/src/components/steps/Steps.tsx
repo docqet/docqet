@@ -7,6 +7,7 @@ import HubOutlinedIcon from "@mui/icons-material/HubOutlined";
 import KeyboardDoubleArrowUpRoundedIcon from "@mui/icons-material/KeyboardDoubleArrowUpRounded";
 import WidgetsOutlinedIcon from "@mui/icons-material/WidgetsOutlined";
 import Box from "@mui/material/Box";
+import Tooltip from "@mui/material/Tooltip";
 import { keyframes, type Theme } from "@mui/material/styles";
 import type { SystemStyleObject } from "@mui/system";
 import type { ReactNode } from "react";
@@ -15,11 +16,10 @@ import { find, nextLevel, subjectOf, type Capability, type Doc, type DocqetState
 import { decisionHref } from "../Fields";
 import { readinessColor } from "../Readiness";
 import { visuallyHiddenSx } from "../indexParts";
-import { tabHref } from "../doc/DocPage";
 import { LeftMark, gapKind } from "../left/LeftMark";
 import { InlineMarkdown, plainText } from "../markdown/Markdown";
 import { AreaIcon } from "../names";
-import { Section, Stat } from "../shell/layout";
+import { Section } from "../shell/layout";
 import { STABILITY, levelColor } from "../stability/stability";
 
 /*
@@ -215,32 +215,33 @@ const WHERE: Record<Where["kind"], { one: string; color: string; icon: ReactNode
 export function WhereChip({ where }: { where: Where }) {
   const { one, color, icon } = WHERE[where.kind];
   return (
-    <Box
-      component="span"
-      title={`${one}: ${where.doc.name}`}
-      sx={{
-        display: "inline-flex",
-        alignItems: "center",
-        gap: "6px",
-        maxWidth: "100%",
-        px: "8px",
-        py: "3px",
-        borderRadius: "5px",
-        fontSize: 12.5,
-        fontWeight: 600,
-        lineHeight: 1.3,
-        color: "text.primary",
-        bgcolor: (t) =>
-          `color-mix(in srgb, ${color === "text.secondary" ? t.vars.palette.text.primary : color === "secondary.main" ? t.vars.palette.secondary.main : t.vars.palette.primary.main} ${color === "text.secondary" ? 7 : 10}%, transparent)`,
-      }}
-    >
-      <Box component="span" role="img" aria-label={one} sx={{ display: "inline-flex", flex: "none" }}>
-        {icon}
+    <Tooltip title={`${one}: ${where.doc.name}`}>
+      <Box
+        component="span"
+        sx={{
+          display: "inline-flex",
+          alignItems: "center",
+          gap: "6px",
+          maxWidth: "100%",
+          px: "8px",
+          py: "3px",
+          borderRadius: "5px",
+          fontSize: 12.5,
+          fontWeight: 600,
+          lineHeight: 1.3,
+          color: "text.primary",
+          bgcolor: (t) =>
+            `color-mix(in srgb, ${color === "text.secondary" ? t.vars.palette.text.primary : color === "secondary.main" ? t.vars.palette.secondary.main : t.vars.palette.primary.main} ${color === "text.secondary" ? 7 : 10}%, transparent)`,
+        }}
+      >
+        <Box component="span" role="img" aria-label={one} sx={{ display: "inline-flex", flex: "none" }}>
+          {icon}
+        </Box>
+        <Box component="span" sx={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+          {where.doc.name}
+        </Box>
       </Box>
-      <Box component="span" sx={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-        {where.doc.name}
-      </Box>
-    </Box>
+    </Tooltip>
   );
 }
 
@@ -510,14 +511,15 @@ function StepRow({ row, now, here }: { row: Row; now: number; here?: Doc }) {
       <Box className="step-bar">
         <StepBar now={now} gain={step.gain} />
       </Box>
-      <Box
-        component="span"
-        className="step-figure"
-        sx={{ fontSize: 16, fontWeight: 700, textAlign: "right", whiteSpace: "nowrap", fontVariantNumeric: "tabular-nums", transition: "color 150ms" }}
-        title="How much readiness it would add"
-      >
-        {gainText(step.gain)}
-      </Box>
+      <Tooltip title="How much readiness it would add">
+        <Box
+          component="span"
+          className="step-figure"
+          sx={{ fontSize: 16, fontWeight: 700, textAlign: "right", whiteSpace: "nowrap", fontVariantNumeric: "tabular-nums", transition: "color 150ms" }}
+        >
+          {gainText(step.gain)}
+        </Box>
+      </Tooltip>
       <Box component="span" aria-hidden sx={{ display: "inline-flex" }}>
         {opens ? (
           <ChevronRightRoundedIcon className="step-open" sx={{ fontSize: 18, color: "text.disabled", transition: "transform 150ms, color 150ms" }} />
@@ -575,20 +577,21 @@ function GroupSection({ group, rows, now, here, limit }: { group: StepGroup; row
         <Box component="h3" sx={{ m: 0, fontSize: 14, fontWeight: 650 }}>
           {title}
         </Box>
-        <Box
-          component="span"
-          title={plural(count, one, many)}
-          sx={{
-            fontSize: 12,
-            fontWeight: 600,
-            color: "text.secondary",
-            bgcolor: (t) => `color-mix(in srgb, ${t.vars.palette.text.primary} 7%, transparent)`,
-            borderRadius: 999,
-            px: 1,
-          }}
-        >
-          {count}
-        </Box>
+        <Tooltip title={plural(count, one, many)}>
+          <Box
+            component="span"
+            sx={{
+              fontSize: 12,
+              fontWeight: 600,
+              color: "text.secondary",
+              bgcolor: (t) => `color-mix(in srgb, ${t.vars.palette.text.primary} 7%, transparent)`,
+              borderRadius: 999,
+              px: 1,
+            }}
+          >
+            {count}
+          </Box>
+        </Tooltip>
         <Box sx={{ ml: "auto", display: "flex", gap: 2, mr: "84px" }}>
           <Quarters />
         </Box>
@@ -752,48 +755,51 @@ function CompactStepRow({ row, now, here }: { row: Row; now: number; here?: Doc 
   };
   return (
     <Box component="li" sx={[compactRowSx, (t) => ({ "--to": readinessColor(to)(t) })]}>
-      <Box className="step-head" title={what.more || undefined}>
-        <KindTag group={groupOf(step)} count={countOf(step)} />
-        {what.href ? (
-          <Box
-            component="a"
-            href={what.href}
-            sx={{
-              ...nameSx,
-              /* The whole row opens it. */
-              "&::after": { content: '""', position: "absolute", inset: 0, borderRadius: "6px" },
-              "&:focus-visible": { outline: "none" },
-              "&:focus-visible::after": { outline: "2px solid", outlineColor: "primary.main", outlineOffset: -2 },
-            }}
-          >
-            {what.name}
-            {what.more ? (
-              <Box component="span" sx={visuallyHiddenSx}>
-                {`, ${what.more}`}
-              </Box>
-            ) : null}
-          </Box>
-        ) : (
-          <Box component="span" sx={nameSx}>
-            {what.name}
-          </Box>
-        )}
-        {what.to ? (
-          <Box component="span" sx={{ display: "inline-flex", alignItems: "center", gap: "4px", flex: "none" }}>
-            <EastRoundedIcon aria-hidden sx={{ fontSize: 12, color: "text.secondary" }} />
-            <LevelMark level={what.to} />
-          </Box>
-        ) : null}
-      </Box>
+      <Tooltip title={what.more || undefined}>
+        <Box className="step-head">
+          <KindTag group={groupOf(step)} count={countOf(step)} />
+          {what.href ? (
+            <Box
+              component="a"
+              href={what.href}
+              sx={{
+                ...nameSx,
+                /* The whole row opens it. */
+                "&::after": { content: '""', position: "absolute", inset: 0, borderRadius: "6px" },
+                "&:focus-visible": { outline: "none" },
+                "&:focus-visible::after": { outline: "2px solid", outlineColor: "primary.main", outlineOffset: -2 },
+              }}
+            >
+              {what.name}
+              {what.more ? (
+                <Box component="span" sx={visuallyHiddenSx}>
+                  {`, ${what.more}`}
+                </Box>
+              ) : null}
+            </Box>
+          ) : (
+            <Box component="span" sx={nameSx}>
+              {what.name}
+            </Box>
+          )}
+          {what.to ? (
+            <Box component="span" sx={{ display: "inline-flex", alignItems: "center", gap: "4px", flex: "none" }}>
+              <EastRoundedIcon aria-hidden sx={{ fontSize: 12, color: "text.secondary" }} />
+              <LevelMark level={what.to} />
+            </Box>
+          ) : null}
+        </Box>
+      </Tooltip>
       <StepBar now={now} gain={step.gain} />
-      <Box
-        component="span"
-        className="step-figure"
-        sx={{ fontSize: 14, fontWeight: 700, textAlign: "right", whiteSpace: "nowrap", fontVariantNumeric: "tabular-nums", transition: "color 150ms" }}
-        title="How much readiness it would add"
-      >
-        {gainText(step.gain)}
-      </Box>
+      <Tooltip title="How much readiness it would add">
+        <Box
+          component="span"
+          className="step-figure"
+          sx={{ fontSize: 14, fontWeight: 700, textAlign: "right", whiteSpace: "nowrap", fontVariantNumeric: "tabular-nums", transition: "color 150ms" }}
+        >
+          {gainText(step.gain)}
+        </Box>
+      </Tooltip>
       <Box component="span" aria-hidden sx={{ display: "inline-flex" }}>
         {row.opens ? (
           <ChevronRightRoundedIcon className="step-open" sx={{ fontSize: 18, color: "text.disabled", transition: "transform 150ms, color 150ms" }} />
@@ -874,32 +880,10 @@ export function StepsFigure({ readiness }: { readiness: Readiness }) {
       </Box>
     );
   return (
-    <Box
-      component="strong"
-      title={`Most from ${stepWords(top)}`}
-      sx={{ fontWeight: 700, fontVariantNumeric: "tabular-nums", color: "text.primary", whiteSpace: "nowrap" }}
-    >
-      {gainText(top.gain)}
-    </Box>
-  );
-}
-
-/* Steps as a figure in a page's header: the most one step would add, and what it is. It links to the tab that lists them all. */
-export function StepsStat({ readiness }: { readiness: Readiness }) {
-  const top = bestStep(readiness);
-  return (
-    <Stat
-      label="Steps"
-      term="step"
-      value={top ? <StepsFigure readiness={readiness} /> : readiness.percent === null ? "Not started" : "None now"}
-      note={
-        top
-          ? `Most from ${stepWords(top)}`
-          : readiness.percent === null
-            ? "Nothing started to make more ready"
-            : "Nothing written down would raise readiness now"
-      }
-      href={top ? tabHref(STEPS_TAB) : undefined}
-    />
+    <Tooltip title={`Most from ${stepWords(top)}`}>
+      <Box component="strong" sx={{ fontWeight: 700, fontVariantNumeric: "tabular-nums", color: "text.primary", whiteSpace: "nowrap" }}>
+        {gainText(top.gain)}
+      </Box>
+    </Tooltip>
   );
 }

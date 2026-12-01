@@ -678,9 +678,11 @@ const thSx = (t: Theme): SystemStyleObject<Theme> => ({
 
 /* A dash for a part that isn't there. */
 const Dash = ({ title }: { title: string }) => (
-  <Box component="span" title={title} sx={faintSx}>
-    –
-  </Box>
+  <Tooltip title={title}>
+    <Box component="span" sx={faintSx}>
+      –
+    </Box>
+  </Tooltip>
 );
 
 function RiskLine({ state, row: r, of, here }: { state: DocqetState; row: RiskRow; of: RiskListOf; here?: string }) {
