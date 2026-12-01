@@ -58,6 +58,7 @@ export type ScopeRelation = { kind: "narrowed" } | { kind: "self"; of: ScopeKind
 const SECTION_RELATION: Partial<Record<Section, ScopeRelation>> = {
   personas: { kind: "self", of: "persona" },
   initiatives: { kind: "self", of: "initiative" },
+  rubric: { kind: "unscoped" },
   glossary: { kind: "unscoped" },
 };
 

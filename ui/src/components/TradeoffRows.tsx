@@ -2,7 +2,8 @@ import Box from "@mui/material/Box";
 import { Fragment, type ReactNode } from "react";
 import { Excerpt, InlineMarkdown } from "./markdown/Markdown";
 import { STABILITY } from "./stability/stability";
-import { SIDE_NAMES, sectionHref } from "../routes";
+import { SIDE_NAMES } from "../routes";
+import { rubricHref } from "./rubric/RubricParts";
 import { DecisionLines, tradeoffHref } from "./Fields";
 import { kindSx, onSx, rowSx } from "./risk/GapRows";
 import { OnLinks } from "./SubjectLink";
@@ -111,7 +112,7 @@ function TradeoffLine({ state, tradeoff: t, here }: { state: DocqetState; tradeo
                 <Side>Falls short of</Side>
                 <dd>
                   &ldquo;{n.outcome.text}&rdquo;{" "}
-                  <a href={`${sectionHref("glossary", { tab: "rubric" })}#${n.quality.id}`}>
+                  <a href={rubricHref(n.outcome.level, n.quality.id)}>
                     {n.quality.name} &middot; {STABILITY[n.outcome.level].name}
                   </a>
                 </dd>

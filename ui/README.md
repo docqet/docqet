@@ -28,7 +28,7 @@ DOCQET_API=http://localhost:8090 npm run dev  # or another server, such as make 
 ### How it's laid out
 
 A bar across the top says where you are and finds anything: the product and
-its scope, search, and the glossary of Docqet's words. A nav down the side
+its scope, search, the stability rubric, and the glossary of Docqet's words. A nav down the side
 picks which question you're asking. The overview, the map, steps and findings
 span everything, so they come first, under no heading. Then the problem, why
 the software exists, then the solution in two parts: the product, what it
@@ -132,7 +132,7 @@ Every page respects the scope, not just its numbers, and
 `scopeRelation` in `src/scope.ts` says how each one relates to it: most are
 narrowed; Personas and Initiatives list only those chosen while that kind
 is in the scope, and the floating scope says how to see them all; the
-glossary is the same whatever's in scope, so the floating scope fades its
+rubric and the glossary are the same whatever's in scope, so the floating scope fades its
 parts and says so. The server leaves out whatever they leave
 nothing of, the mechanisms and components nothing left in relies on, their
 gaps and tradeoffs, and the findings about docs that went, so a list never
@@ -271,9 +271,16 @@ decisions and tradeoffs.
 - **Drafts** are placeholders for ideas, marked Draft with none of the
   stability mark's four squares filled, in muted text. They count toward no
   maturity or readiness.
-- **The stability rubric** marks each outcome not met (a gap affects it), not met by
-  choice (a tradeoff affects it), open (a decision affects it), met with evidence (a mechanism or component the capability is
-  built on meets it), or met on its level's word.
+- **The stability rubric** has a page of its own, from the top bar: pick a
+  level to see what it means and what it expects, quality by quality, with
+  how meeting each outcome might look and what may be overengineering. A
+  capability's Stability tab shows only where it stands against its own
+  level. It marks each outcome not met (a gap affects it), not met by
+  choice (a tradeoff affects it), open (a decision affects it), met with
+  evidence (a mechanism or component the capability is built on meets it),
+  or met on its level's word, and lists those not met first. What it meets,
+  and what the next level would add, fold away, and each outcome links to
+  its quality on the rubric's page.
 
 `npm run build` writes the UI to `dist/`, which `go build` embeds in the
 binary, so `docqet serve` and `docqet ui` serve it beside the API it reads.

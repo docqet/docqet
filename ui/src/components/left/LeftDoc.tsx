@@ -17,6 +17,7 @@ import { RelatedGroup, personasOfCapabilities, relatedCapabilities, relatedPerso
 import { Crumb, KIND_NAMES, tabHref } from "../doc/DocPage";
 import { decisionHref, tradeoffHref } from "../Fields";
 import { PageHeader, Section, Stat } from "../shell/layout";
+import { rubricHref } from "../rubric/RubricParts";
 import { docHref, sectionHref, sidedTitle, type DocKind, type Section as NavSection, type Side } from "../../routes";
 import {
   docOf,
@@ -251,9 +252,6 @@ export const personasOn = (state: DocqetState, on: string[]): Persona[] =>
     ),
   );
 
-/* The rubric reference's place for an outcome's quality, on the glossary. */
-const qualityHref = (quality: string) => `${sectionHref("glossary", { tab: "rubric" })}#${quality}`;
-
 /*
  * The expected outcomes it affects, in the rail: each says what it expects
  * in full, too long for one line, then its quality and level, linked to the
@@ -270,7 +268,7 @@ export function OutcomeGroup({ label, affected }: { label: string; affected: Aff
             <span>&ldquo;{outcome.text}&rdquo;</span>
             <Box
               component="a"
-              href={qualityHref(quality.id)}
+              href={rubricHref(outcome.level, quality.id)}
               sx={{ fontSize: 12.5, color: "text.secondary", textDecoration: "none", "&:hover": { color: "primary.main" } }}
             >
               {quality.name} &middot; {STABILITY[outcome.level].name}

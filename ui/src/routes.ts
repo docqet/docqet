@@ -14,7 +14,7 @@ import type { PageAt } from "./state";
  * and a middle-click or Ctrl/⌘-click still opens a new one.
  */
 
-/* The side nav's sections, in its order, and the glossary from the top nav. */
+/* The side nav's sections, in its order, and the rubric and glossary from the top nav. */
 export const SECTIONS = [
   "overview",
   "map",
@@ -31,6 +31,7 @@ export const SECTIONS = [
   "decisions",
   "tradeoffs",
   "findings",
+  "rubric",
   "glossary",
 ] as const;
 export type Section = (typeof SECTIONS)[number];
@@ -122,6 +123,8 @@ export function routeOf(search: string): Route {
   if (!view && params.get("show")) return { kind: "section", section: "map", tab };
   /* How it's built, now Mechanisms and Components, its tabs once. */
   if (view === "built") return { kind: "section", section: tab === "components" ? "components" : "mechanisms", tab: null };
+  /* The rubric, once a tab of the glossary. */
+  if (view === "glossary" && tab === "rubric") return { kind: "section", section: "rubric", tab: null };
   const section = (SECTIONS as readonly string[]).includes(view ?? "") ? (view as Section) : "overview";
   return { kind: "section", section, tab };
 }

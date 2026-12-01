@@ -6,6 +6,7 @@ import HelpOutlineRoundedIcon from "@mui/icons-material/HelpOutlineRounded";
 import HubOutlinedIcon from "@mui/icons-material/HubOutlined";
 import InsightsOutlinedIcon from "@mui/icons-material/InsightsOutlined";
 import MenuRoundedIcon from "@mui/icons-material/MenuRounded";
+import StairsRoundedIcon from "@mui/icons-material/StairsRounded";
 import SignalCellularAltRoundedIcon from "@mui/icons-material/SignalCellularAltRounded";
 import TrendingUpRoundedIcon from "@mui/icons-material/TrendingUpRounded";
 import WarningAmberRoundedIcon from "@mui/icons-material/WarningAmberRounded";
@@ -124,6 +125,17 @@ export default function Shell({
           <Search state={state} all={product.projects} onSelect={select} />
         </Box>
         <ScopeButton {...scopeProps} relation={scopeRelation(route)} onOpen={(focus) => setScoping({ focus })} />
+        <Tooltip title="What each stability level means and expects">
+          <Box
+            component="a"
+            href={sectionHref("rubric")}
+            aria-label="Stability rubric"
+            aria-current={route.kind === "section" && route.section === "rubric" ? "page" : undefined}
+            sx={barIconSx}
+          >
+            <StairsRoundedIcon sx={{ fontSize: 20 }} />
+          </Box>
+        </Tooltip>
         <Tooltip title="What Docqet's words mean">
           <Box
             component="a"

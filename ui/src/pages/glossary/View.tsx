@@ -12,25 +12,25 @@ import type { SystemStyleObject } from "@mui/system";
 import { RingGlyph } from "../../components/maturity/RingGlyph";
 import { RiskRing } from "../../components/risk/RiskRing";
 import { MATURITY_BANDS, MATURITY_LEVELS } from "../../components/maturity/maturity";
-import { DRAFT, STABILITY, STABILITY_LEVEL_IDS, levelColor, type StabilityLevelId } from "../../components/stability/stability";
+import { STABILITY, STABILITY_LEVEL_IDS, levelColor, type StabilityLevelId } from "../../components/stability/stability";
 import { StabilityMark } from "../../components/stability/StabilityMark";
 import { TERMS, type TermId } from "../../components/term/terms";
 import { sectionHref, type Route } from "../../routes";
-import { Empty, PageHeader, Section, Tabs, View, currentTab, type TabDef } from "../../components/shell/layout";
-import { READINESS_BANDS, RISK_BANDS, type RiskBand, type RubricExample, type RubricKind, type RubricLevel, type DocqetState } from "../../state";
+import { PageHeader, Section, Tabs, View, currentTab, type TabDef } from "../../components/shell/layout";
+import { READINESS_BANDS, RISK_BANDS, type RiskBand } from "../../state";
 
 /*
  * What Docqet's own words mean, in one place, so a Term's popover isn't the
  * only way to find out: every term, grouped as Docqet's own concept docs
- * group them; the stability levels, with maturity, exposure and readiness, which
- * are worked out from them; and the stability rubric as a plain reference. Each term
- * is anchored by its ID, as `?view=glossary#gap`, so anything can link to it.
+ * group them; and maturity, exposure and readiness, which are worked out from
+ * the stability levels. Each term is anchored by its ID, as
+ * `?view=glossary#gap`, so anything can link to it. What each level means,
+ * and what it expects, is on the rubric's page.
  */
-export default function GlossaryPage({ state, route }: { state: DocqetState; route: Route }) {
+export default function GlossaryPage({ route }: { route: Route }) {
   const tabs: TabDef[] = [
     { id: "terms", label: "Terms", count: Object.keys(TERMS).length },
-    { id: "levels", label: "Stability levels" },
-    { id: "rubric", label: "Rubric", term: "rubric" as const, count: state.rubric?.qualities.length },
+    { id: "levels", label: "Maturity and readiness" },
   ];
   const tab = currentTab(route, tabs);
 
@@ -42,9 +42,9 @@ export default function GlossaryPage({ state, route }: { state: DocqetState; rou
 
   return (
     <View title="Glossary">
-      <PageHeader title="Glossary" lede="What Docqet's words mean: the terms it labels things with, how stable each level is, and what each level expects." />
+      <PageHeader title="Glossary" lede="What Docqet's words mean: the terms it labels things with, and how maturity, exposure and readiness are worked out." />
       <Tabs tabs={tabs} current={tab} />
-      {tab === "terms" ? <Terms /> : tab === "levels" ? <Levels /> : <RubricReference state={state} />}
+      {tab === "levels" ? <Levels /> : <Terms />}
     </View>
   );
 }
@@ -64,11 +64,12 @@ const GROUPS: { title: string; ids: TermId[] }[] = [
 
 const levelsHref = (hash: string) => `${sectionHref("glossary", { tab: "levels" })}#${hash}`;
 
-/* Terms with more on the Stability levels tab, and where. */
-const LEVELS_LINKS: Partial<Record<TermId, { hash: string; text: string }>> = {
-  stability: { hash: "levels", text: "Each level, and what to expect from it" },
-  maturity: { hash: "maturity", text: "How it's worked out, and its bands" },
-  exposure: { hash: "exposure", text: "How it's worked out, and its bands" },
+/* Terms with more elsewhere, and where. */
+const MORE_LINKS: Partial<Record<TermId, { href: string; text: string }>> = {
+  stability: { href: sectionHref("rubric"), text: "Each level, and what it expects" },
+  rubric: { href: sectionHref("rubric"), text: "What each level expects, quality by quality" },
+  maturity: { href: levelsHref("maturity"), text: "How it's worked out, and its bands" },
+  exposure: { href: levelsHref("exposure"), text: "How it's worked out, and its bands" },
 };
 
 /* Cards in as many columns as fit, each at least `min` wide, or the whole width on a phone. */
@@ -124,10 +125,10 @@ function Terms() {
                     {TERMS[id].more}
                   </Box>
                 ) : null}
-                {LEVELS_LINKS[id] ? (
+                {MORE_LINKS[id] ? (
                   <Box component="p" sx={termMoreSx}>
-                    <Box component="a" href={levelsHref(LEVELS_LINKS[id].hash)} sx={{ color: "primary.main", textDecoration: "none" }}>
-                      {LEVELS_LINKS[id].text}
+                    <Box component="a" href={MORE_LINKS[id].href} sx={{ color: "primary.main", textDecoration: "none" }}>
+                      {MORE_LINKS[id].text}
                     </Box>
                   </Box>
                 ) : null}
@@ -140,7 +141,7 @@ function Terms() {
   );
 }
 
-/* ——— Stability levels, maturity and readiness ——— */
+/* ——— Maturity, exposure and readiness ——— */
 
 /* What each maturity band tells whoever is looking, as MaturityDetails says it. */
 const BAND_SUMMARIES: Record<StabilityLevelId, string> = {
@@ -153,58 +154,6 @@ const BAND_SUMMARIES: Record<StabilityLevelId, string> = {
 function Levels() {
   return (
     <>
-      <Section
-        id="levels"
-        title="Stability levels"
-        note="How much people can depend on a capability right now. Its builders declare it, and it moves up from Prototype through Alpha and Beta to General Availability as it's proven in real use. Beta is the bar for real use. A level is about dependability, not quality: a GA capability can still have bugs and gaps."
-      >
-        <Box sx={cardGridSx()}>
-          <Box component="article" id="draft" sx={cardSx}>
-            <h3>
-              <StabilityMark level={DRAFT.id} size="extra-long" statement={false} />
-            </h3>
-            <p>
-              A placeholder for an idea, declared and not started. It has no level, so it claims nothing in the rubric, or anything else, and counts toward no
-              maturity or readiness.
-            </p>
-          </Box>
-          {STABILITY_LEVEL_IDS.map((id) => {
-            const level = STABILITY[id];
-            return (
-              <Box component="article" key={id} id={id} sx={cardSx}>
-                <h3>
-                  <StabilityMark level={id} size="extra-long" statement={false} />
-                </h3>
-                <p>{level.summary}</p>
-                <Box
-                  component="dl"
-                  sx={{
-                    display: "grid",
-                    gridTemplateColumns: { xs: "minmax(0, 1fr)", sm: "110px minmax(0, 1fr)" },
-                    gap: { xs: "2px", sm: "6px 12px" },
-                    mt: 1.25,
-                    mb: 0,
-                    fontSize: 13,
-                    lineHeight: 1.55,
-                    "& > dt": { pt: "3px", typography: "overline", lineHeight: "inherit", color: "text.disabled" },
-                    "& > dd": { m: 0, mb: { xs: 1.25, sm: 0 } },
-                  }}
-                >
-                  <dt>Changes</dt>
-                  <dd>{level.changes}</dd>
-                  <dt>Bugs</dt>
-                  <dd>{level.bugs}</dd>
-                  <dt>Using it</dt>
-                  <dd>{level.forUsers}</dd>
-                  <dt>Building on it</dt>
-                  <dd>{level.forEngineers}</dd>
-                </Box>
-              </Box>
-            );
-          })}
-        </Box>
-      </Section>
-
       <Section
         id="maturity"
         title="Maturity"
@@ -345,181 +294,3 @@ const narrowTableSx: SystemStyleObject<Theme> = { maxWidth: 420, mb: 1 };
 const bandSx: SystemStyleObject<Theme> = { ...cardSx, display: "flex", alignItems: "flex-start", gap: 1.75, "& h3": { mb: 0, fontSize: 15 } };
 
 const bandRangeSx: SystemStyleObject<Theme> = { display: "block", mb: 0.75, fontSize: 12, color: "text.disabled" };
-
-/* ——— The rubric ——— */
-
-/* The rubric as a plain reference: each quality, then what each level asks of it and the outcomes it expects. A capability's page shows it for that capability. */
-function RubricReference({ state }: { state: DocqetState }) {
-  const rubric = state.rubric;
-  if (!rubric) return <Empty>None of the projects showing has the rubric.</Empty>;
-  return (
-    <>
-      <Box component="p" sx={noteSx}>
-        <strong>A guideline, not a gate.</strong> It gives each level the same meaning for everyone, and doesn't replace engineering judgment. An outcome
-        applies from its level up, and one that applies is met, not applicable, or written down as a gap or tradeoff. Each capability's page shows where it
-        stands against its own level.
-      </Box>
-      <Box component="nav" aria-label="Qualities" sx={{ display: "flex", flexWrap: "wrap", gap: 0.75, mb: 3 }}>
-        {rubric.qualities.map((q) => (
-          <Box
-            component="a"
-            key={q.id}
-            href={`#${q.id}`}
-            sx={{
-              px: 1.25,
-              py: "3px",
-              fontSize: 13,
-              fontWeight: 550,
-              color: "text.secondary",
-              textDecoration: "none",
-              border: 1,
-              borderColor: "divider",
-              borderRadius: 999,
-              "&:hover": { color: "primary.main", borderColor: "primary.main" },
-            }}
-          >
-            {q.name}
-          </Box>
-        ))}
-      </Box>
-      {rubric.qualities.map((q) => (
-        <Box component="section" key={q.id} id={q.id} sx={{ mb: 4.5, scrollMarginTop: 16 }}>
-          <Box component="h2" sx={{ fontSize: 18, letterSpacing: "-0.01em" }}>
-            {q.name}
-          </Box>
-          <Box component="p" sx={{ mt: "2px", mb: 0.75, fontSize: 15, fontWeight: 550 }}>
-            {q.question}
-          </Box>
-          <Box component="p" sx={noteSx}>
-            {q.why}
-          </Box>
-          <Box
-            component="ol"
-            sx={{
-              listStyle: "none",
-              m: 0,
-              p: 0,
-              bgcolor: "background.paper",
-              border: 1,
-              borderColor: "divider",
-              borderRadius: "10px",
-              "& > li + li": { borderTop: 1, borderColor: "divider" },
-            }}
-          >
-            {q.levels.map((l) => (
-              <QualityLevel key={l.level} level={l} kinds={rubric.kinds} />
-            ))}
-          </Box>
-        </Box>
-      ))}
-    </>
-  );
-}
-
-/* Under a level's head, past its mark's column, on a wide screen. */
-const LEVEL_INDENT = { xs: 0, sm: "182px" };
-
-function QualityLevel({ level, kinds }: { level: RubricLevel; kinds: RubricKind[] }) {
-  return (
-    <Box component="li" sx={{ px: 2, py: 1.5 }}>
-      <Box
-        sx={{
-          display: "grid",
-          gridTemplateColumns: { xs: "minmax(0, 1fr)", sm: "170px minmax(0, 1fr)" },
-          gap: { xs: 0.5, sm: 1.5 },
-          alignItems: "baseline",
-          fontSize: 13.5,
-        }}
-      >
-        <StabilityMark level={level.level} statement={false} />
-        <Box component="span" sx={level.summary ? undefined : { color: "text.disabled" }}>
-          {level.summary ?? "Nothing expected."}
-        </Box>
-      </Box>
-      {level.outcomes.length ? (
-        <Box component="ul" sx={{ display: "flex", flexDirection: "column", gap: 1.25, mt: 1.25, ml: LEVEL_INDENT, pl: 2, fontSize: 14 }}>
-          {level.outcomes.map((o) => (
-            <Box component="li" key={o.id} sx={{ display: "flex", flexDirection: "column", gap: 0.5 }}>
-              {o.until && o.until !== o.level ? (
-                <Box component="span" sx={{ typography: "overline", letterSpacing: "0.06em", color: "text.disabled" }}>
-                  From {STABILITY[o.level].name} through {STABILITY[o.until].name}
-                </Box>
-              ) : null}
-              <span>{o.text}</span>
-              <Guidance implementation={o.implementation} overengineering={o.overengineering} kinds={kinds} />
-            </Box>
-          ))}
-        </Box>
-      ) : (
-        <Guidance implementation={level.implementation} overengineering={level.overengineering} kinds={kinds} indented />
-      )}
-    </Box>
-  );
-}
-
-/* How meeting it might look, and what may be overengineering at its level, each folded. `indented` lines it up under the level's summary. */
-function Guidance({
-  implementation,
-  overengineering,
-  kinds,
-  indented = false,
-}: {
-  implementation: RubricExample[];
-  overengineering: RubricExample[];
-  kinds: RubricKind[];
-  indented?: boolean;
-}) {
-  if (!implementation.length && !overengineering.length) return null;
-  const fold = (title: string, list: RubricExample[]) =>
-    list.length ? (
-      <Box
-        component="details"
-        sx={{
-          fontSize: 13,
-          color: "text.secondary",
-          "&[open]": { flexBasis: "100%" },
-          "& > summary": { cursor: "pointer", fontWeight: 550, "&:hover": { color: "primary.main" } },
-        }}
-      >
-        <summary>
-          {title}{" "}
-          <Box component="span" sx={{ ml: 0.5, fontSize: 11, fontWeight: 600, color: "text.disabled" }}>
-            {list.length}
-          </Box>
-        </summary>
-        <Box component="ul" sx={{ display: "flex", flexDirection: "column", gap: 0.5, mt: 0.75, mb: 0.5, pl: "18px", color: "text.primary" }}>
-          {list.map((e) => (
-            <li key={e.text}>
-              {e.text}
-              {e.kinds.map((k) => (
-                <Box
-                  component="span"
-                  key={k}
-                  sx={{
-                    display: "inline-block",
-                    ml: 0.75,
-                    px: "7px",
-                    fontSize: 11,
-                    fontWeight: 600,
-                    lineHeight: "18px",
-                    color: "text.secondary",
-                    border: 1,
-                    borderColor: "surface.borderStrong",
-                    borderRadius: 999,
-                  }}
-                >
-                  {kinds.find((x) => x.id === k)?.name ?? k}
-                </Box>
-              ))}
-            </li>
-          ))}
-        </Box>
-      </Box>
-    ) : null;
-  return (
-    <Box sx={[{ display: "flex", flexWrap: "wrap", gap: "4px 16px" }, indented && { ml: LEVEL_INDENT, mt: 1 }]}>
-      {fold("How it might look", implementation)}
-      {fold("May be overengineering", overengineering)}
-    </Box>
-  );
-}

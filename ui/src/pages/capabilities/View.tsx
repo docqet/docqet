@@ -1,6 +1,6 @@
 // docqet:implements capability:overview
 import Box from "@mui/material/Box";
-import { StabilityRubric } from "./components/Rubric";
+import { StabilityStanding } from "./components/Rubric";
 import { ConceptChips } from "../../components/Concepts";
 import { STABILITY } from "../../components/stability/stability";
 import { StabilityMark } from "../../components/stability/StabilityMark";
@@ -87,7 +87,7 @@ export function CapabilityPage({ capability, route, ...go }: DocPageProps & { ca
   const tabs: TabDef[] = [
     ABOUT_TAB,
     ...(rules.length ? [{ id: "rules", label: notHeld ? `Rules · ${notHeld} not held` : "Rules", term: "rule" as const, count: rules.length }] : []),
-    ...(state.rubric ? [{ id: "stability", label: "Stability rubric", term: "rubric" as const }] : []),
+    ...(state.rubric ? [{ id: "stability", label: "Stability", term: "rubric" as const }] : []),
     ...(places ? [{ id: "built", label: "Evidence", term: "evidence" as const, count: places }] : []),
     ...(tradeoffs ? [{ id: "tradeoffs", label: "Tradeoffs", term: "tradeoff" as const, count: tradeoffs }] : []),
     { id: STEPS_TAB, label: "Steps", term: "step", count: stepCount(readiness) || undefined },
@@ -173,8 +173,8 @@ export function CapabilityPage({ capability, route, ...go }: DocPageProps & { ca
             <RuleTable rules={rules} capability={capability} />
           </Section>
         ) : tab === "stability" && state.rubric ? (
-          <Section title={<Term id="rubric">Stability rubric</Term>} id="rubric">
-            <StabilityRubric key={capability.id} rubric={state.rubric} capability={capability} />
+          <Section title={<Term id="rubric">{level ? `What ${STABILITY[level].name} expects` : "Stability"}</Term>} id="rubric">
+            <StabilityStanding rubric={state.rubric} capability={capability} />
           </Section>
         ) : tab === "built" ? (
           <Section
