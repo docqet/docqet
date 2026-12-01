@@ -29,8 +29,6 @@ Every command takes `--json`.
 | Changing an ID                   | `docqet rename <old> <new>`                                                   |
 | Before finishing                 | `docqet check --changed`, then `docqet diff`                                  |
 
-If `docqet` isn't installed, stop and ask the user to install it.
-
 Reads of the rest of the product (`--product`) and of the server
 (`--remote`) aren't built yet. In a repository with several projects, read
 another project's docs by running the same command in its folder, with
@@ -81,7 +79,7 @@ breaking change: do it with `docqet rename`, which changes every
 reference to it.
 
 Each doc's structure is its YAML frontmatter. Its body is free Markdown that
-nothing reads. [docs.md](docs.md) has every type's fields.
+nothing reads. [docs.md](docs.md) says which file has each type's fields.
 
 ## Before a change
 
@@ -137,11 +135,12 @@ changed, not docs to fill in the structure.
 | A doc's ID needs to change                                                 | `docqet rename`, which changes every link and annotation here. With `--product`, it lists other projects' references to change there      |
 | Code that an annotation names was deleted or moved                         | Move or remove the annotation with it                                                                                                     |
 
-Before writing a new doc, place it: [placing it](docs.md#placing-it) says
-which space and type it belongs in, and what words keep out of each.
+Before writing a new doc, place it: [placing.md](placing.md) says which
+space and type it belongs in, and what words keep out of each.
 [gaps-and-decisions.md](gaps-and-decisions.md) covers gaps, tradeoffs and
-decisions, including how to rate a gap's or decision's impact, likelihood and reach. [docs.md](docs.md) covers how
-to write each doc.
+decisions, including how to rate a gap's or decision's impact, likelihood and
+reach. [docs.md](docs.md) covers what every doc keeps to, and which file has
+the fields for its type.
 
 Product docs never name pages, buttons, endpoints, tables or functions, so a
 redesign doesn't make them wrong. Technical docs use the code's names. A gap
@@ -226,16 +225,14 @@ git commit --trailer "Docqet-Became: component:ledger#slow-balances -> component
 
 ## More
 
-| When                                                    | Read                                           |
-| ------------------------------------------------------- | ---------------------------------------------- |
-| Writing or changing any doc                             | [docs.md](docs.md)                             |
-| Deciding which space and type something belongs in    | [docs.md](docs.md#placing-it)                  |
-| Adding or closing a gap, tradeoff or decision           | [gaps-and-decisions.md](gaps-and-decisions.md) |
-| Adding or moving an annotation                          | [annotations.md](annotations.md)               |
-| Deciding what a level allows, or promoting a capability | [stability.md](stability.md)                   |
-| Naming an expected outcome                              | `docqet rubric`                             |
-| Bringing Docqet to code that has no docs yet            | The `docqet-adopt` skill, in [../docqet-adopt/](../docqet-adopt/SKILL.md) |
+Read only the file the work needs:
 
-This project's own instructions win over this skill, wherever they're written,
-except that nothing an agent infers counts as declared until a person confirms
-it.
+| When                                                    | Read                                                                      |
+| ------------------------------------------------------- | ------------------------------------------------------------------------- |
+| Writing or changing any doc                             | [docs.md](docs.md), then the file for the doc's space that it names       |
+| Deciding which space and type something belongs in      | [placing.md](placing.md)                                                  |
+| Adding or closing a gap, tradeoff or decision           | [gaps-and-decisions.md](gaps-and-decisions.md)                            |
+| Adding or moving an annotation                          | [annotations.md](annotations.md)                                          |
+| Deciding what a level allows, or promoting a capability | [stability.md](stability.md)                                              |
+| Naming an expected outcome                              | `docqet rubric`                                                           |
+| Bringing Docqet to code that has no docs yet            | The `docqet-adopt` skill, in [../docqet-adopt/](../docqet-adopt/SKILL.md) |

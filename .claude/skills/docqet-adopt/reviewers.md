@@ -14,7 +14,7 @@ Pass: <map or deep>
 Already declared, don't propose again: <IDs from docqet list, or "nothing">
 Other reviewers have: <the other parts, so you leave them alone>
 
-First read, in the docqet skill's folder, docs.md's section "Placing it".
+First read placing.md, in the docqet skill's folder.
 Everything you return has to pass it. Then read this brief's rules below.
 ```
 

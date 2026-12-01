@@ -10,9 +10,8 @@ tests and docs, proposing the intention they suggest, and writing down only
 what a person confirms. You find and propose. They decide.
 
 Read the `docqet` skill first, in the folder beside this one: its
-[SKILL.md](../docqet/SKILL.md), and in [docs.md](../docqet/docs.md) the
-section [placing it](../docqet/docs.md#placing-it), which says which space
-and type each thing belongs in. Everything you propose has to pass it.
+[SKILL.md](../docqet/SKILL.md), and [placing.md](../docqet/placing.md),
+which says which space and type each thing belongs in. Everything you propose has to pass it.
 
 ## What you can't decide
 
@@ -125,7 +124,7 @@ showing anything:
    parts of the code is one doc. Choose one ID, check it against what's
    declared, and keep the evidence from both.
 2. **Place each candidate** with the four questions in
-   [placing it](../docqet/docs.md#placing-it). Move what's in the wrong
+   [placing.md](../docqet/placing.md). Move what's in the wrong
    space or type: a "problem" that names the software is a capability or
    nothing, a "capability" that's a screen is part of another capability, a
    "rule" that's how something is enforced is an annotation on the rule.
@@ -161,8 +160,9 @@ Keep batches small enough to read properly: a dozen items, not fifty.
 
 ## 8. Write the confirmed batch
 
-1. Write each confirmed doc as [docs.md](../docqet/docs.md) says, with the
-   person's edits, where the project keeps docs of its type.
+1. Write each confirmed doc as [docs.md](../docqet/docs.md) and the file for
+   its space say, with the person's edits, where the project keeps docs of
+   its type.
 2. Add annotations on the code and tests that implement or verify what the
    batch declared, as [annotations.md](../docqet/annotations.md) says. Only
    where they're true.

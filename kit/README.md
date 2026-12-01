@@ -36,7 +36,11 @@ kit/
 └── skills/
     ├── docqet/
     │   ├── SKILL.md             # the commands, before a change, keeping it current, what to ask, finishing, committing
-    │   ├── docs.md              # placing a doc in its space and type, each type's fields, and how to write it
+    │   ├── docs.md              # what every doc keeps to, links, several projects, and which file has each type
+    │   ├── placing.md           # placing a doc in its space and type, and the words that keep out of each
+    │   ├── problem-docs.md      # personas, problems and constraints: their fields and how to write them
+    │   ├── product-docs.md      # areas, features, capabilities, rules, concepts and initiatives
+    │   ├── technical-docs.md    # mechanisms, components and archetypes
     │   ├── gaps-and-decisions.md  # gaps and rating their impact, tradeoffs, decisions
     │   ├── annotations.md       # docqet:implements, verifies, gap and tradeoff
     │   └── stability.md         # levels, what a change may break, the rubric, promoting
