@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import { useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from "react";
 import Box from "@mui/material/Box";
 import Tooltip from "@mui/material/Tooltip";
 import RuleRoundedIcon from "@mui/icons-material/RuleRounded";
@@ -36,12 +36,17 @@ import {
  * 2. What: areas, features, capabilities and the words it uses.
  * 3. How: mechanisms, components, and what a component is or holds.
  * 4. Work: initiatives.
- * 5. Open: gaps, open decisions and tradeoffs that bear on it.
+ * 5. Risks: gaps, open decisions and tradeoffs that bear on it.
  *
- * A group with nothing in it isn't shown. Below md the rail comes after the
- * tabs instead.
+ * A group with nothing in it isn't shown. Beside the tabs, the rail is as
+ * tall as the tabs at least, so a short one doesn't leave a stub, and a long
+ * one stops at the bottom of the window and scrolls inside, rather than
+ * making the page scroll. Taller tabs still make it taller. Below md the
+ * rail comes after the tabs instead, as tall as it needs.
  */
 export function DocBody({ related, children }: { related: ReactNode; children: ReactNode }) {
+  const rail = useRef<HTMLElement>(null);
+  const tallest = useRailMax(rail);
   return (
     <Box
       sx={{
@@ -52,7 +57,14 @@ export function DocBody({ related, children }: { related: ReactNode; children: R
       }}
     >
       <Box sx={{ minWidth: 0 }}>{children}</Box>
-      <Box component="aside" aria-label="Related" sx={[railSx, { position: { md: "sticky" }, top: { md: 16 }, mt: { xs: 2, md: 0 } }]}>
+      <Box
+        ref={rail}
+        component="aside"
+        aria-label="Related"
+        /* min-height wins over max-height, so tabs taller than the window still stretch the rail. A grid item's percentage resolves against its row once the row is sized. */
+        sx={[railSx, { mt: { xs: 2, md: 0 }, minHeight: { md: "100%" }, maxHeight: { md: "var(--rail-max)" }, overflowY: { md: "auto" } }]}
+        style={tallest ? ({ "--rail-max": `${tallest}px` } as CSSProperties) : undefined}
+      >
         <Box component="h2" sx={{ fontSize: 14, fontWeight: 700 }}>
           Related
         </Box>
@@ -60,6 +72,33 @@ export function DocBody({ related, children }: { related: ReactNode; children: R
       </Box>
     </Box>
   );
+}
+
+/*
+ * How tall the rail can be without making its view scroll: from its top to
+ * the bottom of the view's scrolling area, less the padding under the page.
+ * Measured again whenever the view or what's in it changes size, such as a
+ * header that wraps.
+ */
+function useRailMax(rail: RefObject<HTMLElement | null>): number | undefined {
+  const [tallest, setTallest] = useState<number>();
+  useLayoutEffect(() => {
+    const el = rail.current;
+    const view = el?.closest<HTMLElement>("[data-view]");
+    const page = view?.firstElementChild;
+    if (!el || !view || !page) return;
+    const measure = () => {
+      const top = el.getBoundingClientRect().top - view.getBoundingClientRect().top + view.scrollTop;
+      const under = parseFloat(getComputedStyle(page).paddingBottom) || 0;
+      setTallest(Math.max(160, Math.floor(view.clientHeight - top - under)));
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(view);
+    observer.observe(page);
+    return () => observer.disconnect();
+  }, [rail]);
+  return tallest;
 }
 
 /* One thing in the rail: a link to its page, with its icon, and anything after its name, such as a capability's level. */
