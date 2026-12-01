@@ -3,7 +3,7 @@ import type { Theme } from "@mui/material/styles";
 import type { SystemStyleObject } from "@mui/system";
 import type { ReactNode } from "react";
 import { IMPACTS, LIKELIHOODS, REACHES, verdictOf, type Risk, type RiskOn, type Verdict } from "../../state";
-import { STABILITY_LEVEL_IDS } from "../stability/stability";
+import { DRAFT, STABILITY_LEVEL_IDS } from "../stability/stability";
 import { ImpactBadge, JudgementBadge, PartTag, RiskPartIcon } from "../risk/ImpactBadge";
 import { StabilityMark } from "../stability/StabilityMark";
 import { VERDICT_COLORS, riskOnScoreSx } from "../risk/RiskScore";
@@ -191,9 +191,7 @@ export function RiskWorkings({ risk, on, interactive = false }: { risk: Risk; on
       </Box>
       <Part
         label="Stability"
-        value={
-          on.capability.stability ? <StabilityMark level={on.capability.stability} feature={on.capability.name} focusable={interactive} size="long" /> : "Draft"
-        }
+        value={<StabilityMark level={on.capability.stability ?? DRAFT.id} feature={on.capability.name} focusable={interactive} size="long" />}
         slider={
           <Slider stops={4} at={on.capability.stability ? STABILITY_LEVEL_IDS.indexOf(on.capability.stability) : -1} label="Prototype, Alpha, Beta, GA" />
         }

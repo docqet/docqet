@@ -215,7 +215,7 @@ export function GapsCell({
   );
 }
 
-/* A capability's level in a list: just its mark, whose popover says what the level means; a draft is the word Draft. */
+/* A capability's level in a list: just its mark, whose popover says what the level means; a draft's has none of it lit. */
 export function LevelMark({ name, level }: { name: string; level: CapabilityLevel }) {
   return <CapabilityStability level={level} name={name} />;
 }

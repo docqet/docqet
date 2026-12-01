@@ -10,7 +10,7 @@ import { NAMES, plural } from "../../components/names";
 import { TechnicalRows } from "../../components/Technical";
 import { PersonaRows } from "../../components/Personas";
 import { ProblemRows } from "../../components/Problems";
-import { levelName } from "../../components/stability/stability";
+import { DRAFT, levelName } from "../../components/stability/stability";
 import { ReadinessMark } from "../../components/Readiness";
 import { areaOfFeature, outcomesOf, builtOn, find, nextLevel, projectName, type Capability, type DocqetState } from "../../state";
 import { ExposureStat } from "../../components/indexParts";
@@ -114,15 +114,7 @@ export function CapabilityPage({ capability, route, ...go }: DocPageProps & { ca
             )}
           </>
         }
-        marks={
-          level ? (
-            <StabilityMark level={level} feature={capability.name} size="extra-long" />
-          ) : (
-            <Box component="span" sx={{ fontSize: 14, fontWeight: 600, color: "text.secondary" }}>
-              Draft
-            </Box>
-          )
-        }
+        marks={<StabilityMark level={level ?? DRAFT.id} feature={capability.name} size="extra-long" />}
         stats={
           <>
             <Stat

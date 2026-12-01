@@ -8,7 +8,7 @@ import Dialog from "@mui/material/Dialog";
 import useMediaQuery from "@mui/material/useMediaQuery";
 import { useTheme, type Theme } from "@mui/material/styles";
 import type { SystemStyleObject } from "@mui/system";
-import { STABILITY, levelColor } from "../stability/stability";
+import { DRAFT, STABILITY, levelColor, type StabilityMarkLevel } from "../stability/stability";
 import { StabilityTrack } from "../stability/StabilityTrack";
 import { ConceptIcon } from "../Concepts";
 import { PersonaIcon } from "../Personas";
@@ -490,13 +490,7 @@ export default function Search({ state, all, onSelect }: { state: DocqetState; a
                           {entry.from ? `${entry.from} · ${entry.context}` : entry.context}
                         </Box>
                       </Box>
-                      {entry.level ? (
-                        <LevelMark level={entry.level} />
-                      ) : entry.level === null ? (
-                        <Box component="span" sx={{ color: "text.disabled" }}>
-                          Draft
-                        </Box>
-                      ) : null}
+                      {entry.level !== undefined ? <LevelMark level={entry.level ?? DRAFT.id} /> : null}
                     </Box>
                   );
                 })}
@@ -607,11 +601,11 @@ function KindIcon({ kind }: { kind: Kind }) {
 }
 
 /* A capability's level in a result, as its mark looks, without a popover of its own. */
-function LevelMark({ level }: { level: Level }) {
+function LevelMark({ level }: { level: StabilityMarkLevel }) {
   return (
     <Box component="span" sx={[{ display: "inline-flex", alignItems: "center", gap: 0.75, fontSize: 12, fontWeight: 500, flex: "none" }, levelColor(level)]}>
       <StabilityTrack level={level} />
-      {STABILITY[level].name}
+      {level === DRAFT.id ? DRAFT.name : STABILITY[level].name}
     </Box>
   );
 }

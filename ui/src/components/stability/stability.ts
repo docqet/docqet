@@ -1,6 +1,6 @@
 import type { Theme } from "@mui/material/styles";
 
-// Stability levels: Prototype, Alpha, Beta, and GA. Each level sets the
+// Stability levels: Prototype, Alpha, Beta, and GA, after Draft. Each level sets the
 // expectation for how stable something is, for the people who use it and the
 // engineers who build on it.
 
@@ -101,23 +101,24 @@ export const STABILITY: Record<StabilityLevelId, StabilityLevel> = {
 export const STABILITY_LEVELS: StabilityLevel[] = STABILITY_LEVEL_IDS.map((id) => STABILITY[id]);
 
 /*
- * Planned comes before the levels: agreed, with no work done yet, so it isn't
- * one and has no stability. It's marked like them, with none of the Track lit,
+ * Draft comes before the levels: a placeholder for an idea, declared with no
+ * work started, so it isn't one and has no stability. It changes nothing and
+ * counts toward nothing. It's marked like them, with none of the Track lit,
  * and in muted text rather than a color of its own, since it has no level to
- * color. A draft, not yet agreed, has no mark at all.
+ * color.
  */
-export const PLANNED = {
-  id: "planned",
-  name: "Planned",
-  fullName: "Planned",
+export const DRAFT = {
+  id: "draft",
+  name: "Draft",
+  fullName: "Draft",
   stability: "Not started",
-  summary: "Agreed, with no work done yet, so it has no stability.",
+  summary: "A placeholder for an idea, with no work started. It claims nothing, so it has no stability yet.",
 } as const;
 
-/** What a stability mark can show: a level, or Planned. */
-export type StabilityMarkLevel = StabilityLevelId | typeof PLANNED.id;
+/** What a stability mark can show: a level, or Draft. */
+export type StabilityMarkLevel = StabilityLevelId | typeof DRAFT.id;
 
-/** The level's position, 1 (Prototype) to 4 (GA), or 0 for Planned. */
+/** The level's position, 1 (Prototype) to 4 (GA), or 0 for Draft. */
 export function stabilityStep(id: StabilityMarkLevel): number {
   return STABILITY_LEVEL_IDS.indexOf(id as StabilityLevelId) + 1;
 }
@@ -127,7 +128,7 @@ export function stabilityStep(id: StabilityMarkLevel): number {
  * (lilac grey, pink, blue and green), in the shade for the color scheme.
  */
 export function levelColor(id: StabilityMarkLevel) {
-  if (id === PLANNED.id) return { color: "text.secondary" };
+  if (id === DRAFT.id) return { color: "text.secondary" };
   return (theme: Theme) => ({ color: theme.vars.palette.stability[id] });
 }
 

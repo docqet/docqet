@@ -1,13 +1,13 @@
 import Box from "@mui/material/Box";
 import { DetailsPopover } from "../popovers/DetailsPopover";
-import { PLANNED, STABILITY, levelColor, type StabilityMarkLevel } from "./stability";
+import { DRAFT, STABILITY, levelColor, type StabilityMarkLevel } from "./stability";
 import { StabilityDetails } from "../popovers/StabilityDetails";
 import { StabilityTrack } from "./StabilityTrack";
 
 export type StabilityMarkSize = "short" | "long" | "extra-long";
 
 export type StabilityMarkProps = {
-  /** A level, or Planned, which has none of the Track lit. */
+  /** A level, or Draft, which has none of the Track lit. */
   level: StabilityMarkLevel;
   /**
    * What the level is on, e.g. "Invoice export", so the popover says
@@ -43,8 +43,8 @@ export type StabilityMarkProps = {
  * Docqet marks GA too, since its whole point is showing where everything stands.
  */
 export function StabilityMark({ level, feature, statement = true, size = "long", focusable = true }: StabilityMarkProps) {
-  const { name, stability } = level === PLANNED.id ? PLANNED : STABILITY[level];
-  const named = level === PLANNED.id ? name : `${name} stability`;
+  const { name, stability } = level === DRAFT.id ? DRAFT : STABILITY[level];
+  const named = level === DRAFT.id ? name : `${name} stability`;
   return (
     <DetailsPopover title={<StabilityDetails level={level} feature={feature} statement={statement} />}>
       <Box

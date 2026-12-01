@@ -24,7 +24,7 @@ export type CapabilityCardProps = {
 
 /*
  * A Capability on its own, in no Feature: its bolt, its name, and its
- * stability as a short mark, or "Draft". One line, cut short, so a few sit
+ * stability as a short mark, a draft's with none of it lit. One line, cut short, so a few sit
  * in a narrow column. Editing and dragging are the app's: `grip` is the
  * handle it's picked up by, and `actions` holds its menu.
  */

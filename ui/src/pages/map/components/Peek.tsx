@@ -17,7 +17,7 @@ import { docHref, type DocKind } from "../../../routes";
 import { InlineMarkdown } from "../../../components/markdown/Markdown";
 import { ExposureMark, GapRiskMark, RiskScore } from "../../../components/risk/RiskScore";
 import { StabilityTrack } from "../../../components/stability/StabilityTrack";
-import { STABILITY, levelColor, type StabilityLevelId } from "../../../components/stability/stability";
+import { DRAFT, STABILITY, levelColor, type StabilityMarkLevel } from "../../../components/stability/stability";
 import { DetailsPopover } from "../../../components/popovers/DetailsPopover";
 import { StabilityDetails } from "../../../components/popovers/StabilityDetails";
 import { STEPS_TAB, StepRows, stepCount } from "../../../components/steps/Steps";
@@ -90,13 +90,7 @@ function summarize(state: DocqetState, at: Pick): Summary | null {
     return {
       name: c.name,
       initiatives: c.initiatives,
-      mark: c.stability ? (
-        <LevelStanding level={c.stability} of={c.name} />
-      ) : (
-        <Box component="span" sx={{ color: "text.disabled" }}>
-          Draft
-        </Box>
-      ),
+      mark: <LevelStanding level={c.stability ?? DRAFT.id} of={c.name} />,
       figures: [
         { label: "Steps", value: stepCount(c.readiness), tab: "steps" },
         { label: "Rules held", value: rules.length ? `${held} / ${rules.length}` : 0, tab: "rules" },
@@ -433,8 +427,8 @@ function Standing({
  * then how stable it is, in a word, under it, all in the level's color. Its
  * popover says what the level means.
  */
-function LevelStanding({ level, of }: { level: StabilityLevelId; of: string }) {
-  const { name, stability } = STABILITY[level];
+function LevelStanding({ level, of }: { level: StabilityMarkLevel; of: string }) {
+  const { name, stability } = level === DRAFT.id ? DRAFT : STABILITY[level];
   return (
     <DetailsPopover hoverOnly title={<StabilityDetails level={level} feature={of} />}>
       <Box
@@ -449,9 +443,7 @@ function LevelStanding({ level, of }: { level: StabilityLevelId; of: string }) {
           component="span"
           sx={{ display: "inline-flex", flexWrap: "wrap", alignItems: "center", columnGap: 0.75, rowGap: "2px", minWidth: 0, fontWeight: 600 }}
         >
-          <Box component="span" sx={{ display: "inline-flex", fontSize: 19 }}>
-            <StabilityTrack level={level} />
-          </Box>
+          <StabilityTrack level={level} />
           {name}
         </Box>
         <strong>{stability}</strong>

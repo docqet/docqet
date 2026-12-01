@@ -5,6 +5,7 @@ import type { Theme } from "@mui/material/styles";
 import type { SystemStyleObject } from "@mui/system";
 import WarningAmberRoundedIcon from "@mui/icons-material/WarningAmberRounded";
 import { ConceptIcon } from "../Concepts";
+import { DRAFT } from "../stability/stability";
 import { StabilityMark } from "../stability/StabilityMark";
 import { Term } from "../term/Term";
 import { CapabilityStability } from "../CapabilityLabel";
@@ -293,11 +294,11 @@ export function CapabilityLink({ capability, tab }: { capability: Capability; ta
 /*
  * A capability's level. In a list, just its mark, whose popover says what
  * the level means; with `named`, its name too, inside the mark so hovering
- * either opens it. A draft is the word Draft, which has no mark.
+ * either opens it. A draft's mark has none of it lit.
  */
 export function LevelName({ level, name, named = false }: { level: CapabilityLevel; name: string; named?: boolean }) {
-  if (!level || !named) return <CapabilityStability level={level} name={name} />;
-  return <StabilityMark level={level} feature={name} size="long" />;
+  if (!named) return <CapabilityStability level={level} name={name} />;
+  return <StabilityMark level={level ?? DRAFT.id} feature={name} size="long" />;
 }
 
 export const MAX_AVATARS = 6;

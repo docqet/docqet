@@ -2,23 +2,14 @@ import Box from "@mui/material/Box";
 import Tooltip from "@mui/material/Tooltip";
 import BoltOutlinedIcon from "@mui/icons-material/BoltOutlined";
 import type { ReactNode } from "react";
-import type { StabilityLevelId, StabilityMarkLevel } from "./stability/stability";
+import { DRAFT, type StabilityLevelId, type StabilityMarkLevel } from "./stability/stability";
 import { StabilityMark } from "./stability/StabilityMark";
 import { DetailsPopover } from "./popovers/DetailsPopover";
 import { Grip } from "./Grip";
 
-/*
- * A Capability's stability: its short mark, with none of it lit for Planned, or
- * "Draft" for one not yet agreed, which has no mark.
- */
+/* A Capability's stability: its short mark, with none of it lit for a draft, null here. */
 export function CapabilityStability({ name, level, focusable = true }: { name: string; level: StabilityMarkLevel | null; focusable?: boolean }) {
-  return level ? (
-    <StabilityMark level={level} feature={name} focusable={focusable} size="short" />
-  ) : (
-    <Box component="span" sx={{ fontSize: 12.5, color: "text.secondary" }}>
-      Draft
-    </Box>
-  );
+  return <StabilityMark level={level ?? DRAFT.id} feature={name} focusable={focusable} size="short" />;
 }
 
 const nameStyle = {

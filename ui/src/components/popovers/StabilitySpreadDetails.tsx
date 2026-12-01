@@ -3,7 +3,7 @@ import type { CapabilityLevel } from "../../state";
 import { DetailsCard, DetailsEyebrow } from "./DetailsPopover";
 import { StabilityTrack } from "../stability/StabilityTrack";
 import { SpreadSwatch, StabilitySpreadBar, levelTone, spreadOf } from "../stability/StabilitySpread";
-import { levelName } from "../stability/stability";
+import { DRAFT, levelName } from "../stability/stability";
 
 export function StabilitySpreadDetails({ levels, of }: { levels: CapabilityLevel[]; of: string }) {
   return (
@@ -20,7 +20,7 @@ export function StabilitySpreadDetails({ levels, of }: { levels: CapabilityLevel
               sx={{ display: "inline-flex", alignItems: "center", gap: 0.75, fontWeight: 600, color: level ? levelTone(level) : "text.secondary" }}
             >
               <SpreadSwatch color={level ? levelTone(level) : undefined} draft={!level} />
-              {level ? <StabilityTrack level={level} /> : null}
+              <StabilityTrack level={level ?? DRAFT.id} />
               {levelName(level)}
             </Box>
             <Box component="span" sx={{ fontWeight: 650, fontVariantNumeric: "tabular-nums", color: level ? levelTone(level) : "text.primary" }}>

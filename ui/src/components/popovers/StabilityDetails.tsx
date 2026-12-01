@@ -1,9 +1,9 @@
 import Box from "@mui/material/Box";
 import { DetailsCard, DetailsEyebrow } from "./DetailsPopover";
-import { PLANNED, STABILITY, STABILITY_LEVEL_IDS, levelColor, stabilityStep, type StabilityMarkLevel } from "../stability/stability";
+import { DRAFT, STABILITY, STABILITY_LEVEL_IDS, levelColor, stabilityStep, type StabilityMarkLevel } from "../stability/stability";
 
 export type StabilityDetailsProps = {
-  /** A level, or Planned, which sits before them all with no box lit. */
+  /** A level, or Draft, which sits before them all with no box lit. */
   level: StabilityMarkLevel;
   /**
    * What the level is on, e.g. "Invoice export". Given, the popover says
@@ -74,8 +74,8 @@ function LevelBoxes({ level }: { level: StabilityMarkLevel }) {
  * is. It's the content of StabilityMark's popover, and draws its own card there.
  */
 export function StabilityDetails({ level, feature, statement = true, card = true }: StabilityDetailsProps) {
-  const planned = level === PLANNED.id;
-  const { fullName, stability, summary } = planned ? PLANNED : STABILITY[level];
+  const draft = level === DRAFT.id;
+  const { fullName, stability, summary } = draft ? DRAFT : STABILITY[level];
   const says = Boolean(feature) && statement;
   return (
     <DetailsCard card={card}>
@@ -109,7 +109,7 @@ export function StabilityDetails({ level, feature, statement = true, card = true
           <Box component="strong" sx={{ fontWeight: 600 }}>
             {feature}
           </Box>{" "}
-          is {planned ? fullName : `in ${fullName}`}.
+          is {draft ? "a draft" : `in ${fullName}`}.
         </Box>
       ) : null}
       <Box sx={{ mt: says ? 0.75 : 1.5 }}>{summary}</Box>
@@ -123,8 +123,8 @@ export function StabilityDetails({ level, feature, statement = true, card = true
           color: "text.secondary",
         }}
       >
-        Stability is how much something will still change, and how far you can rely on it today. It moves up from Prototype through Alpha and Beta to General
-        Availability as it&rsquo;s proven in real use.
+        Stability is how much something will still change, and how far you can rely on it today. It starts at Draft, a placeholder for an idea, and moves up
+        from Prototype through Alpha and Beta to General Availability as it&rsquo;s proven in real use.
       </Box>
     </DetailsCard>
   );

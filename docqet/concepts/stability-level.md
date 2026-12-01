@@ -49,13 +49,14 @@ What each level generally expects, quality by quality, is in the
 
 ## Drafts
 
-A capability declared but not started yet is a **draft**, such as the
+A capability declared but not started yet is a **draft**: a placeholder
+for an idea, such as the
 [waitlist](../../examples/hotel-bookings/docqet/capabilities/waitlist.md)
 or
 [refunds](../../examples/hotel-billing/docqet/capabilities/refunds.md).
 It isn't a level: it claims nothing, in the stability rubric or anywhere else,
-and counts toward no maturity or readiness. Readers show it as the word
-Draft, with no level's mark.
+and counts toward no maturity or readiness. Readers mark it as Draft, below
+Prototype, with none of the four levels filled.
 
 ## Lifecycle
 

@@ -12,7 +12,7 @@ import type { SystemStyleObject } from "@mui/system";
 import { RingGlyph } from "../../components/maturity/RingGlyph";
 import { RiskRing } from "../../components/risk/RiskRing";
 import { MATURITY_BANDS, MATURITY_LEVELS } from "../../components/maturity/maturity";
-import { STABILITY, STABILITY_LEVEL_IDS, levelColor, type StabilityLevelId } from "../../components/stability/stability";
+import { DRAFT, STABILITY, STABILITY_LEVEL_IDS, levelColor, type StabilityLevelId } from "../../components/stability/stability";
 import { StabilityMark } from "../../components/stability/StabilityMark";
 import { TERMS, type TermId } from "../../components/term/terms";
 import { sectionHref, type Route } from "../../routes";
@@ -160,10 +160,13 @@ function Levels() {
       >
         <Box sx={cardGridSx()}>
           <Box component="article" id="draft" sx={cardSx}>
-            <Box component="h3" sx={{ color: "text.secondary" }}>
-              Draft
-            </Box>
-            <p>Declared and not started. It has no level, so it claims nothing in the rubric, or anything else, and counts toward no maturity or readiness.</p>
+            <h3>
+              <StabilityMark level={DRAFT.id} size="extra-long" statement={false} />
+            </h3>
+            <p>
+              A placeholder for an idea, declared and not started. It has no level, so it claims nothing in the rubric, or anything else, and counts toward no
+              maturity or readiness.
+            </p>
           </Box>
           {STABILITY_LEVEL_IDS.map((id) => {
             const level = STABILITY[id];

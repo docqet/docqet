@@ -219,7 +219,8 @@ decisions and tradeoffs.
   tradeoff's page shows its drawback beside its benefit, or that no benefit
   is written down, the expected outcomes it falls short of on purpose, any
   open decision that reopens it, and where the code marks it.
-- **Drafts** show as the word Draft, with no mark, and count toward no
+- **Drafts** are placeholders for ideas, marked Draft with none of the
+  stability mark's four squares filled, in muted text. They count toward no
   maturity or readiness.
 - **The stability rubric** marks each outcome not met (a gap affects it), not met by
   choice (a tradeoff affects it), open (a decision affects it), met with evidence (a mechanism or component the capability is
