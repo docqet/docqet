@@ -1,33 +1,20 @@
 // docqet:implements capability:overview
-import Box from "@mui/material/Box";
 import { ConceptChips } from "../../components/Concepts";
-import { MORE_ABOUT } from "../../components/markdown/Markdown";
-import { StabilitySpread } from "../../components/stability/StabilitySpread";
 import { Term } from "../../components/term/Term";
-import { plural } from "../../components/names";
-import { PersonaRows } from "../../components/Personas";
 import { initiativesOf } from "../../components/Initiatives";
 import { featureConcepts, find, type DocqetState, type Feature } from "../../state";
-import { ExposureStat, MaturityStat } from "../../components/indexParts";
+import { MaturityStat } from "../../components/indexParts";
 import { type Route } from "../../routes";
-import { Empty, Section, Stat, Tabs, currentTab, type TabDef } from "../../components/shell/layout";
-import { type DocPageProps } from "../../components/doc/DocPage";
-import { tabHref } from "../../components/doc/DocPage";
+import { Empty, Section, Tabs, currentTab, type TabDef } from "../../components/shell/layout";
+import { AreaCrumb, DocHeader, DocView, SectionCrumb, TrailSep, docGo, type DocPageProps } from "../../components/doc/DocPage";
 import { openAcross, OpenTab } from "../../components/doc/Open";
-import { StepsList, StepsStat, STEPS_TAB, stepCount } from "../../components/steps/Steps";
-import { DocView } from "../../components/doc/DocPage";
-import { DocHeader } from "../../components/doc/DocPage";
-import { AreaCrumb } from "../../components/doc/DocPage";
-import { Avatars } from "../../components/doc/DocPage";
-import { Sources } from "../../components/doc/About";
-import { hasBody } from "../../components/doc/About";
-import { Bodies } from "../../components/doc/About";
-import { ReadinessStat } from "../../components/doc/ReadinessParts";
+import { StepsList, STEPS_TAB, stepCount } from "../../components/steps/Steps";
+import { ABOUT_TAB, About } from "../../components/doc/About";
 import { DecidedTab } from "../../components/doc/DecidedTab";
 import { CapabilityTable } from "../../components/doc/CapabilityTable";
-import { StandingSummary } from "../../components/doc/RuleTable";
 import { Missing } from "../../components/doc/Missing";
-import { docGo, lineSx } from "../../components/doc/DocPage";
+import { DocBody, RelatedGroup, problemsOfCapabilities, relatedInitiatives, relatedPersonas, relatedProblems } from "../../components/doc/Related";
+import { ExposureFigure, ExposureWhy, MaturityWhy, ReadinessFigure, ReadinessWhy, WhySection, whyHref } from "../../components/doc/Standing";
 
 /* A feature's page, or what shows when it isn't in the projects showing. */
 export default function FeatureView({ state, id, route }: { state: DocqetState; id: string; route: Route }) {
@@ -37,44 +24,46 @@ export default function FeatureView({ state, id, route }: { state: DocqetState; 
 }
 
 /*
- * A feature: what it is, how mature and how ready, with what would make it
- * more ready, then its capabilities, its steps and what's open across them, who it
- * serves, what it's decided, and its body.
+ * A feature, laid out as every doc page is: where it sits, its name and
+ * sentence, and where it stands, readiness, maturity and exposure, each
+ * saying in a few words what causes it; beside its tabs, what it's related
+ * to; its first tab what it is and why it stands where it does; then its
+ * capabilities, its steps, and what it's decided.
  */
 export function FeaturePage({ feature, route, ...go }: DocPageProps & { feature: Feature }) {
-  const { state, onOpen, onConcept } = go;
+  const { state, onConcept } = go;
   const capabilities = feature.capabilities.flatMap((id) => find(state.capabilities, id) ?? []);
   const concepts = featureConcepts(state, feature);
   const personas = state.personas.filter((p) => p.features.includes(feature.id));
   const readiness = feature.readiness;
   const open = openAcross(capabilities, readiness, { kind: "feature", doc: feature });
   const decided = feature.tradeoffs.length;
+  const best = readiness.steps[0] ?? null;
   const tabs: TabDef[] = [
+    ABOUT_TAB,
     { id: "overview", label: "Overview" },
     { id: "capabilities", label: "Capabilities", term: "capability" as const, count: capabilities.length },
     { id: STEPS_TAB, label: "Steps", term: "step" as const, count: stepCount(readiness) || undefined },
-    ...(personas.length ? [{ id: "personas", label: "Personas", term: "persona" as const, count: personas.length }] : []),
-    ...(decided ? [{ id: "decided", label: "Decided", count: decided }] : []),
-    ...(hasBody(feature) ? [{ id: "about", label: "About" }] : []),
+    ...(decided ? [{ id: "decided", label: "Decided not to build", term: "tradeoff" as const, count: decided }] : []),
   ];
   const tab = currentTab(route, tabs);
+  const first = tab === "overview";
   return (
     <DocView title={feature.name} route={route}>
       <DocHeader
         state={state}
         kind="feature"
         doc={feature}
-        initiatives={initiativesOf(state, capabilities)}
-        trail={feature.area ? <AreaCrumb state={state} id={feature.area} /> : <span>In no area</span>}
+        trail={
+          <>
+            <SectionCrumb section="features" label="Features" />
+            <TrailSep />
+            {feature.area ? <AreaCrumb state={state} id={feature.area} /> : <span>In no area</span>}
+          </>
+        }
         stats={
           <>
-            <Stat
-              label="Capabilities"
-              term="capability"
-              value={capabilities.length || "None"}
-              note={<StabilitySpread levels={capabilities.map((c) => c.stability)} of={feature.name} inButton />}
-              href={tabHref("capabilities")}
-            />
+            <ReadinessFigure readiness={readiness} of={`Readiness of ${feature.name}`} href={whyHref(first, "readiness")} />
             <MaturityStat
               maturity={feature.maturity}
               band={feature.band}
@@ -82,83 +71,60 @@ export function FeaturePage({ feature, route, ...go }: DocPageProps & { feature:
               count={capabilities.filter((c) => c.stability).length}
               spread={capabilities.map((c) => c.stability)}
               of={feature.name}
+              href={whyHref(first, "maturity")}
             />
-            <ExposureStat exposure={feature.exposure} risk={feature.readiness.gaps} decisions={feature.readiness.decisions} of={feature.name} />
-            <ReadinessStat readiness={readiness} tab="overview" of={`Readiness of ${feature.name}`} />
-            <StepsStat readiness={readiness} />
-            <Stat
-              label="Serves"
-              value={personas.length ? <Avatars personas={personas} /> : "Nobody yet"}
-              note={personas.length ? plural(personas.length, "persona", "personas") : "No capability names a persona"}
-              href={personas.length ? tabHref("personas") : undefined}
-            />
-            {feature.tradeoffs.length ? (
-              <Stat label="Decided not to build" term="tradeoff" value={feature.tradeoffs.length} note="Left out on purpose" href={tabHref("decided")} />
-            ) : null}
+            <ExposureFigure readiness={readiness} exposure={feature.exposure} of={feature.name} href={whyHref(first, "exposure")} />
           </>
         }
       />
-      <Tabs tabs={tabs} current={tab} />
-      {tab === "overview" ? (
-        <>
-          <Sources {...go} kind="feature" doc={feature} title="What it is" />
-          <Section title="Where it stands">
-            {capabilities.length ? (
-              <StandingSummary state={state} capabilities={capabilities} all={tabHref("capabilities")} />
-            ) : (
-              <Box component="p" sx={lineSx}>
-                No capabilities yet.
-              </Box>
-            )}
-          </Section>
-          {concepts.length ? (
-            <Section
-              title={
-                <>
-                  <Term id="concept">Concepts</Term> its capabilities use
-                </>
-              }
-              count={concepts.length}
-            >
-              <ConceptChips concepts={concepts} onOpen={onConcept} />
+      <DocBody
+        related={
+          <>
+            <RelatedGroup label="Serves" term="persona" items={relatedPersonas(personas)} empty="Nobody yet" />
+            <RelatedGroup label="Solves" term="problem" items={relatedProblems(problemsOfCapabilities(state, capabilities))} empty="No problem yet" />
+            {concepts.length ? (
+              <RelatedGroup label="Uses" term="concept">
+                <ConceptChips concepts={concepts} onOpen={onConcept} />
+              </RelatedGroup>
+            ) : null}
+            <RelatedGroup label="Initiatives" term="initiative" items={relatedInitiatives(state, initiativesOf(state, capabilities))} />
+          </>
+        }
+      >
+        <Tabs tabs={tabs} current={tab} />
+        {tab === "about" ? (
+          <About {...go} kind="feature" doc={feature} />
+        ) : tab === "overview" ? (
+          <>
+            <WhySection>
+              <ReadinessWhy readiness={readiness} best={best} />
+              <MaturityWhy capabilities={capabilities} />
+              <ExposureWhy readiness={readiness} exposure={feature.exposure} />
+            </WhySection>
+          </>
+        ) : tab === "capabilities" ? (
+          capabilities.length ? (
+            <Section title={<Term id="capability">Capabilities</Term>} count={capabilities.length}>
+              <CapabilityTable state={state} capabilities={capabilities} />
             </Section>
-          ) : null}
-        </>
-      ) : tab === "capabilities" ? (
-        capabilities.length ? (
-          <Section title={<Term id="capability">Capabilities</Term>} count={capabilities.length}>
-            <CapabilityTable state={state} capabilities={capabilities} />
-          </Section>
+          ) : (
+            <Empty>A part the software doesn't have yet.</Empty>
+          )
+        ) : tab === STEPS_TAB ? (
+          <>
+            <StepsList state={state} readiness={readiness} forRef={`feature:${feature.id}`} here={feature} />
+            <OpenTab {...go} open={open} here={feature} />
+          </>
         ) : (
-          <Empty>A part the software doesn't have yet.</Empty>
-        )
-      ) : tab === STEPS_TAB ? (
-        <>
-          <StepsList state={state} readiness={readiness} forRef={`feature:${feature.id}`} here={feature} />
-          <OpenTab {...go} open={open} here={feature} />
-        </>
-      ) : tab === "personas" ? (
-        <Section
-          title="Who it serves"
-          term="persona"
-          count={personas.length}
-          note="How ready it is for each, from the levels of its capabilities that serve them."
-        >
-          <PersonaRows state={state} personas={personas} feature={feature} onOpen={onOpen} />
-        </Section>
-      ) : tab === "decided" ? (
-        <DecidedTab
-          {...go}
-          doc={feature}
-          tradeoffs={feature.tradeoffs}
-          tradeoffTitle="Decided not to build"
-          tradeoffNote="Left out on purpose, each with the benefit and drawback of leaving it out."
-        />
-      ) : (
-        <Section title={MORE_ABOUT}>
-          <Bodies {...go} doc={feature} />
-        </Section>
-      )}
+          <DecidedTab
+            {...go}
+            doc={feature}
+            tradeoffs={feature.tradeoffs}
+            tradeoffTitle="Decided not to build"
+            tradeoffNote="Left out on purpose, each with the benefit and drawback of leaving it out."
+          />
+        )}
+      </DocBody>
     </DocView>
   );
 }

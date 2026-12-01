@@ -7,45 +7,54 @@ import CodeRoundedIcon from "@mui/icons-material/CodeRounded";
 import FactCheckOutlinedIcon from "@mui/icons-material/FactCheckOutlined";
 import RuleRoundedIcon from "@mui/icons-material/RuleRounded";
 import WarningAmberRoundedIcon from "@mui/icons-material/WarningAmberRounded";
-import { ConceptIcon } from "../../components/Concepts";
+import { ConceptChips } from "../../components/Concepts";
 import { RULE_STANDING_LABELS, plural } from "../../components/names";
-import { Facets, facets, type Go } from "../../components/Fields";
 import { CapabilityStability } from "../../components/CapabilityLabel";
-import { Body, Excerpt } from "../../components/markdown/Markdown";
+import { Excerpt } from "../../components/markdown/Markdown";
 import { StandingMark } from "../../components/standing/StandingMark";
 import { Term } from "../../components/term/Term";
-import { docHref, navigate, sectionHref, type Route } from "../../routes";
-import { Empty, PageHeader, Section, Stat, Tabs, View, currentTab, type TabDef } from "../../components/shell/layout";
+import { ProjectIcon } from "../../components/shell/ProductPicker";
+import { docHref, type Route } from "../../routes";
+import { Empty, PageHeader, Section, Stat, Tabs, currentTab, type TabDef } from "../../components/shell/layout";
 import { byFeature, contradictionsOf, find, gapsById, projectName, type Capability, type DocqetState, type Rule } from "../../state";
+import { Crumb, DocView, SectionCrumb, TrailSep, docGo, faintSx, tabHref, type DocGo } from "../../components/doc/DocPage";
+import { ABOUT_TAB, About } from "../../components/doc/About";
+import {
+  DocBody,
+  RelatedGroup,
+  areasOfFeatures,
+  featuresOfCapabilities,
+  relatedAreas,
+  relatedConstraints,
+  relatedFeatures,
+  relatedInitiatives,
+} from "../../components/doc/Related";
 /* EvidenceList's rules, until it's styled in place. */
 import { EvidenceList } from "../../components/doc/EvidenceList";
 import { Missing } from "../../components/doc/Missing";
 import { InitiativeTags, initiativesOf } from "../../components/Initiatives";
-import { ConstraintRows } from "../../components/Constraints";
 
-/*
- * One rule's page: what must always hold, and does it? Its header says what
- * it is and, in figures, how many capabilities follow it and how many hold
- * to it. Its tabs say where it applies, with the constraints it respects
- * first, if any, the evidence that it holds, the concepts it's in the words
- * of, and more about it.
- */
+/* A rule's page, or what shows when it isn't in the projects showing. */
 export default function RulePage({ state, id, route }: { state: DocqetState; id: string; route: Route }) {
   const rule = find(state.rules, id);
   if (!rule) return <Missing kind="rule" id={id} />;
-  return <RuleView state={state} rule={rule} route={route} />;
+  return <RuleView rule={rule} route={route} {...docGo(state)} />;
 }
 
-/* Where links in Markdown go from a doc page: to the page of what they name. */
-export const pageGo = (state: DocqetState): Go => ({
-  state,
-  onConcept: (id) => navigate(docHref("concept", id)),
-  onPick: (pick) => navigate(docHref(pick.kind, pick.id)),
-});
-
-function RuleView({ state, rule, route }: { state: DocqetState; rule: Rule; route: Route }) {
-  const go = pageGo(state);
+/*
+ * A rule, laid out as every doc page is: what must always hold, and does
+ * it? First where it sits in the language, its name and sentence, and
+ * whether the capabilities that follow it hold to it, each figure saying in
+ * a few words why. Then, beside its tabs, what it's related to: the
+ * concepts it's in the words of, the constraints it respects, the features
+ * and areas of the capabilities that follow it, and their initiatives. Its
+ * first tab is what it is, its fields and body; the rest are where it
+ * applies and the evidence that it holds.
+ */
+function RuleView({ rule, route, ...go }: DocGo & { rule: Rule; route: Route }) {
+  const { state, onConcept } = go;
   const following = rule.capabilities.flatMap((id) => find(state.capabilities, id) ?? []);
+  const features = featuresOfCapabilities(state, following);
   const notHeld = following.filter((c) => rule.standings[c.id] === "gap");
   const held = following.length - notHeld.length;
   const withEvidence = following.filter((c) => rule.standings[c.id] === "evidence").length;
@@ -53,44 +62,23 @@ function RuleView({ state, rule, route }: { state: DocqetState; rule: Rule; rout
   const respects = rule.respects.flatMap((cid) => find(state.constraints, cid) ?? []);
   const places = rule.evidence.verifies.length + rule.evidence.implements.length;
   const written = rule.from.filter((f) => f.body.trim());
-  const several = rule.from.length > 1;
-  const findings = contradictionsOf(state, "rule", rule.id);
   const description = rule.from.find((f) => f.description?.trim())?.description;
 
   const tabs: TabDef[] = [
+    ABOUT_TAB,
     { id: "applies", label: "Applies to", count: following.length },
     { id: "evidence", label: <Term id="evidence" />, count: places },
-    ...(concepts.length ? [{ id: "concepts", label: <Term id="concept">Concepts</Term>, count: concepts.length }] : []),
-    ...(written.length ? [{ id: "about", label: "About" }] : []),
   ];
   const tab = currentTab(route, tabs);
-  const fielded = rule.from.filter((f) => facets("rule", f, go).length);
 
   return (
-    <View title={rule.name}>
-      <PageHeader
-        trail={
-          <>
-            <a href={sectionHref("language", { tab: "rules" })}>Language</a>
-            <InitiativeTags state={state} ids={initiativesOf(state, following)} />
-          </>
-        }
-        kind={
-          <>
-            <RuleRoundedIcon sx={{ fontSize: 18, color: "text.secondary" }} />
-            <Term id="rule" />
-          </>
-        }
-        title={rule.name}
+    <DocView title={rule.name} route={route}>
+      <RuleHeader
+        state={state}
+        rule={rule}
         lede={description ?? (written.length ? <Excerpt text={written[0].body} lines={3} /> : undefined)}
         stats={
           <>
-            <Stat
-              label="Followed by"
-              value={plural(following.length, "capability", "capabilities")}
-              note={following.length ? `In ${plural(byFeature(state, rule.capabilities).length, "feature", "features")}` : "Nothing follows it yet"}
-              href={docHref("rule", rule.id)}
-            />
             <Stat
               label="Held"
               value={following.length ? `${held} of ${following.length}` : "—"}
@@ -104,26 +92,84 @@ function RuleView({ state, rule, route }: { state: DocqetState; rule: Rule; rout
                       : "On trust: nothing points at it as evidence"
               }
               tone={following.length && !notHeld.length ? "ok" : undefined}
-              href={docHref("rule", rule.id)}
+              href={following.length ? tabHref("applies") : undefined}
             />
             <Stat
               label="Not held"
               value={notHeld.length}
               note={notHeld.length ? `A gap says so in ${plural(notHeld.length, "capability", "capabilities")}` : "No gap names it"}
               tone={notHeld.length ? "warn" : undefined}
-              href={docHref("rule", rule.id)}
-            />
-            <Stat
-              label="Evidence"
-              term="evidence"
-              value={plural(places, "place", "places")}
-              note={places ? `${rule.evidence.verifies.length} verify · ${rule.evidence.implements.length} implement` : "Optional: it holds on trust"}
-              href={docHref("rule", rule.id, "evidence")}
+              href={notHeld.length ? tabHref("applies") : undefined}
             />
           </>
         }
       />
+      <DocBody
+        related={
+          <>
+            {concepts.length ? (
+              <RelatedGroup label="Uses" term="concept">
+                <ConceptChips concepts={concepts} onOpen={onConcept} />
+              </RelatedGroup>
+            ) : null}
+            <RelatedGroup label="Respects" term="constraint" items={relatedConstraints(respects)} />
+            <RelatedGroup label="Features" term="feature" items={relatedFeatures(features)} />
+            <RelatedGroup label="Areas" term="area" items={relatedAreas(areasOfFeatures(state, features))} />
+            <RelatedGroup label="Initiatives" term="initiative" items={relatedInitiatives(state, initiativesOf(state, following))} />
+          </>
+        }
+      >
+        <Tabs tabs={tabs} current={tab} />
+        {tab === "about" ? (
+          <About {...go} kind="rule" doc={rule} />
+        ) : tab === "applies" ? (
+          <AppliesTo state={state} rule={rule} />
+        ) : (
+          <RuleEvidence state={state} rule={rule} />
+        )}
+      </DocBody>
+    </DocView>
+  );
+}
 
+/*
+ * The top of a rule's page, as DocHeader lays out every other doc's: a
+ * rule isn't one of DocHeader's kinds, so it's laid out here the same way.
+ * Its trail, Language then Rules, and its project where only one defines
+ * it; its kind, name and sentence; its figures; and any contradictions, as
+ * a callout under it.
+ */
+function RuleHeader({ state, rule, lede, stats }: { state: DocqetState; rule: Rule; lede: ReactNode; stats: ReactNode }) {
+  const findings = contradictionsOf(state, "rule", rule.id);
+  const project = rule.from.length === 1 && state.projects.length > 1 ? projectName(state, rule.from[0].project) : null;
+  return (
+    <>
+      <PageHeader
+        trail={
+          <>
+            <SectionCrumb section="language" label="Language" />
+            <TrailSep />
+            <SectionCrumb section="language" label="Rules" tab="rules" />
+            {project ? (
+              <>
+                <Box component="span" sx={faintSx}>
+                  ·
+                </Box>
+                <Crumb icon={<ProjectIcon size={14} />}>{project}</Crumb>
+              </>
+            ) : null}
+          </>
+        }
+        kind={
+          <>
+            <RuleRoundedIcon sx={{ fontSize: 18, color: "text.secondary" }} />
+            <Term id="rule" />
+          </>
+        }
+        title={rule.name}
+        lede={lede}
+        stats={stats}
+      />
       {findings.map((p) => (
         <Box
           component="p"
@@ -133,82 +179,23 @@ function RuleView({ state, rule, route }: { state: DocqetState; rule: Rule; rout
             alignItems: "flex-start",
             gap: 1,
             mt: -1,
-            mb: 2,
+            mb: 2.5,
             px: 1.5,
             py: 1.25,
-            fontSize: 13.5,
+            fontSize: 13,
+            lineHeight: 1.45,
             color: "warning.main",
-            bgcolor: (t) => `color-mix(in srgb, ${t.vars.palette.warning.main} 8%, transparent)`,
+            bgcolor: (t) => `color-mix(in srgb, ${t.vars.palette.warning.main} 9%, transparent)`,
+            border: 1,
+            borderColor: (t) => `color-mix(in srgb, ${t.vars.palette.warning.main} 30%, transparent)`,
             borderRadius: "8px",
           }}
         >
-          <WarningAmberRoundedIcon sx={{ fontSize: 17, flex: "none" }} />
+          <WarningAmberRoundedIcon sx={{ fontSize: 17, flex: "none", mt: "1px" }} />
           {p.message}
         </Box>
       ))}
-
-      {fielded.length ? (
-        <Box sx={{ display: "flex", flexDirection: "column", gap: 1.5, mb: 2 }}>
-          {fielded.map((f, i) => (
-            <div key={i}>
-              {several ? <Source>{projectName(state, f.project)}</Source> : null}
-              <Facets items={facets("rule", f, go)} />
-            </div>
-          ))}
-        </Box>
-      ) : null}
-
-      <Tabs tabs={tabs} current={tab} />
-
-      {tab === "applies" ? (
-        <>
-          {respects.length ? (
-            <Section title="Respects" term="constraint" count={respects.length} note="What it keeps to that nobody here chose.">
-              <ConstraintRows constraints={respects} />
-            </Section>
-          ) : null}
-          <AppliesTo state={state} rule={rule} />
-        </>
-      ) : tab === "evidence" ? (
-        <RuleEvidence state={state} rule={rule} />
-      ) : tab === "concepts" ? (
-        <Box component="ul" sx={listSx}>
-          {concepts.map((c) => (
-            <Box component="li" key={c.id} sx={rowSx}>
-              <ConceptIcon size={16} />
-              <Box component="span" sx={rowMainSx}>
-                <Box component="a" href={docHref("concept", c.id)} sx={nameSx}>
-                  {c.name}
-                </Box>
-                {c.description ? (
-                  <Box component="span" sx={rowNoteSx}>
-                    {c.description}
-                  </Box>
-                ) : null}
-              </Box>
-            </Box>
-          ))}
-        </Box>
-      ) : (
-        <Box sx={{ display: "flex", flexDirection: "column", gap: 2.5, maxWidth: 760 }}>
-          {written.map((f, i) => (
-            <div key={i}>
-              {several ? <Source>{projectName(state, f.project)}</Source> : null}
-              <Body from={f} go={go} limit={2000} />
-            </div>
-          ))}
-        </Box>
-      )}
-    </View>
-  );
-}
-
-/* Which project a part of the rule comes from, where more than one says something about it. */
-function Source({ children }: { children: ReactNode }) {
-  return (
-    <Box component="span" sx={{ display: "block", mb: 0.75, fontSize: 12, fontWeight: 600, color: "text.disabled" }}>
-      {children}
-    </Box>
+    </>
   );
 }
 
@@ -260,6 +247,7 @@ function AppliesTo({ state, rule }: { state: DocqetState; rule: Rule }) {
   );
 }
 
+/* One capability that follows the rule: whether it holds to it, its level and initiatives, and any gap that says it doesn't hold yet. */
 function Follower({ state, rule, capability }: { state: DocqetState; rule: Rule; capability: Capability }) {
   const standing = rule.standings[capability.id];
   const gaps = gapsById(

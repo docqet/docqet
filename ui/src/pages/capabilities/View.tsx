@@ -2,37 +2,31 @@
 import Box from "@mui/material/Box";
 import { StabilityRubric } from "./components/Rubric";
 import { ConceptChips } from "../../components/Concepts";
-import { MORE_ABOUT } from "../../components/markdown/Markdown";
 import { STABILITY } from "../../components/stability/stability";
 import { StabilityMark } from "../../components/stability/StabilityMark";
 import { Term } from "../../components/term/Term";
-import { NAMES, plural } from "../../components/names";
-import { TechnicalRows } from "../../components/Technical";
-import { PersonaRows } from "../../components/Personas";
-import { ProblemRows } from "../../components/Problems";
+import { NAMES } from "../../components/names";
 import { DRAFT, levelName } from "../../components/stability/stability";
-import { ReadinessMark } from "../../components/Readiness";
 import { areaOfFeature, outcomesOf, builtOn, find, nextLevel, projectName, type Capability, type DocqetState } from "../../state";
-import { ExposureStat } from "../../components/indexParts";
+import { CapabilityWhy } from "./components/Why";
+import { ExposureFigure, ReadinessFigure, whyHref } from "../../components/doc/Standing";
+import { DocBody, RelatedGroup, relatedInitiatives, relatedPersonas, relatedProblems, relatedTechnical } from "../../components/doc/Related";
 import { docHref, type Route } from "../../routes";
 import { Section, Stat, Tabs, currentTab, type TabDef } from "../../components/shell/layout";
 import { type DocPageProps } from "../../components/doc/DocPage";
-import { tabHref } from "../../components/doc/DocPage";
 import { openAcross, OpenTab } from "../../components/doc/Open";
-import { StepsList, StepsStat, STEPS_TAB, stepCount, stepWords } from "../../components/steps/Steps";
+import { StepsList, STEPS_TAB, stepCount } from "../../components/steps/Steps";
 import { DocView } from "../../components/doc/DocPage";
 import { DocHeader } from "../../components/doc/DocPage";
 import { AreaCrumb } from "../../components/doc/DocPage";
 import { ProjectIcon } from "../../components/shell/ProductPicker";
 import { LevelName } from "../../components/doc/DocPage";
-import { Sources } from "../../components/doc/About";
-import { hasBody } from "../../components/doc/About";
-import { Bodies } from "../../components/doc/About";
+import { ABOUT_TAB, About } from "../../components/doc/About";
 import { DecidedTab } from "../../components/doc/DecidedTab";
 import { RuleTable } from "../../components/doc/RuleTable";
 import { EvidencePair } from "../../components/doc/EvidencePair";
 import { Missing } from "../../components/doc/Missing";
-import { docGo, cardSx, Crumb, faintSx, levelsSx, lineSx } from "../../components/doc/DocPage";
+import { docGo, Crumb, levelsSx, SectionCrumb, TrailSep } from "../../components/doc/DocPage";
 
 /* A capability's page, or what shows when it isn't in the projects showing. */
 export default function CapabilityView({ state, id, route }: { state: DocqetState; id: string; route: Route }) {
@@ -42,12 +36,17 @@ export default function CapabilityView({ state, id, route }: { state: DocqetStat
 }
 
 /*
- * A capability: what it does and where it stands, then its steps, the
- * rules it follows, what its level expects, how it's built,
- * what's been decided, and its body.
+ * A capability, laid out as every doc page is. First the thing itself:
+ * where it sits, from its section down through its area and feature, its
+ * name, what it does in a sentence, and where it stands, readiness,
+ * stability and exposure, each saying in a few words what causes it. Then,
+ * beside its tabs, always in sight, what it's related to. Its first tab is
+ * what it is, its fields and body, and why it stands where it does; the
+ * rest are what's under it: its steps, rules, rubric, evidence and what's
+ * been decided.
  */
 export function CapabilityPage({ capability, route, ...go }: DocPageProps & { capability: Capability }) {
-  const { state, onOpen, onConcept } = go;
+  const { state, onConcept } = go;
   const concepts = capability.concepts.flatMap((id) => find(state.concepts, id) ?? []);
   const rules = capability.rules.flatMap((id) => find(state.rules, id) ?? []);
   const personas = capability.personas.flatMap((id) => find(state.personas, id) ?? []);
@@ -68,25 +67,26 @@ export function CapabilityPage({ capability, route, ...go }: DocPageProps & { ca
   const readiness = capability.readiness;
   const open = openAcross([capability], readiness);
   const decided = capability.tradeoffs.length;
-  const ruleCount = (s: "gap" | "evidence" | "trust") => rules.filter((r) => capability.ruleStandings[r.id] === s).length;
+  const notHeld = rules.filter((r) => capability.ruleStandings[r.id] === "gap").length;
   /* What would make it more ready: the step that would add most, and nothing asked of a draft. */
   const best = level ? (readiness.steps[0] ?? null) : null;
+  const met = counts ? counts.count - counts.notMet - counts.byChoice - counts.open : 0;
 
   const tabs: TabDef[] = [
+    ABOUT_TAB,
     { id: "overview", label: "Overview" },
     { id: STEPS_TAB, label: "Steps", term: "step" as const, count: stepCount(readiness) || undefined },
-    ...(rules.length ? [{ id: "rules", label: "Rules", term: "rule" as const, count: rules.length }] : []),
-    ...(state.rubric ? [{ id: "stability", label: "Stability", term: "rubric" as const }] : []),
-    ...(on.length || places ? [{ id: "built", label: "How it's built", count: on.length || undefined }] : []),
+    ...(rules.length ? [{ id: "rules", label: notHeld ? `Rules · ${notHeld} not held` : "Rules", term: "rule" as const, count: rules.length }] : []),
+    ...(state.rubric ? [{ id: "stability", label: "Stability rubric", term: "rubric" as const }] : []),
+    ...(places ? [{ id: "built", label: "Evidence", term: "evidence" as const, count: places }] : []),
     ...(decided ? [{ id: "decided", label: "Decided", count: decided }] : []),
-    ...(hasBody(capability) ? [{ id: "about", label: "About" }] : []),
   ];
   /* Links to the rubric can name it as a section, #rubric, or as older ones did, #expectations or #checklist. */
   const tab = currentTab(
     !route.tab && ["#checklist", "#expectations", "#rubric"].includes(window.location.hash) ? { ...route, tab: "stability" } : route,
     tabs,
   );
-  const met = counts ? counts.count - counts.notMet - counts.byChoice - counts.open : 0;
+  const first = tab === "overview";
 
   return (
     <DocView title={capability.name} route={route}>
@@ -94,15 +94,14 @@ export function CapabilityPage({ capability, route, ...go }: DocPageProps & { ca
         state={state}
         kind="capability"
         doc={capability}
-        initiatives={capability.initiatives}
         trail={
           <>
+            <SectionCrumb section="features" label="Features" />
+            <TrailSep />
             {area ? (
               <>
                 <AreaCrumb state={state} id={area.id} />
-                <Box component="span" sx={faintSx}>
-                  ›
-                </Box>
+                <TrailSep />
               </>
             ) : null}
             {feature ? (
@@ -114,168 +113,99 @@ export function CapabilityPage({ capability, route, ...go }: DocPageProps & { ca
             )}
           </>
         }
-        marks={<StabilityMark level={level ?? DRAFT.id} feature={capability.name} size="extra-long" />}
         stats={
           <>
+            <ReadinessFigure readiness={readiness} of={`Readiness of ${capability.name}`} href={whyHref(first, "readiness")} />
             <Stat
-              label="Readiness"
-              term="readiness"
-              value={readiness.percent === null ? "Not started" : <ReadinessMark readiness={readiness} of={`Readiness of ${capability.name}`} inButton />}
-              note={!level ? "A draft doesn't count" : best ? `Most from ${stepWords(best)}` : "Nothing written down would raise it now"}
-              href={best ? tabHref(STEPS_TAB) : undefined}
-            />
-            <ExposureStat exposure={capability.exposure} risk={capability.risk} decisions={capability.readiness.decisions} of={capability.name} />
-            <StepsStat readiness={readiness} />
-            <Stat
-              label="Rules"
-              term="rule"
-              value={rules.length || "None"}
+              label="Stability"
+              term="stability"
+              value={<StabilityMark level={level ?? DRAFT.id} feature={capability.name} size="long" />}
               note={
-                rules.length
-                  ? [
-                      ...(ruleCount("gap") ? [`${ruleCount("gap")} not held yet`] : []),
-                      ...(ruleCount("evidence") ? [`${ruleCount("evidence")} with evidence`] : []),
-                      ...(ruleCount("trust") ? [`${ruleCount("trust")} on trust`] : []),
-                    ].join(" · ")
-                  : "None written down yet"
+                counts
+                  ? `${met} of ${counts.count} ${levelName(level)} outcomes met${next ? ` · ${STABILITY[next].name} adds ${adds}` : ""}`
+                  : "A draft claims nothing yet"
               }
-              tone={ruleCount("gap") ? "warn" : undefined}
-              href={rules.length ? tabHref("rules") : undefined}
+              tone={counts?.notMet ? "warn" : undefined}
+              href={whyHref(first, "stability")}
             />
-            {counts ? (
-              <Stat
-                label="Rubric"
-                term="rubric"
-                value={`${met} of ${counts.count}`}
-                note={`${levelName(level)} outcomes met${counts.byChoice ? `, ${counts.byChoice} not by choice` : ""}${counts.open ? `, ${counts.open} open` : ""}`}
-                tone={counts.notMet ? "warn" : "ok"}
-                href={tabHref("stability")}
-              />
-            ) : (
-              <Stat
-                label="Rubric"
-                term="rubric"
-                value="Not started"
-                note="A draft claims nothing on it yet"
-                href={state.rubric ? tabHref("stability") : undefined}
-              />
-            )}
-            <Stat
-              label="Built on"
-              term="component"
-              value={on.length || "Nothing listed"}
-              note={
-                places
-                  ? `Evidence in ${plural(places, "place", "places")}`
-                  : on.length
-                    ? plural(on.length, "mechanism or component", "mechanisms and components")
-                    : "No mechanism or component lists it"
-              }
-              href={on.length || places ? tabHref("built") : undefined}
-            />
+            <ExposureFigure readiness={readiness} exposure={capability.exposure} of={capability.name} href={whyHref(first, "exposure")} own />
           </>
         }
       />
-      <Tabs tabs={tabs} current={tab} />
-      {tab === "overview" ? (
-        <>
-          <Sources {...go} kind="capability" doc={capability} title="What it does" />
-          <Section title="Its level">
-            {capability.levels.length > 1 ? (
-              <Box component="ul" sx={levelsSx}>
-                {capability.levels.map((l) => (
-                  <li key={l.project}>
-                    <Crumb icon={<ProjectIcon size={14} />}>{projectName(state, l.project)}</Crumb>
-                    <LevelName level={l.level} name={capability.name} named />
-                  </li>
-                ))}
-              </Box>
+      <DocBody
+        related={
+          <>
+            <RelatedGroup label="Solves" term="problem" items={relatedProblems(problems)} empty="No problem yet" />
+            <RelatedGroup label="Serves" term="persona" items={relatedPersonas(personas)} empty="Nobody yet" />
+            <RelatedGroup label="Built on" term="component" items={relatedTechnical(on)} empty="Nothing listed" />
+            {concepts.length ? (
+              <RelatedGroup label="Uses" term="concept">
+                <ConceptChips concepts={concepts} onOpen={onConcept} />
+              </RelatedGroup>
             ) : null}
-            <Box component="p" sx={lineSx}>
-              {level ? `${STABILITY[level].name}: ${STABILITY[level].stability}.` : "A draft: declared, and not started."}{" "}
-              {next ? (
-                <>
-                  Next is {STABILITY[next].name}, which adds {plural(adds, "outcome", "outcomes")} to meet.{" "}
-                  {state.rubric ? <a href={tabHref("stability")}>See the rubric</a> : null}
-                </>
-              ) : (
-                "GA is the top level."
-              )}
-            </Box>
+            <RelatedGroup label="Initiatives" term="initiative" items={relatedInitiatives(state, capability.initiatives)} />
+          </>
+        }
+      >
+        <Tabs tabs={tabs} current={tab} />
+        {tab === "about" ? (
+          <About {...go} kind="capability" doc={capability} />
+        ) : tab === "overview" ? (
+          <>
+            <CapabilityWhy
+              state={state}
+              capability={capability}
+              best={best}
+              rubric={counts ? { met, count: counts.count, notMet: counts.notMet } : null}
+              adds={adds}
+            />
+            {capability.levels.length > 1 ? (
+              <Section title="Its level in each project">
+                <Box component="ul" sx={levelsSx}>
+                  {capability.levels.map((l) => (
+                    <li key={l.project}>
+                      <Crumb icon={<ProjectIcon size={14} />}>{projectName(state, l.project)}</Crumb>
+                      <LevelName level={l.level} name={capability.name} named />
+                    </li>
+                  ))}
+                </Box>
+              </Section>
+            ) : null}
+          </>
+        ) : tab === STEPS_TAB ? (
+          <>
+            <StepsList state={state} readiness={readiness} forRef={`capability:${capability.id}`} here={capability} />
+            <OpenTab {...go} open={open} here={capability} />
+          </>
+        ) : tab === "rules" ? (
+          <Section
+            title={<Term id="rule">Rules</Term>}
+            count={rules.length}
+            note="Following a rule claims it holds. Evidence is optional: a rule with none holds on trust, unless a gap says it isn't held yet. Each rule's page has its evidence."
+          >
+            <RuleTable rules={rules} capability={capability} />
           </Section>
-          <Section title="What it solves" term="problem" count={problems.length || undefined}>
-            {problems.length ? (
-              <ProblemRows problems={problems} />
-            ) : (
-              <Box component="p" sx={lineSx}>
-                Solves no problem yet.
-              </Box>
-            )}
+        ) : tab === "stability" && state.rubric ? (
+          <Section title={<Term id="rubric">Stability rubric</Term>} id="rubric">
+            <StabilityRubric key={capability.id} rubric={state.rubric} capability={capability} />
           </Section>
-          {personas.length ? (
-            <Section title="Who it serves" term="persona" count={personas.length} note="The people who have the problems it solves.">
-              <PersonaRows state={state} personas={personas} onOpen={onOpen} />
-            </Section>
-          ) : null}
-          {concepts.length ? (
-            <Section
-              title={
-                <>
-                  <Term id="concept">Concepts</Term> it uses
-                </>
-              }
-              count={concepts.length}
-            >
-              <ConceptChips concepts={concepts} onOpen={onConcept} />
-            </Section>
-          ) : null}
-        </>
-      ) : tab === STEPS_TAB ? (
-        <>
-          <StepsList state={state} readiness={readiness} forRef={`capability:${capability.id}`} here={capability} />
-          <OpenTab {...go} open={open} here={capability} />
-        </>
-      ) : tab === "rules" ? (
-        <Section
-          title={<Term id="rule">Rules</Term>}
-          count={rules.length}
-          note="Following a rule claims it holds. Evidence is optional: a rule with none holds on trust, unless a gap says it isn't held yet. Each rule's page has its evidence."
-        >
-          <RuleTable rules={rules} capability={capability} />
-        </Section>
-      ) : tab === "stability" && state.rubric ? (
-        <Section title={<Term id="rubric">Stability rubric</Term>} id="rubric">
-          <StabilityRubric key={capability.id} rubric={state.rubric} capability={capability} />
-        </Section>
-      ) : tab === "built" ? (
-        <>
-          {on.length ? (
-            <Section title="Built on" term="component" count={on.length} note="The mechanisms that apply to it and the components that list it.">
-              <Box sx={cardSx}>
-                <TechnicalRows state={state} docs={on} />
-              </Box>
-            </Section>
-          ) : null}
+        ) : tab === "built" ? (
           <Section
             title={<Term id="evidence">Evidence</Term>}
             count={places || undefined}
-            note="Places in the code that name the capability itself, not one of its rules."
+            note="Places in the code that name the capability itself, not one of its rules. What it's built on is beside this, under Related."
           >
             <EvidencePair state={state} doc={capability} />
           </Section>
-        </>
-      ) : tab === "decided" ? (
-        <DecidedTab
-          {...go}
-          doc={capability}
-          tradeoffs={capability.tradeoffs}
-          tradeoffNote="Limits it has by choice, each with the benefit and drawback that came with it."
-        />
-      ) : (
-        <Section title={MORE_ABOUT}>
-          <Bodies {...go} doc={capability} />
-        </Section>
-      )}
+        ) : (
+          <DecidedTab
+            {...go}
+            doc={capability}
+            tradeoffs={capability.tradeoffs}
+            tradeoffNote="Limits it has by choice, each with the benefit and drawback that came with it."
+          />
+        )}
+      </DocBody>
     </DocView>
   );
 }

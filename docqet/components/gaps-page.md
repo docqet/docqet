@@ -18,4 +18,6 @@ filter and the order are in the address, so a view can be linked to. The table
 is `ui/src/components/risk/RiskList.tsx`, shared with the Decisions page.
 One gap's own page is `ui/src/pages/gaps/View.tsx`, beside it, laid out
 as an open decision's and a tradeoff's are, with
-`ui/src/components/left/LeftPage.tsx` and `ui/src/components/risk/RiskProfile.tsx`.
+`ui/src/components/left/LeftDoc.tsx`: its trail down to what it's on, its
+risk in the header and how it's worked out in the body, and what it's
+related to in the rail every doc page has.

@@ -250,7 +250,7 @@ export function Body({ from, go, limit = 520 }: { from: From; go: Go; limit?: nu
   /* The fade: opaque down to 72px from the bottom, then clear. Any opaque color masks the same. */
   const fade = "linear-gradient(to bottom, currentColor calc(100% - 72px), transparent)";
   return (
-    /* doc-body: a hook for a detail page, which sets the body in a panel of its own. */
+    /* doc-body: a hook for a detail page's About tab, which sets the body as a document. */
     <Box className="doc-body" sx={{ minWidth: 0 }}>
       <Box
         ref={ref}

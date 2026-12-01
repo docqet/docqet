@@ -1,28 +1,9 @@
 // docqet:implements capability:readiness
 import { ReadinessMark } from "../Readiness";
-import { startedOf, type Readiness, type DocqetState } from "../../state";
+import { startedOf, type DocqetState } from "../../state";
 import { useStatusFor } from "../../model";
-import { Stat } from "../shell/layout";
-import { tabHref } from "./DocPage";
 import Skeleton from "@mui/material/Skeleton";
 import { ReadFallback } from "../ReadFallback";
-
-/* How ready it is, as a figure in the header, as its pie, linking to its steps on `tab`. `of` heads its popover. */
-export function ReadinessStat({ readiness, tab, of }: { readiness: Readiness; tab: string; of: string }) {
-  const note = [
-    ...(readiness.started ? [`From ${readiness.started} started`] : []),
-    ...(readiness.notStarted.length ? [`${readiness.notStarted.length} not started`] : []),
-  ].join(" · ");
-  return (
-    <Stat
-      label="Readiness"
-      term="readiness"
-      value={readiness.percent === null ? "Nothing started" : <ReadinessMark readiness={readiness} of={of} inButton />}
-      note={note || "Drafts don't count"}
-      href={`${tabHref(tab)}#steps`}
-    />
-  );
-}
 
 /*
  * The readiness of the capabilities `forRef` names, as the server works it

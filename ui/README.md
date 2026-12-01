@@ -60,6 +60,22 @@ tabs, each answering one question about it, kept in the address as
 and the three are laid out alike. Decisions have no IDs, so a decision's
 page is addressed as the server tells them apart, by the doc it's on and
 where it is among that doc's: `?decision=capability:waitlist#0`. A count in a header links to the tab that lists what it counts.
+Every doc page is laid out the same way, in three layers. First the thing
+itself: a trail that starts at its section in the nav and goes down through
+where it sits, such as Features › an area › a feature for a capability; its
+kind, name and sentence; and where it stands. A page with a readiness shows
+only readiness and the two it's worked out from, maturity (a capability's
+stability) and exposure, each saying in a few words what causes it, such as
+the gap its exposure comes from, and linking to a part apiece under "Why it
+stands where it does" on its first tab. Then, beside its tabs and always in
+sight, a rail of what it's related to across the hierarchy, as links: who
+it serves, what it solves, what it's built on, the words it uses, its
+initiatives. Where it sits is the trail's, so the rail doesn't repeat it.
+Last, its tabs. The first is always About: what it is, its fields and body,
+or that nothing more is written than its name and sentence. Next, on a
+page with a readiness, Overview: why it stands where it does. The rest list
+what's under it. Nothing in the header is repeated in the rail or a tab.
+Every tooltip is MUI's, never a native title.
 Every link opens in the same tab, so back returns, and the product, the
 projects and the initiative showing ride along in the address.
 
@@ -170,7 +186,8 @@ level, neither from the other:
 
 Every doc shows what it is apart from its body, the same way everywhere: first
 what it is, from its frontmatter, then its body, the Markdown its authors
-wrote, in its page's About tab. A doc with no body has no About tab.
+wrote. On its page both are its first tab, About, since they're the doc
+itself, and the tab is there even when it has neither, saying so.
 
 Each of Docqet's words, where it labels something, opens what it means on
 hover. Each stability level, maturity, readiness and impact opens a popover

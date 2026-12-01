@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import { ScopeTo } from "../shell/ScopeTo";
 import Box from "@mui/material/Box";
 import type { Theme } from "@mui/material/styles";
@@ -30,7 +30,7 @@ import {
   type Pick,
 } from "../../state";
 import Tooltip from "@mui/material/Tooltip";
-import { docHref, navigate, withParam, type Route } from "../../routes";
+import { docHref, navigate, sectionHref, withParam, type Route, type Section } from "../../routes";
 import { PageHeader, View } from "../shell/layout";
 
 export type DocGo = {
@@ -251,31 +251,30 @@ export function DocHeader({
   );
 }
 
+/*
+ * The section a doc's kind lives in, first in its trail, so where it sits is
+ * always in sight: Features before an area, Personas before a persona. Then
+ * a separator before whatever comes next in the hierarchy.
+ */
+export function SectionCrumb({ section, label, tab }: { section: Section; label: string; tab?: string }) {
+  return <Crumb href={sectionHref(section, tab ? { tab } : {})}>{label}</Crumb>;
+}
+
+/* What separates the steps of a trail. */
+export function TrailSep() {
+  return (
+    <Box component="span" sx={faintSx}>
+      ›
+    </Box>
+  );
+}
+
 /* An area in a trail, as a link to its page. */
 export function AreaCrumb({ state, id }: { state: DocqetState; id: string }) {
   return (
     <Crumb href={docHref("area", id)} icon={<AreaIcon size={14} />}>
       {areaName(state, id)}
     </Crumb>
-  );
-}
-
-/* The areas something is in, or what serves it is, as links. */
-export function AreaTrail({ state, areas }: { state: DocqetState; areas: string[] }) {
-  if (!areas.length) return <span>In no area</span>;
-  return (
-    <>
-      {areas.map((id, i) => (
-        <Fragment key={id}>
-          {i ? (
-            <Box component="span" sx={faintSx}>
-              +
-            </Box>
-          ) : null}
-          <AreaCrumb state={state} id={id} />
-        </Fragment>
-      ))}
-    </>
   );
 }
 

@@ -17,7 +17,7 @@ that doc as well as `?in=`, so the figures stay that doc's.
 
 Steps are drawn by `ui/src/components/steps/Steps.tsx`, here and on every
 doc page's Steps tab, which is the one place a doc page shows them: its
-first tab and header only show how much the biggest step would add, linking
+Overview only names the biggest step and how much it would add, linking
 there. A rolled-up step opens this page with `?in=` naming its part, and the
 server's `/status?in=` keeps every figure that of the scope, so the part's
 steps add what they added one level up. The page's `?in=` is the whole way

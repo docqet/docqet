@@ -6,7 +6,7 @@ import { Facets, facets } from "../Fields";
 import { Body } from "../markdown/Markdown";
 import { ProjectIcon } from "../shell/ProductPicker";
 import { projectName, type Contribution, type Doc, type DocqetState } from "../../state";
-import { Section } from "../shell/layout";
+import { Empty } from "../shell/layout";
 import { Crumb, type DocGo } from "./DocPage";
 
 /* Several sources, a column each, to compare. */
@@ -16,20 +16,28 @@ const sourcesSx: SystemStyleObject<Theme> = {
   gap: 2.5,
 };
 
-/* A source's column, or a body on its own: its parts one under another, with the body in a panel of its own at a readable width. */
+/*
+ * A source's column, or a body on its own: its parts one under another, and
+ * the body set as a document at a readable width, out of any card, with room
+ * between its sections so its headings read as the doc's own outline.
+ */
 const sourceSx: SystemStyleObject<Theme> = {
   display: "grid",
   gap: 1.5,
   minWidth: 0,
-  "& > .doc-body": {
-    px: 2.75,
-    py: 2,
-    bgcolor: (t) => `color-mix(in srgb, ${t.vars.palette.text.primary} 2%, transparent)`,
-    border: 1,
-    borderColor: "divider",
-    borderRadius: "10px",
+  "& > .doc-body .markdown": {
+    maxWidth: "72ch",
+    mt: 0,
+    fontSize: 15,
+    lineHeight: 1.7,
+    "& :is(p, ul, ol, pre, blockquote, table)": { mb: 1.75 },
+    "& :is(h3, h4, h5, h6)": { mt: 3.5, mb: 1, letterSpacing: "-0.01em" },
+    /* A body that opens with a heading starts at the top, not a section's gap below it. */
+    "& > :is(h3, h4, h5, h6):not(* + *)": { mt: 0 },
+    "& h3": { fontSize: "1.25em", fontWeight: 700 },
+    "& h4": { fontSize: "1.1em" },
+    "& li + li": { mt: 0.75 },
   },
-  "& > .doc-body .markdown": { maxWidth: "76ch", mt: 0, fontSize: 15, lineHeight: 1.6 },
 };
 
 /* Above what a source says, where several define it: the project it's from. */
@@ -49,40 +57,6 @@ export function SourceFrom({ state, from }: { state: DocqetState; from: Contribu
     >
       <Crumb icon={<ProjectIcon size={14} />}>{projectName(state, from.project)}</Crumb>
     </Box>
-  );
-}
-
-/*
- * What a doc is, beyond its name and description: its fields, by its type, as
- * cards side by side. Where several sources define it, each gets a column,
- * headed by where it's from, with its own description, so they can be
- * compared. Nothing when no source has any.
- */
-export function Sources({ kind, doc, title, aside, ...go }: DocGo & { kind: string; doc: Doc; title: ReactNode; aside?: ReactNode }) {
-  const { state } = go;
-  const several = doc.from.length > 1;
-  const fielded = doc.from.filter((f) => facets(kind, f, go).length || (several && f.description));
-  if (!fielded.length) return null;
-  return (
-    <Section title={title} aside={aside}>
-      {several ? (
-        <Box sx={sourcesSx}>
-          {fielded.map((f, i) => (
-            <Box key={i} sx={sourceSx}>
-              <SourceFrom state={state} from={f} />
-              {f.description ? (
-                <Box component="p" sx={{ fontSize: 15, lineHeight: 1.5 }}>
-                  {f.description}
-                </Box>
-              ) : null}
-              <Facets items={facets(kind, f, go)} />
-            </Box>
-          ))}
-        </Box>
-      ) : (
-        <Facets items={facets(kind, fielded[0], go)} />
-      )}
-    </Section>
   );
 }
 
@@ -109,6 +83,47 @@ export function Bodies({ doc, ...go }: DocGo & { doc: Doc }) {
           <Body from={f} go={go} limit={BODY_LIMIT} />
         </Box>
       ))}
+    </Box>
+  );
+}
+
+/* The tab About is on, first on every doc page that has tabs. */
+export const ABOUT_TAB = { id: "about", label: "About" } as const;
+
+/*
+ * What a doc is, on its own tab, the first on its page: its fields, by its
+ * type, then its body, as written. Every doc can have both, and they're the
+ * doc itself, so the tab is always there, and says so when nothing more is
+ * written than its name and sentence. Where several sources define it,
+ * each gets a column. `children` is anything more about the doc itself,
+ * such as the file it's written in, under the rest.
+ */
+export function About({ kind, doc, children, ...go }: DocGo & { kind: string; doc: Doc; children?: ReactNode }) {
+  const several = doc.from.length > 1;
+  const fielded = doc.from.filter((f) => facets(kind, f, go).length || (several && f.description));
+  const written = hasBody(doc);
+  return (
+    <Box component="section" id="about" sx={{ display: "grid", gap: 2, mb: 4 }}>
+      {several && fielded.length ? (
+        <Box sx={sourcesSx}>
+          {fielded.map((f, i) => (
+            <Box key={i} sx={sourceSx}>
+              <SourceFrom state={go.state} from={f} />
+              {f.description ? (
+                <Box component="p" sx={{ fontSize: 15, lineHeight: 1.5 }}>
+                  {f.description}
+                </Box>
+              ) : null}
+              <Facets items={facets(kind, f, go)} />
+            </Box>
+          ))}
+        </Box>
+      ) : fielded.length ? (
+        <Facets items={facets(kind, fielded[0], go)} />
+      ) : null}
+      {written ? <Bodies {...go} doc={doc} /> : null}
+      {!fielded.length && !written ? <Empty>Nothing more is written about it than its name and sentence above.</Empty> : null}
+      {children}
     </Box>
   );
 }

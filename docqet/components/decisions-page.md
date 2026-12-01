@@ -22,6 +22,5 @@ decisions apart: the doc it's on and where it is among that doc's, as
 `?decision=capability:waitlist#0`. Adding, removing or reordering that doc's
 decisions can move it to another address, so a link to one isn't stable
 across edits. Its page is laid out as a gap's is, with
-`ui/src/components/left/LeftPage.tsx` and its risk with
-`ui/src/components/risk/RiskProfile.tsx`, or why it has none when it isn't
-rated.
+`ui/src/components/left/LeftDoc.tsx`, with its risk, or why it has none when
+it isn't rated.

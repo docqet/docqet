@@ -1,30 +1,22 @@
 // docqet:implements capability:personas
 import Box from "@mui/material/Box";
-import { MORE_ABOUT } from "../../components/markdown/Markdown";
-import { StabilitySpread } from "../../components/stability/StabilitySpread";
 import { Term } from "../../components/term/Term";
 import { NAMES } from "../../components/names";
 import { PersonaAvatar, personaNameAndRole } from "../../components/Personas";
 import { ProblemRows } from "../../components/Problems";
-import { areasOf, find, type DocqetState, type Persona } from "../../state";
-import { ExposureStat, MaturityStat } from "../../components/indexParts";
+import { find, type DocqetState, type Persona } from "../../state";
+import { MaturityStat } from "../../components/indexParts";
 import { docHref, type Route } from "../../routes";
-import { Empty, Section, Stat, Tabs, currentTab, type TabDef } from "../../components/shell/layout";
-import { type DocPageProps } from "../../components/doc/DocPage";
-import { tabHref } from "../../components/doc/DocPage";
+import { Empty, Section, Tabs, currentTab, type TabDef } from "../../components/shell/layout";
+import { Crumb, DocHeader, DocView, SectionCrumb, docGo, type DocPageProps } from "../../components/doc/DocPage";
 import { openAcross, OpenTab } from "../../components/doc/Open";
-import { StepsList, StepsStat, STEPS_TAB, stepCount } from "../../components/steps/Steps";
-import { DocView } from "../../components/doc/DocPage";
-import { DocHeader } from "../../components/doc/DocPage";
-import { AreaTrail } from "../../components/doc/DocPage";
-import { Sources } from "../../components/doc/About";
-import { hasBody } from "../../components/doc/About";
-import { Bodies } from "../../components/doc/About";
-import { ReadinessStat } from "../../components/doc/ReadinessParts";
+import { StepsList, STEPS_TAB, stepCount } from "../../components/steps/Steps";
+import { ABOUT_TAB, About } from "../../components/doc/About";
 import { ReadinessFor } from "../../components/doc/ReadinessParts";
 import { CapabilityTable } from "../../components/doc/CapabilityTable";
 import { Missing } from "../../components/doc/Missing";
-import { docGo, Crumb, levelsSx, lineSx } from "../../components/doc/DocPage";
+import { DocBody, RelatedGroup, areasOfFeatures, relatedAreas, relatedConstraints, relatedFeatures, relatedInitiatives } from "../../components/doc/Related";
+import { ExposureFigure, ExposureWhy, MaturityWhy, ReadinessFigure, ReadinessWhy, WhySection, whyHref } from "../../components/doc/Standing";
 
 /* A persona's page, or what shows when it isn't in the projects showing. */
 export default function PersonaView({ state, id, route }: { state: DocqetState; id: string; route: Route }) {
@@ -34,9 +26,16 @@ export default function PersonaView({ state, id, route }: { state: DocqetState; 
 }
 
 /*
- * A persona: how ready the software is for them, and what it still needs to
- * be, then the problems they have, what serves them, by feature, its steps, and what's open for them (only what
- * someone using it would notice), and their body.
+ * A persona, laid out as every doc page is: under Personas, who they are
+ * and the role they hold, and how ready what serves them is, its maturity
+ * and exposure, each saying in a few words what causes it. Beside its tabs,
+ * always in sight, the areas and features that serve them, the constraints
+ * their problems must keep to, and the initiatives whose work is for them.
+ * Its first tab is who they are and why what serves them stands where it
+ * does; then the problems they have, what serves them, by feature with how
+ * ready each is for them, and its steps and what's open for them (only what
+ * someone using it would notice). Everything on it counts only the
+ * capabilities that serve them.
  */
 export function PersonaPage({ persona, route, ...go }: DocPageProps & { persona: Persona }) {
   const { state } = go;
@@ -44,25 +43,29 @@ export function PersonaPage({ persona, route, ...go }: DocPageProps & { persona:
   const problems = persona.problems.flatMap((id) => find(state.problems, id) ?? []);
   const features = persona.features.flatMap((id) => find(state.features, id) ?? []);
   const loose = capabilities.filter((c) => !c.feature);
-  const areas = areasOf(state, capabilities);
+  const areas = areasOfFeatures(state, features);
+  const bound = new Set(problems.flatMap((p) => p.constraints.map((c) => c.constraint)));
+  const constraints = state.constraints.filter((c) => bound.has(c.id));
   const readiness = persona.readiness;
   const open = openAcross(capabilities, readiness, undefined, false);
+  const best = readiness.steps[0] ?? null;
   const { name, role } = personaNameAndRole(persona);
+  const of = `what serves ${persona.name}`;
   const tabs: TabDef[] = [
-    { id: "readiness", label: "Readiness", term: "readiness" as const },
+    ABOUT_TAB,
+    { id: "overview", label: "Overview" },
     { id: "problems", label: "Their problems", term: "problem" as const, count: problems.length },
     { id: "serves", label: "What serves them", term: "capability" as const, count: capabilities.length },
     { id: STEPS_TAB, label: "Steps", term: "step" as const, count: stepCount(readiness) || undefined },
-    ...(hasBody(persona) ? [{ id: "about", label: "About" }] : []),
   ];
   const tab = currentTab(route, tabs);
+  const first = tab === "overview";
   return (
     <DocView title={name} route={route}>
       <DocHeader
         state={state}
         kind="persona"
         doc={persona}
-        initiatives={persona.initiatives}
         kindNote={role}
         title={
           <Box component="span" sx={{ display: "inline-flex", alignItems: "center", gap: 1.75 }}>
@@ -70,72 +73,54 @@ export function PersonaPage({ persona, route, ...go }: DocPageProps & { persona:
             {name}
           </Box>
         }
-        trail={areas.length ? <AreaTrail state={state} areas={areas} /> : undefined}
+        trail={<SectionCrumb section="personas" label="Personas" />}
         stats={
           <>
-            <Stat
-              label="Capabilities"
-              term="capability"
-              value={capabilities.length || "None"}
-              note={
-                capabilities.length ? (
-                  <StabilitySpread levels={capabilities.map((c) => c.stability)} of={`what serves ${persona.name}`} inButton />
-                ) : (
-                  "that serve them"
-                )
-              }
-              href={tabHref("serves")}
-            />
+            <ReadinessFigure readiness={readiness} of={`Readiness for ${name}`} href={whyHref(first, "readiness")} />
             <MaturityStat
               maturity={persona.maturity}
               band={persona.band}
               subject="persona"
               count={capabilities.filter((c) => c.stability).length}
               spread={capabilities.map((c) => c.stability)}
-              of={`what serves ${persona.name}`}
+              of={of}
+              href={whyHref(first, "maturity")}
             />
-            <ExposureStat
-              exposure={persona.exposure}
-              risk={persona.readiness.gaps}
-              decisions={persona.readiness.decisions}
-              of={`what serves ${persona.name}`}
-            />
-            <ReadinessStat readiness={readiness} tab="readiness" of={`Readiness for ${name}`} />
-            <StepsStat readiness={readiness} />
+            <ExposureFigure readiness={readiness} exposure={persona.exposure} of={of} href={whyHref(first, "exposure")} />
           </>
         }
       />
-      <Tabs tabs={tabs} current={tab} />
-      {tab === "readiness" ? (
-        <>
-          <Sources {...go} kind="persona" doc={persona} title="Who they are" />
-          <Section title="By feature" count={features.length} note="How ready each feature is for them, from its capabilities that serve them.">
-            {features.length ? (
-              <Box component="ul" sx={levelsSx}>
-                {features.map((f) => (
-                  <li key={f.id}>
-                    <Crumb href={docHref("feature", f.id)} icon={NAMES.feature.icon}>
-                      {f.name}
-                    </Crumb>
-                    <ReadinessFor state={state} forRef={`persona:${persona.id},feature:${f.id}`} of={`${f.name}'s readiness for ${name}`} />
-                  </li>
-                ))}
-              </Box>
-            ) : (
-              <Box component="p" sx={lineSx}>
-                No feature serves them yet.
-              </Box>
-            )}
+      <DocBody
+        related={
+          <>
+            <RelatedGroup label="Served in" term="area" items={relatedAreas(areas)} />
+            <RelatedGroup label="Served by" term="feature" items={relatedFeatures(features)} empty="Nothing yet" />
+            <RelatedGroup label="Bound by" term="constraint" items={relatedConstraints(constraints)} />
+            <RelatedGroup label="Initiatives" term="initiative" items={relatedInitiatives(state, persona.initiatives)} />
+          </>
+        }
+      >
+        <Tabs tabs={tabs} current={tab} />
+        {tab === "about" ? (
+          <About {...go} kind="persona" doc={persona} />
+        ) : tab === "overview" ? (
+          <>
+            <WhySection>
+              <ReadinessWhy readiness={readiness} best={best} />
+              <MaturityWhy
+                capabilities={capabilities}
+                note="Each started capability that serves them scores by its level, and counts by its weight, so what's stable counts most."
+              />
+              <ExposureWhy readiness={readiness} exposure={persona.exposure} />
+            </WhySection>
+          </>
+        ) : tab === "problems" ? (
+          <Section title="Their problems" term="problem" count={problems.length} note="What goes wrong for them today, and how ready what solves each is.">
+            {problems.length ? <ProblemRows problems={problems} /> : <Empty>No problem names them yet.</Empty>}
           </Section>
-        </>
-      ) : tab === "problems" ? (
-        <Section title="Their problems" term="problem" count={problems.length} note="What goes wrong for them today, and how ready what solves each is.">
-          {problems.length ? <ProblemRows problems={problems} /> : <Empty>No problem names them yet.</Empty>}
-        </Section>
-      ) : tab === "serves" ? (
-        <>
-          {features.map((f) => {
-            return (
+        ) : tab === "serves" ? (
+          <>
+            {features.map((f) => (
               <Section
                 key={f.id}
                 title={
@@ -147,32 +132,28 @@ export function PersonaPage({ persona, route, ...go }: DocPageProps & { persona:
               >
                 <CapabilityTable state={state} capabilities={capabilities.filter((c) => c.feature === f.id)} />
               </Section>
-            );
-          })}
-          {loose.length ? (
-            <Section
-              title={
-                <>
-                  <Term id="capability">Capabilities</Term> in no <Term id="feature">feature</Term>
-                </>
-              }
-              count={loose.length}
-            >
-              <CapabilityTable state={state} capabilities={loose} />
-            </Section>
-          ) : null}
-          {!capabilities.length ? <Empty>Nothing serves them yet.</Empty> : null}
-        </>
-      ) : tab === STEPS_TAB ? (
-        <>
-          <StepsList state={state} readiness={readiness} forRef={`persona:${persona.id}`} />
-          <OpenTab {...go} open={open} nothing="Nothing open for them: no open decisions or product gaps are written down in what serves them." />
-        </>
-      ) : (
-        <Section title={MORE_ABOUT}>
-          <Bodies {...go} doc={persona} />
-        </Section>
-      )}
+            ))}
+            {loose.length ? (
+              <Section
+                title={
+                  <>
+                    <Term id="capability">Capabilities</Term> in no <Term id="feature">feature</Term>
+                  </>
+                }
+                count={loose.length}
+              >
+                <CapabilityTable state={state} capabilities={loose} />
+              </Section>
+            ) : null}
+            {!capabilities.length ? <Empty>Nothing serves them yet.</Empty> : null}
+          </>
+        ) : (
+          <>
+            <StepsList state={state} readiness={readiness} forRef={`persona:${persona.id}`} />
+            <OpenTab {...go} open={open} nothing="Nothing open for them: no open decisions or product gaps are written down in what serves them." />
+          </>
+        )}
+      </DocBody>
     </DocView>
   );
 }

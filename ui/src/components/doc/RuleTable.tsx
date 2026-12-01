@@ -10,26 +10,11 @@ import { Excerpt } from "../markdown/Markdown";
 import { Term } from "../term/Term";
 import { StandingMark } from "../standing/StandingMark";
 import { RULE_STANDING_LABELS, plural } from "../names";
-import { type Capability, type DocqetState, type Rule } from "../../state";
+import { type Capability, type Rule } from "../../state";
 import { docHref } from "../../routes";
 import { Empty } from "../shell/layout";
-import { CapabilityTable, cellSubSx, tableCardSx, wideOnly } from "./CapabilityTable";
-import { faintSx, lineSx } from "./DocPage";
-
-/* Where something stands: each of its capabilities, with its stability beside its steps. Past `limit`, a link to them all. */
-export function StandingSummary({ state, capabilities, limit = 8, all }: { state: DocqetState; capabilities: Capability[]; limit?: number; all: string }) {
-  const shown = capabilities.slice(0, limit);
-  return (
-    <>
-      <CapabilityTable state={state} capabilities={shown} compact />
-      {capabilities.length > shown.length ? (
-        <Box component="p" sx={lineSx}>
-          <a href={all}>See all {capabilities.length} capabilities</a>
-        </Box>
-      ) : null}
-    </>
-  );
-}
+import { cellSubSx, tableCardSx, wideOnly } from "./CapabilityTable";
+import { faintSx } from "./DocPage";
 
 /* How a rule stands for a capability, in a few words. */
 export const STANDING_SHORT = { gap: "Not held yet", evidence: "Held, with evidence", trust: "Held, on trust" } as const;

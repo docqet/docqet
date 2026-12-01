@@ -170,7 +170,7 @@ function summarize(state: DocqetState, at: Pick): Summary | null {
     mark: <Maturity value={p.maturity} subject="persona" of="nothing that serves them has a level" spread={capabilities.map((c) => c.stability)} />,
     figures: [
       { label: "Capabilities", value: capabilities.length, tab: "serves" },
-      { label: "Features", value: p.features.length, tab: "readiness" },
+      { label: "Features", value: p.features.length, tab: "serves" },
       { label: "Steps", value: stepCount(p.readiness), tab: "steps" },
     ],
     readiness: p.readiness,
