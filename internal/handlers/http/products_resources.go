@@ -54,10 +54,21 @@ func newMaturityResource(m *derive.Maturity) *MaturityResource {
 	return &MaturityResource{Percent: m.Percent, Band: m.Band.Level}
 }
 
-func newExposureResource(e derive.Exposure) ExposureResource {
-	r := ExposureResource{Percent: e.Percent, Capabilities: e.Capabilities, Unacceptable: e.Unacceptable}
+func newExposureResource(p *combine.Product, e derive.Exposure) ExposureResource {
+	r := ExposureResource{Percent: e.Percent, Capabilities: e.Capabilities, Unacceptable: e.Unacceptable, ExposedTo: make([]ExposedToResource, len(e.ExposedTo))}
 	if e.Band != nil {
 		r.Band = &e.Band.ID
+	}
+	for i, x := range e.ExposedTo {
+		to := ExposedToResource{Capability: x.Capability.ID, Raw: x.Raw, Most: x.Most, Percent: x.Percent(), Weight: x.Weight, Tied: x.Tied}
+		if x.Gap != nil {
+			to.Gap = &x.Gap.ID
+		}
+		if x.Decision != nil {
+			d := newHeldDecisionResource(p, *x.Decision)
+			to.Decision = &d
+		}
+		r.ExposedTo[i] = to
 	}
 	return r
 }
@@ -130,7 +141,7 @@ func newReadinessResource(p *combine.Product, r derive.Readiness) ReadinessResou
 	res := ReadinessResource{
 		Percent:    r.Percent,
 		Maturity:   r.Maturity,
-		Exposure:   newExposureResource(r.Exposure),
+		Exposure:   newExposureResource(p, r.Exposure),
 		Levels:     list(r.Levels),
 		Gaps:       newRiskSummaryResource(r.Gaps),
 		Decisions:  newDecisionSpreadResource(r.Decisions),
@@ -322,7 +333,7 @@ func newStatusResource(v *services.View, within, in []*combine.Capability, by de
 	return StatusResource{
 		Maturity:  newMaturityResource(maturity),
 		Readiness: newReadinessResource(p, readiness),
-		Exposure:  newExposureResource(readiness.Exposure),
+		Exposure:  newExposureResource(p, readiness.Exposure),
 		Risk:      newRiskSummaryResource(derive.RiskAcross(p, gaps, within)),
 		Counts:    counts,
 	}
@@ -337,7 +348,7 @@ func newAreaResource(p *combine.Product, a *combine.Area) AreaResource {
 		Capabilities: capabilityIDs(caps),
 		Maturity:     newMaturityResource(derive.AreaMaturity(p, a)),
 		Readiness:    newReadinessResource(p, readiness),
-		Exposure:     newExposureResource(readiness.Exposure),
+		Exposure:     newExposureResource(p, readiness.Exposure),
 	}
 }
 
@@ -350,7 +361,7 @@ func newFeatureResource(p *combine.Product, f *combine.Feature) FeatureResource 
 		Tradeoffs:    list(f.Tradeoffs),
 		Maturity:     newMaturityResource(derive.FeatureMaturity(p, f)),
 		Readiness:    newReadinessResource(p, readiness),
-		Exposure:     newExposureResource(readiness.Exposure),
+		Exposure:     newExposureResource(p, readiness.Exposure),
 	}
 }
 
@@ -375,7 +386,7 @@ func newCapabilityResource(p *combine.Product, c *combine.Capability) Capability
 		Archetypes:  list(c.Archetypes),
 		Evidence:    newEvidenceResource(c.Evidence),
 		Readiness:   newReadinessResource(p, readiness),
-		Exposure:    newExposureResource(readiness.Exposure),
+		Exposure:    newExposureResource(p, readiness.Exposure),
 		Risk:        newRiskSummaryResource(derive.RiskAcross(p, derive.GapsOn(p, c), one)),
 		Open: OpenResource{
 			Decisions: newDecisionResources(open.Decisions),
@@ -452,7 +463,7 @@ func newPersonaResource(p *combine.Product, persona *combine.Persona) PersonaRes
 		Initiatives:  list(persona.Initiatives),
 		Maturity:     newMaturityResource(derive.CapabilitiesMaturity(caps)),
 		Readiness:    newReadinessResource(p, readiness),
-		Exposure:     newExposureResource(readiness.Exposure),
+		Exposure:     newExposureResource(p, readiness.Exposure),
 	}
 }
 
@@ -466,7 +477,7 @@ func newProblemResource(p *combine.Product, problem *combine.Problem) ProblemRes
 		Constraints:  constraintsOn(p, problem),
 		Maturity:     newMaturityResource(derive.CapabilitiesMaturity(caps)),
 		Readiness:    newReadinessResource(p, readiness),
-		Exposure:     newExposureResource(readiness.Exposure),
+		Exposure:     newExposureResource(p, readiness.Exposure),
 	}
 }
 
@@ -499,7 +510,7 @@ func newConstraintResource(p *combine.Product, cn *combine.Constraint) Constrain
 		Capabilities: ids,
 		Maturity:     newMaturityResource(derive.CapabilitiesMaturity(caps)),
 		Readiness:    newReadinessResource(p, readiness),
-		Exposure:     newExposureResource(readiness.Exposure),
+		Exposure:     newExposureResource(p, readiness.Exposure),
 	}
 }
 
@@ -513,7 +524,7 @@ func newInitiativeResource(p *combine.Product, i *combine.Initiative) Initiative
 		Personas:     list(i.Personas),
 		Maturity:     newMaturityResource(derive.CapabilitiesMaturity(caps)),
 		Readiness:    newReadinessResource(p, readiness),
-		Exposure:     newExposureResource(readiness.Exposure),
+		Exposure:     newExposureResource(p, readiness.Exposure),
 	}
 }
 

@@ -1,7 +1,23 @@
 /* The shapes several of the API's resources share. */
 
 export type MaturityResource = { percent: number; band: string } | null;
-export type ExposureResource = { percent: number | null; capabilities: number; band: string | null; unacceptable: boolean };
+export type ExposureResource = {
+  percent: number | null;
+  capabilities: number;
+  band: string | null;
+  unacceptable: boolean;
+  exposedTo: ExposedToResource[];
+};
+export type ExposedToResource = {
+  capability: string;
+  gap: string | null;
+  decision: HeldDecisionResource | null;
+  raw: number;
+  most: number;
+  percent: number;
+  weight: number;
+  tied: boolean;
+};
 export type ScoredGapResource = { gap: string; capability: string | null; score: number; verdict: string };
 export type RiskSummaryResource = {
   score: number | null;

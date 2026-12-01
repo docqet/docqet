@@ -69,10 +69,27 @@ type MaturityResource struct {
 // capabilities put at stake together. Percent is unrounded, and null with nothing started. Band is
 // low, minor, moderate or high.
 type ExposureResource struct {
-	Percent      *float64 `json:"percent"`
-	Capabilities int      `json:"capabilities"`
-	Band         *string  `json:"band"`
-	Unacceptable bool     `json:"unacceptable"`
+	Percent      *float64            `json:"percent"`
+	Capabilities int                 `json:"capabilities"`
+	Band         *string             `json:"band"`
+	Unacceptable bool                `json:"unacceptable"`
+	ExposedTo    []ExposedToResource `json:"exposedTo"`
+}
+
+// ExposedToResource is what one started capability is exposed to: its
+// riskiest gap, by ID, or rated decision, the other null; its raw score
+// there; the most the capability could be exposed to; its share of that,
+// Percent, unrounded; the capability's weight in risk; and whether another
+// gap or decision on it scores the same.
+type ExposedToResource struct {
+	Capability string                `json:"capability"`
+	Gap        *string               `json:"gap"`
+	Decision   *HeldDecisionResource `json:"decision"`
+	Raw        float64               `json:"raw"`
+	Most       float64               `json:"most"`
+	Percent    float64               `json:"percent"`
+	Weight     float64               `json:"weight"`
+	Tied       bool                  `json:"tied"`
 }
 
 // RiskSummaryResource is what's at stake across some gaps: the highest score

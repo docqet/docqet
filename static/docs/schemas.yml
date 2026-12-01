@@ -244,7 +244,7 @@ components:
     Exposure:
       type: object
       description: What the gaps and rated decisions open on some capabilities put at stake together.
-      required: [percent, capabilities, band, unacceptable]
+      required: [percent, capabilities, band, unacceptable, exposedTo]
       properties:
         percent:
           type: number
@@ -264,6 +264,53 @@ components:
         unacceptable:
           type: boolean
           description: Whether any gap is unacceptable on one of them.
+        exposedTo:
+          type: array
+          description: What each started capability is exposed to, those adding most to the exposure first. One with nothing open on it isn't listed.
+          items:
+            $ref: "#/components/schemas/ExposedTo"
+
+    ExposedTo:
+      type: object
+      description: >-
+        What one started capability is exposed to: its riskiest gap or rated
+        decision, the other null, its raw score there, the most the
+        capability could be exposed to, and its share of that.
+      required: [capability, gap, decision, raw, most, percent, weight, tied]
+      properties:
+        capability:
+          type: string
+          example: room-booking
+        gap:
+          type: string
+          nullable: true
+          description: The riskiest gap's ID, or null when it's a decision.
+          example: capability:room-booking#needs-a-mouse@hotel-bookings
+        decision:
+          description: The riskiest rated decision, or null when it's a gap.
+          type: object
+          nullable: true
+          allOf:
+            - $ref: "#/components/schemas/HeldDecision"
+        raw:
+          type: number
+          description: Its raw score on the capability.
+          example: 15
+        most:
+          type: number
+          description: The most the capability could be exposed to, at its level.
+          example: 20
+        percent:
+          type: number
+          description: The capability's exposure, raw ÷ most, unrounded, 0 to 100.
+          example: 75
+        weight:
+          type: number
+          description: The capability's weight in risk, which says how much it counts among others.
+          example: 4
+        tied:
+          type: boolean
+          description: Whether another gap or decision on it scores the same, so closing or answering this one alone wouldn't lower it.
 
     ScoredGap:
       type: object

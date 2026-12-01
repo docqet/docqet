@@ -133,7 +133,7 @@ function doc(r: DocResource): Doc {
 const evidence = (e: EvidenceResource): Evidence => ({ implements: e.implements, verifies: e.verifies });
 
 /* Placeholders for the figures, filled in once every doc is there to point at. */
-const noExposure: Exposure = { percent: null, capabilities: 0, band: null, unacceptable: false };
+const noExposure: Exposure = { percent: null, capabilities: 0, band: null, unacceptable: false, exposedTo: [] };
 const noAcross = (): RiskAcross<Gap> => ({ score: null, verdict: null, items: [], counts: { unacceptable: 0, tolerable: 0, acceptable: 0 } });
 const noReadiness = (): Readiness => ({
   percent: null,
@@ -490,6 +490,14 @@ function converters(state: DocqetState) {
     capabilities: e.capabilities,
     band: RISK_BANDS.find((b) => b.id === e.band) ?? null,
     unacceptable: e.unacceptable,
+    /* Each left out when its capability, or what it's exposed to, isn't showing. */
+    exposedTo: (e.exposedTo ?? []).flatMap((x) => {
+      const capability = capabilities.get(x.capability);
+      const gap = x.gap ? (gaps.get(x.gap) ?? null) : null;
+      const decision = x.decision ? (held(x.decision)[0] ?? null) : null;
+      if (!capability || (!gap && !decision)) return [];
+      return [{ capability, gap, decision, raw: x.raw, most: x.most, percent: x.percent, weight: x.weight, tied: x.tied }];
+    }),
   });
   const readiness = (x: ReadinessResource): Readiness => ({
     percent: x.percent,

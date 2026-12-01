@@ -1,6 +1,11 @@
 package derive
 
-import "github.com/docqet/docqet/internal/combine"
+import (
+	"cmp"
+	"slices"
+
+	"github.com/docqet/docqet/internal/combine"
+)
 
 // RiskBand is a quarter of the exposure scale: how much the gaps and rated
 // decisions still open on some capabilities put at stake.
@@ -23,13 +28,36 @@ var RiskBands = []RiskBand{
 // capabilities put at stake together, 0 to 100, unrounded, or nil with
 // nothing started. Capabilities is how many started ones it's worked out
 // from. Band is nil with nothing started. Unacceptable is whether any gap or
-// decision is unacceptable on one of them.
+// decision is unacceptable on one of them. ExposedTo is what each of them is
+// exposed to, those adding most to it first: one with nothing open on it
+// isn't listed.
 type Exposure struct {
 	Percent      *float64
 	Capabilities int
 	Band         *RiskBand
 	Unacceptable bool
+	ExposedTo    []CapabilityExposure
 }
+
+// CapabilityExposure is what one started capability is exposed to: its
+// riskiest gap or rated decision, Gap or Decision, and its raw score there;
+// Most, the most the capability could be exposed to; and Weight, its weight
+// in risk, which says how much it counts among others. Tied is whether
+// another gap or decision on it scores the same, so closing or answering
+// this one alone wouldn't lower it.
+type CapabilityExposure struct {
+	Capability *combine.Capability
+	Gap        *combine.Gap
+	Decision   *HeldDecision
+	Raw        float64
+	Most       float64
+	Weight     float64
+	Tied       bool
+}
+
+// Percent is the capability's exposure: its riskiest's share of the most it
+// could be exposed to, 0 to 100.
+func (c CapabilityExposure) Percent() float64 { return c.Raw / c.Most * 100 }
 
 // exposedTo is one gap or rated decision scored on a capability, by its
 // key: a gap's ID, or a decision's Key.
@@ -131,7 +159,21 @@ func exposureOf(parts []capabilityShare) Exposure {
 		}
 		exposed += c.weight * c.exposure()
 		weights += c.weight
+		if c.riskiest.key != "" {
+			e.ExposedTo = append(e.ExposedTo, CapabilityExposure{
+				Capability: c.capability,
+				Gap:        c.riskiest.gap,
+				Decision:   c.riskiest.decision,
+				Raw:        c.riskiest.on.Raw,
+				Most:       c.most,
+				Weight:     c.weight,
+				Tied:       c.next.key != "" && c.next.on.Raw == c.riskiest.on.Raw,
+			})
+		}
 	}
+	slices.SortStableFunc(e.ExposedTo, func(a, b CapabilityExposure) int {
+		return cmp.Compare(b.Weight*b.Percent(), a.Weight*a.Percent())
+	})
 	if weights == 0 {
 		return e
 	}

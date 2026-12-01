@@ -982,7 +982,33 @@ export const RISK_BANDS = [
 ] as const;
 export type RiskBand = (typeof RISK_BANDS)[number];
 
-export type Exposure = { percent: number | null; capabilities: number; band: RiskBand | null; unacceptable: boolean };
+export type Exposure = {
+  percent: number | null;
+  capabilities: number;
+  band: RiskBand | null;
+  unacceptable: boolean;
+  /* What each started capability is exposed to, those adding most first: one with nothing open on it isn't listed. */
+  exposedTo: ExposedTo[];
+};
+
+/*
+ * What one started capability is exposed to, as the server works it out: its
+ * riskiest gap or rated decision, the other null; its raw score there; the
+ * most the capability could be exposed to, and so its share of that,
+ * `percent`; its weight in risk, which says how much it counts among others;
+ * and whether another gap or decision on it scores the same, so closing or
+ * answering this one alone wouldn't lower it.
+ */
+export type ExposedTo = {
+  capability: Capability;
+  gap: Gap | null;
+  decision: HeldDecision | null;
+  raw: number;
+  most: number;
+  percent: number;
+  weight: number;
+  tied: boolean;
+};
 
 /* An exposure as written: whole percents, and "<1%" for a little that rounds to none. */
 export const exposureText = (percent: number) => (percent > 0 && percent < 0.5 ? "<1%" : `${Math.round(percent)}%`);
