@@ -1,56 +1,90 @@
 // docqet:implements capability:open-gaps component:gaps-page
 import { LeftLabel } from "../../components/left/LeftMark";
 import { plainText } from "../../components/markdown/Markdown";
-import { RiskScore } from "../../components/risk/RiskScore";
+import { RiskScore, VERDICT_NAMES } from "../../components/risk/RiskScore";
 import { GapInitiatives } from "../../components/risk/GapRows";
-import { RiskList, RiskSpread, byRisk, type RiskRow } from "../../components/risk/RiskList";
-import { PageHeader, Stat, View } from "../../components/shell/layout";
+import { RISK_FILTERS, byRisk, riskColumns, riskOrders, riskParts, type RiskRow } from "../../components/risk/RiskList";
+import { Listing } from "../../components/list/Listing";
+import { CountStat, FirstStat, ListPage, SpreadStat } from "../../components/list/ListPage";
+import { listHref } from "../../components/list/controls";
 import { summed } from "../../model";
 import { docHref, sectionHref, sideOf, sidedTitle, type Route } from "../../routes";
 import { docOf, onOf, type DocqetState, type Gap, type RiskAcross } from "../../state";
 
 /*
- * Every gap still open, through the lenses, as one table to search, filter
- * and order, each scored where it scores highest. Which to close first is
- * what Steps says. The side nav opens it on one side, product or technical,
- * as its kind filter, and the title and figure follow that side.
+ * Every gap still open, through the scope: a table, read to compare their
+ * risk, each scored where it scores highest, to search, filter and order.
+ * Which to close first is what Steps says. The side nav opens it on one
+ * side, product or technical, as its kind filter, and the title and cards
+ * follow that side.
  */
 export default function GapsPage({ state, route }: { state: DocqetState; route: Route }) {
   const rows = rowsOf(state);
   const side = sideOf(route);
   const showing = side ? rows.filter((r) => r.kind === side) : rows;
   const title = sidedTitle(side, "gaps");
+  const riskiest = showing.find((r) => r.risk) ?? null;
+  const claims = showing.filter((r) => r.claim).length;
+  const of = { one: "gap", many: "gaps", eyebrow: "What's at stake in this gap" };
   return (
-    <View title={title} wide>
-      <PageHeader
-        title={title}
-        lede={
-          <>
-            Everything written down as missing, riskiest first: what&rsquo;s at stake in leaving each open, and what it&rsquo;s on. Which to close first is
-            under <a href={sectionHref("steps")}>Steps</a>; what&rsquo;s still to decide is under{" "}
-            <a href={sectionHref("decisions", { kind: side })}>{sidedTitle(side, "decisions")}</a>.
-          </>
-        }
-        stats={
-          <Stat
-            wide
-            label={
-              <LeftLabel kind={side === "technical" ? "technical-gap" : "product-gap"} term="gap" size={13} hoverOnly>
-                {title}
-              </LeftLabel>
-            }
-            value={showing.length || "None"}
-            note={showing.length ? <RiskSpread rows={showing} /> : "Nothing written down to close"}
-          />
-        }
-      />
-      <RiskList
-        state={state}
+    <ListPage
+      title={title}
+      lede={
+        <>
+          Everything written down as missing, riskiest first: what&rsquo;s at stake in leaving each open, and what it&rsquo;s on. Which to close first is under{" "}
+          <a href={sectionHref("steps")}>Steps</a>; what&rsquo;s still to decide is under{" "}
+          <a href={sectionHref("decisions", { kind: side })}>{sidedTitle(side, "decisions")}</a>.
+        </>
+      }
+      cards={[
+        <SpreadStat
+          key="spread"
+          label={
+            <LeftLabel kind={side === "technical" ? "technical-gap" : "product-gap"} term="gap" size={13} hoverOnly>
+              {title}
+            </LeftLabel>
+          }
+          value={showing.length}
+          parts={riskParts(showing)}
+          none="Nothing written down to close"
+        />,
+        <FirstStat
+          key="first"
+          label="Riskiest"
+          term="risk"
+          name={riskiest?.name ?? null}
+          note={
+            riskiest && riskiest.verdict !== "unrated"
+              ? `${VERDICT_NAMES[riskiest.verdict].name} · on ${riskiest.on?.capability.name ?? "nothing with a level"}`
+              : undefined
+          }
+          href={riskiest?.href}
+          none={{ value: "None", note: "No gap carries any risk" }}
+        />,
+        <CountStat
+          key="count"
+          label="Breaks a claim"
+          n={claims}
+          note="Gaps on a capability whose level claims what they leave out"
+          none="No gap breaks what a level claims"
+          href={listHref(undefined, { claim: "breaks" })}
+        />,
+      ]}
+    >
+      <Listing
         rows={rows}
-        of={{ one: "gap", many: "gaps", eyebrow: "What's at stake in this gap" }}
-        groupFigure={(rows) => <RiskScore risk={acrossRows(state, rows)} of="this group" />}
+        rowKey={(r) => r.key}
+        href={(r) => r.href}
+        of={of}
+        search={(r) => r.text}
+        filters={RISK_FILTERS}
+        orders={riskOrders(state, (rows) => (
+          <RiskScore risk={acrossRows(state, rows)} of="this group" />
+        ))}
+        columns={riskColumns(state, of)}
+        empty="No gaps written down."
       />
-    </View>
+    </ListPage>
   );
 }
 

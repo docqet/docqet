@@ -111,6 +111,32 @@ Every tooltip is MUI's, never a native title.
 Every link opens in the same tab, so back returns, and the product, the
 projects and the initiative showing ride along in the address.
 
+Every list page is laid out the same way too, as is every list or table
+on a doc page's tab. First its title, a sentence saying what it answers
+and in what order, and three cards, each with the same job on every page:
+how the whole set stands, as a spread across its standing (readiness,
+risk, stability, or whatever the page is about) whose parts each open
+that filter; the one to look at first, by name; and a count of what needs
+attention, such as what nothing solves yet, opening its filter. Then a
+toolbar: a search, an Order by menu, whose groupings sit under a heading,
+and filters whose menus say how many each choice leaves, with Clear all;
+the search, the order, each filter and the page are in the address. Then
+the rows, in one card, grouped under shaded bands when the order groups
+them, 25 to a page; a group carried over from the page before says it
+continues. A page is a table where people compare rows on the same
+figures, its columns in the side nav's order: the name, then where or
+whose it is, then its standing, then its exposure, or a technical doc's
+risk, in a column of its own, then counts of its gaps and decisions, then
+plain counts. Personas, problems, constraints, initiatives, features,
+mechanisms, components and gaps are tables. It's a list where people
+read each row's words, each row in the same slots: a mark at the left
+that matches the order, its name with any tags, its own words in two
+lines at most, a quiet line saying what it's on, and at most one figure
+at the right. Open decisions, tradeoffs, findings, concepts, rules and
+steps are lists. A click anywhere on a row opens its page, unless it's
+on something of its own in the row, such as a link or a mark that opens
+a popover. `src/components/list/` draws all of it.
+
 Scope narrows the whole product: by initiative (everything, what's part
 of any, what's in none, or one), and to some areas, features, personas and
 projects. It floats at the top right of every page, attached to the edge,
@@ -267,8 +293,9 @@ decisions and tradeoffs.
   decision is named, its name or question opens that page.
 - **Tradeoffs** are listed by what they're on, with no risk, since each is
   chosen: on the pages of what they're on, each line opening in place, and
-  all together on the Tradeoffs page, to search, narrow by kind and by
-  whether it's reopened, and group by kind or by what it's for. A
+  all together on the Tradeoffs page, to search, narrow by kind, by
+  whether it's reopened and by whether its benefit is written down, and
+  group by kind or by what it's for. A
   tradeoff's page shows its drawback beside its benefit, or that no benefit
   is written down, the expected outcomes it falls short of on purpose, any
   open decision that reopens it, and where the code marks it.

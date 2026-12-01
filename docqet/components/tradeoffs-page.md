@@ -10,11 +10,13 @@ serves: [capability:choices]
 ---
 
 It answers "what did we choose on purpose, and what did it cost?" A tradeoff
-carries no risk, so it isn't in the risk table the Gaps and Decisions pages
-share: the list is grouped by what each tradeoff is on, or by kind, or by the
-area, feature, initiative or persona it's for through `ui/src/components/structure.tsx`,
-and narrowed by kind and by whether an open decision has reopened it. The
-search, the filters and the order are in the address.
+carries no risk, so it has none of the risk filters the Gaps and Decisions
+pages share. It's a list, drawn by `ui/src/components/list/Listing.tsx`: grouped by what
+each tradeoff is on, or by kind, or by the area, feature, initiative or
+persona it's for through `ui/src/components/structure.tsx`, and narrowed by
+kind, by whether an open decision has reopened it and by whether its benefit
+is written down. The search, the filters, the order and the page are in the
+address.
 
 One tradeoff's page, `View.tsx`, is laid out as a gap's and an open
 decision's are, with `ui/src/components/left/LeftDoc.tsx`: on About, what

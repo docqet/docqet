@@ -14,8 +14,10 @@ the scope; nothing here rescores it for a narrower one. Grouping by area,
 feature, initiative or persona is `ui/src/components/structure.tsx`, through
 the capabilities each gap's risk shows on, or, for an open decision with no
 rating, the capabilities of the docs it's on. The search, every
-filter and the order are in the address, so a view can be linked to. The table
-is `ui/src/components/risk/RiskList.tsx`, shared with the Decisions page.
+filter, the order and the page are in the address, so a view can be linked to. The rows
+are drawn by `ui/src/components/list/Listing.tsx`, as every list is, as a table:
+its columns, filters and orders are in `ui/src/components/risk/RiskList.tsx`,
+whose filters and orders the Decisions page shares.
 One gap's own page is `ui/src/pages/gaps/View.tsx`, beside it, laid out
 as an open decision's and a tradeoff's are, with
 `ui/src/components/left/LeftDoc.tsx`: its trail, the gaps of its kind and

@@ -2,20 +2,25 @@
 import { useEffect } from "react";
 import { LeftLabel } from "../../components/left/LeftMark";
 import { plainText } from "../../components/markdown/Markdown";
-import { RiskList, RiskSpread, byRisk, type RiskRow } from "../../components/risk/RiskList";
+import { VERDICT_NAMES } from "../../components/risk/RiskScore";
+import { ClaimTag, RISK_FILTERS, RiskLead, byRisk, riskOrders, riskParts, type RiskRow } from "../../components/risk/RiskList";
 import { decisionHref } from "../../components/Fields";
+import { OnLinks } from "../../components/SubjectLink";
+import { Listing } from "../../components/list/Listing";
+import { CountStat, FirstStat, ListPage, SpreadStat } from "../../components/list/ListPage";
+import { listHref } from "../../components/list/controls";
 import { navigate, param, sectionHref, sideOf, sidedTitle, type Route } from "../../routes";
-import { PageHeader, Stat, View } from "../../components/shell/layout";
 import { docOf, find, onOf, type DocqetState } from "../../state";
 
 /*
  * Decisions: every question about what's intended that nobody has answered
- * yet, as one table to search, filter and order by the risk each carries
- * while it's open, as gaps are on the Gaps page. An answered decision is
- * deleted, written as whatever it became, so it isn't here. Each opens its
- * own page. Tradeoffs, chosen rather than open, are on the Tradeoffs page.
- * The side nav opens it on one side, product or technical, as its kind
- * filter, and the title and figure follow that side.
+ * yet, as a list, since each is read for its question and answered, ordered
+ * and filtered by the risk each carries while it's open, as gaps are on the
+ * Gaps page. An answered decision is deleted, written as whatever it
+ * became, so it isn't here. Each opens its own page. Tradeoffs, chosen
+ * rather than open, are on the Tradeoffs page. The side nav opens it on one
+ * side, product or technical, as its kind filter, and the title and cards
+ * follow that side.
  */
 export default function DecisionsPage({ state, route }: { state: DocqetState; route: Route }) {
   /* An older address, Decided's, becomes this page's in place, so its filters link here. Its tabs are gone. */
@@ -30,31 +35,84 @@ export default function DecisionsPage({ state, route }: { state: DocqetState; ro
   const side = sideOf(route);
   const showing = side ? open.filter((r) => r.kind === side) : open;
   const title = sidedTitle(side, "decisions");
+  const riskiest = showing.find((r) => r.risk) ?? null;
+  const unrated = showing.filter((r) => r.verdict === "unrated").length;
   return (
-    <View title={title} wide>
-      <PageHeader
-        title={title}
-        lede={
-          <>
-            What&rsquo;s still to decide, riskiest first: questions about what&rsquo;s intended that nobody has answered yet, and what each answer could change.
-            What would make it more ready is under <a href={sectionHref("steps")}>Steps</a>.
-          </>
-        }
-        stats={
-          <Stat
-            wide
-            label={
-              <LeftLabel kind="decision" size={13} hoverOnly>
-                {title}
-              </LeftLabel>
-            }
-            value={showing.length || "None"}
-            note={showing.length ? <RiskSpread rows={showing} /> : "Nothing waiting on an answer"}
-          />
-        }
+    <ListPage
+      title={title}
+      lede={
+        <>
+          What&rsquo;s still to decide, riskiest first: questions about what&rsquo;s intended that nobody has answered yet, and what each answer could change.
+          What would make it more ready is under <a href={sectionHref("steps")}>Steps</a>.
+        </>
+      }
+      cards={[
+        <SpreadStat
+          key="spread"
+          label={
+            <LeftLabel kind="decision" size={13} hoverOnly>
+              {title}
+            </LeftLabel>
+          }
+          value={showing.length}
+          parts={riskParts(showing)}
+          none="Nothing waiting on an answer"
+        />,
+        <FirstStat
+          key="first"
+          label="Riskiest"
+          term="risk"
+          name={riskiest?.name ?? null}
+          note={
+            riskiest && riskiest.verdict !== "unrated"
+              ? `${VERDICT_NAMES[riskiest.verdict].name} · on ${riskiest.on?.capability.name ?? "nothing with a level"}`
+              : undefined
+          }
+          href={riskiest?.href}
+          none={{ value: "None rated", note: "No open decision is rated yet" }}
+          quiet
+        />,
+        <CountStat
+          key="count"
+          label="Not rated"
+          n={unrated}
+          note="Open decisions with no impact, likelihood or reach yet, so their risk can't be worked out"
+          none="Every open decision is rated"
+          href={listHref(undefined, { verdict: "unrated" })}
+        />,
+      ]}
+    >
+      <Listing
+        rows={open}
+        rowKey={(r) => r.key}
+        href={(r) => r.href}
+        of={{ one: "open decision", many: "open decisions" }}
+        term="open-decision"
+        search={(r) => r.text}
+        filters={RISK_FILTERS}
+        orders={riskOrders(state)}
+        item={(r, at) => ({
+          lead: <RiskLead row={r} />,
+          title: r.name,
+          tip: r.tip,
+          tags: r.claim ? <ClaimTag /> : undefined,
+          body: r.detail,
+          meta: (
+            <>
+              {r.kind === "technical" ? "Technical" : "Product"}
+              {r.subjects.some((ref) => ref !== at.here) ? (
+                <>
+                  {" · on "}
+                  <OnLinks state={state} on={r.subjects.filter((ref) => ref !== at.here)} quiet />
+                </>
+              ) : null}
+            </>
+          ),
+        })}
+        leadWidth={58}
+        empty="No open decisions written down."
       />
-      <RiskList state={state} rows={open} of={{ one: "decision", many: "open decisions", eyebrow: "What its answer could change" }} />
-    </View>
+    </ListPage>
   );
 }
 

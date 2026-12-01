@@ -14,7 +14,7 @@ import { GapIcon, LEFT_KINDS, LeftMark, type LeftKind } from "./left/LeftMark";
 import Tooltip from "@mui/material/Tooltip";
 import { docHref, type DocKind } from "../routes";
 import { isExposed, type CapabilityLevel, type DecisionSpread, type Exposure, type Gap, type Level, type Persona, type RiskAcross } from "../state";
-import { ExposureMark, RiskScore } from "./risk/RiskScore";
+import { ExposureMark } from "./risk/RiskScore";
 import { Stat } from "./shell/layout";
 import Box from "@mui/material/Box";
 import type { Theme } from "@mui/material/styles";
@@ -144,75 +144,6 @@ export function MiniCount({ kind, n }: { kind: LeftKind | "gap"; n: number }) {
         {n}
       </Box>
     </Tooltip>
-  );
-}
-
-/*
- * Gaps in short: how many, with the highest risk among them when `risk` is
- * given, worked out by whoever passes it, whose popover says how the rest
- * spread. `of` names what they're in, for the popover. "None" when there are
- * none. Open decisions, when given, count beside them.
- */
-export function GapsCell({
-  gaps,
-  risk,
-  exposure,
-  kind,
-  of,
-  decisions = 0,
-  href,
-}: {
-  gaps: Gap[];
-  /* How the gaps spread across the verdicts, for gaps on no capabilities, such as a component's. */
-  risk?: RiskAcross<Gap>;
-  /* The capabilities they're on, to show their exposure instead, as aggregated risk is everywhere, with the server's figures for them when they're a doc's. */
-  exposure?: { exposure: Exposure; risk: RiskAcross<Gap>; decisions: DecisionSpread };
-  /* Which gaps they are: product, technical, or "gap" for both. */
-  kind: "product-gap" | "technical-gap" | "gap";
-  of?: string;
-  decisions?: number;
-  href?: string;
-}) {
-  const exposed = exposure && isExposed(exposure.exposure, exposure.risk, exposure.decisions);
-  if (!gaps.length && !decisions && !exposed)
-    return (
-      <Box component="span" sx={faintSx}>
-        None
-      </Box>
-    );
-  const counts = (
-    <>
-      <MiniCount kind={kind} n={gaps.length} />
-      <MiniCount kind="decision" n={decisions} />
-    </>
-  );
-  return (
-    <Box component="span" sx={{ display: "inline-flex", alignItems: "center", gap: 1.25, whiteSpace: "nowrap" }}>
-      {href ? (
-        /* The counts link to where the page lists them. */
-        <Box
-          component="a"
-          href={href}
-          sx={{
-            display: "inline-flex",
-            alignItems: "center",
-            gap: "inherit",
-            textDecoration: "none",
-            /* Doubled, so it reads as the counts it holds even in a table cell, whose links are bold. */
-            "&&": { color: "inherit", fontWeight: "inherit", "&:hover": { color: "primary.main" } },
-          }}
-        >
-          {counts}
-        </Box>
-      ) : (
-        counts
-      )}
-      {exposed ? (
-        <ExposureMark exposure={exposure.exposure} risk={exposure.risk} decisions={exposure.decisions} of={of ?? "these"} />
-      ) : gaps.length && risk ? (
-        <RiskScore risk={risk} of={of ?? "these"} />
-      ) : null}
-    </Box>
   );
 }
 

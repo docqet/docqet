@@ -1,92 +1,156 @@
 // docqet:implements capability:seeing-findings
 import Box from "@mui/material/Box";
-import Table from "@mui/material/Table";
-import TableBody from "@mui/material/TableBody";
-import TableCell from "@mui/material/TableCell";
-import TableContainer from "@mui/material/TableContainer";
-import TableHead from "@mui/material/TableHead";
-import TableRow from "@mui/material/TableRow";
-import { DOC_KINDS, type DocKind, type Route } from "../../routes";
-import { Empty, PageHeader, Section, View } from "../../components/shell/layout";
+import { DOC_KINDS, docHref, type DocKind, type Route } from "../../routes";
 import { tagSx } from "../../components/doc/DocPage";
+import { KindIcon } from "../../components/indexParts";
 import { find, type Doc, type DocqetState, type Finding } from "../../state";
-import { DocLink } from "../../components/indexParts";
+import { Listing, type ListGroup } from "../../components/list/Listing";
+import { CountStat, FirstStat, ListPage, SpreadStat } from "../../components/list/ListPage";
+import { listHref } from "../../components/list/controls";
 
 /*
- * What's wrong in the docs, as the indexer and combining found it, grouped by
- * kind: contradictions first, since two projects disagreeing is the one to
- * settle before anything else reads true, then the other kinds, the most
- * common first. Advisory findings come last, each kind tagged as advisory,
- * since they're worth a look but never fail a check. Each says what's wrong
- * and links to what it's about.
+ * What's wrong in the docs, as the indexer and combining found it: a list,
+ * since each is read for what it says is wrong. Grouped by kind by default:
+ * contradictions first, since two projects disagreeing is the one to settle
+ * before anything else reads true, then the other kinds, the most common
+ * first. Advisory findings come last, each tagged as advisory, since they're
+ * worth a look but never fail a check. Each says what's wrong, and opens
+ * what it's about where that's showing.
  */
 export default function FindingsPage({ state }: { state: DocqetState; route: Route }) {
-  const failing = state.findings.filter((p) => !p.advisory);
-  const advisory = state.findings.filter((p) => p.advisory);
+  const findings = state.findings;
+  const failing = findings.filter((f) => !f.advisory);
+  const first = [...failing].sort(byKind)[0] ?? null;
+  const contradictions = findings.filter((f) => f.type === "contradiction").length;
   return (
-    <View title="Findings" wide>
-      <PageHeader
-        title="Findings"
-        lede="What's wrong in the docs? Contradictions between projects first, then mistakes such as links to things that don't exist, then advice that never fails the check."
+    <ListPage
+      title="Findings"
+      lede="What's wrong in the docs? Contradictions between projects first, then mistakes such as links to things that don't exist, then advice that never fails the check."
+      cards={[
+        <SpreadStat
+          key="spread"
+          label="Findings"
+          value={findings.length}
+          parts={[
+            { key: "failing", name: "fail the check", n: failing.length, color: "error.main", href: listHref(undefined, { check: "fails" }) },
+            {
+              key: "advisory",
+              name: "advisory",
+              n: findings.length - failing.length,
+              color: "text.disabled",
+              href: listHref(undefined, { check: "advisory" }),
+            },
+          ]}
+          none="The docs hold together"
+        />,
+        <FirstStat
+          key="first"
+          label="Fix first"
+          name={first ? subjectName(state, first) : null}
+          note={first ? (TYPES[first.type]?.name ?? first.type) : undefined}
+          href={first ? subjectHref(state, first) : undefined}
+          none={{ value: "Nothing", note: "Nothing fails the check" }}
+        />,
+        <CountStat
+          key="count"
+          label="Contradictions"
+          term="contradiction"
+          n={contradictions}
+          note="Projects that should agree about a doc say different things"
+          none="No projects disagree"
+          href={listHref(undefined, { kind: "contradiction" })}
+        />,
+      ]}
+    >
+      <Listing
+        rows={findings}
+        rowKey={(f) => `${f.type}:${f.subject}:${f.message}`}
+        href={(f) => subjectHref(state, f)}
+        of={{ one: "finding", many: "findings" }}
+        search={(f) => `${f.subject} ${subjectName(state, f)} ${f.message} ${TYPES[f.type]?.name ?? f.type}`}
+        filters={[
+          {
+            id: "check",
+            label: "Check",
+            values: ["fails", "advisory"],
+            name: (v) => (v === "fails" ? "Fails it" : "Advisory"),
+            of: (f: Finding) => (f.advisory ? "advisory" : "fails"),
+          },
+          {
+            id: "kind",
+            label: "Kind",
+            values: kindsOf(findings),
+            name: (v) => TYPES[v]?.name ?? v,
+            of: (f: Finding) => f.type,
+          },
+        ]}
+        orders={[
+          { id: "kind", name: "Kind", note: "By kind: contradictions first, then the most common, then advice that never fails the check.", groups: groupsOf },
+          { id: "about", name: "What it's about", note: "By what each is about.", sort: (a, b) => a.subject.localeCompare(b.subject) },
+        ]}
+        item={(f) => ({
+          lead: (
+            <Box
+              component="span"
+              sx={{ fontSize: 11, fontWeight: 600, letterSpacing: "0.04em", textTransform: "uppercase", color: f.advisory ? "text.disabled" : "error.main" }}
+            >
+              {f.advisory ? "Advice" : "Fails"}
+            </Box>
+          ),
+          title: (
+            <Box component="span" sx={{ display: "inline-flex", alignItems: "center", gap: "7px", minWidth: 0 }}>
+              {docKindOf(f) ? <KindIcon kind={docKindOf(f)!} /> : null}
+              {subjectName(state, f)}
+            </Box>
+          ),
+          tags: f.advisory ? (
+            <Box component="span" sx={tagSx}>
+              Advisory
+            </Box>
+          ) : undefined,
+          body: f.message,
+          meta: TYPES[f.type]?.name ?? f.type,
+        })}
+        leadWidth={52}
+        empty="No findings: the docs hold together."
       />
-      {!state.findings.length ? (
-        <Empty>No findings: the docs hold together.</Empty>
-      ) : (
-        <>
-          {failing.length ? <FindingSections state={state} findings={failing} /> : <Empty>Nothing fails the check. What&rsquo;s below is advice.</Empty>}
-          <FindingSections state={state} findings={advisory} advisory />
-        </>
-      )}
-    </View>
+    </ListPage>
   );
 }
 
-/* Findings in a section per kind, in order; advisory ones tagged as such. */
-function FindingSections({ state, findings: all, advisory = false }: { state: DocqetState; findings: Finding[]; advisory?: boolean }) {
-  const count = (type: string) => all.filter((p) => p.type === type).length;
-  const types = [...new Set(all.map((p) => p.type))].sort((a, b) => rank(a) - rank(b) || count(b) - count(a) || a.localeCompare(b));
-  return types.map((type) => {
-    const findings = all.filter((p) => p.type === type).sort((a, b) => a.subject.localeCompare(b.subject));
-    return (
-      <Section
-        key={type}
-        title={
-          advisory ? (
-            <Box component="span" sx={{ display: "inline-flex", alignItems: "center", gap: 1 }}>
-              {TYPES[type]?.name ?? type}
-              <Box component="span" sx={tagSx}>
-                Advisory
-              </Box>
+/* Failing kinds before advisory ones; within each, contradictions first, then the most common, then by name. */
+function kindsOf(findings: Finding[]): string[] {
+  const count = (type: string) => findings.filter((f) => f.type === type).length;
+  const advisory = (type: string) => Number(findings.some((f) => f.type === type && f.advisory) && !findings.some((f) => f.type === type && !f.advisory));
+  return [...new Set(findings.map((f) => f.type))].sort((a, b) => advisory(a) - advisory(b) || rank(a) - rank(b) || count(b) - count(a) || a.localeCompare(b));
+}
+
+/* In the order of their kinds, then by what they're about. */
+const byKind = (a: Finding, b: Finding) => Number(a.advisory) - Number(b.advisory) || rank(a.type) - rank(b.type) || a.subject.localeCompare(b.subject);
+
+/* A group per kind, failing before advisory, each with what the kind means. */
+function groupsOf(findings: Finding[]): ListGroup<Finding>[] {
+  return [false, true].flatMap((advisory) => {
+    const these = findings.filter((f) => f.advisory === advisory);
+    return kindsOf(these).map((type) => ({
+      key: `${advisory ? "advisory" : "failing"}:${type}`,
+      head: (
+        <Box component="span" sx={{ display: "inline-flex", alignItems: "center", gap: 1 }}>
+          {TYPES[type]?.name ?? type}
+          {advisory ? (
+            <Box component="span" sx={tagSx}>
+              Advisory
             </Box>
-          ) : (
-            (TYPES[type]?.name ?? type)
-          )
-        }
-        count={findings.length}
-        note={advisory ? `${TYPES[type]?.note ?? ""} Advisory: it never fails the check.`.trim() : TYPES[type]?.note}
-      >
-        <TableContainer>
-          <Table>
-            <TableHead>
-              <TableRow>
-                <TableCell sx={{ width: "34%" }}>About</TableCell>
-                <TableCell>{advisory ? "Advice" : "What's wrong"}</TableCell>
-              </TableRow>
-            </TableHead>
-            <TableBody>
-              {findings.map((p, i) => (
-                <TableRow key={`${p.subject}:${i}`}>
-                  <TableCell sx={{ width: "34%" }}>
-                    <Subject state={state} finding={p} />
-                  </TableCell>
-                  <TableCell>{p.message}</TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </TableContainer>
-      </Section>
-    );
+          ) : null}
+        </Box>
+      ),
+      figure: TYPES[type] ? (
+        <Box component="span" sx={{ fontSize: 12.5, fontWeight: 400, color: "text.secondary" }}>
+          {TYPES[type].note}
+        </Box>
+      ) : undefined,
+      rows: these.filter((f) => f.type === type).sort((a, b) => a.subject.localeCompare(b.subject)),
+    }));
   });
 }
 
@@ -114,20 +178,25 @@ const TYPES: Record<string, { name: string; note: string }> = {
 const FIRST = ["contradiction", "in-two-features", "duplicate-id"];
 const rank = (type: string) => (FIRST.includes(type) ? FIRST.indexOf(type) : FIRST.length);
 
-/* What a finding is about, linking to its page when it's showing; else as written. */
-function Subject({ state, finding }: { state: DocqetState; finding: Finding }) {
-  const colon = finding.subject.indexOf(":");
-  const type = finding.subject.slice(0, colon);
-  const id = finding.subject.slice(colon + 1);
-  if ((DOC_KINDS as string[]).includes(type)) {
-    const doc = find(docsOf(state, type as DocKind), id);
-    if (doc) return <DocLink kind={type as DocKind} id={doc.id} name={doc.name} />;
-  }
-  return (
-    <Box component="code" sx={{ fontFamily: "fontFamilyMono", fontSize: 12, color: "text.secondary", overflowWrap: "anywhere" }}>
-      {finding.subject}
-    </Box>
-  );
+/* The kind of doc a finding is about, where it's one. */
+function docKindOf(finding: Finding): DocKind | null {
+  const type = finding.subject.slice(0, finding.subject.indexOf(":"));
+  return (DOC_KINDS as string[]).includes(type) ? (type as DocKind) : null;
+}
+
+/* The doc a finding is about, when it's showing. */
+function subjectDoc(state: DocqetState, finding: Finding): Doc | undefined {
+  const kind = docKindOf(finding);
+  return kind ? find(docsOf(state, kind), finding.subject.slice(finding.subject.indexOf(":") + 1)) : undefined;
+}
+
+/* What a finding is about: the doc's name when it's showing; else its reference, as written. */
+const subjectName = (state: DocqetState, finding: Finding) => subjectDoc(state, finding)?.name ?? finding.subject;
+
+/* The page of what a finding is about, when it's showing. */
+function subjectHref(state: DocqetState, finding: Finding): string | undefined {
+  const doc = subjectDoc(state, finding);
+  return doc ? docHref(docKindOf(finding)!, doc.id) : undefined;
 }
 
 function docsOf(state: DocqetState, kind: DocKind): Doc[] {

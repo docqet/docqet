@@ -4,7 +4,7 @@ import type { SxProps, Theme } from "@mui/material/styles";
 import { Term } from "../term/Term";
 import { NoPopovers } from "../popovers/DetailsPopover";
 import type { TermId } from "../term/terms";
-import { withParam, type Route } from "../../routes";
+import { withParams, type Route } from "../../routes";
 
 /*
  * The parts every view is built from, so each one reads the same way:
@@ -243,6 +243,15 @@ export function currentTab(route: Route, tabs: TabDef[], landing: string = tabs[
   return tabs.some((t) => t.id === route.tab) ? route.tab! : landing;
 }
 
+/* A tab's address: the page's own, at that tab, leaving behind the search, order and page of the list it was showing, which belong to that list. */
+function tabHref(tab: string | null): string {
+  const params = new URLSearchParams(window.location.search);
+  if (tab) params.set("tab", tab);
+  else params.delete("tab");
+  for (const key of ["q", "order", "page"]) params.delete(key);
+  return withParams(params);
+}
+
 /*
  * A page's tabs, each a link that changes `&tab=` in the address, so a tab
  * can be linked to and back returns. The one the page lands on, `landing`,
@@ -256,7 +265,7 @@ export function Tabs({ tabs, current, landing = tabs[0].id }: { tabs: TabDef[]; 
         <Box
           component="a"
           key={t.id}
-          href={withParam("tab", t.id === landing ? null : t.id)}
+          href={tabHref(t.id === landing ? null : t.id)}
           aria-current={t.id === current ? "page" : undefined}
           sx={{
             display: "inline-flex",

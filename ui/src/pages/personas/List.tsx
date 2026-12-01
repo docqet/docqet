@@ -1,96 +1,117 @@
 // docqet:implements capability:personas
-import Table from "@mui/material/Table";
-import TableBody from "@mui/material/TableBody";
-import TableCell from "@mui/material/TableCell";
-import TableContainer from "@mui/material/TableContainer";
-import TableHead from "@mui/material/TableHead";
-import TableRow from "@mui/material/TableRow";
-import { Term } from "../../components/term/Term";
 import { PersonaAvatar, personaNameAndRole } from "../../components/Personas";
-import { ReadinessMark } from "../../components/Readiness";
+import { ReadinessMark, readinessLabel } from "../../components/Readiness";
 import { docHref, type Route } from "../../routes";
-import { Empty, PageHeader, View } from "../../components/shell/layout";
-import { find, gapsById, readyShare, type DocqetState, type Persona } from "../../state";
-import { GapsCell, NameLink, Num, numSx, wideOnlySx } from "../../components/indexParts";
+import { find, gapsById, type DocqetState, type Persona } from "../../state";
+import { NameLink, Num } from "../../components/indexParts";
 import { InitiativeTags } from "../../components/Initiatives";
+import { Listing, type ListColumn } from "../../components/list/Listing";
+import { CountStat, FirstStat, ListPage, SpreadStat } from "../../components/list/ListPage";
+import { listHref } from "../../components/list/controls";
+import { ExposureCell, OpenCell, byReadiness, leastReady, readinessFilter, readinessParts } from "../../components/list/cells";
+import { byName } from "../../components/indexParts";
 
 /*
- * Who the software serves, and how ready it is for each of them: a row per
- * persona, least ready first, by their readiness, with
- * how many capabilities serve them and the product gaps in those, the worst
- * one's impact beside them. Those with nothing started come first of all. Technical gaps are left out: they're what
- * only someone working on the code would notice. A phone leaves out how many
- * capabilities serve them.
+ * Who the software serves, and how ready it is for each of them: a table,
+ * since it's read to compare them, least ready first, those with nothing
+ * started before all. Each row has their readiness, the exposure of what
+ * serves them, the product gaps in it and how many capabilities serve them.
+ * Technical gaps are left out: they're what only someone working on the
+ * code would notice. A phone leaves out how many capabilities serve them.
  */
 export default function PersonasPage({ state }: { state: DocqetState; route: Route }) {
-  const share = new Map(state.personas.map((p) => [p, readyShare(p.readiness)]));
-  const personas = [...state.personas].sort((a, b) => (share.get(a) ?? -1) - (share.get(b) ?? -1));
+  const personas = state.personas;
+  const least = leastReady(personas, (p) => p.readiness);
+  const notStarted = personas.filter((p) => p.readiness.percent === null).length;
   return (
-    <View title="Personas" wide>
-      <PageHeader title="Personas" lede="Who does it serve, and is it ready for them? Least ready first." />
-      {personas.length ? (
-        <TableContainer>
-          <Table>
-            <TableHead>
-              <TableRow>
-                <TableCell>
-                  <Term id="persona" hoverOnly>
-                    Persona
-                  </Term>
-                </TableCell>
-                <TableCell>
-                  <Term id="readiness" hoverOnly>
-                    Readiness
-                  </Term>
-                </TableCell>
-                <TableCell align="right" sx={[numSx, wideOnlySx]}>
-                  <Term id="capability" hoverOnly>
-                    Capabilities
-                  </Term>
-                </TableCell>
-                <TableCell>Product gaps for them</TableCell>
-              </TableRow>
-            </TableHead>
-            <TableBody>
-              {personas.map((p) => (
-                <PersonaRow key={p.id} state={state} persona={p} />
-              ))}
-            </TableBody>
-          </Table>
-        </TableContainer>
-      ) : (
-        <Empty>No personas are written down yet.</Empty>
-      )}
-    </View>
+    <ListPage
+      title="Personas"
+      lede="Who does it serve, and is it ready for them? Least ready first."
+      cards={[
+        <SpreadStat
+          key="spread"
+          label="Personas"
+          term="persona"
+          value={personas.length}
+          parts={readinessParts(personas.map((p) => p.readiness))}
+          none="No personas written down yet"
+        />,
+        <FirstStat
+          key="first"
+          label="Least ready for"
+          term="readiness"
+          name={least ? personaNameAndRole(least).name : null}
+          note={least ? `Readiness ${readinessLabel(least.readiness)}` : undefined}
+          href={least ? docHref("persona", least.id) : undefined}
+          none={{ value: "Nothing started", note: "Nothing is started for anyone yet" }}
+          quiet
+        />,
+        <CountStat
+          key="count"
+          label="Nothing started"
+          n={notStarted}
+          note={notStarted === 1 ? "Persona with nothing started for them" : "Personas with nothing started for them"}
+          none="Every persona has something started"
+          href={listHref(undefined, { readiness: "none" })}
+        />,
+      ]}
+    >
+      <Listing
+        rows={personas}
+        rowKey={(p) => p.id}
+        href={(p) => docHref("persona", p.id)}
+        of={{ one: "persona", many: "personas" }}
+        term="persona"
+        search={(p) => `${p.name} ${p.id} ${p.role ?? ""} ${p.description}`}
+        filters={[readinessFilter((p: Persona) => p.readiness)]}
+        orders={[
+          { id: "readiness", name: "Least ready", note: "Least ready first.", sort: byReadiness((p: Persona) => p.readiness) },
+          { id: "name", name: "Name", note: "By name.", sort: byName },
+        ]}
+        columns={columns(state)}
+        empty="No personas are written down yet."
+      />
+    </ListPage>
   );
 }
 
-/* A persona's row: picture, name and role, readiness, how many capabilities serve them, and the product gaps in those. */
-function PersonaRow({ state, persona }: { state: DocqetState; persona: Persona }) {
-  const { name, role } = personaNameAndRole(persona);
-  const capabilities = persona.capabilities.flatMap((id) => find(state.capabilities, id) ?? []);
-  const gaps = gapsById(state, [...new Set(capabilities.flatMap((c) => c.gaps))]);
-  return (
-    <TableRow>
-      <TableCell>
-        <NameLink href={docHref("persona", persona.id)} mark={<PersonaAvatar persona={persona} size={36} />} name={name} note={role} />
-        <InitiativeTags state={state} ids={persona.initiatives} block />
-      </TableCell>
-      <TableCell>
-        <ReadinessMark readiness={persona.readiness} of={`Readiness for ${name}`} />
-      </TableCell>
-      <TableCell align="right" sx={[numSx, wideOnlySx]}>
-        <Num n={capabilities.length} />
-      </TableCell>
-      <TableCell>
-        <GapsCell
-          gaps={gaps}
-          exposure={{ exposure: persona.exposure, risk: persona.readiness.gaps, decisions: persona.readiness.decisions }}
-          kind="product-gap"
-          of={`what serves ${name}`}
-          href={docHref("persona", persona.id, "steps")}
-        />
-      </TableCell>
-    </TableRow>
-  );
+function columns(state: DocqetState): ListColumn<Persona>[] {
+  const capabilitiesOf = (p: Persona) => p.capabilities.flatMap((id) => find(state.capabilities, id) ?? []);
+  return [
+    {
+      id: "persona",
+      head: "Persona",
+      term: "persona",
+      cell: (p) => {
+        const { name, role } = personaNameAndRole(p);
+        return (
+          <>
+            <NameLink href={docHref("persona", p.id)} mark={<PersonaAvatar persona={p} size={28} />} name={name} note={role} />
+            <InitiativeTags state={state} ids={p.initiatives} block />
+          </>
+        );
+      },
+    },
+    {
+      id: "readiness",
+      head: "Readiness",
+      term: "readiness",
+      cell: (p) => <ReadinessMark readiness={p.readiness} of={`Readiness for ${personaNameAndRole(p).name}`} />,
+    },
+    {
+      id: "exposure",
+      head: "Exposure",
+      term: "exposure",
+      cell: (p) => (
+        <ExposureCell exposure={p.exposure} risk={p.readiness.gaps} decisions={p.readiness.decisions} of={`what serves ${personaNameAndRole(p).name}`} />
+      ),
+    },
+    {
+      id: "gaps",
+      head: "Product gaps",
+      term: "product-gap",
+      cell: (p) => <OpenCell gaps={gapsById(state, [...new Set(capabilitiesOf(p).flatMap((c) => c.gaps))]).length} kind="product-gap" />,
+    },
+    { id: "capabilities", head: "Capabilities", term: "capability", align: "right", wide: true, cell: (p) => <Num n={capabilitiesOf(p).length} /> },
+  ];
 }
