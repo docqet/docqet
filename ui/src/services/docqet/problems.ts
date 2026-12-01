@@ -6,8 +6,8 @@ export type ProblemResource = DocResource &
   FiguresResource & {
     personas: string[];
     capabilities: string[];
-    /* The constraints that apply to it, each with what solving it respects it. */
-    constraints: { constraint: string; broad: boolean; respectedBy: string[]; unaddressed: boolean }[];
+    /* The constraints it's subject to, each with what, solving it, keeps to it, as references: none means no part of its solution says it does. */
+    constraints: { constraint: string; keptBy: string[]; unaddressed: boolean }[];
     /* The open decisions on it, by ID. */
     decisions: string[];
   };

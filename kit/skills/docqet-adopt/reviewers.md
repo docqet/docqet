@@ -64,7 +64,8 @@ low):
 - Personas, with where the repository says who they are
 - Problems, with who has them and where it's said
 - Constraints, with their source: a law, a contract, a policy set elsewhere,
-  or a fact
+  or a fact, which nobody deciding the product's rules could change by
+  deciding to
 
 **On the deep pass**, the same fields for each candidate, and:
 
@@ -73,7 +74,10 @@ low):
   (draft, prototype, alpha, beta or ga) and what that rests on, such as tests,
   flags, warnings in the README, or how much is unfinished.
 - **Rules**: the rule in a few words, its `why` if anything says it, the
-  capabilities that follow it, and whether the code holds it everywhere.
+  capabilities that follow it, and whether the code holds it everywhere. A
+  rule the business couldn't change by deciding to is a constraint, followed
+  by those capabilities, and a technical limit is a gap or tradeoff, not a
+  rule.
 - **Concepts**: the word, what it means here, and any other word or meaning
   it's confused with.
 - **Gaps**: what falls short, as people using it would notice, and where it

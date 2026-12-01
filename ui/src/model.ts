@@ -114,6 +114,16 @@ function doc(r: DocResource): Doc {
   };
 }
 
+/*
+ * A constraint's doc, with where it comes from as a field of its first
+ * contribution, as its why is: the server says where only the first project
+ * that declares it says it comes from.
+ */
+function withSource(d: Doc, source: string | null): Doc {
+  if (!source || !d.from.length) return d;
+  return { ...d, source, from: [{ ...d.from[0], source }, ...d.from.slice(1)] };
+}
+
 const evidence = (e: EvidenceResource): Evidence => ({ implements: e.implements, verifies: e.verifies });
 
 /* Placeholders for the figures, filled in once every doc is there to point at. */
@@ -254,6 +264,7 @@ function modelOf(r: Awaited<ReturnType<typeof readProduct>>, showing: Showing): 
       levels: c.levels.map((l) => ({ project: l.project, level: level(l.level) })),
       feature: c.feature,
       rules: c.rules,
+      constraints: c.constraints,
       concepts: c.concepts,
       gaps: c.gaps,
       tradeoffs: c.tradeoffs,
@@ -266,6 +277,7 @@ function modelOf(r: Awaited<ReturnType<typeof readProduct>>, showing: Showing): 
       risk: noAcross(),
       open: { decisions: [], gaps: [], technical: [] },
       ruleStandings: c.ruleStandings as Record<string, RuleStanding>,
+      constraintStandings: c.constraintStandings as Record<string, RuleStanding>,
       outcomes: {},
     })),
     rules: r.rules.map((x): Rule => ({
@@ -305,13 +317,16 @@ function modelOf(r: Awaited<ReturnType<typeof readProduct>>, showing: Showing): 
       exposure: noExposure,
     })),
     constraints: r.constraints.map((c): Constraint => ({
-      ...doc(c),
+      ...withSource(doc(c), c.source),
       source: c.source,
-      applies: c.applies,
       problems: c.problems,
+      followers: c.followers,
+      standings: c.standings as Record<string, RuleStanding>,
       respectedBy: c.respectedBy,
       rules: c.rules,
       mechanisms: c.mechanisms,
+      gaps: c.gaps,
+      evidence: evidence(c.evidence),
       capabilities: c.capabilities,
       decisions: c.decisions,
       maturity: percent(c.maturity),

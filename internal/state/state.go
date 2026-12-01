@@ -4,7 +4,7 @@
 package state
 
 // Version is the version of the state format this docqet writes and reads.
-const Version = "0.8"
+const Version = "0.9"
 
 // State is one project's state, indexed from its docs and annotations.
 type State struct {
@@ -110,7 +110,8 @@ type Feature struct {
 }
 
 // Capability is a capability doc. It names the feature it's in, if any. Its
-// personas are worked out from the problems it solves, not declared.
+// personas are worked out from the problems it solves, not declared. Rules
+// and Constraints are what it follows, split by type.
 type Capability struct {
 	ID          string   `json:"id"`
 	File        string   `json:"file"`
@@ -122,7 +123,7 @@ type Capability struct {
 	Personas    []string `json:"personas"`
 	Initiatives []string `json:"initiatives"`
 	Rules       []string `json:"rules"`
-	Respects    []string `json:"respects"`
+	Constraints []string `json:"constraints"`
 	Concepts    []string `json:"concepts"`
 	Gaps        []string `json:"gaps"`
 	Tradeoffs   []string `json:"tradeoffs"`
@@ -209,23 +210,22 @@ type Initiative struct {
 	Body         string   `json:"body"`
 }
 
-// Constraint is a constraint doc: something imposed from outside that any
-// solution must respect, such as a law, a contract or a physical fact. It
-// applies to the problems subject to it, or with Applies to every problem in
-// its project or product. The problems subject to it, and the rules,
-// mechanisms, capabilities and components that respect it, are worked out,
-// not declared. Places can verify it; nothing implements it.
+// Constraint is a constraint doc: a rule that comes from outside, which
+// whoever decides the product's rules couldn't change just by deciding to,
+// such as a law, a contract or a fact. Source says where it comes from. The
+// problems subject to it, the capabilities that follow it, and the rules,
+// mechanisms and components that respect it, are worked out, not declared.
+// Places can verify it; nothing implements it.
 type Constraint struct {
 	ID           string   `json:"id"`
 	File         string   `json:"file"`
 	Name         string   `json:"name"`
-	Description  string   `json:"description"`
 	Source       *string  `json:"source"`
-	Applies      *string  `json:"applies"`
+	Why          *string  `json:"why"`
 	Problems     []string `json:"problems"`
+	Capabilities []string `json:"capabilities"`
 	Rules        []string `json:"rules"`
 	Mechanisms   []string `json:"mechanisms"`
-	Capabilities []string `json:"capabilities"`
 	Components   []string `json:"components"`
 	Decisions    []string `json:"decisions"`
 	Evidence     Evidence `json:"evidence"`
@@ -374,15 +374,14 @@ const (
 	InvalidAnnotation  = "invalid-annotation"
 	UnknownOutcome     = "unknown-outcome"
 	SolvesNoProblem    = "solves-no-problem"
-	RespectedByNothing = "respected-by-nothing"
-	AppliesToNothing   = "applies-to-nothing"
+	KeptByNothing      = "kept-by-nothing"
 )
 
 // Advisory reports whether findings of type typ are advisory: shown and
 // counted like any other, but never failing a check, so a project can adopt
 // what they ask for one doc at a time.
 func Advisory(typ string) bool {
-	return typ == SolvesNoProblem || typ == RespectedByNothing || typ == AppliesToNothing
+	return typ == SolvesNoProblem || typ == KeptByNothing
 }
 
 // Rubric is the stability rubric: what each stability level expects, as the

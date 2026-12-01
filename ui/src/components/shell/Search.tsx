@@ -25,7 +25,7 @@ import {
   initiativesShowing,
   docProjects,
   projectName,
-  respecting,
+  keeping,
   ruleAppliesTo,
   type DocqetState,
   type Level,
@@ -203,9 +203,7 @@ function entries(state: DocqetState): (Entry & { projects: string[] })[] {
       key: `constraint:${c.id}`,
       kind: "constraint" as const,
       title: c.name,
-      context: respecting(c)
-        ? (c.source ?? plural(respecting(c), "rule or mechanism respects it", "rules and mechanisms respect it"))
-        : "Nothing respects it yet",
+      context: keeping(c) ? (c.source ?? plural(keeping(c), "thing keeps to it", "things keep to it")) : "Nothing keeps to it yet",
       target: { pick: { kind: "constraint" as const, id: c.id } },
       projects: docProjects(c),
     })),

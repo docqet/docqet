@@ -1,10 +1,10 @@
 ---
 docqet: constraint
 id: invoice-numbers-in-sequence
-name: Invoice numbers run in sequence for the tax office
-description: >-
-  The tax office requires the hotel's invoices to be numbered in one sequence,
-  with no number missing or used twice.
+name: Invoice numbers run in sequence
 source: Tax law
-applies: project
+why: The tax office checks the sequence to tell that no invoice is missing.
 ---
+
+Each invoice's number is one more than the last, with none skipped or used
+twice.

@@ -6,7 +6,10 @@ maturity, readiness and risk, as described below. It's built into the binary,
 and `docqet serve` and `docqet ui` serve it. It answers, at a
 glance: what the software can do, who it serves and how far along it is for
 each of them, how stable each capability is, the rules each follows, and what
-the gaps are. A rule shows the code and tests that point at it.
+the gaps are. A capability's rules are listed with the constraints it
+follows, the rules that come from outside, each marked as one, and each with
+whether it holds. A rule or constraint shows the code and tests that point
+at it.
 
 The UI shows a product's projects together, as the server put them together.
 One Docqet server serves one client, so every project it shows belongs to
@@ -44,27 +47,27 @@ tradeoff is on the side its own kind says: a technical one is on mechanisms
 or components, a product one on anything else. Clearing the filter shows
 both.
 
-| Group             | Section     | Answers                                                                                                                                                                 | Address                          |
-| ----------------- | ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------- |
-|                   | Overview    | How is it doing? Maturity, readiness and what it still needs, who it's least ready for, where each area stands, the riskiest gaps                                       | (none)                           |
-|                   | Map         | How does it fit together? Areas, features and capabilities on a canvas, with their personas                                                                             | `?view=map`                      |
-|                   | Steps       | What would make it more ready, by kind, each most first                                                                                                                 | `?view=steps`                    |
-|                   | Findings    | Contradictions and mistakes in the docs, then advice that never fails a check                                                                                           | `?view=findings`                 |
-| Problem           | Personas    | Who it serves, and how ready it is for each                                                                                                                             | `?view=personas`                 |
-| Problem           | Problems    | Why it exists: the problems it solves, who has each, and how ready what solves it is, with those nothing solves yet shown as such                                       | `?view=problems`                 |
-| Problem           | Constraints | What it must keep to that nobody on the team can change, such as laws and contracts, and how ready what keeps to each is, with those nothing respects yet shown as such | `?view=constraints`              |
-| Product           | Features    | What can it do? Areas, features and capabilities as a tree                                                                                                              | `?view=features`                 |
-| Product           | Initiatives | Bodies of work, such as the MVP, and how ready each is                                                                                                                  | `?view=initiatives`              |
-| Product           | Rules       | The business rules: the promises it keeps, which the business decided, and whether what follows each holds to it                                                        | `?view=rules`                    |
-| Product           | Language    | The product's words: its concepts, and what each means                                                                                                                  | `?view=language`                 |
-| Product › Risks   | Gaps        | Every open product gap, to search, filter and order by any part of its risk                                                                                             | `?view=gaps&kind=product`        |
-| Product › Risks   | Decisions   | Every open product decision, on areas, features, capabilities, personas, problems or constraints, to search, filter and order by any part of its risk                   | `?view=decisions&kind=product`   |
-| Product › Risks   | Tradeoffs   | Every tradeoff on an area, feature or capability: what was chosen on purpose, to search, filter by whether it's reopened, and group by what it's on                     | `?view=tradeoffs&kind=product`   |
-| Technical         | Mechanisms  | How it works across a whole project or product, worst gap first                                                                                                         | `?view=mechanisms`               |
-| Technical         | Components  | The parts of the code and what relies on each, worst gap first                                                                                                          | `?view=components`               |
-| Technical › Risks | Gaps        | Every open technical gap, as the product's                                                                                                                              | `?view=gaps&kind=technical`      |
-| Technical › Risks | Decisions   | Every open decision on a mechanism or component, as the product's                                                                                                       | `?view=decisions&kind=technical` |
-| Technical › Risks | Tradeoffs   | Every tradeoff on a mechanism or component, as the product's                                                                                                            | `?view=tradeoffs&kind=technical` |
+| Group             | Section     | Answers                                                                                                                                                                                                    | Address                          |
+| ----------------- | ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------- |
+|                   | Overview    | How is it doing? Maturity, readiness and what it still needs, who it's least ready for, where each area stands, the riskiest gaps                                                                          | (none)                           |
+|                   | Map         | How does it fit together? Areas, features and capabilities on a canvas, with their personas                                                                                                                | `?view=map`                      |
+|                   | Steps       | What would make it more ready, by kind, each most first                                                                                                                                                    | `?view=steps`                    |
+|                   | Findings    | Contradictions and mistakes in the docs, then advice that never fails a check                                                                                                                              | `?view=findings`                 |
+| Problem           | Personas    | Who it serves, and how ready it is for each                                                                                                                                                                | `?view=personas`                 |
+| Problem           | Problems    | Why it exists: the problems it solves, who has each, and how ready what solves it is, with those nothing solves yet shown as such                                                                          | `?view=problems`                 |
+| Problem           | Constraints | The rules from outside it must keep to, which nobody on the team can change by deciding to, such as laws and contracts, and how ready what keeps to each is, with those nothing keeps to yet shown as such | `?view=constraints`              |
+| Product           | Features    | What can it do? Areas, features and capabilities as a tree                                                                                                                                                 | `?view=features`                 |
+| Product           | Initiatives | Bodies of work, such as the MVP, and how ready each is                                                                                                                                                     | `?view=initiatives`              |
+| Product           | Rules       | The business rules: the promises it keeps, which the business decided, and whether what follows each holds to it                                                                                           | `?view=rules`                    |
+| Product           | Language    | The product's words: its concepts, and what each means                                                                                                                                                     | `?view=language`                 |
+| Product › Risks   | Gaps        | Every open product gap, to search, filter and order by any part of its risk                                                                                                                                | `?view=gaps&kind=product`        |
+| Product › Risks   | Decisions   | Every open product decision, on areas, features, capabilities, personas, problems or constraints, to search, filter and order by any part of its risk                                                      | `?view=decisions&kind=product`   |
+| Product › Risks   | Tradeoffs   | Every tradeoff on an area, feature or capability: what was chosen on purpose, to search, filter by whether it's reopened, and group by what it's on                                                        | `?view=tradeoffs&kind=product`   |
+| Technical         | Mechanisms  | How it works across a whole project or product, worst gap first                                                                                                                                            | `?view=mechanisms`               |
+| Technical         | Components  | The parts of the code and what relies on each, worst gap first                                                                                                                                             | `?view=components`               |
+| Technical › Risks | Gaps        | Every open technical gap, as the product's                                                                                                                                                                 | `?view=gaps&kind=technical`      |
+| Technical › Risks | Decisions   | Every open decision on a mechanism or component, as the product's                                                                                                                                          | `?view=decisions&kind=technical` |
+| Technical › Risks | Tradeoffs   | Every tradeoff on a mechanism or component, as the product's                                                                                                                                               | `?view=tradeoffs&kind=technical` |
 
 Every area, feature, capability, persona, problem, constraint, initiative, concept, rule,
 mechanism, component, gap, open decision and tradeoff has a page of its own, such as

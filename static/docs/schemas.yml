@@ -188,7 +188,7 @@ components:
       properties:
         type:
           type: string
-          enum: [unknown-id, invalid-frontmatter, duplicate-id, broken-link, unlinked-rule, in-two-features, contradiction, invalid-annotation, unknown-outcome, solves-no-problem, respected-by-nothing]
+          enum: [unknown-id, invalid-frontmatter, duplicate-id, broken-link, unlinked-rule, in-two-features, contradiction, invalid-annotation, unknown-outcome, solves-no-problem, kept-by-nothing]
         subject:
           type: string
           description: >-
@@ -990,11 +990,11 @@ components:
     Capability:
       description: >-
         A capability, with its figures, what's open on it, and how it stands
-        on each rule it follows and each expected outcome.
+        on each rule and constraint it follows and each expected outcome.
       allOf:
         - $ref: "#/components/schemas/Doc"
         - type: object
-          required: [solves, personas, initiatives, stability, levels, feature, rules, respects, concepts, gaps, tradeoffs, decisions, builtBy, archetypes, evidence, readiness, exposure, risk, open, ruleStandings, outcomes]
+          required: [solves, personas, initiatives, stability, levels, feature, rules, constraints, concepts, gaps, tradeoffs, decisions, builtBy, archetypes, evidence, readiness, exposure, risk, open, ruleStandings, constraintStandings, outcomes]
           properties:
             solves:
               $ref: "#/components/schemas/StringList"
@@ -1017,9 +1017,11 @@ components:
               nullable: true
               example: reservations
             rules:
-              $ref: "#/components/schemas/StringList"
-            respects:
-              description: The constraints it respects itself.
+              description: The rules it follows.
+              allOf:
+                - $ref: "#/components/schemas/StringList"
+            constraints:
+              description: The constraints it follows.
               allOf:
                 - $ref: "#/components/schemas/StringList"
             concepts:
@@ -1051,6 +1053,14 @@ components:
               description: >-
                 How it stands on each rule it follows, by the rule's ID: gap,
                 evidence or trust.
+              additionalProperties:
+                type: string
+                enum: [gap, evidence, trust]
+            constraintStandings:
+              type: object
+              description: >-
+                How it stands on each constraint it follows, by the
+                constraint's ID, as on a rule.
               additionalProperties:
                 type: string
                 enum: [gap, evidence, trust]
@@ -1143,32 +1153,25 @@ components:
               $ref: "#/components/schemas/StringList"
             constraints:
               description: >-
-                The constraints that apply to it: those it's subject to, and
-                those that apply to its whole project or product. Each has
-                what solving it respects it; none means no part of its
-                solution says it keeps to it.
+                The constraints it's subject to, each with what, solving it,
+                keeps to it; none means no part of its solution says it does.
               type: array
               items:
                 type: object
-                required: [constraint, broad, respectedBy, unaddressed]
+                required: [constraint, keptBy, unaddressed]
                 properties:
                   constraint:
                     type: string
-                  broad:
-                    type: boolean
+                  keptBy:
                     description: >-
-                      It applies because it applies to the whole project or
-                      product, not because the problem names it.
-                  respectedBy:
-                    description: What, among what solves the problem, respects it.
+                      What, among what solves the problem, keeps to it: the
+                      capabilities that follow it, and the rules, mechanisms
+                      and components that respect it.
                     allOf:
                       - $ref: "#/components/schemas/StringList"
                   unaddressed:
                     type: boolean
-                    description: >-
-                      Nothing says the solution keeps to it: for one the
-                      problem names, nothing solving it respects it; for a
-                      broad one, nothing respects it at all.
+                    description: Nothing solving the problem keeps to it.
             maturity:
               $ref: "#/components/schemas/Maturity"
             readiness:
@@ -1178,31 +1181,38 @@ components:
 
     Constraint:
       description: >-
-        A constraint, with the rules and mechanisms that respect it, and the
-        figures of the capabilities it bears on.
+        A constraint, a rule that comes from outside, with what keeps to it,
+        how each capability that follows it stands on it, and the figures of
+        the capabilities it bears on.
       allOf:
         - $ref: "#/components/schemas/Doc"
         - type: object
-          required: [source, applies, problems, respectedBy, gaps, decisions, evidence, rules, mechanisms, capabilities, maturity, readiness, exposure]
+          required: [source, problems, followers, standings, respectedBy, gaps, decisions, evidence, rules, mechanisms, capabilities, maturity, readiness, exposure]
           properties:
             source:
               type: string
               nullable: true
-            applies:
-              type: string
-              nullable: true
-              enum: [project, product, null]
-              description: >-
-                project or product when it applies to every problem there;
-                null when it applies to the problems subject to it.
+              description: The law, contract, policy or fact it comes from.
             problems:
               description: The problems subject to it.
               allOf:
                 - $ref: "#/components/schemas/StringList"
+            followers:
+              description: The capabilities that follow it.
+              allOf:
+                - $ref: "#/components/schemas/StringList"
+            standings:
+              type: object
+              description: >-
+                How each capability that follows it stands on it, by the
+                capability's ID: gap, evidence or trust.
+              additionalProperties:
+                type: string
+                enum: [gap, evidence, trust]
             respectedBy:
               description: >-
-                Everything that respects it, as references: rules,
-                capabilities, mechanisms and components.
+                The rules, mechanisms and components that respect it, as
+                references.
               allOf:
                 - $ref: "#/components/schemas/StringList"
             gaps:
@@ -1212,7 +1222,7 @@ components:
             decisions:
               $ref: "#/components/schemas/StringList"
             evidence:
-              description: The places that verify it. Nothing implements a constraint.
+              description: The places that verify or implement it, as for a rule.
               allOf:
                 - $ref: "#/components/schemas/Evidence"
             rules:
@@ -1220,7 +1230,12 @@ components:
             mechanisms:
               $ref: "#/components/schemas/StringList"
             capabilities:
-              $ref: "#/components/schemas/StringList"
+              description: >-
+                Every capability it bears on: those that follow it, follow a
+                rule respecting it, or are built on a mechanism or component
+                respecting it.
+              allOf:
+                - $ref: "#/components/schemas/StringList"
             maturity:
               $ref: "#/components/schemas/Maturity"
             readiness:

@@ -142,7 +142,15 @@ func showOf(p *combine.Product, ref string) (*shown, error) {
 			rules = append(rules, "rule:"+key+standing)
 		}
 		s.add("rules", rules...)
-		s.add("respects", prefixed("constraint:", c.Respects)...)
+		var constraints []string
+		for _, id := range c.Constraints {
+			standing := ""
+			if cn := p.Constraint(id); cn != nil {
+				standing = " (" + string(derive.ConstraintStandingOf(c, cn)) + ")"
+			}
+			constraints = append(constraints, "constraint:"+id+standing)
+		}
+		s.add("constraints", constraints...)
 		s.add("concepts", prefixed("concept:", c.Concepts)...)
 		s.add("built by", c.BuiltBy...)
 		s.add("archetypes", prefixed("archetype:", c.Archetypes)...)
@@ -241,14 +249,16 @@ func showOf(p *combine.Product, ref string) (*shown, error) {
 		if cn.Source != nil {
 			s.add("source", *cn.Source)
 		}
-		switch cn.Applies {
-		case "product":
-			s.add("applies", "every problem in the product")
-		case "project":
-			s.add("applies", "every problem in "+strings.Join(cn.AppliesIn, ", "))
+		if len(cn.From) > 0 && cn.From[0].Why != nil {
+			s.add("why", oneLine(*cn.From[0].Why, 1000))
 		}
 		s.add("problems", prefixed("problem:", cn.Problems)...)
-		s.add("respected by", slices.Concat(prefixed("rule:", cn.Rules), prefixed("capability:", cn.Capabilities),
+		var followers []string
+		for _, c := range derive.CapabilitiesByID(p, cn.Capabilities) {
+			followers = append(followers, "capability:"+c.ID+" ("+string(derive.ConstraintStandingOf(c, cn))+")")
+		}
+		s.add("followed by", followers...)
+		s.add("respected by", slices.Concat(prefixed("rule:", cn.Rules),
 			prefixed("mechanism:", cn.Mechanisms), prefixed("component:", cn.Components))...)
 		s.add("gaps affecting it", prefixed("gap:", cn.Gaps)...)
 		s.items(p, nil, nil, cn.Decisions)
@@ -264,12 +274,9 @@ func showOf(p *combine.Product, ref string) (*shown, error) {
 		s.add("capabilities", prefixed("capability:", pr.Capabilities)...)
 		var constraints []string
 		for _, on := range derive.ProblemConstraints(p, pr) {
-			standing := " (respected by " + strings.Join(on.RespectedBy, ", ") + ")"
-			switch {
-			case on.Unaddressed():
-				standing = " (nothing solving it respects it)"
-			case len(on.RespectedBy) == 0:
-				standing = " (applies to all, respected elsewhere)"
+			standing := " (kept to by " + strings.Join(on.KeptBy, ", ") + ")"
+			if on.Unaddressed() {
+				standing = " (nothing solving it keeps to it)"
 			}
 			constraints = append(constraints, "constraint:"+on.Constraint.ID+standing)
 		}

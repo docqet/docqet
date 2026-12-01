@@ -168,8 +168,8 @@ export function DocHeader({
   trail,
   initiatives = [],
   marks,
+  lede,
   stats,
-  under,
 }: {
   state: DocqetState;
   kind: Pick["kind"] | TechnicalKind | "problem" | "constraint" | "initiative";
@@ -180,9 +180,9 @@ export function DocHeader({
   /* The initiatives it's part of, its own or its capabilities', as tags at the end of the trail. */
   initiatives?: string[];
   marks?: ReactNode;
+  /* What it is in a sentence, for a doc with no description of its own, such as a constraint: the start of its body. */
+  lede?: ReactNode;
   stats: ReactNode;
-  /* More it says about itself, under the figures, such as where a constraint comes from. */
-  under?: ReactNode;
 }) {
   const findings = contradictionsOf(state, kind, doc.id);
   const single = doc.from.length === 1;
@@ -217,11 +217,10 @@ export function DocHeader({
         }
         title={title}
         marks={marks}
-        lede={single && doc.description ? <InlineMarkdown text={doc.description} /> : undefined}
+        lede={lede ?? (single && doc.description ? <InlineMarkdown text={doc.description} /> : undefined)}
         stats={stats}
         actions={kind === "area" || kind === "feature" || kind === "persona" || kind === "initiative" ? <ScopeTo kind={kind} id={doc.id} /> : undefined}
       />
-      {under}
       {/* A contradiction, as a callout of its own, under the header and over the tabs. */}
       {findings.map((p) => (
         <Box

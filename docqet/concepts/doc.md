@@ -204,14 +204,15 @@ Everything else names a doc by its **reference**, its type and ID.
 ## Name and description
 
 Every doc has its `docqet` type and an `id`, then a `name` and, but for a
-rule or a decision, a `description`, all required:
+rule, a constraint or a decision, a `description`, all required:
 
 - **`name`** is what it's called, such as `Room booking`. A persona's is the
-  invented person's, such as `Maria`, and a rule's is the rule in a few words.
+  invented person's, such as `Maria`, and a rule's or constraint's is the
+  rule in a few words.
 - **`description`** says what it is: for most docs a sentence, and for a
   concept a definition in the business's words, in as many sentences as that
   takes. Readers show the name and description wherever the doc appears. A
-  rule has none: its body says anything its name leaves out. An
+  rule or constraint has none: its body says anything its name leaves out. An
   [open decision](open-decision.md) has none either: its `question` says
   what it is.
 
@@ -224,12 +225,12 @@ What has no name, such as what a concept is confused with, is said in its
 | --- | --- | --- | --- |
 | area | `docqet`, `id`, `name`, `description` | Anything more about the part of the business | [guest-stays](../../examples/hotel-bookings/docqet/areas/guest-stays.md) |
 | feature | `docqet`, `id`, `name`, `description`, `within` | Anything more about what it offers | [reservations](../../examples/hotel-bookings/docqet/features/reservations.md) |
-| capability | `docqet`, `id`, `name`, `description`, `stability` (required), `within`, `solves`, `included-in`, `follows`, `respects`, `uses` | Anything more about what it does, such as what else it includes, or how we'll know it's working | [room-booking](../../examples/hotel-bookings/docqet/capabilities/room-booking.md) |
+| capability | `docqet`, `id`, `name`, `description`, `stability` (required), `within`, `solves`, `included-in`, `follows`, `uses` | Anything more about what it does, such as what else it includes, or how we'll know it's working | [room-booking](../../examples/hotel-bookings/docqet/capabilities/room-booking.md) |
 | rule | `docqet`, `id`, `name`, `uses`, `respects`, `why` | The rule in full, where its name doesn't say it all, and examples or how it plays out | [same-day-turnover](../../examples/hotel-bookings/docqet/rules/booking/same-day-turnover.md) |
 | concept | `docqet`, `id`, `name`, `description`, `confused-with` | Its details: what it's made of, how it relates to other concepts, and the states it moves through | [booking](../../examples/hotel-bookings/docqet/concepts/booking.md) |
 | persona | `docqet`, `id`, `name`, `description`, `role`, `title`, `image` | Anything more about who they are, such as what they know, their context, what they expect, and what they care about | [front-desk-clerk](../../examples/hotel-bookings/docqet/personas/front-desk-clerk.md) |
 | problem | `docqet`, `id`, `name`, `description`, `cost`, `felt-by` (required), `subject-to` | Anything more about the pain, such as when it happens and what people do about it today | [room-given-to-two-guests](../../examples/hotel-bookings/docqet/problems/room-given-to-two-guests.md) |
-| constraint | `docqet`, `id`, `name`, `description`, `source`, `applies` | Anything more, such as the clause or article it comes from, or what happens if it's broken | [invoice-numbers-in-sequence](../../examples/hotel-billing/docqet/constraints/invoice-numbers-in-sequence.md) |
+| constraint | `docqet`, `id`, `name`, `source`, `why` | The constraint in full, where its name doesn't say it all, such as the clauses it comes from, or what happens if it's broken | [invoice-numbers-in-sequence](../../examples/hotel-billing/docqet/constraints/invoice-numbers-in-sequence.md) |
 | initiative | `docqet`, `id`, `name`, `description`, `for` | Anything more about the work, such as what's in it and why | [busy-season](../../examples/hotel-bookings/docqet/initiatives/busy-season.md) |
 | mechanism | `docqet`, `id`, `name`, `description`, `applies`, `respects`, `meets` | How it works | [deployment](../../examples/hotel-bookings/docqet/mechanisms/deployment.md) |
 | component | `docqet`, `id`, `name`, `description`, `within`, `is`, `serves`, `respects`, `meets` | How it works | [bookings](../../examples/hotel-bookings/docqet/components/bookings.md) |
@@ -254,13 +255,13 @@ Each field is defined by the concept it's about:
 - **`felt-by`** lists the [personas](persona.md) who have a problem, and
   **`for`** those an initiative's work is for.
 - **`cost`** says what a problem costs the people who have it.
-- **`respects`** lists the [constraints](constraint.md) a rule, capability,
-  mechanism or component keeps to, **`subject-to`** those a problem is bound
-  by, **`source`** says where a constraint comes from, and its **`applies`**
-  whether it bounds every problem in its project or product.
+- **`respects`** lists the [constraints](constraint.md) a rule, mechanism or
+  component keeps to, **`subject-to`** those a problem is bound by, and
+  **`source`** says where a constraint comes from.
 - **`included-in`** lists the [initiatives](initiative.md) a capability is
   part of.
-- **`follows`** lists the [rules](rule.md) a capability follows, and
+- **`follows`** lists the [rules](rule.md) and
+  [constraints](constraint.md) a capability follows, and
   **`uses`** the [concepts](concept.md) a capability or rule uses.
 - **`within`** on a component names the one bigger component it's part of,
   and **`is`** the [archetype](archetype.md) it is.

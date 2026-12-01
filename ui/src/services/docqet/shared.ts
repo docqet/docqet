@@ -135,7 +135,7 @@ export type AffectedResource = { kind: "outcome" | "rule" | "constraint" | "gap"
 export type TechnicalResource = DocResource & {
   kind: "mechanism" | "component";
   applies: "project" | "product";
-  /* A mechanism's: the constraints it respects. Always empty for a component. */
+  /* The constraints it respects. */
   respects: string[];
   /* A component's: the bigger component it's within, the archetype it says it is, and the one it is, its own or its bigger component's. Null for a mechanism. */
   within: string | null;

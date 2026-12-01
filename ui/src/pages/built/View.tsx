@@ -40,11 +40,10 @@ export default function TechnicalView({ state, kind, id, route }: { state: Docqe
  * is within, and its name and sentence. Then three figures: how many
  * capabilities it applies to, or rely on it, by level; its open gaps, with
  * how risky they are in words; and its tradeoffs. Beside its tabs, what it's
- * related to: for a mechanism, the capabilities it applies to and the
- * constraints it respects; for a component, the archetype it is, explained,
- * the component it's within, its parts, then the capabilities that rely on
- * it, so its place in the code isn't pushed down by a long list; and for
- * both, the initiatives of those capabilities. The docs don't link
+ * related to: first the constraints it respects; then, for a mechanism,
+ * the capabilities it applies to; for a component, the capabilities that
+ * rely on it, the archetype it is, explained, the component it's within and
+ * its parts; and for both, the initiatives of those capabilities. The docs don't link
  * mechanisms and components to each other, so neither names the other.
  * Its first tab is how it's built, its fields and body, unless that says
  * nothing more than the header; then the rubric's outcomes it meets, its

@@ -1,5 +1,5 @@
 {
-  "docqet": "0.8",
+  "docqet": "0.9",
   "project": {
     "id": "exalynt-api",
     "name": "Exalynt API"
@@ -1227,10 +1227,10 @@
       "id": "agreements-set-pay",
       "file": "docqet/constraints/agreements-set-pay.md",
       "name": "What people earn is set by their agreements",
-      "description": "Engineers and partners are paid under the Commercial Terms of the agreement each accepted, and nothing outside those terms earns anything.",
       "source": "The Engineer and Partner Agreements",
-      "applies": "project",
+      "why": null,
       "problems": [],
+      "capabilities": [],
       "rules": [
         "rule:engineer-agreement-follows-the-invitations-terms",
         "rule:coupons-never-change-shares",
@@ -1240,23 +1240,22 @@
         "rule:unlisted-shares-earn-nothing"
       ],
       "mechanisms": [],
-      "capabilities": [],
       "components": [],
       "decisions": [],
       "evidence": {
         "implements": [],
         "verifies": []
       },
-      "body": ""
+      "body": "Engineers and partners are paid under the Commercial Terms of the agreement\neach accepted, and nothing outside those terms earns anything."
     },
     {
       "id": "bank-transfers-cant-be-recalled",
       "file": "docqet/constraints/bank-transfers-cant-be-recalled.md",
       "name": "A bank transfer can't be recalled once it's sent",
-      "description": "Once money has been sent to someone's bank, it can't be pulled back or changed: only a new payment can put a mistake right.",
       "source": "How bank transfers work",
-      "applies": "project",
+      "why": null,
       "problems": [],
+      "capabilities": [],
       "rules": [
         "rule:earnings-are-sent-only-once",
         "rule:failed-payouts-are-sent-again",
@@ -1264,23 +1263,22 @@
         "rule:sent-payouts-never-change"
       ],
       "mechanisms": [],
-      "capabilities": [],
       "components": [],
       "decisions": [],
       "evidence": {
         "implements": [],
         "verifies": []
       },
-      "body": ""
+      "body": "Once money has been sent to someone's bank, it can't be pulled back or\nchanged: only a new payment can put a mistake right."
     },
     {
       "id": "client-work-is-confidential",
       "file": "docqet/constraints/client-work-is-confidential.md",
       "name": "Each client's work and conversations are confidential",
-      "description": "What a client builds, and what's said about it, is confidential to that client and the people working for it.",
       "source": "Client agreements",
-      "applies": "product",
+      "why": null,
       "problems": [],
+      "capabilities": [],
       "rules": [
         "rule:leaving-exalynt-takes-you-out-of-every-space",
         "rule:a-blocks-conversations-are-for-its-client-and-the-teams-supporting-it",
@@ -1288,45 +1286,43 @@
         "rule:clients-cant-see-a-teams-other-clients"
       ],
       "mechanisms": [],
-      "capabilities": [],
       "components": [],
       "decisions": [],
       "evidence": {
         "implements": [],
         "verifies": []
       },
-      "body": ""
+      "body": "What a client builds, and what's said about it, is confidential to that\nclient and the people working for it."
     },
     {
       "id": "messaging-provider-terms",
       "file": "docqet/constraints/messaging-provider-terms.md",
       "name": "The messaging provider decides who joins and keeps the history",
-      "description": "Who can be added to a conversation directly, and how long its history is kept, are the messaging provider's to decide.",
       "source": "The messaging provider's terms",
-      "applies": "project",
+      "why": null,
       "problems": [],
+      "capabilities": [],
       "rules": [
         "rule:a-space-outlasts-its-people",
         "rule:clients-are-invited-and-some-can-only-be-emailed"
       ],
       "mechanisms": [],
-      "capabilities": [],
       "components": [],
       "decisions": [],
       "evidence": {
         "implements": [],
         "verifies": []
       },
-      "body": ""
+      "body": "Who can be added to a conversation directly, and how long its history is\nkept, are the messaging provider's to decide."
     },
     {
       "id": "no-unwanted-bulk-email",
       "file": "docqet/constraints/no-unwanted-bulk-email.md",
       "name": "Nobody is sent unwanted bulk email",
-      "description": "Email goes only to addresses that asked for it or are needed for the service, and never in bulk to people who didn't.",
       "source": "Anti-spam law, and email providers' terms",
-      "applies": "product",
+      "why": null,
       "problems": [],
+      "capabilities": [],
       "rules": [
         "rule:email-only-to-verified-addresses",
         "rule:some-notifications-cant-be-turned-off",
@@ -1334,104 +1330,99 @@
         "rule:partnership-invitations-are-limited"
       ],
       "mechanisms": [],
-      "capabilities": [],
       "components": [],
       "decisions": [],
       "evidence": {
         "implements": [],
         "verifies": []
       },
-      "body": ""
+      "body": "Email goes only to addresses that asked for it or are needed for the\nservice, and never in bulk to people who didn't."
     },
     {
       "id": "payment-provider-holds-payment-details",
       "file": "docqet/constraints/payment-provider-holds-payment-details.md",
       "name": "The payment provider holds payment methods and invoices",
-      "description": "Clients' payment methods, billing details and invoices are held by the payment provider, on its terms, and paid through it.",
       "source": "The payment provider's terms",
-      "applies": "project",
+      "why": null,
       "problems": [],
+      "capabilities": [],
       "rules": [
         "rule:buying-requires-a-payment-method",
         "rule:unpaid-invoices-are-paid-with-the-provider",
         "rule:retrying-a-purchase-never-charges-twice"
       ],
       "mechanisms": [],
-      "capabilities": [],
       "components": [],
       "decisions": [],
       "evidence": {
         "implements": [],
         "verifies": []
       },
-      "body": ""
+      "body": "Clients' payment methods, billing details and invoices are held by the\npayment provider, on its terms, and paid through it."
     },
     {
       "id": "payouts-partner-keeps-paying-accounts-open",
       "file": "docqet/constraints/payouts-partner-keeps-paying-accounts-open.md",
       "name": "An account can't close while a payout is on its way",
-      "description": "The payments partner won't close a payout account while a payout to it is still on its way to the bank.",
       "source": "The payments partner's terms",
-      "applies": "project",
+      "why": null,
       "problems": [],
+      "capabilities": [],
       "rules": [
         "rule:removing-a-payout-account"
       ],
       "mechanisms": [],
-      "capabilities": [],
       "components": [],
       "decisions": [],
       "evidence": {
         "implements": [],
         "verifies": []
       },
-      "body": ""
+      "body": "The payments partner won't close a payout account while a payout to it is\nstill on its way to the bank."
     },
     {
       "id": "sales-tax-is-collected",
       "file": "docqet/constraints/sales-tax-is-collected.md",
       "name": "Sales tax is collected on every sale",
-      "description": "The company must make sure sales tax is collected wherever a client is, at the rate that place sets, without working the tax out itself.",
       "source": "Sales tax law, with the payment provider working the tax out",
-      "applies": "product",
+      "why": null,
       "problems": [],
+      "capabilities": [],
       "rules": [
         "rule:purchases-are-quoted-with-their-tax",
         "rule:tax-needs-to-know-where-the-client-is",
         "rule:the-payment-provider-works-out-the-tax"
       ],
       "mechanisms": [],
-      "capabilities": [],
       "components": [],
       "decisions": [],
       "evidence": {
         "implements": [],
         "verifies": []
       },
-      "body": ""
+      "body": "The company must make sure sales tax is collected wherever a client is, at\nthe rate that place sets, without working the tax out itself."
     },
     {
       "id": "the-past-cant-change",
       "file": "docqet/constraints/the-past-cant-change.md",
       "name": "What has already happened can't be undone",
-      "description": "Work that has started, weeks that have passed and work that's been delivered are facts: nothing later can make them not have happened.",
       "source": "A fact of time",
-      "applies": "project",
+      "why": null,
       "problems": [],
+      "capabilities": [],
       "rules": [
         "rule:past-weeks-cant-change",
         "rule:reductions-never-touch-started-work",
         "rule:fulfilled-is-final"
       ],
       "mechanisms": [],
-      "capabilities": [],
       "components": [],
       "decisions": [],
       "evidence": {
         "implements": [],
         "verifies": []
       },
-      "body": ""
+      "body": "Work that has started, weeks that have passed and work that's been delivered\nare facts: nothing later can make them not have happened."
     }
   ],
   "initiatives": [
@@ -1619,7 +1610,7 @@
         "rule:limits-never-widen",
         "rule:owners-see-a-tokens-limits"
       ],
-      "respects": [],
+      "constraints": [],
       "concepts": [
         "concept:access-token",
         "concept:organization",
@@ -1674,7 +1665,7 @@
         "rule:accepted-agreements-outlive-their-partys-account",
         "rule:agreements-stay-private"
       ],
-      "respects": [],
+      "constraints": [],
       "concepts": [
         "concept:agreement",
         "concept:organization",
@@ -1728,7 +1719,7 @@
         "rule:reductions-never-touch-started-work",
         "rule:past-weeks-cant-change"
       ],
-      "respects": [],
+      "constraints": [],
       "concepts": [
         "concept:effective-availability",
         "concept:capacity-unit",
@@ -1781,7 +1772,7 @@
         "rule:when-company-details-count-as-given",
         "rule:capacity-fees-and-infrastructure-billed-separately"
       ],
-      "respects": [],
+      "constraints": [],
       "concepts": [
         "concept:invoice",
         "concept:capacity-block"
@@ -1829,7 +1820,7 @@
         "rule:block-numbers-are-per-organization",
         "rule:retrying-a-purchase-never-charges-twice"
       ],
-      "respects": [],
+      "constraints": [],
       "concepts": [
         "concept:capacity-block",
         "concept:capacity-unit",
@@ -1890,7 +1881,7 @@
         "rule:lapsed-blocks-must-be-moved-first",
         "rule:in-progress-blocks-cant-be-moved"
       ],
-      "respects": [],
+      "constraints": [],
       "concepts": [
         "concept:capacity-block",
         "concept:shared-queue",
@@ -1948,7 +1939,7 @@
         "rule:accepted-agreements-outlive-their-partys-account",
         "rule:agreements-stay-private"
       ],
-      "respects": [],
+      "constraints": [],
       "concepts": [
         "concept:agreement",
         "concept:organization"
@@ -1987,7 +1978,7 @@
         "initiative:mvp"
       ],
       "rules": [],
-      "respects": [],
+      "constraints": [],
       "concepts": [
         "concept:organization"
       ],
@@ -2069,7 +2060,7 @@
         "rule:removing-someone-already-gone",
         "rule:only-exalynts-people-join-teams"
       ],
-      "respects": [],
+      "constraints": [],
       "concepts": [
         "concept:capacity-block",
         "concept:invoice",
@@ -2110,7 +2101,7 @@
         "rule:exalynt-can-move-lapsed-blocks",
         "rule:the-preferred-week-is-a-target"
       ],
-      "respects": [],
+      "constraints": [],
       "concepts": [
         "concept:capacity-block"
       ],
@@ -2173,7 +2164,7 @@
         "rule:clients-see-who-referred-them",
         "rule:introductions-dont-affect-engineer-assignment"
       ],
-      "respects": [],
+      "constraints": [],
       "concepts": [
         "concept:partnership"
       ],
@@ -2229,7 +2220,7 @@
         "rule:anyone-at-the-client-or-on-a-team-supporting-it-starts-its-blocks-conversations",
         "rule:a-blocks-conversations-are-for-its-client-and-the-teams-supporting-it"
       ],
-      "respects": [],
+      "constraints": [],
       "concepts": [
         "concept:space",
         "concept:space-membership",
@@ -2305,7 +2296,7 @@
         "rule:exalynt-bears-partnership-earnings",
         "rule:partners-see-only-their-partnerships-earnings"
       ],
-      "respects": [],
+      "constraints": [],
       "concepts": [
         "concept:payout-share",
         "concept:capacity-payout-basis",
@@ -2360,7 +2351,7 @@
         "rule:accepted-agreements-outlive-their-partys-account",
         "rule:agreements-stay-private"
       ],
-      "respects": [],
+      "constraints": [],
       "concepts": [
         "concept:agreement"
       ],
@@ -2409,7 +2400,7 @@
         "rule:invitations-stay-pending-until-resolved",
         "rule:who-sees-and-revokes-pending-invitations"
       ],
-      "respects": [],
+      "constraints": [],
       "concepts": [
         "concept:agreement",
         "concept:team"
@@ -2504,7 +2495,7 @@
         "rule:admins-see-only-payment-readiness",
         "rule:limited-tokens-cant-reach-payout-accounts"
       ],
-      "respects": [],
+      "constraints": [],
       "concepts": [
         "concept:team",
         "concept:role"
@@ -2556,7 +2547,7 @@
         "rule:estimates-are-for-organizations-or-prospects",
         "rule:a-focus-belongs-to-one-estimate"
       ],
-      "respects": [],
+      "constraints": [],
       "concepts": [
         "concept:estimate",
         "concept:capacity-block",
@@ -2653,7 +2644,7 @@
         "rule:exalynt-bears-partnership-earnings",
         "rule:partners-see-only-their-partnerships-earnings"
       ],
-      "respects": [],
+      "constraints": [],
       "concepts": [
         "concept:capacity-block",
         "concept:fulfilled",
@@ -2702,7 +2693,7 @@
         "rule:when-an-engineer-is-ready",
         "rule:invited-engineers-join-their-team"
       ],
-      "respects": [],
+      "constraints": [],
       "concepts": [
         "concept:organization",
         "concept:team"
@@ -2766,7 +2757,7 @@
         "rule:removed-channels-fall-back-to-others",
         "rule:removed-addresses-stop-email-immediately"
       ],
-      "respects": [],
+      "constraints": [],
       "concepts": [],
       "gaps": [],
       "tradeoffs": [
@@ -2802,7 +2793,7 @@
         "initiative:operations-and-ownership"
       ],
       "rules": [],
-      "respects": [],
+      "constraints": [],
       "concepts": [],
       "gaps": [],
       "tradeoffs": [],
@@ -2911,7 +2902,7 @@
         "rule:clients-see-who-referred-them",
         "rule:introductions-dont-affect-engineer-assignment"
       ],
-      "respects": [],
+      "constraints": [],
       "concepts": [
         "concept:organization",
         "concept:role",
@@ -2971,7 +2962,7 @@
         "rule:accepted-agreements-outlive-their-partys-account",
         "rule:agreements-stay-private"
       ],
-      "respects": [],
+      "constraints": [],
       "concepts": [
         "concept:agreement",
         "concept:partnership"
@@ -3032,7 +3023,7 @@
         "rule:clients-see-who-referred-them",
         "rule:introductions-dont-affect-engineer-assignment"
       ],
-      "respects": [],
+      "constraints": [],
       "concepts": [
         "concept:partnership"
       ],
@@ -3147,7 +3138,7 @@
         "rule:clients-see-who-referred-them",
         "rule:introductions-dont-affect-engineer-assignment"
       ],
-      "respects": [],
+      "constraints": [],
       "concepts": [
         "concept:partnership",
         "concept:payout-share",
@@ -3212,7 +3203,7 @@
         "rule:clients-see-who-referred-them",
         "rule:introductions-dont-affect-engineer-assignment"
       ],
-      "respects": [],
+      "constraints": [],
       "concepts": [
         "concept:partnership",
         "concept:capacity-payout-basis",
@@ -3285,7 +3276,7 @@
         "rule:exalynt-bears-partnership-earnings",
         "rule:partners-see-only-their-partnerships-earnings"
       ],
-      "respects": [],
+      "constraints": [],
       "concepts": [
         "concept:payout",
         "concept:partnership"
@@ -3378,7 +3369,7 @@
         "rule:exalynt-bears-partnership-earnings",
         "rule:partners-see-only-their-partnerships-earnings"
       ],
-      "respects": [],
+      "constraints": [],
       "concepts": [
         "concept:payout",
         "concept:partnership"
@@ -3452,7 +3443,7 @@
         "rule:invitations-stay-pending-until-resolved",
         "rule:who-sees-and-revokes-pending-invitations"
       ],
-      "respects": [],
+      "constraints": [],
       "concepts": [
         "concept:partnership",
         "concept:agreement",
@@ -3504,7 +3495,7 @@
         "rule:admins-see-only-payment-readiness",
         "rule:limited-tokens-cant-reach-payout-accounts"
       ],
-      "respects": [],
+      "constraints": [],
       "concepts": [
         "concept:payout",
         "concept:partnership"
@@ -3602,7 +3593,7 @@
         "rule:exalynt-bears-partnership-earnings",
         "rule:partners-see-only-their-partnerships-earnings"
       ],
-      "respects": [],
+      "constraints": [],
       "concepts": [
         "concept:payout",
         "concept:payout-share",
@@ -3674,7 +3665,7 @@
         "rule:who-sets-application-access",
         "rule:inviting-with-applications-needs-access"
       ],
-      "respects": [],
+      "constraints": [],
       "concepts": [
         "concept:role",
         "concept:organization"
@@ -3727,7 +3718,7 @@
         "rule:starting-means-work-has-begun",
         "rule:the-preferred-week-is-a-target"
       ],
-      "respects": [],
+      "constraints": [],
       "concepts": [
         "concept:capacity-block",
         "concept:preferred-week",
@@ -3792,7 +3783,7 @@
         "rule:lapsed-blocks-must-be-moved-first",
         "rule:in-progress-blocks-cant-be-moved"
       ],
-      "respects": [],
+      "constraints": [],
       "concepts": [
         "concept:capacity-block",
         "concept:shared-queue",
@@ -3880,7 +3871,7 @@
         "rule:when-an-engineer-is-ready",
         "rule:invited-engineers-join-their-team"
       ],
-      "respects": [],
+      "constraints": [],
       "concepts": [
         "concept:team",
         "concept:organization"
@@ -3932,7 +3923,7 @@
         "rule:everyone-sees-the-uploaded-photo",
         "rule:removed-photos-are-no-longer-shown"
       ],
-      "respects": [],
+      "constraints": [],
       "concepts": [],
       "gaps": [],
       "tradeoffs": [],

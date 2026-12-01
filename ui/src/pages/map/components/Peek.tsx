@@ -86,15 +86,18 @@ function summarize(state: DocqetState, at: Pick): Summary | null {
   if (at.kind === "capability") {
     const c = find(state.capabilities, at.id);
     if (!c) return null;
-    const rules = c.rules.flatMap((id) => find(state.rules, id) ?? []);
-    const held = rules.filter((r) => c.ruleStandings[r.id] !== "gap").length;
+    /* What it follows, the rules and the constraints, as its Rules tab lists them. */
+    const rules = c.rules.filter((id) => find(state.rules, id));
+    const constraints = c.constraints.filter((id) => find(state.constraints, id));
+    const follows = rules.length + constraints.length;
+    const held = rules.filter((id) => c.ruleStandings[id] !== "gap").length + constraints.filter((id) => c.constraintStandings[id] !== "gap").length;
     return {
       name: c.name,
       initiatives: c.initiatives,
       mark: <LevelStanding level={c.stability ?? DRAFT.id} of={c.name} />,
       figures: [
         { label: "Steps", value: stepCount(c.readiness), tab: "steps" },
-        { label: "Rules held", value: rules.length ? `${held} / ${rules.length}` : 0, tab: "rules" },
+        { label: "Rules held", value: follows ? `${held} / ${follows}` : 0, tab: "rules" },
         { label: "Personas served", value: c.personas.filter((id) => find(state.personas, id)).length, tab: "about" },
       ],
       readiness: c.readiness,

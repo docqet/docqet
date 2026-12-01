@@ -1,22 +1,16 @@
 // docqet:implements capability:language
 import type { ReactNode } from "react";
 import Box from "@mui/material/Box";
-import type { Theme } from "@mui/material/styles";
-import type { SystemStyleObject } from "@mui/system";
-import CodeRoundedIcon from "@mui/icons-material/CodeRounded";
-import FactCheckOutlinedIcon from "@mui/icons-material/FactCheckOutlined";
 import RuleRoundedIcon from "@mui/icons-material/RuleRounded";
 import WarningAmberRoundedIcon from "@mui/icons-material/WarningAmberRounded";
 import { ConceptChips } from "../../components/Concepts";
-import { RULE_STANDING_LABELS, plural } from "../../components/names";
-import { CapabilityStability } from "../../components/CapabilityLabel";
+import { plural } from "../../components/names";
 import { Excerpt, InlineMarkdown } from "../../components/markdown/Markdown";
-import { StandingMark } from "../../components/standing/StandingMark";
 import { Term } from "../../components/term/Term";
 import { ProjectIcon } from "../../components/shell/ProductPicker";
-import { docHref, type Route } from "../../routes";
-import { Empty, PageHeader, Section, Stat, Tabs, currentTab, type TabDef } from "../../components/shell/layout";
-import { byFeature, contradictionsOf, find, gapsById, projectName, type Capability, type DocqetState, type Rule } from "../../state";
+import { type Route } from "../../routes";
+import { PageHeader, Stat, Tabs, currentTab, type TabDef } from "../../components/shell/layout";
+import { contradictionsOf, find, projectName, type DocqetState, type Rule } from "../../state";
 import { Crumb, DocView, SectionCrumb, docGo, faintSx, tabHref, type DocGo } from "../../components/doc/DocPage";
 import { ABOUT_TAB, About } from "../../components/doc/About";
 import {
@@ -29,10 +23,10 @@ import {
   relatedFeatures,
   relatedInitiatives,
 } from "../../components/doc/Related";
-/* EvidenceList's rules, until it's styled in place. */
-import { EvidenceList } from "../../components/doc/EvidenceList";
+import { FollowedEvidence, Followers } from "../../components/doc/Followers";
+import { placesOf } from "../../components/doc/RuleTable";
 import { Missing } from "../../components/doc/Missing";
-import { InitiativeTags, initiativesOf } from "../../components/Initiatives";
+import { initiativesOf } from "../../components/Initiatives";
 
 /* A rule's page, or what shows when it isn't in the projects showing. */
 export default function RulePage({ state, id, route }: { state: DocqetState; id: string; route: Route }) {
@@ -60,7 +54,7 @@ function RuleView({ rule, route, ...go }: DocGo & { rule: Rule; route: Route }) 
   const withEvidence = following.filter((c) => rule.standings[c.id] === "evidence").length;
   const concepts = rule.concepts.flatMap((cid) => find(state.concepts, cid) ?? []);
   const respects = rule.respects.flatMap((cid) => find(state.constraints, cid) ?? []);
-  const places = rule.evidence.verifies.length + rule.evidence.implements.length;
+  const places = placesOf(rule);
   const written = rule.from.filter((f) => f.body.trim());
   const description = rule.from.find((f) => f.description?.trim())?.description;
 
@@ -123,9 +117,9 @@ function RuleView({ rule, route, ...go }: DocGo & { rule: Rule; route: Route }) 
         {tab === "about" ? (
           <About {...go} kind="rule" doc={rule} />
         ) : tab === "applies" ? (
-          <AppliesTo state={state} rule={rule} />
+          <Followers state={state} followed={rule} capabilities={rule.capabilities} empty="No capability showing follows this rule yet." />
         ) : (
-          <RuleEvidence state={state} rule={rule} />
+          <FollowedEvidence state={state} followed={rule} kind="rule" />
         )}
       </DocBody>
     </DocView>
@@ -192,127 +186,6 @@ function RuleHeader({ state, rule, lede, stats }: { state: DocqetState; rule: Ru
           <WarningAmberRoundedIcon sx={{ fontSize: 17, flex: "none", mt: "1px" }} />
           {p.message}
         </Box>
-      ))}
-    </>
-  );
-}
-
-/* A list of rows in a card, each ruled off from the one before. */
-const listSx: SystemStyleObject<Theme> = {
-  bgcolor: "background.paper",
-  border: 1,
-  borderColor: "divider",
-  borderRadius: "10px",
-  "& > li + li": { borderTop: 1, borderColor: "divider" },
-};
-
-/* A row: its mark or icon, then what it is, and anything at its right. */
-const rowSx: SystemStyleObject<Theme> = {
-  display: "flex",
-  alignItems: "flex-start",
-  gap: 1.25,
-  px: 1.75,
-  py: 1.5,
-  "& > svg": { flex: "none", mt: "2px" },
-};
-
-const rowMainSx: SystemStyleObject<Theme> = { display: "flex", flexDirection: "column", gap: 0.5, flex: 1, minWidth: 0 };
-
-const nameSx: SystemStyleObject<Theme> = { fontWeight: 600, color: "inherit", textDecoration: "none", "&:hover": { color: "primary.main" } };
-
-const rowNoteSx: SystemStyleObject<Theme> = { fontSize: 13, color: "text.secondary" };
-
-/* Each capability that follows the rule, by feature, with whether it holds to it, and where it doesn't, the gap that says so. */
-function AppliesTo({ state, rule }: { state: DocqetState; rule: Rule }) {
-  const groups = byFeature(state, rule.capabilities);
-  if (!groups.length) return <Empty>No capability showing follows this rule yet.</Empty>;
-  return (
-    <>
-      {groups.map(({ feature, capabilities }) => (
-        <Section
-          key={feature?.id ?? ""}
-          title={feature ? <a href={docHref("feature", feature.id)}>{feature.name}</a> : "In no feature"}
-          count={capabilities.length}
-        >
-          <Box component="ul" sx={listSx}>
-            {capabilities.map((c) => (
-              <Follower key={c.id} state={state} rule={rule} capability={c} />
-            ))}
-          </Box>
-        </Section>
-      ))}
-    </>
-  );
-}
-
-/* One capability that follows the rule: whether it holds to it, its level and initiatives, and any gap that says it doesn't hold yet. */
-function Follower({ state, rule, capability }: { state: DocqetState; rule: Rule; capability: Capability }) {
-  const standing = rule.standings[capability.id];
-  const gaps = gapsById(
-    state,
-    rule.gaps.filter((g) => capability.gaps.includes(g)),
-  );
-  return (
-    <Box component="li" sx={rowSx}>
-      <Box component="span" sx={{ display: "inline-flex", flex: "none" }}>
-        <StandingMark standing={standing} label={RULE_STANDING_LABELS[standing]} />
-      </Box>
-      <Box component="span" sx={rowMainSx}>
-        <Box component="span" sx={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "4px 10px" }}>
-          <Box component="a" href={docHref("capability", capability.id)} sx={nameSx}>
-            {capability.name}
-          </Box>
-          <CapabilityStability level={capability.stability} name={capability.name} />
-          <InitiativeTags state={state} ids={capability.initiatives} />
-        </Box>
-        <Box component="span" sx={rowNoteSx}>
-          {RULE_STANDING_LABELS[standing]}
-        </Box>
-        {/* A gap that says it doesn't hold to the rule yet, linking to its page. */}
-        {gaps.map((g) => (
-          <Box
-            component="a"
-            key={g.id}
-            href={docHref("gap", g.id)}
-            sx={{
-              display: "block",
-              px: 1.25,
-              py: 0.75,
-              fontSize: 13,
-              color: "text.primary",
-              textDecoration: "none",
-              borderLeft: 2,
-              borderColor: "warning.main",
-              bgcolor: (t) => `color-mix(in srgb, ${t.vars.palette.warning.main} 6%, transparent)`,
-              borderRadius: "0 6px 6px 0",
-              "&:hover": { bgcolor: (t) => `color-mix(in srgb, ${t.vars.palette.warning.main} 12%, transparent)` },
-            }}
-          >
-            <Excerpt text={g.name} lines={2} />
-          </Box>
-        ))}
-      </Box>
-    </Box>
-  );
-}
-
-const VERBS = [
-  { verb: "verifies", title: "Verified by", icon: <FactCheckOutlinedIcon sx={{ fontSize: 15 }} /> },
-  { verb: "implements", title: "Implemented by", icon: <CodeRoundedIcon sx={{ fontSize: 15 }} /> },
-] as const;
-
-/* The places that verify or implement the rule. It's the rule's, wherever it applies. */
-function RuleEvidence({ state, rule }: { state: DocqetState; rule: Rule }) {
-  return (
-    <>
-      <Box component="p" sx={{ maxWidth: 760, mb: 2, fontSize: 13.5, lineHeight: 1.55, color: "text.secondary" }}>
-        Places in the repository annotated as verifying or implementing this rule. Evidence is optional: where there's none, the rule holds on trust, unless a
-        gap says otherwise. It's the rule's evidence, so it counts for every capability that follows it.
-      </Box>
-      {VERBS.map(({ verb, title, icon }) => (
-        <Section key={verb} title={title} count={rule.evidence[verb].length}>
-          {rule.evidence[verb].length ? <EvidenceList state={state} places={rule.evidence[verb]} icon={icon} /> : <Empty>None.</Empty>}
-        </Section>
       ))}
     </>
   );

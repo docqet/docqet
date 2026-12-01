@@ -55,15 +55,17 @@ export type Confusion = { concept: string | null; term: string | null; summary: 
 
 /*
  * The frontmatter fields that say something rather than link, so each is its
- * contribution's own, as its body is: a rule's why, and what a concept is
- * confused with. The other types have none. Text values are Markdown.
+ * contribution's own, as its body is: a rule's or constraint's why, where a
+ * constraint comes from, and what a concept is confused with. The other
+ * types have none. Text values are Markdown.
  */
 export type Fields = {
+  source?: string | null;
   why?: string | null;
   confusedWith?: Confusion[];
 };
 
-const FIELD_KEYS = ["why", "confusedWith"] as const;
+const FIELD_KEYS = ["source", "why", "confusedWith"] as const;
 
 /* Every text a contribution's fields hold, for search. */
 export function fieldsText(f: Fields): string {
@@ -160,7 +162,9 @@ export type Capability = Doc & {
   levels: { project: string; level: CapabilityLevel }[];
   /* The feature it's in, or null. */
   feature: string | null;
+  /* What it follows: the rules, and the constraints, the rules that come from outside. */
   rules: string[];
+  constraints: string[];
   concepts: string[];
   /* The product gaps, tradeoffs and open decisions on it, by ID. */
   gaps: string[];
@@ -176,8 +180,9 @@ export type Capability = Doc & {
   /* Every gap on it, its own and those of what it's built on, scored on it. */
   risk: RiskAcross<Gap>;
   open: Open;
-  /* How it stands on each rule it follows, by the rule's ID, and on each of the rubric's outcomes, by the outcome's. */
+  /* How it stands on each rule it follows, by the rule's ID, on each constraint it follows, by the constraint's, and on each of the rubric's outcomes, by the outcome's. */
   ruleStandings: Record<string, RuleStanding>;
+  constraintStandings: Record<string, RuleStanding>;
   outcomes: Record<string, OutcomeStanding>;
 };
 
@@ -197,7 +202,7 @@ export type TechnicalDoc = Doc & {
   kind: TechnicalKind;
   /* What a mechanism applies to: its project's capabilities, or its product's. A component's is always "project", and means nothing. */
   applies: "project" | "product";
-  /* A mechanism's: the constraints it respects. A component's is always empty. */
+  /* The constraints it respects. */
   respects: string[];
   /* A component's: the bigger component it's within, and the archetype it is, its own or its bigger component's, by ID. Null for a mechanism. */
   within: string | null;
@@ -284,8 +289,11 @@ export type Problem = Doc & {
   personas: string[];
   /* Every capability that solves it, drafts among them. */
   capabilities: string[];
-  /* The constraints that apply to it, each with what solving it respects it, as references: none means no part of its solution says it keeps to it. */
-  constraints: { constraint: string; broad: boolean; respectedBy: string[]; unaddressed: boolean }[];
+  /*
+   * The constraints it's subject to, each with what, solving it, keeps to it, as references: the capabilities
+   * that follow it, and the rules, mechanisms and components that respect it. None means no part of its solution says it does.
+   */
+  constraints: { constraint: string; keptBy: string[]; unaddressed: boolean }[];
   /* The open decisions on it, by ID. */
   decisions: string[];
   /* What solves it: how mature, ready and exposed it is. */
@@ -296,23 +304,29 @@ export type Problem = Doc & {
 };
 
 /*
- * Something imposed from outside that any solution must respect, and nobody
- * on the team can change: a law, a contract, a policy set elsewhere, or a
- * fact of the world. One across the product. Rules and mechanisms say which
- * constraints they respect; nothing respecting it is shown as such.
+ * A rule that comes from outside: one nobody on the team can change by
+ * deciding to, such as a law, a contract, a policy set elsewhere, or a fact
+ * of the world. One across the product. Capabilities follow it as they do a
+ * rule, each with a standing on it; rules, mechanisms and components say
+ * which constraints they respect. Nothing keeping to it is shown as such.
  */
 export type Constraint = Doc & {
   /* Where it comes from, such as the law or contract, or null when it isn't written down. */
   source: string | null;
-  /* project or product when it applies to every problem there; null when it applies to the problems subject to it, listed in problems. */
-  applies: "project" | "product" | null;
+  /* The problems subject to it. */
   problems: string[];
-  /* Everything that respects it, as references. */
+  /* The capabilities that follow it, and how each stands on it, by the capability's ID, as on a rule. */
+  followers: string[];
+  standings: Record<string, RuleStanding>;
+  /* The rules, mechanisms and components that respect it, as references. */
   respectedBy: string[];
   /* The rules that respect it, and the mechanisms that do. */
   rules: string[];
   mechanisms: string[];
-  /* The capabilities it bears on: those following its rules, and those its mechanisms apply to. */
+  /* The gaps that say a capability doesn't hold to it yet, and its evidence, as a rule's. */
+  gaps: string[];
+  evidence: Evidence;
+  /* Every capability it bears on: those that follow it, follow a rule respecting it, or are built on a mechanism or component respecting it. */
   capabilities: string[];
   /* The open decisions on it, by ID. */
   decisions: string[];
@@ -323,8 +337,8 @@ export type Constraint = Doc & {
   exposure: Exposure;
 };
 
-/* How many rules and mechanisms respect a constraint. */
-export const respecting = (c: Constraint) => c.respectedBy.length;
+/* How many things keep to a constraint: the capabilities that follow it, and the rules, mechanisms and components that respect it. */
+export const keeping = (c: Constraint) => c.followers.length + c.respectedBy.length;
 
 /*
  * A body of work, such as the MVP or what comes after it, one across the

@@ -45,11 +45,11 @@ docqet.yaml                                 the project's id and name, and its p
 docqet/
 ├── personas/                               who it serves
 ├── problems/                               the pain points it's there to solve, never naming it
-├── constraints/                            what any solution must keep to, imposed from outside
+├── constraints/                            rules from outside, which nobody here can change by deciding to
 ├── areas/                                  groupings of features, so a big product can be seen a part at a time
 ├── features/                               a part of what the product offers, naming its area
 ├── capabilities/                           one result it produces, naming its feature; the only docs with a level
-├── rules/                                  one rule per file: what must always or never happen
+├── rules/                                  one business rule per file: what must always or never happen
 ├── concepts/                               what a word means in the product
 ├── initiatives/                            bodies of work, such as the MVP, naming the personas they're for
 ├── mechanisms/                             how something works across the whole project
@@ -94,10 +94,10 @@ nothing reads. [docs.md](docs.md) says which file has each type's fields.
    product terms, find its capabilities with `docqet list capabilities`, and
    look for the code through the components that list them.
 2. **Read each capability it touches** with `docqet show`: its `stability`,
-   the problems it `solves` and the personas who have them, the rules it
-   `follows`, its gaps, tradeoffs and open decisions, worked out from those
-   that name it in `on`, and the evidence for each. Show those rules too, for
-   their `why`, each gap, tradeoff or decision whose detail matters, such as
+   the problems it `solves` and the personas who have them, the rules and
+   constraints it `follows`, its gaps, tradeoffs and open decisions, worked
+   out from those that name it in `on`, and the evidence for each. Show those
+   rules and constraints too, for their `why`, each gap, tradeoff or decision whose detail matters, such as
    `docqet show gap:calendar-needs-a-mouse`, and the concepts for any term
    you're unsure of. A capability can be written in several projects of a
    product, each with its own level. Use the level of the project the change
@@ -124,10 +124,10 @@ changed, not docs to fill in the structure.
 | -------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
 | The software can now do something new for someone                          | A capability, at the level the user gives, in the feature it's part of, linked to the problems it `solves`. A new part of the product is a new feature. Ask which when it isn't clear. |
 | Someone has a pain the software is meant to solve, and the user confirmed it | A problem, naming the personas who have it, linked from every capability that solves it                                                   |
-| Something outside the team binds the software, and the user confirmed it   | A constraint, with its `source`, named by the problems it bounds with `subject-to`, or with `applies` when it bounds everything, and linked from whatever keeps to it with `respects` |
+| Something nobody deciding the product's rules can change binds it, such as a law, and the user confirmed it | A constraint, with its `source`, named by the problems it bounds with `subject-to`, followed by the capabilities that keep to it, and respected by a rule only when the rule promises something more specific |
 | A capability was asked for and not started                                 | A capability with `stability: draft`                                                                                                      |
-| Something must always or never happen, and the user said so                | A rule, linked from every capability that follows it                                                                                      |
-| A rule is followed but not held yet                                        | A product gap `on` the capabilities that don't hold it, with the rule in its `affects` |
+| Something must always or never happen, the business decided it, and the user said so | A rule, linked from every capability that follows it                                                                            |
+| A rule or constraint is followed but not held yet                          | A product gap `on` the capabilities that don't hold it, with it in its `affects` |
 | Something is missing that you or the user mean to fix                      | A gap, a doc of its own with its `kind` and the docs it's `on`: product, on the capabilities, if people using them would notice; technical, on the component or mechanism, if only someone working on the code would |
 | Something was chosen over an alternative, with a drawback                  | A tradeoff, a doc of its own with its `kind`, the docs it's `on`, its `benefit` and `drawback`, and `docqet:tradeoff` on the code where it shows |
 | A question about intention came up that nobody has answered                | An open decision, a doc of its own with its `kind` and the docs it's `on`. Ask first if the answer changes what you build |

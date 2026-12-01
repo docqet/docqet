@@ -38,7 +38,7 @@ export default function TradeoffPage({ state, id, route }: { state: DocqetState;
  * have reopened it, and then one says how many. Then its tabs: what was
  * chosen, its body, with its drawback beside its benefit, and where the code
  * marks it. Beside them, always in sight, what it's related to: the docs
- * it's on, the constraints they respect, the expected outcomes it falls
+ * it's on, the constraints they keep to, the expected outcomes it falls
  * short of on purpose, the initiatives of the capabilities it covers, and
  * the open decisions that reopen it.
  */

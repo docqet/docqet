@@ -379,7 +379,7 @@ type CapabilityResource struct {
 	Levels      []LevelResource  `json:"levels"`
 	Feature     *string          `json:"feature"`
 	Rules       []string         `json:"rules"`
-	Respects    []string         `json:"respects"`
+	Constraints []string         `json:"constraints"`
 	Concepts    []string         `json:"concepts"`
 	Gaps        []string         `json:"gaps"`
 	Tradeoffs   []string         `json:"tradeoffs"`
@@ -394,9 +394,11 @@ type CapabilityResource struct {
 	Risk RiskSummaryResource `json:"risk"`
 	Open OpenResource        `json:"open"`
 	// RuleStandings is how it stands on each rule it follows: gap, evidence
-	// or trust, by the rule's ID.
-	RuleStandings map[string]string         `json:"ruleStandings"`
-	Outcomes      []OutcomeStandingResource `json:"outcomes"`
+	// or trust, by the rule's ID. ConstraintStandings is the same for each
+	// constraint it follows, by the constraint's ID.
+	RuleStandings       map[string]string         `json:"ruleStandings"`
+	ConstraintStandings map[string]string         `json:"constraintStandings"`
+	Outcomes            []OutcomeStandingResource `json:"outcomes"`
 }
 
 // RuleResource is a rule, with how each capability that follows it stands
@@ -441,45 +443,46 @@ type ProblemResource struct {
 	Personas     []string `json:"personas"`
 	Capabilities []string `json:"capabilities"`
 	Decisions    []string `json:"decisions"`
-	// Constraints are those that apply to it, each with what solving it
-	// respects it: none means no part of its solution says it keeps to it.
+	// Constraints are those it's subject to, each with what, solving it,
+	// keeps to it: none means no part of its solution says it does.
 	Constraints []ConstraintOnResource `json:"constraints"`
 	Maturity    *MaturityResource      `json:"maturity"`
 	Readiness   ReadinessResource      `json:"readiness"`
 	Exposure    ExposureResource       `json:"exposure"`
 }
 
-// ConstraintOnResource is a constraint that applies to a problem, and the
-// rules, capabilities, mechanisms and components solving it that respect it.
+// ConstraintOnResource is a constraint a problem is subject to, and what
+// solving the problem keeps to it: the capabilities that follow it, and the
+// rules, mechanisms and components that respect it.
 type ConstraintOnResource struct {
-	Constraint string `json:"constraint"`
-	// Broad is true when it applies because it applies to the whole project
-	// or product, not because the problem names it.
-	Broad       bool     `json:"broad"`
-	RespectedBy []string `json:"respectedBy"`
-	// Unaddressed is true when nothing says the solution keeps to it: for one
-	// the problem names, nothing solving it respects it; for a broad one,
-	// nothing respects it at all.
+	Constraint string   `json:"constraint"`
+	KeptBy     []string `json:"keptBy"`
+	// Unaddressed is true when nothing solving the problem keeps to it.
 	Unaddressed bool `json:"unaddressed"`
 }
 
-// ConstraintResource is a constraint, with the rules and mechanisms that
-// respect it, and the figures of the capabilities it bears on.
+// ConstraintResource is a constraint: a rule that comes from outside. It has
+// what keeps to it, how each capability that follows it stands on it, and
+// the figures of every capability it bears on.
 type ConstraintResource struct {
 	DocResource
-	Source *string `json:"source"`
-	// Applies is project or product when it applies to every problem there,
-	// and null when it applies to the problems subject to it.
-	Applies  *string  `json:"applies"`
+	Source   *string  `json:"source"`
 	Problems []string `json:"problems"`
-	// RespectedBy is everything that respects it, as references; Rules and
-	// Mechanisms are those among it, by ID.
-	RespectedBy  []string          `json:"respectedBy"`
-	Gaps         []string          `json:"gaps"` // those that affect it
-	Decisions    []string          `json:"decisions"`
-	Evidence     EvidenceResource  `json:"evidence"`
-	Rules        []string          `json:"rules"`
-	Mechanisms   []string          `json:"mechanisms"`
+	// Followers is the capabilities that follow it, by ID, and Standings how
+	// each stands on it, as a rule's do.
+	Followers []string          `json:"followers"`
+	Standings map[string]string `json:"standings"`
+	// RespectedBy is the rules, mechanisms and components that respect it,
+	// as references; Rules and Mechanisms are those among it, by ID.
+	RespectedBy []string         `json:"respectedBy"`
+	Gaps        []string         `json:"gaps"` // those that affect it
+	Decisions   []string         `json:"decisions"`
+	Evidence    EvidenceResource `json:"evidence"`
+	Rules       []string         `json:"rules"`
+	Mechanisms  []string         `json:"mechanisms"`
+	// Capabilities is every capability it bears on: those that follow it,
+	// follow a rule respecting it, or are built on a mechanism or component
+	// respecting it.
 	Capabilities []string          `json:"capabilities"`
 	Maturity     *MaturityResource `json:"maturity"`
 	Readiness    ReadinessResource `json:"readiness"`

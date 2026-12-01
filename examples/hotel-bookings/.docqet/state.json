@@ -1,5 +1,5 @@
 {
-  "docqet": "0.8",
+  "docqet": "0.9",
   "project": {
     "id": "hotel-bookings",
     "name": "Hotel Bookings"
@@ -15,7 +15,7 @@
     "features": 3,
     "personas": 3,
     "problems": 8,
-    "constraints": 3,
+    "constraints": 2,
     "initiatives": 1,
     "capabilities": {
       "draft": 1,
@@ -288,9 +288,7 @@
       "personas": [
         "persona:manager"
       ],
-      "subjectTo": [
-        "constraint:cancellation-terms"
-      ],
+      "subjectTo": [],
       "capabilities": [
         "capability:cancellations"
       ],
@@ -333,45 +331,20 @@
   ],
   "constraints": [
     {
-      "id": "cancellation-terms",
-      "file": "docqet/constraints/cancellation-terms.md",
-      "name": "Guests book on the hotel's cancellation terms",
-      "description": "Every booking is made on the hotel's published terms: cancelling up to 48 hours before arrival is free, and later than that costs the first night.",
-      "source": "The hotel's booking terms (assumed)",
-      "applies": null,
-      "problems": [
-        "problem:late-cancellations-leave-rooms-empty"
-      ],
-      "rules": [
-        "rule:free-cancellation-window",
-        "rule:late-cancellation-fee"
-      ],
-      "mechanisms": [],
-      "capabilities": [],
-      "components": [],
-      "decisions": [],
-      "evidence": {
-        "implements": [],
-        "verifies": []
-      },
-      "body": ""
-    },
-    {
       "id": "one-stay-a-room-a-night",
       "file": "docqet/constraints/one-stay-a-room-a-night.md",
       "name": "A room holds one stay a night",
-      "description": "However it's booked, a room can only have one guest's stay in it on any night.",
       "source": "A fact of the building",
-      "applies": null,
+      "why": null,
       "problems": [
         "problem:room-given-to-two-guests"
       ],
+      "capabilities": [],
       "rules": [
         "rule:no-double-booking",
         "rule:same-day-turnover"
       ],
       "mechanisms": [],
-      "capabilities": [],
       "components": [
         "component:bookings"
       ],
@@ -386,30 +359,29 @@
           }
         ]
       },
-      "body": ""
+      "body": "However it's booked, a room can only have one guest's stay in it on any\nnight."
     },
     {
       "id": "rooms-cleaned-between-stays",
       "file": "docqet/constraints/rooms-cleaned-between-stays.md",
       "name": "A room is cleaned between one stay and the next",
-      "description": "Guests check out by 11:00 and check in from 15:00, the hotel's hours, which leave housekeeping the time a room needs to be ready for the next guest.",
       "source": "The hotel's house rules, and the time cleaning takes",
-      "applies": null,
+      "why": null,
       "problems": [
         "problem:arrivals-wait-for-rooms"
       ],
+      "capabilities": [],
       "rules": [
         "rule:same-day-turnover"
       ],
       "mechanisms": [],
-      "capabilities": [],
       "components": [],
       "decisions": [],
       "evidence": {
         "implements": [],
         "verifies": []
       },
-      "body": ""
+      "body": "Guests check out by 11:00 and check in from 15:00, the hotel's hours, which\nleave housekeeping the time a room needs to be ready for the next guest."
     }
   ],
   "initiatives": [
@@ -453,7 +425,7 @@
         "rule:free-cancellation-window",
         "rule:late-cancellation-fee"
       ],
-      "respects": [],
+      "constraints": [],
       "concepts": [
         "concept:booking"
       ],
@@ -488,7 +460,7 @@
       "rules": [
         "rule:no-double-booking"
       ],
-      "respects": [],
+      "constraints": [],
       "concepts": [
         "concept:booking",
         "concept:room"
@@ -519,7 +491,7 @@
       ],
       "initiatives": [],
       "rules": [],
-      "respects": [],
+      "constraints": [],
       "concepts": [
         "concept:booking"
       ],
@@ -548,7 +520,7 @@
       ],
       "initiatives": [],
       "rules": [],
-      "respects": [],
+      "constraints": [],
       "concepts": [
         "concept:room"
       ],
@@ -583,7 +555,7 @@
         "rule:no-double-booking",
         "rule:minimum-stay"
       ],
-      "respects": [],
+      "constraints": [],
       "concepts": [
         "concept:booking"
       ],
@@ -613,7 +585,7 @@
       ],
       "initiatives": [],
       "rules": [],
-      "respects": [],
+      "constraints": [],
       "concepts": [],
       "gaps": [],
       "tradeoffs": [],
@@ -645,7 +617,7 @@
         "rule:minimum-stay",
         "rule:same-day-turnover"
       ],
-      "respects": [],
+      "constraints": [],
       "concepts": [
         "concept:booking",
         "concept:room"
@@ -693,7 +665,7 @@
         "initiative:busy-season"
       ],
       "rules": [],
-      "respects": [],
+      "constraints": [],
       "concepts": [
         "concept:room"
       ],
@@ -727,7 +699,7 @@
       "rules": [
         "rule:no-double-booking"
       ],
-      "respects": [],
+      "constraints": [],
       "concepts": [
         "concept:booking",
         "concept:room"
@@ -869,9 +841,7 @@
       "concepts": [
         "concept:booking"
       ],
-      "respects": [
-        "constraint:cancellation-terms"
-      ],
+      "respects": [],
       "why": null,
       "evidence": {
         "implements": [
@@ -906,9 +876,7 @@
       "concepts": [
         "concept:booking"
       ],
-      "respects": [
-        "constraint:cancellation-terms"
-      ],
+      "respects": [],
       "why": "The room usually can't be rebooked at such short notice.",
       "evidence": {
         "implements": [],

@@ -64,7 +64,8 @@ func AffectedBy(p *combine.Product, affects []string) []Affected {
 	return out
 }
 
-// RuleStanding is whether a capability holds to a rule it follows.
+// RuleStanding is whether a capability holds to a rule or constraint it
+// follows.
 type RuleStanding string
 
 // The standings a capability can have on a rule: not yet, when one of its
@@ -82,12 +83,24 @@ const (
 // Following a rule claims it holds, so on trust is the usual standing, not a
 // warning.
 func RuleStandingOf(c *combine.Capability, r *combine.Rule) RuleStanding {
-	for _, id := range r.Gaps {
+	return standingOf(c, r.Gaps, r.Evidence)
+}
+
+// ConstraintStandingOf returns whether a capability holds to a constraint it
+// follows, as it does for a rule: a constraint is a rule from outside.
+func ConstraintStandingOf(c *combine.Capability, cn *combine.Constraint) RuleStanding {
+	return standingOf(c, cn.Gaps, cn.Evidence)
+}
+
+// standingOf is a capability's standing on a rule or constraint with gaps
+// and evidence.
+func standingOf(c *combine.Capability, gaps []string, e combine.Evidence) RuleStanding {
+	for _, id := range gaps {
 		if slices.Contains(c.Gaps, id) {
 			return RuleGap
 		}
 	}
-	if hasEvidence(r.Evidence) {
+	if hasEvidence(e) {
 		return RuleEvidence
 	}
 	return RuleTrust

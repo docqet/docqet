@@ -187,7 +187,7 @@ func (c *combiner) add(st *state.State) {
 				Stability:   cp.Stability,
 				Levels:      []LevelIn{},
 				Rules:       []string{},
-				Respects:    []string{},
+				Constraints: []string{},
 				Concepts:    []string{},
 				Gaps:        []string{},
 				Tradeoffs:   []string{},
@@ -204,7 +204,7 @@ func (c *combiner) add(st *state.State) {
 		capability.Solves = union(capability.Solves, ids(cp.Solves)...)
 		capability.Initiatives = union(capability.Initiatives, ids(cp.Initiatives)...)
 		capability.Rules = union(capability.Rules, ids(cp.Rules)...)
-		capability.Respects = union(capability.Respects, ids(cp.Respects)...)
+		capability.Constraints = union(capability.Constraints, ids(cp.Constraints)...)
 		capability.Concepts = union(capability.Concepts, ids(cp.Concepts)...)
 	}
 
@@ -255,24 +255,15 @@ func (c *combiner) add(st *state.State) {
 	}
 
 	for _, cn := range st.Constraints {
-		from := contribution(project, cn.File, cn.Name, cn.Description, cn.Body)
-		from.Source = cn.Source
+		from := contribution(project, cn.File, cn.Name, "", cn.Body)
+		from.Source, from.Why = cn.Source, cn.Why
 		constraint := contribute(&c.p.Constraints, c.constraints, cn.ID, from, func(base Doc) *Constraint {
 			return &Constraint{
-				Doc: base, Source: cn.Source, AppliesIn: []string{}, Problems: []string{},
-				Rules: []string{}, Mechanisms: []string{}, Capabilities: []string{}, Components: []string{},
+				Doc: base, Source: cn.Source, Problems: []string{}, Capabilities: []string{},
+				Rules: []string{}, Mechanisms: []string{}, Components: []string{},
 				Gaps: []string{}, Decisions: []string{}, Evidence: newEvidence(),
 			}
 		})
-		switch {
-		case cn.Applies != nil && *cn.Applies == "product":
-			constraint.Applies = "product"
-		case cn.Applies != nil && *cn.Applies == "project":
-			if constraint.Applies == "" {
-				constraint.Applies = "project"
-			}
-			constraint.AppliesIn = union(constraint.AppliesIn, project)
-		}
 		addEvidence(&constraint.Evidence, cn.Evidence, project)
 	}
 
@@ -642,10 +633,9 @@ func (c *combiner) solvedProblems() {
 	})
 }
 
-// respectedConstraints works out what respects each constraint, and the
+// respectedConstraints works out what keeps to each constraint, and the
 // problems subject to it, across every project, so a constraint one project
-// declares and another respects, or names from a problem, isn't reported as
-// respected by nothing, or applying to nothing.
+// declares and another keeps to isn't reported as kept to by nothing.
 func (c *combiner) respectedConstraints() {
 	for _, pr := range c.p.Problems {
 		for _, id := range pr.SubjectTo {
@@ -655,7 +645,10 @@ func (c *combiner) respectedConstraints() {
 		}
 	}
 	for _, cp := range c.p.Capabilities {
-		for _, id := range cp.Respects {
+		if cp.Stability == "draft" {
+			continue
+		}
+		for _, id := range cp.Constraints {
 			if cn := c.constraints[id]; cn != nil {
 				cn.Capabilities = union(cn.Capabilities, cp.ID)
 			}
@@ -687,10 +680,8 @@ func (c *combiner) respectedConstraints() {
 		switch {
 		case cn == nil:
 			return false
-		case f.Type == state.RespectedByNothing:
+		case f.Type == state.KeptByNothing:
 			return len(cn.Rules) > 0 || len(cn.Mechanisms) > 0 || len(cn.Capabilities) > 0 || len(cn.Components) > 0
-		case f.Type == state.AppliesToNothing:
-			return cn.Applies != "" || len(cn.Problems) > 0
 		}
 		return false
 	})

@@ -120,8 +120,8 @@ tradeoffs and decisions.
 - **Most gaps affect nothing.** They're limits on what the capability does.
   A gap affects an outcome only when it's the reason the capability's level
   falls short of it, a rule only when the capability follows it and
-  doesn't hold to it yet, or a constraint only when what it's on respects it
-  and doesn't keep to it yet. See [What `affects` says](#what-affects-says).
+  doesn't hold to it yet, or a constraint only when what it's on follows or
+  respects it and doesn't keep to it yet. See [What `affects` says](#what-affects-says).
 - **A rule written before it's built** is followed by its capabilities, with
   a gap on those that don't hold to it yet that affects it, since following a
   rule otherwise claims it holds.

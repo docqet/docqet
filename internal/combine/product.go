@@ -133,15 +133,15 @@ type Capability struct {
 	Initiatives []string
 	// Stability is its level in short: the lowest of Levels, Draft lowest of
 	// all.
-	Stability string
-	Levels    []LevelIn
-	Feature   *string // the feature it names, the first project's where they differ, or nil
-	Rules     []string
-	Respects  []string // the constraints it respects itself
-	Concepts  []string
-	Gaps      []string
-	Tradeoffs []string
-	Decisions []string
+	Stability   string
+	Levels      []LevelIn
+	Feature     *string  // the feature it names, the first project's where they differ, or nil
+	Rules       []string // the rules it follows
+	Constraints []string // the constraints it follows
+	Concepts    []string
+	Gaps        []string
+	Tradeoffs   []string
+	Decisions   []string
 	// BuiltBy is the mechanisms that apply to it and the components that list
 	// it, as mechanism:<id> or component:<id>.
 	BuiltBy []string
@@ -190,25 +190,20 @@ type Problem struct {
 	Decisions    []string
 }
 
-// Constraint is something imposed from outside that any solution must
-// respect.
+// Constraint is a rule that comes from outside: one whoever decides the
+// product's rules couldn't change just by deciding to.
 type Constraint struct {
 	Doc
-	Source *string
-	// Applies is "product" or "project" when it applies to every problem in
-	// its product, or in the projects in AppliesIn, and "" when it applies to
-	// the problems subject to it.
-	Applies   string
-	AppliesIn []string
-	Problems  []string // every problem subject to it
-	// What respects it: rules, mechanisms, capabilities and components.
-	Rules        []string
-	Mechanisms   []string
-	Capabilities []string
-	Components   []string
-	Gaps         []string // the gaps that affect it
-	Decisions    []string // the decisions on it
-	Evidence     Evidence // places that verify it
+	Source       *string
+	Problems     []string // every problem subject to it
+	Capabilities []string // every capability that follows it, drafts aside
+	// What respects it: rules, mechanisms and components.
+	Rules      []string
+	Mechanisms []string
+	Components []string
+	Gaps       []string // the gaps that affect it
+	Decisions  []string // the decisions on it
+	Evidence   Evidence // places that verify it
 }
 
 // Initiative is a body of work.

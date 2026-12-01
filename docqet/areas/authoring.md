@@ -69,8 +69,9 @@ type of person the software serves, such as a front desk clerk. A
 **[problem](../concepts/problem.md)** is a pain point one or more personas share,
 such as guests being turned away when rooms are free, said in their words and
 never naming the software. A **[constraint](../concepts/constraint.md)** is
-something imposed from outside that any solution must respect, such as a tax
-law or a fact of the building.
+a rule that comes from outside, which whoever decides the product's rules
+couldn't change just by deciding to, such as a tax law or a fact of the
+building.
 
 An **[area](../concepts/area.md)** is a part of the product, such as Guest
 stays or Billing, that groups **[features](../concepts/feature.md)**, each a
@@ -83,12 +84,13 @@ each problem and each persona, what the software does about it and how ready
 that is. A feature can have capabilities from several projects, each
 contributing its part. Each capability has a
 **[stability level](../concepts/stability-level.md)** in each project that
-builds it, follows **[rules](../concepts/rule.md)**, and uses
-**[concepts](../concepts/concept.md)**. Rules and concepts belong to the
-product as a whole, with one ID each. A capability refers to the ones it
-follows and uses, so one rule can apply to many capabilities, in different
-features and areas. A rule says which constraints it respects, when it's
-there to keep to one. What each level generally means and expects is in the
+builds it, follows **[rules](../concepts/rule.md)**, the business rules,
+and constraints, and uses **[concepts](../concepts/concept.md)**. Rules and
+concepts belong to the product as a whole, with one ID each. A capability
+refers to the ones it follows and uses, so one rule can apply to many
+capabilities, in different features and areas. A rule says which
+constraints it respects, when it promises something more specific to keep
+to one. What each level generally means and expects is in the
 **[stability rubric](../concepts/rubric.md)**.
 
 An **[initiative](../concepts/initiative.md)** is a body of work, such as the
@@ -136,7 +138,7 @@ flowchart TB
   subgraph problemSpace ["Problem docs: why it exists, in the persona's words"]
     persona["Persona<br/>who it serves"]
     problem["Problem<br/>a pain point they share"]
-    constraint["Constraint<br/>imposed from outside"]
+    constraint["Constraint<br/>a rule from outside"]
   end
 
   subgraph product ["Product docs: what it does, in the business's words"]
@@ -183,11 +185,12 @@ flowchart TB
   capability -- "included in" --> initiative
   initiative -- "for" --> persona
   capability -- "follows" --> rule
+  capability -- "follows" --> constraint
   capability -- "uses" --> concept
   rule -- "uses" --> concept
   rule -- "respects" --> constraint
   mechanism -- "respects" --> constraint
-  capability -- "respects" --> constraint
+  component -- "respects" --> constraint
   problem -- "subject to" --> constraint
 
   component -- "serves" --> capability
@@ -253,8 +256,8 @@ using it can tell.
   to technical docs, to product docs, to problem docs, though a link can skip
   a space: technical docs link to the capabilities they serve, capabilities
   to the problems they solve, initiatives to the personas they're for, and
-  whatever keeps to a constraint to the constraint it respects. Within the
-  problem space, a problem names the personas who feel it and the
+  whatever keeps to a constraint to the constraint it follows or respects.
+  Within the problem space, a problem names the personas who feel it and the
   constraints it's subject to. Product docs never
   link to technical docs, and problem docs never link to product docs, so a
   problem stays true whatever solves it, and a capability stays the same
@@ -277,9 +280,12 @@ Four questions place a doc:
 
 - **Problem or capability?** Would it still be true if the software didn't
   exist? Then it's a problem.
-- **Constraint or rule?** Would it still apply if the software were rebuilt
-  from scratch, any way the team liked? Then it's a constraint, and the rule
-  is the software's promise to keep to it.
+- **Constraint or rule?** Could whoever decides the product's rules change it
+  just by deciding to? Then it's a rule, a business rule. If not, because a
+  law, a contract, a policy set elsewhere or a fact requires it, it's a
+  constraint, and capabilities follow it as they would a rule. Something
+  we'd be glad to see stop holding, such as a technical limit, is neither:
+  it's a tradeoff or a gap.
 - **Capability or technical?** Could it be built a completely different way
   and still be the same? Then it's a capability.
 - **Feature or capability?** Would someone using it name it as a part of the
@@ -396,8 +402,8 @@ In the order to read them.
 - [Persona](../concepts/persona.md): a type of person the software serves.
 - [Problem](../concepts/problem.md): a pain point one or more personas share,
   never naming the software.
-- [Constraint](../concepts/constraint.md): something imposed from outside that
-  any solution must respect.
+- [Constraint](../concepts/constraint.md): a rule that comes from outside,
+  which nobody deciding the product's rules can change.
 
 **The solution space**
 
@@ -405,7 +411,8 @@ In the order to read them.
 - [Feature](../concepts/feature.md): a part of what the product offers.
 - [Capability](../concepts/capability.md): one result the product produces,
   solving part of one or more problems.
-- [Rule](../concepts/rule.md): what must always be true, or must never happen.
+- [Rule](../concepts/rule.md): a business rule, what must always be true, or
+  must never happen, which the business decided.
 - [Concept](../concepts/concept.md): what a word means.
 - [Initiative](../concepts/initiative.md): a body of work, such as the MVP, so
   it can be seen on its own.

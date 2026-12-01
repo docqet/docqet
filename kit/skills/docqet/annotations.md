@@ -9,7 +9,7 @@ docqet:<verb> <type>:<id> [<type>:<id> ...]
 
 | Verb         | Says                                                               | Names                                                             |
 | ------------ | ------------------------------------------------------------------ | ----------------------------------------------------------------- |
-| `implements` | This place makes it so; never a constraint, which is respected     | `rule:`, `capability:`, `mechanism:`, `component:`                |
+| `implements` | This place makes it so                                             | `rule:`, `capability:`, `mechanism:`, `component:`, `constraint:` |
 | `verifies`   | This place checks that it holds, works or is kept to               | `rule:`, `capability:`, `mechanism:`, `component:`, `constraint:` |
 | `gap`        | A known gap shows here, in place of a bare TODO                    | `gap:`, such as `gap:clashes-logged-as-unknown`                   |
 | `tradeoff`   | This is deliberate, though it may look wrong, so nobody "fixes" it | `tradeoff:`, such as `tradeoff:constraint-not-lock`               |

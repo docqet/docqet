@@ -100,8 +100,8 @@ A project writes one doc of each type with a given ID. The same ID in
 another project of the product is a contribution to the same doc, whatever
 its type, rules, concepts, gaps, tradeoffs and decisions included.
 
-- **Links are combined**: a capability's problems, initiatives, rules and
-  concepts, a rule's concepts and constraints, a concept's `confused-with`, a
+- **Links are combined**: a capability's problems, initiatives, rules,
+  constraints and concepts, a rule's concepts and constraints, a concept's `confused-with`, a
   problem's personas, an initiative's personas, a mechanism's or component's
   capabilities and outcomes, the docs a gap, tradeoff or decision is `on` and
   what it `affects`, and everything's evidence.

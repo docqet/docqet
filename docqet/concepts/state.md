@@ -83,10 +83,12 @@ with each list cut down to its keys:
 - **`problems`**: each with its ID, file, `name`, `description`, the
   `personas` it names, the capabilities that solve it, drafts
   among them, the `decisions` on it, and its body.
-- **`constraints`**: each with its ID, file, `name`, `description`,
-  `source`, or `null`, the rules that respect it, the mechanisms that
-  respect it, the `decisions` on it, and its body. A rule and a mechanism each list
-  the constraints they `respect`.
+- **`constraints`**: each with its ID, file, `name`, `source` and `why`,
+  each or `null`, the problems subject to it, the capabilities that follow
+  it, drafts aside, the rules, mechanisms and components that respect it,
+  the `decisions` on it, its evidence and its body. Each capability lists its
+  `rules` and its `constraints`, the two halves of what it follows, and a
+  rule, mechanism and component each list the constraints they `respect`.
 - **`initiatives`**: each with its ID, file, `name`, `description`, the
   `personas` it names, the capabilities that list it, the features those are
   in, and its body. Each capability lists its `initiatives`, as references.

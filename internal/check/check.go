@@ -112,8 +112,16 @@ func (c *checker) capabilities() {
 		c.link(s, "within", cp.Feature, state.TypeFeature)
 		c.links(s, "solves", cp.Solves, state.TypeProblem)
 		c.links(s, "included-in", cp.Initiatives, state.TypeInitiative)
-		c.links(s, "follows", cp.Rules, state.TypeRule)
-		c.links(s, "respects", cp.Respects, state.TypeConstraint)
+		var rules []string
+		for _, raw := range cp.Rules {
+			if ref, ok := state.ParseRef(raw); ok && ref.Key == "" && ref.Type != state.TypeRule {
+				c.add(state.InvalidFrontmatter, s, "follows lists %s, which is a %s: it lists rules and constraints.", raw, ref.Type)
+				continue
+			}
+			rules = append(rules, raw)
+		}
+		c.links(s, "follows", rules, state.TypeRule)
+		c.links(s, "follows", cp.Constraints, state.TypeConstraint)
 		c.links(s, "uses", cp.Concepts, state.TypeConcept)
 	}
 
@@ -196,22 +204,18 @@ func (c *checker) problems() {
 	}
 }
 
-// constraints checks each constraint, and reports one nothing respects, and
-// one that applies to no problem: it's written down to be kept to, in solving
-// something.
+// constraints checks each constraint, and reports one nothing keeps to: it's
+// written down to be kept to, in solving something.
 func (c *checker) constraints() {
 	for _, cn := range c.st.Constraints {
 		ref := state.DocRef(state.TypeConstraint, cn.ID)
-		s := subject{ref: ref, file: cn.File}
-		c.common(s, cn.ID, cn.Name, cn.Description, true)
-		if cn.Applies != nil && *cn.Applies != "project" && *cn.Applies != "product" {
-			c.add(state.InvalidFrontmatter, s, "applies is %q: it's project or product, or left out when the problems it bounds name it.", *cn.Applies)
+		s := subject{ref: ref, file: cn.File, capabilities: cn.Capabilities}
+		c.common(s, cn.ID, cn.Name, "", false)
+		if cn.Source == nil {
+			c.add(state.InvalidFrontmatter, s, "A constraint has a source: the law, contract, policy or fact it comes from, which is why nobody here can change it.")
 		}
-		if len(cn.Rules) == 0 && len(cn.Mechanisms) == 0 && len(cn.Capabilities) == 0 && len(cn.Components) == 0 {
-			c.add(state.RespectedByNothing, s, "Nothing respects it yet: link it from the rules, capabilities, mechanisms or components that keep to it, with respects.")
-		}
-		if cn.Applies == nil && len(cn.Problems) == 0 {
-			c.add(state.AppliesToNothing, s, "No problem is subject to it: name it from the problems it bounds with subject-to, or say it applies to the whole project or product with applies.")
+		if len(cn.Capabilities) == 0 && len(cn.Rules) == 0 && len(cn.Mechanisms) == 0 && len(cn.Components) == 0 {
+			c.add(state.KeptByNothing, s, "Nothing keeps to it yet: follow it from the capabilities that keep to it, or name it with respects from the rules, mechanisms or components that do.")
 		}
 	}
 }

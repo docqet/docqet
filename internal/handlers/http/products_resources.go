@@ -372,7 +372,7 @@ func newCapabilityResource(p *combine.Product, c *combine.Capability) Capability
 		Levels:      make([]LevelResource, len(c.Levels)),
 		Feature:     c.Feature,
 		Rules:       list(c.Rules),
-		Respects:    list(c.Respects),
+		Constraints: list(c.Constraints),
 		Concepts:    list(c.Concepts),
 		Gaps:        list(c.Gaps),
 		Tradeoffs:   list(c.Tradeoffs),
@@ -388,8 +388,9 @@ func newCapabilityResource(p *combine.Product, c *combine.Capability) Capability
 			Gaps:      gapIDs(open.Gaps),
 			Technical: make([]TechnicalGapResource, len(open.Technical)),
 		},
-		RuleStandings: map[string]string{},
-		Outcomes:      []OutcomeStandingResource{},
+		RuleStandings:       map[string]string{},
+		ConstraintStandings: map[string]string{},
+		Outcomes:            []OutcomeStandingResource{},
 	}
 	for i, l := range c.Levels {
 		r.Levels[i] = LevelResource{Project: l.Project, Level: l.Level}
@@ -400,6 +401,11 @@ func newCapabilityResource(p *combine.Product, c *combine.Capability) Capability
 	for _, id := range c.Rules {
 		if rule := p.Rule(id); rule != nil {
 			r.RuleStandings[id] = string(derive.RuleStandingOf(c, rule))
+		}
+	}
+	for _, id := range c.Constraints {
+		if cn := p.Constraint(id); cn != nil {
+			r.ConstraintStandings[id] = string(derive.ConstraintStandingOf(c, cn))
 		}
 	}
 	if p.Rubric != nil {
@@ -481,7 +487,7 @@ func newProblemResource(p *combine.Product, problem *combine.Problem) ProblemRes
 func constraintsOn(p *combine.Product, problem *combine.Problem) []ConstraintOnResource {
 	out := []ConstraintOnResource{}
 	for _, on := range derive.ProblemConstraints(p, problem) {
-		out = append(out, ConstraintOnResource{Constraint: on.Constraint.ID, Broad: on.Broad, RespectedBy: on.RespectedBy, Unaddressed: on.Unaddressed()})
+		out = append(out, ConstraintOnResource{Constraint: on.Constraint.ID, KeptBy: on.KeptBy, Unaddressed: on.Unaddressed()})
 	}
 	return out
 }
@@ -493,12 +499,17 @@ func newConstraintResource(p *combine.Product, cn *combine.Constraint) Constrain
 	for _, c := range caps {
 		ids = append(ids, c.ID)
 	}
+	standings := map[string]string{}
+	for _, c := range derive.CapabilitiesByID(p, cn.Capabilities) {
+		standings[c.ID] = string(derive.ConstraintStandingOf(c, cn))
+	}
 	return ConstraintResource{
 		DocResource: newDocResource(cn.Doc),
 		Source:      cn.Source,
-		Applies:     idPtr(cn.Applies),
 		Problems:    list(cn.Problems),
-		RespectedBy: list(slices.Concat(prefixed(state.TypeRule, cn.Rules), prefixed(state.TypeCapability, cn.Capabilities),
+		Followers:   list(cn.Capabilities),
+		Standings:   standings,
+		RespectedBy: list(slices.Concat(prefixed(state.TypeRule, cn.Rules),
 			prefixed(state.TypeMechanism, cn.Mechanisms), prefixed(state.TypeComponent, cn.Components))),
 		Gaps:         list(cn.Gaps),
 		Decisions:    list(cn.Decisions),

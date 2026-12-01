@@ -23,7 +23,7 @@ problem that names the software, or a capability that names the code.
   nobody using it can tell.
 - **Links only point toward why**: technical docs link to capabilities,
   capabilities to the problems they solve, and whatever keeps to a constraint
-  to the constraint it respects, never the other way. See [links](docs.md#links).
+  to the constraint it follows or respects, never the other way. See [links](docs.md#links).
 - **The spaces say what a doc describes, not who decides it.** Engineers
   write problems, and product people write capabilities.
 
@@ -33,9 +33,11 @@ Ask them in order, about whatever you're about to write:
 
 1. **Problem or capability?** Would it still be true if the software didn't
    exist? Then it's a problem.
-2. **Constraint or rule?** Would it still apply if the software were rebuilt
-   from scratch, any way the team liked? Then it's a constraint, and any rule
-   is the software's own promise to keep to it.
+2. **Constraint or rule?** Could whoever decides the product's rules change
+   it just by deciding to? Then it's a rule, a business rule. If not, it's a
+   constraint, and capabilities follow it as they would a rule. Something
+   anyone would be glad to see stop holding, such as a technical limit, is
+   neither: it's a tradeoff or a gap.
 3. **Capability or technical?** Could it be built a completely different way
    and still be the same? Then it's product: a capability, a rule or a
    concept. Otherwise it's a mechanism or a component, or nothing, since most

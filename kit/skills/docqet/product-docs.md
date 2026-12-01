@@ -63,8 +63,7 @@ stability: beta      # required: draft, prototype, alpha, beta or ga
 within: feature:reservations   # optional: the feature it's in, at most one
 solves: [problem:room-given-to-two-guests]   # why it exists; its personas are its problems'
 included-in: []
-follows: [rule:no-double-booking, rule:minimum-stay]
-respects: []         # constraints it keeps to itself, with no rule restating them
+follows: [rule:no-double-booking, rule:minimum-stay]   # the rules and constraints it keeps to
 uses: [concept:booking]
 ---
 
@@ -74,11 +73,11 @@ uses: [concept:booking]
 ```
 
 What a capability doesn't do goes elsewhere: what must always or never happen
-is a rule, what's missing for now is a gap, what it does a certain way on
+is a rule or a constraint, what's missing for now is a gap, what it does a certain way on
 purpose is a tradeoff, and a whole result it doesn't produce yet is another capability, as
 a draft. Gaps, tradeoffs and decisions are docs of their own that name the
-capability in `on`, and it never lists them. Following a rule claims the
-capability holds to it, unless one of its gaps names that rule.
+capability in `on`, and it never lists them. Following a rule or constraint
+claims the capability holds to it, unless one of its gaps affects it.
 
 A capability that solves no problem yet is an advisory finding: shown, but
 never failing `docqet check`, and it serves nobody until it solves one. A
@@ -88,7 +87,12 @@ stood for, link them with `solves`, and remove `personas`.
 
 ## Rule: `docqet: rule`
 
-What must always or never happen, one rule per file. Rules can be kept in
+A business rule: what must always or never happen, which the business
+decided, one rule per file. "A room can't be double-booked", "cancelling 48
+hours ahead is free" and "card numbers are never kept" are rules. One the
+business couldn't change by deciding to, such as tax law, is a constraint,
+in [problem-docs.md](problem-docs.md). One anyone would be glad to see stop
+holding, such as a booking holding only one room, is a tradeoff. Rules can be kept in
 folders of their own, such as one per part of the business, like `rules/booking/`,
 never one per capability or feature. The folders mean nothing to tools. A
 rule's ID doesn't change as capabilities start or stop following it. Its name
@@ -101,7 +105,7 @@ docqet: rule
 id: same-day-turnover
 name: A stay can start on the day another ends
 uses: [concept:booking, concept:room]
-respects: [constraint:rooms-cleaned-between-stays]   # optional: constraints it keeps to
+respects: [constraint:rooms-cleaned-between-stays]   # optional: constraints it keeps to by promising something more specific
 why: >-
   Guests check out by 11:00 and check in from 15:00, which leaves time to
   clean the room.

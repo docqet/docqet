@@ -11,7 +11,7 @@ confused-with:
       something we intend to close.
   - concept: "concept:rule"
     summary: >-
-      a constraint of the business. A tradeoff is a choice we made about the software, and could make differently.
+      a promise the software keeps, which it's wrong to break. A tradeoff is a choice with a drawback we'd remove if it cost nothing: doing better than it is a new choice, not a bug.
 ---
 
 A booking holds one room, not several, so a family that needs two rooms makes
@@ -41,8 +41,8 @@ the types its kind allows:
 | [Area](area.md) | Product | A choice about that part of the business as a whole. One that's a must, rather than a choice, is a [rule](rule.md). |
 | [Mechanism](mechanism.md), [component](component.md) | Technical | How it's built a certain way on purpose, such as working out a bill's balance every time it's asked for. |
 | [Initiative](initiative.md) | None | It's deleted once its work is done. A choice made for a stretch of work is about the product, so it goes on its features or capabilities. |
-| [Persona](persona.md), [problem](problem.md), [constraint](constraint.md) | None | The problem space isn't chosen: it's the world the software answers to. |
-| [Rule](rule.md) | None | A rule is a constraint of the business, so not holding it can't be a choice. Either the rule changes, or it's a gap. |
+| [Persona](persona.md), [problem](problem.md), [constraint](constraint.md) | None | The problem space isn't chosen: it's the world the software answers to. A technical limit isn't a constraint: it's a tradeoff on what it limits, or a gap. |
+| [Rule](rule.md) | None | A rule is a promise the software keeps, so not holding it can't be a choice. Either the rule changes, or it's a gap. |
 | [Concept](concept.md), [archetype](archetype.md) | None | Nothing is built in them to choose about. |
 
 A doc in `on` that its kind doesn't allow, or an `on` that mixes kinds, is
@@ -78,8 +78,9 @@ outcome on purpose, the tradeoff [affects](gap.md#affects) it, and the
 outcome shows as not met by choice rather than met, so it's neither claimed
 nor taken for a gap.
 
-A tradeoff can't affect a [rule](rule.md). A rule is a constraint of the
-business, so not holding it can't be a choice: either the rule changes, or
+A tradeoff can't affect a [rule](rule.md) or a [constraint](constraint.md).
+Each is a promise the software keeps, so not holding one can't be a choice:
+either the rule changes, or
 it's a gap.
 
 ## Lifecycle

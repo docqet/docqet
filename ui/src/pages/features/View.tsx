@@ -45,7 +45,7 @@ export default function FeatureView({ state, id, route }: { state: DocqetState; 
  * sentence, and three cards: how ready it is, with how far along its
  * capabilities are in words, what drags it most, and the step that would
  * raise it most. Beside its tabs, who it serves, what it solves, the
- * constraints its capabilities respect, the words it uses and the
+ * constraints its capabilities keep to, the words it uses and the
  * initiatives it's in. Its tabs are what it is, its capabilities, the
  * tradeoffs it's made, which support reaches for most, its steps, and last
  * why it stands where it does.
@@ -97,7 +97,7 @@ export function FeaturePage({ feature, route, ...go }: DocPageProps & { feature:
           <>
             <RelatedGroup label="Serves" term="persona" items={relatedPersonas(personas)} />
             <RelatedGroup label="Solves" term="problem" items={relatedProblems(problemsOfCapabilities(state, capabilities))} />
-            <RelatedGroup label="Respects" term="constraint" items={relatedConstraints(constraints)} />
+            <RelatedGroup label="Keeps to" term="constraint" items={relatedConstraints(constraints)} />
             {concepts.length ? (
               <RelatedGroup label="Words it uses" term="concept">
                 <ConceptChips concepts={concepts} onOpen={onConcept} />

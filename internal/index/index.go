@@ -146,10 +146,16 @@ func addEntry(st *state.State, d *doc) {
 			Capabilities: []string{}, Tradeoffs: []string{}, Decisions: []string{}, Body: d.body,
 		})
 	case state.TypeCapability:
+		rules, constraints := splitFollows(fm.Follows)
+		// respects is the old way a capability named the constraints it
+		// keeps to, still read for old commits.
+		for _, raw := range fm.Respects {
+			constraints = appendNew(constraints, raw)
+		}
 		st.Capabilities = append(st.Capabilities, state.Capability{
 			ID: fm.ID, File: d.file, Name: name, Description: description,
 			Stability: fm.Stability, Feature: textPtr(fm.Within), Solves: list(fm.Solves), Personas: []string{}, Initiatives: list(fm.IncludedIn),
-			Rules: list(fm.Follows), Respects: list(fm.Respects), Concepts: list(fm.Uses),
+			Rules: rules, Constraints: constraints, Concepts: list(fm.Uses),
 			Gaps: []string{}, Tradeoffs: []string{}, Decisions: []string{}, Evidence: evidence(), Body: d.body,
 		})
 	case state.TypeRule:
@@ -179,9 +185,14 @@ func addEntry(st *state.State, d *doc) {
 			Personas: list(fm.FeltBy), SubjectTo: list(fm.SubjectTo), Capabilities: []string{}, Decisions: []string{}, Body: d.body,
 		})
 	case state.TypeConstraint:
+		why := textPtr(fm.Why)
+		if why == nil {
+			// An old commit's description said what must be kept to and why.
+			why = nonEmpty(description)
+		}
 		st.Constraints = append(st.Constraints, state.Constraint{
-			ID: fm.ID, File: d.file, Name: name, Description: description, Source: textPtr(fm.Source), Applies: nonEmpty(fm.Applies),
-			Problems: []string{}, Rules: []string{}, Mechanisms: []string{}, Capabilities: []string{}, Components: []string{},
+			ID: fm.ID, File: d.file, Name: name, Source: textPtr(fm.Source), Why: why,
+			Problems: []string{}, Capabilities: []string{}, Rules: []string{}, Mechanisms: []string{}, Components: []string{},
 			Decisions: []string{}, Evidence: evidence(), Body: d.body,
 		})
 	case state.TypeInitiative:
@@ -388,9 +399,8 @@ func addEvidence(st *state.State, ref state.Ref, verb string, place state.Place)
 			}
 		}
 	case state.TypeConstraint:
-		if verb == verbImplements {
-			return false, fmt.Errorf("nothing implements a constraint: what keeps to it respects it, and a place that checks it verifies it")
-		}
+		// A constraint is a rule from outside, so code enforcing it
+		// implements it as it would a rule.
 		for i := range st.Constraints {
 			if st.Constraints[i].ID == ref.ID {
 				add(&st.Constraints[i].Evidence)
@@ -499,8 +509,9 @@ func linkBack(st *state.State) {
 		}
 	}
 
-	// A constraint's problems are those subject to it, and its rules,
-	// mechanisms, capabilities and components those that respect it.
+	// A constraint's problems are those subject to it, its capabilities those
+	// that follow it, drafts aside as for a rule, and its rules, mechanisms
+	// and components those that respect it.
 	for i := range st.Constraints {
 		cn := &st.Constraints[i]
 		for _, pr := range st.Problems {
@@ -509,7 +520,7 @@ func linkBack(st *state.State) {
 			}
 		}
 		for _, c := range st.Capabilities {
-			if names(c.Respects, state.TypeConstraint, cn.ID) {
+			if c.Stability != "draft" && names(c.Constraints, state.TypeConstraint, cn.ID) {
 				cn.Capabilities = appendNew(cn.Capabilities, state.DocRef(state.TypeCapability, c.ID))
 			}
 		}
@@ -801,6 +812,21 @@ func distinct(n int, id func(int) string) int {
 // leaves at its end.
 func text(s string) string {
 	return strings.TrimSpace(s)
+}
+
+// splitFollows splits what a capability follows into its rules and its
+// constraints, by each reference's type. Anything else stays with the rules,
+// for check to report.
+func splitFollows(follows []string) (rules, constraints []string) {
+	rules, constraints = []string{}, []string{}
+	for _, raw := range follows {
+		if ref, ok := state.ParseRef(raw); ok && ref.Type == state.TypeConstraint {
+			constraints = append(constraints, raw)
+			continue
+		}
+		rules = append(rules, raw)
+	}
+	return rules, constraints
 }
 
 // nonEmpty is s, or nil when it's empty.

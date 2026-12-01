@@ -59,7 +59,7 @@ export default function AreaView({ state, id, route }: { state: DocqetState; id:
  * name and sentence, and three cards: how ready it is, with how far along
  * its capabilities are in words, what drags it most, and the step that would
  * raise it most. Beside its tabs, what its capabilities are related to: who
- * they serve, what they solve, the constraints they respect, the words they
+ * they serve, what they solve, the constraints they keep to, the words they
  * use and the initiatives they're in. Its features aren't there: they're its
  * parts, on a tab of their own. Its tabs are what it is, its features, each
  * with its capabilities, the tradeoffs it's made, its steps, and last why it stands where it does,
@@ -106,7 +106,7 @@ export function AreaPage({ area, route, ...go }: DocPageProps & { area: Area }) 
           <>
             <RelatedGroup label="Serves" term="persona" items={relatedPersonas(personasOfCapabilities(state, capabilities))} />
             <RelatedGroup label="Solves" term="problem" items={relatedProblems(problemsOfCapabilities(state, capabilities))} />
-            <RelatedGroup label="Respects" term="constraint" items={relatedConstraints(constraints)} />
+            <RelatedGroup label="Keeps to" term="constraint" items={relatedConstraints(constraints)} />
             {concepts.length ? (
               <RelatedGroup label="Words it uses" term="concept">
                 <ConceptChips concepts={concepts} onOpen={onConcept} />

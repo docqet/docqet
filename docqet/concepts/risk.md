@@ -51,10 +51,10 @@ Two are about what it's in, and worked out:
   a GA capability with real data.
 - **Whether it breaks a claim there**, for each capability: it
   [affects](gap.md) a
-  [rule](rule.md) that capability follows, or an
+  [rule](rule.md) or [constraint](constraint.md) that capability follows, or an
   outcome that capability's level
   [expects](rubric.md), so that outcome shows
-  as not met there. Following a rule claims it holds, and declaring a level
+  as not met there. Following a rule or constraint claims it holds, and declaring a level
   claims what it expects, so people depending on that capability are
   relying on something that isn't true yet. How much that matters grows with
   the level: nobody relies on a Prototype's claims, which is opt-in and

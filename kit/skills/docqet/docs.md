@@ -67,8 +67,7 @@ feature    within       an area
 capability within       a feature
            solves       problems
            included-in  initiatives
-           follows      rules
-           respects     constraints
+           follows      rules and constraints
            uses         concepts
 initiative for          personas
 problem    felt-by      personas

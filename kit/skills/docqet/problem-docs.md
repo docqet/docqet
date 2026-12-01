@@ -54,39 +54,51 @@ worked out.
 
 ## Constraint: `docqet: constraint`
 
-Something imposed from outside that any solution must respect, and nobody on
-the team can change: a law, a contract, a policy set elsewhere, or a fact.
-For the whole project.
+A rule that comes from outside: one whoever decides the product's rules
+couldn't change just by deciding to, such as a law, a contract, a policy set
+elsewhere, or a fact. For the whole project.
 
 ```yaml
 ---
 docqet: constraint
 id: invoice-numbers-in-sequence
-name: Invoice numbers run in sequence for the tax office
-description: >-
-  The tax office requires the hotel's invoices to be numbered in one
-  sequence, with no number missing or used twice.
-source: Tax law                   # optional: where it comes from
-applies: project                  # optional: project or product when it bounds every problem there
+name: Invoice numbers run in sequence
+source: Tax law                   # required: the law, contract, policy or fact it comes from
+why: The tax office checks the sequence to tell that no invoice is missing.   # optional
 ---
+
+Each invoice's number is one more than the last, with none skipped or used
+twice.
 ```
 
-Ask whether it would still apply if the software were rebuilt from scratch,
-any way the team liked. A budget, a deadline or a technology the team chose
-isn't one. Like a problem, it's a person's call, and it can be written before
-anything solves the problem.
+**Rule or constraint?** Could whoever decides the product's rules change it
+just by deciding to? Then it's a rule. If changing it needs someone outside,
+a lawmaker, a client, a provider, whoever set the policy, or the world, it's
+a constraint. The hotel's own cancellation terms are a rule, since the hotel
+can rewrite them; tax law is a constraint. A technical limit, a budget, a
+deadline or a technology the team chose is never one: a technical limit is a
+tradeoff or a gap. Like a problem, a constraint is a person's call, and it
+can be written before anything solves the problem.
 
-- **What it applies to:** the problems that name it in `subject-to`, or
-  every problem in its project or product with `applies`. One that does
-  neither is an advisory finding.
-- **What keeps to it** lists it in `respects`: a rule, capability, mechanism
-  or component. A capability or component that keeps to it respects it
-  directly. Write a rule only when the software promises something of its
-  own, more specific than the constraint, never one that only says it again.
-  One nothing respects is an advisory finding.
-- **Evidence:** a test, audit or check of the obligation itself says
-  `docqet:verifies constraint:<id>`, and a gap can `affect` it. Nothing
-  implements one.
+- **It's written like a rule:** its name is the constraint in a few words,
+  it has no description, and its body states it in full where the name
+  doesn't. A standard or contract with many clauses is one constraint, with
+  the parts that bind the product summarized in its body. A part that needs
+  links of its own, because different capabilities keep to it or it has its
+  own evidence or gaps, becomes a constraint of its own with the same
+  `source`.
+- **A capability follows it**, in `follows` beside its rules, and holds to it
+  the way it holds to a rule. A rule, mechanism or component `respects` it
+  when it keeps to it in a way of its own: a rule only when it promises
+  something more specific than the constraint, never one that only says it
+  again. A capability following such a rule doesn't list the constraint too.
+  One nothing keeps to is an advisory finding.
+- **A problem it bounds** names it in `subject-to`, and shows whether
+  anything solving it keeps to it.
+- **Evidence:** a test, audit or check of it says
+  `docqet:verifies constraint:<id>`, code that enforces it
+  `docqet:implements constraint:<id>`, and a gap can `affect` it, as for a
+  rule.
 
 ## Gaps, tradeoffs and decisions
 

@@ -113,7 +113,7 @@ docqet/                                  the docs, laid out as you like; this la
 ├── concepts/                            what the product's words mean
 ├── personas/                            who the software serves
 ├── problems/                            the pain points they share
-├── constraints/                         what's imposed from outside
+├── constraints/                         rules that come from outside
 ├── initiatives/                         bodies of work
 ├── mechanisms/                          how something works across the project
 ├── components/                          how one part of the code is built

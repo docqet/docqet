@@ -49,9 +49,11 @@ export default function CapabilityView({ state, id, route }: { state: DocqetStat
  * name, what it does in a sentence, and three cards: how ready it is, its
  * stability, with how many of its level's outcomes it meets, and what drags
  * it most. Then, beside its tabs, always in sight, what it's related to: who
- * it serves, what it solves, the constraints it respects, the words it uses,
- * what it's built on and the initiatives it's in. Its tabs are what it is,
- * its fields and body; then what's under it: its rules, its rubric, its
+ * it serves, what it solves, the constraints it keeps to through its rules
+ * or what it's built on, the words it uses, what it's built on and the
+ * initiatives it's in. Its tabs are what it is, its fields and body; then
+ * what's under it: its rules and the constraints it follows, where it
+ * stands against its level's outcomes in the rubric, its
  * evidence and its tradeoffs, each when it has any; its steps; and last why
  * it stands where it does, with its level in each project it's in, when
  * it's in several.
@@ -62,7 +64,9 @@ export function CapabilityPage({ capability, route, ...go }: DocPageProps & { ca
   const rules = capability.rules.flatMap((id) => find(state.rules, id) ?? []);
   const personas = capability.personas.flatMap((id) => find(state.personas, id) ?? []);
   const problems = capability.solves.flatMap((id) => find(state.problems, id) ?? []);
-  const constraints = state.constraints.filter((c) => c.capabilities.includes(capability.id));
+  /* The constraints it follows, listed with its rules, and those it keeps to through what it follows or is built on. */
+  const constraints = capability.constraints.flatMap((id) => find(state.constraints, id) ?? []);
+  const through = state.constraints.filter((c) => c.capabilities.includes(capability.id) && !capability.constraints.includes(c.id));
   const level = capability.stability;
   const next = nextLevel(level);
   const counts = rubricCounts(state, capability);
@@ -79,14 +83,16 @@ export function CapabilityPage({ capability, route, ...go }: DocPageProps & { ca
   const readiness = capability.readiness;
   const open = openAcross(state, [capability], readiness);
   const tradeoffs = capability.tradeoffs.length;
-  const notHeld = rules.filter((r) => capability.ruleStandings[r.id] === "gap").length;
+  const notHeld =
+    rules.filter((r) => capability.ruleStandings[r.id] === "gap").length + constraints.filter((c) => capability.constraintStandings[c.id] === "gap").length;
+  const follows = rules.length + constraints.length;
   /* What would make it more ready: the step that would add most, and nothing asked of a draft. */
   const best = level ? (readiness.steps[0] ?? null) : null;
   const met = counts ? counts.count - counts.notMet - counts.byChoice - counts.open : 0;
 
   const tabs: TabDef[] = [
     ABOUT_TAB,
-    ...(rules.length ? [{ id: "rules", label: notHeld ? `Rules · ${notHeld} not held` : "Rules", term: "rule" as const, count: rules.length }] : []),
+    ...(follows ? [{ id: "rules", label: notHeld ? `Rules · ${notHeld} not held` : "Rules", term: "rule" as const, count: follows }] : []),
     ...(state.rubric ? [{ id: "stability", label: "Stability", term: "rubric" as const }] : []),
     ...(places ? [{ id: "built", label: "Evidence", term: "evidence" as const, count: places }] : []),
     ...(tradeoffs ? [{ id: "tradeoffs", label: "Tradeoffs", term: "tradeoff" as const, count: tradeoffs }] : []),
@@ -151,7 +157,7 @@ export function CapabilityPage({ capability, route, ...go }: DocPageProps & { ca
           <>
             <RelatedGroup label="Serves" term="persona" items={relatedPersonas(personas)} />
             <RelatedGroup label="Solves" term="problem" items={relatedProblems(problems)} />
-            <RelatedGroup label="Respects" term="constraint" items={relatedConstraints(constraints)} />
+            <RelatedGroup label="Keeps to through others" term="constraint" items={relatedConstraints(through)} />
             {concepts.length ? (
               <RelatedGroup label="Words it uses" term="concept">
                 <ConceptChips concepts={concepts} onOpen={onConcept} />
@@ -168,9 +174,9 @@ export function CapabilityPage({ capability, route, ...go }: DocPageProps & { ca
         ) : tab === "rules" ? (
           <Section
             title={<Term id="rule">Rules</Term>}
-            note="Following a rule claims it holds. Evidence is optional: a rule with none holds on trust, unless a gap says it isn't held yet. Each rule's page has its evidence."
+            note="The rules it follows, and the constraints, rules that come from outside. Following one claims it holds. Evidence is optional: one with none holds on trust, unless a gap says it isn't held yet. Each one's page has its evidence."
           >
-            <RuleTable rules={rules} capability={capability} />
+            <RuleTable rules={rules} constraints={constraints} capability={capability} />
           </Section>
         ) : tab === "stability" && state.rubric ? (
           <Section title={<Term id="rubric">{level ? `What ${STABILITY[level].name} expects` : "Stability"}</Term>} id="rubric">

@@ -223,12 +223,14 @@ export function stepFor(capabilities: Capability[], match: (s: Step) => boolean)
 
 /*
  * The constraints something on capabilities, features or areas bears on:
- * those their capabilities respect, through the rules they follow and the
- * mechanisms that apply to them. On a mechanism, those it respects itself; a
- * component respects none.
+ * those their capabilities follow, or keep to through the rules they follow
+ * and what they're built on. On a mechanism or component, those it respects
+ * itself.
  */
 export function constraintsOn(state: DocqetState, on: string[]): Constraint[] {
-  const respected = new Set(onOf({ on }).flatMap(({ type, id }) => (type === "mechanism" ? (technicalDoc(state, `${type}:${id}`)?.respects ?? []) : [])));
+  const respected = new Set(
+    onOf({ on }).flatMap(({ type, id }) => (type === "mechanism" || type === "component" ? (technicalDoc(state, `${type}:${id}`)?.respects ?? []) : [])),
+  );
   const capabilities = new Set(
     capabilitiesOn(
       state,

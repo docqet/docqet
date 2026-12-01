@@ -54,7 +54,9 @@ has the problems it solves, and a `personas` field on it is a mistake.
 What a capability doesn't do is said elsewhere:
 
 - **What must always or never happen**, every time, is a [rule](rule.md) it
-  follows: "a room can't be double-booked".
+  follows: "a room can't be double-booked", or a
+  [constraint](constraint.md), a rule from outside: "invoice numbers run in
+  sequence".
 - **What's missing for now** is a known [gap](gap.md): "the room calendar
   can't be used from the keyboard".
 - **What it does a certain way on purpose** is a [tradeoff](tradeoff.md): "a
@@ -138,10 +140,10 @@ when someone decides to promote or demote it.
 
 A capability is a doc whose `docqet` is `capability`. Its frontmatter, in
 order, is `docqet`, `id`, `name`, `description`, `stability` (required),
-`within`, `solves`, `included-in`, `follows`, `respects` and `uses`.
-`within`, optional, names the feature it's in, `follows` the rules it
-follows, `respects` the [constraints](constraint.md) it keeps to itself, and
-`uses` the concepts it uses. Its body, which can be left out, is for anything
+`within`, `solves`, `included-in`, `follows` and `uses`. `within`,
+optional, names the feature it's in, `follows` the [rules](rule.md) and
+[constraints](constraint.md) it keeps to, in one list, and `uses` the
+concepts it uses. Its body, which can be left out, is for anything
 more about what it does, such as what else it includes or how we'll know it
 works. Its [gaps](gap.md), [tradeoffs](tradeoff.md) and
 [open decisions](open-decision.md) are docs of their own, each naming it in

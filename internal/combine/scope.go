@@ -178,12 +178,13 @@ func Narrow(states []*state.State, sc Scope) []*state.State {
 		out = append(out, scope(st, in))
 	}
 	narrowTechnical(out)
-	// A constraint stays when a rule, capability, mechanism or component left
-	// in respects it, or a problem left in is subject to it, in any project.
+	// A constraint stays when a capability left in follows it, a rule,
+	// mechanism or component left in respects it, or a problem left in is
+	// subject to it, in any project.
 	respected := map[string]bool{}
 	for _, st := range out {
 		for _, c := range st.Capabilities {
-			for _, raw := range c.Respects {
+			for _, raw := range c.Constraints {
 				respected[idOf(raw)] = true
 			}
 		}

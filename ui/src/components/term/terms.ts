@@ -83,8 +83,8 @@ export const TERMS: Record<TermId, TermEntry> = {
   rule: {
     name: "Rule",
     means:
-      "A business rule: a promise the software keeps, often one the business chose. It's something that must always be true, or must never happen, in the product's words, and says what and why, never how the code enforces it.",
-    more: "“A room can't be double-booked” is a rule. So is “cancelling 48 hours ahead is free”. A rule can respect a constraint, but the constraint would hold whatever the rules said.",
+      "A business rule: a promise the software keeps, which the business decided, and could decide differently. It's something that must always be true, or must never happen, in the product's words, and says what and why, never how the code enforces it.",
+    more: "“A room can't be double-booked” is a rule. So is “cancelling 48 hours ahead is free”. A rule from outside, which the business can't change by deciding to, is a constraint. A rule can respect one, promising something more specific to keep to it.",
   },
   concept: {
     name: "Concept",
@@ -127,8 +127,8 @@ export const TERMS: Record<TermId, TermEntry> = {
   constraint: {
     name: "Constraint",
     means:
-      "Something imposed from outside that any solution must respect, and nobody on the team can change: a law, a contract, a policy set elsewhere, or a fact of the world. Rules and mechanisms say which constraints they respect.",
-    more: "The tax office requires invoice numbers to run in sequence; the rule “invoice numbers run in sequence” respects it. Capabilities solve problems; rules and mechanisms respect constraints. One nothing respects yet is shown as such.",
+      "A rule that comes from outside, which nobody on the team can change by deciding to: a law, a contract, a policy set elsewhere, or a fact of the world. Capabilities follow it as they do a rule, and problems name the constraints they're subject to.",
+    more: "Invoice numbers run in sequence, under tax law: the invoices capability follows it, as it would a rule. Rules, mechanisms and components can respect it, keeping to it their own way. One nothing keeps to yet is shown as such.",
   },
   initiative: {
     name: "Initiative",

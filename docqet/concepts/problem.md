@@ -69,8 +69,9 @@ A problem is a doc whose `docqet` is `problem`. Its frontmatter, in order, is `d
 - **`felt-by`** names the personas who have it, at least one.
 - **`subject-to`**, optional, names the [constraints](constraint.md) any way
   of solving it must keep to, such as a law that bounds it. It can be
-  written before anything solves it. Constraints that apply to the whole
-  project or product apply to it without being named.
+  written before anything solves it. The problem shows each of them, with
+  what solving it keeps to each, and one that nothing solving it keeps to as
+  unaddressed.
 
 Its body, which can be left out, is anything more about the pain, such as
 what it costs them or the business, when it happens, how often, and what
