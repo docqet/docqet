@@ -15,9 +15,11 @@ docqet: area
 id: guest-stays
 name: Guest stays
 description: Looking after guests from their booking to their check-out.
-decisions: []        # optional, see gaps-and-decisions.md
 ---
 ```
+
+A question about the area as a whole, whose answer becomes a rule or
+concept, is a decision on it. A choice across all of it is a tradeoff on it.
 
 ## Feature: `docqet: feature`
 
@@ -34,14 +36,14 @@ id: reservations
 name: Reservations
 description: Taking bookings and handling changes to them, before the guest arrives.
 within: area:guest-stays   # optional: the area it's in
-tradeoffs: []        # capabilities we've decided not to build
-decisions: []
 ---
 ```
 
 A feature has no level, rules, gaps or problems. Its maturity and readiness
 come from its capabilities, its rules and problems are theirs, and a
-capability it lacks is a draft capability. Its capabilities name it; it lists
+capability it lacks is a draft capability. A capability we've decided not to
+build is a tradeoff on it, and a question about it is a decision on it, each a
+doc of its own: see [gaps-and-decisions.md](gaps-and-decisions.md). Its capabilities name it; it lists
 none, and readers show them by name.
 
 ## Capability: `docqet: capability`
@@ -64,9 +66,6 @@ included-in: []
 follows: [rule:no-double-booking, rule:minimum-stay]
 respects: []         # constraints it keeps to itself, with no rule restating them
 uses: [concept:booking]
-gaps: []
-tradeoffs: []
-decisions: []
 ---
 
 # Includes
@@ -77,8 +76,9 @@ decisions: []
 What a capability doesn't do goes elsewhere: what must always or never happen
 is a rule, what's missing for now is a gap, what it does a certain way on
 purpose is a tradeoff, and a whole result it doesn't produce yet is another capability, as
-a draft. Following a rule claims the capability holds to it, unless one of its
-gaps names that rule.
+a draft. Gaps, tradeoffs and decisions are docs of their own that name the
+capability in `on`, and it never lists them. Following a rule claims the
+capability holds to it, unless one of its gaps names that rule.
 
 A capability that solves no problem yet is an advisory finding: shown, but
 never failing `docqet check`, and it serves nobody until it solves one. A

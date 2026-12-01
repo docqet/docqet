@@ -10,21 +10,24 @@ import (
 
 // The kinds of thing a gap, tradeoff or decision can affect.
 const (
-	AffectsOutcome  = "outcome"
-	AffectsRule     = "rule"
-	AffectsGap      = "gap"
-	AffectsTradeoff = "tradeoff"
+	AffectsOutcome    = "outcome"
+	AffectsRule       = "rule"
+	AffectsConstraint = "constraint"
+	AffectsGap        = "gap"
+	AffectsTradeoff   = "tradeoff"
 )
 
 // Affected is one thing a gap, tradeoff or decision affects, found: an
-// expected outcome with its quality, a rule, a gap or a tradeoff, by Kind.
+// expected outcome with its quality, a rule, a constraint, a gap or a
+// tradeoff, by Kind.
 type Affected struct {
-	Kind     string
-	Outcome  *state.Outcome
-	Quality  *state.Quality
-	Rule     *combine.Rule
-	Gap      *combine.Gap
-	Tradeoff *combine.Tradeoff
+	Kind       string
+	Outcome    *state.Outcome
+	Quality    *state.Quality
+	Rule       *combine.Rule
+	Constraint *combine.Constraint
+	Gap        *combine.Gap
+	Tradeoff   *combine.Tradeoff
 }
 
 // AffectedBy returns what a gap's, tradeoff's or decision's affects name,
@@ -38,16 +41,24 @@ func AffectedBy(p *combine.Product, affects []string) []Affected {
 			}
 			continue
 		}
-		if key, ok := strings.CutPrefix(ref, "rule:"); ok {
-			if r := p.Rule(key); r != nil {
+		typ, id, _ := strings.Cut(ref, ":")
+		switch typ {
+		case state.TypeRule:
+			if r := p.Rule(id); r != nil {
 				out = append(out, Affected{Kind: AffectsRule, Rule: r})
 			}
-			continue
-		}
-		if g := p.Gap(ref); g != nil {
-			out = append(out, Affected{Kind: AffectsGap, Gap: g})
-		} else if t := p.Tradeoff(ref); t != nil {
-			out = append(out, Affected{Kind: AffectsTradeoff, Tradeoff: t})
+		case state.TypeConstraint:
+			if cn := p.Constraint(id); cn != nil {
+				out = append(out, Affected{Kind: AffectsConstraint, Constraint: cn})
+			}
+		case state.TypeGap:
+			if g := p.Gap(id); g != nil {
+				out = append(out, Affected{Kind: AffectsGap, Gap: g})
+			}
+		case state.TypeTradeoff:
+			if t := p.Tradeoff(id); t != nil {
+				out = append(out, Affected{Kind: AffectsTradeoff, Tradeoff: t})
+			}
 		}
 	}
 	return out
@@ -132,7 +143,7 @@ type TechnicalGap struct {
 // Tradeoffs aren't either: they're decided. What would make it more ready
 // is its steps, from its readiness.
 type Open struct {
-	Decisions []state.Decision
+	Decisions []*combine.Decision
 	Gaps      []*combine.Gap
 	Technical []TechnicalGap
 }
@@ -141,7 +152,7 @@ type Open struct {
 // false, as for a persona, it's only what someone using the product would
 // notice.
 func OpenIn(p *combine.Product, c *combine.Capability, technical bool) Open {
-	l := Open{Decisions: OpenDecisions(c.Doc), Gaps: gapsByID(p, c.Gaps)}
+	l := Open{Decisions: DecisionsByID(p, c.Decisions), Gaps: gapsByID(p, c.Gaps)}
 	if technical {
 		for _, t := range BuiltOn(p, c) {
 			for _, g := range gapsByID(p, t.Gaps) {
@@ -184,7 +195,7 @@ type OutcomeStanding struct {
 	Standing  Standing
 	Gaps      []*combine.Gap
 	Tradeoffs []*combine.Tradeoff
-	Decisions []state.Decision
+	Decisions []*combine.Decision
 	By        []*combine.Technical
 }
 
@@ -193,15 +204,16 @@ type OutcomeStanding struct {
 func OutcomeStandingOf(p *combine.Product, c *combine.Capability, o state.Outcome) OutcomeStanding {
 	on := BuiltOn(p, c)
 	var s OutcomeStanding
-	gaps, tradeoffs, decisions := gapsByID(p, c.Gaps), tradeoffsByID(p, c.Tradeoffs), OpenDecisions(c.Doc)
+	gapIDs, tradeoffIDs, decisionIDs := slices.Clone(c.Gaps), slices.Clone(c.Tradeoffs), slices.Clone(c.Decisions)
 	for _, t := range on {
-		gaps = append(gaps, gapsByID(p, t.Gaps)...)
-		tradeoffs = append(tradeoffs, tradeoffsByID(p, t.Tradeoffs)...)
-		decisions = append(decisions, OpenDecisions(t.Doc)...)
+		gapIDs = appendNew(gapIDs, t.Gaps...)
+		tradeoffIDs = appendNew(tradeoffIDs, t.Tradeoffs...)
+		decisionIDs = appendNew(decisionIDs, t.Decisions...)
 		if slices.Contains(t.Meets, o.ID) {
 			s.By = append(s.By, t)
 		}
 	}
+	gaps, tradeoffs, decisions := gapsByID(p, gapIDs), tradeoffsByID(p, tradeoffIDs), DecisionsByID(p, decisionIDs)
 	for _, g := range gaps {
 		if slices.Contains(g.Affects, o.ID) {
 			s.Gaps = append(s.Gaps, g)

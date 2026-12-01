@@ -1,5 +1,5 @@
 {
-  "docqet": "0.7",
+  "docqet": "0.8",
   "project": {
     "id": "hotel-bookings",
     "name": "Hotel Bookings"
@@ -28,6 +28,7 @@
     "gaps": 4,
     "findings": 0,
     "tradeoffs": 4,
+    "decisions": 9,
     "mechanisms": 1,
     "components": 1,
     "archetypes": 0
@@ -42,16 +43,9 @@
         "feature:front-desk",
         "feature:reservations"
       ],
+      "tradeoffs": [],
       "decisions": [
-        {
-          "id": "early-arrivals",
-          "topic": "Early arrivals",
-          "question": "When a guest arrives before the room's usual check-in time, does their stay start that day, or is the night before part of it?",
-          "affects": [],
-          "impact": null,
-          "likelihood": null,
-          "reach": null
-        }
+        "early-arrivals"
       ],
       "body": ""
     },
@@ -63,6 +57,7 @@
       "features": [
         "feature:housekeeping"
       ],
+      "tradeoffs": [],
       "decisions": [],
       "body": "Maintenance belongs here too, once the software takes on that job."
     }
@@ -109,7 +104,7 @@
         "capability:waitlist"
       ],
       "tradeoffs": [
-        "feature:reservations#front-desk-bookings-only"
+        "front-desk-bookings-only"
       ],
       "decisions": [],
       "body": ""
@@ -149,6 +144,7 @@
       "initiatives": [
         "initiative:busy-season"
       ],
+      "decisions": [],
       "body": "## Needs\n\n- To tell a guest at once whether a room is free for their dates, and hold it\n  for them, without ever giving the same room to two guests.\n- To check guests in and out quickly, so nobody waits at the desk.\n- To know which rooms are ready before a guest arrives, without phoning\n  housekeeping.\n\n## Knows\n\nEvery room in the hotel, the regulars, and the cancellation policy by heart.\nComfortable with a computer, but has learned the system on the job, not from a\nmanual.\n\n## Context\n\nAt the desk all shift, on a shared desktop, with a guest or the phone waiting\nmost of the time. Interrupted constantly, so anything they start may be finished\nminutes later.\n\n## Expects\n\nThe paper diary's view of the hotel: rooms down the side, nights across the top.\nTalks about stays, rooms and arrivals, not reservations or inventory.\n\n## Cares about\n\nNever having to tell a guest standing in front of them that their room was given\naway. They'll go back to the paper diary the first time the app gets that wrong."
     },
     {
@@ -172,6 +168,7 @@
       "initiatives": [
         "initiative:busy-season"
       ],
+      "decisions": [],
       "body": "## Needs\n\n- To know which rooms to clean first, so arriving guests don't wait for a room.\n- To tell the front desk a room is ready without walking back down to say so.\n\n## Knows\n\nThe building, floor by floor, and how long each kind of room takes. Uses a phone\nevery day, but rarely for work.\n\n## Context\n\nOn their feet, moving from room to room with a trolley, a phone in their pocket.\nGloves on much of the time, so anything they do has to take a tap or two.\n\n## Expects\n\nA list of rooms, in the order they'll do them. Talks about rooms being clean,\ndirty or ready.\n\n## Cares about\n\nNot being rushed by the front desk for a room they didn't know was urgent."
     },
     {
@@ -197,6 +194,7 @@
         "feature:front-desk"
       ],
       "initiatives": [],
+      "decisions": [],
       "body": "## Needs\n\n- To set what each room costs, night by night, so busy dates earn more.\n\n## Knows\n\nThe local market and the hotel's busy seasons. Reads a spreadsheet well, and\nexpects software to do the arithmetic for them.\n\n## Context\n\nAt a desk in the back office, a few times a week, in between everything else\nrunning a hotel brings.\n\n## Expects\n\nA calendar of rates, like the one they keep in a spreadsheet today.\n\n## Cares about\n\nRates they can change in a minute when a big event is announced, and being sure\nthe front desk is quoting them."
     }
   ],
@@ -217,6 +215,7 @@
         "capability:cleaning-schedule",
         "capability:room-status"
       ],
+      "decisions": [],
       "body": "Guests wait at the desk for their room, clerks lose time on the phone, and\nhousekeepers are rushed and walk the building twice."
     },
     {
@@ -231,6 +230,7 @@
       "capabilities": [
         "capability:waitlist"
       ],
+      "decisions": [],
       "body": "A room stays empty on a night the hotel could have filled, and the guest books\nelsewhere (assumed)."
     },
     {
@@ -245,6 +245,7 @@
       "capabilities": [
         "capability:group-bookings"
       ],
+      "decisions": [],
       "body": "Slow to book. When the group changes, a room gets missed or left held\n(assumed). On a busy night a group can get some of its rooms and not the rest\n(assumed)."
     },
     {
@@ -260,6 +261,7 @@
       "capabilities": [
         "capability:check-out"
       ],
+      "decisions": [],
       "body": "Lost takings. The hotel owes the city's tax for every guest night whether or\nnot it charged the guest, so tax it didn't charge comes out of the hotel's own\npocket."
     },
     {
@@ -275,6 +277,7 @@
         "capability:check-in",
         "capability:check-out"
       ],
+      "decisions": [],
       "body": "Guests spend their first and last minutes at the hotel waiting. A rushed clerk\nmakes mistakes (assumed)."
     },
     {
@@ -291,6 +294,7 @@
       "capabilities": [
         "capability:cancellations"
       ],
+      "decisions": [],
       "body": "That night's takings for the room are lost."
     },
     {
@@ -305,6 +309,7 @@
       "capabilities": [
         "capability:rate-calendar"
       ],
+      "decisions": [],
       "body": "Busy dates earn no more than quiet ones."
     },
     {
@@ -322,6 +327,7 @@
         "capability:check-in",
         "capability:room-booking"
       ],
+      "decisions": [],
       "body": "Telling a guest at the desk that their room was given away: the worst\nconversation the front desk has. The guest's trust in the hotel is lost, and\nso is the clerk's trust in whatever they use to keep track of rooms."
     }
   ],
@@ -343,6 +349,7 @@
       "mechanisms": [],
       "capabilities": [],
       "components": [],
+      "decisions": [],
       "evidence": {
         "implements": [],
         "verifies": []
@@ -368,6 +375,7 @@
       "components": [
         "component:bookings"
       ],
+      "decisions": [],
       "evidence": {
         "implements": [],
         "verifies": [
@@ -396,6 +404,7 @@
       "mechanisms": [],
       "capabilities": [],
       "components": [],
+      "decisions": [],
       "evidence": {
         "implements": [],
         "verifies": []
@@ -449,19 +458,11 @@
         "concept:booking"
       ],
       "gaps": [
-        "capability:cancellations#late-cancellations-refunded-in-full"
+        "late-cancellations-refunded-in-full"
       ],
       "tradeoffs": [],
       "decisions": [
-        {
-          "id": "no-shows",
-          "topic": "No-shows",
-          "question": "Is a guest who never arrives treated as a late cancellation, or charged for the whole stay?",
-          "affects": [],
-          "impact": null,
-          "likelihood": null,
-          "reach": null
-        }
+        "no-shows"
       ],
       "evidence": {
         "implements": [],
@@ -554,15 +555,7 @@
       "gaps": [],
       "tradeoffs": [],
       "decisions": [
-        {
-          "id": "arrival-or-floor",
-          "topic": null,
-          "question": "Is ordering by arrival time enough, or do housekeepers plan by floor?",
-          "affects": [],
-          "impact": null,
-          "likelihood": null,
-          "reach": null
-        }
+        "arrival-or-floor"
       ],
       "evidence": {
         "implements": [],
@@ -597,15 +590,7 @@
       "gaps": [],
       "tradeoffs": [],
       "decisions": [
-        {
-          "id": "one-booking-or-many",
-          "topic": null,
-          "question": "Do groups want one booking with many rooms, or many bookings linked together?",
-          "affects": [],
-          "impact": null,
-          "likelihood": null,
-          "reach": null
-        }
+        "one-booking-or-many"
       ],
       "evidence": {
         "implements": [],
@@ -633,15 +618,7 @@
       "gaps": [],
       "tradeoffs": [],
       "decisions": [
-        {
-          "id": "calendar-or-seasons",
-          "topic": null,
-          "question": "Do rates change often enough to need a calendar, or is a rate per season enough?",
-          "affects": [],
-          "impact": null,
-          "likelihood": null,
-          "reach": null
-        }
+        "calendar-or-seasons"
       ],
       "evidence": {
         "implements": [],
@@ -674,10 +651,10 @@
         "concept:room"
       ],
       "gaps": [
-        "capability:room-booking#calendar-needs-a-mouse"
+        "calendar-needs-a-mouse"
       ],
       "tradeoffs": [
-        "capability:room-booking#one-room-per-booking"
+        "one-room-per-booking"
       ],
       "decisions": [],
       "evidence": {
@@ -723,15 +700,7 @@
       "gaps": [],
       "tradeoffs": [],
       "decisions": [
-        {
-          "id": "as-they-go-or-after",
-          "topic": null,
-          "question": "Will housekeepers update a room's status as they go, or at the end of their round?",
-          "affects": [],
-          "impact": null,
-          "likelihood": null,
-          "reach": null
-        }
+        "as-they-go-or-after"
       ],
       "evidence": {
         "implements": [],
@@ -766,15 +735,7 @@
       "gaps": [],
       "tradeoffs": [],
       "decisions": [
-        {
-          "id": "who-goes-first",
-          "topic": "Who goes first",
-          "question": "Whoever asked first, or whoever's stay fits the free nights best?",
-          "affects": [],
-          "impact": null,
-          "likelihood": null,
-          "reach": null
-        }
+        "who-goes-first"
       ],
       "evidence": {
         "implements": [],
@@ -1021,10 +982,10 @@
         "outcome:observability/alpha/see-errors"
       ],
       "gaps": [
-        "mechanism:deployment#migrations-only-go-forward"
+        "migrations-only-go-forward"
       ],
       "tradeoffs": [
-        "mechanism:deployment#migrations-before-start"
+        "migrations-before-start"
       ],
       "evidence": {
         "implements": [
@@ -1043,27 +1004,8 @@
         ]
       },
       "decisions": [
-        {
-          "id": "second-instance",
-          "topic": "Second instance",
-          "question": "Once there's a second server, do releases switch over all at once, or one server at a time?",
-          "affects": [],
-          "impact": null,
-          "likelihood": null,
-          "reach": null
-        },
-        {
-          "id": "undoing-a-schema-change",
-          "topic": "Undoing a schema change",
-          "question": "Is restoring the night before's database enough to undo a release that changed the schema, or does every migration need a down step?",
-          "affects": [
-            "outcome:reliability/ga/recovery",
-            "mechanism:deployment#migrations-only-go-forward"
-          ],
-          "impact": null,
-          "likelihood": null,
-          "reach": null
-        }
+        "second-instance",
+        "undoing-a-schema-change"
       ],
       "body": "Every merge to `main` builds one container image, tagged with the commit, and\ndeploys it. Rolling back deploys the previous tag. Migrations run before the\nnew image starts, from `db/migrations/`, in filename order."
     }
@@ -1088,10 +1030,10 @@
       ],
       "meets": [],
       "gaps": [
-        "component:bookings#clashes-logged-as-unknown"
+        "clashes-logged-as-unknown"
       ],
       "tradeoffs": [
-        "component:bookings#constraint-not-lock"
+        "constraint-not-lock"
       ],
       "evidence": {
         "implements": [
@@ -1120,75 +1062,95 @@
   "archetypes": [],
   "gaps": [
     {
-      "id": "capability:cancellations#late-cancellations-refunded-in-full",
-      "affects": [
-        "rule:late-cancellation-fee"
+      "id": "calendar-needs-a-mouse",
+      "file": "docqet/gaps/calendar-needs-a-mouse.md",
+      "name": "Calendar needs a mouse",
+      "description": "The room calendar can't be used from the keyboard, so clerks need a mouse to pick dates.",
+      "kind": "product",
+      "on": [
+        "capability:room-booking"
       ],
-      "impact": "damaging",
-      "likelihood": "certain",
-      "reach": "all",
-      "name": "Late cancellations refunded in full",
-      "description": "The late-cancellation fee isn't charged yet, so every cancellation is refunded in full.",
-      "places": []
-    },
-    {
-      "id": "capability:room-booking#calendar-needs-a-mouse",
       "affects": [
         "outcome:usability/beta/everyone"
       ],
       "impact": "blocking",
       "likelihood": "certain",
       "reach": "all",
-      "name": "Calendar needs a mouse",
-      "description": "The room calendar can't be used from the keyboard, so clerks need a mouse to pick dates.",
-      "places": []
+      "places": [],
+      "body": ""
     },
     {
-      "id": "component:bookings#clashes-logged-as-unknown",
+      "id": "clashes-logged-as-unknown",
+      "file": "docqet/gaps/clashes-logged-as-unknown.md",
+      "name": "Booking clashes logged as unknown errors",
+      "description": "`saveBooking` passes every database error up as it is, so a clash that only the exclusion constraint caught is logged as an unknown failure, not as a double booking that was refused. That happens when two bookings for the same room arrive at once.",
+      "kind": "technical",
+      "on": [
+        "component:bookings"
+      ],
       "affects": [
         "outcome:observability/beta/hears-of-errors"
       ],
       "impact": "inconvenient",
       "likelihood": "possible",
       "reach": "all",
-      "name": "Booking clashes logged as unknown errors",
-      "description": "`saveBooking` passes every database error up as it is, so a clash that only the exclusion constraint caught is logged as an unknown failure, not as a double booking that was refused. That happens when two bookings for the same room arrive at once.",
       "places": [
         {
           "file": "src/booking/repository.ts",
           "line": 7,
           "text": "export async function saveBooking(db: Pool, booking: Booking): Promise<void> {"
         }
-      ]
+      ],
+      "body": ""
     },
     {
-      "id": "mechanism:deployment#migrations-only-go-forward",
+      "id": "late-cancellations-refunded-in-full",
+      "file": "docqet/gaps/late-cancellations-refunded-in-full.md",
+      "name": "Late cancellations refunded in full",
+      "description": "The late-cancellation fee isn't charged yet, so every cancellation is refunded in full.",
+      "kind": "product",
+      "on": [
+        "capability:cancellations"
+      ],
+      "affects": [
+        "rule:late-cancellation-fee"
+      ],
+      "impact": "damaging",
+      "likelihood": "certain",
+      "reach": "all",
+      "places": [],
+      "body": ""
+    },
+    {
+      "id": "migrations-only-go-forward",
+      "file": "docqet/gaps/migrations-only-go-forward.md",
+      "name": "Migrations have no down step",
+      "description": "Migrations have no down step, so undoing a release that changed the schema means restoring the database from the night before.",
+      "kind": "technical",
+      "on": [
+        "mechanism:deployment"
+      ],
       "affects": [
         "outcome:reliability/ga/recovery"
       ],
       "impact": "damaging",
       "likelihood": "possible",
       "reach": "all",
-      "name": "Migrations have no down step",
-      "description": "Migrations have no down step, so undoing a release that changed the schema means restoring the database from the night before.",
-      "places": []
+      "places": [],
+      "body": ""
     }
   ],
   "tradeoffs": [
     {
-      "id": "capability:room-booking#one-room-per-booking",
-      "affects": [],
-      "name": "One room per booking",
-      "description": "A booking holds one room, not several.",
-      "benefit": "Booking, changing and cancelling stay simple: each booking is one room for one stay.",
-      "drawback": "A family that needs two rooms makes two bookings. Group bookings is where several rooms under one name is being explored.",
-      "places": []
-    },
-    {
-      "id": "component:bookings#constraint-not-lock",
-      "affects": [],
+      "id": "constraint-not-lock",
+      "file": "docqet/tradeoffs/constraint-not-lock.md",
       "name": "Database constraint, not an app lock",
       "description": "The database refuses overlapping bookings with an exclusion constraint, rather than the app locking the room while it checks.",
+      "kind": "technical",
+      "on": [
+        "component:bookings"
+      ],
+      "affects": [],
       "benefit": "No two bookings can overlap, however they arrive at once, without the app having to get locking right. The check in the app is only there to give clerks a clear message first.",
       "drawback": "Bookings need Postgres with `btree_gist`, so they can't move to a database without it.",
       "places": [
@@ -1197,25 +1159,193 @@
           "line": 11,
           "text": "EXCLUDE USING gist (room_id WITH =, nights WITH &&) WHERE (status <> 'cancelled')"
         }
-      ]
+      ],
+      "body": ""
     },
     {
-      "id": "feature:reservations#front-desk-bookings-only",
-      "affects": [],
+      "id": "front-desk-bookings-only",
+      "file": "docqet/tradeoffs/front-desk-bookings-only.md",
       "name": "Front desk bookings only",
       "description": "Bookings are taken at the front desk, not from online travel agencies.",
+      "kind": "product",
+      "on": [
+        "feature:reservations"
+      ],
+      "affects": [],
       "benefit": "No agency integrations to build or keep working, while most bookings come straight to the desk.",
       "drawback": "Clerks enter each agency booking by hand, as it arrives by email.",
-      "places": []
+      "places": [],
+      "body": ""
     },
     {
-      "id": "mechanism:deployment#migrations-before-start",
-      "affects": [],
+      "id": "migrations-before-start",
+      "file": "docqet/tradeoffs/migrations-before-start.md",
       "name": "Migrations run while the old release serves",
       "description": "Migrations run before the new image starts, while the old one is still serving, rather than stopping the app for each release.",
+      "kind": "technical",
+      "on": [
+        "mechanism:deployment"
+      ],
+      "affects": [],
       "benefit": "Releases don't take the front desk offline.",
       "drawback": "The running code has to work with the new schema for a minute, so a column is added a release before it's used, and removed a release after the code stops reading it.",
-      "places": []
+      "places": [],
+      "body": ""
+    },
+    {
+      "id": "one-room-per-booking",
+      "file": "docqet/tradeoffs/one-room-per-booking.md",
+      "name": "One room per booking",
+      "description": "A booking holds one room, not several.",
+      "kind": "product",
+      "on": [
+        "capability:room-booking"
+      ],
+      "affects": [],
+      "benefit": "Booking, changing and cancelling stay simple: each booking is one room for one stay.",
+      "drawback": "A family that needs two rooms makes two bookings. Group bookings is where several rooms under one name is being explored.",
+      "places": [],
+      "body": ""
+    }
+  ],
+  "decisions": [
+    {
+      "id": "arrival-or-floor",
+      "file": "docqet/decisions/arrival-or-floor.md",
+      "name": "By arrival or by floor",
+      "kind": "product",
+      "on": [
+        "capability:cleaning-schedule"
+      ],
+      "question": "Is ordering by arrival time enough, or do housekeepers plan by floor?",
+      "affects": [],
+      "impact": null,
+      "likelihood": null,
+      "reach": null,
+      "body": ""
+    },
+    {
+      "id": "as-they-go-or-after",
+      "file": "docqet/decisions/as-they-go-or-after.md",
+      "name": "As they go or after",
+      "kind": "product",
+      "on": [
+        "capability:room-status"
+      ],
+      "question": "Will housekeepers update a room's status as they go, or at the end of their round?",
+      "affects": [],
+      "impact": null,
+      "likelihood": null,
+      "reach": null,
+      "body": ""
+    },
+    {
+      "id": "calendar-or-seasons",
+      "file": "docqet/decisions/calendar-or-seasons.md",
+      "name": "A calendar or seasons",
+      "kind": "product",
+      "on": [
+        "capability:rate-calendar"
+      ],
+      "question": "Do rates change often enough to need a calendar, or is a rate per season enough?",
+      "affects": [],
+      "impact": null,
+      "likelihood": null,
+      "reach": null,
+      "body": ""
+    },
+    {
+      "id": "early-arrivals",
+      "file": "docqet/decisions/early-arrivals.md",
+      "name": "Early arrivals",
+      "kind": "product",
+      "on": [
+        "area:guest-stays"
+      ],
+      "question": "When a guest arrives before the room's usual check-in time, does their stay start that day, or is the night before part of it?",
+      "affects": [],
+      "impact": null,
+      "likelihood": null,
+      "reach": null,
+      "body": ""
+    },
+    {
+      "id": "no-shows",
+      "file": "docqet/decisions/no-shows.md",
+      "name": "No-shows",
+      "kind": "product",
+      "on": [
+        "capability:cancellations"
+      ],
+      "question": "Is a guest who never arrives treated as a late cancellation, or charged for the whole stay?",
+      "affects": [],
+      "impact": null,
+      "likelihood": null,
+      "reach": null,
+      "body": ""
+    },
+    {
+      "id": "one-booking-or-many",
+      "file": "docqet/decisions/one-booking-or-many.md",
+      "name": "One booking or many",
+      "kind": "product",
+      "on": [
+        "capability:group-bookings"
+      ],
+      "question": "Do groups want one booking with many rooms, or many bookings linked together?",
+      "affects": [],
+      "impact": null,
+      "likelihood": null,
+      "reach": null,
+      "body": ""
+    },
+    {
+      "id": "second-instance",
+      "file": "docqet/decisions/second-instance.md",
+      "name": "Second instance",
+      "kind": "technical",
+      "on": [
+        "mechanism:deployment"
+      ],
+      "question": "Once there's a second server, do releases switch over all at once, or one server at a time?",
+      "affects": [],
+      "impact": null,
+      "likelihood": null,
+      "reach": null,
+      "body": ""
+    },
+    {
+      "id": "undoing-a-schema-change",
+      "file": "docqet/decisions/undoing-a-schema-change.md",
+      "name": "Undoing a schema change",
+      "kind": "technical",
+      "on": [
+        "mechanism:deployment"
+      ],
+      "question": "Is restoring the night before's database enough to undo a release that changed the schema, or does every migration need a down step?",
+      "affects": [
+        "outcome:reliability/ga/recovery",
+        "gap:migrations-only-go-forward"
+      ],
+      "impact": null,
+      "likelihood": null,
+      "reach": null,
+      "body": ""
+    },
+    {
+      "id": "who-goes-first",
+      "file": "docqet/decisions/who-goes-first.md",
+      "name": "Who goes first",
+      "kind": "product",
+      "on": [
+        "capability:waitlist"
+      ],
+      "question": "Whoever asked first, or whoever's stay fits the free nights best?",
+      "affects": [],
+      "impact": null,
+      "likelihood": null,
+      "reach": null,
+      "body": ""
     }
   ],
   "findings": [],

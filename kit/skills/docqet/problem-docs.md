@@ -87,3 +87,11 @@ anything solves the problem.
 - **Evidence:** a test, audit or check of the obligation itself says
   `docqet:verifies constraint:<id>`, and a gap can `affect` it. Nothing
   implements one.
+
+## Gaps, tradeoffs and decisions
+
+A persona, problem or constraint never has a gap or tradeoff: the problem
+space never names the software, and nobody chose it. A question about one,
+such as whether a pain is really one, or what a constraint requires, can be a
+product decision `on` it: see [gaps-and-decisions.md](gaps-and-decisions.md).
+Each also shows the gaps and decisions of the capabilities serving it.

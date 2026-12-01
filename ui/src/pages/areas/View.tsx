@@ -16,6 +16,7 @@ import { DocHeader, DocView, SectionCrumb, docGo, type DocPageProps } from "../.
 import { openAcross, StepsTab } from "../../components/doc/Open";
 import { STEPS_TAB, stepCount } from "../../components/steps/Steps";
 import { ABOUT_TAB, About, aboutIsEmpty, landingTab } from "../../components/doc/About";
+import { TradeoffsTab } from "../../components/doc/TradeoffsTab";
 import { Missing } from "../../components/doc/Missing";
 import {
   DocBody,
@@ -61,7 +62,7 @@ export default function AreaView({ state, id, route }: { state: DocqetState; id:
  * they serve, what they solve, the constraints they respect, the words they
  * use and the initiatives they're in. Its features aren't there: they're its
  * parts, on a tab of their own. Its tabs are what it is, its features, each
- * with its capabilities, its steps, and last why it stands where it does,
+ * with its capabilities, the tradeoffs it's made, its steps, and last why it stands where it does,
  * with its maturity by feature, since that's what an area's maturity weighs.
  */
 export function AreaPage({ area, route, ...go }: DocPageProps & { area: Area }) {
@@ -72,11 +73,13 @@ export function AreaPage({ area, route, ...go }: DocPageProps & { area: Area }) 
   const concepts = conceptsOf(state, area.capabilities);
   const constraints = state.constraints.filter((c) => c.capabilities.some((id) => ids.has(id)));
   const readiness = area.readiness;
-  const open = openAcross(capabilities, readiness, { kind: "area", doc: area });
+  const open = openAcross(state, capabilities, readiness, area);
   const best = readiness.steps[0] ?? null;
+  const tradeoffs = area.tradeoffs.length;
   const tabs: TabDef[] = [
     ABOUT_TAB,
     { id: "features", label: "Features", term: "feature", count: features.length },
+    ...(tradeoffs ? [{ id: "tradeoffs", label: "Tradeoffs", term: "tradeoff" as const, count: tradeoffs }] : []),
     { id: STEPS_TAB, label: "Steps", term: "step", count: stepCount(readiness) || undefined },
     WHY_TAB,
   ];
@@ -154,6 +157,13 @@ export function AreaPage({ area, route, ...go }: DocPageProps & { area: Area }) 
               <Empty>No feature names it yet.</Empty>
             )}
           </Section>
+        ) : tab === "tradeoffs" ? (
+          <TradeoffsTab
+            {...go}
+            doc={area}
+            tradeoffs={area.tradeoffs}
+            note="Choices made on purpose for it, each with the benefit and drawback that came with it."
+          />
         ) : tab === STEPS_TAB ? (
           <StepsTab {...go} readiness={readiness} forRef={`area:${area.id}`} open={open} here={area} />
         ) : (

@@ -63,24 +63,6 @@ follows:
   - rule:exalynt-bears-partnership-earnings
   - rule:partners-see-only-their-partnerships-earnings
 uses: [concept:capacity-block, concept:fulfilled, concept:focus, concept:payout-share]
-gaps:
-  - id: departed-engineers-blocks-stuck
-    name: Departed engineers' blocks can't be fulfilled
-    impact: inconvenient
-    likelihood: possible
-    reach: few
-    description: >-
-      Only a block's own engineer can mark it fulfilled, so a block whose
-      engineer has left can't be fulfilled by anyone else.
-tradeoffs:
-  - id: fulfilled-cant-be-reopened
-    name: Fulfilled is final, no reopening
-    affects:
-      - outcome:usability/beta/recover
-    description: Marking a block fulfilled is final.
-    drawback: >-
-      A fulfilled block can't be reopened, even when it was marked fulfilled
-      by mistake.
 ---
 
 ## Includes

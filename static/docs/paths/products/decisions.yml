@@ -3,7 +3,8 @@ get:
   x-stability: prototype
   summary: List a product's open decisions
   description: >-
-    Every open decision showing in the product, each with the doc it's on.
+    Every open decision showing in the product, riskiest first, each with
+    the docs it's on, what it affects, and its risk when it's rated.
   tags:
     - Products
   # No sign-in yet: a server is only reachable by its client's people.
@@ -30,7 +31,7 @@ get:
           schema:
             type: array
             items:
-              $ref: "../../schemas.yml#/components/schemas/HeldDecision"
+              $ref: "../../schemas.yml#/components/schemas/Decision"
     "400":
       $ref: "../../schemas.yml#/components/responses/InvalidQuery"
     "404":

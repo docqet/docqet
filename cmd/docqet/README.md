@@ -310,7 +310,7 @@ evidence also shows the latest test and QA results for what verifies it.
 ```sh
 docqet show capability:room-booking
 docqet show rule:no-double-booking@guest-stays --remote --json
-docqet show capability:room-booking#calendar-needs-a-mouse   # a gap
+docqet show gap:calendar-needs-a-mouse                       # a gap
 ```
 
 ### `docqet list`
@@ -372,9 +372,9 @@ hotel-bookings · working tree (4f2c9e1)
 
 capability:room-booking   Beta → GA in Guest stays
 
-outcome:reliability/ga/recovery        gap       component:bookings#no-restore-drill (blocking, possible, all)
-outcome:usability/ga/all-accessible    gap       capability:room-booking#calendar-needs-a-mouse (blocking, certain, few)
-outcome:efficiency/ga/speed-targets    open      decision on capability:room-booking: "Does the calendar need to open in under a second?"
+outcome:reliability/ga/recovery        gap       gap:no-restore-drill (blocking, possible, all)
+outcome:usability/ga/all-accessible    gap       gap:calendar-needs-a-mouse (blocking, certain, few)
+outcome:efficiency/ga/speed-targets    open      decision:calendar-speed: "Does the calendar need to open in under a second?"
 outcome:security/ga/traceable          met       mechanism:audit-log
 outcome:compatibility/ga/stable-interface  —     nothing affects it, so promoting claims it's met
 ```
@@ -398,7 +398,7 @@ docqet rename <old> <new>
 
 ```sh
 docqet rename capability:early-arrival capability:early-check-in
-docqet rename capability:room-booking#needs-mouse capability:room-booking#calendar-needs-a-mouse
+docqet rename gap:needs-mouse gap:calendar-needs-a-mouse
 docqet rename capability:early-arrival capability:early-check-in --dry-run          # what would change
 docqet rename capability:early-arrival capability:early-check-in --product         # also list other projects' references
 ```
@@ -411,8 +411,6 @@ docqet/capabilities/early-arrival.md
 docqet/components/bookings.md                                     capabilities
 src/booking/arrival.ts:12                                         docqet:implements
 features/arrival.feature:3                                        docqet:verifies
-
-Its gaps and tradeoffs follow it: capability:early-check-in#no-room-ready-alert
 
 Add this trailer when you commit:
   git commit --trailer "Docqet-Became: capability:early-arrival -> capability:early-check-in"
@@ -474,13 +472,13 @@ your branch left it. That's what merging would change, so it's what
 hotel-bookings · last commit (9b1e004) → working tree
 
 capability:early-arrival     alpha → beta
-gap closed                   capability:room-booking#calendar-needs-a-mouse
-gap removed                  component:ledger#slow-balances
-tradeoff added               component:ledger#balance-worked-out-on-read
+removed                      gap:calendar-needs-a-mouse        Calendar needs a mouse
+removed                      gap:slow-balances                 Balances are slow
+added                        tradeoff:balance-worked-out-on-read  The balance is worked out on read
 rule:minimum-stay@guest-stays  +1 verifies (src/booking/stay.test.ts:14)
 
 Removed with no trailer yet. If any became something, say so in the commit message:
-  component:ledger#slow-balances
+  git commit --trailer "Docqet-Became: gap:slow-balances -> <what it became>"
 ```
 
 Between commits, it shows what a removed thing became only where a commit's
@@ -489,9 +487,9 @@ Between commits, it shows what a removed thing became only where a commit's
 ```text
 hotel-billing · v1.3 → v1.4
 
-decision answered            capability:refunds#where-the-money-goes
-  became                     rule:refund-to-original-card@billing
-  became                     capability:refunds#no-split-refunds
+removed                      decision:where-the-money-goes
+  became                     rule:refund-to-original-card
+  became                     tradeoff:no-split-refunds
 capability renamed           capability:early-arrival → capability:early-check-in
 ```
 
@@ -551,8 +549,8 @@ The [trailer](../../docqet/concepts/trailer.md) concept is the whole format.
 ```text
 Settle refunds to the original card
 
-Docqet-Became: capability:refunds#where-the-money-goes -> rule:refund-to-original-card@billing
-Docqet-Became: capability:refunds#where-the-money-goes -> capability:refunds#no-split-refunds
+Docqet-Became: decision:where-the-money-goes -> rule:refund-to-original-card
+Docqet-Became: decision:where-the-money-goes -> tradeoff:no-split-refunds
 ```
 
 Git writes and reads them itself, with `git commit --trailer` and

@@ -24,14 +24,14 @@ closed, for example, is an `unknown-id`.
 
 | Type                  | Raised when |
 | --------------------- | ----------- |
-| `unknown-id`          | A link, annotation or `affects` names a doc, gap or tradeoff that doesn't exist. |
-| `invalid-frontmatter` | A required field is missing, a field its type doesn't have is written, or a value isn't allowed, such as a link of the wrong type for its field, a `docqet` that isn't a type, or a rule or concept reference written with `@<domain>`. A field a type used to have, such as `domain`, a feature's `capabilities` or a capability's `rules`, says where it went. |
-| `duplicate-id`        | A project has two docs of one type with the same ID, or a doc has two gaps or tradeoffs with the same key across the projects that write it. |
+| `unknown-id`          | A link, annotation or `affects` names a doc that doesn't exist. |
+| `invalid-frontmatter` | A required field is missing, a field its type doesn't have is written, or a value isn't allowed, such as a link of the wrong type for its field, a `docqet` that isn't a type, a gap, tradeoff or decision `on` a doc its `kind` doesn't allow, or a rule or concept reference written with `@<domain>`. A field a type used to have, such as `domain`, a feature's `capabilities`, a capability's `rules`, or a doc's `gaps`, `tradeoffs` or `decisions`, says where it went. |
+| `duplicate-id`        | A project has two docs of one type with the same ID. |
 | `broken-link`         | A relative link in a doc's body or a text value doesn't resolve. |
 | `unlinked-rule`       | No capability follows a rule. |
 | `in-two-features`     | Projects name different features for the same capability. |
 | `contradiction`       | Contributions that should agree don't, as [contradiction](contradiction.md) describes. |
-| `invalid-annotation`  | An annotation names something it can't, such as a gap where it should name a rule, or a rule or concept reference written with `@<domain>`. |
+| `invalid-annotation`  | An annotation names something it can't, such as a gap where it should name a rule, a rule or concept reference written with `@<domain>`, or a gap or tradeoff named the old way, by its doc's reference and a key. |
 | `unknown-outcome`     | An outcome in a gap's, tradeoff's or decision's `affects`, or in `meets`, isn't an outcome in [the stability rubric](rubric.md). |
 | `solves-no-problem`   | A capability solves no [problem](problem.md) yet, in any project of the product. Advisory. |
 | `respected-by-nothing` | Nothing respects a [constraint](constraint.md) yet, in any project of the product: no rule, capability, mechanism or component. Advisory. |
@@ -46,7 +46,7 @@ the docs.
 
 `in-two-features` is a contradiction too, and like one is found only when
 projects are put together. [Combining](product.md#combining) raises
-`contradiction`, `in-two-features`, and `duplicate-id` across projects.
+`contradiction` and `in-two-features`.
 
 ## How it's written
 

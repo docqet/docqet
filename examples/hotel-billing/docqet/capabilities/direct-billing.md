@@ -15,14 +15,4 @@ follows:
   - rule:credit-limit
   - rule:only-named-guests
 uses: [concept:bill, concept:company-account]
-tradeoffs:
-  - id: whole-bill-moves
-    name: Whole bills move, not single charges
-    description: A bill moves to a company's account whole, not charge by charge.
-    benefit: >-
-      Clerks move a bill in one step at check-out, and a company's account
-      only ever holds whole bills.
-    drawback: >-
-      A guest who pays for their own extras pays for them before their bill
-      moves.
 ---

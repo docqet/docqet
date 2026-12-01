@@ -43,10 +43,10 @@ GET /api/v1/products/{product}/projects
 GET /api/v1/products/{product}/rubric
 GET /api/v1/products/{product}/capabilities?stability=beta&initiative=mvp
 GET /api/v1/products/{product}/capabilities/{id}
-GET /api/v1/products/{product}/capabilities/{id}/gaps/{key}
 GET /api/v1/products/{product}/rules/{id}
 GET /api/v1/products/{product}/concepts/{id}
 GET /api/v1/products/{product}/gaps?sort=risk&impact=blocking,damaging
+GET /api/v1/products/{product}/gaps/{id}
 GET /api/v1/products/{product}/search?q=refund
 GET /api/v1/products/{product}/areas, features, personas, problems, constraints,
     initiatives, rules, concepts, mechanisms, components, archetypes, decisions, tradeoffs,
@@ -69,12 +69,17 @@ route and resource.
   rest mean what `docqet list`'s `--initiative`, `--for` and `--sort` mean,
   since both call the read service. `?project=a,b` shows only some of a
   product's projects, as `--project` does.
-- **Search is an endpoint of its own**, since the UI searches every doc's,
-  gap's and tradeoff's name, description and body, and a reader shouldn't
-  page through every doc to do it. Open decisions aren't searched yet.
-- **References become paths.** A gap or tradeoff is nested under the doc it's
-  on, since `#` can't be in a path: `capability:room-booking#calendar-needs-a-mouse`
-  is `/capabilities/room-booking/gaps/calendar-needs-a-mouse`.
+- **Search is an endpoint of its own**, since the UI searches every doc's
+  name, description and body, gaps, tradeoffs and decisions included, and a
+  reader shouldn't page through every doc to do it.
+- **References become paths.** `gap:calendar-needs-a-mouse` is
+  `/gaps/calendar-needs-a-mouse`, as `capability:room-booking` is
+  `/capabilities/room-booking`. A gap, tradeoff or decision is a doc like any
+  other, so it isn't nested under the docs it's on: it can be on several.
+- **IDs are plain, and mixed lists hold references.** A resource's own `id`
+  and a list of one type, such as a capability's `gaps`, are plain IDs. A
+  list that can hold several types, such as a gap's `on` and `affects`, holds
+  references, so `on: ["capability:room-booking"]`.
 
 ## Time
 
@@ -123,7 +128,7 @@ GET /api/v1/projects/hotel-bookings/commits                          the commits
   happened, such as a gap closed, a promotion or a decision answered, and what
   it's about. `/changes` is a paginated list of them, filtered like any other.
   How a change is modelled is still in flux (see
-  [the Understanding area's decisions](../../docqet/areas/understanding.md)).
+  [the open decision on it](../../docqet/decisions/results-and-changes.md)).
 - **A comparison** is the net difference between two points, as `docqet diff`
   shows it. It isn't a collection, so it's a read of its own, as GitHub's
   `/compare` is.

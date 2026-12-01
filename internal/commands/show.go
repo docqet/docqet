@@ -16,17 +16,17 @@ import (
 	"github.com/docqet/docqet/internal/state"
 )
 
-// ShowCommand shows one doc, gap or tradeoff in full.
+// ShowCommand shows one doc in full.
 // docqet:implements capability:cli-reads
 func ShowCommand() *cli.Command {
 	return &cli.Command{
 		Name:      "show",
 		Category:  reading,
-		Usage:     "One doc, gap or tradeoff in full",
+		Usage:     "One doc in full, a gap, tradeoff or decision among them",
 		ArgsUsage: "<reference>",
 		Description: `Shows one doc with its fields, its links both ways, its evidence, its gaps
-scored by risk, its tradeoffs and open decisions, and its body. A gap or
-tradeoff is named by its doc and key, such as capability:room-booking#needs-a-mouse.`,
+scored by risk, its tradeoffs and open decisions, and its body. A gap,
+tradeoff or decision is a doc too, such as gap:calendar-needs-a-mouse.`,
 		ArgValidator: maxArgs(1),
 		Flags:        sourceFlags(),
 		Action: func(ctx context.Context, cmd *cli.Command) error {
@@ -60,7 +60,7 @@ type field struct {
 	Values []string `json:"values"`
 }
 
-// shown is a doc, gap or tradeoff as show shows it.
+// shown is a doc as show shows it.
 type shown struct {
 	Ref         string         `json:"ref"`
 	Type        string         `json:"type"`
@@ -115,9 +115,11 @@ func showOf(p *combine.Product, ref string) (*shown, error) {
 	}
 	notFound := fmt.Errorf("%s isn't in this project", ref)
 	if r.Key != "" {
-		return showItem(p, r)
+		return nil, fmt.Errorf("%s names a gap, tradeoff or decision the old way: each is a doc of its own now, such as gap:%s", ref, r.Key)
 	}
 	switch r.Type {
+	case state.TypeGap, state.TypeTradeoff, state.TypeDecision:
+		return showOpen(p, r)
 	case state.TypeCapability:
 		c := p.Capability(r.ID)
 		if c == nil {
@@ -144,7 +146,7 @@ func showOf(p *combine.Product, ref string) (*shown, error) {
 		s.add("concepts", prefixed("concept:", c.Concepts)...)
 		s.add("built by", c.BuiltBy...)
 		s.add("archetypes", prefixed("archetype:", c.Archetypes)...)
-		s.items(p, c.Gaps, c.Tradeoffs, ref, c.Doc)
+		s.items(p, c.Gaps, c.Tradeoffs, c.Decisions)
 		s.Evidence = evidenceOf(c.Evidence)
 		return s, nil
 	case state.TypeRule:
@@ -159,7 +161,7 @@ func showOf(p *combine.Product, ref string) (*shown, error) {
 		s.add("respects", prefixed("constraint:", rule.Respects)...)
 		s.add("followed by", prefixed("capability:", rule.Capabilities)...)
 		s.add("concepts", prefixed("concept:", rule.Concepts)...)
-		s.add("gaps on it", declaredAll(rule.Gaps)...)
+		s.add("gaps affecting it", prefixed("gap:", rule.Gaps)...)
 		s.Evidence = evidenceOf(rule.Evidence)
 		return s, nil
 	case state.TypeConcept:
@@ -190,7 +192,7 @@ func showOf(p *combine.Product, ref string) (*shown, error) {
 		}
 		s := docShown(a.Doc, r.Type, ref)
 		s.add("features", prefixed("feature:", a.Features)...)
-		s.items(p, nil, nil, ref, a.Doc)
+		s.items(p, nil, a.Tradeoffs, a.Decisions)
 		return s, nil
 	case state.TypeFeature:
 		f := p.Feature(r.ID)
@@ -210,7 +212,7 @@ func showOf(p *combine.Product, ref string) (*shown, error) {
 			}
 		}
 		s.add("capabilities", caps...)
-		s.items(p, nil, f.Tradeoffs, ref, f.Doc)
+		s.items(p, nil, f.Tradeoffs, f.Decisions)
 		return s, nil
 	case state.TypePersona:
 		pe := p.Persona(r.ID)
@@ -228,6 +230,7 @@ func showOf(p *combine.Product, ref string) (*shown, error) {
 		s.add("capabilities", prefixed("capability:", pe.Capabilities)...)
 		s.add("features", prefixed("feature:", pe.Features)...)
 		s.add("initiatives", prefixed("initiative:", pe.Initiatives)...)
+		s.items(p, nil, nil, pe.Decisions)
 		return s, nil
 	case state.TypeConstraint:
 		cn := p.Constraint(r.ID)
@@ -247,7 +250,8 @@ func showOf(p *combine.Product, ref string) (*shown, error) {
 		s.add("problems", prefixed("problem:", cn.Problems)...)
 		s.add("respected by", slices.Concat(prefixed("rule:", cn.Rules), prefixed("capability:", cn.Capabilities),
 			prefixed("mechanism:", cn.Mechanisms), prefixed("component:", cn.Components))...)
-		s.items(p, cn.Gaps, nil, ref, cn.Doc)
+		s.add("gaps affecting it", prefixed("gap:", cn.Gaps)...)
+		s.items(p, nil, nil, cn.Decisions)
 		s.Evidence = evidenceOf(cn.Evidence)
 		return s, nil
 	case state.TypeProblem:
@@ -270,6 +274,7 @@ func showOf(p *combine.Product, ref string) (*shown, error) {
 			constraints = append(constraints, "constraint:"+on.Constraint.ID+standing)
 		}
 		s.add("subject to", constraints...)
+		s.items(p, nil, nil, pr.Decisions)
 		return s, nil
 	case state.TypeInitiative:
 		in := p.Initiative(r.ID)
@@ -307,7 +312,7 @@ func showOf(p *combine.Product, ref string) (*shown, error) {
 			s.add("gaps in its parts", partGaps(p, t)...)
 		}
 		s.add("meets", t.Meets...)
-		s.items(p, t.Gaps, t.Tradeoffs, ref, t.Doc)
+		s.items(p, t.Gaps, t.Tradeoffs, t.Decisions)
 		s.Evidence = evidenceOf(t.Evidence)
 		return s, nil
 	case state.TypeArchetype:
@@ -320,7 +325,7 @@ func showOf(p *combine.Product, ref string) (*shown, error) {
 		s.add("builds", prefixed("capability:", a.Capabilities)...)
 		return s, nil
 	}
-	return nil, fmt.Errorf("%s isn't a type of doc: it's one of area, feature, capability, rule, concept, persona, problem, constraint, initiative, mechanism, component or archetype", r.Type)
+	return nil, fmt.Errorf("%s isn't a type of doc: it's one of area, feature, capability, rule, concept, persona, problem, constraint, initiative, mechanism, component, archetype, gap, tradeoff or decision", r.Type)
 }
 
 // partGaps is the gaps on a component's parts, and on theirs, so what's
@@ -352,93 +357,75 @@ func docShown(d combine.Doc, typ, ref string) *shown {
 }
 
 // items adds a doc's gaps, riskiest first, its tradeoffs and its open
-// decisions.
-func (s *shown) items(p *combine.Product, gaps, tradeoffs []string, on string, d combine.Doc) {
+// decisions, by their IDs.
+func (s *shown) items(p *combine.Product, gaps, tradeoffs, decisions []string) {
 	for _, g := range gapsOf(p, gaps) {
 		s.Gaps = append(s.Gaps, gapViewOf(p, g))
 	}
 	for _, t := range tradeoffsOf(p, tradeoffs) {
 		s.Tradeoffs = append(s.Tradeoffs, tradeoffViewOf(t))
 	}
-	kind, _, _ := strings.Cut(on, ":")
-	s.Decisions = []decisionView{}
-	for _, decision := range derive.OpenDecisions(d) {
-		v := heldDecisionView(p, derive.HeldDecision{Decision: decision, Kind: kind, Doc: &d})
-		v.On = ""
-		s.Decisions = append(s.Decisions, v)
-	}
+	s.Decisions = decisionViews(p, derive.DecisionsByID(p, decisions))
 }
 
-// showItem shows a gap, tradeoff or decision on its own.
-func showItem(p *combine.Product, r state.Ref) (*shown, error) {
-	doc := state.DocRef(r.Type, r.ID)
-	ref := doc + "#" + r.Key
-	if g := p.Gap(gapID(p, doc, r.Key)); g != nil {
-		v := gapViewOf(p, g)
-		s := &shown{Ref: ref, Type: "gap", Name: g.Name, Description: g.Description, Fields: []field{}, gap: &v}
-		s.add("on", doc)
-		s.add("ratings", v.ratings())
-		s.add("risk", fmt.Sprintf("%d (%s)", v.Risk, v.Verdict))
-		s.add("affects", v.Affects...)
-		for _, on := range derive.RiskOf(p, g).On {
-			s.add("scores", fmt.Sprintf("%d on capability:%s (%s)", on.Score, on.Capability.ID, on.Capability.Stability))
+// showOpen shows a gap, tradeoff or decision, with the docs it's on.
+func showOpen(p *combine.Product, r state.Ref) (*shown, error) {
+	ref := state.DocRef(r.Type, r.ID)
+	switch r.Type {
+	case state.TypeGap:
+		if g := p.Gap(r.ID); g != nil {
+			v := gapViewOf(p, g)
+			s := docShown(g.Doc, r.Type, ref)
+			s.gap = &v
+			s.add("kind", g.Kind)
+			s.add("on", g.On...)
+			s.add("ratings", v.ratings())
+			s.add("risk", fmt.Sprintf("%d (%s)", v.Risk, v.Verdict))
+			s.add("affects", v.Affects...)
+			for _, on := range derive.RiskOf(p, g).On {
+				s.add("scores", fmt.Sprintf("%d on capability:%s (%s)", on.Score, on.Capability.ID, on.Capability.Stability))
+			}
+			s.Decisions = decisionViews(p, derive.DecisionsAffecting(p, ref))
+			s.Places = v.Places
+			s.Gaps = []gapView{v}
+			return s, nil
 		}
-		for _, d := range derive.DecisionsAffecting(p, g.ID) {
-			s.Decisions = append(s.Decisions, heldDecisionView(p, d))
+	case state.TypeTradeoff:
+		if t := p.Tradeoff(r.ID); t != nil {
+			v := tradeoffViewOf(t)
+			s := docShown(t.Doc, r.Type, ref)
+			s.tradeoff = &v
+			s.add("kind", t.Kind)
+			s.add("on", t.On...)
+			if t.Benefit != nil {
+				s.add("benefit", oneLine(*t.Benefit, 1000))
+			}
+			s.add("drawback", oneLine(t.Drawback, 1000))
+			s.add("affects", v.Affects...)
+			s.Decisions = decisionViews(p, derive.DecisionsAffecting(p, ref))
+			s.Places = v.Places
+			s.Tradeoffs = []tradeoffView{v}
+			return s, nil
 		}
-		s.Places = v.Places
-		s.Gaps = []gapView{v}
-		return s, nil
-	}
-	if t := tradeoffOn(p, doc, r.Key); t != nil {
-		v := tradeoffViewOf(t)
-		s := &shown{Ref: ref, Type: "tradeoff", Name: t.Name, Description: t.Description, Fields: []field{}, tradeoff: &v}
-		s.add("on", doc)
-		if t.Benefit != nil {
-			s.add("benefit", oneLine(*t.Benefit, 1000))
-		}
-		s.add("drawback", oneLine(t.Drawback, 1000))
-		s.add("affects", v.Affects...)
-		s.Places = v.Places
-		s.Tradeoffs = []tradeoffView{v}
-		return s, nil
-	}
-	for _, h := range derive.HeldDecisions(p) {
-		if h.Key() != ref {
-			continue
-		}
-		v := heldDecisionView(p, h)
-		name := v.Question
-		if v.Topic != nil {
-			name = *v.Topic
-		}
-		s := &shown{Ref: ref, Type: "decision", Name: name, Fields: []field{}}
-		s.add("on", doc)
-		if v.Topic != nil {
-			s.add("question", oneLine(v.Question, 1000))
-		}
-		if r := v.ratingsText(); r != "" {
-			s.add("ratings", r)
-		}
-		s.add("affects", v.Affects...)
-		for _, on := range derive.DecisionCountsOn(p, h) {
-			s.add("counts on", fmt.Sprintf("capability:%s (%s)", on.ID, on.Stability))
-		}
-		s.Decisions = []decisionView{v}
-		return s, nil
-	}
-	return nil, fmt.Errorf("%s isn't a gap, tradeoff or decision in this project", ref)
-}
-
-// gapID is the combined ID of the gap with key on doc, or "".
-func gapID(p *combine.Product, doc, key string) string {
-	prefix := doc + "#" + key + "@"
-	for _, g := range p.Gaps {
-		if strings.HasPrefix(g.ID, prefix) {
-			return g.ID
+	case state.TypeDecision:
+		if d := p.Decision(r.ID); d != nil {
+			v := decisionViewOf(p, d)
+			s := docShown(d.Doc, r.Type, ref)
+			s.add("kind", d.Kind)
+			s.add("on", d.On...)
+			s.add("question", oneLine(d.Question, 1000))
+			if r := v.ratingsText(); r != "" {
+				s.add("ratings", r)
+			}
+			s.add("affects", v.Affects...)
+			for _, on := range derive.Covers(p, d.On) {
+				s.add("counts on", fmt.Sprintf("capability:%s (%s)", on.ID, on.Stability))
+			}
+			s.Decisions = []decisionView{v}
+			return s, nil
 		}
 	}
-	return ""
+	return nil, fmt.Errorf("%s isn't in this project", ref)
 }
 
 func (s *shown) print(out io.Writer) {
@@ -459,7 +446,7 @@ func (s *shown) print(out io.Writer) {
 		_, _ = fmt.Fprintln(out, "\nGaps, riskiest first")
 		tw = tabwriter.NewWriter(out, 0, 0, 2, ' ', 0)
 		for _, g := range s.Gaps {
-			_, _ = fmt.Fprintf(tw, "  %s\t%s\t%s\t%s\n", keyOf(g.ID), g.Name, g.ratings(), g.riskText())
+			_, _ = fmt.Fprintf(tw, "  %s\t%s\t%s\t%s\n", g.ID, g.Name, g.ratings(), g.riskText())
 		}
 		_ = tw.Flush()
 	}
@@ -467,18 +454,14 @@ func (s *shown) print(out io.Writer) {
 		_, _ = fmt.Fprintln(out, "\nTradeoffs")
 		tw = tabwriter.NewWriter(out, 0, 0, 2, ' ', 0)
 		for _, t := range s.Tradeoffs {
-			_, _ = fmt.Fprintf(tw, "  %s\t%s\n", keyOf(t.ID), t.Name)
+			_, _ = fmt.Fprintf(tw, "  %s\t%s\n", t.ID, t.Name)
 		}
 		_ = tw.Flush()
 	}
-	if len(s.Decisions) > 0 {
+	if len(s.Decisions) > 0 && s.Type != state.TypeDecision {
 		_, _ = fmt.Fprintln(out, "\nOpen decisions")
 		for _, d := range s.Decisions {
-			id := d.ID
-			if d.On != "" {
-				id = d.On + "#" + d.ID
-			}
-			_, _ = fmt.Fprintf(out, "  %s: %s\n", id, oneLine(d.Question, 200))
+			_, _ = fmt.Fprintf(out, "  %s: %s\n", d.ID, oneLine(d.Question, 200))
 			if r := d.ratingsText(); r != "" {
 				_, _ = fmt.Fprintf(out, "    %s\n", r)
 			}

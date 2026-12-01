@@ -6,7 +6,6 @@ import TableCell from "@mui/material/TableCell";
 import TableContainer from "@mui/material/TableContainer";
 import TableHead from "@mui/material/TableHead";
 import TableRow from "@mui/material/TableRow";
-import { InlineMarkdown } from "../../components/markdown/Markdown";
 import { DOC_KINDS, type DocKind, type Route } from "../../routes";
 import { Empty, PageHeader, Section, View } from "../../components/shell/layout";
 import { tagSx } from "../../components/doc/DocPage";
@@ -117,11 +116,7 @@ function Subject({ state, finding }: { state: DocqetState; finding: Finding }) {
   const colon = finding.subject.indexOf(":");
   const type = finding.subject.slice(0, colon);
   const id = finding.subject.slice(colon + 1);
-  /* A gap: `capability:x#key`, which is its project's in state. */
-  if (id.includes("#")) {
-    const gap = state.gaps.find((g) => g.id.startsWith(`${finding.subject}@`));
-    if (gap) return <DocLink kind="gap" id={gap.id} name={<InlineMarkdown text={gap.name} />} />;
-  } else if ((DOC_KINDS as string[]).includes(type)) {
+  if ((DOC_KINDS as string[]).includes(type)) {
     const doc = find(docsOf(state, type as DocKind), id);
     if (doc) return <DocLink kind={type as DocKind} id={doc.id} name={doc.name} />;
   }
@@ -157,8 +152,10 @@ function docsOf(state: DocqetState, kind: DocKind): Doc[] {
     case "rule":
       return state.rules;
     case "gap":
+      return state.gaps;
     case "decision":
+      return state.decisions;
     case "tradeoff":
-      return [];
+      return state.tradeoffs;
   }
 }

@@ -7,18 +7,9 @@ import { LeftItem, LeftList, LeftMark } from "./left/LeftMark";
 import { GapRiskMark } from "./risk/RiskScore";
 import { ImpactBadge } from "./risk/ImpactBadge";
 import { STABILITY } from "./stability/stability";
+import { OnLinks, onShown } from "./SubjectLink";
 import { docHref } from "../routes";
-import {
-  affectedBy,
-  conceptLinked,
-  decisionKey,
-  type Affected,
-  type Contribution,
-  type Decision,
-  type DocqetState,
-  type HeldDecision,
-  type Tradeoff,
-} from "../state";
+import { affectedBy, conceptLinked, type Affected, type Contribution, type Decision, type Doc, type DocqetState, type Tradeoff } from "../state";
 
 /*
  * What a doc says, as the spec splits it: its frontmatter fields, which have a
@@ -40,7 +31,7 @@ export const tagSx: SystemStyleObject<Theme> = {
   borderRadius: 999,
 };
 
-/* A name standing out in a list, such as a decision's topic or what a concept isn't to be confused with. */
+/* A name standing out in a list, such as a decision's name or what a concept isn't to be confused with. */
 const nameSx: SystemStyleObject<Theme> = { fontWeight: 650, color: "text.primary", overflowWrap: "anywhere" };
 
 /* A text value from frontmatter, as Markdown, with links resolved from the doc it's in, with no space around it. */
@@ -49,34 +40,30 @@ export function Text({ from, text, go }: { from: Contribution; text: string; go:
 }
 
 /*
- * Open decisions, each its question under its topic, then, for a rated one,
- * what its answer could change and its risk, and what waits on its answer.
- * A question doesn't happen to anyone, but the change its answer may bring
- * does: a rated decision's risk is that, read on a gap's scales. What it
- * affects never gives it risk.
+ * Open decisions, each its question under its name, linked to its page, then
+ * the docs it's on, unless that's only `here`, the page it's shown on, then,
+ * for a rated one, what its answer could change and its risk, and what waits
+ * on its answer. A question doesn't happen to anyone, but the change its
+ * answer may bring does: a rated decision's risk is that, read on a gap's
+ * scales. What it affects never gives it risk.
  */
-export function DecisionList({ from, decisions, go, hrefOf }: { from: Contribution; decisions: Decision[]; go: Go; hrefOf?: (d: Decision) => string }) {
+export function DecisionList({ decisions, here, go }: { decisions: Decision[]; here?: Doc; go: Go }) {
   return (
     <LeftList>
-      {decisions.map((d, i) => (
-        <LeftItem key={i} kind="decision">
-          {d.topic && hrefOf ? (
-            <Box component="a" href={hrefOf(d)} sx={[nameSx, { alignSelf: "flex-start", textDecoration: "none", "&:hover": { color: "primary.main" } }]}>
-              {d.topic}
-            </Box>
-          ) : d.topic ? (
-            <Box component="span" sx={nameSx}>
-              {d.topic}
-            </Box>
-          ) : null}
-          <Text from={from} text={d.question} go={go} />
-          {!d.topic && hrefOf ? (
-            <Box
-              component="a"
-              href={hrefOf(d)}
-              sx={{ alignSelf: "flex-start", fontSize: 12.5, fontWeight: 600, color: "primary.main", textDecoration: "none" }}
-            >
-              Its page
+      {decisions.map((d) => (
+        <LeftItem key={d.id} kind="decision">
+          <Box component="a" href={decisionHref(d)} sx={[nameSx, { alignSelf: "flex-start", textDecoration: "none", "&:hover": { color: "primary.main" } }]}>
+            {d.name}
+          </Box>
+          <Text from={d.from[0]} text={d.question} go={go} />
+          {onShown(go.state, d.on, here).length ? (
+            <Box sx={[affectsSx, { mt: 0.5 }]}>
+              <Box component="span" sx={affectsLabelSx}>
+                On
+              </Box>
+              <span>
+                <OnLinks state={go.state} on={d.on} here={here} quiet />
+              </span>
             </Box>
           ) : null}
           <DecisionStakes decision={d} />
@@ -138,8 +125,8 @@ function DecisionAffects({ state, decision }: { state: DocqetState; decision: De
 /* A tradeoff's own page. */
 export const tradeoffHref = (t: Tradeoff) => docHref("tradeoff", t.id);
 
-/* An open decision's own page, by the doc it's on and where it is among that doc's. */
-export const decisionHref = (held: HeldDecision) => docHref("decision", decisionKey(held));
+/* An open decision's own page. */
+export const decisionHref = (d: Decision) => docHref("decision", d.id);
 
 /* One affected item: its tag, then what it is. */
 function Affect({ tag, children }: { tag: ReactNode; children: ReactNode }) {
@@ -154,9 +141,9 @@ function Affect({ tag, children }: { tag: ReactNode; children: ReactNode }) {
 }
 
 /*
- * One thing a gap, tradeoff or decision affects, as a tag and what it is: a
- * expected outcome, with its quality and level; a rule; or a gap or
- * tradeoff, by name, linked.
+ * One thing a gap, tradeoff or decision affects, as a tag and what it is: an
+ * expected outcome, with its quality and level; a rule or constraint; or a
+ * gap or tradeoff, by name, linked.
  */
 export function AffectedItem({ item }: { item: Affected }) {
   const link = (href: string, name: string) => (
@@ -179,6 +166,8 @@ export function AffectedItem({ item }: { item: Affected }) {
       );
     case "rule":
       return <Affect tag="Rule">{link(docHref("rule", item.rule.id), item.rule.name)}</Affect>;
+    case "constraint":
+      return <Affect tag="Constraint">{link(docHref("constraint", item.constraint.id), item.constraint.name)}</Affect>;
     case "gap":
       return <Affect tag="Gap">{link(docHref("gap", item.gap.id), plainText(item.gap.name))}</Affect>;
     case "tradeoff":
@@ -186,45 +175,39 @@ export function AffectedItem({ item }: { item: Affected }) {
   }
 }
 
-/* Open decisions, as what a gap waits on or what reopened a tradeoff, one to a line. */
-export function HeldDecisions({ held }: { held: HeldDecision[] }) {
+/* Open decisions, as what reopened a tradeoff, one to a line: each its mark, its question, linked to its page, and the docs it's on, less `here`. */
+export function DecisionLines({ state, decisions, here }: { state: DocqetState; decisions: Decision[]; here?: Doc }) {
   return (
     <Box component="ul" sx={{ display: "grid", gap: 0.75, minWidth: 0 }}>
-      {held.map((h, i) => (
-        <li key={i}>
-          <HeldDecisionLine held={h} />
+      {decisions.map((d) => (
+        <li key={d.id}>
+          <Box
+            component="span"
+            sx={{
+              display: "inline-flex",
+              flexWrap: "wrap",
+              alignItems: "baseline",
+              gap: "2px 8px",
+              minWidth: 0,
+              "& > :first-of-type": { alignSelf: "center" },
+            }}
+          >
+            <LeftMark kind="decision" size={14} decorative />
+            <Box
+              component="a"
+              href={decisionHref(d)}
+              sx={{ minWidth: 0, color: "text.primary", fontWeight: 400, textDecoration: "none", "&:hover": { color: "primary.main" } }}
+            >
+              <InlineMarkdown text={d.question} />
+            </Box>
+            {onShown(state, d.on, here).length ? (
+              <Box component="span" sx={{ fontSize: 12.5, color: "text.secondary" }}>
+                on <OnLinks state={state} on={d.on} here={here} quiet />
+              </Box>
+            ) : null}
+          </Box>
         </li>
       ))}
-    </Box>
-  );
-}
-
-/* An open decision, as what a gap waits on or what reopened a tradeoff: its mark, its question, and the doc it's held on, linked. */
-export function HeldDecisionLine({ held }: { held: HeldDecision }) {
-  return (
-    <Box
-      component="span"
-      sx={{ display: "inline-flex", flexWrap: "wrap", alignItems: "baseline", gap: "2px 8px", minWidth: 0, "& > :first-of-type": { alignSelf: "center" } }}
-    >
-      <LeftMark kind="decision" size={14} decorative />
-      <Box
-        component="a"
-        href={decisionHref(held)}
-        sx={{ minWidth: 0, color: "text.primary", fontWeight: 400, textDecoration: "none", "&:hover": { color: "primary.main" } }}
-      >
-        <InlineMarkdown text={held.decision.question} />
-      </Box>
-      <Box
-        component="span"
-        sx={{
-          fontSize: 12.5,
-          color: "text.secondary",
-          "& :where(a)": { color: "text.secondary", textDecoration: "none", "&:hover": { color: "primary.main" } },
-        }}
-      >
-        on{" "}
-        <a href={docHref(held.on.kind, held.on.doc.id, held.on.kind === "mechanism" || held.on.kind === "component" ? "open" : "steps")}>{held.on.doc.name}</a>
-      </Box>
     </Box>
   );
 }
@@ -235,7 +218,7 @@ export type Facet = { label: string; node: ReactNode; wide?: boolean };
 /*
  * The fields a contribution has, by its type, labelled, in the spec's order:
  * part of what it is, so they show with its name and description, never with its
- * body. Open decisions aren't among them: they're shown with what's open.
+ * body.
  */
 export function facets(kind: string, f: Contribution, go: Go): Facet[] {
   const out: Facet[] = [];

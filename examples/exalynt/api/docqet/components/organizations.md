@@ -8,30 +8,6 @@ description: >-
 is: archetype:http-api
 serves: [capability:organizations-and-members, capability:client-directory, capability:billing]
 meets: [outcome:security/ga/sound]
-tradeoffs:
-  - id: lists-returned-whole
-    name: Lists returned whole, not paged
-    affects:
-      - outcome:efficiency/beta/bounded
-    description: >-
-      Members, invitations, and `GET /v1/clients` are returned whole, not
-      paged: an organization is sized for tens of members and Exalynt for tens
-      to hundreds of clients.
-    drawback: >-
-      The last-manager check reads every member and organization role on each
-      removal and role change. That gets slow only once an organization grows
-      well beyond tens of members.
-  - id: shared-invitation-routes
-    name: Invitation routes shared, with stable copies beside
-    description: >-
-      `GET /invitations` and `POST /invitations/{id}/accept` stay shared, with
-      stable organization-only copies beside them: they also serve invitations
-      to work with Exalynt and to manage a partnership, whose shape is still
-      settling, so the stable contract for organizations is
-      `/users/me/organization-invitations`.
-    drawback: >-
-      There are two ways to list and accept an organization's invitation, and
-      onboarding reads both listings.
 ---
 
 Who made each change is the `user_id` on its request's log line, and `user.id`

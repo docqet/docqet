@@ -51,6 +51,7 @@ func Index(fsys fs.FS) (*state.State, error) {
 		Archetypes:   []state.Archetype{},
 		Gaps:         []state.Gap{},
 		Tradeoffs:    []state.Tradeoff{},
+		Decisions:    []state.Decision{},
 		Findings:     []state.Finding{},
 		Rubric:       rubric,
 	}
@@ -104,7 +105,9 @@ func Index(fsys fs.FS) (*state.State, error) {
 
 	for _, d := range docs {
 		addEntry(st, d)
+		findings = append(findings, addLegacy(st, d)...)
 	}
+	legacyAffects(st)
 	findings = append(findings, attachAnnotations(st, annotations)...)
 	linkBack(st)
 
@@ -126,35 +129,29 @@ func skipDir(fsys fs.FS, p string) bool {
 	return err == nil
 }
 
-// addEntry adds a doc's entry to the state, with its gaps and tradeoffs.
+// addEntry adds a doc's entry to the state.
 func addEntry(st *state.State, d *doc) {
 	fm := d.fm
-	ref := state.DocRef(fm.Docqet, fm.ID)
 	name, description := text(fm.Name), text(fm.Description)
 
 	switch fm.Docqet {
 	case state.TypeArea:
 		st.Areas = append(st.Areas, state.Area{
 			ID: fm.ID, File: d.file, Name: name, Description: description,
-			Features: []string{}, Decisions: decisions(fm.Decisions), Body: d.body,
+			Features: []string{}, Tradeoffs: []string{}, Decisions: []string{}, Body: d.body,
 		})
 	case state.TypeFeature:
 		st.Features = append(st.Features, state.Feature{
 			ID: fm.ID, File: d.file, Name: name, Description: description, Area: textPtr(fm.Within),
-			Capabilities: []string{}, Tradeoffs: tradeoffRefs(ref, fm.Tradeoffs),
-			Decisions: decisions(fm.Decisions), Body: d.body,
+			Capabilities: []string{}, Tradeoffs: []string{}, Decisions: []string{}, Body: d.body,
 		})
-		addTradeoffs(st, ref, fm.Tradeoffs)
 	case state.TypeCapability:
 		st.Capabilities = append(st.Capabilities, state.Capability{
 			ID: fm.ID, File: d.file, Name: name, Description: description,
 			Stability: fm.Stability, Feature: textPtr(fm.Within), Solves: list(fm.Solves), Personas: []string{}, Initiatives: list(fm.IncludedIn),
 			Rules: list(fm.Follows), Respects: list(fm.Respects), Concepts: list(fm.Uses),
-			Gaps: gapRefs(ref, fm.Gaps), Tradeoffs: tradeoffRefs(ref, fm.Tradeoffs),
-			Decisions: decisions(fm.Decisions), Evidence: evidence(), Body: d.body,
+			Gaps: []string{}, Tradeoffs: []string{}, Decisions: []string{}, Evidence: evidence(), Body: d.body,
 		})
-		addGaps(st, ref, fm.Gaps)
-		addTradeoffs(st, ref, fm.Tradeoffs)
 	case state.TypeRule:
 		st.Rules = append(st.Rules, state.Rule{
 			ID: fm.ID, File: d.file, Name: name,
@@ -174,18 +171,18 @@ func addEntry(st *state.State, d *doc) {
 		st.Personas = append(st.Personas, state.Persona{
 			ID: fm.ID, File: d.file, Name: name, Role: fm.Role, Title: fm.Title,
 			Description: description, Image: fm.Image,
-			Problems: []string{}, Capabilities: []string{}, Features: []string{}, Initiatives: []string{}, Body: d.body,
+			Problems: []string{}, Capabilities: []string{}, Features: []string{}, Initiatives: []string{}, Decisions: []string{}, Body: d.body,
 		})
 	case state.TypeProblem:
 		st.Problems = append(st.Problems, state.Problem{
 			ID: fm.ID, File: d.file, Name: name, Description: description,
-			Personas: list(fm.FeltBy), SubjectTo: list(fm.SubjectTo), Capabilities: []string{}, Body: d.body,
+			Personas: list(fm.FeltBy), SubjectTo: list(fm.SubjectTo), Capabilities: []string{}, Decisions: []string{}, Body: d.body,
 		})
 	case state.TypeConstraint:
 		st.Constraints = append(st.Constraints, state.Constraint{
 			ID: fm.ID, File: d.file, Name: name, Description: description, Source: textPtr(fm.Source), Applies: nonEmpty(fm.Applies),
 			Problems: []string{}, Rules: []string{}, Mechanisms: []string{}, Capabilities: []string{}, Components: []string{},
-			Evidence: evidence(), Body: d.body,
+			Decisions: []string{}, Evidence: evidence(), Body: d.body,
 		})
 	case state.TypeInitiative:
 		st.Initiatives = append(st.Initiatives, state.Initiative{
@@ -200,45 +197,107 @@ func addEntry(st *state.State, d *doc) {
 		st.Mechanisms = append(st.Mechanisms, state.Mechanism{
 			ID: fm.ID, File: d.file, Name: name, Description: description, Applies: applies, Respects: list(fm.Respects),
 			Capabilities: []string{}, Meets: list(fm.Meets),
-			Gaps: gapRefs(ref, fm.Gaps), Tradeoffs: tradeoffRefs(ref, fm.Tradeoffs),
-			Evidence: evidence(), Decisions: decisions(fm.Decisions), Body: d.body,
+			Gaps: []string{}, Tradeoffs: []string{}, Decisions: []string{}, Evidence: evidence(), Body: d.body,
 		})
-		addGaps(st, ref, fm.Gaps)
-		addTradeoffs(st, ref, fm.Tradeoffs)
 	case state.TypeComponent:
 		st.Components = append(st.Components, state.Component{
 			ID: fm.ID, File: d.file, Name: name, Description: description,
 			Within: textPtr(fm.Within), Is: textPtr(fm.Is), Parts: []string{},
 			Capabilities: list(fm.Serves), Respects: list(fm.Respects), Meets: list(fm.Meets),
-			Gaps: gapRefs(ref, fm.Gaps), Tradeoffs: tradeoffRefs(ref, fm.Tradeoffs),
-			Evidence: evidence(), Decisions: decisions(fm.Decisions), Body: d.body,
+			Gaps: []string{}, Tradeoffs: []string{}, Decisions: []string{}, Evidence: evidence(), Body: d.body,
 		})
-		addGaps(st, ref, fm.Gaps)
-		addTradeoffs(st, ref, fm.Tradeoffs)
 	case state.TypeArchetype:
 		st.Archetypes = append(st.Archetypes, state.Archetype{
 			ID: fm.ID, File: d.file, Name: name, Description: description, Components: []string{}, Body: d.body,
 		})
-	}
-}
-
-func addGaps(st *state.State, ref string, gs []gap) {
-	for _, g := range gs {
+	case state.TypeGap:
 		st.Gaps = append(st.Gaps, state.Gap{
-			ID: ref + "#" + g.ID, Affects: list(g.Affects),
-			Impact: g.Impact, Likelihood: g.Likelihood, Reach: g.Reach,
-			Name: text(g.Name), Description: text(g.Description), Places: []state.Place{},
+			ID: fm.ID, File: d.file, Name: name, Description: description, Kind: fm.Kind, On: list(fm.On),
+			Affects: list(fm.Affects), Impact: deref(fm.Impact), Likelihood: deref(fm.Likelihood), Reach: deref(fm.Reach),
+			Places: []state.Place{}, Body: d.body,
+		})
+	case state.TypeTradeoff:
+		st.Tradeoffs = append(st.Tradeoffs, state.Tradeoff{
+			ID: fm.ID, File: d.file, Name: name, Description: description, Kind: fm.Kind, On: list(fm.On),
+			Affects: list(fm.Affects), Benefit: textPtr(fm.Benefit), Drawback: text(fm.Drawback),
+			Places: []state.Place{}, Body: d.body,
+		})
+	case state.TypeDecision:
+		st.Decisions = append(st.Decisions, state.Decision{
+			ID: fm.ID, File: d.file, Name: name, Kind: fm.Kind, On: list(fm.On),
+			Question: text(fm.Question), Affects: list(fm.Affects),
+			Impact: fm.Impact, Likelihood: fm.Likelihood, Reach: fm.Reach, Body: d.body,
 		})
 	}
 }
 
-func addTradeoffs(st *state.State, ref string, ts []tradeoff) {
-	for _, t := range ts {
-		st.Tradeoffs = append(st.Tradeoffs, state.Tradeoff{
-			ID: ref + "#" + t.ID, Affects: list(t.Affects),
-			Name: text(t.Name), Description: text(t.Description),
-			Benefit: textPtr(t.Benefit), Drawback: text(t.Drawback), Places: []state.Place{},
+// addLegacy adds the gaps, tradeoffs and decisions a doc holds in the old
+// embedded form, each as the doc it became: capability:x#key is gap:key, of
+// the kind its doc's type is, on that doc. That keeps old commits' history,
+// and a Docqet-Became trailer naming the old reference finds it. Each is a
+// finding, saying to write it as a doc of its own.
+// docqet:implements capability:docs-format
+// docqet:tradeoff tradeoff:embedded-form-still-read
+func addLegacy(st *state.State, d *doc) []state.Finding {
+	fm := d.fm
+	ref := state.DocRef(fm.Docqet, fm.ID)
+	kind := state.KindProduct
+	if fm.Docqet == state.TypeMechanism || fm.Docqet == state.TypeComponent {
+		kind = state.KindTechnical
+	}
+	var findings []state.Finding
+	moved := func(field, typ, key string) {
+		findings = append(findings, fileFinding(state.InvalidFrontmatter, d.file, fm.entryLines[field+"#"+key],
+			fmt.Sprintf("%s#%s is written in %s's %s: write it as a doc of its own, docqet: %s, with id: %s, kind: %s and on: [%s], and remove it here.",
+				ref, key, ref, field, typ, key, kind, ref)))
+	}
+	for _, g := range fm.Gaps {
+		moved("gaps", state.TypeGap, g.ID)
+		st.Gaps = append(st.Gaps, state.Gap{
+			ID: g.ID, File: d.file, Name: text(g.Name), Description: text(g.Description), Kind: kind, On: []string{ref},
+			Affects: list(g.Affects), Impact: g.Impact, Likelihood: g.Likelihood, Reach: g.Reach, Places: []state.Place{},
 		})
+	}
+	for _, t := range fm.Tradeoffs {
+		moved("tradeoffs", state.TypeTradeoff, t.ID)
+		st.Tradeoffs = append(st.Tradeoffs, state.Tradeoff{
+			ID: t.ID, File: d.file, Name: text(t.Name), Description: text(t.Description), Kind: kind, On: []string{ref},
+			Affects: list(t.Affects), Benefit: textPtr(t.Benefit), Drawback: text(t.Drawback), Places: []state.Place{},
+		})
+	}
+	for _, dc := range fm.Decisions {
+		moved("decisions", state.TypeDecision, dc.ID)
+		st.Decisions = append(st.Decisions, state.Decision{
+			ID: dc.ID, File: d.file, Name: text(deref(dc.Topic)), Kind: kind, On: []string{ref},
+			Question: text(dc.Question), Affects: list(dc.Affects),
+			Impact: dc.Impact, Likelihood: dc.Likelihood, Reach: dc.Reach,
+		})
+	}
+	return findings
+}
+
+// legacyAffects rewrites what each decision affects that's written in the
+// old form, <doc>#<key>, as what it became: tradeoff:<key> when there's such
+// a tradeoff, and gap:<key> otherwise, so check reports one that's neither.
+// It runs once every doc is in, since a decision can affect what a later
+// file holds.
+func legacyAffects(st *state.State) {
+	tradeoffs := map[string]bool{}
+	for _, t := range st.Tradeoffs {
+		tradeoffs[t.ID] = true
+	}
+	for i := range st.Decisions {
+		for j, raw := range st.Decisions[i].Affects {
+			r, ok := state.ParseRef(raw)
+			if !ok || r.Key == "" {
+				continue
+			}
+			typ := state.TypeGap
+			if tradeoffs[r.Key] {
+				typ = state.TypeTradeoff
+			}
+			st.Decisions[i].Affects[j] = state.DocRef(typ, r.Key)
+		}
 	}
 }
 
@@ -260,8 +319,8 @@ func attachAnnotations(st *state.State, annotations []annotation) []state.Findin
 					bad(state.InvalidAnnotation, fmt.Sprintf("docqet:%s names %s: rules and concepts have no domain now: write %s.", a.verb, raw, state.DocRef(ref.Type, ref.ID)))
 					continue
 				}
-				if ref.Key != "" {
-					bad(state.InvalidAnnotation, fmt.Sprintf("docqet:%s names %s, a gap or tradeoff: it names a rule, capability, mechanism or component.", a.verb, raw))
+				if ref.Key != "" || ref.Type == state.TypeGap || ref.Type == state.TypeTradeoff {
+					bad(state.InvalidAnnotation, fmt.Sprintf("docqet:%s names %s, a gap or tradeoff: it names a rule, capability, mechanism, component or constraint. Mark where a gap or tradeoff shows with docqet:gap or docqet:tradeoff.", a.verb, raw))
 					continue
 				}
 				found, err := addEvidence(st, ref, a.verb, a.place)
@@ -272,11 +331,17 @@ func attachAnnotations(st *state.State, annotations []annotation) []state.Findin
 					bad(state.UnknownID, fmt.Sprintf("docqet:%s names %s, which doesn't exist.", a.verb, raw))
 				}
 			case verbGap, verbTradeoff:
-				if ref.Key == "" {
-					bad(state.InvalidAnnotation, fmt.Sprintf("docqet:%s names %s, which isn't a %s's ID: it's <doc>#<key>.", a.verb, raw, a.verb))
+				id := ref.ID
+				switch {
+				case ref.Key != "":
+					// The old form, <doc>#<key>, names what the key became, so old
+					// commits keep their places.
+					id = ref.Key
+					bad(state.InvalidAnnotation, fmt.Sprintf("docqet:%s names %s, in the old form: write docqet:%s %s.", a.verb, raw, a.verb, state.DocRef(a.verb, id)))
+				case ref.Type != a.verb:
+					bad(state.InvalidAnnotation, fmt.Sprintf("docqet:%s names %s, which isn't a %s: it names %s:<id>.", a.verb, raw, a.verb, a.verb))
 					continue
 				}
-				id := state.DocRef(ref.Type, ref.ID) + "#" + ref.Key
 				if !addPlace(st, a.verb, id, a.place) {
 					bad(state.UnknownID, fmt.Sprintf("docqet:%s names %s, which doesn't exist.", a.verb, raw))
 				}
@@ -519,6 +584,67 @@ func linkBack(st *state.State) {
 	}
 
 	componentStructure(st)
+	openOn(st)
+}
+
+// openOn works out each doc's gaps, tradeoffs and decisions: those that name
+// it in on. A doc of a type one can't be on gets nothing, and check reports
+// the link.
+func openOn(st *state.State) {
+	type lists struct{ gaps, tradeoffs, decisions *[]string }
+	docs := map[string]lists{}
+	for i := range st.Areas {
+		a := &st.Areas[i]
+		docs[state.DocRef(state.TypeArea, a.ID)] = lists{tradeoffs: &a.Tradeoffs, decisions: &a.Decisions}
+	}
+	for i := range st.Features {
+		f := &st.Features[i]
+		docs[state.DocRef(state.TypeFeature, f.ID)] = lists{tradeoffs: &f.Tradeoffs, decisions: &f.Decisions}
+	}
+	for i := range st.Capabilities {
+		c := &st.Capabilities[i]
+		docs[state.DocRef(state.TypeCapability, c.ID)] = lists{gaps: &c.Gaps, tradeoffs: &c.Tradeoffs, decisions: &c.Decisions}
+	}
+	for i := range st.Mechanisms {
+		m := &st.Mechanisms[i]
+		docs[state.DocRef(state.TypeMechanism, m.ID)] = lists{gaps: &m.Gaps, tradeoffs: &m.Tradeoffs, decisions: &m.Decisions}
+	}
+	for i := range st.Components {
+		c := &st.Components[i]
+		docs[state.DocRef(state.TypeComponent, c.ID)] = lists{gaps: &c.Gaps, tradeoffs: &c.Tradeoffs, decisions: &c.Decisions}
+	}
+	for i := range st.Personas {
+		p := &st.Personas[i]
+		docs[state.DocRef(state.TypePersona, p.ID)] = lists{decisions: &p.Decisions}
+	}
+	for i := range st.Problems {
+		p := &st.Problems[i]
+		docs[state.DocRef(state.TypeProblem, p.ID)] = lists{decisions: &p.Decisions}
+	}
+	for i := range st.Constraints {
+		c := &st.Constraints[i]
+		docs[state.DocRef(state.TypeConstraint, c.ID)] = lists{decisions: &c.Decisions}
+	}
+	add := func(refs []string, id string, field func(lists) *[]string) {
+		for _, raw := range refs {
+			ref, ok := state.ParseRef(raw)
+			if !ok {
+				continue
+			}
+			if l := field(docs[state.DocRef(ref.Type, ref.ID)]); l != nil {
+				*l = appendNew(*l, id)
+			}
+		}
+	}
+	for _, g := range st.Gaps {
+		add(g.On, g.ID, func(l lists) *[]string { return l.gaps })
+	}
+	for _, t := range st.Tradeoffs {
+		add(t.On, t.ID, func(l lists) *[]string { return l.tradeoffs })
+	}
+	for _, d := range st.Decisions {
+		add(d.On, d.ID, func(l lists) *[]string { return l.decisions })
+	}
 }
 
 // componentStructure works out each component's parts, those within it, and
@@ -639,6 +765,7 @@ func summarize(st *state.State) state.Summary {
 		Gaps:        len(st.Gaps),
 		Findings:    len(st.Findings),
 		Tradeoffs:   len(st.Tradeoffs),
+		Decisions:   len(st.Decisions),
 		Mechanisms:  len(st.Mechanisms),
 		Components:  len(st.Components),
 		Archetypes:  len(st.Archetypes),
@@ -682,6 +809,13 @@ func nonEmpty(s string) *string {
 		return nil
 	}
 	return &s
+}
+
+func deref(s *string) string {
+	if s == nil {
+		return ""
+	}
+	return *s
 }
 
 func textPtr(s *string) *string {

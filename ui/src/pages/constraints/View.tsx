@@ -60,7 +60,7 @@ export function ConstraintPage({ constraint, route, ...go }: DocPageProps & { co
   const features = byFeature(state, constraint.capabilities).flatMap((g) => g.feature ?? []);
   const areas = areasOfFeatures(state, features);
   const readiness = constraint.readiness;
-  const open = openAcross(capabilities, readiness, undefined, false);
+  const open = openAcross(state, capabilities, readiness, constraint, false);
   const best = readiness.steps[0] ?? null;
   const name = constraint.name;
   const of = `what keeps to “${name}”`;
@@ -220,6 +220,7 @@ export function ConstraintPage({ constraint, route, ...go }: DocPageProps & { co
             readiness={readiness}
             forRef={`constraint:${constraint.id}`}
             open={open}
+            here={constraint}
             nothing="Nothing open: no open decisions or product gaps are written down in what keeps to it."
           />
         ) : (

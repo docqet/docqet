@@ -38,23 +38,6 @@ follows:
   - rule:clients-see-who-referred-them
   - rule:introductions-dont-affect-engineer-assignment
 uses: [concept:partnership]
-gaps:
-  - id: moving-restarts-since
-    name: Moving a client loses its history
-    impact: inconvenient
-    likelihood: unlikely
-    reach: few
-    description: >-
-      Moving a client starts its "since" afresh, and nothing keeps the
-      partnerships a client was attributed to before. That happens when
-      Exalynt moves a client to another partnership.
-  - id: phone-hides-how-and-window
-    name: Phones hide client source and earning window
-    impact: inconvenient
-    likelihood: expected
-    reach: few
-    description: >-
-      On a phone, how each client came and its earning window aren't shown.
 ---
 
 ## Includes

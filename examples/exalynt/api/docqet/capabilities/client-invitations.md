@@ -38,35 +38,6 @@ follows:
   - rule:clients-see-who-referred-them
   - rule:introductions-dont-affect-engineer-assignment
 uses: [concept:partnership]
-gaps:
-  - id: existing-clients-spotted-by-name-only
-    name: Existing clients spotted by name only
-    impact: inconvenient
-    likelihood: unlikely
-    reach: few
-    description: >-
-      A company that's already a client can only be spotted by having the
-      same name, so one signing up under another name counts as new.
-  - id: email-law-not-reviewed
-    name: Email law not reviewed, and no opt-out
-    affects:
-      - outcome:security/beta/duties
-    impact: damaging
-    likelihood: unlikely
-    reach: all
-    description: >-
-      What the law asks of email a partner has Exalynt send to someone who
-      never asked for it, such as a way to opt out, hasn't been reviewed, and
-      the invitation has no opt-out.
-tradeoffs:
-  - id: revoked-links-still-attribute
-    name: Revoking leaves the emailed link working
-    description: >-
-      Revoking an invitation doesn't stop its link: the email still has the
-      link with the partnership's referral code.
-    drawback: >-
-      Whoever uses a revoked invitation's link is still attributed to the
-      partnership.
 ---
 
 ## Includes

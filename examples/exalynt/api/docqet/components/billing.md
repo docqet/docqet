@@ -10,27 +10,6 @@ description: >-
 is: archetype:http-api
 serves: [capability:billing, capability:capacity-purchasing]
 meets: [outcome:reliability/beta/fails-clearly]
-tradeoffs:
-  - id: provider-is-source-of-truth
-    name: Payment provider is the source of truth
-    description: >-
-      The provider is the source of truth for invoices and billing details,
-      and our row only links to it: we keep the least needed to find an
-      invoice and relate its blocks.
-    drawback: >-
-      Reading an invoice is a call to the provider, and a provider without
-      hosted pages doesn't fit.
-  - id: tax-inside-payments-provider
-    name: Tax handled by the payments provider, not its own
-    description: >-
-      Tax is part of the payments provider, not a provider of its own: the
-      provider already holds the billing address tax is worked out from, and
-      issues the invoice the tax goes on, so a separate tax provider would
-      pull billing details out of it and push tax lines back in.
-    drawback: >-
-      A payments provider that can't work out tax has to call a tax service
-      inside its own implementation. That matters only if a payments provider
-      that can't work out tax is added.
 ---
 
 The API keeps only the organization's customer with the provider, and an

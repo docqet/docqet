@@ -12,23 +12,6 @@ follows:
   - rule:free-cancellation-window
   - rule:late-cancellation-fee
 uses: [concept:booking]
-gaps:
-  - id: late-cancellations-refunded-in-full
-    name: Late cancellations refunded in full
-    affects:
-      - rule:late-cancellation-fee
-    impact: damaging
-    likelihood: certain
-    reach: all
-    description: >-
-      The late-cancellation fee isn't charged yet, so every cancellation is
-      refunded in full.
-decisions:
-  - id: no-shows
-    topic: No-shows
-    question: >-
-      Is a guest who never arrives treated as a late cancellation, or
-      charged for the whole stay?
 ---
 
 ## Includes

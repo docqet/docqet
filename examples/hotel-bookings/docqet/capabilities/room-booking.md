@@ -11,27 +11,6 @@ follows:
   - rule:minimum-stay
   - rule:same-day-turnover
 uses: [concept:booking, concept:room]
-gaps:
-  - id: calendar-needs-a-mouse
-    name: Calendar needs a mouse
-    affects:
-      - outcome:usability/beta/everyone
-    impact: blocking
-    likelihood: certain
-    reach: all
-    description: >-
-      The room calendar can't be used from the keyboard, so clerks need a
-      mouse to pick dates.
-tradeoffs:
-  - id: one-room-per-booking
-    name: One room per booking
-    description: A booking holds one room, not several.
-    benefit: >-
-      Booking, changing and cancelling stay simple: each booking is one room
-      for one stay.
-    drawback: >-
-      A family that needs two rooms makes two bookings. Group bookings is
-      where several rooms under one name is being explored.
 ---
 
 ## Includes

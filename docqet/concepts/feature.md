@@ -67,10 +67,15 @@ neither. The full test is in
 ## How it's written
 
 A feature is a doc whose `docqet` is `feature`. Its frontmatter, in order, is
-`docqet`, `id`, `name`, `description`, `within`, `tradeoffs` and `decisions`.
-`within`, optional, names the area it's in. Its body, if it has one, is
-anything more about what it offers.
-[`reservations.md`](../../examples/hotel-bookings/docqet/features/reservations.md):
+`docqet`, `id`, `name`, `description` and `within`. `within`, optional,
+names the area it's in. Its body, if it has one, is anything more about what
+it offers. Its [tradeoffs](tradeoff.md) and
+[open decisions](open-decision.md) are docs of their own that name it in
+`on`.
+[`reservations.md`](../../examples/hotel-bookings/docqet/features/reservations.md),
+with the tradeoff
+[`front-desk-bookings-only`](../../examples/hotel-bookings/docqet/tradeoffs/front-desk-bookings-only.md)
+on it:
 
 ```markdown
 ---
@@ -79,19 +84,11 @@ id: reservations
 name: Reservations
 description: Taking bookings and handling changes to them, before the guest arrives.
 within: area:guest-stays
-tradeoffs:
-  - id: front-desk-bookings-only
-    name: Front desk bookings only
-    description: >-
-      Bookings are taken at the front desk, not from online travel agencies.
-    benefit: >-
-      No agency integrations to build or keep working, while most bookings
-      come straight to the desk.
-    drawback: Clerks enter each agency booking by hand, as it arrives by email.
 ---
 ```
 
 Room booking, cancellations, group bookings and the waitlist each name it
-with `within: feature:reservations`. A feature lists no capabilities and no
-rules: its rules are the ones its capabilities follow. Its maturity and
+with `within: feature:reservations`. A feature lists no capabilities, no
+rules, and no tradeoffs or decisions: its rules are the ones its
+capabilities follow. Its maturity and
 readiness are worked out, never written here.

@@ -58,7 +58,7 @@ export function FeaturePage({ feature, route, ...go }: DocPageProps & { feature:
   const personas = state.personas.filter((p) => p.features.includes(feature.id));
   const constraints = state.constraints.filter((c) => c.capabilities.some((id) => ids.has(id)));
   const readiness = feature.readiness;
-  const open = openAcross(capabilities, readiness, { kind: "feature", doc: feature });
+  const open = openAcross(state, capabilities, readiness, feature);
   const tradeoffs = feature.tradeoffs.length;
   const best = readiness.steps[0] ?? null;
   const tabs: TabDef[] = [

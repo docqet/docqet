@@ -10,11 +10,6 @@ within: feature:paying-for-capacity
 solves: [problem:agreed-terms-applied-by-hand]
 included-in: [initiative:mvp]
 uses: [concept:organization]
-decisions:
-  - id: how-coupons-work
-    question: >-
-      Is a coupon for one client, taken off each block's price, forever or
-      once, the shape Exalynt needs?
 ---
 
 ## Includes

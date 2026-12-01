@@ -147,8 +147,10 @@ Show one batch at a time, in this order, since each builds on the last:
 3. **Rules**, each with its `why`. A rule nobody can give a why for is worth
    asking about.
 4. **Concepts**: the business's words, and any that mean two things.
-5. **Gaps and tradeoffs** people would notice, each gap rated as
-   [gaps-and-decisions.md](../docqet/gaps-and-decisions.md) says.
+5. **Gaps and tradeoffs** people would notice, each a product doc of its own
+   `on` the capabilities, features or areas it's about, and each gap rated,
+   as [gaps-and-decisions.md](../docqet/gaps-and-decisions.md) says. One
+   shortfall in several capabilities is one gap on all of them.
 
 For each item, show its proposed ID, its wording as it would be written, and
 its sources: `file:line`, a doc, an issue, or "you said". Number the items so
@@ -175,8 +177,8 @@ Keep batches small enough to read properly: a dozen items, not fifty.
 
 Rejected items are recorded as rejected, so they aren't proposed again.
 Questions left open that would change what's written are asked again before
-the batch that needs them. Others become open decisions on the doc they're
-about, with the person's agreement.
+the batch that needs them. Others become open decisions, each a doc of its
+own `on` what its answer would change, with the person's agreement.
 
 ## 9. Technical docs, if they want them
 
@@ -191,6 +193,10 @@ would notice. Most code needs none.
 - **Mechanisms** for what works across the whole project, such as deployment
   or authentication.
 - **Archetypes** when a component first needs one.
+- **Technical gaps and tradeoffs**, each a doc of its own `on` its components
+  or mechanisms. Where a product gap from batch 5 has a technical cause, the
+  cause is a technical gap or tradeoff of its own, saying in words what it
+  causes.
 
 ## 10. Finish
 

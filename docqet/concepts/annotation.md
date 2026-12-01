@@ -35,8 +35,8 @@ it("rejects a stay that ends the day it starts", () => {
 ```
 
 - **Each reference is written as everywhere else**, as
-  [References](doc.md#references) describes: `<type>:<id>`, or a gap's or
-  tradeoff's ID, `<type>:<id>#<key>`.
+  [References](doc.md#references) describes: `<type>:<id>`, such as
+  `rule:minimum-stay` or `gap:clashes-logged-as-unknown`.
 - **A rule or concept is named by its ID alone**, as in a doc, since its ID
   is one across the product.
 - **One annotation can name several things**, of any of the types its verb
@@ -51,7 +51,7 @@ behind it:
 
 ```sql
   -- docqet:implements rule:no-double-booking component:bookings
-  -- docqet:tradeoff component:bookings#constraint-not-lock
+  -- docqet:tradeoff tradeoff:constraint-not-lock
   EXCLUDE USING gist (room_id WITH =, nights WITH &&) WHERE (status <> 'cancelled')
 ```
 
@@ -61,8 +61,8 @@ behind it:
 | --- | --- | --- |
 | `verifies` | This place checks that the rule holds, the capability works, the mechanism or component does what it says, or the constraint is kept to | `rule`, `capability`, `mechanism`, `component`, `constraint` |
 | `implements` | This place makes it so. Nothing implements a constraint: what keeps to it respects it | `rule`, `capability`, `mechanism`, `component` |
-| `gap` | A known gap shows here: tracked technical debt, in place of a bare TODO | A gap's ID |
-| `tradeoff` | This is deliberate, though it may look wrong, so nobody "fixes" it | A tradeoff's ID |
+| `gap` | A known gap shows here: tracked technical debt, in place of a bare TODO | `gap` |
+| `tradeoff` | This is deliberate, though it may look wrong, so nobody "fixes" it | `tradeoff` |
 
 `verifies` and `implements` give evidence. Docqet doesn't care what a place
 is, whether
@@ -74,13 +74,15 @@ or
 [a deploy job](../../examples/hotel-bookings/.github/workflows/deploy.yml),
 or what language it's in.
 
-`gap` and `tradeoff` show where something declared on a doc can be seen in
-the code. A gap or tradeoff with none is fine. Code that implements a
+`gap` and `tradeoff` show where a gap or tradeoff can be seen in the code.
+A gap or tradeoff with none is fine. Nothing annotates an
+[open decision](open-decision.md): it's a question nobody has answered, so
+there's nothing in the code for it yet. Code that implements a
 capability and a component, where a known gap shows:
 
 ```ts
 // docqet:implements capability:room-booking component:bookings
-// docqet:gap component:bookings#clashes-logged-as-unknown
+// docqet:gap gap:clashes-logged-as-unknown
 export async function saveBooking(db: Pool, booking: Booking): Promise<void> {
 ```
 
@@ -132,6 +134,11 @@ claim:
   left behind after it closed, or an ID that's since changed.
 - **One naming a rule or concept with `@<domain>` after its ID**, as
   annotations once did, is `invalid-annotation`: the ID alone names it.
+- **One naming a gap or tradeoff by its doc and a key**, such as
+  `docqet:gap component:bookings#clashes-logged-as-unknown`, as annotations
+  did before gaps and tradeoffs were docs of their own, is
+  `invalid-annotation`. It's still read as `gap:clashes-logged-as-unknown`,
+  so old commits keep their places.
 
 It can't catch a missing annotation, or one left on code that's no longer
 about what it names. Keeping them true is up to whoever changes the code.

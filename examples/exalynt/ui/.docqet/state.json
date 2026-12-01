@@ -1,5 +1,5 @@
 {
-  "docqet": "0.7",
+  "docqet": "0.8",
   "project": {
     "id": "exalynt-ui",
     "name": "Exalynt UI"
@@ -28,6 +28,7 @@
     "gaps": 0,
     "findings": 47,
     "tradeoffs": 5,
+    "decisions": 0,
     "mechanisms": 2,
     "components": 6,
     "archetypes": 1
@@ -91,7 +92,7 @@
       ],
       "gaps": [],
       "tradeoffs": [
-        "mechanism:error-reporting#errors-only"
+        "errors-only"
       ],
       "evidence": {
         "implements": [],
@@ -149,7 +150,7 @@
       ],
       "gaps": [],
       "tradeoffs": [
-        "mechanism:stability-marks#levels-kept-in-the-ui"
+        "levels-kept-in-the-ui"
       ],
       "evidence": {
         "implements": [],
@@ -235,7 +236,7 @@
       "meets": [],
       "gaps": [],
       "tradeoffs": [
-        "component:auth#clerks-screens-for-session-tasks"
+        "clerks-screens-for-session-tasks"
       ],
       "evidence": {
         "implements": [],
@@ -334,8 +335,8 @@
       "meets": [],
       "gaps": [],
       "tradeoffs": [
-        "component:portal#provider-pages-for-billing",
-        "component:portal#no-gravatar-for-members"
+        "no-gravatar-for-members",
+        "provider-pages-for-billing"
       ],
       "evidence": {
         "implements": [],
@@ -365,51 +366,82 @@
   "gaps": [],
   "tradeoffs": [
     {
-      "id": "component:auth#clerks-screens-for-session-tasks",
-      "affects": [],
+      "id": "clerks-screens-for-session-tasks",
+      "file": "docqet/tradeoffs/clerks-screens-for-session-tasks.md",
       "name": "Clerk's own screens for session tasks",
       "description": "The session tasks Clerk can hold a session back for, a password reset it forces or two-step setup, use Clerk's own screens, dressed by `clerkAppearance`, since they're rare.",
+      "kind": "technical",
+      "on": [
+        "component:auth"
+      ],
+      "affects": [],
       "benefit": null,
       "drawback": "Those few screens look like Clerk's rather than ours.",
-      "places": []
+      "places": [],
+      "body": ""
     },
     {
-      "id": "component:portal#provider-pages-for-billing",
-      "affects": [],
-      "name": "Billing on the provider's own pages",
-      "description": "Payment methods, invoices and company details stay on the payment provider's own pages, which Billing opens at an address the API asks the provider for. The portal knows nothing of the provider, and shows only a label for the default payment method.",
-      "benefit": null,
-      "drawback": "Clients leave the portal to see an invoice or change how they pay, and a portal page left open in another tab doesn't see what they changed there.",
-      "places": []
-    },
-    {
-      "id": "component:portal#no-gravatar-for-members",
-      "affects": [],
-      "name": "Photos or initials, never Gravatar",
-      "description": "Members show their own photo or their initials, never a Gravatar, which would send their address, hashed, to a third party.",
-      "benefit": null,
-      "drawback": "A member who hasn't uploaded a photo shows initials here, though their profile shows their Gravatar.",
-      "places": []
-    },
-    {
-      "id": "mechanism:error-reporting#errors-only",
-      "affects": [],
+      "id": "errors-only",
+      "file": "docqet/tradeoffs/errors-only.md",
       "name": "Only errors collected, no page views",
       "description": "Only errors are collected: uncaught ones, and those pages pass to `reportError`. No page views, request timings or session recordings.",
+      "kind": "technical",
+      "on": [
+        "mechanism:error-reporting"
+      ],
+      "affects": [],
       "benefit": null,
       "drawback": "A slow page, or one people give up on without an error, leaves nothing to look at.",
-      "places": []
+      "places": [],
+      "body": ""
     },
     {
-      "id": "mechanism:stability-marks#levels-kept-in-the-ui",
-      "affects": [],
+      "id": "levels-kept-in-the-ui",
+      "file": "docqet/tradeoffs/levels-kept-in-the-ui.md",
       "name": "Page levels declared in the UI, apart from the docs",
       "description": "Each page's level is declared once in the UI, in `src/featureStability.ts`, for the rail and the pages to read, apart from the capability docs' levels in the API's repository.",
+      "kind": "technical",
+      "on": [
+        "mechanism:stability-marks"
+      ],
+      "affects": [],
       "benefit": null,
       "drawback": "A level change is made in both repositories, and nothing checks that they agree. That shows when a feature's level is changed in one repository and not the other.",
-      "places": []
+      "places": [],
+      "body": ""
+    },
+    {
+      "id": "no-gravatar-for-members",
+      "file": "docqet/tradeoffs/no-gravatar-for-members.md",
+      "name": "Photos or initials, never Gravatar",
+      "description": "Members show their own photo or their initials, never a Gravatar, which would send their address, hashed, to a third party.",
+      "kind": "technical",
+      "on": [
+        "component:portal"
+      ],
+      "affects": [],
+      "benefit": null,
+      "drawback": "A member who hasn't uploaded a photo shows initials here, though their profile shows their Gravatar.",
+      "places": [],
+      "body": ""
+    },
+    {
+      "id": "provider-pages-for-billing",
+      "file": "docqet/tradeoffs/provider-pages-for-billing.md",
+      "name": "Billing on the provider's own pages",
+      "description": "Payment methods, invoices and company details stay on the payment provider's own pages, which Billing opens at an address the API asks the provider for. The portal knows nothing of the provider, and shows only a label for the default payment method.",
+      "kind": "technical",
+      "on": [
+        "component:portal"
+      ],
+      "affects": [],
+      "benefit": null,
+      "drawback": "Clients leave the portal to see an invoice or change how they pay, and a portal page left open in another tab doesn't see what they changed there.",
+      "places": [],
+      "body": ""
     }
   ],
+  "decisions": [],
   "findings": [
     {
       "type": "unknown-id",

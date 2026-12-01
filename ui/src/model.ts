@@ -30,7 +30,6 @@ import type {
   DocResource,
   EvidenceResource,
   ExposureResource,
-  HeldDecisionResource,
   PartResource,
   StepResource,
   MaturityResource,
@@ -50,7 +49,6 @@ import {
   type Concept,
   type Contribution,
   type Decision,
-  type DecisionHolder,
   type Doc,
   type DocqetState,
   type Area,
@@ -58,7 +56,6 @@ import {
   type Exposure,
   type Feature,
   type Gap,
-  type HeldDecision,
   type Impact,
   type Part,
   type Step,
@@ -82,24 +79,12 @@ import {
   type TechnicalDoc,
   type Tradeoff,
   type Verdict,
-  openDecisions,
+  refParts,
 } from "./state";
 
 const level = (l: string): CapabilityLevel => (l === "draft" ? null : (l as Level));
 const percent = (m: MaturityResource) => m?.percent ?? null;
 const band = (m: MaturityResource) => (m ? (m.band as Level) : null);
-
-/* An open decision, with its ratings; its risk is found once every capability is there to point at. */
-const decision = (d: DecisionResource): Decision => ({
-  id: d.id,
-  topic: d.topic,
-  question: d.question,
-  affects: d.affects,
-  impact: (d.impact ?? null) as Impact | null,
-  likelihood: (d.likelihood ?? null) as Likelihood | null,
-  reach: (d.reach ?? null) as Reach | null,
-  risk: null,
-});
 
 const contribution = (c: ContributionResource): Contribution => ({
   project: c.project,
@@ -108,7 +93,6 @@ const contribution = (c: ContributionResource): Contribution => ({
   description: c.description,
   body: c.body,
   ...(c.role !== undefined || c.title !== undefined ? { role: c.role ?? null, title: c.title ?? null } : {}),
-  ...(c.decisions ? { decisions: c.decisions.map(decision) } : {}),
   ...(c.why !== undefined ? { why: c.why } : {}),
   ...(c.confusedWith ? { confusedWith: c.confusedWith } : {}),
 });
@@ -125,7 +109,6 @@ function doc(r: DocResource): Doc {
     description: r.description,
     body: r.body,
     from,
-    ...(first?.decisions ? { decisions: first.decisions } : {}),
     ...(first && "why" in first ? { why: first.why } : {}),
     ...(first?.confusedWith ? { confusedWith: first.confusedWith } : {}),
   };
@@ -244,6 +227,8 @@ function modelOf(r: Awaited<ReturnType<typeof readProduct>>, showing: Showing): 
       ...doc(a),
       features: a.features,
       capabilities: a.capabilities,
+      tradeoffs: a.tradeoffs,
+      decisions: a.decisions,
       maturity: percent(a.maturity),
       band: band(a.maturity),
       readiness: noReadiness(),
@@ -254,6 +239,7 @@ function modelOf(r: Awaited<ReturnType<typeof readProduct>>, showing: Showing): 
       area: f.area,
       capabilities: f.capabilities,
       tradeoffs: f.tradeoffs,
+      decisions: f.decisions,
       maturity: percent(f.maturity),
       band: band(f.maturity),
       readiness: noReadiness(),
@@ -271,6 +257,7 @@ function modelOf(r: Awaited<ReturnType<typeof readProduct>>, showing: Showing): 
       concepts: c.concepts,
       gaps: c.gaps,
       tradeoffs: c.tradeoffs,
+      decisions: c.decisions,
       builtBy: c.builtBy,
       archetypes: c.archetypes,
       evidence: evidence(c.evidence),
@@ -300,6 +287,7 @@ function modelOf(r: Awaited<ReturnType<typeof readProduct>>, showing: Showing): 
       capabilities: p.capabilities,
       features: p.features,
       initiatives: p.initiatives,
+      decisions: p.decisions,
       maturity: percent(p.maturity),
       band: band(p.maturity),
       readiness: noReadiness(),
@@ -310,6 +298,7 @@ function modelOf(r: Awaited<ReturnType<typeof readProduct>>, showing: Showing): 
       personas: p.personas,
       capabilities: p.capabilities,
       constraints: p.constraints,
+      decisions: p.decisions,
       maturity: percent(p.maturity),
       band: band(p.maturity),
       readiness: noReadiness(),
@@ -324,6 +313,7 @@ function modelOf(r: Awaited<ReturnType<typeof readProduct>>, showing: Showing): 
       rules: c.rules,
       mechanisms: c.mechanisms,
       capabilities: c.capabilities,
+      decisions: c.decisions,
       maturity: percent(c.maturity),
       band: band(c.maturity),
       readiness: noReadiness(),
@@ -342,30 +332,42 @@ function modelOf(r: Awaited<ReturnType<typeof readProduct>>, showing: Showing): 
     mechanisms: r.mechanisms.map(technical),
     components: r.components.map(technical),
     gaps: r.gaps.map((g): Gap => ({
-      id: g.id,
-      project: g.project,
+      ...doc(g),
+      description: g.description,
+      kind: g.kind,
+      on: g.on,
       affects: g.affects,
       impact: g.impact as Gap["impact"],
       likelihood: g.likelihood as Gap["likelihood"],
       reach: g.reach as Gap["reach"],
-      name: g.name,
-      description: g.description,
       places: g.places,
       risk: noRisk(g),
       affected: [],
       decisions: [],
     })),
     tradeoffs: r.tradeoffs.map((t): Tradeoff => ({
-      id: t.id,
-      project: t.project,
-      affects: t.affects,
-      name: t.name,
+      ...doc(t),
       description: t.description,
+      kind: t.kind,
+      on: t.on,
+      affects: t.affects,
       benefit: t.benefit,
       drawback: t.drawback,
       places: t.places,
       affected: [],
       decisions: [],
+    })),
+    /* Each decision's risk is found once every capability is there to point at. */
+    decisions: r.decisions.map((d): Decision => ({
+      ...doc(d),
+      kind: d.kind,
+      on: d.on,
+      question: d.question,
+      affects: d.affects,
+      impact: d.impact as Impact | null,
+      likelihood: d.likelihood as Likelihood | null,
+      reach: d.reach as Reach | null,
+      risk: null,
     })),
     findings: r.findings.map((p) => ({
       type: p.type,
@@ -379,13 +381,9 @@ function modelOf(r: Awaited<ReturnType<typeof readProduct>>, showing: Showing): 
   };
 
   /* Now every doc is there, find what each figure points at. Each resource and its doc are in the same order, so they're paired by place: gaps first, since every figure about them carries their risk. */
-  const { risk, decisionRisk, across, exposure, readiness, held, affected, outcome, gaps, technicals, some } = converters(state);
+  const { risk, decisionRisk, across, exposure, readiness, affected, outcome, gaps, decisions, technicals, some } = converters(state);
   r.gaps.forEach((x, i) => (state.gaps[i].risk = risk(x)));
-  /* Each rated decision's risk, on the decision its doc holds, matched by its key. */
-  for (const d of r.decisions) {
-    const found = held(d)[0];
-    if (found) found.decision.risk = decisionRisk(d);
-  }
+  r.decisions.forEach((x, i) => (state.decisions[i].risk = decisionRisk(x)));
   r.areas.forEach((x, i) => Object.assign(state.areas[i], { readiness: readiness(x.readiness), exposure: exposure(x.exposure) }));
   r.features.forEach((x, i) => Object.assign(state.features[i], { readiness: readiness(x.readiness), exposure: exposure(x.exposure) }));
   r.personas.forEach((x, i) => Object.assign(state.personas[i], { readiness: readiness(x.readiness), exposure: exposure(x.exposure) }));
@@ -400,7 +398,10 @@ function modelOf(r: Awaited<ReturnType<typeof readProduct>>, showing: Showing): 
       exposure: exposure(x.exposure),
       risk: across(x.risk),
       open: {
-        decisions: x.open.decisions.map(decision),
+        decisions: some(
+          decisions,
+          x.open.decisions.map((d) => d.id),
+        ),
         gaps: some(gaps, x.open.gaps),
         technical: x.open.technical.flatMap((t) => {
           const gap = gaps.get(t.gap);
@@ -411,8 +412,24 @@ function modelOf(r: Awaited<ReturnType<typeof readProduct>>, showing: Showing): 
       outcomes: Object.fromEntries(x.outcomes.map((o) => [o.outcome, outcome(o)])),
     }),
   );
-  r.gaps.forEach((x, i) => Object.assign(state.gaps[i], { affected: x.affected.flatMap(affected), decisions: x.decisions.flatMap(held) }));
-  r.tradeoffs.forEach((x, i) => Object.assign(state.tradeoffs[i], { affected: x.affected.flatMap(affected), decisions: x.decisions.flatMap(held) }));
+  r.gaps.forEach((x, i) =>
+    Object.assign(state.gaps[i], {
+      affected: x.affected.flatMap(affected),
+      decisions: some(
+        decisions,
+        x.decisions.map((d) => d.id),
+      ),
+    }),
+  );
+  r.tradeoffs.forEach((x, i) =>
+    Object.assign(state.tradeoffs[i], {
+      affected: x.affected.flatMap(affected),
+      decisions: some(
+        decisions,
+        x.decisions.map((d) => d.id),
+      ),
+    }),
+  );
   state.status = {
     maturity: percent(r.status.maturity),
     band: band(r.status.maturity),
@@ -434,15 +451,10 @@ function converters(state: DocqetState) {
   const features = byId(state.features);
   const areas = byId(state.areas);
   const tradeoffs = byId(state.tradeoffs);
+  const decisions = byId(state.decisions);
   const rules = byId(state.rules);
+  const constraints = byId(state.constraints);
   const technicals = new Map([...state.mechanisms, ...state.components].map((t) => [`${t.kind}:${t.id}`, t]));
-  const holders = new Map<string, DecisionHolder>([
-    ...state.areas.map((d) => [`area:${d.id}`, { kind: "area", doc: d }] as const),
-    ...state.features.map((d) => [`feature:${d.id}`, { kind: "feature", doc: d }] as const),
-    ...state.capabilities.map((d) => [`capability:${d.id}`, { kind: "capability", doc: d }] as const),
-    ...state.mechanisms.map((d) => [`mechanism:${d.id}`, { kind: "mechanism", doc: d }] as const),
-    ...state.components.map((d) => [`component:${d.id}`, { kind: "component", doc: d }] as const),
-  ]);
   const some = <T>(map: Map<string, T>, ids: string[]) => ids.flatMap((id) => map.get(id) ?? []);
 
   const riskOn = (o: RiskOnResource): RiskOn | null => {
@@ -461,7 +473,7 @@ function converters(state: DocqetState) {
     spread: g.risk.spread,
   });
   /* A rated decision's risk, read as a gap's is, about what its answer could change; null when it isn't rated. */
-  const decisionRisk = (d: HeldDecisionResource): Risk | null =>
+  const decisionRisk = (d: DecisionResource): Risk | null =>
     d.risk && d.impact && d.likelihood && d.reach
       ? {
           impact: d.impact as Impact,
@@ -495,7 +507,7 @@ function converters(state: DocqetState) {
     exposedTo: (e.exposedTo ?? []).flatMap((x) => {
       const capability = capabilities.get(x.capability);
       const gap = x.gap ? (gaps.get(x.gap) ?? null) : null;
-      const decision = x.decision ? (held(x.decision)[0] ?? null) : null;
+      const decision = x.decision ? (decisions.get(x.decision.id) ?? null) : null;
       if (!capability || (!gap && !decision)) return [];
       return [{ capability, gap, decision, raw: x.raw, most: x.most, percent: x.percent, weight: x.weight, tied: x.tied }];
     }),
@@ -520,17 +532,10 @@ function converters(state: DocqetState) {
     steps: x.steps.flatMap(step),
     parts: x.parts.flatMap(part),
   });
-  /* An open decision with the doc it's on: the very decision that doc holds, so its risk, once found, is the same one everywhere. */
-  const held = (d: HeldDecisionResource): HeldDecision[] => {
-    const on = holders.get(d.on);
-    if (!on) return [];
-    const same = openDecisions(on.doc).find((x) => x.id === d.id);
-    return [{ decision: same ?? decision(d), on }];
-  };
   const step = (x: StepResource): Step[] => {
     const capability = x.capability ? (capabilities.get(x.capability) ?? null) : null;
     const gap = x.gap ? (gaps.get(x.gap) ?? null) : null;
-    const decided = x.decision ? (held(x.decision)[0] ?? null) : null;
+    const decided = x.decision ? (decisions.get(x.decision.id) ?? null) : null;
     const feature = x.feature ? (features.get(x.feature) ?? null) : null;
     const area = x.area ? (areas.get(x.area) ?? null) : null;
     if (
@@ -577,26 +582,34 @@ function converters(state: DocqetState) {
       const found = expectedOutcome(state.rubric, a.ref);
       return found ? [{ kind: "outcome", ...found }] : [];
     }
+    const { id } = refParts(a.ref);
     if (a.kind === "rule") {
-      const rule = rules.get(a.ref.slice("rule:".length));
+      const rule = rules.get(id);
       return rule ? [{ kind: "rule", rule }] : [];
     }
+    if (a.kind === "constraint") {
+      const constraint = constraints.get(id);
+      return constraint ? [{ kind: "constraint", constraint }] : [];
+    }
     if (a.kind === "gap") {
-      const gap = gaps.get(a.ref);
+      const gap = gaps.get(id);
       return gap ? [{ kind: "gap", gap }] : [];
     }
-    const tradeoff = tradeoffs.get(a.ref);
+    const tradeoff = tradeoffs.get(id);
     return tradeoff ? [{ kind: "tradeoff", tradeoff }] : [];
   };
   const outcome = (o: OutcomeStandingResource): OutcomeStanding => ({
     standing: o.standing as OutcomeStanding["standing"],
     gaps: some(gaps, o.gaps),
     tradeoffs: some(tradeoffs, o.tradeoffs),
-    decisions: o.decisions.map(decision),
+    decisions: some(
+      decisions,
+      o.decisions.map((d) => d.id),
+    ),
     by: some(technicals, o.by),
   });
 
-  return { risk, decisionRisk, across, exposure, readiness, held, affected, outcome, gaps, technicals, some };
+  return { risk, decisionRisk, across, exposure, readiness, affected, outcome, gaps, decisions, technicals, some };
 }
 
 function technical(t: TechnicalResource): TechnicalDoc {
@@ -612,6 +625,7 @@ function technical(t: TechnicalResource): TechnicalDoc {
     meets: t.meets,
     gaps: t.gaps,
     tradeoffs: t.tradeoffs,
+    decisions: t.decisions,
     evidence: evidence(t.evidence),
     risk: noAcross(),
   };

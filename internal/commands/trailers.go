@@ -107,8 +107,8 @@ func idsAt(ctx context.Context, root, sha string) (map[string]bool, error) {
 	return declaredIDs(st), nil
 }
 
-// declaredIDs is every reference a state declares: its docs, and its gaps'
-// and tradeoffs' IDs.
+// declaredIDs is every reference a state declares: its docs, gaps, tradeoffs
+// and decisions among them.
 func declaredIDs(st *state.State) map[string]bool {
 	ids := map[string]bool{}
 	add := func(typ, id string) { ids[state.DocRef(typ, id)] = true }
@@ -149,31 +149,29 @@ func declaredIDs(st *state.State) map[string]bool {
 		add(state.TypeArchetype, a.ID)
 	}
 	for _, g := range st.Gaps {
-		ids[g.ID] = true
+		add(state.TypeGap, g.ID)
 	}
 	for _, t := range st.Tradeoffs {
-		ids[t.ID] = true
+		add(state.TypeTradeoff, t.ID)
 	}
-	for _, id := range state.DecisionIDs(st) {
-		ids[id] = true
+	for _, d := range st.Decisions {
+		add(state.TypeDecision, d.ID)
 	}
 	return ids
 }
 
 // hasID reports whether ids has ref. Rules and concepts were once written
 // with @<domain>, as older commits' trailers name them, so a domain is
-// ignored.
+// ignored. Gaps, tradeoffs and decisions were once named <doc>#<key>, and
+// old commits are now read with each as gap:<key>, tradeoff:<key> or
+// decision:<key>, so a key finds whichever of those there is.
 func hasID(ids map[string]bool, ref string) bool {
 	if ids[ref] {
 		return true
 	}
 	r, _ := state.ParseRef(ref)
-	if r.Domain == "" {
-		return false
-	}
-	id := state.DocRef(r.Type, r.ID)
 	if r.Key != "" {
-		id += "#" + r.Key
+		return ids[state.DocRef(state.TypeGap, r.Key)] || ids[state.DocRef(state.TypeTradeoff, r.Key)] || ids[state.DocRef(state.TypeDecision, r.Key)]
 	}
-	return ids[id]
+	return r.Domain != "" && ids[state.DocRef(r.Type, r.ID)]
 }

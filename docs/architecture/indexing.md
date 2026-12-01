@@ -45,7 +45,8 @@ func Index(project fs.FS) (*state.State, error)
   for its problems, personas and initiatives, and as following a rule for
   `unlinked-rule`. A capability's personas are those of the problems it
   solves. A mechanism's capabilities are every capability the project
-  declares but drafts, then each its components list.
+  declares but drafts, then each its components list. Each doc's gaps,
+  tradeoffs and decisions are those whose `on` names it.
 - **The summary**: how many of each there are.
 - **The rubric**, embedded from
   `internal/rubric/rubric.yml` through the `rubric`
@@ -58,14 +59,22 @@ way the CLI does:
 
 - **`check.Check` finds what a state shows on its own**: required fields,
   allowed values, links of the wrong type or to nothing, outcomes not in the
-  rubric, duplicate IDs, unlinked rules, capabilities in two features.
-  Each is about a doc, gap or tradeoff, its `subject`. `index` runs it on
+  rubric, duplicate IDs, unlinked rules, capabilities in two features, and
+  a gap, tradeoff or decision `on` a doc its `kind` doesn't allow.
+  Each is about a doc, its `subject`. `index` runs it on
   what it reads, and the server runs it again on every state it's sent.
 - **`index` finds what only files show**: frontmatter that isn't YAML, a
   `docqet` type that isn't one, a field its type doesn't have (`fieldsOf`), a
-  doc or gap with no ID, an annotation naming nothing, a rule or concept
+  doc with no ID, an annotation naming nothing, a rule or concept
   written with a domain, and broken relative links. These have no `subject`,
   and say where they are with `file` and `line`.
+- **Old forms are still read**, so `diff` and `apply` can index old commits.
+  A gap, tradeoff or decision embedded in a doc's `gaps`, `tradeoffs` or
+  `decisions`, as docs once had, is read as the doc it becomes:
+  `capability:x#key` as `gap:key`, its `kind` from the doc's type and `on`
+  that doc, with an `invalid-frontmatter` finding saying to write it as a doc
+  of its own. An annotation naming `capability:x#key` names `gap:key`, with
+  an `invalid-annotation` finding.
 - **`check.Validate` decides whether a state is one at all**: the format's
   version, a project, an ID for every entry. `apply` runs it before sending,
   and the server refuses a state that fails it. A state with findings in its

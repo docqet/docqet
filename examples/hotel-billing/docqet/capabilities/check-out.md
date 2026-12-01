@@ -13,11 +13,6 @@ solves:
   - problem:settling-up-holds-guests-up
 follows: [rule:closed-bills-dont-change]
 uses: [concept:bill, concept:billed-stay]
-decisions:
-  - id: emailed-or-printed
-    question: >-
-      Do guests want their bill emailed as they leave, or printed at the
-      desk?
 ---
 
 ## Includes

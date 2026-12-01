@@ -50,7 +50,7 @@ the only link between a rule and the product:
   area or project, follows it by naming it, so one rule can govern work that
   crosses parts of the business. Two rules that say different things have
   different IDs.
-- **It holds no gaps, tradeoffs or open decisions.** A rule is decided once
+- **No gap, tradeoff or open decision is on it.** A rule is decided once
   its doc exists. Where a capability doesn't hold to it yet, that's a
   [gap](gap.md) on the capability, which affects the rule, and the rule
   shows it.
@@ -59,13 +59,13 @@ the only link between a rule and the product:
 
 For each capability that follows it, a rule has a standing:
 
-- **Not held**, when one of the capability's gaps affects it.
+- **Not held**, when a gap on the capability affects it.
 - **Held with evidence**, when anything verifies or implements it.
 - **Held on trust**, when no gap affects it and nothing points at it.
 
 A gap wins over evidence. A rule written before it's built is followed with a
-gap on each capability that doesn't hold to it yet, and closing those gaps
-leaves the rule in place.
+gap affecting it, on the capabilities that don't hold to it yet, and closing
+the gap leaves the rule in place.
 
 ## How it's written
 

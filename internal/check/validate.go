@@ -68,14 +68,13 @@ func Validate(st *state.State) error {
 		entry("archetype", a.ID, a.File)
 	}
 	for _, g := range st.Gaps {
-		if ref, ok := state.ParseRef(g.ID); !ok || ref.Key == "" {
-			fail("gap %q isn't a gap's ID: <doc>#<key>", g.ID)
-		}
+		entry("gap", g.ID, g.File)
 	}
 	for _, t := range st.Tradeoffs {
-		if ref, ok := state.ParseRef(t.ID); !ok || ref.Key == "" {
-			fail("tradeoff %q isn't a tradeoff's ID: <doc>#<key>", t.ID)
-		}
+		entry("tradeoff", t.ID, t.File)
+	}
+	for _, d := range st.Decisions {
+		entry("decision", d.ID, d.File)
 	}
 	for _, p := range st.Findings {
 		if p.Type == "" {

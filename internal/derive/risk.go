@@ -6,6 +6,7 @@ import (
 	"strings"
 
 	"github.com/docqet/docqet/internal/combine"
+	"github.com/docqet/docqet/internal/state"
 )
 
 // ImpactSteps is each impact's step, from negligible up.
@@ -167,31 +168,59 @@ func breaksClaim(p *combine.Product, affects []string, c *combine.Capability) bo
 	return false
 }
 
-// ShowsOn returns the capabilities a gap or tradeoff shows on, by its ID:
-// its capability's own, every capability its mechanism or component serves,
-// or a feature's capabilities for a feature's tradeoff.
-func ShowsOn(p *combine.Product, id string) []*combine.Capability {
-	kind, subject := subjectOf(id)
-	switch kind {
-	case "capability":
-		return CapabilitiesByID(p, []string{subject})
-	case "feature":
-		if f := p.Feature(subject); f != nil {
-			return CapabilitiesByID(p, f.Capabilities)
+// Covers returns the capabilities the docs a gap, tradeoff or decision is
+// on cover, each once: a capability itself, a feature's or an area's
+// capabilities, every capability a mechanism applies to or a component
+// serves, and the capabilities serving a persona, solving a problem or
+// bearing on a constraint.
+func Covers(p *combine.Product, on []string) []*combine.Capability {
+	var ids []string
+	for _, ref := range on {
+		typ, id, _ := strings.Cut(ref, ":")
+		var caps []*combine.Capability
+		switch typ {
+		case state.TypeCapability:
+			ids = appendNew(ids, id)
+			continue
+		case state.TypeFeature:
+			if f := p.Feature(id); f != nil {
+				ids = appendNew(ids, f.Capabilities...)
+			}
+			continue
+		case state.TypeArea:
+			if a := p.Area(id); a != nil {
+				caps = AreaCapabilities(p, a)
+			}
+		case state.TypeMechanism, state.TypeComponent:
+			if t := p.Technical(ref); t != nil {
+				ids = appendNew(ids, t.Capabilities...)
+			}
+			continue
+		case state.TypePersona:
+			if x := p.Persona(id); x != nil {
+				caps = PersonaCapabilities(p, x)
+			}
+		case state.TypeProblem:
+			if x := p.Problem(id); x != nil {
+				caps = ProblemCapabilities(p, x)
+			}
+		case state.TypeConstraint:
+			if x := p.Constraint(id); x != nil {
+				caps = ConstraintCapabilities(p, x)
+			}
 		}
-	default:
-		if t := p.Technical(kind + ":" + subject); t != nil {
-			return CapabilitiesByID(p, t.Capabilities)
+		for _, c := range caps {
+			ids = appendNew(ids, c.ID)
 		}
 	}
-	return nil
+	return CapabilitiesByID(p, ids)
 }
 
-// RiskOf returns a gap's risk, scored on each capability it shows on. A
-// tradeoff has none: it's chosen.
+// RiskOf returns a gap's risk, scored on each capability the docs it's on
+// cover. A tradeoff has none: it's chosen.
 func RiskOf(p *combine.Product, g *combine.Gap) Risk {
 	var on []RiskOn
-	for _, c := range ShowsOn(p, g.ID) {
+	for _, c := range Covers(p, g.On) {
 		on = append(on, scoreOn(p, g, c))
 	}
 	return riskFrom(gapRated(g), on)

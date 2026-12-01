@@ -13,7 +13,7 @@ import { Excerpt } from "../markdown/Markdown";
 import { IMPACT_NAMES, ImpactBadge, JudgementBadge, LIKELIHOOD_NAMES, PartTag, REACH_NAMES, RiskPartIcon } from "./ImpactBadge";
 import { GapRiskMark, RiskBars, VERDICT_NAMES } from "./RiskScore";
 import { STABILITY, STABILITY_LEVEL_IDS } from "../stability/stability";
-import { SubjectLink } from "../SubjectLink";
+import { OnLinks, SubjectLink } from "../SubjectLink";
 import { STRUCTURE_KINDS, STRUCTURE_NAMES, StructureHead, byStructure, capabilitiesOfSubject, type StructureKind } from "../structure";
 import { visuallyHiddenSx } from "../indexParts";
 import { menuSlots } from "../shell/ProductPicker";
@@ -32,6 +32,7 @@ import {
   type Risk,
   type RiskOn,
   type Verdict,
+  refParts,
 } from "../../state";
 
 /*
@@ -64,8 +65,8 @@ export type RiskRow = {
   level: Level | null;
   claim: boolean;
   kind: "product" | "technical";
-  /* What it's on. */
-  subject: { type: string; id: string };
+  /* The docs it's on, as references, such as `capability:room-booking`. */
+  subjects: string[];
   /* What it says, in a few words, linked to where it's read in full, with more under it if there is. */
   name: string;
   detail?: string;
@@ -165,9 +166,11 @@ const ORDER_NAMES: Record<Order, string> = {
 };
 const isStructure = (order: Order): order is StructureKind => (STRUCTURE_KINDS as readonly string[]).includes(order);
 
-/* The capabilities a row is on: where its risk shows, or, for an open decision that isn't rated, what holds it. */
+/* The capabilities a row is on: where its risk shows, or, for an open decision that isn't rated, those the docs it's on cover. */
 const capabilitiesOfRow = (state: DocqetState, r: RiskRow) =>
-  r.risk?.on.length ? r.risk.on.map((o) => o.capability) : capabilitiesOfSubject(state, r.subject.type, r.subject.id);
+  r.risk?.on.length
+    ? r.risk.on.map((o) => o.capability)
+    : [...new Set(r.subjects.flatMap((ref) => capabilitiesOfSubject(state, refParts(ref).type, refParts(ref).id)))];
 
 /* Each verdict's color: unacceptable the alarm color, tolerable the soft yellow, and acceptable neutral, since it may rightly stay open for good. */
 const VERDICT_COLOR: Record<Verdict, string> = { unacceptable: "error.main", tolerable: "impact.inconvenient", acceptable: "text.disabled" };
@@ -251,13 +254,13 @@ export function RiskList({
         ) : order === "subject" ? (
           bySubjectOf(shown).map((g) => (
             <RowGroup
-              key={`${g.type}:${g.id}`}
-              head={<SubjectLink state={state} type={g.type} id={g.id} withLevel />}
+              key={g.ref}
+              head={<SubjectLink state={state} type={refParts(g.ref).type} id={refParts(g.ref).id} withLevel />}
               state={state}
               rows={g.rows}
               of={of}
               figure={groupFigure}
-              here={g.id}
+              here={g.ref}
             />
           ))
         ) : (
@@ -273,15 +276,15 @@ export function RiskList({
   );
 }
 
-/* Rows grouped by what they're on, in the order they come, so rows in risk order give groups with the riskiest first. */
-function bySubjectOf(rows: RiskRow[]): { type: string; id: string; rows: RiskRow[] }[] {
-  const groups = new Map<string, { type: string; id: string; rows: RiskRow[] }>();
-  for (const r of rows) {
-    const key = `${r.subject.type}:${r.subject.id}`;
-    if (!groups.has(key)) groups.set(key, { ...r.subject, rows: [] });
-    groups.get(key)!.rows.push(r);
-  }
-  return [...groups.values()];
+/* Rows grouped by what they're on, in the order they come, so rows in risk order give groups with the riskiest first. One on several docs is in each of their groups. */
+function bySubjectOf(rows: RiskRow[]): { ref: string; rows: RiskRow[] }[] {
+  const groups = new Map<string, RiskRow[]>();
+  for (const r of rows)
+    for (const ref of r.subjects) {
+      if (!groups.has(ref)) groups.set(ref, []);
+      groups.get(ref)!.push(r);
+    }
+  return [...groups].map(([ref, rows]) => ({ ref, rows }));
 }
 
 /* The address with the search and every filter cleared, keeping the order, the tab and the scope. */
@@ -738,7 +741,7 @@ function RiskLine({ state, row: r, of, here }: { state: DocqetState; row: RiskRo
           textAlign: { xs: "left", md: "right" },
         }}
       >
-        {here === r.subject.id ? null : <SubjectLink state={state} type={r.subject.type} id={r.subject.id} quiet />}
+        <OnLinks state={state} on={r.subjects.filter((ref) => ref !== here)} quiet />
         {r.aside}
       </Box>
     </Box>

@@ -25,22 +25,6 @@ follows:
   - rule:accepted-agreements-outlive-their-partys-account
   - rule:agreements-stay-private
 uses: [concept:agreement, concept:organization, concept:partnership]
-gaps:
-  - id: no-preview-before-sending
-    name: No preview before sending an Engineer Agreement
-    impact: inconvenient
-    likelihood: possible
-    reach: few
-    description: >-
-      An admin has no preview of an Engineer Agreement before sending it, the
-      terms they choose from are a copy of the real catalog, and the list of
-      engineers doesn't say whose agreements are in effect.
-decisions:
-  - id: changing-shared-definitions
-    topic: Changing shared definitions
-    question: >-
-      When a shared definition changes, how does that reach agreement versions
-      that were already accepted?
 ---
 
 ## Includes

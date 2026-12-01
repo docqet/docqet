@@ -68,16 +68,6 @@ follows:
   - rule:exalynt-bears-partnership-earnings
   - rule:partners-see-only-their-partnerships-earnings
 uses: [concept:payout, concept:payout-share, concept:capacity-payout-basis, concept:partnership]
-gaps:
-  - id: nothing-held-back-from-a-release
-    name: Nothing can be held back from a release
-    impact: inconvenient
-    likelihood: possible
-    reach: few
-    description: >-
-      Nothing can be held back from a release, or looked into from it. That
-      matters when an admin wants to hold back or look into one payee's payout
-      before a release.
 ---
 
 ## Includes

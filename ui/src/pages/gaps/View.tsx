@@ -3,21 +3,20 @@ import { LEFT_KINDS, gapKind } from "../../components/left/LeftMark";
 import { plainText } from "../../components/markdown/Markdown";
 import { gapClaims } from "../../components/risk/RiskProfile";
 import { initiativesOf } from "../../components/Initiatives";
-import { capabilitiesOfSubject } from "../../components/structure";
+import { capabilitiesOn } from "../../components/structure";
 import { STABILITY, STABILITY_LEVEL_IDS } from "../../components/stability/stability";
 import { STEPS_TAB, gainText } from "../../components/steps/Steps";
 import { decisionHref } from "../../components/Fields";
 import { Stat, Tabs, currentTab, type TabDef } from "../../components/shell/layout";
-import { DocView } from "../../components/doc/DocPage";
-import { ABOUT_TAB, landingTab } from "../../components/doc/About";
+import { DocView, docGo } from "../../components/doc/DocPage";
+import { ABOUT_TAB, About, aboutIsEmpty, landingTab } from "../../components/doc/About";
 import { DocBody, RelatedGroup, relatedConstraints, relatedInitiatives, relatedPersonas, relatedRules } from "../../components/doc/Related";
 import { Missing } from "../../components/doc/Missing";
 import { docHref, type Route } from "../../routes";
-import { appliesAt, find, subjectOf, type Capability, type CapabilityLevel, type DocqetState, type Gap, type HeldDecision, type Level } from "../../state";
+import { appliesAt, find, type Capability, type CapabilityLevel, type Decision, type DocqetState, type Gap, type Level } from "../../state";
 import {
   CODE_TAB,
   InTheCode,
-  LeftAbout,
   LeftHeader,
   LeftTrail,
   OutcomeGroup,
@@ -28,6 +27,7 @@ import {
   personasOn,
   plainTitle,
   relatedDecisions,
+  relatedOn,
   scoredOn,
   stepFor,
 } from "../../components/left/LeftDoc";
@@ -40,32 +40,33 @@ export default function GapPage({ state, id, route }: { state: DocqetState; id: 
 }
 
 /*
- * A gap, laid out as every doc page is. First where it sits, from Gaps down
- * to what it's on, its kind, its name and three figures: its risk, what
- * closing it would move, such as a level it holds back and the readiness it
- * would add, and whether anything plans for it. Then its tabs: what it says,
- * which is where any workaround is written, how its risk is worked out, and
- * where the code marks it. Beside them, always in sight, what it's related
- * to: the constraints and personas it threatens, the capabilities it's
- * scored on, the rules and expected outcomes it falls short of, the
- * initiatives of what it's on and the open decisions it waits on.
+ * A gap, laid out as every doc page is. First where it sits, under its
+ * side's Gaps, its kind, its name and three figures: its risk, what closing
+ * it would move, such as a level it holds back and the readiness it would
+ * add, and whether anything plans for it. Then its tabs: what it says, its
+ * body, which is where any workaround is written, how its risk is worked
+ * out, and where the code marks it. Beside them, always in sight, what it's
+ * related to: the docs it's on, the constraints and personas it threatens,
+ * the capabilities it's scored on, the rules and expected outcomes it falls
+ * short of, the initiatives of what it's on and the open decisions it waits
+ * on.
  */
 function GapView({ state, gap, route }: { state: DocqetState; gap: Gap; route: Route }) {
+  const go = docGo(state);
   const kind = gapKind(gap);
-  const subject = subjectOf(gap);
   const { risk, affected } = gap;
   const rules = affected.flatMap((a) => (a.kind === "rule" ? [a.rule] : []));
-  const capabilities = risk.on.length ? risk.on.map((o) => o.capability) : capabilitiesOfSubject(state, subject.type, subject.id);
+  const capabilities = risk.on.length ? risk.on.map((o) => o.capability) : capabilitiesOn(state, gap.on);
   const initiatives = initiativesOf(state, capabilities);
 
   const tabs: TabDef[] = [ABOUT_TAB, RISK_TAB, { ...CODE_TAB, count: gap.places.length || undefined }];
-  const landing = landingTab(tabs, true);
+  const landing = landingTab(tabs, aboutIsEmpty("gap", gap, go));
   const tab = currentTab(route, tabs, landing);
 
   return (
     <DocView title={plainTitle(gap.name)} route={route}>
       <LeftHeader
-        trail={<LeftTrail state={state} section="gaps" many="gaps" subject={subject} />}
+        trail={<LeftTrail section="gaps" many="gaps" side={gap.kind} />}
         kind={kind}
         term="gap"
         name="Gap"
@@ -83,8 +84,9 @@ function GapView({ state, gap, route }: { state: DocqetState; gap: Gap; route: R
       <DocBody
         related={
           <>
-            <RelatedGroup label="Threatens" items={[...relatedConstraints(constraintsOn(state, subject)), ...relatedPersonas(personasOn(state, subject))]} />
-            <RelatedGroup label="Scored on" term="capability" items={scoredOn(risk, subject)} />
+            <RelatedGroup label="On" items={relatedOn(state, gap.on)} />
+            <RelatedGroup label="Threatens" items={[...relatedConstraints(constraintsOn(state, gap.on)), ...relatedPersonas(personasOn(state, gap.on))]} />
+            <RelatedGroup label="Scored on" term="capability" items={scoredOn(risk, gap.on)} />
             <RelatedGroup label="Doesn't hold to" term="rule" items={relatedRules(rules)} />
             <OutcomeGroup label="Falls short of" affected={affected} />
             <RelatedGroup label="Initiatives" term="initiative" items={relatedInitiatives(state, initiatives)} />
@@ -93,7 +95,7 @@ function GapView({ state, gap, route }: { state: DocqetState; gap: Gap; route: R
         }
       >
         <Tabs tabs={tabs} current={tab} landing={landing} />
-        {tab === ABOUT_TAB.id ? <LeftAbout /> : null}
+        {tab === ABOUT_TAB.id ? <About {...go} kind="gap" doc={gap} /> : null}
         {tab === RISK_TAB.id ? <RiskWhy risk={risk} claims={gapClaims(affected, risk)} /> : null}
         {tab === CODE_TAB.id ? <InTheCode state={state} places={gap.places} /> : null}
       </DocBody>
@@ -154,18 +156,15 @@ function MovesFigure({ gap, capabilities }: { gap: Gap; capabilities: Capability
   );
 }
 
-/* An open decision by its topic, or with none, its question. */
-const decisionName = (h: HeldDecision) => h.decision.topic ?? plainText(h.decision.question);
-
 /*
  * Whether anything plans for it, as a figure: the initiatives of what it's
  * on, or that nothing's planned, and under that the open decisions it waits
  * on. It links to the first initiative, or else to what it waits on.
  */
-function PlannedFigure({ state, decisions, initiatives }: { state: DocqetState; decisions: HeldDecision[]; initiatives: string[] }) {
+function PlannedFigure({ state, decisions, initiatives }: { state: DocqetState; decisions: Decision[]; initiatives: string[] }) {
   const named = initiatives.flatMap((id) => find(state.initiatives, id) ?? []);
   const waits = decisions.length
-    ? `Waits on ${decisions.length === 1 ? decisionName(decisions[0]) : `${decisions.length} open decisions`}`
+    ? `Waits on ${decisions.length === 1 ? plainText(decisions[0].name) : `${decisions.length} open decisions`}`
     : "Waits on no open decision";
   return (
     <Stat

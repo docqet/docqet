@@ -51,39 +51,6 @@ follows:
   - rule:when-an-engineer-is-ready
   - rule:invited-engineers-join-their-team
 uses: [concept:team, concept:organization]
-gaps:
-  - id: names-can-name-clients
-    name: Team names can name clients
-    impact: damaging
-    likelihood: unlikely
-    reach: all
-    description: >-
-      Nothing checks that a team's name doesn't name one of its clients,
-      though every client it supports sees it. Name teams for what they do.
-      That matters if a team is named after one of its clients.
-  - id: terms-from-the-apps-copy
-    name: Terms from the app's own catalog copy
-    impact: damaging
-    likelihood: unlikely
-    reach: all
-    description: >-
-      The terms on an invitation come from the app's own copy of the terms
-      catalog. That matters once the terms catalog changes and the app's copy
-      isn't updated.
-  - id: invitations-dont-expire
-    name: Invitations don't expire
-    impact: damaging
-    likelihood: unlikely
-    reach: all
-    description: >-
-      An engineer invitation doesn't expire. That matters if an old invitation
-      is accepted by someone who shouldn't join any more.
-tradeoffs:
-  - id: names-unique-across-all-teams
-    name: Names unique across teams, not per client
-    description: Team names are unique across all teams, not per client.
-    drawback: >-
-      Two teams can't both be called "Platform", even for different clients.
 ---
 
 ## Includes

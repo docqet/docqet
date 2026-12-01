@@ -26,30 +26,52 @@ confused-with:
       Docqet doesn't say when or how a gap is closed. Planning that is a task tracker's job. [Risk](risk.md) says what's at stake, not what to do first.
 ---
 
-## Where gaps and tradeoffs go
+A gap is a doc of its own, with its own file, ID and body. It names the
+docs it's on, and they never list it.
 
-Gaps and [tradeoffs](tradeoff.md) live in frontmatter, so readers can count
-and group them. Each is recorded in exactly one place: the doc it's about.
-Who would notice a gap decides which doc that is:
+## What it's on
 
-| Declared on | Gaps | Tradeoffs |
+A gap is on what someone would notice it in. Its `kind` says who that is, and
+`on` names one doc or more of the types its kind allows:
+
+| Doc | Gap | Why, and where it goes instead |
 | --- | --- | --- |
-| [Capability](capability.md) | What someone using the product would notice | What it does a certain way on purpose |
-| [Feature](feature.md) | None: a capability it lacks is a draft capability | Capabilities we've decided not to build |
-| [Mechanism](mechanism.md) or [component](component.md) | What only someone working on the code would notice | How it's built a certain way on purpose |
+| [Capability](capability.md) | Product | What someone using it would notice, such as the room calendar needing a mouse. |
+| [Mechanism](mechanism.md), [component](component.md) | Technical | What only someone working on the code would notice. It shows on every capability the mechanism applies to or the component serves. |
+| [Feature](feature.md) | None | A capability it lacks is a draft capability, so it can be seen, given a level and planned. A shortfall across several of its capabilities is one gap on all of them. |
+| [Area](area.md) | None | A limit across a whole area is a [rule](rule.md) if it's a must, or a [tradeoff](tradeoff.md) on the area if it's a choice. A shortfall in several capabilities is one gap on all of them. |
+| [Initiative](initiative.md) | None | It's deleted once its work is done. The gap goes on its capabilities, and shows on the initiative through them. |
+| [Persona](persona.md), [problem](problem.md) | None | The problem space never names the software, and a gap is in the software. Their pages show the gaps on the capabilities serving them, a persona's only the product ones. |
+| [Constraint](constraint.md) | None | Nothing is built in it, so nothing falls short in it. A gap on what doesn't keep to it yet [affects](#affects) it. |
+| [Rule](rule.md) | None | A rule is decided once its doc exists. A gap on the capabilities that don't hold to it yet affects it. |
+| [Concept](concept.md) | None | A definition, not something built. A meaning that isn't settled is an [open decision](open-decision.md) on what uses the word. |
+| [Archetype](archetype.md) | None | A kind of component, not code. A shortfall in every component of a kind is a gap on a mechanism, or one gap on all those components. |
+
+## Product or technical
+
+Every gap says which it is in `kind`:
 
 - **A product gap**, such as the room calendar not being usable from the
-  keyboard, is written in the business's words.
+  keyboard, is on capabilities, and written in the business's words, for the
+  people the product serves.
 - **A technical gap**, such as nothing testing a correction of a correction
-  in the ledger, is written in the code's words, and shows on every
-  capability that relies on its mechanism or component. Technical debt is a
-  technical gap.
-- **Areas, rules, concepts, personas and initiatives have neither.** A
-  limit across a whole area is a [rule](rule.md), or a tradeoff on the
-  mechanism that causes it.
-- **One gap, not two.** When a gap has a visible effect and a technical
-  cause, the effect is the capability's gap, and the technical doc's body
-  explains the cause.
+  in the ledger, is on mechanisms or components, and written in the code's
+  words, for engineers. It shows on every capability that relies on what it's
+  on. Technical debt is a technical gap.
+
+The kind is written, not worked out from `on`, so the author says who it's
+for up front, a check can say that a product gap is on a component rather
+than only that its docs disagree, and the kind is still known when `on`
+names another project's doc that isn't indexed. A doc in `on` that its kind
+doesn't allow, or an `on` that mixes kinds, is `invalid-frontmatter`.
+
+**Product and technical stay separate.** A shortfall with a visible effect
+and a technical cause is two docs: a product gap on the capability for the
+effect, and a technical gap or tradeoff on the component or mechanism for the
+cause. Each is written for its own readers and closed on its own, since the
+cause can be fixed while the effect still needs work, or the other way
+round. Nothing links them for now, so the technical one says in words
+what it causes.
 
 ## What isn't a gap
 
@@ -76,9 +98,9 @@ serves.
 A gap says what's at stake with its `impact`, `likelihood` and `reach`.
 Every gap rates all three: none of them has a default, and a gap missing
 one is `invalid-frontmatter`. All three are rated as if people relied on the
-capability, never lowered by its level, since
+capabilities it shows on, never lowered by their levels, since
 [risk](risk.md) weighs them by its level. So they
-aren't rated again when the capability is promoted. Readers order gaps by
+aren't rated again when a capability is promoted. Readers order gaps by
 the risk worked out from them.
 
 All three ratings are judgement, in that software's circumstances, and none
@@ -187,32 +209,31 @@ What each means for a tradeoff and a decision is on
 comes from its own ratings. For all three:
 
 - **It's a list of references**: `outcome:<quality>/<level>/<id>`,
-  `rule:<id>`, `constraint:<id>` for a gap, or a gap's or
-  tradeoff's ID. Any other target, such as a capability, a persona, or a gap
-  affecting a gap, is `invalid-frontmatter`: the doc an item is declared on
-  is already what it's about, and which gap to close first is for a task
+  `rule:<id>`, `constraint:<id>`, `gap:<id>` or `tradeoff:<id>`, of the
+  types the table allows. Any other target, such as a capability, a persona,
+  or a gap affecting a gap, is `invalid-frontmatter`: the docs it's on are
+  already what it's about, and which gap to close first is for a task
   tracker. A reference to something that doesn't exist is `unknown-id`, or
   `unknown-outcome` for an outcome.
-- **It stays on its side.** A product gap, tradeoff or decision affects
-  outcomes, rules, and product gaps and tradeoffs. A technical one affects
-  outcomes, and technical gaps and tradeoffs. A gap of either can affect a
-  constraint, since a constraint is in the problem space, toward why from
-  both. Product docs never link to
-  technical docs.
+- **It stays on its kind's side.** A product gap, tradeoff or decision
+  affects outcomes, rules, and product gaps and tradeoffs. A technical one
+  affects outcomes, and technical gaps and tradeoffs. A gap of either kind
+  can affect a constraint, since a constraint is in the problem space, toward
+  why from both. Product docs never link to technical docs.
 - **The link is held by what's deleted first.** Closing a gap, reversing a
-  tradeoff or answering a decision deletes it with its `affects`, and what it
-  affected goes back to how it was: an outcome to met, a gap or tradeoff to
-  waiting on nothing.
+  tradeoff or answering a decision deletes its file with its `affects`, and
+  what it affected goes back to how it was: an outcome to met, a gap or
+  tradeoff to waiting on nothing.
 
 For a gap:
 
-- **Most gaps affect nothing.** They're limits on what the capability does.
+- **Most gaps affect nothing.** They're limits on what they're on.
 - **A gap affecting a claim breaks it** where that claim is made: on each
   capability it shows on whose level expects the outcome, or that follows the
   rule. People may be relying on something that isn't true yet, so it raises
   the gap's [risk](risk.md) there.
-- **A rule written before it's built** is followed with a gap affecting it on
-  each capability that doesn't hold to it yet, since following a rule
+- **A rule written before it's built** is followed with a gap affecting it,
+  on the capabilities that don't hold to it yet, since following a rule
   otherwise claims it holds. City tax is added for children, so city tax
   doesn't yet hold to "children pay no city tax".
 - **A gap about something that must always hold**, where no rule says so,
@@ -224,60 +245,74 @@ For a gap:
 
 Open → Closed
 
-A closed gap is deleted, and git has its history. A gap we decide never to
-close is deleted too, and written as a [tradeoff](tradeoff.md), with its
-drawback.
+A closed gap's file is deleted, with the `docqet:gap` annotations that name
+it, and git has its history. A gap we decide never to close is deleted too,
+and written as a [tradeoff](tradeoff.md), with its drawback.
 
 ## How it's written
 
-Gaps are listed in the `gaps` frontmatter field of the doc they're on. Each
-has:
+A gap is a doc whose `docqet` is `gap`, recommended in `docqet/gaps/`. Its
+frontmatter, in order, is:
 
-- **`id`**: its key, unique among the gaps, tradeoffs and
-  [decisions](open-decision.md) of that doc across every project that
-  writes the doc, so its ID means one thing. A capability written in two projects can't have a gap with the
-  same key in each. A second is a `duplicate-id` finding. The gap's ID is its
-  doc's [reference](doc.md#references) plus its key, such as
-  `capability:room-booking#calendar-needs-a-mouse`.
+- **`docqet`** and **`id`**: its ID, one across the product like every doc's,
+  so its reference is `gap:<id>`, such as `gap:calendar-needs-a-mouse`. The
+  same ID in another project of the product is the same gap, written in both:
+  their contributions are put together, and where they differ, that's a
+  [contradiction](contradiction.md).
 - **`name`**: what falls short, in a few words, such as
   `Calendar needs a mouse`.
-- **`description`**: a sentence or two.
+- **`kind`**: `product` or `technical`, as above.
+- **`on`**: the docs it's on, one or more, all of types its kind allows.
+- **Optionally, `affects`**: the outcomes, rules and constraints it affects.
 - **`impact`**, **`likelihood`** and **`reach`**: what's at stake, as above.
-- **Optionally**, the outcomes, rules and constraints it `affects`.
+- **`description`**: a sentence or two.
+
+Its body, if it has one, is anything more, such as the conditions it bites
+in or what closing it would take.
+
+The docs it's on don't list it, as no general doc lists what names it: the
+[indexer](indexer.md) works out each doc's gaps. So the link is held by what's
+deleted first, and closing a gap deletes one file, with nothing left behind
+on the docs it was on.
 
 Room booking's calendar falls short of an outcome Beta expects. It's
 `certain`, since it's true today, and reaches `all`, since it's an
-accessibility duty the hotel has:
+accessibility duty the hotel has.
+[`calendar-needs-a-mouse.md`](../../examples/hotel-bookings/docqet/gaps/calendar-needs-a-mouse.md):
 
-```yaml
-gaps:
-  - id: calendar-needs-a-mouse
-    name: Calendar needs a mouse
-    affects:
-      - outcome:usability/beta/everyone
-    impact: blocking
-    likelihood: certain
-    reach: all
-    description: >-
-      The room calendar can't be used from the keyboard, so clerks need a
-      mouse to pick dates.
+```markdown
+---
+docqet: gap
+id: calendar-needs-a-mouse
+name: Calendar needs a mouse
+kind: product
+on: [capability:room-booking]
+affects: [outcome:usability/beta/everyone]
+impact: blocking
+likelihood: certain
+reach: all
+description: >-
+  The room calendar can't be used from the keyboard, so clerks need a mouse to
+  pick dates.
+---
 ```
 
 On [city tax](../../examples/hotel-billing/docqet/capabilities/city-tax.md),
 a gap affects a rule. It's happening now, and every clerk corrects it:
 
 ```yaml
-gaps:
-  - id: children-corrected-by-hand
-    name: City tax charged for children
-    affects:
-      - rule:children-pay-no-city-tax
-    impact: inconvenient
-    likelihood: certain
-    reach: all
-    description: >-
-      Guests' ages aren't recorded, so city tax is added for every guest on a
-      stay, and clerks correct it by hand for children.
+docqet: gap
+id: children-corrected-by-hand
+name: City tax charged for children
+kind: product
+on: [capability:city-tax]
+affects: [rule:children-pay-no-city-tax]
+impact: inconvenient
+likelihood: certain
+reach: all
+description: >-
+  Guests' ages aren't recorded, so city tax is added for every guest on a
+  stay, and clerks correct it by hand for children.
 ```
 
 A technical gap on the
@@ -287,25 +322,25 @@ corrections work within a year, and reaches `few`, since only a
 twice-corrected charge is at stake:
 
 ```yaml
-gaps:
-  - id: corrections-of-corrections-untested
-    name: Corrections of corrections untested
-    affects:
-      - outcome:maintainability/ga/others-can-change
-    impact: damaging
-    likelihood: expected
-    reach: few
-    description: >-
-      Nothing tests correcting a line that is itself a correction, so a change
-      to how corrections work in `correct` could stop a twice-corrected charge
-      netting to zero without anything failing.
+docqet: gap
+id: corrections-of-corrections-untested
+name: Corrections of corrections untested
+kind: technical
+on: [component:ledger]
+affects: [outcome:maintainability/ga/others-can-change]
+impact: damaging
+likelihood: expected
+reach: few
+description: >-
+  Nothing tests correcting a line that is itself a correction, so a change to
+  how corrections work in `correct` could stop a twice-corrected charge
+  netting to zero without anything failing.
 ```
 
-Its ID is `component:ledger#corrections-of-corrections-untested`, and the
-code it shows in points at it with an [annotation](annotation.md), in place
-of a bare TODO:
+The code it shows in points at it with an [annotation](annotation.md), in
+place of a bare TODO:
 
 ```ts
-// docqet:gap component:ledger#corrections-of-corrections-untested
+// docqet:gap gap:corrections-of-corrections-untested
 export function correct(bill: Bill, line: Line, id: string, businessDay: string): void {
 ```

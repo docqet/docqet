@@ -46,7 +46,6 @@ func (h *ProductsHandler) RegisterRoutes(r chi.Router) {
 	r.Get("/products/{product}/features/{id}", h.GetFeature)
 	r.Get("/products/{product}/capabilities", h.ListCapabilities)
 	r.Get("/products/{product}/capabilities/{id}", h.GetCapability)
-	r.Get("/products/{product}/capabilities/{id}/gaps/{key}", h.getNestedGap(state.TypeCapability))
 	r.Get("/products/{product}/rules", h.ListRules)
 	r.Get("/products/{product}/rules/{id}", h.GetRule)
 	r.Get("/products/{product}/concepts", h.ListConcepts)
@@ -61,15 +60,16 @@ func (h *ProductsHandler) RegisterRoutes(r chi.Router) {
 	r.Get("/products/{product}/initiatives/{id}", h.GetInitiative)
 	r.Get("/products/{product}/mechanisms", h.listTechnical(combine.KindMechanism))
 	r.Get("/products/{product}/mechanisms/{id}", h.getTechnical(combine.KindMechanism))
-	r.Get("/products/{product}/mechanisms/{id}/gaps/{key}", h.getNestedGap(state.TypeMechanism))
 	r.Get("/products/{product}/components", h.listTechnical(combine.KindComponent))
 	r.Get("/products/{product}/components/{id}", h.getTechnical(combine.KindComponent))
-	r.Get("/products/{product}/components/{id}/gaps/{key}", h.getNestedGap(state.TypeComponent))
 	r.Get("/products/{product}/archetypes", h.ListArchetypes)
 	r.Get("/products/{product}/archetypes/{id}", h.GetArchetype)
 	r.Get("/products/{product}/gaps", h.ListGaps)
+	r.Get("/products/{product}/gaps/{id}", h.GetGap)
 	r.Get("/products/{product}/tradeoffs", h.ListTradeoffs)
+	r.Get("/products/{product}/tradeoffs/{id}", h.GetTradeoff)
 	r.Get("/products/{product}/decisions", h.ListDecisions)
+	r.Get("/products/{product}/decisions/{id}", h.GetDecision)
 	r.Get("/products/{product}/findings", h.ListFindings)
 	r.Get("/products/{product}/search", h.Search)
 }
@@ -254,22 +254,49 @@ func (h *ProductsHandler) GetCapability(w http.ResponseWriter, r *http.Request) 
 	}
 }
 
-// getNestedGap returns the gap with a key on a doc of a type: the first,
-// in the product's order, whatever project declares it.
+// GetGap returns one gap.
 // docqet:implements capability:readiness capability:how-its-built
-func (h *ProductsHandler) getNestedGap(typ string) http.HandlerFunc {
-	return func(w http.ResponseWriter, r *http.Request) {
-		v, ok := h.view(w, r)
-		if !ok {
-			return
-		}
-		ref, key := state.DocRef(typ, chi.URLParam(r, "id")), chi.URLParam(r, "key")
-		if g := v.GapOn(ref, key); g != nil {
-			render.JSON(w, r, newGapResource(v.Product, g, nil))
-			return
-		}
-		notShowing(w, r, ref+"#"+key)
+func (h *ProductsHandler) GetGap(w http.ResponseWriter, r *http.Request) {
+	v, ok := h.view(w, r)
+	if !ok {
+		return
 	}
+	id := chi.URLParam(r, "id")
+	if g := v.Gap(id); g != nil {
+		render.JSON(w, r, newGapResource(v.Product, g, nil))
+		return
+	}
+	notShowing(w, r, state.DocRef(state.TypeGap, id))
+}
+
+// GetTradeoff returns one tradeoff.
+// docqet:implements capability:choices
+func (h *ProductsHandler) GetTradeoff(w http.ResponseWriter, r *http.Request) {
+	v, ok := h.view(w, r)
+	if !ok {
+		return
+	}
+	id := chi.URLParam(r, "id")
+	if t := v.Tradeoff(id); t != nil {
+		render.JSON(w, r, newTradeoffResource(v.Product, t))
+		return
+	}
+	notShowing(w, r, state.DocRef(state.TypeTradeoff, id))
+}
+
+// GetDecision returns one open decision.
+// docqet:implements capability:open-decisions
+func (h *ProductsHandler) GetDecision(w http.ResponseWriter, r *http.Request) {
+	v, ok := h.view(w, r)
+	if !ok {
+		return
+	}
+	id := chi.URLParam(r, "id")
+	if d := v.Decision(id); d != nil {
+		render.JSON(w, r, newDecisionResource(v.Product, d))
+		return
+	}
+	notShowing(w, r, state.DocRef(state.TypeDecision, id))
 }
 
 // ListRules lists the rules showing.
@@ -485,11 +512,11 @@ func (h *ProductsHandler) ListTradeoffs(w http.ResponseWriter, r *http.Request) 
 	}
 }
 
-// ListDecisions lists the open decisions showing, each with the doc it's on.
-// docqet:implements capability:readiness
+// ListDecisions lists the open decisions showing, riskiest first.
+// docqet:implements capability:readiness capability:open-decisions
 func (h *ProductsHandler) ListDecisions(w http.ResponseWriter, r *http.Request) {
 	if v, ok := h.view(w, r); ok {
-		writePage(w, r, newHeldDecisionResources(v.Product, v.ListDecisions()))
+		writePage(w, r, newDecisionResources(v.Product, v.ListDecisions()))
 	}
 }
 
@@ -570,8 +597,7 @@ func (h *ProductsHandler) fail(w http.ResponseWriter, r *http.Request, err error
 	}
 }
 
-// notShowing writes the 404 for a doc or gap, by reference, that isn't
-// showing.
+// notShowing writes the 404 for a doc, by reference, that isn't showing.
 func notShowing(w http.ResponseWriter, r *http.Request, ref string) {
 	writeError(w, r, http.StatusNotFound, ref+" isn't showing")
 }

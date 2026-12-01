@@ -5,6 +5,7 @@ import (
 	"slices"
 
 	"github.com/docqet/docqet/internal/combine"
+	"github.com/docqet/docqet/internal/state"
 )
 
 // RiskBand is a quarter of the exposure scale: how much the gaps and rated
@@ -48,7 +49,7 @@ type Exposure struct {
 type CapabilityExposure struct {
 	Capability *combine.Capability
 	Gap        *combine.Gap
-	Decision   *HeldDecision
+	Decision   *combine.Decision
 	Raw        float64
 	Most       float64
 	Weight     float64
@@ -60,11 +61,11 @@ type CapabilityExposure struct {
 func (c CapabilityExposure) Percent() float64 { return c.Raw / c.Most * 100 }
 
 // exposedTo is one gap or rated decision scored on a capability, by its
-// key: a gap's ID, or a decision's Key.
+// key: its reference.
 type exposedTo struct {
 	key      string
 	gap      *combine.Gap
-	decision *HeldDecision
+	decision *combine.Decision
 	on       RiskOn
 }
 
@@ -74,11 +75,11 @@ type exposedTo struct {
 func exposedOn(p *combine.Product, c *combine.Capability) []exposedTo {
 	var out []exposedTo
 	for _, g := range GapsOn(p, c) {
-		out = append(out, exposedTo{key: g.ID, gap: g, on: scoreOn(p, g, c)})
+		out = append(out, exposedTo{key: GapRef(g), gap: g, on: scoreOn(p, g, c)})
 	}
-	for _, h := range DecisionsOn(p, c) {
-		if h.Decision.Rated() {
-			out = append(out, exposedTo{key: h.Key(), decision: &h, on: scoreRatedOn(p, decisionRated(h.Decision), c)})
+	for _, d := range DecisionsOn(p, c) {
+		if d.Rated() {
+			out = append(out, exposedTo{key: state.DocRef(state.TypeDecision, d.ID), decision: d, on: scoreRatedOn(p, decisionRated(d), c)})
 		}
 	}
 	return out

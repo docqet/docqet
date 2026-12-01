@@ -15,19 +15,27 @@ export type Level = StabilityLevelId;
 export type CapabilityLevel = Level | null;
 
 /*
- * An open decision: a question nobody has answered yet, and a few words on
- * what it's about. Answering one deletes it, so every decision is open.
+ * Which side a gap, tradeoff or open decision is on, as its `kind` says:
+ * product, what someone using the product would notice, or technical, what
+ * only someone working on the code would.
  */
-export type Decision = {
-  /* Its key, unique among the gaps, tradeoffs and decisions of the doc it's on. */
-  id: string;
-  topic: string | null;
+export type OpenKind = "product" | "technical";
+
+/*
+ * An open decision: a question nobody has answered yet, a doc of its own,
+ * named in a few words, on one or more docs. Answering one deletes it, so
+ * every decision is open. Its description is empty: its question says what
+ * it is.
+ */
+export type Decision = Doc & {
+  kind: OpenKind;
+  /* The docs it's on, as references, such as `capability:room-booking`. */
+  on: string[];
   question: string;
   /*
    * What waits on its answer: expected outcomes, as `outcome:<quality>/<level>/<id>`,
-   * and gaps and tradeoffs, by ID, which combining makes its project's, as
-   * the docs' lists of them are. Missing from state written before it. It
-   * never gives the decision risk.
+   * and gaps and tradeoffs, as `gap:<id>` and `tradeoff:<id>`. It never
+   * gives the decision risk.
    */
   affects: string[];
   /*
@@ -47,18 +55,15 @@ export type Confusion = { concept: string | null; term: string | null; summary: 
 
 /*
  * The frontmatter fields that say something rather than link, so each is its
- * contribution's own, as its body is. Each type has some: open decisions on an
- * area, feature, capability, mechanism or component; a rule's why; what a
- * concept is confused with. A persona has none: what it needs is in its body.
- * Text values are Markdown.
+ * contribution's own, as its body is: a rule's why, and what a concept is
+ * confused with. The other types have none. Text values are Markdown.
  */
 export type Fields = {
-  decisions?: Decision[];
   why?: string | null;
   confusedWith?: Confusion[];
 };
 
-const FIELD_KEYS = ["decisions", "why", "confusedWith"] as const;
+const FIELD_KEYS = ["why", "confusedWith"] as const;
 
 /* Every text a contribution's fields hold, for search. */
 export function fieldsText(f: Fields): string {
@@ -115,6 +120,9 @@ export type Area = Doc & {
   features: string[];
   /* Every capability in those features. */
   capabilities: string[];
+  /* The tradeoffs and open decisions on it, by ID. */
+  tradeoffs: string[];
+  decisions: string[];
   /* 0 to 100, from its features, or null with none, as the server works it out. */
   maturity: number | null;
   band: Level | null;
@@ -132,8 +140,9 @@ export type Feature = Doc & {
   /* 0 to 100, from its capabilities, each once at its level in short, or null with none. */
   maturity: number | null;
   band: Level | null;
-  /* Its tradeoffs: capabilities we've decided never to build, as it declares them. */
+  /* Its tradeoffs, such as capabilities we've decided never to build, and the open decisions on it, by ID. */
   tradeoffs: string[];
+  decisions: string[];
   readiness: Readiness;
   exposure: Exposure;
 };
@@ -153,9 +162,10 @@ export type Capability = Doc & {
   feature: string | null;
   rules: string[];
   concepts: string[];
-  /* Its product gaps and tradeoffs, as it declares them. */
+  /* The product gaps, tradeoffs and open decisions on it, by ID. */
   gaps: string[];
   tradeoffs: string[];
+  decisions: string[];
   /* The mechanisms that apply to it and the components that list it, as `mechanism:<id>` or `component:<id>`, worked out from their `capabilities`. */
   builtBy: string[];
   /* The archetypes of the components that list it, by ID: what kinds of thing build it. */
@@ -197,8 +207,10 @@ export type TechnicalDoc = Doc & {
   capabilities: string[];
   /* The expected outcomes it meets for the capabilities it serves, as `outcome:<quality>/<level>/<id>`. */
   meets: string[];
+  /* The technical gaps, tradeoffs and open decisions on it, by ID. */
   gaps: string[];
   tradeoffs: string[];
+  decisions: string[];
   evidence: Evidence;
   /* What's at stake in its gaps, anywhere they show. */
   risk: RiskAcross<Gap>;
@@ -253,6 +265,8 @@ export type Persona = Doc & {
   features: string[];
   /* The initiatives that name it: whose work is for them. In none, it shows only when everything does. */
   initiatives: string[];
+  /* The open decisions on it, by ID. */
+  decisions: string[];
   /* What serves them: how mature, ready and exposed it is. */
   maturity: number | null;
   band: Level | null;
@@ -272,6 +286,8 @@ export type Problem = Doc & {
   capabilities: string[];
   /* The constraints that apply to it, each with what solving it respects it, as references: none means no part of its solution says it keeps to it. */
   constraints: { constraint: string; broad: boolean; respectedBy: string[]; unaddressed: boolean }[];
+  /* The open decisions on it, by ID. */
+  decisions: string[];
   /* What solves it: how mature, ready and exposed it is. */
   maturity: number | null;
   band: Level | null;
@@ -298,6 +314,8 @@ export type Constraint = Doc & {
   mechanisms: string[];
   /* The capabilities it bears on: those following its rules, and those its mechanisms apply to. */
   capabilities: string[];
+  /* The open decisions on it, by ID. */
+  decisions: string[];
   /* What it bears on: how mature, ready and exposed it is. */
   maturity: number | null;
   band: Level | null;
@@ -326,12 +344,6 @@ export type Initiative = Doc & {
 };
 
 /*
- * A known gap: something we intend to close, when and how we choose. On a
- * capability, it's what someone using the product would notice; on a mechanism
- * or component, what only someone working on the code would. Its ID is `<type>:<id>#<key>`, and the
- * part before `#` is what it's on.
- */
-/*
  * What a gap does to those it reaches when it bites, worst first: how severe it is, whoever it reaches.
  */
 export const IMPACTS = ["damaging", "blocking", "inconvenient", "negligible"] as const;
@@ -343,40 +355,44 @@ export type Likelihood = (typeof LIKELIHOODS)[number];
 export const REACHES = ["all", "most", "some", "few"] as const;
 export type Reach = (typeof REACHES)[number];
 
-export type Gap = {
-  id: string;
-  /* The project that declares it. */
-  project?: string;
+/*
+ * A known gap: something we intend to close, when and how we choose, a doc
+ * of its own, on one or more docs. Its name says what falls short, in a few
+ * words, and its description in a sentence or two. A product one is what
+ * someone using the product would notice; a technical one, on a mechanism or
+ * component, what only someone working on the code would.
+ */
+export type Gap = Doc & {
+  description: string;
+  kind: OpenKind;
+  /* The docs it's on, as references, such as `capability:room-booking`. */
+  on: string[];
   /*
    * What it falls short of: expected outcomes, as
-   * `outcome:<quality>/<level>/<id>`, and rules it doesn't hold to yet, as
-   * `rule:<id>`.
+   * `outcome:<quality>/<level>/<id>`, rules it doesn't hold to yet, as
+   * `rule:<id>`, and constraints, as `constraint:<id>`.
    */
   affects: string[];
   /* What it does to those it reaches when it bites, how likely it is to bite, and how many it would reach. */
   impact: Impact;
   likelihood: Likelihood;
   reach: Reach;
-  /* What falls short, in a few words, and in a sentence or two. */
-  name: string;
-  description: string;
   /* Where it shows in the code, from `docqet:gap` annotations. */
   places: EvidencePlace[];
   /* What's at stake in leaving it open, what it affects, and the open decisions that affect it. */
   risk: Risk;
   affected: Affected[];
-  decisions: HeldDecision[];
+  decisions: Decision[];
 };
 
-/* A tradeoff: what we chose, its benefit, and its drawback. On a capability, feature, mechanism or component; its ID is as a gap's. */
-export type Tradeoff = {
-  id: string;
-  project?: string;
+/* A tradeoff: what we chose, in a few words and a sentence or two, its benefit, and its drawback. A doc of its own, on one or more docs. */
+export type Tradeoff = Doc & {
+  description: string;
+  kind: OpenKind;
+  /* The docs it's on, as references. */
+  on: string[];
   /* The expected outcomes it falls short of on purpose, as `outcome:<quality>/<level>/<id>`. */
   affects: string[];
-  /* What we chose, in a few words, and in a sentence or two. */
-  name: string;
-  description: string;
   /* What we hope to get by choosing it, or null when it isn't written down. */
   benefit: string | null;
   /* What we give up or risk in return. */
@@ -384,7 +400,7 @@ export type Tradeoff = {
   /* The code it explains, from `docqet:tradeoff` annotations. */
   places: EvidencePlace[];
   affected: Affected[];
-  decisions: HeldDecision[];
+  decisions: Decision[];
 };
 
 /* The expected outcomes a gap, tradeoff or decision affects, as `outcome:<quality>/<level>/<id>`. */
@@ -393,11 +409,26 @@ export const outcomesAffected = (item: { affects: string[] }) => item.affects.fi
 /* The rules a gap affects, by ID. */
 export const rulesAffected = (gap: Gap) => gap.affects.filter((ref) => ref.startsWith("rule:")).map((ref) => ref.slice("rule:".length));
 
-/* What a gap or tradeoff is on: `capability:room-booking`, from `capability:room-booking#no-waitlist@hotel-bookings`. */
-export const subjectOf = (item: { id: string }) => {
-  const colon = item.id.indexOf(":");
-  return { type: item.id.slice(0, colon), id: item.id.slice(colon + 1, item.id.indexOf("#")) };
-};
+/* A reference's parts: `capability:room-booking` is the capability `room-booking`. */
+export const refParts = (ref: string) => ({ type: ref.slice(0, ref.indexOf(":")), id: ref.slice(ref.indexOf(":") + 1) });
+
+/* What a gap, tradeoff or decision is on, each as its type and ID. */
+export const onOf = (item: { on: string[] }) => item.on.map(refParts);
+
+/* A doc a gap, tradeoff or decision can be on, by its type and ID, or undefined when it isn't showing. */
+export function docOf(state: DocqetState, type: string, id: string): Doc | undefined {
+  const lists: Record<string, Doc[]> = {
+    area: state.areas,
+    feature: state.features,
+    capability: state.capabilities,
+    persona: state.personas,
+    problem: state.problems,
+    constraint: state.constraints,
+    mechanism: state.mechanisms,
+    component: state.components,
+  };
+  return find(lists[type] ?? [], id);
+}
 
 /*
  * The stability rubric: what each level generally means and expects, by
@@ -454,6 +485,7 @@ export type DocqetState = {
   components: TechnicalDoc[];
   gaps: Gap[];
   tradeoffs: Tradeoff[];
+  decisions: Decision[];
   findings: Finding[];
   /* The rubric, the same for every project: the first project's, or null if none has one. */
   rubric: Rubric | null;
@@ -681,20 +713,15 @@ export function expectedOutcome(rubric: Rubric | null, id: string): { outcome: E
 
 /* ——— What's open ——— */
 
-/* The open decisions a doc's contributions list, in order: all of them, since answering one deletes it. */
-export const openDecisions = (doc: Doc): Decision[] => doc.from.flatMap((f) => f.decisions ?? []);
-
-/* A doc that holds decisions, with its kind, as a decision's way back to where it was made. */
-export type DecisionHolder = { kind: "area" | "feature" | "capability" | "mechanism" | "component"; doc: Doc };
-
 /*
  * What a gap, tradeoff or decision affects, each found: an expected outcome,
- * with its quality; a rule; a gap; or a tradeoff. Anything that isn't there
- * is left out.
+ * with its quality; a rule; a constraint; a gap; or a tradeoff. Anything
+ * that isn't there is left out.
  */
 export type Affected =
   | { kind: "outcome"; outcome: ExpectedOutcome; quality: RubricQuality }
   | { kind: "rule"; rule: Rule }
+  | { kind: "constraint"; constraint: Constraint }
   | { kind: "gap"; gap: Gap }
   | { kind: "tradeoff"; tradeoff: Tradeoff };
 
@@ -704,38 +731,23 @@ export function affectedBy(state: DocqetState, item: { affects: string[] }): Aff
       const named = expectedOutcome(state.rubric, ref);
       return named ? [{ kind: "outcome", ...named }] : [];
     }
-    if (ref.startsWith("rule:")) {
-      const rule = find(state.rules, ref.slice("rule:".length));
+    const { type, id } = refParts(ref);
+    if (type === "rule") {
+      const rule = find(state.rules, id);
       return rule ? [{ kind: "rule", rule }] : [];
     }
-    const gap = state.gaps.find((g) => g.id === ref);
-    if (gap) return [{ kind: "gap", gap }];
-    const tradeoff = state.tradeoffs.find((t) => t.id === ref);
+    if (type === "constraint") {
+      const constraint = find(state.constraints, id);
+      return constraint ? [{ kind: "constraint", constraint }] : [];
+    }
+    if (type === "gap") {
+      const gap = find(state.gaps, id);
+      return gap ? [{ kind: "gap", gap }] : [];
+    }
+    const tradeoff = type === "tradeoff" ? find(state.tradeoffs, id) : undefined;
     return tradeoff ? [{ kind: "tradeoff", tradeoff }] : [];
   });
 }
-
-/* An open decision, with the doc it's held on. */
-export type HeldDecision = { decision: Decision; on: DecisionHolder };
-
-/* Every doc showing that can hold decisions, with its kind. */
-export const decisionHolders = (state: DocqetState): DecisionHolder[] => [
-  ...state.areas.map((doc) => ({ kind: "area" as const, doc })),
-  ...state.features.map((doc) => ({ kind: "feature" as const, doc })),
-  ...state.capabilities.map((doc) => ({ kind: "capability" as const, doc })),
-  ...state.mechanisms.map((doc) => ({ kind: "mechanism" as const, doc })),
-  ...state.components.map((doc) => ({ kind: "component" as const, doc })),
-];
-
-/* Every open decision showing, each with the doc it's held on, in the order the docs list them. */
-export const heldDecisions = (state: DocqetState): HeldDecision[] =>
-  decisionHolders(state).flatMap((on) => openDecisions(on.doc).map((decision) => ({ decision, on })));
-
-/* A decision's ID, as the server's: the doc it's on and its key, such as `capability:waitlist#who-goes-first`. */
-export const decisionKey = ({ decision, on }: HeldDecision) => `${on.kind}:${on.doc.id}#${decision.id}`;
-
-/* The open decision a key names, or undefined when there's none showing. */
-export const findDecision = (state: DocqetState, key: string): HeldDecision | undefined => heldDecisions(state).find((h) => decisionKey(h) === key);
 
 /* The concept a link names. */
 export const conceptLinked = (state: DocqetState, link: string): Concept | undefined => find(state.concepts, link);
@@ -762,9 +774,10 @@ export type TechnicalGap = { gap: Gap; on: TechnicalDoc };
  */
 export type Open = { decisions: Decision[]; gaps: Gap[]; technical: TechnicalGap[] };
 
-/* Gaps or tradeoffs by ID, in the order given. */
-export const gapsById = (state: DocqetState, ids: string[]) => ids.flatMap((id) => state.gaps.find((g) => g.id === id) ?? []);
-export const tradeoffsById = (state: DocqetState, ids: string[]) => ids.flatMap((id) => state.tradeoffs.find((t) => t.id === id) ?? []);
+/* Gaps, tradeoffs or open decisions by ID, in the order given, leaving out any not showing. */
+export const gapsById = (state: DocqetState, ids: string[]) => ids.flatMap((id) => find(state.gaps, id) ?? []);
+export const tradeoffsById = (state: DocqetState, ids: string[]) => ids.flatMap((id) => find(state.tradeoffs, id) ?? []);
+export const decisionsById = (state: DocqetState, ids: string[]) => ids.flatMap((id) => find(state.decisions, id) ?? []);
 
 /* A mechanism or component by its `mechanism:<id>` or `component:<id>` reference. */
 export function technicalDoc(state: DocqetState, ref: string): TechnicalDoc | undefined {
@@ -854,7 +867,7 @@ export type Step = {
   feature: Feature | null;
   area: Area | null;
   gap: Gap | null;
-  decision: HeldDecision | null;
+  decision: Decision | null;
   /* Closing or answering several: each of them on its own. Empty for the others. */
   steps: Step[];
   capabilities: Capability[];
@@ -1000,7 +1013,7 @@ export type Exposure = {
 export type ExposedTo = {
   capability: Capability;
   gap: Gap | null;
-  decision: HeldDecision | null;
+  decision: Decision | null;
   raw: number;
   most: number;
   percent: number;
@@ -1101,14 +1114,17 @@ export function pageInUrl(): PageAt | null {
   return null;
 }
 
-/* Gaps or tradeoffs grouped by what they're on, in the order they come, so a list in risk order gives groups with the riskiest first. */
-export function bySubject<T extends { id: string }>(items: T[]): { type: string; id: string; items: T[] }[] {
+/*
+ * Gaps, tradeoffs or decisions grouped by what they're on, in the order they
+ * come, so a list in risk order gives groups with the riskiest first. One on
+ * several docs falls in each of their groups.
+ */
+export function byOn<T extends { on: string[] }>(items: T[]): { type: string; id: string; items: T[] }[] {
   const groups = new Map<string, { type: string; id: string; items: T[] }>();
-  for (const item of items) {
-    const on = subjectOf(item);
-    const key = `${on.type}:${on.id}`;
-    if (!groups.has(key)) groups.set(key, { ...on, items: [] });
-    groups.get(key)!.items.push(item);
-  }
+  for (const item of items)
+    for (const ref of item.on) {
+      if (!groups.has(ref)) groups.set(ref, { ...refParts(ref), items: [] });
+      groups.get(ref)!.items.push(item);
+    }
   return [...groups.values()];
 }

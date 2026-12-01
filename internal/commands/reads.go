@@ -119,29 +119,12 @@ func projectName(p *combine.Product, id string) string {
 	return id
 }
 
-// declared is a gap's or tradeoff's ID as it's declared and written in an
-// annotation, without the @<project> combining adds.
-func declared(id string) string {
-	hash := strings.Index(id, "#")
-	if i := strings.LastIndex(id, "@"); hash >= 0 && i > hash {
-		return id[:i]
-	}
-	return id
-}
-
-// keyOf is a gap's or tradeoff's key: what follows # in its ID.
-func keyOf(id string) string {
-	id = declared(id)
-	if _, after, ok := strings.Cut(id, "#"); ok {
-		return after
-	}
-	return id
-}
-
-// gapView is a gap as reads show it.
+// gapView is a gap as reads show it, by its reference.
 type gapView struct {
 	ID          string        `json:"id"`
 	Name        string        `json:"name"`
+	Kind        string        `json:"kind"`
+	On          []string      `json:"on"`
 	Impact      string        `json:"impact"`
 	Likelihood  string        `json:"likelihood"`
 	Reach       string        `json:"reach"`
@@ -155,8 +138,8 @@ type gapView struct {
 func gapViewOf(p *combine.Product, g *combine.Gap) gapView {
 	r := derive.RiskOf(p, g)
 	return gapView{
-		ID: declared(g.ID), Name: g.Name, Impact: g.Impact, Likelihood: r.Likelihood, Reach: r.Reach,
-		Affects: declaredAll(g.Affects), Risk: r.Score, Verdict: string(r.Verdict),
+		ID: derive.GapRef(g), Name: g.Name, Kind: g.Kind, On: g.On, Impact: g.Impact, Likelihood: r.Likelihood, Reach: r.Reach,
+		Affects: g.Affects, Risk: r.Score, Verdict: string(r.Verdict),
 		Description: g.Description, Places: placesOf(g.Places),
 	}
 }
@@ -171,10 +154,12 @@ func (g gapView) riskText() string {
 	return fmt.Sprintf("risk %d (%s)", g.Risk, g.Verdict)
 }
 
-// tradeoffView is a tradeoff as reads show it.
+// tradeoffView is a tradeoff as reads show it, by its reference.
 type tradeoffView struct {
 	ID          string        `json:"id"`
 	Name        string        `json:"name"`
+	Kind        string        `json:"kind"`
+	On          []string      `json:"on"`
 	Affects     []string      `json:"affects"`
 	Description string        `json:"description,omitempty"`
 	Benefit     *string       `json:"benefit,omitempty"`
@@ -184,17 +169,9 @@ type tradeoffView struct {
 
 func tradeoffViewOf(t *combine.Tradeoff) tradeoffView {
 	return tradeoffView{
-		ID: declared(t.ID), Name: t.Name, Affects: declaredAll(t.Affects), Description: t.Description,
+		ID: derive.TradeoffRef(t), Name: t.Name, Kind: t.Kind, On: t.On, Affects: t.Affects, Description: t.Description,
 		Benefit: t.Benefit, Drawback: t.Drawback, Places: placesOf(t.Places),
 	}
-}
-
-func declaredAll(ids []string) []string {
-	out := make([]string, len(ids))
-	for i, id := range ids {
-		out[i] = declared(id)
-	}
-	return out
 }
 
 func placesOf(places []combine.Place) []state.Place {
@@ -205,12 +182,13 @@ func placesOf(places []combine.Place) []state.Place {
 	return out
 }
 
-// decisionView is an open decision as reads show it, by its key, with its ratings when
-// it's rated, and, where it's shown with the doc it's on, its risk.
+// decisionView is an open decision as reads show it, by its reference, with
+// its ratings and risk when it's rated.
 type decisionView struct {
 	ID         string   `json:"id"`
-	On         string   `json:"on,omitempty"`
-	Topic      *string  `json:"topic"`
+	Name       string   `json:"name"`
+	Kind       string   `json:"kind"`
+	On         []string `json:"on"`
 	Question   string   `json:"question"`
 	Affects    []string `json:"affects"`
 	Impact     *string  `json:"impact"`
@@ -220,25 +198,23 @@ type decisionView struct {
 	Verdict    string   `json:"verdict,omitempty"`
 }
 
-func decisionViews(on string, ds []state.Decision) []decisionView {
-	out := []decisionView{}
-	for _, d := range ds {
-		out = append(out, decisionView{
-			ID: d.ID, On: on, Topic: d.Topic, Question: d.Question, Affects: declaredAll(d.Affects),
-			Impact: d.Impact, Likelihood: d.Likelihood, Reach: d.Reach,
-		})
+func decisionViewOf(p *combine.Product, d *combine.Decision) decisionView {
+	v := decisionView{
+		ID: state.DocRef(state.TypeDecision, d.ID), Name: d.Name, Kind: d.Kind, On: d.On, Question: d.Question, Affects: d.Affects,
+		Impact: d.Impact, Likelihood: d.Likelihood, Reach: d.Reach,
 	}
-	return out
-}
-
-// heldDecisionView is an open decision with the doc it's on, and its risk
-// when it's rated.
-func heldDecisionView(p *combine.Product, h derive.HeldDecision) decisionView {
-	v := decisionViews(h.Kind+":"+h.Doc.ID, []state.Decision{h.Decision})[0]
-	if r := derive.DecisionRiskOf(p, h); r != nil {
+	if r := derive.DecisionRiskOf(p, d); r != nil {
 		v.Risk, v.Verdict = &r.Score, string(r.Verdict)
 	}
 	return v
+}
+
+func decisionViews(p *combine.Product, ds []*combine.Decision) []decisionView {
+	out := []decisionView{}
+	for _, d := range ds {
+		out = append(out, decisionViewOf(p, d))
+	}
+	return out
 }
 
 // ratingsText is a rated decision's ratings and risk in a few words, or ""
@@ -263,7 +239,7 @@ func oneLine(text string, n int) string {
 	return text
 }
 
-// gapsOf returns the gaps with the given combined IDs, riskiest first.
+// gapsOf returns the gaps with the given IDs, riskiest first.
 func gapsOf(p *combine.Product, ids []string) []*combine.Gap {
 	var gaps []*combine.Gap
 	for _, id := range ids {
@@ -274,7 +250,7 @@ func gapsOf(p *combine.Product, ids []string) []*combine.Gap {
 	return derive.InRiskOrder(p, gaps, func(g *combine.Gap) *combine.Gap { return g })
 }
 
-// tradeoffsOf returns the tradeoffs with the given combined IDs.
+// tradeoffsOf returns the tradeoffs with the given IDs.
 func tradeoffsOf(p *combine.Product, ids []string) []*combine.Tradeoff {
 	var out []*combine.Tradeoff
 	for _, id := range ids {
@@ -283,15 +259,4 @@ func tradeoffsOf(p *combine.Product, ids []string) []*combine.Tradeoff {
 		}
 	}
 	return out
-}
-
-// tradeoffOn returns the tradeoff with key on the doc ref names, or nil.
-func tradeoffOn(p *combine.Product, ref, key string) *combine.Tradeoff {
-	prefix := ref + "#" + key + "@"
-	for _, t := range p.Tradeoffs {
-		if strings.HasPrefix(t.ID, prefix) {
-			return t
-		}
-	}
-	return nil
 }

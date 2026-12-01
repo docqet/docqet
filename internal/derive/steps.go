@@ -53,7 +53,7 @@ type Step struct {
 	Feature      *combine.Feature
 	Area         *combine.Area
 	Gap          *combine.Gap
-	Decision     *HeldDecision
+	Decision     *combine.Decision
 	Steps        []Step
 	Capabilities []*combine.Capability
 	Readiness    float64

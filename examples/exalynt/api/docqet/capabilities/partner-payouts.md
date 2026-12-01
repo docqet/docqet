@@ -65,21 +65,6 @@ follows:
   - rule:exalynt-bears-partnership-earnings
   - rule:partners-see-only-their-partnerships-earnings
 uses: [concept:payout, concept:partnership]
-tradeoffs:
-  - id: pre-production-payouts-say-paid
-    name: Pre-production payouts left saying Paid
-    description: >-
-      Payouts released before production sent money through the payments
-      partner are left saying Paid.
-    drawback: They say Paid, though nothing was sent.
-  - id: paid-means-reached-the-balance
-    name: Paid means in the balance, not the bank
-    description: >-
-      Paid means the money has reached the partnership's balance with the
-      payments partner, not its bank.
-    drawback: >-
-      The payments partner pays it on to the bank itself, usually within a
-      couple of days.
 ---
 
 ## Includes

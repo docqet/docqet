@@ -77,7 +77,7 @@ export function CapabilityPage({ capability, route, ...go }: DocPageProps & { ca
   const on = builtOn(state, capability);
   const places = capability.evidence.implements.length + capability.evidence.verifies.length;
   const readiness = capability.readiness;
-  const open = openAcross([capability], readiness);
+  const open = openAcross(state, [capability], readiness);
   const tradeoffs = capability.tradeoffs.length;
   const notHeld = rules.filter((r) => capability.ruleStandings[r.id] === "gap").length;
   /* What would make it more ready: the step that would add most, and nothing asked of a draft. */

@@ -3,7 +3,7 @@ import Box from "@mui/material/Box";
 import { LeftCounts } from "./left/LeftMark";
 import { linkButtonSx } from "./markdown/Markdown";
 import { RowBody, rowSx } from "./Personas";
-import { openDecisions, pageHref, type TechnicalDoc, type DocqetState } from "../state";
+import { pageHref, type TechnicalDoc, type DocqetState } from "../state";
 import { TECHNICAL_NAMES } from "./names";
 
 /*
@@ -42,7 +42,7 @@ export function TechnicalRows({ docs, newTab = false }: { state: DocqetState; do
                 <LeftCounts
                   lead={TECHNICAL_NAMES[e.kind].one}
                   counts={[
-                    ["decision", openDecisions(e).length],
+                    ["decision", e.decisions.length],
                     ["technical-gap", e.gaps.length],
                     ["tradeoff", e.tradeoffs.length],
                   ]}

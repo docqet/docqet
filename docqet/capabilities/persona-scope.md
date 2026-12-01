@@ -9,24 +9,6 @@ description: >-
 stability: prototype
 within: feature:where-it-stands
 uses: [concept:persona, concept:problem, concept:initiative]
-gaps:
-  - id: not-in-the-cli
-    name: The command can't narrow by persona
-    impact: inconvenient
-    likelihood: certain
-    reach: few
-    description: >-
-      Only the UI and the API narrow everything to what serves some
-      personas. The command's reads can't, so what someone sees there and
-      in a terminal can differ.
-decisions:
-  - id: how-much-of-a-capability-counts-for-a-persona
-    topic: How much of a capability counts for a persona
-    question: >-
-      A capability that solves one of a persona's problems and another
-      persona's too stays whole, with all its gaps, even those only the
-      other persona would feel. Should it, or should what serves a persona
-      count only what bears on their problems?
 ---
 
 A capability stays when it solves a problem one of the personas chosen

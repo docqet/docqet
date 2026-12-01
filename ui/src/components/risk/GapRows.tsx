@@ -1,14 +1,12 @@
-import type { ReactNode } from "react";
-import BoltOutlinedIcon from "@mui/icons-material/BoltOutlined";
 import Box from "@mui/material/Box";
 import type { Theme } from "@mui/material/styles";
 import type { SystemStyleObject } from "@mui/system";
-import { AreaIcon } from "../names";
 import { Excerpt, plainText } from "../markdown/Markdown";
 import { LeftMark, gapKind } from "../left/LeftMark";
 import Tooltip from "@mui/material/Tooltip";
 import { docHref } from "../../routes";
-import { VERDICTS, find, subjectOf, technicalDoc, type DocqetState, type Gap, type Risk, type RiskAcross, type TechnicalDoc } from "../../state";
+import { OnLinks, SubjectLink } from "../SubjectLink";
+import { VERDICTS, capabilitiesById, onOf, type Doc, type DocqetState, type Gap, type Risk, type RiskAcross, type TechnicalDoc } from "../../state";
 import { GapRiskMark, RiskBars, RiskScore, VERDICT_NAMES, riskScoreSx } from "./RiskScore";
 import { InitiativeTags } from "../Initiatives";
 import { Count } from "../shell/layout";
@@ -66,7 +64,7 @@ export const onSx: SystemStyleObject<Theme> = {
  * no part of its risk shows alone. Grouped by risk, worst first: the
  * unacceptable and tolerable are open, the acceptable folded, with how many
  * each holds. Each line is what the gap says, cut to one line, which opens
- * the gap's own page, and what it's on, unless that's the page it's shown on
+ * the gap's own page, and the docs it's on, less the page it's shown on
  * (`here`). Product and technical gaps are told apart by a word, quietly.
  *
  * `grouped={false}` lists them as given, for a short list such as the
@@ -82,7 +80,7 @@ export function GapRows({
 }: {
   state: DocqetState;
   rows: GapRow[];
-  here?: { id: string };
+  here?: Doc;
   grouped?: boolean;
   allOpen?: boolean;
 }) {
@@ -152,7 +150,7 @@ export function GapRows({
   );
 }
 
-function GapLine({ state, row, risk, here, flat = false }: { state: DocqetState; row: GapRow; risk: Risk; here?: { id: string }; flat?: boolean }) {
+function GapLine({ state, row, risk, here, flat = false }: { state: DocqetState; row: GapRow; risk: Risk; here?: Doc; flat?: boolean }) {
   const { gap } = row;
   const technical = gapKind(gap) === "technical-gap";
   return (
@@ -167,47 +165,28 @@ function GapLine({ state, row, risk, here, flat = false }: { state: DocqetState;
         </Box>
       </Tooltip>
       <Box component="span" sx={onSx}>
-        {onLink(state, row, here)}
+        {/* A technical gap under a capability is named by what it's built on that the gap is on. */}
+        {row.on ? (
+          row.on === here ? null : (
+            <SubjectLink state={state} type={row.on.kind} id={row.on.id} quiet />
+          )
+        ) : (
+          <OnLinks state={state} on={gap.on} here={here} quiet />
+        )}
         <GapInitiatives state={state} gap={gap} />
       </Box>
     </Box>
   );
 }
 
-/* The initiatives a product gap's capability is part of, at the right under what it's on. A technical gap shows on too many capabilities to say. */
+/* The initiatives the capabilities a product gap is on are part of, at the right under what it's on. A technical gap shows on too many capabilities to say. */
 export function GapInitiatives({ state, gap }: { state: DocqetState; gap: Gap }) {
-  const { type, id } = subjectOf(gap);
-  const capability = type === "capability" ? find(state.capabilities, id) : undefined;
-  return capability ? <InitiativeTags state={state} ids={capability.initiatives} block end /> : null;
-}
-
-/* What a gap is on, as a link, unless it's the page it's shown on. */
-function onLink(state: DocqetState, { gap, on }: GapRow, here?: { id: string }): ReactNode {
-  const { type, id } = subjectOf(gap);
-  if (here && id === here.id) return null;
-  if (on || type === "mechanism" || type === "component") {
-    const doc = on ?? technicalDoc(state, `${type}:${id}`);
-    return doc ? <a href={docHref(doc.kind, doc.id)}>{doc.name}</a> : null;
-  }
-  if (type === "capability") {
-    const c = find(state.capabilities, id);
-    return c ? (
-      <a href={docHref("capability", c.id)}>
-        <BoltOutlinedIcon sx={{ fontSize: 13, color: "primary.main" }} />
-        {c.name}
-      </a>
-    ) : null;
-  }
-  if (type === "area") {
-    const d = find(state.areas, id);
-    return d ? (
-      <a href={docHref("area", d.id)}>
-        <AreaIcon size={13} />
-        {d.name}
-      </a>
-    ) : null;
-  }
-  return null;
+  const capabilities = capabilitiesById(
+    state,
+    onOf(gap).flatMap(({ type, id }) => (type === "capability" ? [id] : [])),
+  );
+  const ids = [...new Set(capabilities.flatMap((c) => c.initiatives))];
+  return ids.length ? <InitiativeTags state={state} ids={ids} block end /> : null;
 }
 
 /*

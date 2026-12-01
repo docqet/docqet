@@ -13,9 +13,4 @@ follows:
   - rule:no-double-booking
   - rule:minimum-stay
 uses: [concept:booking]
-decisions:
-  - id: one-booking-or-many
-    question: >-
-      Do groups want one booking with many rooms, or many bookings linked
-      together?
 ---

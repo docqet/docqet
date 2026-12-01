@@ -8,7 +8,7 @@ import { LeftLabel } from "../../components/left/LeftMark";
 import { TradeoffRows } from "../../components/TradeoffRows";
 import { GapRows } from "../../components/risk/GapRows";
 import { VERDICT_NAMES, verdictCounts } from "../../components/risk/RiskScore";
-import { expectedOutcome, gapsById, inRiskOrder, openDecisions, find, tradeoffsById, type Capability, type DocqetState, type TechnicalDoc } from "../../state";
+import { decisionsById, expectedOutcome, gapsById, inRiskOrder, find, tradeoffsById, type Capability, type DocqetState, type TechnicalDoc } from "../../state";
 import { docHref, type Route } from "../../routes";
 import { Section, Stat, Tabs, currentTab, type TabDef } from "../../components/shell/layout";
 import { Crumb, DocHeader, DocView, SectionCrumb, TrailSep, docGo, cardSx, tabHref, tagSx, type DocGo, type DocPageProps } from "../../components/doc/DocPage";
@@ -22,7 +22,8 @@ import {
   relatedInitiatives,
   relatedTechnical,
 } from "../../components/doc/Related";
-import { OpenDecisions, openTotal, type OpenHere } from "../../components/doc/Open";
+import { openTotal, type OpenHere } from "../../components/doc/Open";
+import { DecisionList } from "../../components/Fields";
 import { EvidencePair } from "../../components/doc/EvidencePair";
 import { Missing } from "../../components/doc/Missing";
 
@@ -181,7 +182,7 @@ export function TechnicalPage({ doc, route, ...go }: DocPageProps & { doc: Techn
 function OpenGapsStat({ open, capabilities, href }: { open: OpenHere; capabilities: Capability[]; href?: string }) {
   const n = open.gaps.length;
   const verdicts = gapVerdicts(open);
-  const decisions = open.decisions ? `${open.decisions} open decision${open.decisions === 1 ? "" : "s"}` : null;
+  const decisions = open.decisions.length ? `${open.decisions.length} open decision${open.decisions.length === 1 ? "" : "s"}` : null;
   const started = capabilities.some((c) => c.stability);
   return (
     <Stat
@@ -213,17 +214,17 @@ function gapVerdicts(open: OpenHere): string | null {
  */
 function OpenOnTechnical({ doc, open, ...go }: DocGo & { doc: TechnicalDoc; open: OpenHere }) {
   const { state } = go;
-  const both = open.decisions > 0 && open.gaps.length > 0;
+  const both = open.decisions.length > 0 && open.gaps.length > 0;
   return (
     <>
-      {open.decisions ? (
+      {open.decisions.length ? (
         <Section
           title={<LeftLabel kind="decision" size={16} />}
-          count={both ? open.decisions : undefined}
+          count={both ? open.decisions.length : undefined}
           note="Questions not settled yet: each answer changes what's intended."
         >
           <Box sx={cardSx}>
-            <OpenDecisions {...go} holder={{ kind: doc.kind, doc }} />
+            <DecisionList decisions={open.decisions} here={doc} go={go} />
           </Box>
         </Section>
       ) : null}
@@ -276,10 +277,8 @@ function WithinTrail({ state, doc }: { state: DocqetState; doc: TechnicalDoc }) 
 
 /* What's open about a mechanism or component: its own open decisions and technical gaps. */
 function openOnTechnical(state: DocqetState, doc: TechnicalDoc): OpenHere {
-  const decisions = openDecisions(doc).length;
   return {
-    holders: decisions ? [{ kind: doc.kind, doc }] : [],
-    decisions,
+    decisions: decisionsById(state, doc.decisions),
     gaps: inRiskOrder(gapsById(state, doc.gaps), (g) => g).map((gap) => ({ gap })),
     risk: doc.risk,
   };

@@ -13,10 +13,6 @@ follows:
   - rule:deposit-counts-towards-the-bill
   - rule:card-numbers-are-never-kept
 uses: [concept:payment, concept:bill]
-decisions:
-  - id: long-stays
-    topic: Long stays
-    question: Is a week's stay still secured by one night's deposit?
 ---
 
 ## Includes

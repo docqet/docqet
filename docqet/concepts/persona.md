@@ -27,9 +27,13 @@ can share it and capabilities can link to it.
   solves it, serves both.
 - **What it relates to is worked out from links to it**: its problems, the
   capabilities solving them, the features they're in, the areas those are
-  in, the [initiatives](initiative.md) whose work is for them, and the gaps
-  and open decisions on those capabilities. Nobody lists them on the
-  persona, and technical gaps aren't shown for them.
+  in, the [initiatives](initiative.md) whose work is for them, the gaps and
+  open decisions on those capabilities, and the open decisions on the persona
+  itself. Nobody lists them on the persona, and technical gaps aren't shown
+  for them.
+- **An [open decision](open-decision.md) can be on it**, about who they are
+  or what they need, but never a gap or a tradeoff: the problem space isn't
+  built or chosen, so nothing in it falls short or is decided on purpose.
 - **It's one across the product.** People work across the parts of the
   business, so a persona is written once, not per area, and projects that
   serve the same people share its ID.

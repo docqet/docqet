@@ -19,10 +19,11 @@ can be fixed.
 What should agree, so that a difference is a contradiction:
 
 - **Any doc's name or description**, in every project that declares it, a
-  persona's role or title, a constraint's source, and a
-  rule's body, since that's the rule in full. What else each contribution
+  persona's role or title, a constraint's source, a rule's body, since
+  that's the rule in full, and a gap's, tradeoff's or decision's kind,
+  question, ratings, benefit and drawback, since those say what it is. What else each contribution
   says is its own: its body, and its frontmatter fields that aren't links,
-  such as `decisions` or a rule's `why`. Those are shown side by side,
+  such as a rule's `why`. Those are shown side by side,
   labelled with their project.
 - **Which area a feature is in.**
 - **Which feature a capability is in.** A capability in two features is an

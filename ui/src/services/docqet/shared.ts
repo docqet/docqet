@@ -11,7 +11,7 @@ export type ExposureResource = {
 export type ExposedToResource = {
   capability: string;
   gap: string | null;
-  decision: HeldDecisionResource | null;
+  decision: DecisionResource | null;
   raw: number;
   most: number;
   percent: number;
@@ -45,18 +45,22 @@ export type RiskResource = {
   spread: { score: number; capabilities: number }[];
   on: RiskOnResource[];
 };
-/* An open decision, with its ratings, all null when it isn't rated. */
-export type DecisionResource = {
-  id: string;
-  topic: string | null;
+/*
+ * An open decision, a doc of its own: its kind, the docs it's on, as
+ * references, its question, and its ratings and risk, all null when it isn't
+ * rated. Its description is always empty: its question says what it is.
+ */
+export type DecisionResource = DocResource & {
+  kind: "product" | "technical";
+  on: string[];
   question: string;
   affects: string[];
-  impact?: string | null;
-  likelihood?: string | null;
-  reach?: string | null;
+  impact: string | null;
+  likelihood: string | null;
+  reach: string | null;
+  risk: RiskResource | null;
+  affected: AffectedResource[];
 };
-/* An open decision, with the doc it's on and its risk: null when it isn't rated. */
-export type HeldDecisionResource = DecisionResource & { on: string; risk: RiskResource | null };
 /* Something that would raise a readiness: promoting a capability, or every capability in a feature or an area, closing a gap, or answering a rated decision. */
 export type StepResource = {
   kind: "promote" | "promote-feature" | "promote-area" | "close" | "answer" | "close-several" | "answer-several";
@@ -66,7 +70,7 @@ export type StepResource = {
   feature: string | null;
   area: string | null;
   gap: string | null;
-  decision: HeldDecisionResource | null;
+  decision: DecisionResource | null;
   /* For closing or answering several at once, each on its own. */
   steps: StepResource[] | null;
   capabilities: string[];
@@ -110,7 +114,6 @@ export type ContributionResource = {
   body: string;
   role?: string | null;
   title?: string | null;
-  decisions?: DecisionResource[];
   why?: string | null;
   confusedWith?: { concept: string | null; term: string | null; summary: string }[];
 };
@@ -126,8 +129,8 @@ export type DocResource = {
   body: string;
   from: ContributionResource[];
 };
-/* What a gap or tradeoff affects, as the server resolves it. */
-export type AffectedResource = { kind: "outcome" | "rule" | "gap" | "tradeoff"; ref: string; quality?: string };
+/* What a gap, tradeoff or decision affects, as the server resolves it: `ref` is a reference, such as `gap:x`, or an outcome's. */
+export type AffectedResource = { kind: "outcome" | "rule" | "constraint" | "gap" | "tradeoff"; ref: string; quality?: string };
 /* A mechanism or a component, which share one shape. */
 export type TechnicalResource = DocResource & {
   kind: "mechanism" | "component";
@@ -142,8 +145,10 @@ export type TechnicalResource = DocResource & {
   parts: string[];
   capabilities: string[];
   meets: string[];
+  /* The gaps, tradeoffs and open decisions on it, by ID. */
   gaps: string[];
   tradeoffs: string[];
+  decisions: string[];
   evidence: EvidenceResource;
   risk: RiskSummaryResource;
 };

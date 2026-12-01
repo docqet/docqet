@@ -19,7 +19,7 @@ export function post(bill: Bill, line: Line): void {
 }
 
 // docqet:implements rule:charges-are-never-changed
-// docqet:gap component:ledger#corrections-of-corrections-untested
+// docqet:gap gap:corrections-of-corrections-untested
 export function correct(bill: Bill, line: Line, id: string, businessDay: string): void {
   post(bill, {
     id,
@@ -31,7 +31,7 @@ export function correct(bill: Bill, line: Line, id: string, businessDay: string)
   });
 }
 
-// docqet:tradeoff component:ledger#balance-worked-out-on-read
+// docqet:tradeoff tradeoff:balance-worked-out-on-read
 export function balance(bill: Bill): number {
   return bill.lines.reduce((sum, line) => sum + line.amount, 0);
 }

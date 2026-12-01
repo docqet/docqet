@@ -39,7 +39,7 @@ tells it nothing:
 
 ```text
 docqet.yaml                    → the project's ID and name
-**/*.md with `docqet:`         → docs, links, levels, gaps, tradeoffs
+**/*.md with `docqet:`         → docs, links, levels
 src/**, test/**, db/**, ...    → annotations
                                ⇒ .docqet/state.json
 ```

@@ -4,7 +4,8 @@ import type { Theme } from "@mui/material/styles";
 import type { SystemStyleObject } from "@mui/system";
 import { useMemo } from "react";
 import { Maturity } from "../../components/maturity/Maturity";
-import { NAMES, TECHNICAL_NAMES, plural } from "../../components/names";
+import { plural } from "../../components/names";
+import { KIND_NAMES } from "../../components/doc/DocPage";
 import { StabilitySpread } from "../../components/stability/StabilitySpread";
 import { ExposureStat, MaturityStat } from "../../components/indexParts";
 import { ExposureMark } from "../../components/risk/RiskScore";
@@ -17,7 +18,7 @@ import { MATURITY_BANDS } from "../../components/maturity/maturity";
 import { GapRiskMark } from "../../components/risk/RiskScore";
 import { STABILITY, STABILITY_LEVEL_IDS, levelColor } from "../../components/stability/stability";
 import { Term } from "../../components/term/Term";
-import { docHref, sectionHref, type Route } from "../../routes";
+import { docHref, sectionHref, type DocKind, type Route } from "../../routes";
 import { Empty, PageHeader, Section, Stat, View } from "../../components/shell/layout";
 import {
   areaCapabilities,
@@ -27,9 +28,8 @@ import {
   readyShare,
   startedOf,
   inRiskOrder,
-  openDecisions,
-  subjectOf,
-  technicalDoc,
+  docOf,
+  onOf,
   type CapabilityLevel,
   type Area,
   type DocqetState,
@@ -85,10 +85,7 @@ export default function OverviewPage({ state }: { state: DocqetState; route: Rou
   const failing = failingFindings(state).length;
   const advisory = state.findings.length - failing;
   const riskiest = useMemo(() => inRiskOrder(state.gaps, (g) => g).slice(0, 5), [state]);
-  const decisions = [...state.areas, ...state.features, ...state.capabilities, ...state.mechanisms, ...state.components].reduce(
-    (n, doc) => n + openDecisions(doc).length,
-    0,
-  );
+  const decisions = state.decisions.length;
 
   return (
     <View title={name}>
@@ -402,32 +399,20 @@ const onSx: SystemStyleObject<Theme> = {
   "&:hover": { color: "primary.main" },
 };
 
-/* What a gap is on, with its kind's icon and a link to its page: a capability, feature, mechanism or component. */
+/* What a gap is on, each doc with its kind's icon and a link to its page. */
 function GapOn({ state, gap }: { state: DocqetState; gap: Gap }) {
-  const { type, id } = subjectOf(gap);
-  if (type === "mechanism" || type === "component") {
-    const doc = technicalDoc(state, `${type}:${id}`);
-    return (
-      <Box component="a" href={docHref(type, id)} sx={onSx}>
-        {TECHNICAL_NAMES[type].icon}
-        <Box component="span" sx={ellipsisSx}>
-          {doc?.name ?? id}
+  return (
+    <>
+      {onOf(gap).map(({ type, id }) => (
+        <Box component="a" key={`${type}:${id}`} href={docHref(type as DocKind, id)} sx={onSx}>
+          {KIND_NAMES[type as keyof typeof KIND_NAMES]?.icon}
+          <Box component="span" sx={ellipsisSx}>
+            {docOf(state, type, id)?.name ?? id}
+          </Box>
         </Box>
-      </Box>
-    );
-  }
-  if (type === "capability" || type === "feature") {
-    const doc = type === "capability" ? find(state.capabilities, id) : find(state.features, id);
-    return (
-      <Box component="a" href={docHref(type, id)} sx={onSx}>
-        {NAMES[type].icon}
-        <Box component="span" sx={ellipsisSx}>
-          {doc?.name ?? id}
-        </Box>
-      </Box>
-    );
-  }
-  return null;
+      ))}
+    </>
+  );
 }
 
 /*

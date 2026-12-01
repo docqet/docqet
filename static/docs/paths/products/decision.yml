@@ -1,12 +1,10 @@
 get:
-  operationId: getCapabilityGap
+  operationId: getDecision
   x-stability: prototype
-  summary: Get a gap on a capability
+  summary: Get an open decision
   description: >-
-    A gap on a capability, with its risk on every capability it shows on, what
-    it affects, and the open decisions that affect it.
-    `capability:room-booking#calendar-needs-a-mouse` is at
-    `/capabilities/room-booking/gaps/calendar-needs-a-mouse`.
+    An open decision, with the docs it's on, what it affects, and its risk
+    on every capability those docs cover, when it's rated.
   tags:
     - Products
   # No sign-in yet: a server is only reachable by its client's people.
@@ -14,7 +12,6 @@ get:
   parameters:
     - $ref: "../../schemas.yml#/components/parameters/Product"
     - $ref: "../../schemas.yml#/components/parameters/DocID"
-    - $ref: "../../schemas.yml#/components/parameters/GapKey"
     - $ref: "../../schemas.yml#/components/parameters/ProjectsShown"
     - $ref: "../../schemas.yml#/components/parameters/Initiative"
     - $ref: "../../schemas.yml#/components/parameters/Area"
@@ -22,11 +19,11 @@ get:
     - $ref: "../../schemas.yml#/components/parameters/Persona"
   responses:
     "200":
-      description: The gap.
+      description: The decision.
       content:
         application/json:
           schema:
-            $ref: "../../schemas.yml#/components/schemas/Gap"
+            $ref: "../../schemas.yml#/components/schemas/Decision"
     "400":
       $ref: "../../schemas.yml#/components/responses/InvalidQuery"
     "404":

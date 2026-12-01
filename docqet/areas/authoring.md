@@ -5,19 +5,6 @@ name: Authoring
 description: >-
   Writing down in a repository what its software is meant to do, pointing its
   code and tests at it, and keeping both true as the software changes.
-decisions:
-  - id: other-forms-of-evidence
-    topic: Other forms of evidence
-    question: >-
-      Which forms of evidence should count beyond annotations, such as test
-      and QA results, deploys or pull requests, and how is each linked to the
-      intention it's about?
-  - id: how-sure-a-problem-is
-    topic: How sure a problem is
-    question: >-
-      Should a problem say whether it's assumed or confirmed with the people
-      who have it, so readers can see which capabilities answer a problem
-      nobody has confirmed?
 ---
 
 Docqet's format is how a repository records what its software is meant to
@@ -33,8 +20,8 @@ is what we intend, and the other one is wrong. Start here, read the big picture,
 Examples come from [`examples/`](../../examples/), each laid out as its
 own repository root: a hotel's booking app and its billing service, two
 projects in one product, and Exalynt, a real product at full size. The
-format's open decisions are `decisions` on Docqet's own capabilities and
-areas, such as [intention docs](../capabilities/docs-format.md).
+format's open decisions are decision docs on Docqet's own capabilities and
+areas, such as those on [intention docs](../capabilities/docs-format.md).
 
 ## Principles
 
@@ -212,10 +199,9 @@ flowchart TB
   capability -- "is at, per project" --> level
   level -- "expects" --> outcome
 
-  area -- "holds" --> decision
-  feature -- "holds" --> decision & tradeoff
-  capability -- "holds" --> differ
-  technical -- "holds" --> differ
+  differ -- "on" --> capability & technical
+  decision & tradeoff -- "on" --> area & feature
+  decision -- "on" --> problemSpace
 
   gap -- "affects: not met yet" --> outcome
   gap -- "affects: not held yet" --> rule

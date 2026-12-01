@@ -4,9 +4,10 @@ import "github.com/docqet/docqet/internal/state"
 
 // The resources the UI, and any other tool or agent, reads about a product:
 // each doc put together across the product's projects, with the figures
-// derive works out for it, so a reader works nothing out itself. IDs are as
-// combine keys them: every doc's is one across the product, and a gap or
-// tradeoff is its declared ID with @<project>.
+// derive works out for it, so a reader works nothing out itself. Every doc's
+// ID is one across the product, gaps', tradeoffs' and decisions' too. A list
+// that can name docs of several types, such as what a gap is on, names them
+// by reference.
 //
 // Every product route is under /api/v1/products/{product}, and takes
 // ?project=a,b, to show only some of its projects, and ?initiative=, to show
@@ -24,7 +25,6 @@ import "github.com/docqet/docqet/internal/state"
 //	GET /products/{product}/features/{id}           FeatureResource
 //	GET /products/{product}/capabilities?stability=&for=        []CapabilityResource
 //	GET /products/{product}/capabilities/{id}                   CapabilityResource
-//	GET /products/{product}/capabilities/{id}/gaps/{key}        GapResource
 //	GET /products/{product}/rules                               []RuleResource
 //	GET /products/{product}/rules/{id}                          RuleResource
 //	GET /products/{product}/concepts                            []ConceptResource
@@ -39,15 +39,16 @@ import "github.com/docqet/docqet/internal/state"
 //	GET /products/{product}/initiatives/{id}        InitiativeResource
 //	GET /products/{product}/mechanisms              []TechnicalResource
 //	GET /products/{product}/mechanisms/{id}         TechnicalResource
-//	GET /products/{product}/mechanisms/{id}/gaps/{key}          GapResource
 //	GET /products/{product}/components              []TechnicalResource
 //	GET /products/{product}/components/{id}         TechnicalResource
-//	GET /products/{product}/components/{id}/gaps/{key}          GapResource
 //	GET /products/{product}/archetypes              []ArchetypeResource
 //	GET /products/{product}/archetypes/{id}         ArchetypeResource
 //	GET /products/{product}/gaps?for=&impact=&sort=risk         []GapResource
-//	GET /products/{product}/tradeoffs               []TradeoffResource
-//	GET /products/{product}/decisions               []HeldDecisionResource
+//	GET /products/{product}/gaps/{id}                           GapResource
+//	GET /products/{product}/tradeoffs                           []TradeoffResource
+//	GET /products/{product}/tradeoffs/{id}                      TradeoffResource
+//	GET /products/{product}/decisions                           []DecisionResource
+//	GET /products/{product}/decisions/{id}                      DecisionResource
 //	GET /products/{product}/findings                []FindingResource
 //	GET /products/{product}/search?q=               []SearchResultResource
 //
@@ -82,14 +83,14 @@ type ExposureResource struct {
 // Percent, unrounded; the capability's weight in risk; and whether another
 // gap or decision on it scores the same.
 type ExposedToResource struct {
-	Capability string                `json:"capability"`
-	Gap        *string               `json:"gap"`
-	Decision   *HeldDecisionResource `json:"decision"`
-	Raw        float64               `json:"raw"`
-	Most       float64               `json:"most"`
-	Percent    float64               `json:"percent"`
-	Weight     float64               `json:"weight"`
-	Tied       bool                  `json:"tied"`
+	Capability string            `json:"capability"`
+	Gap        *string           `json:"gap"`
+	Decision   *DecisionResource `json:"decision"`
+	Raw        float64           `json:"raw"`
+	Most       float64           `json:"most"`
+	Percent    float64           `json:"percent"`
+	Weight     float64           `json:"weight"`
+	Tied       bool              `json:"tied"`
 }
 
 // RiskSummaryResource is what's at stake across some gaps: the highest score
@@ -175,45 +176,39 @@ type PartResource struct {
 // it, unrounded, and Gain how much readiness it adds. Band is the quarter
 // readiness would move into, null when it stays in the same one.
 type StepResource struct {
-	Kind         string                `json:"kind"`
-	Capability   *string               `json:"capability"`
-	From         *string               `json:"from"`
-	To           *string               `json:"to"`
-	Feature      *string               `json:"feature"`
-	Area         *string               `json:"area"`
-	Gap          *string               `json:"gap"`
-	Decision     *HeldDecisionResource `json:"decision"`
-	Steps        []StepResource        `json:"steps"`
-	Capabilities []string              `json:"capabilities"`
-	Readiness    float64               `json:"readiness"`
-	Maturity     float64               `json:"maturity"`
-	Exposure     float64               `json:"exposure"`
-	Gain         float64               `json:"gain"`
-	Band         *string               `json:"band"`
+	Kind         string            `json:"kind"`
+	Capability   *string           `json:"capability"`
+	From         *string           `json:"from"`
+	To           *string           `json:"to"`
+	Feature      *string           `json:"feature"`
+	Area         *string           `json:"area"`
+	Gap          *string           `json:"gap"`
+	Decision     *DecisionResource `json:"decision"`
+	Steps        []StepResource    `json:"steps"`
+	Capabilities []string          `json:"capabilities"`
+	Readiness    float64           `json:"readiness"`
+	Maturity     float64           `json:"maturity"`
+	Exposure     float64           `json:"exposure"`
+	Gain         float64           `json:"gain"`
+	Band         *string           `json:"band"`
 }
 
-// DecisionResource is an open decision. Impact, Likelihood and Reach rate
-// what its answer could change, all null when it isn't rated.
+// DecisionResource is an open decision, with what it affects and its risk,
+// scored on each capability the docs it's on cover: null when it isn't
+// rated. Impact, Likelihood and Reach rate what its answer could change, all
+// null when it isn't rated. Its description is always "": its question says
+// what it is.
 type DecisionResource struct {
-	// ID is its key, unique among the gaps, tradeoffs and decisions of the
-	// doc it's on.
-	ID         string   `json:"id"`
-	Topic      *string  `json:"topic"`
-	Question   string   `json:"question"`
-	Affects    []string `json:"affects"`
-	Impact     *string  `json:"impact"`
-	Likelihood *string  `json:"likelihood"`
-	Reach      *string  `json:"reach"`
-}
-
-// HeldDecisionResource is an open decision with the doc it's on, and its
-// risk, scored on each capability it counts on: null when it isn't rated.
-type HeldDecisionResource struct {
-	DecisionResource
-	// On is the doc it's on, as a reference: area:, feature:, capability:,
-	// mechanism: or component:.
-	On   string        `json:"on"`
-	Risk *RiskResource `json:"risk"`
+	DocResource
+	Kind       string             `json:"kind"` // product or technical
+	On         []string           `json:"on"`   // references
+	Question   string             `json:"question"`
+	Affects    []string           `json:"affects"`
+	Impact     *string            `json:"impact"`
+	Likelihood *string            `json:"likelihood"`
+	Reach      *string            `json:"reach"`
+	Risk       *RiskResource      `json:"risk"`
+	Affected   []AffectedResource `json:"affected"`
 }
 
 // ConfusionResource is what a concept is easily mistaken for.
@@ -232,7 +227,6 @@ type ContributionResource struct {
 	Body         string              `json:"body"`
 	Role         *string             `json:"role,omitempty"`
 	Title        *string             `json:"title,omitempty"`
-	Decisions    []DecisionResource  `json:"decisions,omitempty"`
 	Why          *string             `json:"why,omitempty"`
 	ConfusedWith []ConfusionResource `json:"confusedWith,omitempty"`
 }
@@ -321,6 +315,8 @@ type AreaResource struct {
 	DocResource
 	Features     []string          `json:"features"`
 	Capabilities []string          `json:"capabilities"`
+	Tradeoffs    []string          `json:"tradeoffs"`
+	Decisions    []string          `json:"decisions"`
 	Maturity     *MaturityResource `json:"maturity"`
 	Readiness    ReadinessResource `json:"readiness"`
 	Exposure     ExposureResource  `json:"exposure"`
@@ -333,6 +329,7 @@ type FeatureResource struct {
 	Area         *string           `json:"area"`
 	Capabilities []string          `json:"capabilities"`
 	Tradeoffs    []string          `json:"tradeoffs"`
+	Decisions    []string          `json:"decisions"`
 	Maturity     *MaturityResource `json:"maturity"`
 	Readiness    ReadinessResource `json:"readiness"`
 	Exposure     ExposureResource  `json:"exposure"`
@@ -386,6 +383,7 @@ type CapabilityResource struct {
 	Concepts    []string         `json:"concepts"`
 	Gaps        []string         `json:"gaps"`
 	Tradeoffs   []string         `json:"tradeoffs"`
+	Decisions   []string         `json:"decisions"`
 	BuiltBy     []string         `json:"builtBy"`
 	Archetypes  []string         `json:"archetypes"` // of the components that list it
 	Evidence    EvidenceResource `json:"evidence"`
@@ -430,6 +428,7 @@ type PersonaResource struct {
 	Capabilities []string          `json:"capabilities"`
 	Features     []string          `json:"features"`
 	Initiatives  []string          `json:"initiatives"`
+	Decisions    []string          `json:"decisions"`
 	Maturity     *MaturityResource `json:"maturity"`
 	Readiness    ReadinessResource `json:"readiness"`
 	Exposure     ExposureResource  `json:"exposure"`
@@ -441,6 +440,7 @@ type ProblemResource struct {
 	DocResource
 	Personas     []string `json:"personas"`
 	Capabilities []string `json:"capabilities"`
+	Decisions    []string `json:"decisions"`
 	// Constraints are those that apply to it, each with what solving it
 	// respects it: none means no part of its solution says it keeps to it.
 	Constraints []ConstraintOnResource `json:"constraints"`
@@ -475,7 +475,8 @@ type ConstraintResource struct {
 	// RespectedBy is everything that respects it, as references; Rules and
 	// Mechanisms are those among it, by ID.
 	RespectedBy  []string          `json:"respectedBy"`
-	Gaps         []string          `json:"gaps"`
+	Gaps         []string          `json:"gaps"` // those that affect it
+	Decisions    []string          `json:"decisions"`
 	Evidence     EvidenceResource  `json:"evidence"`
 	Rules        []string          `json:"rules"`
 	Mechanisms   []string          `json:"mechanisms"`
@@ -516,6 +517,7 @@ type TechnicalResource struct {
 	Meets        []string            `json:"meets"`
 	Gaps         []string            `json:"gaps"`
 	Tradeoffs    []string            `json:"tradeoffs"`
+	Decisions    []string            `json:"decisions"`
 	Evidence     EvidenceResource    `json:"evidence"`
 	Risk         RiskSummaryResource `json:"risk"`
 }
@@ -559,8 +561,8 @@ type RiskResource struct {
 }
 
 // AffectedResource is one thing a gap, tradeoff or decision affects: an
-// expected outcome (with its quality), a rule, a gap or a tradeoff, by Kind,
-// by reference.
+// expected outcome (with its quality), a rule, a constraint, a gap or a
+// tradeoff, by Kind, by reference.
 type AffectedResource struct {
 	Kind    string  `json:"kind"`
 	Ref     string  `json:"ref"`
@@ -568,21 +570,19 @@ type AffectedResource struct {
 }
 
 // GapResource is a gap, with its risk, what it affects, and the open
-// decisions that affect it. Subject is the doc it's on, as a reference.
+// decisions that affect it.
 type GapResource struct {
-	ID          string                 `json:"id"`
-	Subject     string                 `json:"subject"`
-	Project     string                 `json:"project"`
-	Affects     []string               `json:"affects"`
-	Impact      string                 `json:"impact"`
-	Likelihood  string                 `json:"likelihood"`
-	Reach       string                 `json:"reach"`
-	Name        string                 `json:"name"`
-	Description string                 `json:"description"`
-	Places      []PlaceResource        `json:"places"`
-	Risk        RiskResource           `json:"risk"`
-	Affected    []AffectedResource     `json:"affected"`
-	Decisions   []HeldDecisionResource `json:"decisions"`
+	DocResource
+	Kind       string             `json:"kind"` // product or technical
+	On         []string           `json:"on"`   // references
+	Affects    []string           `json:"affects"`
+	Impact     string             `json:"impact"`
+	Likelihood string             `json:"likelihood"`
+	Reach      string             `json:"reach"`
+	Places     []PlaceResource    `json:"places"`
+	Risk       RiskResource       `json:"risk"`
+	Affected   []AffectedResource `json:"affected"`
+	Decisions  []DecisionResource `json:"decisions"`
 	// Within is its score among the capabilities ?for= names, on a list read
 	// with one, and null otherwise.
 	Within *ScoredGapResource `json:"within"`
@@ -591,17 +591,15 @@ type GapResource struct {
 // TradeoffResource is a tradeoff, with what it affects and the open
 // decisions that affect it.
 type TradeoffResource struct {
-	ID          string                 `json:"id"`
-	Subject     string                 `json:"subject"`
-	Project     string                 `json:"project"`
-	Affects     []string               `json:"affects"`
-	Name        string                 `json:"name"`
-	Description string                 `json:"description"`
-	Benefit     *string                `json:"benefit"`
-	Drawback    string                 `json:"drawback"`
-	Places      []PlaceResource        `json:"places"`
-	Affected    []AffectedResource     `json:"affected"`
-	Decisions   []HeldDecisionResource `json:"decisions"`
+	DocResource
+	Kind      string             `json:"kind"` // product or technical
+	On        []string           `json:"on"`   // references
+	Affects   []string           `json:"affects"`
+	Benefit   *string            `json:"benefit"`
+	Drawback  string             `json:"drawback"`
+	Places    []PlaceResource    `json:"places"`
+	Affected  []AffectedResource `json:"affected"`
+	Decisions []DecisionResource `json:"decisions"`
 }
 
 // FindingResource is something wrong in the docs, as state's findings are,
@@ -617,8 +615,7 @@ type FindingResource struct {
 }
 
 // SearchResultResource is a doc that matches a search, best first: its kind
-// (project, area, feature, capability, rule, concept, persona, problem,
-// constraint or initiative), ID and name, and where it matched.
+// (project, or a doc's type), ID and name, and where it matched.
 type SearchResultResource struct {
 	Kind        string `json:"kind"`
 	ID          string `json:"id"`

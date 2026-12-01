@@ -61,14 +61,18 @@ docqet/
 ├── initiatives/           bodies of work, such as making why first class
 ├── mechanisms/            how something works across docqet's code
 ├── components/            one part of docqet's code, within a bigger one, linked to docs/architecture/
-└── archetypes/            the kinds of component docqet has: a CLI, a service, a web app
+├── archetypes/            the kinds of component docqet has: a CLI, a service, a web app
+├── gaps/                  what falls short, each on the docs it's about
+├── tradeoffs/             what was chosen on purpose, each on the docs it's about
+└── decisions/             questions nobody has answered yet, each on the docs it's about
 ```
 
 ## Working with it
 
-- **Track work here, not in prose.** A gap, tradeoff or open decision goes on
-  the capability, feature, mechanism or component it's about, not as a list
-  in a README or an architecture doc.
+- **Track work here, not in prose.** A gap, tradeoff or open decision is a
+  doc of its own, in `gaps/`, `tradeoffs/` or `decisions/`, on the
+  capabilities, features, mechanisms or components it's about, not a list in
+  a README or an architecture doc.
 - **Change it in the same commit as the code** it describes, as any Docqet
   project would. A change to the format changes its concept doc.
 - **Check it** from the root of the repository:

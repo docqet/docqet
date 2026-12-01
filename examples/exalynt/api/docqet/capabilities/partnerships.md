@@ -49,35 +49,6 @@ follows:
   - rule:invitations-stay-pending-until-resolved
   - rule:who-sees-and-revokes-pending-invitations
 uses: [concept:partnership, concept:agreement, concept:capacity-payout-basis]
-gaps:
-  - id: existing-clients-spotted-by-name-only
-    name: Existing clients spotted by name only
-    impact: inconvenient
-    likelihood: unlikely
-    reach: few
-    description: >-
-      A company that's already a client can only be spotted by having the
-      same name, so one signing up under another name counts as new.
-  - id: no-handover-or-new-terms
-    name: No handover or new terms for partnerships
-    impact: inconvenient
-    likelihood: possible
-    reach: few
-    description: >-
-      Nothing hands a partnership to another manager, or sends it new terms.
-      That matters once a partnership needs a new manager or new terms.
-decisions:
-  - id: referral-codes-over-time
-    topic: Referral codes over time
-    question: >-
-      Can a partner get a new code, for instance after sharing one too
-      widely, and does the old one stop working?
-  - id: changing-terms
-    topic: Changing terms
-    question: >-
-      Terms are set when inviting a partnership. Can an admin change them
-      afterwards, and if so, does a change reach clients already
-      attributed or only those attributed after it?
 ---
 
 ## Includes

@@ -51,7 +51,7 @@ export function ProblemPage({ problem, route, ...go }: DocPageProps & { problem:
   const personas = problem.personas.flatMap((id) => find(state.personas, id) ?? []);
   const areas = areasOfFeatures(state, features);
   const readiness = problem.readiness;
-  const open = openAcross(capabilities, readiness, undefined, false);
+  const open = openAcross(state, capabilities, readiness, problem, false);
   const best = readiness.steps[0] ?? null;
   const name = problem.name;
   const of = `what solves “${name}”`;
@@ -107,6 +107,7 @@ export function ProblemPage({ problem, route, ...go }: DocPageProps & { problem:
             readiness={readiness}
             forRef={`problem:${problem.id}`}
             open={open}
+            here={problem}
             nothing="Nothing open: no open decisions or product gaps are written down in what solves it."
           />
         ) : (

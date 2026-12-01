@@ -18,7 +18,7 @@ page's. A decision that isn't rated has no risk, so it's "not rated" in each
 part and comes last. Each links to its own page, `View.tsx`.
 
 A decision's page is addressed by its ID, as
-`?decision=capability:waitlist#who-goes-first`. Its page is laid out as a gap's is, with
+`?decision=who-goes-first`. Its page is laid out as a gap's is, with
 `ui/src/components/left/LeftDoc.tsx`, with its risk on a tab of its own. One
 that isn't rated says so, and what it holds up, never that it carries no
 risk.

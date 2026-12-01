@@ -24,9 +24,6 @@ applies: project     # or product: every capability any project in the product s
 respects: []         # constraints how it's built keeps to
 meets:               # expected outcomes it meets for those capabilities
   - outcome:reliability/beta/undo-release
-gaps: []
-tradeoffs: []
-decisions: []
 ---
 ```
 
@@ -46,9 +43,6 @@ is: archetype:service      # optional: the archetype it is; a part is its bigger
 serves: [capability:room-booking, capability:group-bookings, capability:check-in]   # those relying on it
 respects: [constraint:one-stay-a-room-a-night]   # optional: constraints it's built to keep to
 meets: []
-gaps: []
-tradeoffs: []
-decisions: []
 ---
 ```
 
@@ -60,6 +54,10 @@ run, such as a CLI, a server and a web app, and go down into what's inside
 them: each is within one bigger component, or none. A big component shows the
 gaps of its parts too. Something that cuts across many parts is a mechanism,
 never a component within several.
+
+A mechanism's or component's gaps, tradeoffs and decisions are technical, and
+docs of their own that name it in `on`: see
+[gaps-and-decisions.md](gaps-and-decisions.md). It never lists them.
 
 ## Archetype: `docqet: archetype`
 

@@ -9,16 +9,6 @@ description: >-
 stability: prototype
 within: feature:where-it-stands
 uses: [concept:feature, concept:area, concept:initiative, concept:persona]
-gaps:
-  - id: not-in-the-cli
-    name: The command can't narrow by feature
-    impact: inconvenient
-    likelihood: certain
-    reach: few
-    description: >-
-      Only the UI and the API narrow everything to some features. The
-      command's reads can't, so what someone sees there and in a terminal
-      can differ.
 ---
 
 Choosing features keeps the capabilities in them. Chosen with anything

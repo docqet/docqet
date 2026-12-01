@@ -14,7 +14,7 @@ own: a capability promoted, a gap added or closed, a rule gaining evidence.
 
 What comparing can't show is that something removed became something else: a
 doc whose ID changed, a decision answered by a rule, or a gap accepted as a
-tradeoff under a new key. When `capability:early-arrival` disappears and
+tradeoff. When `capability:early-arrival` disappears and
 `capability:early-check-in` appears, nothing in either state says they're
 the same capability. When an open decision is deleted and a rule is added,
 nothing says the rule answers it. The commit says so with a `Docqet-Became`
@@ -53,8 +53,8 @@ Settle refunds to the original card
 Refunds go back to the card the guest paid with, and splitting one across
 cards is left for later.
 
-Docqet-Became: capability:refunds#where-the-money-goes -> rule:refund-to-original-card
-Docqet-Became: capability:refunds#where-the-money-goes -> capability:refunds#no-split-refunds
+Docqet-Became: decision:where-the-money-goes -> rule:refund-to-original-card
+Docqet-Became: decision:where-the-money-goes -> gap:no-split-refunds
 Signed-off-by: Ana Ruiz <ana@example.com>
 ```
 
@@ -93,16 +93,12 @@ to `git commit`.
 | What happened | Trailer |
 | --- | --- |
 | A doc's ID changed | `Docqet-Became: capability:early-arrival -> capability:early-check-in` |
-| A gap or tradeoff got a new key | `Docqet-Became: capability:room-booking#needs-mouse -> capability:room-booking#calendar-needs-a-mouse` |
-| A decision was answered | `Docqet-Became: capability:refunds#where-the-money-goes -> rule:refund-to-original-card` |
-| A gap was accepted as a tradeoff, under another key | `Docqet-Became: component:ledger#slow-balances -> component:ledger#balance-worked-out-on-read` |
+| A decision was answered | `Docqet-Became: decision:where-the-money-goes -> rule:refund-to-original-card` |
+| A gap was accepted as a tradeoff | `Docqet-Became: gap:slow-balances -> tradeoff:balance-worked-out-on-read` |
 | A capability was split in two | Two trailers: `Docqet-Became: capability:check-in -> capability:early-check-in` and `Docqet-Became: capability:check-in -> capability:late-check-in` |
 
 What needs no trailer:
 
-- **A gap accepted as a tradeoff under the same key**, on the same doc, such
-  as `capability:room-booking#one-room-per-booking`. It's the same
-  reference, so it's the same thing, now a tradeoff.
 - **Anything removed that became nothing**: a gap closed, a capability
   dropped, a decision answered by deciding not to.
 - **A change to anything other than an ID**, such as a name, a description,
@@ -117,11 +113,19 @@ What needs no trailer:
 - **Everything on the right must exist after the commit.** It can be new in
   the commit or already there: a decision answered by a rule that already
   existed names that rule.
-- **A doc's gaps, tradeoffs and decisions follow it.** When
-  `capability:early-arrival` becomes `capability:early-check-in`, its gap
-  `capability:early-arrival#no-room-ready-alert` becomes
-  `capability:early-check-in#no-room-ready-alert` under the same trailer,
-  with none of its own. One that gets a new key as well needs its own.
+- **A gap accepted as a tradeoff needs one, even with the same ID.**
+  `gap:one-room-per-booking` and `tradeoff:one-room-per-booking` are two
+  references, so without a trailer the gap was closed and an unrelated
+  tradeoff added.
+- **What's on a doc keeps its ID when that doc's ID changes.** When
+  `capability:early-arrival` becomes `capability:early-check-in`, a gap on it
+  is still `gap:no-room-ready-alert`, and only its `on` changes, which needs
+  no trailer.
+- **An old reference to a gap, tradeoff or decision** names its doc and a
+  key, such as `capability:refunds#where-the-money-goes`, as they were
+  written before they were docs of their own. It matches the gap, tradeoff
+  or decision with that key as its ID, so trailers written before still
+  follow them, as one naming a rule with its old `@domain` does.
 - **It's about the projects the commit is in.** A commit in a repository with
   several projects is in each of them, and each takes the trailers whose
   left-hand side it had in the commit's first parent. References to docs in

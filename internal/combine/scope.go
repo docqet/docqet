@@ -27,7 +27,7 @@ func (l Scope) empty() bool {
 // The two values of a scope's Initiative that name no one initiative: what's
 // part of any initiative, and what's part of none. An initiative whose ID is
 // one of them can't be chosen on its own.
-// docqet:tradeoff capability:initiative-scope#any-and-none-are-reserved
+// docqet:tradeoff tradeoff:any-and-none-are-reserved
 const (
 	AnyInitiative = "any"
 	NoInitiative  = "none"
@@ -250,16 +250,18 @@ func narrowTechnical(states []*state.State) {
 			components[parent] = true
 		}
 	}
-	onKept := func(id string) bool {
-		on, _, _ := strings.Cut(id, "#")
-		typ, doc, _ := strings.Cut(on, ":")
-		switch typ {
-		case state.TypeMechanism:
-			return mechanisms[doc]
-		case state.TypeComponent:
-			return components[doc]
-		}
-		return true
+	// A gap, tradeoff or decision stays while any doc it's on does.
+	onKept := func(on []string) bool {
+		return slices.ContainsFunc(on, func(ref string) bool {
+			typ, doc, _ := strings.Cut(ref, ":")
+			switch typ {
+			case state.TypeMechanism:
+				return mechanisms[doc]
+			case state.TypeComponent:
+				return components[doc]
+			}
+			return true
+		})
 	}
 	for _, st := range states {
 		st.Mechanisms = slices.DeleteFunc(st.Mechanisms, func(m state.Mechanism) bool { return !mechanisms[m.ID] })
@@ -272,8 +274,9 @@ func narrowTechnical(states []*state.State) {
 			}
 		}
 		st.Archetypes = archetypes
-		st.Gaps = slices.DeleteFunc(st.Gaps, func(g state.Gap) bool { return !onKept(g.ID) })
-		st.Tradeoffs = slices.DeleteFunc(st.Tradeoffs, func(t state.Tradeoff) bool { return !onKept(t.ID) })
+		st.Gaps = slices.DeleteFunc(st.Gaps, func(g state.Gap) bool { return !onKept(g.On) })
+		st.Tradeoffs = slices.DeleteFunc(st.Tradeoffs, func(t state.Tradeoff) bool { return !onKept(t.On) })
+		st.Decisions = slices.DeleteFunc(st.Decisions, func(d state.Decision) bool { return !onKept(d.On) })
 	}
 }
 
@@ -321,9 +324,18 @@ func narrowFindings(states []*state.State, kept map[string]bool) {
 		for _, x := range st.Archetypes {
 			add(state.TypeArchetype, x.ID)
 		}
+		for _, x := range st.Gaps {
+			add(state.TypeGap, x.ID)
+		}
+		for _, x := range st.Tradeoffs {
+			add(state.TypeTradeoff, x.ID)
+		}
+		for _, x := range st.Decisions {
+			add(state.TypeDecision, x.ID)
+		}
 	}
 	docTypes := map[string]bool{}
-	for _, t := range []string{state.TypeArea, state.TypeFeature, state.TypeCapability, state.TypeRule, state.TypeConcept, state.TypePersona, state.TypeProblem, state.TypeConstraint, state.TypeInitiative, state.TypeMechanism, state.TypeComponent, state.TypeArchetype} {
+	for _, t := range []string{state.TypeArea, state.TypeFeature, state.TypeCapability, state.TypeRule, state.TypeConcept, state.TypePersona, state.TypeProblem, state.TypeConstraint, state.TypeInitiative, state.TypeMechanism, state.TypeComponent, state.TypeArchetype, state.TypeGap, state.TypeTradeoff, state.TypeDecision} {
 		docTypes[t] = true
 	}
 	for _, st := range states {
@@ -406,9 +418,9 @@ type keep struct {
 // scope is one project's state with only what's kept, and the product docs
 // the kept capabilities reach. Rules and concepts no kept capability links
 // go. A persona in the initiative, or in any or none, stays even when
-// nothing in it serves them yet. A problem stays when a kept capability solves it. Gaps and
-// tradeoffs on a capability or feature that went go
-// with it. Mechanisms, components and findings stay for now, with what's
+// nothing in it serves them yet. A problem stays when a kept capability solves it. A gap,
+// tradeoff or decision goes when every product doc it's on went.
+// Mechanisms, components and findings stay for now, with what's
 // left of their capabilities, for Narrow to narrow across every project.
 // Initiatives all stay, so each can still be chosen.
 func scope(st *state.State, in keep) *state.State {
@@ -460,16 +472,29 @@ func scope(st *state.State, in keep) *state.State {
 		}
 	}
 
-	// A gap or tradeoff ID is <what it's on>#<key>.
-	onKept := func(id string) bool {
-		on, _, _ := strings.Cut(id, "#")
-		switch {
-		case strings.HasPrefix(on, state.TypeCapability+":"):
-			return kept[on]
-		case strings.HasPrefix(on, state.TypeFeature+":"):
-			return keptFeatures[on]
-		}
-		return true
+	// A gap, tradeoff or decision stays while any doc it's on does. What
+	// technical docs keep is Narrow's.
+	onKept := func(on []string) bool {
+		return slices.ContainsFunc(on, func(raw string) bool {
+			ref, ok := state.ParseRef(raw)
+			if !ok {
+				return false
+			}
+			doc := state.DocRef(ref.Type, ref.ID)
+			switch ref.Type {
+			case state.TypeCapability:
+				return kept[doc]
+			case state.TypeFeature:
+				return keptFeatures[doc]
+			case state.TypeArea:
+				return in.areas[doc]
+			case state.TypePersona:
+				return in.personas[doc]
+			case state.TypeProblem:
+				return in.problems[doc]
+			}
+			return true
+		})
 	}
 
 	out := *st
@@ -513,14 +538,20 @@ func scope(st *state.State, in keep) *state.State {
 	}
 	out.Gaps = []state.Gap{}
 	for _, g := range st.Gaps {
-		if onKept(g.ID) {
+		if onKept(g.On) {
 			out.Gaps = append(out.Gaps, g)
 		}
 	}
 	out.Tradeoffs = []state.Tradeoff{}
 	for _, t := range st.Tradeoffs {
-		if onKept(t.ID) {
+		if onKept(t.On) {
 			out.Tradeoffs = append(out.Tradeoffs, t)
+		}
+	}
+	out.Decisions = []state.Decision{}
+	for _, d := range st.Decisions {
+		if onKept(d.On) {
+			out.Decisions = append(out.Decisions, d)
 		}
 	}
 	out.Findings = slices.Clone(st.Findings)

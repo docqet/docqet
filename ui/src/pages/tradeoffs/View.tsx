@@ -2,26 +2,26 @@
 import type { ReactNode } from "react";
 import Box from "@mui/material/Box";
 import { InlineMarkdown } from "../../components/markdown/Markdown";
-import { capabilitiesOfSubject } from "../../components/structure";
 import { tradeoffKind } from "../../components/TradeoffRows";
 import { initiativesOf } from "../../components/Initiatives";
+import { capabilitiesOn } from "../../components/structure";
 import { Stat, Tabs, currentTab, type TabDef } from "../../components/shell/layout";
-import { DocView } from "../../components/doc/DocPage";
-import { ABOUT_TAB } from "../../components/doc/About";
+import { DocView, docGo } from "../../components/doc/DocPage";
+import { ABOUT_TAB, About } from "../../components/doc/About";
 import { DocBody, RelatedGroup, relatedConstraints, relatedInitiatives } from "../../components/doc/Related";
 import { Missing } from "../../components/doc/Missing";
 import type { Route } from "../../routes";
-import { subjectOf, type DocqetState, type Tradeoff } from "../../state";
+import type { DocqetState, Tradeoff } from "../../state";
 import {
   CODE_TAB,
   InTheCode,
-  LeftAbout,
   LeftHeader,
   LeftTrail,
   OutcomeGroup,
   constraintsOn,
   plainTitle,
   relatedDecisions,
+  relatedOn,
 } from "../../components/left/LeftDoc";
 
 /* A tradeoff's page, or what shows when it isn't in the projects showing. */
@@ -32,20 +32,20 @@ export default function TradeoffPage({ state, id, route }: { state: DocqetState;
 }
 
 /*
- * A tradeoff, laid out as every doc page is. First where it sits, from
- * its side's Tradeoffs down to what it's on, its kind, product or technical,
- * and its name. Every tradeoff is chosen, so there's no figure to show,
- * unless open decisions have reopened it, and then one says how many. Then
- * its tabs: what was chosen, with its drawback beside its benefit, and where
- * the code marks it. Beside them, always in sight, what it's related to: the
- * constraints what it's on respects, the expected outcomes it falls short of
- * on purpose, the initiatives of the capabilities it covers, and the open
- * decisions that reopen it.
+ * A tradeoff, laid out as every doc page is. First where it sits, under its
+ * side's Tradeoffs, its kind, product or technical, and its name. Every
+ * tradeoff is chosen, so there's no figure to show, unless open decisions
+ * have reopened it, and then one says how many. Then its tabs: what was
+ * chosen, its body, with its drawback beside its benefit, and where the code
+ * marks it. Beside them, always in sight, what it's related to: the docs
+ * it's on, the constraints they respect, the expected outcomes it falls
+ * short of on purpose, the initiatives of the capabilities it covers, and
+ * the open decisions that reopen it.
  */
 function TradeoffView({ state, tradeoff: t, route }: { state: DocqetState; tradeoff: Tradeoff; route: Route }) {
-  const subject = subjectOf(t);
+  const go = docGo(state);
   const reopened = t.decisions;
-  const capabilities = capabilitiesOfSubject(state, subject.type, subject.id);
+  const capabilities = capabilitiesOn(state, t.on);
 
   const tabs: TabDef[] = [ABOUT_TAB, { ...CODE_TAB, count: t.places.length || undefined }];
   const tab = currentTab(route, tabs);
@@ -53,7 +53,7 @@ function TradeoffView({ state, tradeoff: t, route }: { state: DocqetState; trade
   return (
     <DocView title={plainTitle(t.name)} route={route}>
       <LeftHeader
-        trail={<LeftTrail state={state} section="tradeoffs" many="tradeoffs" subject={subject} />}
+        trail={<LeftTrail section="tradeoffs" many="tradeoffs" side={t.kind} />}
         kind="tradeoff"
         term="tradeoff"
         name="Tradeoff"
@@ -78,7 +78,8 @@ function TradeoffView({ state, tradeoff: t, route }: { state: DocqetState; trade
       <DocBody
         related={
           <>
-            <RelatedGroup label="Keeps to" term="constraint" items={relatedConstraints(constraintsOn(state, subject))} />
+            <RelatedGroup label="On" items={relatedOn(state, t.on)} />
+            <RelatedGroup label="Keeps to" term="constraint" items={relatedConstraints(constraintsOn(state, t.on))} />
             <OutcomeGroup label="Falls short of" affected={t.affected} />
             <RelatedGroup label="Initiatives" term="initiative" items={relatedInitiatives(state, initiativesOf(state, capabilities))} />
             <RelatedGroup label="Reopened by" term="open-decision" items={relatedDecisions(reopened)} />
@@ -87,7 +88,7 @@ function TradeoffView({ state, tradeoff: t, route }: { state: DocqetState; trade
       >
         <Tabs tabs={tabs} current={tab} />
         {tab === ABOUT_TAB.id ? (
-          <LeftAbout>
+          <About {...go} kind="tradeoff" doc={t}>
             <Box sx={{ display: "grid", gridTemplateColumns: { xs: "minmax(0, 1fr)", sm: "repeat(2, minmax(0, 1fr))" }, gap: 1.5, maxWidth: 820 }}>
               <Side label="Drawback" color="warning.main">
                 <InlineMarkdown text={t.drawback} />
@@ -102,7 +103,7 @@ function TradeoffView({ state, tradeoff: t, route }: { state: DocqetState; trade
                 )}
               </Side>
             </Box>
-          </LeftAbout>
+          </About>
         ) : null}
         {tab === CODE_TAB.id ? <InTheCode state={state} places={t.places} /> : null}
       </DocBody>

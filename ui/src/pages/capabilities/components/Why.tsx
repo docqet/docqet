@@ -6,7 +6,7 @@ import type { SystemStyleObject } from "@mui/system";
 import { InlineMarkdown } from "../../../components/markdown/Markdown";
 import { LeftMark } from "../../../components/left/LeftMark";
 import { VERDICT_COLORS, VERDICT_NAMES } from "../../../components/risk/RiskScore";
-import { SubjectLink } from "../../../components/SubjectLink";
+import { OnLinks } from "../../../components/SubjectLink";
 import { decisionHref } from "../../../components/Fields";
 import { STABILITY, levelName } from "../../../components/stability/stability";
 import { tabHref } from "../../../components/doc/DocPage";
@@ -14,15 +14,13 @@ import { ReadinessWhy, ShareBar, WhyPart, WhySection, causeHref, causeName, driv
 import { docHref } from "../../../routes";
 import {
   exposureText,
-  heldDecisions,
   isExposed,
   nextLevel,
-  subjectOf,
   type Capability,
+  type Decision,
   type DocqetState,
   type ExposedTo,
   type Gap,
-  type HeldDecision,
   type Step,
   type Verdict,
 } from "../../../state";
@@ -130,7 +128,7 @@ function ExposureBreakdown({ state, capability }: { state: DocqetState; capabili
                     </Box>
                   ) : null}
                   <span>on</span>
-                  <SubjectLink state={state} type={r.on.type} id={r.on.id} quiet />
+                  <OnLinks state={state} on={r.on} quiet />
                   <Tooltip title={VERDICT_NAMES[r.verdict].means}>
                     <Box component="span" sx={{ color: VERDICT_COLORS[r.verdict] }}>
                       · {VERDICT_NAMES[r.verdict].name.toLowerCase()}, risk {r.score}
@@ -159,13 +157,14 @@ type Row = {
   kind: "product-gap" | "technical-gap" | "decision";
   name: string;
   href: string;
-  on: { type: string; id: string };
+  /* The docs it's on, as references. */
+  on: string[];
   raw: number;
   score: number;
   verdict: Verdict;
 };
 
-const causeKey = (cause: ExposedTo) => (cause.gap ? cause.gap.id : decisionHref(cause.decision!));
+const causeKey = (cause: ExposedTo) => (cause.gap ? `gap:${cause.gap.id}` : `decision:${cause.decision!.id}`);
 
 /* Every gap and rated decision scored on the capability, riskiest first, with its raw score there. */
 function exposedRows(state: DocqetState, capability: Capability): Row[] {
@@ -173,31 +172,28 @@ function exposedRows(state: DocqetState, capability: Capability): Row[] {
     const on = item.risk.on.find((o) => o.capability.id === capability.id);
     return on ? [gapRow(item, on.raw, on.score)] : [];
   });
-  const decisions = heldDecisions(state).flatMap((h): Row[] => {
-    const on = h.decision.risk?.on.find((o) => o.capability.id === capability.id);
-    return on && h.decision.risk ? [decisionRow(h, on.raw, on.score, h.decision.risk.verdict)] : [];
+  const decisions = state.decisions.flatMap((d): Row[] => {
+    const on = d.risk?.on.find((o) => o.capability.id === capability.id);
+    return on && d.risk ? [decisionRow(d, on.raw, on.score, d.risk.verdict)] : [];
   });
   return [...gaps, ...decisions].sort((a, b) => b.raw - a.raw);
 }
 
 function gapRow(gap: Gap, raw: number, score: number): Row {
-  const on = subjectOf(gap);
-  const technical = on.type === "mechanism" || on.type === "component";
   return {
-    key: gap.id,
-    kind: technical ? "technical-gap" : "product-gap",
+    key: `gap:${gap.id}`,
+    kind: gap.kind === "technical" ? "technical-gap" : "product-gap",
     name: gap.name,
     href: docHref("gap", gap.id),
-    on,
+    on: gap.on,
     raw,
     score,
     verdict: gap.risk.verdict,
   };
 }
 
-function decisionRow(h: HeldDecision, raw: number, score: number, verdict: Verdict): Row {
-  const href = decisionHref(h);
-  return { key: href, kind: "decision", name: h.decision.question, href, on: { type: h.on.kind, id: h.on.doc.id }, raw, score, verdict };
+function decisionRow(d: Decision, raw: number, score: number, verdict: Verdict): Row {
+  return { key: `decision:${d.id}`, kind: "decision", name: d.name, href: decisionHref(d), on: d.on, raw, score, verdict };
 }
 
 const round = (n: number) => String(Math.round(n * 10) / 10);

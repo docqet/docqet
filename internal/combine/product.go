@@ -13,11 +13,9 @@ import "github.com/docqet/docqet/internal/state"
 // below every stability level.
 const Draft = "draft"
 
-// Product is the states of the projects being shown, put together. IDs are
-// as the UI's combining keys them: every doc keeps its own ID, one across the
-// product; a gap or tradeoff is its declared ID with @<project>, such as
-// capability:room-booking#no-waitlist@hotel-bookings, since its key is its
-// project's.
+// Product is the states of the projects being shown, put together. Every
+// doc keeps its own ID, one across the product, gaps, tradeoffs and decisions
+// too.
 type Product struct {
 	ID       string
 	Name     string
@@ -37,6 +35,7 @@ type Product struct {
 	Archetypes   []*Archetype
 	Gaps         []*Gap
 	Tradeoffs    []*Tradeoff
+	Decisions    []*Decision
 	Findings     []state.Finding
 
 	// Rubric is the first project's, the same for every project, or nil with
@@ -61,14 +60,15 @@ type Contribution struct {
 	Description string
 	Body        string
 
-	Role   *string // a persona's
-	Title  *string // a persona's
-	Source *string // a constraint's
+	Role     *string // a persona's
+	Title    *string // a persona's
+	Source   *string // a constraint's
+	Kind     string  // a gap's, tradeoff's or decision's
+	Question string  // a decision's
+	// Rest is a gap's, tradeoff's or decision's ratings, benefit and
+	// drawback, put together only to tell when projects say different things.
+	Rest string
 
-	// Decisions are the doc's open decisions as this project declares them.
-	// What each affects, other than an outcome, has @<project> added, as gap
-	// and tradeoff IDs do.
-	Decisions    []state.Decision
 	Why          *string           // a rule's
 	ConfusedWith []state.Confusion // a concept's, with each concept link as an ID
 }
@@ -101,7 +101,9 @@ type Evidence struct {
 // name.
 type Area struct {
 	Doc
-	Features []string
+	Features  []string
+	Tradeoffs []string
+	Decisions []string
 }
 
 // Feature is a part of what the product offers. Area is the area it names,
@@ -112,6 +114,7 @@ type Feature struct {
 	Area         *string
 	Capabilities []string
 	Tradeoffs    []string
+	Decisions    []string
 }
 
 // LevelIn is a capability's level in one project that writes it. Level is a
@@ -138,6 +141,7 @@ type Capability struct {
 	Concepts  []string
 	Gaps      []string
 	Tradeoffs []string
+	Decisions []string
 	// BuiltBy is the mechanisms that apply to it and the components that list
 	// it, as mechanism:<id> or component:<id>.
 	BuiltBy []string
@@ -174,6 +178,7 @@ type Persona struct {
 	Capabilities []string // every capability that serves it
 	Features     []string // the features those are in
 	Initiatives  []string // every initiative that names them
+	Decisions    []string
 }
 
 // Problem is a pain point the personas it names share.
@@ -182,6 +187,7 @@ type Problem struct {
 	Personas     []string
 	SubjectTo    []string // the constraints it names as bounding it
 	Capabilities []string // every capability that solves it
+	Decisions    []string
 }
 
 // Constraint is something imposed from outside that any solution must
@@ -201,6 +207,7 @@ type Constraint struct {
 	Capabilities []string
 	Components   []string
 	Gaps         []string // the gaps that affect it
+	Decisions    []string // the decisions on it
 	Evidence     Evidence // places that verify it
 }
 
@@ -238,6 +245,7 @@ type Technical struct {
 	Meets        []string
 	Gaps         []string
 	Tradeoffs    []string
+	Decisions    []string
 	Evidence     Evidence
 }
 
@@ -248,30 +256,47 @@ type Archetype struct {
 	Capabilities []string // every capability those components serve
 }
 
-// Gap is a known gap, with the project that declares it. A rule it affects
-// that isn't there is left out.
+// Gap is a known gap, written in one or more projects. Kind is product or
+// technical, and On the docs it's on, by reference. A rule or constraint it
+// affects that isn't there is left out.
 type Gap struct {
-	ID          string
-	Project     string
-	Affects     []string
-	Impact      string
-	Likelihood  string
-	Reach       string
-	Name        string
-	Description string
-	Places      []Place
+	Doc
+	Kind       string
+	On         []string
+	Affects    []string
+	Impact     string
+	Likelihood string
+	Reach      string
+	Places     []Place
 }
 
-// Tradeoff is a tradeoff, with the project that declares it.
+// Tradeoff is a tradeoff, on docs as a gap is.
 type Tradeoff struct {
-	ID          string
-	Project     string
-	Affects     []string
-	Name        string
-	Description string
-	Benefit     *string
-	Drawback    string
-	Places      []Place
+	Doc
+	Kind     string
+	On       []string
+	Affects  []string
+	Benefit  *string
+	Drawback string
+	Places   []Place
+}
+
+// Decision is an open decision, on docs as a gap is. Its ratings are all
+// three, or all nil when it isn't rated.
+type Decision struct {
+	Doc
+	Kind       string
+	On         []string
+	Question   string
+	Affects    []string
+	Impact     *string
+	Likelihood *string
+	Reach      *string
+}
+
+// Rated reports whether a decision has all three ratings, and so a risk.
+func (d *Decision) Rated() bool {
+	return d.Impact != nil && d.Likelihood != nil && d.Reach != nil
 }
 
 func find[T any](list []*T, id string, idOf func(*T) string) *T {
@@ -352,6 +377,11 @@ func (p *Product) Gap(id string) *Gap {
 // Tradeoff returns the tradeoff with id, or nil.
 func (p *Product) Tradeoff(id string) *Tradeoff {
 	return find(p.Tradeoffs, id, func(t *Tradeoff) string { return t.ID })
+}
+
+// Decision returns the open decision with id, or nil.
+func (p *Product) Decision(id string) *Decision {
+	return find(p.Decisions, id, func(d *Decision) string { return d.ID })
 }
 
 // Rank is a level's place in order: Draft is 0, Prototype 1, up to GA 4. An

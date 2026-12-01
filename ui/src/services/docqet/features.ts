@@ -7,7 +7,9 @@ export type FeatureResource = DocResource &
     area: string | null;
     /* The capabilities that name it, by name. */
     capabilities: string[];
+    /* The tradeoffs and open decisions on it, by ID. */
     tradeoffs: string[];
+    decisions: string[];
   };
 
 export const listFeatures = (showing: Showing, signal?: AbortSignal) => getAll<FeatureResource>(productPath(showing, "/features"), signal);

@@ -10,6 +10,8 @@ export type PersonaResource = DocResource &
     capabilities: string[];
     features: string[];
     initiatives: string[];
+    /* The open decisions on it, by ID. */
+    decisions: string[];
   };
 
 export const listPersonas = (showing: Showing, signal?: AbortSignal) => getAll<PersonaResource>(productPath(showing, "/personas"), signal);

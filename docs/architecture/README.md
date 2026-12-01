@@ -97,8 +97,9 @@ Each step builds only what its commands need:
 
 ## Open decisions
 
-Open decisions are in Docqet's own docs, such as how results and changes are
-modelled, on the [Understanding](../../docqet/areas/understanding.md) area.
+Open decisions are in Docqet's own docs, such as
+[how results and changes are modelled](../../docqet/decisions/results-and-changes.md),
+on the [Understanding](../../docqet/areas/understanding.md) area.
 
 ## Left out for now
 

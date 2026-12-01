@@ -1,10 +1,12 @@
 import { cloneElement, useState, type MouseEvent, type ReactElement, type ReactNode } from "react";
 import BalanceRoundedIcon from "@mui/icons-material/BalanceRounded";
+import ExpandMoreRoundedIcon from "@mui/icons-material/ExpandMoreRounded";
 import ExtensionOutlinedIcon from "@mui/icons-material/ExtensionOutlined";
 import HelpOutlineRoundedIcon from "@mui/icons-material/HelpOutlineRounded";
 import HubOutlinedIcon from "@mui/icons-material/HubOutlined";
 import InsightsOutlinedIcon from "@mui/icons-material/InsightsOutlined";
 import MenuRoundedIcon from "@mui/icons-material/MenuRounded";
+import SignalCellularAltRoundedIcon from "@mui/icons-material/SignalCellularAltRounded";
 import TrendingUpRoundedIcon from "@mui/icons-material/TrendingUpRounded";
 import WarningAmberRoundedIcon from "@mui/icons-material/WarningAmberRounded";
 import WidgetsOutlinedIcon from "@mui/icons-material/WidgetsOutlined";
@@ -13,7 +15,8 @@ import Drawer from "@mui/material/Drawer";
 import IconButton from "@mui/material/IconButton";
 import Tooltip from "@mui/material/Tooltip";
 import useMediaQuery from "@mui/material/useMediaQuery";
-import { useTheme } from "@mui/material/styles";
+import { useTheme, type Theme } from "@mui/material/styles";
+import type { SystemStyleObject } from "@mui/system";
 import { barIconSx } from "./barIcon";
 import { ConceptIcon } from "../Concepts";
 import { ColorSchemeToggle } from "./ColorSchemeToggle";
@@ -23,9 +26,9 @@ import { ConstraintIcon, ProblemIcon } from "../names";
 import ProductPicker, { type ProductChoice } from "./ProductPicker";
 import { InitiativeIcon, ScopeButton, ScopeDrawer, type ScopePart } from "./Scope";
 import { scopeRelation, type Scope, type ScopeChoices } from "../../scope";
-import { followLink, navigate, sectionHref, sectionOf, sideOf, sideOfKind, sideOfRef, docHref, type Route, type Section, type Side } from "../../routes";
+import { followLink, navigate, sectionHref, sectionOf, sideOf, docHref, type Route, type Section, type Side } from "../../routes";
 import Search, { type Selection } from "./Search";
-import { failingFindings, initiativesShowing, heldDecisions, pageHref, type DocqetState, type Product } from "../../state";
+import { failingFindings, find, initiativesShowing, pageHref, type DocqetState, type Product } from "../../state";
 import { stepCount } from "../steps/Steps";
 import { GapIcon } from "../left/LeftMark";
 
@@ -74,7 +77,7 @@ export default function Shell({
     else if ("href" in s) navigate(s.href);
     else onProjects([s.project]);
   };
-  const nav = <SideNav state={state} at={sectionOf(route)} side={sideOf(route)} onGo={() => setDrawer(false)} />;
+  const nav = <SideNav state={state} at={sectionOf(route)} side={sideShowing(state, route)} onGo={() => setDrawer(false)} />;
   return (
     <Box
       onClick={followLink}
@@ -163,215 +166,288 @@ export default function Shell({
   );
 }
 
+/* The side the reader is on, if any: the one a sided section is showing, or the kind of the gap, decision or tradeoff whose page is open. */
+function sideShowing(state: DocqetState, route: Route): Side | null {
+  if (route.kind !== "doc") return sideOf(route);
+  const list = route.doc === "gap" ? state.gaps : route.doc === "decision" ? state.decisions : route.doc === "tradeoff" ? state.tradeoffs : [];
+  return find<{ id: string; kind: Side }>(list, route.id)?.kind ?? null;
+}
+
 type NavItem = { section: Section; side?: Side; label: string; icon: ReactNode; question: string; count?: number };
-/* A group of the side nav: the space its sections are in, if any, and those sections, in blocks set slightly apart. */
-type NavGroup = { label?: string; blocks: NavItem[][] };
+/* A row that folds links under it, such as a side's risks: closed until it's chosen, or until one of its links is the page. */
+type NavFold = { key: string; label: string; icon: ReactNode; question: string; items: NavItem[] };
+/* A run of links, under a sub-heading if it has one, such as "Product · what", and ending in a fold if it has one. */
+type NavPart = { label?: string; tag?: string; items: NavItem[]; fold?: NavFold };
+/* A group of the side nav: its heading, if any, with the question it answers as its tag, such as "Problem · why", and its parts. */
+type NavGroup = { label?: string; tag?: string; parts: NavPart[] };
 
 /*
  * Which question the reader is asking: a link per section, each with how
- * many it holds, grouped by the space what it shows is in. The overview,
- * the map, steps and findings span every space, so they're at the top. Then
- * the problem space, why the software exists, then the product, what it
- * does seen from outside, then the technical side, how it's built seen from
- * inside, so reading down goes from why to what to how. The product and the
- * technical side each end, set apart, with their own gaps, decisions and
- * tradeoffs: the same pages, showing one side. `at` and `side` say which
- * link is lit. `onGo` runs when one is chosen, to close the drawer.
+ * many it holds. The overview, the map, steps and findings span everything,
+ * so they're at the top, under no heading. Then the problem, why the
+ * software exists, then the solution, in two parts: the product, what it
+ * does seen from outside, and the technical side, how it's built seen from
+ * inside. Reading down goes from why to what to how, and each heading says
+ * which. Each part of the solution ends with its risks, a row that folds
+ * its gaps, decisions and tradeoffs, since each is scored as a risk: the
+ * same three pages, showing one side. `at` and `side` say which link is
+ * lit. `onGo` runs when one is chosen, to close the drawer.
  */
 function SideNav({ state, at, side, onGo }: { state: DocqetState; at: Section; side: Side | null; onGo: () => void }) {
   const initiatives = initiativesShowing(state);
-  const decisions = heldDecisions(state);
-  /* A side's gaps, decisions and tradeoffs, each a link to its page showing only that side. */
-  const open = (on: Side): NavItem[] => [
-    {
-      section: "gaps",
-      side: on,
-      label: "Gaps",
-      icon: <GapIcon />,
-      question: `Everything written down as missing on the ${on} side, and what's at stake in each`,
-      count: state.gaps.filter((g) => sideOfRef(g.id) === on).length,
-    },
-    {
-      section: "decisions",
-      side: on,
-      label: "Decisions",
-      icon: <HelpOutlineRoundedIcon />,
-      question: `What's still to decide on the ${on} side, and what each answer could change`,
-      count: decisions.filter((h) => sideOfKind(h.on.kind) === on).length,
-    },
-    {
-      section: "tradeoffs",
-      side: on,
-      label: "Tradeoffs",
-      icon: <BalanceRoundedIcon />,
-      question: `What was chosen on purpose on the ${on} side, with what it gave up for what`,
-      count: state.tradeoffs.filter((t) => sideOfRef(t.id) === on).length,
-    },
-  ];
+  /* Which folds someone opened or closed. One nobody has is open while one of its links is the page. */
+  const [folded, setFolded] = useState<Record<string, boolean>>({});
+  /* A side's risks: its gaps, decisions and tradeoffs, each a link to its page showing only that side. */
+  const risks = (on: Side): NavFold => ({
+    key: on,
+    label: "Risks",
+    icon: <SignalCellularAltRoundedIcon />,
+    question: `What's missing, undecided or given up on purpose on the ${on} side, each scored as a risk`,
+    items: [
+      {
+        section: "gaps",
+        side: on,
+        label: "Gaps",
+        icon: <GapIcon />,
+        question: `Everything written down as missing on the ${on} side, and what's at stake in each`,
+        count: state.gaps.filter((g) => g.kind === on).length,
+      },
+      {
+        section: "decisions",
+        side: on,
+        label: "Decisions",
+        icon: <HelpOutlineRoundedIcon />,
+        question: `What's still to decide on the ${on} side, and what each answer could change`,
+        count: state.decisions.filter((d) => d.kind === on).length,
+      },
+      {
+        section: "tradeoffs",
+        side: on,
+        label: "Tradeoffs",
+        icon: <BalanceRoundedIcon />,
+        question: `What was chosen on purpose on the ${on} side, with what it gave up for what`,
+        count: state.tradeoffs.filter((t) => t.kind === on).length,
+      },
+    ],
+  });
   const groups: NavGroup[] = [
     {
-      blocks: [
-        [
-          { section: "overview", label: "Overview", icon: <InsightsOutlinedIcon />, question: "How is it doing?" },
-          { section: "map", label: "Map", icon: <HubOutlinedIcon />, question: "How does it all fit together?" },
-          {
-            section: "steps",
-            label: "Steps",
-            icon: <TrendingUpRoundedIcon />,
-            question: "What would make it more ready",
-            count: stepCount(state.status.readiness),
-          },
-          {
-            section: "findings",
-            label: "Findings",
-            icon: <WarningAmberRoundedIcon />,
-            question: "Contradictions and mistakes in the docs, and advice",
-            count: failingFindings(state).length,
-          },
-        ],
+      parts: [
+        {
+          items: [
+            { section: "overview", label: "Overview", icon: <InsightsOutlinedIcon />, question: "How is it doing?" },
+            { section: "map", label: "Map", icon: <HubOutlinedIcon />, question: "How does it all fit together?" },
+            {
+              section: "steps",
+              label: "Steps",
+              icon: <TrendingUpRoundedIcon />,
+              question: "What would make it more ready",
+              count: stepCount(state.status.readiness),
+            },
+            {
+              section: "findings",
+              label: "Findings",
+              icon: <WarningAmberRoundedIcon />,
+              question: "Contradictions and mistakes in the docs, and advice",
+              count: failingFindings(state).length,
+            },
+          ],
+        },
       ],
     },
     {
-      label: "Problem space",
-      blocks: [
-        [
-          {
-            section: "personas",
-            label: "Personas",
-            icon: <PersonaIcon size={20} />,
-            question: "Who it serves, and how ready it is for them",
-            count: state.personas.length,
-          },
-          {
-            section: "problems",
-            label: "Problems",
-            icon: <ProblemIcon size={20} />,
-            question: "Why it exists: the problems it solves, and how ready what solves each is",
-            count: state.problems.length,
-          },
-          {
-            section: "constraints",
-            label: "Constraints",
-            icon: <ConstraintIcon size={20} />,
-            question: "What it must respect: laws, contracts and facts nobody here can change",
-            count: state.constraints.length,
-          },
-        ],
+      label: "Problem",
+      tag: "why",
+      parts: [
+        {
+          items: [
+            {
+              section: "personas",
+              label: "Personas",
+              icon: <PersonaIcon size={20} />,
+              question: "Who it serves, and how ready it is for them",
+              count: state.personas.length,
+            },
+            {
+              section: "problems",
+              label: "Problems",
+              icon: <ProblemIcon size={20} />,
+              question: "Why it exists: the problems it solves, and how ready what solves each is",
+              count: state.problems.length,
+            },
+            {
+              section: "constraints",
+              label: "Constraints",
+              icon: <ConstraintIcon size={20} />,
+              question: "What it must respect: laws, contracts and facts nobody here can change",
+              count: state.constraints.length,
+            },
+          ],
+        },
       ],
     },
     {
-      label: "Product",
-      blocks: [
-        [
-          {
-            section: "features",
-            label: "Features",
-            icon: <WidgetsOutlinedIcon />,
-            question: "What can it do? Areas, features and capabilities",
-            count: state.features.length,
-          },
-          ...(state.initiatives.length
-            ? [
-                {
-                  section: "initiatives" as const,
-                  label: "Initiatives",
-                  icon: <InitiativeIcon size={20} />,
-                  question: "Bodies of work, such as the MVP, and how ready each is",
-                  count: initiatives.length,
-                },
-              ]
-            : []),
-          {
-            section: "language",
-            label: "Language",
-            icon: <ConceptIcon size={20} />,
-            question: "The product's words, and the rules that must hold",
-            count: state.concepts.length + state.rules.length,
-          },
-        ],
-        open("product"),
-      ],
-    },
-    {
-      label: "Technical",
-      blocks: [
-        [
-          {
-            section: "mechanisms",
-            label: "Mechanisms",
-            icon: <HubOutlinedIcon />,
-            question: "How it works across a whole project or product",
-            count: state.mechanisms.length,
-          },
-          {
-            section: "components",
-            label: "Components",
-            icon: <ExtensionOutlinedIcon />,
-            question: "The parts of the code, and what relies on each",
-            count: state.components.length,
-          },
-        ],
-        open("technical"),
+      label: "Solution",
+      parts: [
+        {
+          label: "Product",
+          tag: "what",
+          items: [
+            {
+              section: "features",
+              label: "Features",
+              icon: <WidgetsOutlinedIcon />,
+              question: "What can it do? Areas, features and capabilities",
+              count: state.features.length,
+            },
+            ...(state.initiatives.length
+              ? [
+                  {
+                    section: "initiatives" as const,
+                    label: "Initiatives",
+                    icon: <InitiativeIcon size={20} />,
+                    question: "Bodies of work, such as the MVP, and how ready each is",
+                    count: initiatives.length,
+                  },
+                ]
+              : []),
+            {
+              section: "language",
+              label: "Language",
+              icon: <ConceptIcon size={20} />,
+              question: "The product's words, and the rules that must hold",
+              count: state.concepts.length + state.rules.length,
+            },
+          ],
+          fold: risks("product"),
+        },
+        {
+          label: "Technical",
+          tag: "how",
+          items: [
+            {
+              section: "mechanisms",
+              label: "Mechanisms",
+              icon: <HubOutlinedIcon />,
+              question: "How it works across a whole project or product",
+              count: state.mechanisms.length,
+            },
+            {
+              section: "components",
+              label: "Components",
+              icon: <ExtensionOutlinedIcon />,
+              question: "The parts of the code, and what relies on each",
+              count: state.components.length,
+            },
+          ],
+          fold: risks("technical"),
+        },
       ],
     },
   ];
   const lit = (item: NavItem) => at === item.section && (!item.side || item.side === side);
+  const row = (icon: ReactNode, label: string, count: number | undefined, accent: boolean, after?: ReactNode) => (
+    <>
+      <Box
+        component="span"
+        aria-hidden
+        sx={{ display: "inline-flex", flex: "none", "& svg": { fontSize: 19, width: 19, height: 19, color: "inherit !important" } }}
+      >
+        {icon}
+      </Box>
+      <Box component="span" sx={{ flex: 1, minWidth: 0, overflow: "hidden", whiteSpace: "nowrap", textOverflow: "ellipsis" }}>
+        {label}
+      </Box>
+      {count ? (
+        <Box component="span" sx={{ fontSize: 11.5, fontWeight: 600, fontVariantNumeric: "tabular-nums", color: accent ? "primary.main" : "text.disabled" }}>
+          {count}
+        </Box>
+      ) : null}
+      {after}
+    </>
+  );
   const link = (item: NavItem) => (
     <NavTip key={`${item.section}:${item.side ?? ""}`} title={item.question}>
-      <Box
-        component="a"
-        href={sectionHref(item.section, { kind: item.side })}
-        onClick={onGo}
-        aria-current={lit(item) ? "page" : undefined}
-        sx={{
-          display: "flex",
-          alignItems: "center",
-          gap: 1.25,
-          px: 1.25,
-          py: "7px",
-          fontSize: 13.5,
-          fontWeight: 550,
-          color: "text.secondary",
-          textDecoration: "none",
-          borderRadius: "7px",
-          "&:hover": { color: "text.primary", bgcolor: (t) => `color-mix(in srgb, ${t.vars.palette.text.primary} 4%, transparent)` },
-          "&[aria-current=page]": { color: "primary.main", bgcolor: "surface.accentSoft" },
-        }}
-      >
-        <Box
-          component="span"
-          aria-hidden
-          sx={{ display: "inline-flex", flex: "none", "& svg": { fontSize: 19, width: 19, height: 19, color: "inherit !important" } }}
-        >
-          {item.icon}
-        </Box>
-        <Box component="span" sx={{ flex: 1, minWidth: 0, overflow: "hidden", whiteSpace: "nowrap", textOverflow: "ellipsis" }}>
-          {item.label}
-        </Box>
-        {item.count ? (
-          <Box
-            component="span"
-            sx={{
-              fontSize: 11.5,
-              fontWeight: 600,
-              fontVariantNumeric: "tabular-nums",
-              color: lit(item) ? "primary.main" : "text.disabled",
-            }}
-          >
-            {item.count}
-          </Box>
-        ) : null}
+      <Box component="a" href={sectionHref(item.section, { kind: item.side })} onClick={onGo} aria-current={lit(item) ? "page" : undefined} sx={rowSx}>
+        {row(item.icon, item.label, item.count, lit(item))}
       </Box>
     </NavTip>
   );
+  const fold = (f: NavFold) => {
+    const here = f.items.some(lit);
+    const open = folded[f.key] ?? here;
+    const list = `nav-fold-${f.key}`;
+    return (
+      <Box key={f.key} sx={{ display: "flex", flexDirection: "column", gap: "1px" }}>
+        <NavTip title={f.question}>
+          <Box
+            component="button"
+            type="button"
+            aria-expanded={open}
+            aria-controls={list}
+            onClick={() => setFolded((was) => ({ ...was, [f.key]: !open }))}
+            sx={[
+              rowSx,
+              { width: "100%", font: "inherit", textAlign: "left", border: 0, bgcolor: "transparent", cursor: "pointer" },
+              here && !open && { color: "primary.main" },
+            ]}
+          >
+            {row(
+              f.icon,
+              f.label,
+              f.items.reduce((n, i) => n + (i.count ?? 0), 0),
+              here && !open,
+              <ExpandMoreRoundedIcon
+                aria-hidden
+                sx={{
+                  fontSize: "18px !important",
+                  mr: -0.5,
+                  color: "text.disabled",
+                  transform: open ? "none" : "rotate(-90deg)",
+                  transition: "transform 150ms",
+                }}
+              />,
+            )}
+          </Box>
+        </NavTip>
+        {/* Folded links: indented to the middle of the icons above, with a line down the side. */}
+        <Box
+          id={list}
+          hidden={!open}
+          sx={{ flexDirection: "column", gap: "1px", ml: "19px", pl: 0.5, borderLeft: 1, borderColor: "divider", "&:not([hidden])": { display: "flex" } }}
+        >
+          {f.items.map(link)}
+        </Box>
+      </Box>
+    );
+  };
   return (
-    <Box component="nav" aria-label="Sections" sx={{ display: "flex", flexDirection: "column", gap: 1.75, px: 1.25, py: 1.75 }}>
+    <Box component="nav" aria-label="Sections" sx={{ display: "flex", flexDirection: "column", px: 1.25, py: 1.75 }}>
       {groups.map((g, i) => (
-        <Box key={i} component={g.label ? "section" : "div"} aria-label={g.label} sx={{ display: "flex", flexDirection: "column", gap: 1 }}>
-          {g.label ? <Box sx={{ px: 1.25, mb: -0.5, typography: "overline", color: "text.disabled" }}>{g.label}</Box> : null}
-          {g.blocks.map((items, j) => (
-            <Box key={j} sx={{ display: "flex", flexDirection: "column", gap: "1px" }}>
-              {items.map(link)}
+        <Box
+          key={i}
+          component={g.label ? "section" : "div"}
+          aria-label={g.label}
+          sx={[{ display: "flex", flexDirection: "column", gap: 1.5 }, i > 0 && { mt: 1.75, pt: 1.75, borderTop: 1, borderColor: "divider" }]}
+        >
+          {g.label ? (
+            <Box sx={{ display: "flex", alignItems: "baseline", gap: 0.75, px: 1.25, mb: -0.75 }}>
+              <Box component="span" sx={{ typography: "overline", color: "text.secondary" }}>
+                {g.label}
+              </Box>
+              {g.tag ? <NavTag>{g.tag}</NavTag> : null}
+            </Box>
+          ) : null}
+          {g.parts.map((p, j) => (
+            <Box key={j} component={p.label ? "section" : "div"} aria-label={p.label} sx={{ display: "flex", flexDirection: "column", gap: "1px" }}>
+              {p.label ? (
+                <Box sx={{ display: "flex", alignItems: "baseline", gap: 0.75, px: 1.25, pb: 0.5, fontSize: 12.5, fontWeight: 650, color: "text.secondary" }}>
+                  {p.label}
+                  {p.tag ? <NavTag>{p.tag}</NavTag> : null}
+                </Box>
+              ) : null}
+              {p.items.map(link)}
+              {p.fold ? fold(p.fold) : null}
             </Box>
           ))}
         </Box>
@@ -379,6 +455,30 @@ function SideNav({ state, at, side, onGo }: { state: DocqetState; at: Section; s
     </Box>
   );
 }
+
+/* The question a nav heading answers, such as "why", quietly after it. */
+function NavTag({ children }: { children: ReactNode }) {
+  return (
+    <Box component="span" sx={{ fontSize: 11.5, fontWeight: 500, fontStyle: "italic", letterSpacing: 0, textTransform: "none", color: "text.disabled" }}>
+      {children}
+    </Box>
+  );
+}
+
+const rowSx: SystemStyleObject<Theme> = {
+  display: "flex",
+  alignItems: "center",
+  gap: 1.25,
+  px: 1.25,
+  py: "7px",
+  fontSize: 13.5,
+  fontWeight: 550,
+  color: "text.secondary",
+  textDecoration: "none",
+  borderRadius: "7px",
+  "&:hover": { color: "text.primary", bgcolor: (t) => `color-mix(in srgb, ${t.vars.palette.text.primary} 4%, transparent)` },
+  "&[aria-current=page]": { color: "primary.main", bgcolor: "surface.accentSoft" },
+};
 
 /*
  * A nav link's question, on hover or focus. Going there closes it: the link

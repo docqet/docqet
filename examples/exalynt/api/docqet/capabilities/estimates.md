@@ -25,38 +25,6 @@ follows:
   - rule:estimates-are-for-organizations-or-prospects
   - rule:a-focus-belongs-to-one-estimate
 uses: [concept:estimate, concept:capacity-block, concept:capacity-unit]
-gaps:
-  - id: pdf-leaves-out-planned-pace
-    name: PDF leaves out each focus's planned pace
-    impact: inconvenient
-    likelihood: possible
-    reach: few
-    description: >-
-      The PDF offers the project on each pace as an option, with every focus
-      on it, and leaves out the pace each focus was planned on.
-tradeoffs:
-  - id: last-save-wins
-    name: Last save wins, without a warning
-    description: >-
-      When two people edit one estimate at once, the later save replaces the
-      earlier one, without a warning.
-    drawback: >-
-      The earlier person's changes are lost without them knowing. That takes
-      two people editing one estimate at once.
-  - id: deleting-is-permanent
-    name: Deleting an estimate is permanent
-    affects:
-      - outcome:usability/beta/recover
-    description: Deleting an estimate is permanent.
-    drawback: >-
-      Getting one back means restoring a backup. That matters when someone
-      deletes an estimate by mistake.
-decisions:
-  - id: asking-for-estimates-and-engineers
-    topic: Asking for estimates and engineers
-    question: >-
-      Is asking for an estimate, or for a particular engineer, a flow of
-      its own? _At MVP:_ no. Clients ask Exalynt outside the product.
 ---
 
 ## Includes

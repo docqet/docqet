@@ -5,25 +5,6 @@ name: Estimates
 description: An estimate and everything in it is one document, replaced whole.
 is: archetype:http-api
 serves: [capability:estimates]
-tradeoffs:
-  - id: prices-copied-onto-estimate
-    name: Prices copied onto the estimate when made
-    description: >-
-      Prices are copied onto the estimate when it's made, so a client's
-      estimate doesn't change when prices do. Every response returns the copy
-      as `capacity_prices`, and the console and portal price from it.
-    drawback: >-
-      A capacity type added later only reaches estimates made after it's
-      recorded.
-  - id: unindexed-search
-    name: Unindexed ILIKE search over estimates
-    description: >-
-      Search is `ILIKE '%word%'` over four columns, with no index: at 2,000
-      estimates that's a few milliseconds, measured against the local stack on
-      2026-10-23.
-    drawback: >-
-      It scans, which matters only once estimates grow far beyond the 2,000
-      measured.
 ---
 
 `PUT /v1/estimates/{id}` replaces the estimate in one transaction: it updates

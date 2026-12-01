@@ -43,9 +43,9 @@ worked out the same way: see [Decisions](#decisions).
 
 Two are about what it's in, and worked out:
 
-- **Stability**: the level of each capability it shows on. A product gap
-  shows on its capability, and a technical gap on every capability that
-  relies on its mechanism or component. The level says how much people are
+- **Stability**: the level of each capability it shows on, each counted
+  once. A product gap shows on the capabilities it's on, and a technical gap
+  on every capability that relies on the mechanisms or components it's on. The level says how much people are
   entitled to rely on that capability, and how much its gaps can cost them:
   a Prototype is opt-in and its data may be fake, while people have built on
   a GA capability with real data.
@@ -187,8 +187,8 @@ stake in its answer changing what people rely on now:
 The two parts worked out are read the same way for both:
 
 - **Stability** is the level of each capability it counts on: for a
-  decision, the capability it's on, or every capability of the feature,
-  area, component or mechanism it's on.
+  decision, every capability the docs it's on cover, as
+  [where it counts](open-decision.md#where-it-counts) lays out.
 - **It breaks a claim** where it affects an outcome that capability's level
   expects. For a gap, the outcome isn't met. For a decision, whether it's
   met isn't settled, so nobody can vouch for it yet.

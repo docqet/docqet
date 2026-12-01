@@ -7,18 +7,6 @@ description: >-
   document, rendered by Scalar, with each endpoint's stability and each
   group's maturity drawn on top by our own script.
 meets: [outcome:compatibility/prototype/marked]
-gaps:
-  - id: no-release-notes
-    name: No release notes for the API or apps
-    affects:
-      - outcome:compatibility/beta/changes-heard
-    impact: inconvenient
-    likelihood: unlikely
-    reach: few
-    description: >-
-      Nothing tells people what changed in a release, for the API or the apps,
-      Beta features included. Changes show only in the reference and in git
-      history.
 ---
 
 - `NewDocsHandler` bundles the spec once at startup, inlining every `$ref`.

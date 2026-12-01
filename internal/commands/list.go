@@ -36,6 +36,7 @@ kind is refused.`,
 			&cli.StringFlag{Name: "area", Usage: "only in area `ID`"},
 			&cli.StringFlag{Name: "for", Usage: "only what affects `REF`, such as persona:front-desk-clerk"},
 			&cli.StringFlag{Name: "on", Usage: "only what's on `REF`, such as component:ledger"},
+			&cli.StringFlag{Name: "kind", Usage: "only gaps, tradeoffs or decisions of `KIND`: product or technical"},
 			&cli.StringSliceFlag{Name: "impact", Usage: "only gaps with these `IMPACTS`, such as damaging,blocking"},
 			&cli.StringFlag{Name: "sort", Usage: "order by `FIELD`, such as risk"},
 		),
@@ -90,6 +91,7 @@ func listFlagsFit(cmd *cli.Command, kind string) error {
 		"stability": {"capabilities"},
 		"for":       {"capabilities", "gaps"},
 		"on":        {"gaps", "tradeoffs", "decisions"},
+		"kind":      {"gaps", "tradeoffs", "decisions"},
 		"impact":    {"gaps"},
 		"sort":      {"gaps"},
 		"area":      {"features", "capabilities", "gaps", "tradeoffs", "decisions"},
@@ -101,6 +103,9 @@ func listFlagsFit(cmd *cli.Command, kind string) error {
 	}
 	if cmd.IsSet("sort") && cmd.String("sort") != "risk" {
 		return errors.New("--sort only takes risk")
+	}
+	if k := cmd.String("kind"); cmd.IsSet("kind") && k != state.KindProduct && k != state.KindTechnical {
+		return errors.New("--kind takes product or technical")
 	}
 	return nil
 }
@@ -128,7 +133,19 @@ func listRows(lo local, cmd *cli.Command, kind string) ([]listRow, error) {
 	if err != nil {
 		return nil, err
 	}
-	isOn := func(id string) bool { return on == "" || strings.HasPrefix(declared(id), on+"#") }
+	// A gap, tradeoff or decision is listed when it's on --on, of --kind,
+	// and on something in --area, or reaching a capability in it.
+	shown := func(kind string, refs []string) bool {
+		if on != "" && !slices.Contains(refs, on) {
+			return false
+		}
+		if k := cmd.String("kind"); k != "" && kind != k {
+			return false
+		}
+		return area == "" || slices.ContainsFunc(refs, inArea) || slices.ContainsFunc(derive.Covers(p, refs), func(c *combine.Capability) bool {
+			return inArea(state.DocRef(state.TypeCapability, c.ID))
+		})
+	}
 	rows := []listRow{}
 	switch kind {
 	case "areas":
@@ -207,7 +224,7 @@ func listRows(lo local, cmd *cli.Command, kind string) ([]listRow, error) {
 	case "gaps":
 		for _, l := range v.ListGaps(within, cmd.StringSlice("impact"), cmd.String("sort") == "risk") {
 			g := l.Gap
-			if !isOn(g.ID) || (area != "" && !gapInArea(p, g, inArea)) {
+			if !shown(g.Kind, g.On) {
 				continue
 			}
 			gv := gapViewOf(p, g)
@@ -215,27 +232,22 @@ func listRows(lo local, cmd *cli.Command, kind string) ([]listRow, error) {
 		}
 	case "tradeoffs":
 		for _, t := range p.Tradeoffs {
-			if isOn(t.ID) && inArea(declaredOn(t.ID)) {
+			if shown(t.Kind, t.On) {
 				tv := tradeoffViewOf(t)
 				rows = append(rows, listRow{Ref: tv.ID, Name: t.Name, Item: tv})
 			}
 		}
 	case "decisions":
-		for _, h := range v.ListDecisions() {
-			ref := h.Kind + ":" + h.Doc.ID
-			if (on != "" && ref != on) || !inArea(ref) {
+		for _, dc := range v.ListDecisions() {
+			if !shown(dc.Kind, dc.On) {
 				continue
 			}
-			d := heldDecisionView(v.Product, h)
-			name := ""
-			if h.Decision.Topic != nil {
-				name = *h.Decision.Topic
-			}
-			detail := oneLine(h.Decision.Question, 100)
+			d := decisionViewOf(p, dc)
+			detail := oneLine(dc.Question, 100)
 			if r := d.ratingsText(); r != "" {
 				detail += "   " + r
 			}
-			rows = append(rows, listRow{Ref: h.Key(), Name: name, Detail: detail, Item: d})
+			rows = append(rows, listRow{Ref: d.ID, Name: dc.Name, Detail: detail, Item: d})
 		}
 	}
 	return rows, nil
@@ -260,19 +272,4 @@ func areaFilter(p *combine.Product, area string) (func(string) bool, error) {
 		in[state.DocRef(state.TypeCapability, c.ID)] = true
 	}
 	return func(ref string) bool { return in[ref] }, nil
-}
-
-// gapInArea reports whether a gap shows on a capability in an area: its own,
-// or one relying on what a technical gap is on.
-func gapInArea(p *combine.Product, g *combine.Gap, inArea func(string) bool) bool {
-	return slices.ContainsFunc(derive.ShowsOn(p, g.ID), func(c *combine.Capability) bool {
-		return inArea(state.DocRef(state.TypeCapability, c.ID))
-	})
-}
-
-// declaredOn is the doc a gap or tradeoff ID is on, as a reference:
-// feature:front-desk from feature:front-desk#no-groups@hotel-bookings.
-func declaredOn(id string) string {
-	on, _, _ := strings.Cut(declared(id), "#")
-	return on
 }

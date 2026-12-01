@@ -74,7 +74,7 @@ export function levelsText(levels: CapabilityLevel[]): string {
 export const exposureCause = (exposure: Exposure): ExposedTo | null => exposure.exposedTo[0] ?? null;
 
 /* What a capability is exposed to, in plain text. */
-export const causeName = (cause: ExposedTo) => (cause.gap ? cause.gap.name : cause.decision!.decision.question);
+export const causeName = (cause: ExposedTo) => (cause.gap ? cause.gap.name : cause.decision!.name);
 
 /* Where what a capability is exposed to is, its page. */
 export const causeHref = (cause: ExposedTo) => (cause.gap ? docHref("gap", cause.gap.id) : decisionHref(cause.decision!));

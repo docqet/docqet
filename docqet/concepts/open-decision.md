@@ -15,19 +15,35 @@ confused-with:
       a decision already made.
 ---
 
-A question goes on the doc it's about: an [area](area.md),
-[feature](feature.md), [capability](capability.md),
-[mechanism](mechanism.md) or [component](component.md). Does an early
-arrival's stay start that day is about Guest stays; who goes first on the
-waitlist is about the waitlist. Questions that building something is meant to
-answer, such as a prototype's, are open decisions too.
+An open decision is a doc of its own, with its own file, ID and body. It
+names the docs it's on, and they never list it. Questions that building
+something is meant to answer, such as a prototype's, are open decisions too.
 
-A [rule](rule.md) never holds one: a rule is decided once its doc exists.
-Something the business hasn't committed to yet is an open decision, not a
-rule.
+## What it's on
+
+A question goes on the docs its answer would change. Does an early arrival's
+stay start that day is about Guest stays; who goes first on the waitlist is
+about the waitlist. Its `kind`, `product` or `technical`, says which side of
+the software the answer is on, as a [gap's](gap.md#product-or-technical)
+does, and `on` names one doc or more of the types its kind allows:
+
+| Doc | Decision | Why, and where it goes instead |
+| --- | --- | --- |
+| [Area](area.md) | Product | A question about that part of the business as a whole, whose answer becomes a rule or a concept. |
+| [Feature](feature.md) | Product | One whose answer adds a capability, or rules one out. |
+| [Capability](capability.md) | Product | One whose answer changes what it does. |
+| [Persona](persona.md), [problem](problem.md), [constraint](constraint.md) | Product | One about the world the software answers to: who someone is, what a pain really costs, or what a constraint really requires. |
+| [Mechanism](mechanism.md), [component](component.md) | Technical | One whose answer becomes a tradeoff, a gap, or a mechanism or component. |
+| [Initiative](initiative.md) | None | It's deleted once its work is done, and a question on it would go with it. One about its scope, such as whether it includes something, is about the product, so it goes on the feature or area. Order and timing are planning, which Docqet doesn't do. |
+| [Rule](rule.md) | None | A rule is decided once its doc exists. Something the business hasn't committed to yet is a question on what it would apply to, not a rule. |
+| [Concept](concept.md) | None | A meaning that isn't settled is a question on what uses the word. |
+| [Archetype](archetype.md) | None | A question about a kind of component goes on a mechanism, or on the components. |
+
+A doc in `on` that its kind doesn't allow, or an `on` that mixes kinds, is
+`invalid-frontmatter`.
 
 Open decisions on a capability show on every persona it serves, every
-initiative it's part of, and on its feature and area, but they're declared
+initiative it's part of, and on its feature and area, but they're written
 once.
 
 ## What's at stake
@@ -81,8 +97,8 @@ what the software does, whenever it's given.
 
 **Reach** is a gap's, of the people the change would reach.
 
-Like a gap's, the ratings are made as if people relied on the capability,
-never lowered for its level, which risk weighs already. A decision on a
+Like a gap's, the ratings are made as if people relied on the capabilities
+it counts on, never lowered for their levels, which risk weighs already. A decision on a
 Prototype is rated as it would be on GA, and scores far lower: questions are
 what a Prototype is for, while GA promises that what people rely on stays as
 it is. One on a draft scores 0, since a draft weighs 0 and nobody relies on
@@ -90,15 +106,19 @@ it yet.
 
 ### Where it counts
 
-A decision is scored on every capability it's about:
+A decision is scored on every capability the docs it's on cover, each
+counted once:
 
-| Declared on                 | Counts on                          |
-| --------------------------- | ---------------------------------- |
-| [Capability](capability.md) | Itself                             |
-| [Feature](feature.md)       | Its capabilities                   |
-| [Area](area.md)             | The capabilities in its features   |
-| [Component](component.md)   | The capabilities relying on it     |
-| [Mechanism](mechanism.md)   | Every capability it applies to     |
+| On                          | Counts on                                                                                                              |
+| --------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| [Capability](capability.md) | Itself                                                                                                                 |
+| [Feature](feature.md)       | Its capabilities                                                                                                       |
+| [Area](area.md)             | The capabilities in its features                                                                                       |
+| [Persona](persona.md)       | The capabilities serving them                                                                                          |
+| [Problem](problem.md)       | The capabilities solving it                                                                                            |
+| [Constraint](constraint.md) | The capabilities it bears on: those respecting it, following a rule or relying on a component that does, or applied to by a mechanism that does |
+| [Component](component.md)   | The capabilities relying on it                                                                                         |
+| [Mechanism](mechanism.md)   | Every capability it applies to                                                                                         |
 
 On each, it breaks a claim, as a gap does, where it affects an outcome that
 capability's level expects: whether the outcome is met isn't settled, so
@@ -126,7 +146,7 @@ its own.
   it, or whether it applies, isn't settled, so it's neither claimed nor
   short. A rated decision breaks a claim there, as above.
 
-A decision affects nothing else: the doc it's on is already what it's about.
+A decision affects nothing else: the docs it's on are already what it's about.
 
 ## Lifecycle
 
@@ -141,72 +161,92 @@ One answer can become several things, such as a capability and a gap for
 what its first version leaves out. What it can become stays on the decision's
 side:
 
-- **On an area, feature or capability**: rules, concepts, capabilities,
-  features, and gaps or tradeoffs on any of those.
-- **On a mechanism or component**: mechanisms, components, and their gaps or
+- **A product decision**: rules, concepts, capabilities, features, problems,
+  personas, constraints, and product gaps or tradeoffs.
+- **A technical decision**: mechanisms, components, and technical gaps or
   tradeoffs.
 
 Product docs never link to technical docs, and a question whose answer is a
-mechanism or component is about how it's built, so it goes on a mechanism or
-component in the first place.
+mechanism or component is about how it's built, so it's a technical decision
+in the first place.
 
 ## How it's written
 
-An open decision is an item in the `decisions` frontmatter field of the doc
-it's on, with its `id` and `question` and, optionally, a `topic` of a few
-words, what it `affects`, and its `impact`, `likelihood` and `reach`, all
-three or none. Its `id` is its key, unique among the gaps, tradeoffs and
-decisions of that doc across every project that writes the doc, as a
-[gap's](gap.md#how-its-written) is. Its ID is its doc's
-[reference](doc.md#references) plus its key, such as
-`area:guest-stays#early-arrivals`, which is how a
-[trailer](trailer.md) names what it became once it's answered. On the
-[Guest stays area](../../examples/hotel-bookings/docqet/areas/guest-stays.md):
+An open decision is a doc whose `docqet` is `decision`, recommended in
+`docqet/decisions/`. Its frontmatter, in order, is:
 
-```yaml
-decisions:
-  - id: early-arrivals
-    topic: Early arrivals
-    question: >-
-      When a guest arrives before the room's usual check-in time, does
-      their stay start that day, or is the night before part of it?
+- **`docqet`** and **`id`**: its ID, one across the product, as a
+  [gap's](gap.md#how-its-written) is, so its reference is `decision:<id>`,
+  which is how a [trailer](trailer.md) names what it became once it's
+  answered.
+- **`name`**: what it's about, in a few words, such as `Early arrivals`.
+- **`kind`**: `product` or `technical`.
+- **`on`**: the docs its answer would change, one or more.
+- **Optionally, `affects`**: what's waiting on its answer.
+- **Optionally, `impact`, `likelihood` and `reach`**: all three or none.
+- **`question`**: the question itself, in a sentence or two.
+
+Its body, if it has one, is anything more, such as the options and what each
+would mean. A question written in another doc's body isn't counted as one.
+On the [Guest stays area](../../examples/hotel-bookings/docqet/areas/guest-stays.md),
+[`early-arrivals.md`](../../examples/hotel-bookings/docqet/decisions/early-arrivals.md):
+
+```markdown
+---
+docqet: decision
+id: early-arrivals
+name: Early arrivals
+kind: product
+on: [area:guest-stays]
+question: >-
+  When a guest arrives before the room's usual check-in time, does their stay
+  start that day, or is the night before part of it?
+---
 ```
+
+Hotel Billing writes the same decision on the same area. The two are one
+decision, written in both projects.
 
 On the [waitlist](../../examples/hotel-bookings/docqet/capabilities/waitlist.md),
 a draft capability:
 
 ```yaml
-decisions:
-  - id: who-goes-first
-    topic: Who goes first
-    question: Whoever asked first, or whoever's stay fits the free nights best?
+docqet: decision
+id: who-goes-first
+name: Who goes first
+kind: product
+on: [capability:waitlist]
+question: Whoever asked first, or whoever's stay fits the free nights best?
 ```
 
-On [refunds](../../examples/hotel-billing/docqet/capabilities/refunds.md),
-another draft:
+One question can be on several docs. In Exalynt's API,
+[`changing-shared-definitions.md`](../../examples/exalynt/api/docqet/decisions/changing-shared-definitions.md)
+is on all three capabilities that hold agreements:
 
 ```yaml
-decisions:
-  - id: where-the-money-goes
-    topic: Where the money goes
-    question: >-
-      Always back to the card it came from, or to whichever card the guest
-      has with them?
+docqet: decision
+id: changing-shared-definitions
+name: Changing shared definitions
+kind: product
+on: [capability:agreements, capability:client-agreements, capability:engineer-agreements]
+question: >-
+  When a shared definition changes, how does that reach agreement versions
+  that were already accepted?
 ```
 
 On [deployment](../../examples/hotel-bookings/docqet/mechanisms/deployment.md),
-a question that a gap waits on, and that leaves an outcome open:
+a technical question that a gap waits on, and that leaves an outcome open:
 
 ```yaml
-decisions:
-  - id: undoing-a-schema-change
-    topic: Undoing a schema change
-    question: >-
-      Is restoring the night before's database enough to undo a release that
-      changed the schema, or does every migration need a down step?
-    affects:
-      - outcome:reliability/ga/recovery
-      - mechanism:deployment#migrations-only-go-forward
+docqet: decision
+id: undoing-a-schema-change
+name: Undoing a schema change
+kind: technical
+on: [mechanism:deployment]
+affects: [outcome:reliability/ga/recovery, gap:migrations-only-go-forward]
+question: >-
+  Is restoring the night before's database enough to undo a release that
+  changed the schema, or does every migration need a down step?
 ```
 
 If restoring is enough, the gap becomes a tradeoff that affects the outcome.
@@ -217,15 +257,17 @@ could change for the people relying on what's there now. On a group
 bookings capability at Beta, where clerks book a block of rooms on one bill:
 
 ```yaml
-decisions:
-  - id: one-bill-or-one-each
-    topic: One bill or one each
-    question: >-
-      Does a group stay on one bill paid by its organiser, or does each guest
-      pay for their own room?
-    impact: damaging
-    likelihood: expected
-    reach: some
+docqet: decision
+id: one-bill-or-one-each
+name: One bill or one each
+kind: product
+on: [capability:group-bookings]
+impact: damaging
+likelihood: expected
+reach: some
+question: >-
+  Does a group stay on one bill paid by its organiser, or does each guest pay
+  for their own room?
 ```
 
 It's one bill today. If each guest pays, bills organisers have already
@@ -235,7 +277,3 @@ groups' guests are reached, so it's `some`. On Beta, it scores
 4 × ¾ × ½ × 4 = 6, so 38, `tolerable`: OK to leave for now, but worth
 answering, and answering it would raise readiness wherever group bookings
 counts. The same question on a Prototype scores 3, so 14, `acceptable`.
-
-It's in frontmatter so readers can find, count and show it on every persona,
-initiative, feature and area it touches. A question written in a doc's body
-isn't counted as one.

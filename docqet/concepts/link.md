@@ -25,9 +25,9 @@ initiative                 → personas
 problem                    → personas
 rule                       → concepts, constraints     (respects)
 concept                    → concepts                  (confused-with)
-gap                        → outcomes, rules           (affects)
-tradeoff                   → outcomes                  (affects)
-decision                   → outcomes, gaps, tradeoffs (affects)
+gap                        → docs (on), outcomes, rules, constraints (affects)
+tradeoff                   → docs (on), outcomes       (affects)
+decision                   → docs (on), outcomes, gaps, tradeoffs (affects)
 component                  → capabilities, outcomes    (meets)
 mechanism                  → outcomes (meets), constraints (respects)
 annotation                 → rules, capabilities, mechanisms, components    (docqet:verifies, docqet:implements)
@@ -54,6 +54,11 @@ show it by name.
 - **The general doc never lists what's in it.** A feature doesn't list its
   capabilities, an area its features, or a persona the initiatives for them,
   so adding a capability changes only the capability's own doc.
+- **A gap, tradeoff or open decision names the docs it's on**, and they never
+  list it, so closing a gap deletes its file and leaves nothing behind on
+  them. Each says which docs in `on`, of the types its kind allows, as
+  [gap](gap.md#what-its-on), [tradeoff](tradeoff.md#what-its-on) and
+  [open decision](open-decision.md#what-its-on) lay out.
 
 ## How it's written
 

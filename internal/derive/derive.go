@@ -12,7 +12,6 @@ package derive
 
 import (
 	"slices"
-	"strings"
 
 	"github.com/docqet/docqet/internal/combine"
 	"github.com/docqet/docqet/internal/state"
@@ -227,14 +226,6 @@ func PersonaCapabilitiesIn(p *combine.Product, persona *combine.Persona, f *comb
 		}
 	}
 	return CapabilitiesByID(p, ids)
-}
-
-// subjectOf returns what a gap or tradeoff is on, from its ID: capability
-// and room-booking from capability:room-booking#no-waitlist@hotel-bookings.
-func subjectOf(id string) (kind, subject string) {
-	kind, rest, _ := strings.Cut(id, ":")
-	subject, _, _ = strings.Cut(rest, "#")
-	return kind, subject
 }
 
 // appendNew appends what isn't in list yet, keeping the order.

@@ -17,9 +17,9 @@ and narrowed by kind and by whether an open decision has reopened it. The
 search, the filters and the order are in the address.
 
 One tradeoff's page, `View.tsx`, is laid out as a gap's and an open
-decision's are, with `ui/src/components/left/LeftDoc.tsx`: what it's on,
-in its trail; on About, what was chosen, its drawback beside its benefit;
-where the code marks it, on a tab of its own; and what it's related to in
-the rail. It has no figures unless an open decision has reopened it. The pages
+decision's are, with `ui/src/components/left/LeftDoc.tsx`: on About, what
+was chosen, its drawback beside its benefit; where the code marks it, on a
+tab of its own; and, in the rail, the docs it's on, under On, with what else
+it's related to. It has no figures unless an open decision has reopened it. The pages
 of what tradeoffs are on still list them in place, with `TradeoffRows`, each
 opening to its own page.

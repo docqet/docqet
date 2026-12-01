@@ -3,7 +3,7 @@ import Box from "@mui/material/Box";
 import { InitiativeIcon } from "./shell/Scope";
 import { NAMES } from "./names";
 import { docHref } from "../routes";
-import { areaOfCapability, find, initiativesShowing, technicalDoc, type Capability, type DocqetState } from "../state";
+import { areaOfCapability, find, initiativesShowing, onOf, technicalDoc, type Capability, type DocqetState } from "../state";
 
 /*
  * Grouping by the product's structure, as a list offers it beside its own
@@ -38,6 +38,11 @@ export function capabilitiesOfSubject(state: DocqetState, type: string, id: stri
   }
   return [];
 }
+
+/* The capabilities the docs a gap, tradeoff or decision is on cover, each once. */
+export const capabilitiesOn = (state: DocqetState, on: string[]): Capability[] => [
+  ...new Set(onOf({ on }).flatMap(({ type, id }) => capabilitiesOfSubject(state, type, id))),
+];
 
 /* The IDs of a kind a capability is in. */
 function idsOf(state: DocqetState, c: Capability, kind: StructureKind): string[] {

@@ -1,19 +1,18 @@
 // docqet:implements capability:open-decisions component:decisions-page
 import Box from "@mui/material/Box";
-import { InlineMarkdown, plainText } from "../../components/markdown/Markdown";
+import { plainText } from "../../components/markdown/Markdown";
 import { decisionClaims } from "../../components/risk/RiskProfile";
-import { capabilitiesOfSubject } from "../../components/structure";
 import { initiativesOf } from "../../components/Initiatives";
+import { capabilitiesOn } from "../../components/structure";
 import { STEPS_TAB, gainText } from "../../components/steps/Steps";
 import { Section, Stat, Tabs, currentTab, type TabDef } from "../../components/shell/layout";
-import { DocView, lineSx, tabHref } from "../../components/doc/DocPage";
-import { ABOUT_TAB, landingTab } from "../../components/doc/About";
+import { DocView, docGo, lineSx, tabHref } from "../../components/doc/DocPage";
+import { ABOUT_TAB, About, aboutIsEmpty, landingTab } from "../../components/doc/About";
 import { DocBody, RelatedGroup, relatedInitiatives } from "../../components/doc/Related";
 import { Missing } from "../../components/doc/Missing";
 import { docHref, type Route } from "../../routes";
-import { affectedBy, byRisk, findDecision, riskScore, type DocqetState, type Gap, type HeldDecision, type Step } from "../../state";
+import { affectedBy, byRisk, find, riskScore, type Decision, type DocqetState, type Gap } from "../../state";
 import {
-  LeftAbout,
   LeftHeader,
   LeftTrail,
   OutcomeGroup,
@@ -22,56 +21,53 @@ import {
   RiskWhy,
   plainTitle,
   relatedGaps,
+  relatedOn,
   relatedTradeoffs,
   scoredOn,
   stepFor,
 } from "../../components/left/LeftDoc";
 
-/*
- * An open decision's page, at `?decision=<kind>:<id>#<key>`, its ID; or what
- * shows when it isn't showing.
- */
+/* An open decision's page, at `?decision=<id>`, or what shows when it isn't showing. */
 export default function DecisionPage({ state, id, route }: { state: DocqetState; id: string; route: Route }) {
-  const held = findDecision(state, id);
-  if (!held) return <Missing kind="open decision" id={id} />;
-  return <DecisionView state={state} held={held} route={route} />;
+  const decision = find(state.decisions, id);
+  if (!decision) return <Missing kind="open decision" id={id} />;
+  return <DecisionView state={state} decision={decision} route={route} />;
 }
 
 /*
- * An open decision, laid out as every doc page is. First where it sits, from
- * Decisions down to what it's on, its kind, its topic as its name, or with
- * no topic its question, and three figures: its risk, or that it isn't
- * rated, the gaps it holds up and the worst of them, and the readiness
- * answering it would add. Then its tabs: its question, and how its risk is
- * worked out, or why it has none. Decisions can't be marked in code, so
- * there's no tab for that. Beside them, always in sight, what it's related
- * to: the gaps waiting on its answer, the tradeoffs it reopens, the expected
+ * An open decision, laid out as every doc page is. First where it sits,
+ * under its side's Decisions, its kind, its name, its question, and three
+ * figures: its risk, or that it isn't rated, the gaps it holds up and the
+ * worst of them, and the readiness answering it would add. Then its tabs:
+ * what more it says, its body, and how its risk is worked out, or why it has
+ * none. Decisions can't be marked in code, so there's no tab for that.
+ * Beside them, always in sight, what it's related to: the docs it's on, the
+ * gaps waiting on its answer, the tradeoffs it reopens, the expected
  * outcomes it leaves open, the capabilities it's scored on and their
  * initiatives.
  */
-function DecisionView({ state, held, route }: { state: DocqetState; held: HeldDecision; route: Route }) {
-  const { decision: d, on } = held;
-  const subject = { type: on.kind, id: on.doc.id };
+function DecisionView({ state, decision: d, route }: { state: DocqetState; decision: Decision; route: Route }) {
+  const go = docGo(state);
   const rated = d.risk && d.impact && d.likelihood && d.reach ? d.risk : null;
   const affected = affectedBy(state, d);
   const waiting = affected.flatMap((a) => (a.kind === "gap" ? [a.gap] : [])).sort((a, b) => byRisk(a.risk, b.risk));
   const reopened = affected.flatMap((a) => (a.kind === "tradeoff" ? [a.tradeoff] : []));
-  const capabilities = rated?.on.length ? rated.on.map((o) => o.capability) : capabilitiesOfSubject(state, on.kind, on.doc.id);
-  const gain = stepFor(capabilities, (s) => isThis(s, held));
+  const capabilities = rated?.on.length ? rated.on.map((o) => o.capability) : capabilitiesOn(state, d.on);
+  const gain = stepFor(capabilities, (s) => s.decision?.id === d.id);
 
   const tabs: TabDef[] = [ABOUT_TAB, RISK_TAB];
-  const landing = landingTab(tabs, true);
+  const landing = landingTab(tabs, aboutIsEmpty("decision", d, go));
   const tab = currentTab(route, tabs, landing);
 
   return (
-    <DocView title={plainTitle(d.topic ?? plainText(d.question))} route={route}>
+    <DocView title={plainTitle(plainText(d.name))} route={route}>
       <LeftHeader
-        trail={<LeftTrail state={state} section="decisions" many="decisions" subject={subject} />}
+        trail={<LeftTrail section="decisions" many="decisions" side={d.kind} />}
         kind="decision"
         term="open-decision"
         name="Open decision"
-        title={d.topic ?? <InlineMarkdown text={d.question} />}
-        lede={d.topic ? d.question : null}
+        title={d.name}
+        lede={d.question}
         stats={
           <>
             {rated ? (
@@ -105,16 +101,17 @@ function DecisionView({ state, held, route }: { state: DocqetState; held: HeldDe
       <DocBody
         related={
           <>
+            <RelatedGroup label="On" items={relatedOn(state, d.on)} />
             <RelatedGroup label="Holds up" term="gap" items={relatedGaps(waiting)} />
             <RelatedGroup label="Reopens" term="tradeoff" items={relatedTradeoffs(reopened)} />
             <OutcomeGroup label="Leaves open" affected={affected} />
-            {rated ? <RelatedGroup label="Scored on" term="capability" items={scoredOn(rated, subject)} /> : null}
+            {rated ? <RelatedGroup label="Scored on" term="capability" items={scoredOn(rated, d.on)} /> : null}
             <RelatedGroup label="Initiatives" term="initiative" items={relatedInitiatives(state, initiativesOf(state, capabilities))} />
           </>
         }
       >
         <Tabs tabs={tabs} current={tab} landing={landing} />
-        {tab === ABOUT_TAB.id ? <LeftAbout /> : null}
+        {tab === ABOUT_TAB.id ? <About {...go} kind="decision" doc={d} /> : null}
         {tab === RISK_TAB.id ? (
           rated ? (
             <RiskWhy risk={rated} claims={decisionClaims(affected, rated)} />
@@ -144,7 +141,3 @@ function DecisionView({ state, held, route }: { state: DocqetState; held: HeldDe
 
 /* A gap by name, with its risk, as "No sign-in (24)". */
 const gapWithScore = (gap: Gap) => `${plainText(gap.name)} (${riskScore(gap.risk.score)})`;
-
-/* Whether a step answers this decision: the same doc, and the same question on it. */
-const isThis = (s: Step, held: HeldDecision) =>
-  !!s.decision && s.decision.on.kind === held.on.kind && s.decision.on.doc.id === held.on.doc.id && s.decision.decision.question === held.decision.question;

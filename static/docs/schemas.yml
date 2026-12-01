@@ -285,13 +285,13 @@ components:
           type: string
           nullable: true
           description: The riskiest gap's ID, or null when it's a decision.
-          example: capability:room-booking#needs-a-mouse@hotel-bookings
+          example: calendar-needs-a-mouse
         decision:
           description: The riskiest rated decision, or null when it's a gap.
           type: object
           nullable: true
           allOf:
-            - $ref: "#/components/schemas/HeldDecision"
+            - $ref: "#/components/schemas/Decision"
         raw:
           type: number
           description: Its raw score on the capability.
@@ -322,7 +322,7 @@ components:
       properties:
         gap:
           type: string
-          example: capability:room-booking#calendar-needs-a-mouse@hotel-bookings
+          example: calendar-needs-a-mouse
         capability:
           type: string
           nullable: true
@@ -535,13 +535,13 @@ components:
           type: string
           nullable: true
           description: The gap to close, null otherwise.
-          example: mechanism:deployment#migrations-only-go-forward@hotel-bookings
+          example: migrations-only-go-forward
         decision:
           description: The decision to answer, null otherwise.
           type: object
           nullable: true
           allOf:
-            - $ref: "#/components/schemas/HeldDecision"
+            - $ref: "#/components/schemas/Decision"
         steps:
           type: array
           nullable: true
@@ -581,66 +581,65 @@ components:
           example: Partial
 
     Decision:
-      type: object
       description: >-
-        An open decision, with what its answer could change rated as a gap's
-        risk is, read about the change: all three null when it isn't rated.
-      required: [id, topic, question, affects, impact, likelihood, reach]
-      properties:
-        id:
-          type: string
-          description: >-
-            Its key, unique among the gaps, tradeoffs and decisions of the doc
-            it's on. Its ID is that doc's reference and its key, such as
-            `capability:room-booking#cancellations`.
-          example: cancellations
-        topic:
-          type: string
-          nullable: true
-          example: Cancellations
-        question:
-          type: string
-          example: Should a late cancellation be charged a night?
-        affects:
-          $ref: "#/components/schemas/StringList"
-        impact:
-          type: string
-          nullable: true
-          enum: [negligible, inconvenient, blocking, damaging, null]
-          example: damaging
-        likelihood:
-          type: string
-          nullable: true
-          enum: [certain, expected, possible, unlikely, null]
-          example: expected
-        reach:
-          type: string
-          nullable: true
-          enum: [all, most, some, few, null]
-          example: some
-
-    HeldDecision:
-      description: An open decision, with the doc it's on and its risk.
+        An open decision, with the docs it's on, what it affects, and its
+        risk. What its answer could change is rated as a gap's risk is, read
+        about the change: all three null when it isn't rated. Its
+        `description` is always empty: its question says what it is.
       allOf:
-        - $ref: "#/components/schemas/Decision"
+        - $ref: "#/components/schemas/Doc"
         - type: object
-          required: ["on", risk]
+          required: [kind, "on", question, affects, impact, likelihood, reach, risk, affected]
           properties:
-            "on":
+            kind:
               type: string
+              enum: [product, technical]
+              example: product
+            "on":
               description: >-
-                The doc it's on, as a reference: `area:`, `feature:`,
-                `capability:`, `mechanism:` or `component:`.
-              example: capability:room-booking
+                The docs it's on, as references. A product decision is on
+                areas, features, capabilities, personas, problems or
+                constraints, and a technical one on mechanisms or components.
+              allOf:
+                - $ref: "#/components/schemas/StringList"
+              example: [capability:room-booking]
+            question:
+              type: string
+              example: Should a late cancellation be charged a night?
+            affects:
+              description: >-
+                What its answer could change, as references: outcomes, and
+                gaps and tradeoffs of its kind.
+              allOf:
+                - $ref: "#/components/schemas/StringList"
+            impact:
+              type: string
+              nullable: true
+              enum: [negligible, inconvenient, blocking, damaging, null]
+              example: damaging
+            likelihood:
+              type: string
+              nullable: true
+              enum: [certain, expected, possible, unlikely, null]
+              example: expected
+            reach:
+              type: string
+              nullable: true
+              enum: [all, most, some, few, null]
+              example: some
             risk:
               description: >-
                 What's at stake in its answer changing what people rely on,
-                scored on each capability it counts on: null when it isn't
-                rated.
+                scored on each capability the docs it's on cover: null when
+                it isn't rated.
               type: object
               nullable: true
               allOf:
                 - $ref: "#/components/schemas/Risk"
+            affected:
+              type: array
+              items:
+                $ref: "#/components/schemas/Affected"
 
     Confusion:
       type: object
@@ -682,10 +681,6 @@ components:
           type: string
           nullable: true
           description: A persona's title.
-        decisions:
-          type: array
-          items:
-            $ref: "#/components/schemas/Decision"
         why:
           type: string
           nullable: true
@@ -880,11 +875,15 @@ components:
       allOf:
         - $ref: "#/components/schemas/Doc"
         - type: object
-          required: [features, capabilities, maturity, readiness, exposure]
+          required: [features, capabilities, tradeoffs, decisions, maturity, readiness, exposure]
           properties:
             features:
               $ref: "#/components/schemas/StringList"
             capabilities:
+              $ref: "#/components/schemas/StringList"
+            tradeoffs:
+              $ref: "#/components/schemas/StringList"
+            decisions:
               $ref: "#/components/schemas/StringList"
             maturity:
               $ref: "#/components/schemas/Maturity"
@@ -900,7 +899,7 @@ components:
       allOf:
         - $ref: "#/components/schemas/Doc"
         - type: object
-          required: [area, capabilities, tradeoffs, maturity, readiness, exposure]
+          required: [area, capabilities, tradeoffs, decisions, maturity, readiness, exposure]
           properties:
             area:
               type: string
@@ -909,6 +908,8 @@ components:
             capabilities:
               $ref: "#/components/schemas/StringList"
             tradeoffs:
+              $ref: "#/components/schemas/StringList"
+            decisions:
               $ref: "#/components/schemas/StringList"
             maturity:
               $ref: "#/components/schemas/Maturity"
@@ -993,7 +994,7 @@ components:
       allOf:
         - $ref: "#/components/schemas/Doc"
         - type: object
-          required: [solves, personas, initiatives, stability, levels, feature, rules, respects, concepts, gaps, tradeoffs, builtBy, archetypes, evidence, readiness, exposure, risk, open, ruleStandings, outcomes]
+          required: [solves, personas, initiatives, stability, levels, feature, rules, respects, concepts, gaps, tradeoffs, decisions, builtBy, archetypes, evidence, readiness, exposure, risk, open, ruleStandings, outcomes]
           properties:
             solves:
               $ref: "#/components/schemas/StringList"
@@ -1026,6 +1027,8 @@ components:
             gaps:
               $ref: "#/components/schemas/StringList"
             tradeoffs:
+              $ref: "#/components/schemas/StringList"
+            decisions:
               $ref: "#/components/schemas/StringList"
             builtBy:
               $ref: "#/components/schemas/StringList"
@@ -1097,7 +1100,7 @@ components:
       allOf:
         - $ref: "#/components/schemas/Doc"
         - type: object
-          required: [role, title, image, problems, capabilities, features, initiatives, maturity, readiness, exposure]
+          required: [role, title, image, problems, capabilities, features, initiatives, decisions, maturity, readiness, exposure]
           properties:
             role:
               type: string
@@ -1116,6 +1119,8 @@ components:
               $ref: "#/components/schemas/StringList"
             initiatives:
               $ref: "#/components/schemas/StringList"
+            decisions:
+              $ref: "#/components/schemas/StringList"
             maturity:
               $ref: "#/components/schemas/Maturity"
             readiness:
@@ -1128,11 +1133,13 @@ components:
       allOf:
         - $ref: "#/components/schemas/Doc"
         - type: object
-          required: [personas, capabilities, constraints, maturity, readiness, exposure]
+          required: [personas, capabilities, decisions, constraints, maturity, readiness, exposure]
           properties:
             personas:
               $ref: "#/components/schemas/StringList"
             capabilities:
+              $ref: "#/components/schemas/StringList"
+            decisions:
               $ref: "#/components/schemas/StringList"
             constraints:
               description: >-
@@ -1176,7 +1183,7 @@ components:
       allOf:
         - $ref: "#/components/schemas/Doc"
         - type: object
-          required: [source, applies, problems, respectedBy, gaps, evidence, rules, mechanisms, capabilities, maturity, readiness, exposure]
+          required: [source, applies, problems, respectedBy, gaps, decisions, evidence, rules, mechanisms, capabilities, maturity, readiness, exposure]
           properties:
             source:
               type: string
@@ -1202,6 +1209,8 @@ components:
               description: The gaps that affect it.
               allOf:
                 - $ref: "#/components/schemas/StringList"
+            decisions:
+              $ref: "#/components/schemas/StringList"
             evidence:
               description: The places that verify it. Nothing implements a constraint.
               allOf:
@@ -1244,7 +1253,7 @@ components:
       allOf:
         - $ref: "#/components/schemas/Doc"
         - type: object
-          required: [kind, applies, respects, within, is, archetype, parts, capabilities, meets, gaps, tradeoffs, evidence, risk]
+          required: [kind, applies, respects, within, is, archetype, parts, capabilities, meets, gaps, tradeoffs, decisions, evidence, risk]
           properties:
             kind:
               type: string
@@ -1281,6 +1290,8 @@ components:
             gaps:
               $ref: "#/components/schemas/StringList"
             tradeoffs:
+              $ref: "#/components/schemas/StringList"
+            decisions:
               $ref: "#/components/schemas/StringList"
             evidence:
               $ref: "#/components/schemas/Evidence"
@@ -1338,8 +1349,8 @@ components:
     Risk:
       type: object
       description: >-
-        What's at stake in leaving a gap open, on every capability it shows
-        on. Score is 0 where it shows on none.
+        What's at stake in leaving a gap, or a rated decision, open, on every
+        capability it shows on. Score is 0 where it shows on none.
       required: [score, verdict, claim, capabilities, spread, "on"]
       properties:
         score:
@@ -1364,11 +1375,13 @@ components:
       type: object
       description: >-
         One thing a gap, tradeoff or decision affects, by reference: an
-        expected outcome, with its quality, a rule, a gap or a tradeoff.
+        expected outcome, with its quality, a rule, a constraint, a gap or a
+        tradeoff.
       required: [kind, ref]
       properties:
         kind:
           type: string
+          enum: [outcome, rule, constraint, gap, tradeoff]
           example: outcome
         ref:
           type: string
@@ -1379,108 +1392,118 @@ components:
           example: security
 
     Gap:
-      type: object
       description: >-
-        A gap, with its risk, what it affects, and the open decisions that
-        affect it.
-      required: [id, subject, project, affects, impact, likelihood, reach, name, description, places, risk, affected, decisions, within]
-      properties:
-        id:
-          type: string
-          description: Its declared ID, with `@<project>`.
-          example: capability:room-booking#calendar-needs-a-mouse@hotel-bookings
-        subject:
-          type: string
-          description: The doc it's on, as a reference.
-          example: capability:room-booking
-        project:
-          type: string
-        affects:
-          $ref: "#/components/schemas/StringList"
-        impact:
-          type: string
-          enum: [negligible, inconvenient, blocking, damaging]
-        likelihood:
-          type: string
-          enum: [certain, expected, possible, unlikely]
-        reach:
-          type: string
-          enum: [all, most, some, few]
-        name:
-          type: string
-        description:
-          type: string
-        places:
-          type: array
-          items:
-            $ref: "#/components/schemas/Place"
-        risk:
-          $ref: "#/components/schemas/Risk"
-        affected:
-          type: array
-          items:
-            $ref: "#/components/schemas/Affected"
-        decisions:
-          type: array
-          items:
-            $ref: "#/components/schemas/HeldDecision"
-        within:
-          description: >-
-            Its score among the capabilities `?for=` names, on a list read
-            with one, and null otherwise.
-          type: object
-          nullable: true
-          allOf:
-            - $ref: "#/components/schemas/ScoredGap"
+        A gap, with the docs it's on, its risk, what it affects, and the open
+        decisions that affect it.
+      allOf:
+        - $ref: "#/components/schemas/Doc"
+        - type: object
+          required: [kind, "on", affects, impact, likelihood, reach, places, risk, affected, decisions, within]
+          properties:
+            kind:
+              type: string
+              enum: [product, technical]
+              example: product
+            "on":
+              description: >-
+                The docs it's on, as references. A product gap is on
+                capabilities, and a technical one on mechanisms or components.
+              allOf:
+                - $ref: "#/components/schemas/StringList"
+              example: [capability:room-booking]
+            affects:
+              description: >-
+                What it affects, as references: outcomes and constraints, and
+                for a product gap rules.
+              allOf:
+                - $ref: "#/components/schemas/StringList"
+            impact:
+              type: string
+              enum: [negligible, inconvenient, blocking, damaging]
+            likelihood:
+              type: string
+              enum: [certain, expected, possible, unlikely]
+            reach:
+              type: string
+              enum: [all, most, some, few]
+            places:
+              type: array
+              description: The annotations that mark it in code.
+              items:
+                $ref: "#/components/schemas/Place"
+            risk:
+              $ref: "#/components/schemas/Risk"
+            affected:
+              type: array
+              items:
+                $ref: "#/components/schemas/Affected"
+            decisions:
+              type: array
+              description: The open decisions that affect it.
+              items:
+                $ref: "#/components/schemas/Decision"
+            within:
+              description: >-
+                Its score among the capabilities `?for=` names, on a list read
+                with one, and null otherwise.
+              type: object
+              nullable: true
+              allOf:
+                - $ref: "#/components/schemas/ScoredGap"
 
     Tradeoff:
-      type: object
       description: >-
-        A tradeoff, with what it affects and the open decisions that affect
-        it.
-      required: [id, subject, project, affects, name, description, benefit, drawback, places, affected, decisions]
-      properties:
-        id:
-          type: string
-          description: Its declared ID, with `@<project>`.
-        subject:
-          type: string
-          description: The doc it's on, as a reference.
-          example: feature:reservations
-        project:
-          type: string
-        affects:
-          $ref: "#/components/schemas/StringList"
-        name:
-          type: string
-        description:
-          type: string
-        benefit:
-          type: string
-          nullable: true
-        drawback:
-          type: string
-        places:
-          type: array
-          items:
-            $ref: "#/components/schemas/Place"
-        affected:
-          type: array
-          items:
-            $ref: "#/components/schemas/Affected"
-        decisions:
-          type: array
-          items:
-            $ref: "#/components/schemas/HeldDecision"
+        A tradeoff, with the docs it's on, what it affects, and the open
+        decisions that affect it.
+      allOf:
+        - $ref: "#/components/schemas/Doc"
+        - type: object
+          required: [kind, "on", affects, benefit, drawback, places, affected, decisions]
+          properties:
+            kind:
+              type: string
+              enum: [product, technical]
+              example: product
+            "on":
+              description: >-
+                The docs it's on, as references. A product tradeoff is on
+                areas, features or capabilities, and a technical one on
+                mechanisms or components.
+              allOf:
+                - $ref: "#/components/schemas/StringList"
+              example: [feature:reservations]
+            affects:
+              description: "What it affects, as references: outcomes."
+              allOf:
+                - $ref: "#/components/schemas/StringList"
+            benefit:
+              type: string
+              nullable: true
+            drawback:
+              type: string
+            places:
+              type: array
+              description: The annotations that mark it in code.
+              items:
+                $ref: "#/components/schemas/Place"
+            affected:
+              type: array
+              items:
+                $ref: "#/components/schemas/Affected"
+            decisions:
+              type: array
+              description: The open decisions that affect it.
+              items:
+                $ref: "#/components/schemas/Decision"
 
     SearchResult:
       type: object
-      description: A doc, gap or tradeoff that matches a search. A gap's or tradeoff's id is what it's on and its key, such as capability:deposits#no-refunds.
+      description: A project or doc that matches a search, best first.
       required: [kind, id, name, description, match]
       properties:
         kind:
           type: string
-          enum: [project, area, feature, capability, rule, concept, persona, problem, constraint, initiative, mechanism, component, gap, tradeoff]
+          enum: [project, area, feature, capability, rule, concept, persona, problem, constraint, initiative, mechanism, component, gap, tradeoff, decision]
         id:
           type: string
           example: room-booking
@@ -1736,16 +1759,6 @@ components:
       schema:
         type: string
         example: room-booking
-    GapKey:
-      name: key
-      in: path
-      required: true
-      description: >-
-        The gap's key on the doc it's on: what follows the `#` in its
-        reference.
-      schema:
-        type: string
-        example: calendar-needs-a-mouse
 
   headers:
     Link:

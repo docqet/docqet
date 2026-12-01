@@ -42,6 +42,7 @@ func Check(st *state.State) []state.Finding {
 	c.archetypes()
 	c.gaps()
 	c.tradeoffs()
+	c.decisions()
 	c.duplicates()
 	return c.findings
 }
@@ -85,7 +86,6 @@ func (c *checker) areas() {
 	for _, a := range c.st.Areas {
 		s := subject{ref: state.DocRef(state.TypeArea, a.ID), file: a.File}
 		c.common(s, a.ID, a.Name, a.Description, true)
-		c.decisions(s, a.Decisions)
 	}
 }
 
@@ -94,7 +94,6 @@ func (c *checker) features() {
 		s := subject{ref: state.DocRef(state.TypeFeature, f.ID), file: f.File}
 		c.common(s, f.ID, f.Name, f.Description, true)
 		c.link(s, "within", f.Area, state.TypeArea)
-		c.decisions(s, f.Decisions)
 	}
 }
 
@@ -116,7 +115,6 @@ func (c *checker) capabilities() {
 		c.links(s, "follows", cp.Rules, state.TypeRule)
 		c.links(s, "respects", cp.Respects, state.TypeConstraint)
 		c.links(s, "uses", cp.Concepts, state.TypeConcept)
-		c.decisions(s, cp.Decisions)
 	}
 
 	// Why a capability exists is the problems it solves.
@@ -235,7 +233,6 @@ func (c *checker) mechanisms() {
 			c.add(state.InvalidFrontmatter, s, "applies is %q: it's project or product.", m.Applies)
 		}
 		c.outcomes(s, "meets", m.Meets)
-		c.decisions(s, m.Decisions)
 	}
 }
 
@@ -248,7 +245,6 @@ func (c *checker) components() {
 		c.links(s, "serves", cp.Capabilities, state.TypeCapability)
 		c.links(s, "respects", cp.Respects, state.TypeConstraint)
 		c.outcomes(s, "meets", cp.Meets)
-		c.decisions(s, cp.Decisions)
 		if c.withinItself(cp.ID) {
 			c.add(state.InvalidFrontmatter, s, "It's within itself, through within: a component is within one bigger component, and never its own parts.")
 		}
@@ -287,13 +283,9 @@ func (c *checker) archetypes() {
 
 func (c *checker) gaps() {
 	for _, g := range c.st.Gaps {
-		s := c.entrySubject(g.ID)
-		if g.Name == "" {
-			c.add(state.InvalidFrontmatter, s, "A gap has a name.")
-		}
-		if g.Description == "" {
-			c.add(state.InvalidFrontmatter, s, "A gap has a description.")
-		}
+		s := c.openSubject(state.TypeGap, g.ID, g.File, g.On)
+		c.common(s, g.ID, g.Name, g.Description, true)
+		c.on(s, state.TypeGap, g.Kind, g.On)
 		c.oneOf(s, "impact", g.Impact, "negligible", "inconvenient", "blocking", "damaging")
 		c.oneOf(s, "likelihood", g.Likelihood, "certain", "expected", "possible", "unlikely")
 		c.oneOf(s, "reach", g.Reach, "all", "most", "some", "few")
@@ -303,24 +295,27 @@ func (c *checker) gaps() {
 				continue
 			}
 			ref, ok := state.ParseRef(raw)
-			if !ok || (ref.Type != state.TypeRule && ref.Type != state.TypeConstraint) || ref.Key != "" {
+			switch {
+			case ok && ref.Key == "" && ref.Type == state.TypeConstraint:
+				c.links(s, "affects", []string{raw}, ref.Type)
+			case ok && ref.Key == "" && ref.Type == state.TypeRule && g.Kind != state.KindTechnical:
+				c.links(s, "affects", []string{raw}, ref.Type)
+			case ok && ref.Type == state.TypeRule:
+				c.add(state.InvalidFrontmatter, s, "A technical gap affects outcomes and constraints, not %s: a rule is the business's, so a capability that doesn't hold it yet has a product gap that affects it.", raw)
+			case g.Kind == state.KindTechnical:
+				c.add(state.InvalidFrontmatter, s, "A technical gap affects outcomes and constraints, not %s.", raw)
+			default:
 				c.add(state.InvalidFrontmatter, s, "A gap affects outcomes, rules and constraints, not %s.", raw)
-				continue
 			}
-			c.links(s, "affects", []string{raw}, ref.Type)
 		}
 	}
 }
 
 func (c *checker) tradeoffs() {
 	for _, t := range c.st.Tradeoffs {
-		s := c.entrySubject(t.ID)
-		if t.Name == "" {
-			c.add(state.InvalidFrontmatter, s, "A tradeoff has a name.")
-		}
-		if t.Description == "" {
-			c.add(state.InvalidFrontmatter, s, "A tradeoff has a description.")
-		}
+		s := c.openSubject(state.TypeTradeoff, t.ID, t.File, t.On)
+		c.common(s, t.ID, t.Name, t.Description, true)
+		c.on(s, state.TypeTradeoff, t.Kind, t.On)
 		if t.Drawback == "" {
 			c.add(state.InvalidFrontmatter, s, "A tradeoff has a drawback.")
 		}
@@ -338,22 +333,18 @@ func (c *checker) tradeoffs() {
 	}
 }
 
-// entrySubject is a gap, tradeoff or decision as a finding's subject, with
-// the doc it's on.
-func (c *checker) entrySubject(id string) subject {
-	s := subject{ref: id}
-	doc, _, _ := strings.Cut(id, "#")
-	if ref, ok := state.ParseRef(doc); ok {
-		s.file = c.fileOf(ref.Type, ref.ID)
-		if ref.Type == state.TypeCapability {
-			s.capabilities = []string{doc}
-		}
+func (c *checker) decisions() {
+	gaps, tradeoffs := map[string]string{}, map[string]string{}
+	for _, g := range c.st.Gaps {
+		gaps[g.ID] = g.Kind
 	}
-	return s
-}
-
-func (c *checker) decisions(s subject, ds []state.Decision) {
-	for _, d := range ds {
+	for _, t := range c.st.Tradeoffs {
+		tradeoffs[t.ID] = t.Kind
+	}
+	for _, d := range c.st.Decisions {
+		s := c.openSubject(state.TypeDecision, d.ID, d.File, d.On)
+		c.common(s, d.ID, d.Name, "", false)
+		c.on(s, state.TypeDecision, d.Kind, d.On)
 		if d.Question == "" {
 			c.add(state.InvalidFrontmatter, s, "A decision has a question.")
 		}
@@ -364,18 +355,151 @@ func (c *checker) decisions(s subject, ds []state.Decision) {
 				continue
 			}
 			ref, ok := state.ParseRef(raw)
-			if !ok || ref.Key == "" {
+			var kinds map[string]string
+			switch {
+			case ok && ref.Key == "" && ref.Type == state.TypeGap:
+				kinds = gaps
+			case ok && ref.Key == "" && ref.Type == state.TypeTradeoff:
+				kinds = tradeoffs
+			default:
 				c.add(state.InvalidFrontmatter, s, "A decision affects outcomes, gaps and tradeoffs, not %s.", raw)
 				continue
 			}
-			id := state.DocRef(ref.Type, ref.ID) + "#" + ref.Key
-			exists := slices.ContainsFunc(c.st.Gaps, func(g state.Gap) bool { return g.ID == id }) ||
-				slices.ContainsFunc(c.st.Tradeoffs, func(t state.Tradeoff) bool { return t.ID == id })
-			if !exists {
-				c.add(state.UnknownID, s, "A decision affects %s, which doesn't exist.", raw)
+			kind, exists := kinds[ref.ID]
+			switch {
+			case !exists:
+				c.links(s, "affects", []string{raw}, ref.Type)
+			case kind != d.Kind && (d.Kind == state.KindProduct || d.Kind == state.KindTechnical):
+				c.add(state.InvalidFrontmatter, s, "A %s decision affects %s %ss, and %s is %s: its answer is about what %s.", d.Kind, d.Kind, ref.Type, raw, kind, sideOf(d.Kind))
 			}
 		}
 	}
+}
+
+// sideOf says what a kind of gap, tradeoff or decision is about.
+func sideOf(kind string) string {
+	if kind == state.KindTechnical {
+		return "only someone working on the code would notice"
+	}
+	return "someone using the product would notice"
+}
+
+// openSubject is a gap, tradeoff or decision as a finding's subject, with
+// the capabilities it's on.
+func (c *checker) openSubject(typ, id, file string, on []string) subject {
+	s := subject{ref: state.DocRef(typ, id), file: file}
+	for _, raw := range on {
+		if ref, ok := state.ParseRef(raw); ok && ref.Type == state.TypeCapability {
+			s.capabilities = append(s.capabilities, state.DocRef(ref.Type, ref.ID))
+		}
+	}
+	return s
+}
+
+// mayBeOn is the types of doc each kind of gap, tradeoff and decision may be
+// on, by its type and then its kind.
+var mayBeOn = map[string]map[string][]string{
+	state.TypeGap: {
+		state.KindProduct:   {state.TypeCapability},
+		state.KindTechnical: {state.TypeMechanism, state.TypeComponent},
+	},
+	state.TypeTradeoff: {
+		state.KindProduct:   {state.TypeCapability, state.TypeFeature, state.TypeArea},
+		state.KindTechnical: {state.TypeMechanism, state.TypeComponent},
+	},
+	state.TypeDecision: {
+		state.KindProduct:   {state.TypeCapability, state.TypeFeature, state.TypeArea, state.TypePersona, state.TypeProblem, state.TypeConstraint},
+		state.KindTechnical: {state.TypeMechanism, state.TypeComponent},
+	},
+}
+
+// on checks a gap's, tradeoff's or decision's kind, and that what it's on
+// is there, at least one doc, each of a type its kind may be on.
+// docqet:implements rule:links-point-toward-why
+func (c *checker) on(s subject, typ, kind string, on []string) {
+	allowed, ok := mayBeOn[typ][kind]
+	switch {
+	case kind == "":
+		c.add(state.InvalidFrontmatter, s, "A %s has a kind: product, for what someone using the product would notice, or technical, for what only someone working on the code would.", typ)
+	case !ok:
+		c.add(state.InvalidFrontmatter, s, "kind is %q: it's product or technical.", kind)
+	}
+	if len(on) == 0 {
+		c.add(state.InvalidFrontmatter, s, "A %s is on at least one doc: name each with on.", typ)
+	}
+	for _, raw := range on {
+		ref, parsed := state.ParseRef(raw)
+		switch {
+		case !parsed || ref.Key != "" || ref.Domain != "":
+			c.add(state.InvalidFrontmatter, s, "on lists %q, which isn't a reference to a doc: it's <type>:<id>.", raw)
+		case ok && !slices.Contains(allowed, ref.Type):
+			c.add(state.InvalidFrontmatter, s, "on lists %s: %s", raw, notOn(typ, kind, ref.Type))
+		default:
+			if !c.knownType(ref.Type) {
+				c.add(state.InvalidFrontmatter, s, "on lists %s, and %s isn't a doc type.", raw, ref.Type)
+			} else if !c.exists(ref.Type, ref.ID) {
+				c.links(s, "on", []string{raw}, ref.Type)
+			}
+		}
+	}
+}
+
+// notOn says why a kind of gap, tradeoff or decision isn't on a type of doc,
+// and what to do instead.
+func notOn(typ, kind, docType string) string {
+	other := state.KindTechnical
+	if kind == state.KindTechnical {
+		other = state.KindProduct
+	}
+	if slices.Contains(mayBeOn[typ][other], docType) {
+		return fmt.Sprintf("a %s %s is about what %s, and %s is a %s doc. Make it kind: %s, or put it on the %s docs it shows in.",
+			kind, typ, sideOf(kind), withArticle(docType), other, other, kind)
+	}
+	reasons := map[string]string{
+		"gap.feature":         "a capability a feature lacks is a draft capability, so it can be seen, given a level and planned. A shortfall across several of its capabilities is one gap on each of them.",
+		"gap.area":            "a limit across a whole area is a rule if it's a must, or a tradeoff on the area if it's a choice. A shortfall in several capabilities is one gap on all of them.",
+		"gap.initiative":      "an initiative is deleted when its work is done, and its gaps are worked out from its capabilities. Put the gap on those capabilities.",
+		"gap.persona":         "the problem space never names the software, and a gap is in the software. Put it on the capabilities serving them, and it shows on their page.",
+		"gap.problem":         "the problem space never names the software, and a gap is in the software. Put it on the capabilities solving it, and it shows on its page.",
+		"gap.constraint":      "a constraint isn't built, so nothing falls short in it. A gap on what doesn't keep to it yet affects it.",
+		"gap.rule":            "a rule is decided once its doc exists. A capability that doesn't hold to it yet has a product gap that affects the rule.",
+		"gap.concept":         "a concept is a definition, not something built. A meaning that isn't settled is an open decision on what uses the word.",
+		"gap.archetype":       "an archetype is a kind of component, not code. A shortfall in every component of a kind is a mechanism's gap, or one gap on each of those components.",
+		"tradeoff.initiative": "an initiative is temporary. A choice made for a stretch of work is about the product, so it goes on its features or capabilities.",
+		"tradeoff.persona":    "the problem space isn't chosen: it's the world the software answers to.",
+		"tradeoff.problem":    "the problem space isn't chosen: it's the world the software answers to.",
+		"tradeoff.constraint": "the problem space isn't chosen: it's the world the software answers to.",
+		"tradeoff.rule":       "a rule is a constraint of the business, so not holding it can't be a choice. Either the rule changes, or it's a gap.",
+		"tradeoff.concept":    "nothing is built in a concept to choose about.",
+		"tradeoff.archetype":  "nothing is built in an archetype to choose about. Put it on a mechanism, or on the components.",
+		"decision.initiative": "an initiative is temporary, so a decision on it would vanish with it. A question about its scope is about the product, so it goes on the feature or area.",
+		"decision.rule":       "a rule is decided once its doc exists. Something the business hasn't committed to yet is a question on what it would apply to, not a rule.",
+		"decision.concept":    "a meaning that isn't settled is a question on what uses the word.",
+		"decision.archetype":  "a question about a kind of component goes on a mechanism, or on the components.",
+	}
+	if r, ok := reasons[typ+"."+docType]; ok {
+		return fmt.Sprintf("a %s isn't on %s: %s", typ, withArticle(docType), r)
+	}
+	return fmt.Sprintf("a %s %s is on %s.", kind, typ, strings.Join(mayBeOn[typ][kind], ", "))
+}
+
+// withArticle is a doc type with a or an before it.
+func withArticle(typ string) string {
+	if strings.ContainsRune("aeiou", rune(typ[0])) {
+		return "an " + typ
+	}
+	return "a " + typ
+}
+
+// knownType reports whether typ is a doc type.
+func (c *checker) knownType(typ string) bool {
+	switch typ {
+	case state.TypeArea, state.TypeFeature, state.TypeCapability, state.TypeRule, state.TypeConcept, state.TypePersona,
+		state.TypeProblem, state.TypeConstraint, state.TypeInitiative, state.TypeMechanism, state.TypeComponent,
+		state.TypeArchetype, state.TypeGap, state.TypeTradeoff, state.TypeDecision:
+		return true
+	}
+	return false
 }
 
 // decisionRatings checks a decision is rated with all three of impact,
@@ -466,7 +590,7 @@ func (c *checker) outcomes(s subject, field string, refs []string) {
 	}
 }
 
-// oneOf checks a field every gap has is one of allowed.
+// oneOf checks a rating every gap has is one of allowed.
 func (c *checker) oneOf(s subject, field, value string, allowed ...string) {
 	switch {
 	case value == "":
@@ -517,6 +641,12 @@ func (c *checker) fileOf(typ, id string) string {
 		return find(len(st.Components), func(i int) (string, string) { return st.Components[i].ID, st.Components[i].File })
 	case state.TypeArchetype:
 		return find(len(st.Archetypes), func(i int) (string, string) { return st.Archetypes[i].ID, st.Archetypes[i].File })
+	case state.TypeGap:
+		return find(len(st.Gaps), func(i int) (string, string) { return st.Gaps[i].ID, st.Gaps[i].File })
+	case state.TypeTradeoff:
+		return find(len(st.Tradeoffs), func(i int) (string, string) { return st.Tradeoffs[i].ID, st.Tradeoffs[i].File })
+	case state.TypeDecision:
+		return find(len(st.Decisions), func(i int) (string, string) { return st.Decisions[i].ID, st.Decisions[i].File })
 	}
 	return ""
 }
@@ -530,8 +660,7 @@ func (c *checker) capabilityFile(id string) string {
 	return ""
 }
 
-// duplicates finds two docs of one type with one ID, and two gaps or
-// tradeoffs with one key on a doc.
+// duplicates finds two docs of one type with one ID.
 func (c *checker) duplicates() {
 	type key struct{ typ, id string }
 	seen := map[key]string{}
@@ -584,22 +713,13 @@ func (c *checker) duplicates() {
 		check(state.TypeArchetype, a.ID, a.File)
 	}
 
-	// A doc's gaps, tradeoffs and decisions share their keys.
-	entries := map[string]bool{}
-	entry := func(id string) {
-		if entries[id] {
-			c.add(state.DuplicateID, c.entrySubject(id), "Its key is used twice among its doc's gaps, tradeoffs and decisions.")
-			return
-		}
-		entries[id] = true
-	}
 	for _, g := range c.st.Gaps {
-		entry(g.ID)
+		check(state.TypeGap, g.ID, g.File)
 	}
 	for _, t := range c.st.Tradeoffs {
-		entry(t.ID)
+		check(state.TypeTradeoff, t.ID, t.File)
 	}
-	for _, id := range state.DecisionIDs(c.st) {
-		entry(id)
+	for _, d := range c.st.Decisions {
+		check(state.TypeDecision, d.ID, d.File)
 	}
 }

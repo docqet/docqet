@@ -241,7 +241,7 @@ func promotion(ctx context.Context, cmd *cli.Command) error {
 			for _, t := range s.Tradeoffs {
 				row.Tradeoffs = append(row.Tradeoffs, tradeoffViewOf(t))
 			}
-			row.Decisions = decisionViews("", s.Decisions)
+			row.Decisions = decisionViews(p, s.Decisions)
 			for _, t := range s.By {
 				row.MetBy = append(row.MetBy, t.Kind+":"+t.ID)
 			}

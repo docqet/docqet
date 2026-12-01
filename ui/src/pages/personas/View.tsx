@@ -61,7 +61,7 @@ export function PersonaPage({ persona, route, ...go }: DocPageProps & { persona:
   const bound = new Set(problems.flatMap((p) => p.constraints.map((c) => c.constraint)));
   const constraints = state.constraints.filter((c) => bound.has(c.id));
   const readiness = persona.readiness;
-  const open = openAcross(capabilities, readiness, undefined, false);
+  const open = openAcross(state, capabilities, readiness, persona, false);
   const best = readiness.steps[0] ?? null;
   const name = persona.name;
   const notStarted = problems.filter((p) => p.readiness.percent === null).length;
@@ -130,6 +130,7 @@ export function PersonaPage({ persona, route, ...go }: DocPageProps & { persona:
             readiness={readiness}
             forRef={`persona:${persona.id}`}
             open={open}
+            here={persona}
             nothing="Nothing open for them: no open decisions or product gaps are written down in what serves them."
           />
         ) : (

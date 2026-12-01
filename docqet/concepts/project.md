@@ -92,7 +92,7 @@ summary:
 
 ```json
 {
-  "docqet": "0.5",
+  "docqet": "0.8",
   "project": { "id": "hotel-bookings", "name": "Hotel Bookings" },
   "product": { "id": "hotel", "name": "Hotel" },
   "commit": "4f2c9e1",
@@ -116,7 +116,10 @@ docqet/                                  the docs, laid out as you like; this la
 ├── constraints/                         what's imposed from outside
 ├── initiatives/                         bodies of work
 ├── mechanisms/                          how something works across the project
-└── components/                          how one part of the code is built
+├── components/                          how one part of the code is built
+├── gaps/                                what falls short, each naming the docs it's on
+├── tradeoffs/                           what was chosen on purpose, each naming the docs it's on
+└── decisions/                           open questions, each naming the docs it's on
 <code and tests, anywhere>               docqet:implements, verifies, gap and tradeoff comments
 .docqet/state.json                       written by `docqet index`, gitignored
 ```

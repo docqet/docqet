@@ -118,9 +118,10 @@ Something is a capability when:
   Rules and concepts aren't the capability's own: other capabilities can list
   the same ones. It names no code: the [mechanisms](mechanism.md) that apply
   to it and the [components](component.md) that list it say where it's built.
-- **It holds the product's known gaps**, and most of its tradeoffs and open
-  decisions. The technical gaps of the mechanisms and components it relies on
-  show on it too.
+- **The product's known gaps are on capabilities**, and most of its
+  tradeoffs and open decisions. Each is a doc of its own that names the
+  capabilities it's on, and the capability lists none of them. The technical
+  gaps of the mechanisms and components it relies on show on it too.
 - **It can be declared before it's started**, as a **draft**: what we intend
   the software to do, with no work done yet. The waitlist is a draft in
   Reservations. A missing capability is written down this way, so it has its
@@ -137,14 +138,20 @@ when someone decides to promote or demote it.
 
 A capability is a doc whose `docqet` is `capability`. Its frontmatter, in
 order, is `docqet`, `id`, `name`, `description`, `stability` (required),
-`within`, `solves`, `included-in`, `follows`, `respects`, `uses`, `gaps`,
-`tradeoffs` and `decisions`. `within`, optional, names the feature it's in,
-`follows` the rules it follows, `respects` the
-[constraints](constraint.md) it keeps to itself, and `uses` the concepts it
-uses. Its body, which can be left out, is for
-anything more about what it does, such as what else it includes or how we'll
-know it works.
-[`room-booking.md`](../../examples/hotel-bookings/docqet/capabilities/room-booking.md):
+`within`, `solves`, `included-in`, `follows`, `respects` and `uses`.
+`within`, optional, names the feature it's in, `follows` the rules it
+follows, `respects` the [constraints](constraint.md) it keeps to itself, and
+`uses` the concepts it uses. Its body, which can be left out, is for anything
+more about what it does, such as what else it includes or how we'll know it
+works. Its [gaps](gap.md), [tradeoffs](tradeoff.md) and
+[open decisions](open-decision.md) are docs of their own, each naming it in
+`on`, so it lists none of them.
+[`room-booking.md`](../../examples/hotel-bookings/docqet/capabilities/room-booking.md),
+with the gap
+[`calendar-needs-a-mouse`](../../examples/hotel-bookings/docqet/gaps/calendar-needs-a-mouse.md)
+and the tradeoff
+[`one-room-per-booking`](../../examples/hotel-bookings/docqet/tradeoffs/one-room-per-booking.md)
+on it:
 
 ```markdown
 ---
@@ -160,27 +167,6 @@ follows:
   - rule:minimum-stay
   - rule:same-day-turnover
 uses: [concept:booking, concept:room]
-gaps:
-  - id: calendar-needs-a-mouse
-    name: Calendar needs a mouse
-    affects:
-      - outcome:usability/beta/everyone
-    impact: blocking
-    likelihood: certain
-    reach: all
-    description: >-
-      The room calendar can't be used from the keyboard, so clerks need a
-      mouse to pick dates.
-tradeoffs:
-  - id: one-room-per-booking
-    name: One room per booking
-    description: A booking holds one room, not several.
-    benefit: >-
-      Booking, changing and cancelling stay simple: each booking is one room
-      for one stay.
-    drawback: >-
-      A family that needs two rooms makes two bookings. Group bookings is
-      where several rooms under one name is being explored.
 ---
 
 ## Includes
@@ -195,8 +181,10 @@ tradeoffs:
 
 A draft is written the same way, with `stability: draft`.
 [`waitlist.md`](../../examples/hotel-bookings/docqet/capabilities/waitlist.md)
-has the problem it solves, its initiative, rules and an open decision before
-any code exists:
+has the problem it solves, its initiative and rules before any code exists,
+with the open decision
+[`who-goes-first`](../../examples/hotel-bookings/docqet/decisions/who-goes-first.md)
+on it:
 
 ```markdown
 ---
@@ -212,9 +200,5 @@ solves: [problem:full-nights-turn-guests-away]
 included-in: [initiative:busy-season]
 follows: [rule:no-double-booking]
 uses: [concept:booking, concept:room]
-decisions:
-  - id: who-goes-first
-    topic: Who goes first
-    question: Whoever asked first, or whoever's stay fits the free nights best?
 ---
 ```

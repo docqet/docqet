@@ -63,7 +63,8 @@ others.
 ## What it holds
 
 - **The technical [gaps](gap.md), [tradeoffs](tradeoff.md) and
-  [open decisions](open-decision.md) about it.**
+  [open decisions](open-decision.md) on it.** Each is a doc of its own that
+  names it in `on`, and shows on every capability it applies to.
 - **The outcomes it meets**, from the [stability rubric](rubric.md), for
   every capability it applies to. Each of them then shows the outcome as met,
   with evidence, and the mechanism's [evidence](evidence.md) is the proof.
@@ -71,7 +72,7 @@ others.
 ## How it's written
 
 A mechanism is a doc whose `docqet` is `mechanism`. Its frontmatter, in order, is `docqet`, `id`, `name`, `description`, `applies`,
-`respects`, `meets`, `gaps`, `tradeoffs` and `decisions`.
+`respects` and `meets`.
 
 - **`applies`** says what it applies to: `project`, every capability its
   project serves, or `product`, every capability any project on its product
@@ -86,7 +87,12 @@ A mechanism is a doc whose `docqet` is `mechanism`. Its frontmatter, in order, i
 - **Its body** is usually how it works, including what's correct but would
   surprise whoever changes it, in whatever shape explains it best.
 
-[`deployment.md`](../../examples/hotel-bookings/docqet/mechanisms/deployment.md):
+[`deployment.md`](../../examples/hotel-bookings/docqet/mechanisms/deployment.md),
+with the gap
+[`migrations-only-go-forward`](../../examples/hotel-bookings/docqet/gaps/migrations-only-go-forward.md)
+and the tradeoff
+[`migrations-before-start`](../../examples/hotel-bookings/docqet/tradeoffs/migrations-before-start.md)
+on it:
 
 ```markdown
 ---
@@ -99,28 +105,6 @@ description: >-
 meets:
   - outcome:reliability/beta/undo-release
   - outcome:observability/alpha/see-errors
-gaps:
-  - id: migrations-only-go-forward
-    name: Migrations have no down step
-    affects:
-      - outcome:reliability/ga/recovery
-    impact: damaging
-    likelihood: possible
-    reach: all
-    description: >-
-      Migrations have no down step, so undoing a release that changed the
-      schema means restoring the database from the night before.
-tradeoffs:
-  - id: migrations-before-start
-    name: Migrations run while the old release serves
-    description: >-
-      Migrations run before the new image starts, while the old one is still
-      serving, rather than stopping the app for each release.
-    benefit: Releases don't take the front desk offline.
-    drawback: >-
-      The running code has to work with the new schema for a minute, so a
-      column is added a release before it's used, and removed a release after
-      the code stops reading it.
 ---
 
 Every merge to `main` builds one container image, tagged with the commit, and

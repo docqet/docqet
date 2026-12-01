@@ -29,34 +29,6 @@ follows:
   - rule:when-company-details-count-as-given
   - rule:capacity-fees-and-infrastructure-billed-separately
 uses: [concept:invoice, concept:capacity-block]
-gaps:
-  - id: no-fees-or-infrastructure-charges
-    name: Operations and infrastructure charges not shown
-    impact: inconvenient
-    likelihood: possible
-    reach: some
-    description: >-
-      Clients can't see operations fees or infrastructure pass-through
-      charges, each shown separately from capacity.
-  - id: charged-but-unrecorded-purchases
-    name: Charged purchases can go unrecorded
-    impact: inconvenient
-    likelihood: unlikely
-    reach: few
-    description: >-
-      A purchase that was charged but not recorded has no invoice or blocks
-      with Exalynt until it's retried, and the payment provider's updates
-      about it are ignored, since Exalynt has no record of the invoice. If it
-      can't be retried, it's sorted out by hand with the payment provider.
-tradeoffs:
-  - id: prices-listed-before-tax
-    name: Prices listed before tax
-    description: >-
-      Prices are listed before tax everywhere, such as on estimates and when
-      choosing blocks.
-    drawback: >-
-      The tax is only known once an order is reviewed, since the payment
-      provider works it out from the billing address.
 ---
 
 ## Includes

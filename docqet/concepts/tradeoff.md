@@ -24,11 +24,30 @@ came with the choice.
 - **Its benefit is what makes it a choice.** Without it, there's nothing to
   weigh the drawback against, so readers show a tradeoff with no `benefit` as
   missing it.
-- **It's on the thing the choice was made about**, as
-  [Where gaps and tradeoffs go](gap.md#where-gaps-and-tradeoffs-go) lays out:
-  one room per booking on room booking, taking no bookings from online travel
-  agencies on Reservations, and working out a bill's balance every time it's
-  asked for on the ledger.
+- **It's a doc of its own**, with its own file, ID and body. It names the
+  docs the choice was made about, and they never list it.
+
+## What it's on
+
+A tradeoff is on the docs the choice was made about. Its `kind`, `product`
+or `technical`, says which side of the software it's on, as a
+[gap's](gap.md#product-or-technical) does, and `on` names one doc or more of
+the types its kind allows:
+
+| Doc | Tradeoff | Why, and where it goes instead |
+| --- | --- | --- |
+| [Capability](capability.md) | Product | Something it does a certain way on purpose, such as a booking holding one room. |
+| [Feature](feature.md) | Product | A capability we've decided not to build, such as taking no bookings from online travel agencies. |
+| [Area](area.md) | Product | A choice about that part of the business as a whole. One that's a must, rather than a choice, is a [rule](rule.md). |
+| [Mechanism](mechanism.md), [component](component.md) | Technical | How it's built a certain way on purpose, such as working out a bill's balance every time it's asked for. |
+| [Initiative](initiative.md) | None | It's deleted once its work is done. A choice made for a stretch of work is about the product, so it goes on its features or capabilities. |
+| [Persona](persona.md), [problem](problem.md), [constraint](constraint.md) | None | The problem space isn't chosen: it's the world the software answers to. |
+| [Rule](rule.md) | None | A rule is a constraint of the business, so not holding it can't be a choice. Either the rule changes, or it's a gap. |
+| [Concept](concept.md), [archetype](archetype.md) | None | Nothing is built in them to choose about. |
+
+A doc in `on` that its kind doesn't allow, or an `on` that mixes kinds, is
+`invalid-frontmatter`. Product and technical stay separate, as they do for
+[gaps](gap.md#product-or-technical).
 
 ## No risk
 
@@ -65,46 +84,54 @@ it's a gap.
 
 ## Lifecycle
 
-A tradeoff we reverse is deleted, or replaced by the new one.
+A tradeoff we reverse is deleted, with the `docqet:tradeoff` annotations
+that name it, or replaced by the new one.
 
 ## How it's written
 
-Tradeoffs are listed in the `tradeoffs` frontmatter field of the doc they're
-on. Each has:
+A tradeoff is a doc whose `docqet` is `tradeoff`, recommended in
+`docqet/tradeoffs/`. Its frontmatter, in order, is:
 
-- **`id`**: its key, unique among the gaps, tradeoffs and decisions of that
-  doc, as for a [gap](gap.md#how-its-written).
+- **`docqet`** and **`id`**: its ID, one across the product, as a
+  [gap's](gap.md#how-its-written) is, so its reference is `tradeoff:<id>`.
 - **`name`**: what we chose, in a few words, such as
   `Front desk bookings only`.
+- **`kind`**: `product` or `technical`.
+- **`on`**: the docs the choice was made about, one or more.
+- **Optionally, `affects`**: the rubric's outcomes it falls short of.
 - **`description`**: what we chose, and what we didn't.
 - **`benefit`**: what we hope to get by choosing it.
 - **`drawback`**: what we give up or risk in return.
-- **Optionally, `affects`**: the rubric's outcomes it falls short of.
 
-The description, benefit and drawback are each a sentence or two. On the
-[ledger](../../examples/hotel-billing/docqet/components/ledger.md):
+The description, benefit and drawback are each a sentence or two. Its body,
+if it has one, is anything more, such as the alternatives weighed. On the
+[ledger](../../examples/hotel-billing/docqet/components/ledger.md),
+[`balance-worked-out-on-read.md`](../../examples/hotel-billing/docqet/tradeoffs/balance-worked-out-on-read.md):
 
-```yaml
-tradeoffs:
-  - id: balance-worked-out-on-read
-    name: Balance summed on read, not stored
-    affects:
-      - outcome:efficiency/beta/bounded
-    description: >-
-      A bill's balance is added up from its lines every time it's asked for,
-      not stored on the bill.
-    benefit: >-
-      The balance can never disagree with the lines, and there's nothing to
-      keep in step when a line is added.
-    drawback: >-
-      Opening a bill gets slower as lines are added to it, which shows once a
-      bill grows to thousands of lines, as on a long company stay.
+```markdown
+---
+docqet: tradeoff
+id: balance-worked-out-on-read
+name: Balance summed on read, not stored
+kind: technical
+on: [component:ledger]
+affects: [outcome:efficiency/beta/bounded]
+description: >-
+  A bill's balance is added up from its lines every time it's asked for, not
+  stored on the bill.
+benefit: >-
+  The balance can never disagree with the lines, and there's nothing to keep
+  in step when a line is added.
+drawback: >-
+  Opening a bill gets slower as lines are added to it, which shows once a bill
+  grows to thousands of lines, as on a long company stay.
+---
 ```
 
 The code it explains points at it with an [annotation](annotation.md):
 
 ```ts
-// docqet:tradeoff component:ledger#balance-worked-out-on-read
+// docqet:tradeoff tradeoff:balance-worked-out-on-read
 export function balance(bill: Bill): number {
 ```
 
@@ -113,13 +140,15 @@ the same way, on
 [Reservations](../../examples/hotel-bookings/docqet/features/reservations.md):
 
 ```yaml
-tradeoffs:
-  - id: front-desk-bookings-only
-    name: Front desk bookings only
-    description: >-
-      Bookings are taken at the front desk, not from online travel agencies.
-    benefit: >-
-      No agency integrations to build or keep working, while most bookings
-      come straight to the desk.
-    drawback: Clerks enter each agency booking by hand, as it arrives by email.
+docqet: tradeoff
+id: front-desk-bookings-only
+name: Front desk bookings only
+kind: product
+on: [feature:reservations]
+description: >-
+  Bookings are taken at the front desk, not from online travel agencies.
+benefit: >-
+  No agency integrations to build or keep working, while most bookings come
+  straight to the desk.
+drawback: Clerks enter each agency booking by hand, as it arrives by email.
 ```

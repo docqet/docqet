@@ -4,7 +4,7 @@
 package state
 
 // Version is the version of the state format this docqet writes and reads.
-const Version = "0.7"
+const Version = "0.8"
 
 // State is one project's state, indexed from its docs and annotations.
 type State struct {
@@ -28,6 +28,7 @@ type State struct {
 	Archetypes   []Archetype  `json:"archetypes"`
 	Gaps         []Gap        `json:"gaps"`
 	Tradeoffs    []Tradeoff   `json:"tradeoffs"`
+	Decisions    []Decision   `json:"decisions"`
 	Findings     []Finding    `json:"findings"`
 	Rubric       Rubric       `json:"rubric"`
 }
@@ -51,6 +52,7 @@ type Summary struct {
 	Gaps         int             `json:"gaps"`
 	Findings     int             `json:"findings"`
 	Tradeoffs    int             `json:"tradeoffs"`
+	Decisions    int             `json:"decisions"`
 	Mechanisms   int             `json:"mechanisms"`
 	Components   int             `json:"components"`
 	Archetypes   int             `json:"archetypes"`
@@ -64,25 +66,6 @@ type CapabilityTally struct {
 	Alpha     int `json:"alpha"`
 	Beta      int `json:"beta"`
 	GA        int `json:"ga"`
-}
-
-// Decision is an open question on a doc. ID is its key, unique among the
-// doc's gaps, tradeoffs and decisions. Impact, Likelihood and Reach rate
-// what its answer could change for the people relying on what's there now:
-// all three, or all nil when it isn't rated, and it then has no risk.
-type Decision struct {
-	ID         string   `json:"id"`
-	Topic      *string  `json:"topic"`
-	Question   string   `json:"question"`
-	Affects    []string `json:"affects"`
-	Impact     *string  `json:"impact"`
-	Likelihood *string  `json:"likelihood"`
-	Reach      *string  `json:"reach"`
-}
-
-// Rated reports whether a decision has all three ratings, and so a risk.
-func (d Decision) Rated() bool {
-	return d.Impact != nil && d.Likelihood != nil && d.Reach != nil
 }
 
 // Place is where an annotation is: its file, and the line it's on and that
@@ -102,49 +85,50 @@ type Evidence struct {
 // Area is an area doc: a plain grouping of features. Its features, those
 // that name it, are worked out, not declared.
 type Area struct {
-	ID          string     `json:"id"`
-	File        string     `json:"file"`
-	Name        string     `json:"name"`
-	Description string     `json:"description"`
-	Features    []string   `json:"features"`
-	Decisions   []Decision `json:"decisions"`
-	Body        string     `json:"body"`
+	ID          string   `json:"id"`
+	File        string   `json:"file"`
+	Name        string   `json:"name"`
+	Description string   `json:"description"`
+	Features    []string `json:"features"`
+	Tradeoffs   []string `json:"tradeoffs"`
+	Decisions   []string `json:"decisions"`
+	Body        string   `json:"body"`
 }
 
 // Feature is a feature doc. It names the area it's in, if any. Its
 // capabilities, those that name it, are worked out, not declared.
 type Feature struct {
-	ID           string     `json:"id"`
-	File         string     `json:"file"`
-	Name         string     `json:"name"`
-	Description  string     `json:"description"`
-	Area         *string    `json:"area"`
-	Capabilities []string   `json:"capabilities"`
-	Tradeoffs    []string   `json:"tradeoffs"`
-	Decisions    []Decision `json:"decisions"`
-	Body         string     `json:"body"`
+	ID           string   `json:"id"`
+	File         string   `json:"file"`
+	Name         string   `json:"name"`
+	Description  string   `json:"description"`
+	Area         *string  `json:"area"`
+	Capabilities []string `json:"capabilities"`
+	Tradeoffs    []string `json:"tradeoffs"`
+	Decisions    []string `json:"decisions"`
+	Body         string   `json:"body"`
 }
 
 // Capability is a capability doc. It names the feature it's in, if any. Its
 // personas are worked out from the problems it solves, not declared.
 type Capability struct {
-	ID          string     `json:"id"`
-	File        string     `json:"file"`
-	Name        string     `json:"name"`
-	Description string     `json:"description"`
-	Stability   string     `json:"stability"`
-	Feature     *string    `json:"feature"`
-	Solves      []string   `json:"solves"`
-	Personas    []string   `json:"personas"`
-	Initiatives []string   `json:"initiatives"`
-	Rules       []string   `json:"rules"`
-	Respects    []string   `json:"respects"`
-	Concepts    []string   `json:"concepts"`
-	Gaps        []string   `json:"gaps"`
-	Tradeoffs   []string   `json:"tradeoffs"`
-	Decisions   []Decision `json:"decisions"`
-	Evidence    Evidence   `json:"evidence"`
-	Body        string     `json:"body"`
+	ID          string   `json:"id"`
+	File        string   `json:"file"`
+	Name        string   `json:"name"`
+	Description string   `json:"description"`
+	Stability   string   `json:"stability"`
+	Feature     *string  `json:"feature"`
+	Solves      []string `json:"solves"`
+	Personas    []string `json:"personas"`
+	Initiatives []string `json:"initiatives"`
+	Rules       []string `json:"rules"`
+	Respects    []string `json:"respects"`
+	Concepts    []string `json:"concepts"`
+	Gaps        []string `json:"gaps"`
+	Tradeoffs   []string `json:"tradeoffs"`
+	Decisions   []string `json:"decisions"`
+	Evidence    Evidence `json:"evidence"`
+	Body        string   `json:"body"`
 }
 
 // Rule is a rule doc. Its ID is one across the product.
@@ -194,6 +178,7 @@ type Persona struct {
 	Capabilities []string `json:"capabilities"`
 	Features     []string `json:"features"`
 	Initiatives  []string `json:"initiatives"`
+	Decisions    []string `json:"decisions"`
 	Body         string   `json:"body"`
 }
 
@@ -208,6 +193,7 @@ type Problem struct {
 	Personas     []string `json:"personas"`
 	SubjectTo    []string `json:"subjectTo"`
 	Capabilities []string `json:"capabilities"`
+	Decisions    []string `json:"decisions"`
 	Body         string   `json:"body"`
 }
 
@@ -241,6 +227,7 @@ type Constraint struct {
 	Mechanisms   []string `json:"mechanisms"`
 	Capabilities []string `json:"capabilities"`
 	Components   []string `json:"components"`
+	Decisions    []string `json:"decisions"`
 	Evidence     Evidence `json:"evidence"`
 	Body         string   `json:"body"`
 }
@@ -248,41 +235,41 @@ type Constraint struct {
 // Mechanism is a mechanism doc. Its capabilities are worked out, not
 // declared.
 type Mechanism struct {
-	ID           string     `json:"id"`
-	File         string     `json:"file"`
-	Name         string     `json:"name"`
-	Description  string     `json:"description"`
-	Applies      string     `json:"applies"`
-	Respects     []string   `json:"respects"`
-	Capabilities []string   `json:"capabilities"`
-	Meets        []string   `json:"meets"`
-	Gaps         []string   `json:"gaps"`
-	Tradeoffs    []string   `json:"tradeoffs"`
-	Evidence     Evidence   `json:"evidence"`
-	Decisions    []Decision `json:"decisions"`
-	Body         string     `json:"body"`
+	ID           string   `json:"id"`
+	File         string   `json:"file"`
+	Name         string   `json:"name"`
+	Description  string   `json:"description"`
+	Applies      string   `json:"applies"`
+	Respects     []string `json:"respects"`
+	Capabilities []string `json:"capabilities"`
+	Meets        []string `json:"meets"`
+	Gaps         []string `json:"gaps"`
+	Tradeoffs    []string `json:"tradeoffs"`
+	Evidence     Evidence `json:"evidence"`
+	Decisions    []string `json:"decisions"`
+	Body         string   `json:"body"`
 }
 
 // Component is a component doc. It can be within a bigger component, and
 // say which archetype it is. Its archetype is its own, or else the nearest
 // bigger component's, and its parts, those within it, are worked out.
 type Component struct {
-	ID           string     `json:"id"`
-	File         string     `json:"file"`
-	Name         string     `json:"name"`
-	Description  string     `json:"description"`
-	Within       *string    `json:"within"`
-	Is           *string    `json:"is"`
-	Archetype    *string    `json:"archetype"`
-	Parts        []string   `json:"parts"`
-	Capabilities []string   `json:"capabilities"`
-	Respects     []string   `json:"respects"`
-	Meets        []string   `json:"meets"`
-	Gaps         []string   `json:"gaps"`
-	Tradeoffs    []string   `json:"tradeoffs"`
-	Evidence     Evidence   `json:"evidence"`
-	Decisions    []Decision `json:"decisions"`
-	Body         string     `json:"body"`
+	ID           string   `json:"id"`
+	File         string   `json:"file"`
+	Name         string   `json:"name"`
+	Description  string   `json:"description"`
+	Within       *string  `json:"within"`
+	Is           *string  `json:"is"`
+	Archetype    *string  `json:"archetype"`
+	Parts        []string `json:"parts"`
+	Capabilities []string `json:"capabilities"`
+	Respects     []string `json:"respects"`
+	Meets        []string `json:"meets"`
+	Gaps         []string `json:"gaps"`
+	Tradeoffs    []string `json:"tradeoffs"`
+	Evidence     Evidence `json:"evidence"`
+	Decisions    []string `json:"decisions"`
+	Body         string   `json:"body"`
 }
 
 // Archetype is an archetype doc: a kind of thing components are, such as a
@@ -297,30 +284,70 @@ type Archetype struct {
 	Body        string   `json:"body"`
 }
 
-// Gap is a gap declared on a capability, mechanism or component. Its ID is
-// its doc's reference and its key: capability:room-booking#needs-a-mouse.
+// Gap is a gap doc: something missing that someone means to fix. Kind is
+// product or technical, and On the docs it's on, by reference. The docs it's
+// on never name it: their lists of gaps are worked out.
 type Gap struct {
 	ID          string   `json:"id"`
+	File        string   `json:"file"`
+	Name        string   `json:"name"`
+	Description string   `json:"description"`
+	Kind        string   `json:"kind"`
+	On          []string `json:"on"`
 	Affects     []string `json:"affects"`
 	Impact      string   `json:"impact"`
 	Likelihood  string   `json:"likelihood"`
 	Reach       string   `json:"reach"`
-	Name        string   `json:"name"`
-	Description string   `json:"description"`
 	Places      []Place  `json:"places"`
+	Body        string   `json:"body"`
 }
 
-// Tradeoff is a tradeoff declared on a feature, capability, mechanism or
-// component.
+// Tradeoff is a tradeoff doc: something chosen over an alternative, with a
+// drawback. It's on docs as a gap is.
 type Tradeoff struct {
 	ID          string   `json:"id"`
-	Affects     []string `json:"affects"`
+	File        string   `json:"file"`
 	Name        string   `json:"name"`
 	Description string   `json:"description"`
+	Kind        string   `json:"kind"`
+	On          []string `json:"on"`
+	Affects     []string `json:"affects"`
 	Benefit     *string  `json:"benefit"`
 	Drawback    string   `json:"drawback"`
 	Places      []Place  `json:"places"`
+	Body        string   `json:"body"`
 }
+
+// Decision is an open decision doc: a question about intention nobody has
+// answered, on docs as a gap is. Impact, Likelihood and Reach rate what its
+// answer could change for the people relying on what's there now: all
+// three, or all nil when it isn't rated, and it then has no risk.
+type Decision struct {
+	ID         string   `json:"id"`
+	File       string   `json:"file"`
+	Name       string   `json:"name"`
+	Kind       string   `json:"kind"`
+	On         []string `json:"on"`
+	Question   string   `json:"question"`
+	Affects    []string `json:"affects"`
+	Impact     *string  `json:"impact"`
+	Likelihood *string  `json:"likelihood"`
+	Reach      *string  `json:"reach"`
+	Body       string   `json:"body"`
+}
+
+// Rated reports whether a decision has all three ratings, and so a risk.
+func (d Decision) Rated() bool {
+	return d.Impact != nil && d.Likelihood != nil && d.Reach != nil
+}
+
+// The kinds of gap, tradeoff and decision: one someone using the product
+// would notice, in the business's words, or one only someone working on the
+// code would, in the code's.
+const (
+	KindProduct   = "product"
+	KindTechnical = "technical"
+)
 
 // Finding is something wrong in the docs or annotations. A finding about a
 // doc names it as its subject. One found reading files, such
@@ -404,32 +431,4 @@ type Outcome struct {
 type Example struct {
 	Text  string   `json:"text"`
 	Kinds []string `json:"kinds"`
-}
-
-// DecisionIDs returns the ID of every open decision in a state, each its
-// doc's reference and its key, such as capability:waitlist#who-goes-first:
-// areas', then features', capabilities', mechanisms' and components'.
-func DecisionIDs(st *State) []string {
-	var ids []string
-	add := func(typ, id string, ds []Decision) {
-		for _, d := range ds {
-			ids = append(ids, DocRef(typ, id)+"#"+d.ID)
-		}
-	}
-	for _, a := range st.Areas {
-		add(TypeArea, a.ID, a.Decisions)
-	}
-	for _, f := range st.Features {
-		add(TypeFeature, f.ID, f.Decisions)
-	}
-	for _, c := range st.Capabilities {
-		add(TypeCapability, c.ID, c.Decisions)
-	}
-	for _, m := range st.Mechanisms {
-		add(TypeMechanism, m.ID, m.Decisions)
-	}
-	for _, c := range st.Components {
-		add(TypeComponent, c.ID, c.Decisions)
-	}
-	return ids
 }

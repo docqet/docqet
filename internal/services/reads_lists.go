@@ -77,23 +77,19 @@ func (v *View) ListGaps(within []*combine.Capability, impacts []string, byRisk b
 	return out
 }
 
-// ListDecisions returns every open decision showing, with the doc it's held
-// on, riskiest first: the rated ones by their risk, then those with none,
-// each in the product's order, the areas', then the features',
-// capabilities', mechanisms' and components'.
-func (v *View) ListDecisions() []derive.HeldDecision {
-	out := derive.HeldDecisions(v.Product)
+// ListDecisions returns every open decision showing, riskiest first: the
+// rated ones by their risk, then those with none, each in the product's
+// order.
+func (v *View) ListDecisions() []*combine.Decision {
+	out := slices.Clone(v.Decisions)
 	scores := map[string]int{}
-	for _, h := range out {
-		scores[h.Key()] = -1
-		if r := derive.DecisionRiskOf(v.Product, h); r != nil {
-			scores[h.Key()] = r.Score
+	for _, d := range out {
+		scores[d.ID] = -1
+		if r := derive.DecisionRiskOf(v.Product, d); r != nil {
+			scores[d.ID] = r.Score
 		}
 	}
-	slices.SortStableFunc(out, func(a, b derive.HeldDecision) int { return scores[b.Key()] - scores[a.Key()] })
-	if out == nil {
-		out = []derive.HeldDecision{}
-	}
+	slices.SortStableFunc(out, func(a, b *combine.Decision) int { return scores[b.ID] - scores[a.ID] })
 	return out
 }
 
@@ -106,18 +102,19 @@ const (
 
 // SearchResult is a doc that matches a search, and where it matched best.
 type SearchResult struct {
-	Kind        string // project, area, feature, capability, rule, concept, persona, problem, constraint or initiative
+	Kind        string // project, or a doc's type
 	ID          string
 	Name        string
 	Description string
 	Match       string
 }
 
-// Search returns the projects, docs, gaps and tradeoffs whose text contains
-// q, ignoring case: those whose name matches first, then their description,
-// then their body, each in the product's order. Every project's
-// contribution counts, and a rule's why, a concept's confusions and a
-// tradeoff's drawback and benefit count as body.
+// Search returns the projects and docs, gaps, tradeoffs and decisions
+// among them, whose text contains q, ignoring case: those whose name matches
+// first, then their description, then their body, each in the product's
+// order. Every project's contribution counts, and a rule's why, a concept's
+// confusions, a tradeoff's drawback and benefit and a decision's question
+// count as body.
 func (v *View) Search(q string) []SearchResult {
 	q = strings.ToLower(q)
 	byMatch := map[string][]SearchResult{}
@@ -181,14 +178,20 @@ func (v *View) Search(q string) []SearchResult {
 		add("component", c.Doc)
 	}
 	for _, g := range v.Gaps {
-		add("gap", combine.Doc{ID: g.ID, Name: g.Name, Description: g.Description})
+		add("gap", g.Doc)
 	}
 	for _, t := range v.Tradeoffs {
-		body := t.Drawback
+		d := t.Doc
+		d.Body += "\n" + t.Drawback
 		if t.Benefit != nil {
-			body += "\n" + *t.Benefit
+			d.Body += "\n" + *t.Benefit
 		}
-		add("tradeoff", combine.Doc{ID: t.ID, Name: t.Name, Description: t.Description, Body: body})
+		add("tradeoff", d)
+	}
+	for _, dc := range v.Decisions {
+		d := dc.Doc
+		d.Body += "\n" + dc.Question
+		add("decision", d)
 	}
 	out := []SearchResult{}
 	for _, m := range []string{MatchName, MatchDescription, MatchBody} {

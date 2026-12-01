@@ -10,10 +10,11 @@ import (
 // GapsOn returns the gaps that show on a capability: its own, then those of
 // the mechanisms and components it's built on.
 func GapsOn(p *combine.Product, c *combine.Capability) []*combine.Gap {
-	gaps := gapsByID(p, c.Gaps)
+	ids := slices.Clone(c.Gaps)
 	for _, t := range BuiltOn(p, c) {
-		gaps = append(gaps, gapsByID(p, t.Gaps)...)
+		ids = appendNew(ids, t.Gaps...)
 	}
+	gaps := gapsByID(p, ids)
 	return gaps
 }
 

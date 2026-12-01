@@ -1,13 +1,12 @@
-import BoltOutlinedIcon from "@mui/icons-material/BoltOutlined";
-import WidgetsOutlinedIcon from "@mui/icons-material/WidgetsOutlined";
 import Box from "@mui/material/Box";
 import { Fragment, type ReactNode } from "react";
 import { Excerpt, InlineMarkdown } from "./markdown/Markdown";
 import { STABILITY } from "./stability/stability";
-import { SIDE_NAMES, sectionHref, sideOfRef, docHref } from "../routes";
-import { HeldDecisions, tradeoffHref } from "./Fields";
+import { SIDE_NAMES, sectionHref } from "../routes";
+import { DecisionLines, tradeoffHref } from "./Fields";
 import { kindSx, onSx, rowSx } from "./risk/GapRows";
-import { expectedOutcome, find, outcomesAffected, subjectOf, technicalDoc, type DocqetState, type Tradeoff } from "../state";
+import { OnLinks } from "./SubjectLink";
+import { expectedOutcome, outcomesAffected, type Doc, type DocqetState, type Tradeoff } from "../state";
 
 /*
  * Tradeoffs, easy to take in however many there are, the way GapRows shows
@@ -15,10 +14,10 @@ import { expectedOutcome, find, outcomesAffected, subjectOf, technicalDoc, type 
  * risk, since it's chosen. A line opens in place to show the drawback, the
  * benefit where one is written down and the expected outcomes it falls
  * short of on purpose, with a link to its own page. One an open decision
- * affects is reopened: it's marked so, and opens to the question. What it's
- * on is named unless that's the page it's shown on (`here`).
+ * affects is reopened: it's marked so, and opens to the question. The docs
+ * it's on are named, less the page it's shown on (`here`).
  */
-export function TradeoffRows({ state, tradeoffs, here }: { state: DocqetState; tradeoffs: Tradeoff[]; here?: { id: string } }) {
+export function TradeoffRows({ state, tradeoffs, here }: { state: DocqetState; tradeoffs: Tradeoff[]; here?: Doc }) {
   return (
     <Box component="ul" sx={{ display: "flex", flexDirection: "column" }}>
       {tradeoffs.map((t) => (
@@ -28,8 +27,8 @@ export function TradeoffRows({ state, tradeoffs, here }: { state: DocqetState; t
   );
 }
 
-/* A tradeoff's kind, by what it's on: a mechanism's or component's is technical, a feature's or capability's product. */
-export const tradeoffKind = (t: { id: string }) => SIDE_NAMES[sideOfRef(t.id)];
+/* A tradeoff's kind, in words: "Product" or "Technical". */
+export const tradeoffKind = (t: Tradeoff) => SIDE_NAMES[t.kind];
 
 /* Each side's label: the drawback in the warning's color, the benefit in success's, and what reopened it in a decision's. */
 const SIDE_COLORS = { drawback: "warning.main", benefit: "success.main", reopened: "primary.main" } as const;
@@ -45,7 +44,7 @@ function Side({ side, children }: { side?: keyof typeof SIDE_COLORS; children: R
   );
 }
 
-function TradeoffLine({ state, tradeoff: t, here }: { state: DocqetState; tradeoff: Tradeoff; here?: { id: string } }) {
+function TradeoffLine({ state, tradeoff: t, here }: { state: DocqetState; tradeoff: Tradeoff; here?: Doc }) {
   const named = outcomesAffected(t).flatMap((id) => expectedOutcome(state.rubric, id) ?? []);
   const reopened = t.decisions;
   return (
@@ -76,7 +75,7 @@ function TradeoffLine({ state, tradeoff: t, here }: { state: DocqetState; tradeo
             ) : null}
           </Box>
           <Box component="span" sx={onSx}>
-            {onLink(state, t, here)}
+            <OnLinks state={state} on={t.on} here={here} quiet />
           </Box>
         </Box>
         <Box sx={{ display: "flex", flexDirection: "column", gap: 1.25, pt: 1, pr: 1.75, pb: 1.75, fontSize: 13.5 }}>
@@ -122,7 +121,7 @@ function TradeoffLine({ state, tradeoff: t, here }: { state: DocqetState; tradeo
               <>
                 <Side side="reopened">Reopened by</Side>
                 <dd>
-                  <HeldDecisions held={reopened} />
+                  <DecisionLines state={state} decisions={reopened} here={here} />
                 </dd>
               </>
             ) : null}
@@ -138,30 +137,4 @@ function TradeoffLine({ state, tradeoff: t, here }: { state: DocqetState; tradeo
       </Box>
     </li>
   );
-}
-
-/* What a tradeoff is on, as a link, unless it's the page it's shown on. */
-function onLink(state: DocqetState, t: Tradeoff, here?: { id: string }): ReactNode {
-  const { type, id } = subjectOf(t);
-  if (here && id === here.id) return null;
-  if (type === "capability") {
-    const c = find(state.capabilities, id);
-    return c ? (
-      <a href={docHref("capability", c.id)}>
-        <BoltOutlinedIcon sx={{ fontSize: 13, color: "primary.main" }} />
-        {c.name}
-      </a>
-    ) : null;
-  }
-  if (type === "feature") {
-    const f = find(state.features, id);
-    return f ? (
-      <a href={docHref("feature", f.id)}>
-        <WidgetsOutlinedIcon sx={{ fontSize: 13, color: "secondary.main" }} />
-        {f.name}
-      </a>
-    ) : null;
-  }
-  const doc = technicalDoc(state, `${type}:${id}`);
-  return doc ? <a href={docHref(doc.kind, doc.id)}>{doc.name}</a> : null;
 }

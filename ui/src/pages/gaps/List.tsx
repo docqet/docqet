@@ -1,5 +1,5 @@
 // docqet:implements capability:open-gaps component:gaps-page
-import { LeftLabel, gapKind } from "../../components/left/LeftMark";
+import { LeftLabel } from "../../components/left/LeftMark";
 import { plainText } from "../../components/markdown/Markdown";
 import { RiskScore } from "../../components/risk/RiskScore";
 import { GapInitiatives } from "../../components/risk/GapRows";
@@ -7,7 +7,7 @@ import { RiskList, RiskSpread, byRisk, type RiskRow } from "../../components/ris
 import { PageHeader, Stat, View } from "../../components/shell/layout";
 import { summed } from "../../model";
 import { docHref, sectionHref, sideOf, sidedTitle, type Route } from "../../routes";
-import { find, subjectOf, technicalDoc, type Doc, type DocqetState, type Gap, type RiskAcross } from "../../state";
+import { docOf, onOf, type DocqetState, type Gap, type RiskAcross } from "../../state";
 
 /*
  * Every gap still open, through the lenses, as one table to search, filter
@@ -59,7 +59,6 @@ function rowsOf(state: DocqetState): RiskRow[] {
   return state.gaps
     .map((gap): RiskRow => {
       const on = gap.risk.on[0] ?? null;
-      const subject = subjectOf(gap);
       return {
         key: gap.id,
         risk: gap.risk,
@@ -71,26 +70,23 @@ function rowsOf(state: DocqetState): RiskRow[] {
         reach: gap.risk.reach,
         level: on?.capability.stability ?? null,
         claim: on?.claim ?? false,
-        kind: gapKind(gap) === "technical-gap" ? "technical" : "product",
-        subject,
+        kind: gap.kind,
+        subjects: gap.on,
         name: gap.name,
         href: docHref("gap", gap.id),
         tip: plainText(gap.description),
-        text: `${gap.name} ${gap.id} ${plainText(gap.description)} ${subjectName(state, subject)}`,
+        text: `${gap.name} ${gap.id} ${plainText(gap.description)} ${onNames(state, gap)}`,
         aside: <GapInitiatives state={state} gap={gap} />,
       };
     })
     .sort(byRisk);
 }
 
-/* The name of what a gap is on, or its ID where it isn't showing. */
-function subjectName(state: DocqetState, { type, id }: { type: string; id: string }): string {
-  const doc: Doc | undefined =
-    type === "mechanism" || type === "component"
-      ? technicalDoc(state, `${type}:${id}`)
-      : find<Doc>(type === "area" ? state.areas : type === "feature" ? state.features : state.capabilities, id);
-  return doc?.name ?? id;
-}
+/* The names of what a gap is on, or their IDs where they aren't showing. */
+const onNames = (state: DocqetState, gap: Gap) =>
+  onOf(gap)
+    .map(({ type, id }) => docOf(state, type, id)?.name ?? id)
+    .join(" ");
 
 /* What's at stake across some rows' gaps, as a group's figure: their scores, riskiest first, the highest, and how many fall in each verdict. */
 function acrossRows(state: DocqetState, rows: RiskRow[]): RiskAcross<Gap> {

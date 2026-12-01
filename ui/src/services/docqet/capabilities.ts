@@ -20,8 +20,10 @@ export type CapabilityResource = DocResource & {
   feature: string | null;
   rules: string[];
   concepts: string[];
+  /* The gaps, tradeoffs and open decisions on it, by ID. */
   gaps: string[];
   tradeoffs: string[];
+  decisions: string[];
   builtBy: string[];
   /* The archetypes of the components that list it. */
   archetypes: string[];

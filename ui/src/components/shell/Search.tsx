@@ -58,6 +58,7 @@ type Kind =
   | "mechanism"
   | "component"
   | "gap"
+  | "decision"
   | "tradeoff";
 
 type Entry = {
@@ -87,6 +88,7 @@ const GROUPS: { kind: Kind; label: string }[] = [
   { kind: "mechanism", label: "Mechanisms" },
   { kind: "component", label: "Components" },
   { kind: "gap", label: "Gaps" },
+  { kind: "decision", label: "Decisions" },
   { kind: "tradeoff", label: "Tradeoffs" },
 ];
 
@@ -229,7 +231,15 @@ function entries(state: DocqetState): (Entry & { projects: string[] })[] {
       title: g.name,
       context: plainText(g.description),
       target: { href: docHref("gap", g.id) },
-      projects: g.project ? [g.project] : [],
+      projects: docProjects(g),
+    })),
+    ...state.decisions.map((d) => ({
+      key: `decision:${d.id}`,
+      kind: "decision" as const,
+      title: d.name,
+      context: plainText(d.question),
+      target: { href: docHref("decision", d.id) },
+      projects: docProjects(d),
     })),
     ...state.tradeoffs.map((t) => ({
       key: `tradeoff:${t.id}`,
@@ -237,7 +247,7 @@ function entries(state: DocqetState): (Entry & { projects: string[] })[] {
       title: t.name,
       context: plainText(t.description),
       target: { href: docHref("tradeoff", t.id) },
-      projects: t.project ? [t.project] : [],
+      projects: docProjects(t),
     })),
   ];
 }
@@ -273,7 +283,7 @@ const MOD = typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator
 /*
  * Search across projects, areas, features, capabilities, rules, concepts,
  * personas, problems, constraints, initiatives, mechanisms, components,
- * gaps and tradeoffs. The header only says how to open it; `/` or Ctrl/⌘ +
+ * gaps, decisions and tradeoffs. The header only says how to open it; `/` or Ctrl/⌘ +
  * K, or clicking that, opens it in the middle of the page over a blurred
  * canvas. The arrow keys move through the results, Enter opens one's page,
  * and Esc or a click outside closes it. It keeps what was typed for next
@@ -451,7 +461,7 @@ export default function Search({ state, all, onSelect }: { state: DocqetState; a
             type="search"
             value={query}
             placeholder={placeholder}
-            aria-label="Search projects, areas, features, capabilities, rules, concepts, personas, problems, constraints, initiatives, mechanisms, components, gaps and tradeoffs"
+            aria-label="Search projects, areas, features, capabilities, rules, concepts, personas, problems, constraints, initiatives, mechanisms, components, gaps, decisions and tradeoffs"
             aria-expanded={q.length > 0}
             aria-controls="search-results"
             aria-activedescendant={flat[active] ? `result-${flat[active].key}` : undefined}
@@ -647,6 +657,7 @@ function KindIcon({ kind }: { kind: Kind }) {
   if (kind === "initiative") return <InitiativeIcon />;
   if (kind === "mechanism" || kind === "component") return TECHNICAL_NAMES[kind].icon;
   if (kind === "gap") return <LeftMark kind="product-gap" size={16} decorative />;
+  if (kind === "decision") return <LeftMark kind="decision" size={16} decorative />;
   if (kind === "tradeoff") return <LeftMark kind="tradeoff" size={16} decorative />;
   return <RuleRoundedIcon sx={{ ...sx, color: "text.secondary" }} />;
 }

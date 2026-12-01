@@ -48,7 +48,8 @@ and it's for the front desk clerk and the housekeeper.
   the personas it serves and those no initiative is for, so together any and
   none show everything.
 - **It has no [stability level](stability-level.md)**, the same as a feature,
-  and no gaps, tradeoffs or open decisions. It has a
+  and no gap, tradeoff or open decision is on it, since they'd go with it
+  once its work is done. It has a
   [maturity](maturity.md), an
   [exposure](exposure.md) and a
   [readiness](readiness.md), worked out from its

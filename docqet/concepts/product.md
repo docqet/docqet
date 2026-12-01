@@ -91,21 +91,20 @@ together **combines** their states:
    it. Readers then work out [maturity](maturity.md),
    [readiness](readiness.md) and [risk](risk.md) from all of it.
 4. Add the [findings](finding.md) combining finds:
-   [contradictions](contradiction.md), and gap or tradeoff IDs declared in
-   more than one project. Drop an `unknown-id` finding when the link resolves
-   to another project's doc.
+   [contradictions](contradiction.md). Drop an `unknown-id` finding when the
+   link resolves to another project's doc.
 
 ## Putting contributions together
 
 A project writes one doc of each type with a given ID. The same ID in
 another project of the product is a contribution to the same doc, whatever
-its type, rules and concepts included.
+its type, rules, concepts, gaps, tradeoffs and decisions included.
 
-- **Links are combined**: a feature's tradeoffs, a capability's problems,
-  initiatives, rules, concepts, gaps and tradeoffs, a
-  rule's concepts and constraints, a concept's `confused-with`, a problem's
-  personas, an initiative's personas, a mechanism's or component's
-  capabilities, outcomes, gaps and tradeoffs, and everything's evidence.
+- **Links are combined**: a capability's problems, initiatives, rules and
+  concepts, a rule's concepts and constraints, a concept's `confused-with`, a
+  problem's personas, an initiative's personas, a mechanism's or component's
+  capabilities and outcomes, the docs a gap, tradeoff or decision is `on` and
+  what it `affects`, and everything's evidence.
   Each contribution's order is kept, in the order the projects are read.
   What's worked out from them, such as a feature's capabilities or an area's
   features, has no order of its own, and readers show it by name.
@@ -114,7 +113,7 @@ its type, rules and concepts included.
   [finding](finding.md): a `contradiction` for a feature's area, and
   `in-two-features` for a capability's feature.
 - **What a contribution says is its own**: its body, and its frontmatter
-  fields that aren't links, such as `decisions` or a rule's `why`. Readers
+  fields that aren't links, such as a rule's `why`. Readers
   show each, labelled with its project. Its name and description, a
   persona's role and title, and a constraint's source, should match the
   others'. Where they don't, that's a [contradiction](contradiction.md).

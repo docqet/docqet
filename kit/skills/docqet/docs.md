@@ -9,7 +9,7 @@ type it belongs in, and what words keep out of each.
 | Problem docs                  | Personas, problems and constraints                          | [problem-docs.md](problem-docs.md)             |
 | Product docs                  | Areas, features, capabilities, rules, concepts, initiatives | [product-docs.md](product-docs.md)             |
 | Technical docs                | Mechanisms, components and archetypes                       | [technical-docs.md](technical-docs.md)         |
-| Gaps, tradeoffs and decisions | Kept on the docs above                                      | [gaps-and-decisions.md](gaps-and-decisions.md) |
+| Gaps, tradeoffs and decisions | Gaps, tradeoffs and decisions, each on docs above           | [gaps-and-decisions.md](gaps-and-decisions.md) |
 
 ## Every doc
 
@@ -27,7 +27,8 @@ type it belongs in, and what words keep out of each.
   others of its type, named after its ID. In a new project, use the
   recommended layout: a folder per type in `docqet/`: `areas/`, `features/`,
   `capabilities/`, `rules/`, `concepts/`, `personas/`, `problems/`,
-  `constraints/`, `initiatives/`, `mechanisms/`, `components/` and `archetypes/`. Subfolders
+  `constraints/`, `initiatives/`, `mechanisms/`, `components/`, `archetypes/`,
+  `gaps/`, `tradeoffs/` and `decisions/`. Subfolders
   inside any of them are yours to use, and mean nothing to tools. The name is what it's called.
   The description says what it is, usually in a sentence, and for a concept a
   definition in as many sentences as that takes.
@@ -82,8 +83,12 @@ component  within       a component
            meets        outcomes
 mechanism  meets        outcomes
            respects     constraints
-gap        affects      an outcome, a rule or a constraint
-tradeoff   affects      an outcome
+gap        on           capabilities, or mechanisms and components
+           affects      an outcome, a rule or a constraint
+tradeoff   on           capabilities, features and areas, or mechanisms and components
+           affects      an outcome
+decision   on           any of those, and personas, problems and constraints
+           affects      an outcome, a gap or a tradeoff
 ```
 
 Every link is a reference, `<type>:<id>`, the same in frontmatter as in an

@@ -7,12 +7,14 @@ repository to Docqet, in whatever comment syntax the file uses:
 docqet:<verb> <type>:<id> [<type>:<id> ...]
 ```
 
-| Verb         | Says                                                               | Names                                                              |
-| ------------ | ------------------------------------------------------------------ | ------------------------------------------------------------------ |
-| `implements` | This place makes it so; never a constraint, which is respected     | `rule:`, `capability:`, `mechanism:`, `component:`                 |
-| `verifies`   | This place checks that it holds, works or is kept to               | `rule:`, `capability:`, `mechanism:`, `component:`, `constraint:`  |
-| `gap`        | A known gap shows here, in place of a bare TODO                    | A gap's ID, such as `component:bookings#clashes-logged-as-unknown` |
-| `tradeoff`   | This is deliberate, though it may look wrong, so nobody "fixes" it | A tradeoff's ID                                                    |
+| Verb         | Says                                                               | Names                                                             |
+| ------------ | ------------------------------------------------------------------ | ----------------------------------------------------------------- |
+| `implements` | This place makes it so; never a constraint, which is respected     | `rule:`, `capability:`, `mechanism:`, `component:`                |
+| `verifies`   | This place checks that it holds, works or is kept to               | `rule:`, `capability:`, `mechanism:`, `component:`, `constraint:` |
+| `gap`        | A known gap shows here, in place of a bare TODO                    | `gap:`, such as `gap:clashes-logged-as-unknown`                   |
+| `tradeoff`   | This is deliberate, though it may look wrong, so nobody "fixes" it | `tradeoff:`, such as `tradeoff:constraint-not-lock`               |
+
+Nothing annotates an open decision: a question has no place in the code.
 
 One annotation can name several things:
 
@@ -22,8 +24,8 @@ export async function saveBooking(db: Pool, booking: Booking): Promise<void> {
 ```
 
 ```sql
-  -- docqet:implements rule:no-double-booking@guest-stays component:bookings
-  -- docqet:tradeoff component:bookings#constraint-not-lock
+  -- docqet:implements rule:no-double-booking component:bookings
+  -- docqet:tradeoff tradeoff:constraint-not-lock
   EXCLUDE USING gist (room_id WITH =, nights WITH &&) WHERE (status <> 'cancelled')
 ```
 
@@ -59,5 +61,5 @@ code that's no longer about what it names. So whenever you:
 - **change what annotated code does**, check the annotation is still true;
 - **change a doc's ID**, use `docqet rename`, which updates every annotation
   naming its old ID;
-- **close a gap**, remove its `docqet:gap` annotations, which
-  `docqet show <gap ID>` lists.
+- **close a gap**, delete its file and its `docqet:gap` annotations, which
+  `docqet show gap:<id>` lists, and the same for a tradeoff you reverse.

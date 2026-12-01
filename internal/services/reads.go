@@ -155,19 +155,6 @@ func (s *ReadService) View(ctx context.Context, product string, scope Scope) (*V
 	return v, nil
 }
 
-// GapOn returns the gap with key on the doc ref names, such as
-// capability:room-booking: the first in the product's order, whatever
-// project declares it, or nil.
-func (v *View) GapOn(ref, key string) *combine.Gap {
-	prefix := ref + "#" + key + "@"
-	for _, g := range v.Gaps {
-		if strings.HasPrefix(g.ID, prefix) {
-			return g
-		}
-	}
-	return nil
-}
-
 // ProjectMaturity returns one project's maturity, from its features alone,
 // as if it were shown on its own.
 func (v *View) ProjectMaturity(project string) *derive.Maturity {

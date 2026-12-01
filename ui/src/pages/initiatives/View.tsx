@@ -54,7 +54,7 @@ export function InitiativePage({ initiative, route, ...go }: DocPageProps & { in
   const features = initiative.features.flatMap((id) => find(state.features, id) ?? []);
   const areas = areasOf(state, capabilities).flatMap((id) => find(state.areas, id) ?? []);
   const readiness = initiative.readiness;
-  const open = openAcross(capabilities, readiness, undefined, false);
+  const open = openAcross(state, capabilities, readiness, undefined, false);
   const personas = initiative.personas.flatMap((id) => find(state.personas, id) ?? []);
   const name = initiative.name;
   const best = readiness.steps[0] ?? null;

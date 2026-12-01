@@ -160,10 +160,10 @@ func touchesOf(p *combine.Product, findings []state.Finding, paths []string) tou
 		evidence(t.Evidence, t.Kind+":"+t.ID)
 	}
 	for _, g := range p.Gaps {
-		note(g.Places, "gap", g.ID)
+		note(g.Places, "gap", derive.GapRef(g))
 	}
 	for _, tr := range p.Tradeoffs {
-		note(tr.Places, "tradeoff", tr.ID)
+		note(tr.Places, "tradeoff", derive.TradeoffRef(tr))
 	}
 	for _, pr := range findings {
 		if pr.File != "" && inPaths(pr.File) && (pr.Type == state.InvalidAnnotation || pr.Subject == "") {
@@ -176,9 +176,6 @@ func touchesOf(p *combine.Product, findings []state.Finding, paths []string) tou
 	for _, name := range order {
 		f := files[name]
 		slices.SortFunc(f.Annotations, func(a, b touchedAnnotation) int { return a.Line - b.Line })
-		for i := range f.Annotations {
-			f.Annotations[i].Ref = declared(f.Annotations[i].Ref)
-		}
 		t.Files = append(t.Files, *f)
 	}
 
@@ -186,15 +183,13 @@ func touchesOf(p *combine.Product, findings []state.Finding, paths []string) tou
 	// rule named, those relying on a component named, and those a gap or
 	// tradeoff named is on.
 	touched := map[string]bool{}
+	openNamed := func(gaps, tradeoffs []string) bool {
+		return slices.ContainsFunc(gaps, func(id string) bool { return named[state.DocRef(state.TypeGap, id)] }) ||
+			slices.ContainsFunc(tradeoffs, func(id string) bool { return named[state.DocRef(state.TypeTradeoff, id)] })
+	}
 	for _, c := range p.Capabilities {
-		ref := state.DocRef(state.TypeCapability, c.ID)
-		if named[ref] {
+		if named[state.DocRef(state.TypeCapability, c.ID)] || openNamed(c.Gaps, c.Tradeoffs) {
 			touched[c.ID] = true
-		}
-		for _, id := range append(append([]string{}, c.Gaps...), c.Tradeoffs...) {
-			if named[id] {
-				touched[c.ID] = true
-			}
 		}
 	}
 	for _, r := range p.Rules {
@@ -206,11 +201,7 @@ func touchesOf(p *combine.Product, findings []state.Finding, paths []string) tou
 	}
 	for _, tech := range append(append([]*combine.Technical{}, p.Components...), p.Mechanisms...) {
 		ref := tech.Kind + ":" + tech.ID
-		onIt := named[ref]
-		for _, id := range append(append([]string{}, tech.Gaps...), tech.Tradeoffs...) {
-			onIt = onIt || named[id]
-		}
-		if !onIt {
+		if !named[ref] && !openNamed(tech.Gaps, tech.Tradeoffs) {
 			continue
 		}
 		tt := touchedTechnical{Ref: ref, ReliedOnBy: []string{}}
@@ -233,7 +224,7 @@ func touchesOf(p *combine.Product, findings []state.Finding, paths []string) tou
 		tc := touchedCapability{
 			Ref: state.DocRef(state.TypeCapability, c.ID), Name: c.Name, Levels: levelsOf(p, c),
 			Rules: []string{}, Gaps: []gapView{}, Tradeoffs: []tradeoffView{},
-			Decisions: decisionViews("", derive.OpenDecisions(c.Doc)),
+			Decisions: decisionViews(p, derive.DecisionsByID(p, c.Decisions)),
 		}
 		tc.Rules = append(tc.Rules, c.Rules...)
 		for _, g := range gapsOf(p, c.Gaps) {
@@ -280,12 +271,12 @@ func (t touches) print(out io.Writer) {
 		_, _ = fmt.Fprintf(tw, "  rules\t%s\n", orNone(c.Rules))
 		var gaps []string
 		for _, g := range c.Gaps {
-			gaps = append(gaps, fmt.Sprintf("%s (%s)", keyOf(g.ID), g.ratings()))
+			gaps = append(gaps, fmt.Sprintf("%s (%s)", g.ID, g.ratings()))
 		}
 		_, _ = fmt.Fprintf(tw, "  gaps\t%s\n", orNone(gaps))
 		var tradeoffs []string
 		for _, tr := range c.Tradeoffs {
-			tradeoffs = append(tradeoffs, keyOf(tr.ID))
+			tradeoffs = append(tradeoffs, tr.ID)
 		}
 		_, _ = fmt.Fprintf(tw, "  tradeoffs\t%s\n", orNone(tradeoffs))
 		if len(c.Decisions) == 0 {

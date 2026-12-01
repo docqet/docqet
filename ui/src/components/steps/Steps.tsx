@@ -12,13 +12,14 @@ import { keyframes, type Theme } from "@mui/material/styles";
 import type { SystemStyleObject } from "@mui/system";
 import type { ReactNode } from "react";
 import { docHref, sectionHref } from "../../routes";
-import { find, nextLevel, subjectOf, type Capability, type Doc, type DocqetState, type Level, type Readiness, type Step } from "../../state";
+import { docOf, nextLevel, onOf, type Capability, type Doc, type DocqetState, type Level, type Readiness, type Step } from "../../state";
 import { decisionHref } from "../Fields";
 import { readinessColor } from "../Readiness";
 import { visuallyHiddenSx } from "../indexParts";
 import { LeftMark, gapKind } from "../left/LeftMark";
 import { InlineMarkdown, plainText } from "../markdown/Markdown";
-import { AreaIcon } from "../names";
+import { AreaIcon, ConstraintIcon, ProblemIcon } from "../names";
+import { PersonaIcon } from "../Personas";
 import { Section } from "../shell/layout";
 import { STABILITY, levelColor } from "../stability/stability";
 
@@ -64,7 +65,7 @@ export function stepWords(s: Step): string {
   if (s.kind === "promote" && s.capability && s.to) return `${s.capability.name} reaching ${STABILITY[s.to].name}`;
   if ((s.kind === "promote-feature" || s.kind === "promote-area") && of) return `promoting ${of.name}’s ${s.capabilities.length} capabilities`;
   if (s.kind === "close" && s.gap) return `closing ${plainText(s.gap.name)}`;
-  if (s.kind === "answer" && s.decision) return `answering ${plainText(s.decision.decision.topic ?? s.decision.decision.question)}`;
+  if (s.kind === "answer" && s.decision) return `answering ${plainText(s.decision.name)}`;
   if (s.kind === "close-several" && of) return `closing ${of.name}’s ${s.steps.length} gaps`;
   if (s.kind === "answer-several" && of) return `answering ${of.name}’s ${s.steps.length} decisions`;
   return "";
@@ -89,39 +90,26 @@ const GROUPS: Record<StepGroup, { title: string; name: string; one: string; many
 /* Whether a step is several rolled into one, which opens into them. */
 const rolled = (s: Step) => s.kind === "close-several" || s.kind === "answer-several" || s.kind === "promote-feature" || s.kind === "promote-area";
 
-/* Where a step is: the part it's rolled up from, the capability it promotes, or what its gap or decision is on. */
-export type Where = { kind: "area" | "feature" | "capability" | "mechanism" | "component"; doc: Doc };
+/* Where a step is: the part it's rolled up from, the capability it promotes, or a doc its gap or decision is on. */
+export type Where = { kind: "area" | "feature" | "capability" | "persona" | "problem" | "constraint" | "mechanism" | "component"; doc: Doc };
 
-function whereOf(state: DocqetState, s: Step): Where | null {
-  if (s.feature && rolled(s)) return { kind: "feature", doc: s.feature };
-  if (s.area && rolled(s)) return { kind: "area", doc: s.area };
-  if (s.kind === "promote" && s.capability) return { kind: "capability", doc: s.capability };
-  if (s.kind === "answer" && s.decision) return s.decision.on;
-  if (s.kind === "close" && s.gap) {
-    const { type, id } = subjectOf(s.gap);
-    const doc =
-      type === "capability"
-        ? find(state.capabilities, id)
-        : type === "feature"
-          ? find(state.features, id)
-          : type === "area"
-            ? find(state.areas, id)
-            : type === "mechanism"
-              ? find(state.mechanisms, id)
-              : type === "component"
-                ? find(state.components, id)
-                : undefined;
-    return doc ? { kind: type as Where["kind"], doc } : null;
-  }
-  return null;
+/* Where a step is: one part, or every doc its gap or decision is on, among those showing. */
+function whereOf(state: DocqetState, s: Step): Where[] {
+  if (s.feature && rolled(s)) return [{ kind: "feature", doc: s.feature }];
+  if (s.area && rolled(s)) return [{ kind: "area", doc: s.area }];
+  if (s.kind === "promote" && s.capability) return [{ kind: "capability", doc: s.capability }];
+  const item = s.kind === "answer" ? s.decision : s.kind === "close" ? s.gap : null;
+  return (item ? onOf(item) : []).flatMap(({ type, id }) => {
+    const doc = docOf(state, type, id);
+    return doc ? [{ kind: type as Where["kind"], doc }] : [];
+  });
 }
 
 /* A step to show, with where it is and, for several rolled into one, the part to open. */
-type Row = { step: Step; where: Where | null; opens: string | null };
+type Row = { step: Step; where: Where[]; opens: string | null };
 
 /* One step's identity, so a step in more than one part is one row. */
-const keyOf = (s: Step) =>
-  [s.kind, s.capability?.id, s.to, s.feature?.id, s.area?.id, s.gap?.id, s.decision ? `${s.decision.on.doc.id}|${s.decision.decision.question}` : ""].join("/");
+const keyOf = (s: Step) => [s.kind, s.capability?.id, s.to, s.feature?.id, s.area?.id, s.gap?.id, s.decision?.id].join("/");
 
 /*
  * A readiness's steps as rows: each part's, each kind rolled up into one,
@@ -143,7 +131,7 @@ function rowsOf(state: DocqetState | null, readiness: Readiness, forRef: string 
       seen.add(key);
       rows.push({
         step,
-        where: state ? whereOf(state, step) : null,
+        where: state ? whereOf(state, step) : [],
         opens: rolled(step) && of && forRef !== undefined ? sectionHref("steps", { for: forRef, in: [...trail, of].join(",") }) : null,
       });
     }
@@ -207,6 +195,9 @@ const WHERE: Record<Where["kind"], { one: string; color: string; icon: ReactNode
   area: { one: "Area", color: "text.secondary", icon: <AreaIcon size={14} /> },
   feature: { one: "Feature", color: "secondary.main", icon: <WidgetsOutlinedIcon sx={{ fontSize: 14, color: "secondary.main" }} /> },
   capability: { one: "Capability", color: "primary.main", icon: <BoltOutlinedIcon sx={{ fontSize: 15, color: "primary.main" }} /> },
+  persona: { one: "Persona", color: "text.secondary", icon: <PersonaIcon size={14} /> },
+  problem: { one: "Problem", color: "text.secondary", icon: <ProblemIcon size={14} /> },
+  constraint: { one: "Constraint", color: "text.secondary", icon: <ConstraintIcon size={14} /> },
   mechanism: { one: "Mechanism", color: "text.secondary", icon: <HubOutlinedIcon sx={{ fontSize: 13, color: "text.secondary" }} /> },
   component: { one: "Component", color: "text.secondary", icon: <ExtensionOutlinedIcon sx={{ fontSize: 13, color: "text.secondary" }} /> },
 };
@@ -394,7 +385,7 @@ function StepWhat({ row, named }: { row: Row; named: boolean }) {
     detail = s.steps.map((m) => (m.gap ? plainText(m.gap.name) : "")).join(", ");
   } else if (s.kind === "answer-several") {
     title = `Answer ${its} ${s.steps.length} decisions`;
-    detail = s.steps.map((m) => (m.decision ? plainText(m.decision.decision.topic ?? m.decision.decision.question) : "")).join(", ");
+    detail = s.steps.map((m) => (m.decision ? plainText(m.decision.name) : "")).join(", ");
   } else if (s.kind === "promote-feature" || s.kind === "promote-area") {
     title = `Promote ${its} ${s.capabilities.length} capabilities`;
     detail = levelSteps(s.capabilities);
@@ -412,8 +403,7 @@ function StepWhat({ row, named }: { row: Row; named: boolean }) {
       band,
     ]);
   } else if (s.kind === "answer" && s.decision) {
-    const { decision } = s.decision;
-    title = <InlineMarkdown text={decision.topic ?? decision.question} />;
+    title = <InlineMarkdown text={s.decision.name} />;
     href = decisionHref(s.decision);
     detail = quiet(["Open decision", s.capabilities.length > 1 && `on ${s.capabilities.length} capabilities`, band]);
   }
@@ -491,6 +481,7 @@ const rowSx: SystemStyleObject<Theme> = {
 
 function StepRow({ row, now, here }: { row: Row; now: number; here?: Doc }) {
   const { step, where, opens } = row;
+  const shown = where.filter((w) => w.doc !== here);
   const to = Math.min(now + step.gain, 100);
   return (
     <Box component="li" sx={[rowSx, (t) => ({ "--to": readinessColor(to)(t) })]}>
@@ -503,10 +494,12 @@ function StepRow({ row, now, here }: { row: Row; now: number; here?: Doc }) {
           minWidth: 0,
         }}
       >
-        <Box sx={{ minWidth: 0, display: { xs: where && where.doc !== here ? "block" : "none", md: "block" } }}>
-          {where && where.doc !== here ? <WhereChip where={where} /> : null}
+        <Box sx={{ minWidth: 0, display: { xs: shown.length ? "flex" : "none", md: "flex" }, flexDirection: "column", alignItems: "flex-start", gap: 0.5 }}>
+          {shown.map((w) => (
+            <WhereChip key={`${w.kind}:${w.doc.id}`} where={w} />
+          ))}
         </Box>
-        <StepWhat row={row} named={where !== null} />
+        <StepWhat row={row} named={where.length > 0} />
       </Box>
       <Box className="step-bar">
         <StepBar now={now} gain={step.gain} />
@@ -703,7 +696,8 @@ const compactRowSx: SystemStyleObject<Theme> = {
 /* What a compact row is about, where it leads, the level a promotion would reach, and the rest, in words, for when it's pointed at. */
 function compactWhat(row: Row, here?: Doc): { name: ReactNode; href: string | null; to: Level | null; more: string } {
   const { step: s, where, opens } = row;
-  const on = where && where.doc !== here ? `on ${where.doc.name}` : null;
+  const shown = where.filter((w) => w.doc !== here);
+  const on = shown.length ? `on ${shown.map((w) => w.doc.name).join(", ")}` : null;
   const band = s.band ? `reaches ${s.band.name}` : null;
   const many = s.capabilities.length > 1 ? `on ${s.capabilities.length} capabilities` : null;
   const more = (parts: (string | null)[]) => parts.filter(Boolean).join(" · ");
@@ -724,19 +718,18 @@ function compactWhat(row: Row, here?: Doc): { name: ReactNode; href: string | nu
       more: more([gapKind(s.gap) === "technical-gap" ? "Technical gap" : "Product gap", on, many, band]),
     };
   if (s.kind === "answer" && s.decision) {
-    const { decision } = s.decision;
     return {
-      name: <InlineMarkdown text={decision.topic ?? decision.question} />,
+      name: <InlineMarkdown text={s.decision.name} />,
       href: decisionHref(s.decision),
       to: null,
       more: more(["Open decision", on, many, band]),
     };
   }
-  const of = where?.doc ?? s.feature ?? s.area;
+  const of = where[0]?.doc ?? s.feature ?? s.area;
   const each =
     s.kind === "promote-feature" || s.kind === "promote-area"
       ? levelSteps(s.capabilities)
-      : s.steps.map((m) => plainText(m.gap?.name ?? m.decision?.decision.topic ?? m.decision?.decision.question ?? "")).join(", ");
+      : s.steps.map((m) => plainText(m.gap?.name ?? m.decision?.name ?? "")).join(", ");
   return { name: of?.name ?? "", href: opens, to: null, more: more([each, band]) };
 }
 

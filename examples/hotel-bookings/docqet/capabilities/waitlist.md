@@ -11,10 +11,6 @@ solves: [problem:full-nights-turn-guests-away]
 included-in: [initiative:busy-season]
 follows: [rule:no-double-booking]
 uses: [concept:booking, concept:room]
-decisions:
-  - id: who-goes-first
-    topic: Who goes first
-    question: Whoever asked first, or whoever's stay fits the free nights best?
 ---
 
 ## Includes

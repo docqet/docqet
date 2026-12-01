@@ -14,6 +14,8 @@ export type ConstraintResource = DocResource &
     rules: string[];
     mechanisms: string[];
     capabilities: string[];
+    /* The open decisions on it, by ID. */
+    decisions: string[];
   };
 
 export const listConstraints = (showing: Showing, signal?: AbortSignal) => getAll<ConstraintResource>(productPath(showing, "/constraints"), signal);

@@ -25,17 +25,6 @@ follows:
   - rule:accepted-agreements-outlive-their-partys-account
   - rule:agreements-stay-private
 uses: [concept:agreement, concept:partnership]
-gaps:
-  - id: names-outside-western-european-alphabets
-    name: Names outside Western alphabets lost in PDFs
-    affects:
-      - outcome:usability/beta/everyone
-    impact: inconvenient
-    likelihood: unlikely
-    reach: few
-    description: >-
-      A name with characters outside Western European alphabets shows them as
-      "?" in the PDF, and the PDF keeps them that way once accepted.
 ---
 
 ## Includes

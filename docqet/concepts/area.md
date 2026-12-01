@@ -42,8 +42,10 @@ Payments.
   concepts with different IDs, each saying it's easily confused with the
   other: the booking app's booking, "a guest's hold on one room for a stay",
   and billing's billed stay, "what a guest is charged for a stay".
-- **It holds open decisions about that part of the business as a whole.**
-  See [open decision](open-decision.md).
+- **Open decisions and tradeoffs can be on it**, about that part of the
+  business as a whole. See [open decision](open-decision.md) and
+  [tradeoff](tradeoff.md). A gap can't: a shortfall across an area is a gap
+  on each of its capabilities that falls short, or a rule.
 - **It provides value only through its features.** An area with no features
   is a part of the business the software doesn't serve yet.
 - **It has no stability level.** It has a [maturity](maturity.md), worked
@@ -53,9 +55,13 @@ Payments.
 ## How it's written
 
 An area is a doc whose `docqet` is `area`. Its frontmatter, in order, is
-`docqet`, `id`, `name`, `description` and `decisions`. Its body, if it has
-one, is anything more about the part of the business.
-[`guest-stays.md`](../../examples/hotel-bookings/docqet/areas/guest-stays.md):
+`docqet`, `id`, `name` and `description`. Its body, if it has one, is
+anything more about the part of the business. Its tradeoffs and decisions are
+docs of their own that name it in `on`.
+[`guest-stays.md`](../../examples/hotel-bookings/docqet/areas/guest-stays.md),
+with the decision
+[`early-arrivals`](../../examples/hotel-bookings/docqet/decisions/early-arrivals.md)
+on it:
 
 ```markdown
 ---
@@ -63,12 +69,6 @@ docqet: area
 id: guest-stays
 name: Guest stays
 description: Looking after guests from their booking to their check-out.
-decisions:
-  - id: early-arrivals
-    topic: Early arrivals
-    question: >-
-      When a guest arrives before the room's usual check-in time, does
-      their stay start that day, or is the night before part of it?
 ---
 ```
 

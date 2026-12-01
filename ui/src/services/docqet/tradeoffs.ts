@@ -1,18 +1,16 @@
 import { getAll, productPath, type Showing } from "./client";
-import type { AffectedResource, HeldDecisionResource, PlaceResource } from "./shared";
+import type { AffectedResource, DecisionResource, DocResource, PlaceResource } from "./shared";
 
-export type TradeoffResource = {
-  id: string;
-  subject: string;
-  project: string;
+/* A tradeoff, a doc of its own: its kind, the docs it's on, as references, what was given up for what, and the open decisions affecting it. */
+export type TradeoffResource = DocResource & {
+  kind: "product" | "technical";
+  on: string[];
   affects: string[];
-  name: string;
-  description: string;
   benefit: string | null;
   drawback: string;
   places: PlaceResource[];
   affected: AffectedResource[];
-  decisions: HeldDecisionResource[];
+  decisions: DecisionResource[];
 };
 
 export const listTradeoffs = (showing: Showing, signal?: AbortSignal) => getAll<TradeoffResource>(productPath(showing, "/tradeoffs"), signal);

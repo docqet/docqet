@@ -10,7 +10,4 @@ within: feature:guest-bills
 solves: [problem:guests-billed-more-than-they-owe]
 follows: [rule:moving-charges-keeps-the-total]
 uses: [concept:bill, concept:charge]
-decisions:
-  - id: evenly-or-by-charge
-    question: Do guests split evenly, or charge by charge?
 ---

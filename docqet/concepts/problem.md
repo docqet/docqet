@@ -41,6 +41,10 @@ check-in are capabilities that solve it.
   solves.** Nobody lists a capability's personas once it solves a problem.
 - **A problem nothing solves is a problem the software doesn't answer yet.**
   It's shown, so the work it's waiting on can be weighed.
+- **An [open decision](open-decision.md) can be on it**, such as what the
+  pain really costs, or who has it. A [gap](gap.md) or a
+  [tradeoff](tradeoff.md) can't: a gap is in the software, so it goes on a
+  capability that solves the problem, and nothing in a problem is chosen.
 - **It's one across the product.** People's problems don't follow the parts
   of the business, so a problem is written once, not per area, and projects
   that solve the same problem share its ID. A problem names personas the project defines.

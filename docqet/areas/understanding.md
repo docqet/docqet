@@ -6,15 +6,6 @@ description: >-
   Making clear to everyone involved, technical or not, what the software is
   meant to do, where it meets that and where it falls short, what would
   improve it, and how that's changed.
-decisions:
-  - id: results-and-changes
-    topic: Results and changes
-    question: >-
-      What are the test and QA results a server is sent, and the changes it
-      works out as states are applied: what each holds, and what each is
-      called? "Runs" or "reports" for results, since each send is one JUnit
-      or QA run, and "timeline" or "events" for changes, have been
-      considered. "History" is taken by `docqet history`.
 ---
 
 Authoring is what people write down and keep true. Understanding is what
@@ -99,21 +90,23 @@ can be shown the same way and nothing is hidden:
 | **[Tradeoff](../concepts/tradeoff.md)**           | We chose this on purpose, with its benefit and drawback                                   | Declared            |
 | **[Finding](../concepts/finding.md)**             | The docs are wrong or contradict each other                                               | Derived             |
 
-Each declared one is written on the thing it's about, once, and shown on
-everything it affects. When one seems to belong to two things, it's about
-something they share, such as a rule they follow or a mechanism they rely
-on. Nothing is declared on a project, a persona or an initiative: theirs are
-worked out.
+Each declared one is a doc of its own, written once, that names the docs
+it's on, and it's shown on everything it affects. One about several things is
+one doc on all of them. Each is product or technical, and only on docs of its
+kind: a shortfall with a visible effect and a technical cause is two docs.
+Nothing is on a project or an initiative: theirs are worked out.
 
-| Declared on            | Open decisions                                                           | Gaps                                               | Tradeoffs                               |
-| ---------------------- | ------------------------------------------------------------------------ | -------------------------------------------------- | --------------------------------------- |
-| Area                   | Ones whose answer becomes a rule or concept                              | —                                                  | —                                       |
-| Feature                | Ones whose answer adds a capability or rules one out                     | —                                                  | Capabilities we've decided not to build |
-| Capability             | Ones whose answer changes what it does                                   | What people using it would notice                  | What it does a certain way on purpose   |
-| Mechanism or component | Ones whose answer becomes a tradeoff, a gap, or a mechanism or component | What only someone working on the code would notice | How it's built a certain way on purpose |
+| On                             | Open decisions                                                           | Gaps                                               | Tradeoffs                                     |
+| ------------------------------ | ------------------------------------------------------------------------ | -------------------------------------------------- | --------------------------------------------- |
+| Area                           | Ones whose answer becomes a rule or concept                              | —                                                  | A choice about that part of the business      |
+| Feature                        | Ones whose answer adds a capability or rules one out                     | —                                                  | Capabilities we've decided not to build       |
+| Capability                     | Ones whose answer changes what it does                                   | What people using it would notice                  | What it does a certain way on purpose         |
+| Persona, problem or constraint | Ones about the world the software answers to                             | —                                                  | —                                             |
+| Mechanism or component         | Ones whose answer becomes a tradeoff, a gap, or a mechanism or component | What only someone working on the code would notice | How it's built a certain way on purpose       |
 
-A rule holds none of them. A rule is decided once its doc exists, and a gap
-that says a capability doesn't hold to a rule yet is the capability's.
+Nothing is on a rule. A rule is decided once its doc exists, and a gap that
+says a capability doesn't hold to a rule yet is on the capability, and
+affects the rule.
 
 ### What's open, and what holds
 

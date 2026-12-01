@@ -36,7 +36,7 @@ or an agent, can call.
   they serve. Each capability shows the archetypes of the components that
   serve it.
 - **It's technical**, as components and mechanisms are, in the code's words,
-  with no level, gaps or tradeoffs of its own.
+  with no level, and no gaps or tradeoffs on it.
 - **It's one across projects by ID**, so two projects that both have web apps
   can share one archetype.
 

@@ -4,7 +4,8 @@ id: doc
 name: Doc
 description: >-
   One Markdown file describing one thing: an area, feature, capability, rule,
-  concept, persona, problem, constraint, initiative, mechanism, component or archetype.
+  concept, persona, problem, constraint, initiative, mechanism, component,
+  archetype, gap, tradeoff or open decision.
 confused-with:
   - concept: "concept:state"
     summary: >-
@@ -39,8 +40,8 @@ account.
 ```
 
 - **Frontmatter is the doc's structure.** Its name and description, its
-  level, its [links](link.md), its gaps, tradeoffs and decisions, and the
-  fields its type has, such as a persona's role or a rule's why. Tools read
+  level, its [links](link.md), and the fields its type has, such as a
+  persona's role or a rule's why. Tools read
   it, check it, count it, follow its links and lay it out.
 - **The body is free Markdown**, for anything more worth saying, in whatever
   shape suits it: prose, lists, tables, code, images, and headings of the
@@ -56,7 +57,7 @@ Something is a frontmatter field when either of these is true:
   `confused-with`.
 - **Something depends on finding it.** A tool or reader computes with it,
   counts it, links to it, checks it or shows it in a set place, such as a
-  capability's `stability` or an area's `decisions`.
+  capability's `stability` or a gap's `impact`.
 
 Everything else is the body. That means:
 
@@ -141,6 +142,9 @@ its `docqet/` folder, with a folder per type:
 | mechanism  | `docqet/mechanisms/`    | `deployment`                  |
 | component  | `docqet/components/`    | `bookings`                    |
 | archetype  | `docqet/archetypes/`    | `web-app`                     |
+| gap        | `docqet/gaps/`          | `calendar-needs-a-mouse`      |
+| tradeoff   | `docqet/tradeoffs/`     | `front-desk-bookings-only`    |
+| decision   | `docqet/decisions/`     | `early-arrivals`              |
 
 - **`docqet` marks a file as a Docqet doc** and gives its type, one of those
   above. A Markdown file without it isn't a Docqet doc, and nothing reads it.
@@ -184,11 +188,14 @@ Everything else names a doc by its **reference**, its type and ID.
   in a capability, in an annotation and in another project. A reference with
   `@` and a domain after its ID, as docs once had, is `invalid-frontmatter`
   in a doc and `invalid-annotation` in code.
-- **A gap's, tradeoff's or open decision's ID** is its doc's reference plus
-  its key: `capability:room-booking#calendar-needs-a-mouse`,
-  `feature:reservations#front-desk-bookings-only`,
-  `component:ledger#balance-worked-out-on-read` or
-  `area:guest-stays#early-arrivals`.
+- **A gap, tradeoff or open decision is named as any doc is**:
+  `gap:calendar-needs-a-mouse`, `tradeoff:front-desk-bookings-only` or
+  `decision:early-arrivals`. They were once items in the doc they were about,
+  named by its reference and a key, such as
+  `capability:room-booking#calendar-needs-a-mouse`. That form is still read,
+  as the gap, tradeoff or decision whose ID is its key, so old commits can be
+  indexed, but it's `invalid-frontmatter` in a doc and `invalid-annotation`
+  in code.
 - **An outcome's reference** is `outcome:` and its quality, level and own ID:
   `outcome:usability/beta/everyone`. Outcomes are what a level expects, in
   [the stability rubric](rubric.md). The rubric is part of the
@@ -197,36 +204,39 @@ Everything else names a doc by its **reference**, its type and ID.
 ## Name and description
 
 Every doc has its `docqet` type and an `id`, then a `name` and, but for a
-rule, a `description`, all required:
+rule or a decision, a `description`, all required:
 
 - **`name`** is what it's called, such as `Room booking`. A persona's is the
   invented person's, such as `Maria`, and a rule's is the rule in a few words.
 - **`description`** says what it is: for most docs a sentence, and for a
   concept a definition in the business's words, in as many sentences as that
   takes. Readers show the name and description wherever the doc appears. A
-  rule has none: its body says anything its name leaves out.
+  rule has none: its body says anything its name leaves out. An
+  [open decision](open-decision.md) has none either: its `question` says
+  what it is.
 
-A [gap](gap.md) and a [tradeoff](tradeoff.md) have a `name` and a
-`description` too, though they're entries in a doc rather than docs of their
-own. What has no name, such as what a concept is confused with, is said in its
+What has no name, such as what a concept is confused with, is said in its
 `summary` instead: the sentence or two that is the thing itself.
 
 ## Doc types
 
 | Type | Frontmatter, in order | Its body, if it has one | Example |
 | --- | --- | --- | --- |
-| area | `docqet`, `id`, `name`, `description`, `decisions` | Anything more about the part of the business | [guest-stays](../../examples/hotel-bookings/docqet/areas/guest-stays.md) |
-| feature | `docqet`, `id`, `name`, `description`, `within`, `tradeoffs`, `decisions` | Anything more about what it offers | [reservations](../../examples/hotel-bookings/docqet/features/reservations.md) |
-| capability | `docqet`, `id`, `name`, `description`, `stability` (required), `within`, `solves`, `included-in`, `follows`, `respects`, `uses`, `gaps`, `tradeoffs`, `decisions` | Anything more about what it does, such as what else it includes, or how we'll know it's working | [room-booking](../../examples/hotel-bookings/docqet/capabilities/room-booking.md) |
+| area | `docqet`, `id`, `name`, `description` | Anything more about the part of the business | [guest-stays](../../examples/hotel-bookings/docqet/areas/guest-stays.md) |
+| feature | `docqet`, `id`, `name`, `description`, `within` | Anything more about what it offers | [reservations](../../examples/hotel-bookings/docqet/features/reservations.md) |
+| capability | `docqet`, `id`, `name`, `description`, `stability` (required), `within`, `solves`, `included-in`, `follows`, `respects`, `uses` | Anything more about what it does, such as what else it includes, or how we'll know it's working | [room-booking](../../examples/hotel-bookings/docqet/capabilities/room-booking.md) |
 | rule | `docqet`, `id`, `name`, `uses`, `respects`, `why` | The rule in full, where its name doesn't say it all, and examples or how it plays out | [same-day-turnover](../../examples/hotel-bookings/docqet/rules/booking/same-day-turnover.md) |
 | concept | `docqet`, `id`, `name`, `description`, `confused-with` | Its details: what it's made of, how it relates to other concepts, and the states it moves through | [booking](../../examples/hotel-bookings/docqet/concepts/booking.md) |
 | persona | `docqet`, `id`, `name`, `description`, `role`, `title`, `image` | Anything more about who they are, such as what they know, their context, what they expect, and what they care about | [front-desk-clerk](../../examples/hotel-bookings/docqet/personas/front-desk-clerk.md) |
 | problem | `docqet`, `id`, `name`, `description`, `cost`, `felt-by` (required), `subject-to` | Anything more about the pain, such as when it happens and what people do about it today | [room-given-to-two-guests](../../examples/hotel-bookings/docqet/problems/room-given-to-two-guests.md) |
 | constraint | `docqet`, `id`, `name`, `description`, `source`, `applies` | Anything more, such as the clause or article it comes from, or what happens if it's broken | [invoice-numbers-in-sequence](../../examples/hotel-billing/docqet/constraints/invoice-numbers-in-sequence.md) |
 | initiative | `docqet`, `id`, `name`, `description`, `for` | Anything more about the work, such as what's in it and why | [busy-season](../../examples/hotel-bookings/docqet/initiatives/busy-season.md) |
-| mechanism | `docqet`, `id`, `name`, `description`, `applies`, `respects`, `meets`, `gaps`, `tradeoffs`, `decisions` | How it works | [deployment](../../examples/hotel-bookings/docqet/mechanisms/deployment.md) |
-| component | `docqet`, `id`, `name`, `description`, `within`, `is`, `serves`, `respects`, `meets`, `gaps`, `tradeoffs`, `decisions` | How it works | [bookings](../../examples/hotel-bookings/docqet/components/bookings.md) |
+| mechanism | `docqet`, `id`, `name`, `description`, `applies`, `respects`, `meets` | How it works | [deployment](../../examples/hotel-bookings/docqet/mechanisms/deployment.md) |
+| component | `docqet`, `id`, `name`, `description`, `within`, `is`, `serves`, `respects`, `meets` | How it works | [bookings](../../examples/hotel-bookings/docqet/components/bookings.md) |
 | archetype | `docqet`, `id`, `name`, `description` | What it means here for a component to be one, such as what's expected of every one | [web-app](../../examples/exalynt/ui/docqet/archetypes/web-app.md) |
+| gap | `docqet`, `id`, `name`, `kind` (required), `on` (required), `affects`, `impact`, `likelihood`, `reach`, `description` | Anything more, such as when it bites or what closing it would take | [calendar-needs-a-mouse](../../examples/hotel-bookings/docqet/gaps/calendar-needs-a-mouse.md) |
+| tradeoff | `docqet`, `id`, `name`, `kind` (required), `on` (required), `affects`, `description`, `benefit`, `drawback` | Anything more, such as the alternatives weighed | [front-desk-bookings-only](../../examples/hotel-bookings/docqet/tradeoffs/front-desk-bookings-only.md) |
+| decision | `docqet`, `id`, `name`, `kind` (required), `on` (required), `affects`, `impact`, `likelihood`, `reach`, `question` | Anything more, such as the options and what each would mean | [early-arrivals](../../examples/hotel-bookings/docqet/decisions/early-arrivals.md) |
 
 The body column is a suggestion of what's worth writing, not a structure.
 Each field is defined by the concept it's about:
@@ -262,8 +272,15 @@ Each field is defined by the concept it's about:
 - **`applies`** says what a [mechanism](mechanism.md) applies to.
 - **`meets`** lists the outcomes of [the stability rubric](rubric.md) a
   mechanism or component meets.
-- **`decisions`** lists the [open decisions](open-decision.md) on an area,
-  feature, capability, mechanism or component.
+- **`kind`** says whether a [gap](gap.md), [tradeoff](tradeoff.md) or
+  [open decision](open-decision.md) is `product` or `technical`, and **`on`**
+  lists the docs it's on, of the types its kind allows. The docs it's on
+  never list it.
+- **`affects`** lists what a gap, tradeoff or decision is an exception to,
+  or what's waiting on a decision, as [affects](gap.md#affects) describes.
+- **`impact`**, **`likelihood`** and **`reach`** say what's at stake in a gap
+  or a rated decision, **`benefit`** and **`drawback`** what a tradeoff weighs,
+  and **`question`** what a decision asks.
 - **`why`** says why a [rule](rule.md) holds.
 - **`confused-with`** lists what a [concept](concept.md) is easily mistaken
   for.

@@ -4,33 +4,33 @@ import CodeRoundedIcon from "@mui/icons-material/CodeRounded";
 import { LeftMark, gapKind, type LeftKind } from "./LeftMark";
 import { InlineMarkdown, plainText } from "../markdown/Markdown";
 import { CapabilityStability } from "../CapabilityLabel";
-import { NAMES, TECHNICAL_NAMES } from "../names";
+import { NAMES } from "../names";
 import { RiskBars, VERDICT_NAMES } from "../risk/RiskScore";
 import { RiskWorkings } from "../popovers/RiskWorkings";
 import { VERDICT_COLOR, profileBoxSx, type Claim } from "../risk/RiskProfile";
 import { STABILITY } from "../stability/stability";
-import { capabilitiesOfSubject } from "../structure";
+import { capabilitiesOn } from "../structure";
 import { Term } from "../term/Term";
 import type { TermId } from "../term/terms";
 import { EvidenceList } from "../doc/EvidenceList";
-import { RelatedGroup, personasOfCapabilities, type RelatedItem } from "../doc/Related";
-import { AreaCrumb, CapabilityLink, Crumb, TrailSep, tabHref } from "../doc/DocPage";
+import { RelatedGroup, personasOfCapabilities, relatedCapabilities, relatedPersonas, type RelatedItem } from "../doc/Related";
+import { Crumb, KIND_NAMES, tabHref } from "../doc/DocPage";
 import { decisionHref, tradeoffHref } from "../Fields";
-import { Empty, PageHeader, Section, Stat } from "../shell/layout";
-import { docHref, sectionHref, sideOfKind, sidedTitle, type Section as NavSection } from "../../routes";
+import { PageHeader, Section, Stat } from "../shell/layout";
+import { docHref, sectionHref, sidedTitle, type DocKind, type Section as NavSection, type Side } from "../../routes";
 import {
-  areaOfFeature,
-  find,
+  docOf,
+  onOf,
   riskScore,
   technicalDoc,
   verdictOf,
   type Affected,
   type Capability,
   type Constraint,
+  type Decision,
   type DocqetState,
   type EvidencePlace,
   type Gap,
-  type HeldDecision,
   type Persona,
   type Risk,
   type Step,
@@ -40,95 +40,15 @@ import {
 
 /*
  * What the pages of a gap, an open decision and a tradeoff share, so the
- * three read alike and as every doc page does: a trail from its section down
- * to what it's on, its kind and name, its figures, then its tabs, About
- * first, and beside them, always in sight, what it's related to. They aren't
- * docs, so they have a header of their own, laid out as a doc's.
+ * three read alike and as every doc page does: a trail to its side's list,
+ * its kind and name, its figures, then its tabs, About first, and beside
+ * them, always in sight, what it's related to, the docs it's on first.
+ * They have a header of their own, laid out as a doc's.
  */
 
-/*
- * Where it sits, as a trail: its section, showing the side what it's on is
- * on, such as Technical gaps, then what it's on, as a link, with what that's
- * in before it: a capability's area and feature, a feature's area. A
- * capability shows its level beside it.
- */
-export function LeftTrail({
-  state,
-  section,
-  many,
-  subject,
-}: {
-  state: DocqetState;
-  section: NavSection;
-  /* What the section lists, such as "gaps". */
-  many: string;
-  subject: { type: string; id: string };
-}) {
-  const side = sideOfKind(subject.type);
-  return (
-    <>
-      <Crumb href={sectionHref(section, { kind: side })}>{sidedTitle(side, many)}</Crumb>
-      <TrailSep />
-      <SubjectTrail state={state} type={subject.type} id={subject.id} />
-    </>
-  );
-}
-
-/* What it's on, after what that's in, each a link; or just its ID when it isn't showing. */
-function SubjectTrail({ state, type, id }: { state: DocqetState; type: string; id: string }) {
-  if (type === "capability") {
-    const capability = find(state.capabilities, id);
-    if (!capability) return <span>{id}</span>;
-    const feature = capability.feature ? find(state.features, capability.feature) : undefined;
-    const area = areaOfFeature(state, feature);
-    return (
-      <>
-        {area ? (
-          <>
-            <AreaCrumb state={state} id={area.id} />
-            <TrailSep />
-          </>
-        ) : null}
-        {feature ? (
-          <>
-            <Crumb href={docHref("feature", feature.id)} icon={NAMES.feature.icon}>
-              {feature.name}
-            </Crumb>
-            <TrailSep />
-          </>
-        ) : null}
-        <CapabilityLink capability={capability} />
-      </>
-    );
-  }
-  if (type === "feature") {
-    const feature = find(state.features, id);
-    if (!feature) return <span>{id}</span>;
-    return (
-      <>
-        {feature.area ? (
-          <>
-            <AreaCrumb state={state} id={feature.area} />
-            <TrailSep />
-          </>
-        ) : null}
-        <Crumb href={docHref("feature", feature.id)} icon={NAMES.feature.icon}>
-          {feature.name}
-        </Crumb>
-      </>
-    );
-  }
-  if (type === "area") return find(state.areas, id) ? <AreaCrumb state={state} id={id} /> : <span>{id}</span>;
-  if (type === "mechanism" || type === "component") {
-    const doc = technicalDoc(state, `${type}:${id}`);
-    if (!doc) return <span>{id}</span>;
-    return (
-      <Crumb href={docHref(type, id)} icon={TECHNICAL_NAMES[type].icon}>
-        {doc.name}
-      </Crumb>
-    );
-  }
-  return <span>{id}</span>;
+/* Where it sits, as a trail: its section, showing its side, such as Technical gaps. What it's on is in the rail, since it can be on several. */
+export function LeftTrail({ section, many, side }: { section: NavSection; many: string; side: Side }) {
+  return <Crumb href={sectionHref(section, { kind: side })}>{sidedTitle(side, many)}</Crumb>;
 }
 
 /*
@@ -181,19 +101,6 @@ export function LeftHeader({
 /* The tabs the three share after About: how its risk is worked out, and where the code marks it. */
 export const RISK_TAB = { id: "risk", label: "Risk" } as const;
 export const CODE_TAB = { id: "code", label: "In the code" } as const;
-
-/*
- * What more it says, on its About tab, such as a tradeoff's drawback and
- * benefit; or that there's nothing more than its name and sentence, which
- * are the header's. A page whose About says nothing lands on the tab after.
- */
-export function LeftAbout({ children }: { children?: ReactNode }) {
-  return (
-    <Box component="section" id="about" sx={{ display: "grid", gap: 2, mb: 4 }}>
-      {children ?? <Empty>Nothing more is written about it than its name and sentence above.</Empty>}
-    </Box>
-  );
-}
 
 /* Where each verdict sits on the scale, so a score reads against it. */
 const VERDICT_RANGE: Record<Verdict, string> = {
@@ -314,29 +221,35 @@ export function stepFor(capabilities: Capability[], match: (s: Step) => boolean)
 }
 
 /*
- * The constraints something on a capability, feature or area bears on: those
- * its capabilities respect, through the rules they follow and the mechanisms
- * that apply to them. On a mechanism, those it respects itself; a component
- * respects none.
+ * The constraints something on capabilities, features or areas bears on:
+ * those their capabilities respect, through the rules they follow and the
+ * mechanisms that apply to them. On a mechanism, those it respects itself; a
+ * component respects none.
  */
-export function constraintsOn(state: DocqetState, subject: { type: string; id: string }): Constraint[] {
-  if (subject.type === "mechanism" || subject.type === "component") {
-    const ids = technicalDoc(state, `${subject.type}:${subject.id}`)?.respects ?? [];
-    return state.constraints.filter((c) => ids.includes(c.id));
-  }
-  const capabilities = new Set(capabilitiesOfSubject(state, subject.type, subject.id).map((c) => c.id));
-  return state.constraints.filter((c) => c.capabilities.some((id) => capabilities.has(id)));
+export function constraintsOn(state: DocqetState, on: string[]): Constraint[] {
+  const respected = new Set(onOf({ on }).flatMap(({ type, id }) => (type === "mechanism" ? (technicalDoc(state, `${type}:${id}`)?.respects ?? []) : [])));
+  const capabilities = new Set(
+    capabilitiesOn(
+      state,
+      on.filter((ref) => !/^(mechanism|component):/.test(ref)),
+    ).map((c) => c.id),
+  );
+  return state.constraints.filter((c) => respected.has(c.id) || c.capabilities.some((id) => capabilities.has(id)));
 }
 
 /*
- * The personas who have the problems a capability, feature or area solves.
- * What's built on a mechanism or component isn't any one persona's, so then
- * there are none.
+ * The personas who have the problems the capabilities, features or areas
+ * it's on solve. What's built on a mechanism or component isn't any one
+ * persona's, so those add none.
  */
-export function personasOn(state: DocqetState, subject: { type: string; id: string }): Persona[] {
-  if (subject.type === "mechanism" || subject.type === "component") return [];
-  return personasOfCapabilities(state, capabilitiesOfSubject(state, subject.type, subject.id));
-}
+export const personasOn = (state: DocqetState, on: string[]): Persona[] =>
+  personasOfCapabilities(
+    state,
+    capabilitiesOn(
+      state,
+      on.filter((ref) => !/^(mechanism|component):/.test(ref)),
+    ),
+  );
 
 /* The rubric reference's place for an outcome's quality, on the glossary. */
 const qualityHref = (quality: string) => `${sectionHref("glossary", { tab: "rubric" })}#${quality}`;
@@ -377,26 +290,30 @@ export const relatedGaps = (gaps: Gap[]): RelatedItem[] =>
 export const relatedTradeoffs = (tradeoffs: Tradeoff[]): RelatedItem[] =>
   tradeoffs.map((t) => ({ key: t.id, href: tradeoffHref(t), icon: <LeftMark kind="tradeoff" size={15} decorative />, name: plainText(t.name) }));
 
-/* Open decisions by their topic, or with none, their question. */
-export const relatedDecisions = (held: HeldDecision[]): RelatedItem[] =>
-  held.map((h) => ({
-    key: decisionHref(h),
-    href: decisionHref(h),
-    icon: <LeftMark kind="decision" size={15} decorative />,
-    name: h.decision.topic ?? plainText(h.decision.question),
-  }));
+export const relatedDecisions = (decisions: Decision[]): RelatedItem[] =>
+  decisions.map((d) => ({ key: d.id, href: decisionHref(d), icon: <LeftMark kind="decision" size={15} decorative />, name: plainText(d.name) }));
+
+/* The docs it's on, each with its icon, and a capability with its level. Any not showing are left out. */
+export const relatedOn = (state: DocqetState, on: string[]): RelatedItem[] =>
+  onOf({ on }).flatMap(({ type, id }): RelatedItem[] => {
+    const doc = docOf(state, type, id);
+    if (!doc) return [];
+    if (type === "capability") return relatedCapabilities([doc as Capability]);
+    if (type === "persona") return relatedPersonas([doc as Persona]);
+    return [{ key: `${type}:${id}`, href: docHref(type as DocKind, id), icon: KIND_NAMES[type as keyof typeof KIND_NAMES]?.icon, name: doc.name }];
+  });
 
 /*
  * The capabilities a risk is scored on, highest first, each with its level
  * and its score there, in its verdict's color, only when it's on several:
- * on one, its score is the risk figure. The capability it's on is in the
- * trail, so it's left out.
+ * on one, its score is the risk figure. A capability it's on is under "On",
+ * so it's left out.
  */
-export const scoredOn = (risk: Risk, subject: { type: string; id: string }): RelatedItem[] =>
+export const scoredOn = (risk: Risk, on: string[]): RelatedItem[] =>
   risk.on.length < 2
     ? []
     : risk.on
-        .filter((o) => !(subject.type === "capability" && o.capability.id === subject.id))
+        .filter((o) => !on.includes(`capability:${o.capability.id}`))
         .map((o) => ({
           key: o.capability.id,
           href: docHref("capability", o.capability.id),

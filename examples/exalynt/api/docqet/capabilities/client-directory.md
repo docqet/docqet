@@ -60,11 +60,6 @@ follows:
   - rule:removing-someone-already-gone
   - rule:only-exalynts-people-join-teams
 uses: [concept:capacity-block, concept:invoice, concept:organization, concept:team]
-tradeoffs:
-  - id: no-primary-contact
-    name: Client members not shown to staff
-    description: A client's members aren't shown, since staff can't see them.
-    drawback: There's no primary contact for a client.
 ---
 
 ## Includes

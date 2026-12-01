@@ -8,6 +8,8 @@ export type ProblemResource = DocResource &
     capabilities: string[];
     /* The constraints that apply to it, each with what solving it respects it. */
     constraints: { constraint: string; broad: boolean; respectedBy: string[]; unaddressed: boolean }[];
+    /* The open decisions on it, by ID. */
+    decisions: string[];
   };
 
 export const listProblems = (showing: Showing, signal?: AbortSignal) => getAll<ProblemResource>(productPath(showing, "/problems"), signal);

@@ -178,8 +178,6 @@ func printDiff(out io.Writer, d diff.Diff) {
 		switch {
 		case c.Kind == diff.Level:
 			_, _ = fmt.Fprintf(tw, "%s\t%s → %s\n", c.Ref, c.From, c.To)
-		case c.Kind == diff.Added || c.Kind == diff.Removed:
-			_, _ = fmt.Fprintf(tw, "%s\t%s\n", c.Kind, c.Ref)
 		case c.Detail != "":
 			_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\n", c.Kind, c.Ref, oneLine(c.Detail, 100))
 		default:

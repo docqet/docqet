@@ -10,14 +10,6 @@ serves:
   - capability:organizations-and-members
   - capability:engineer-onboarding
   - capability:partnerships
-tradeoffs:
-  - id: clerks-screens-for-session-tasks
-    name: Clerk's own screens for session tasks
-    description: >-
-      The session tasks Clerk can hold a session back for, a password reset
-      it forces or two-step setup, use Clerk's own screens, dressed by
-      `clerkAppearance`, since they're rare.
-    drawback: Those few screens look like Clerk's rather than ours.
 ---
 
 Sign-in and sign-up are our own forms over Clerk's `useSignIn` and

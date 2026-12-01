@@ -10,15 +10,15 @@ import { LeftLabel } from "../../components/left/LeftMark";
 import { Excerpt, plainText } from "../../components/markdown/Markdown";
 import { SearchBox, ShowFirst, countSx, filterItemSx, filterSx, groupHeadSx, groupSx } from "../../components/risk/RiskList";
 import { kindSx, onSx, rowSx, summarySx } from "../../components/risk/GapRows";
-import { STRUCTURE_KINDS, STRUCTURE_NAMES, StructureHead, byStructure, capabilitiesOfSubject, type StructureKind } from "../../components/structure";
+import { STRUCTURE_KINDS, STRUCTURE_NAMES, StructureHead, byStructure, capabilitiesOn, type StructureKind } from "../../components/structure";
 import { tradeoffKind } from "../../components/TradeoffRows";
 import { tradeoffHref } from "../../components/Fields";
-import { SubjectLink } from "../../components/SubjectLink";
+import { OnLinks, SubjectLink } from "../../components/SubjectLink";
 import { visuallyHiddenSx } from "../../components/indexParts";
 import { menuSlots } from "../../components/shell/ProductPicker";
 import { Count, Empty, PageHeader, Section, Stat, View } from "../../components/shell/layout";
-import { SIDES, SIDE_NAMES, navigate, sectionHref, sideOf, sideOfRef, sidedTitle, withParam, type Route, type Side } from "../../routes";
-import { bySubject, subjectOf, type DocqetState, type Tradeoff } from "../../state";
+import { SIDES, SIDE_NAMES, navigate, sectionHref, sideOf, sidedTitle, withParam, type Route, type Side } from "../../routes";
+import { byOn, type DocqetState, type Tradeoff } from "../../state";
 
 /*
  * Every tradeoff showing: what was chosen on purpose, each with its
@@ -31,7 +31,7 @@ import { bySubject, subjectOf, type DocqetState, type Tradeoff } from "../../sta
  */
 export default function TradeoffsPage({ state, route }: { state: DocqetState; route: Route }) {
   const side = sideOf(route);
-  const all = side ? state.tradeoffs.filter((t) => sideOfRef(t.id) === side) : state.tradeoffs;
+  const all = side ? state.tradeoffs.filter((t) => t.kind === side) : state.tradeoffs;
   const reopened = all.filter((t) => t.decisions.length).length;
   const title = sidedTitle(side, "tradeoffs");
   return (
@@ -80,7 +80,7 @@ const FILTERS = {
   kind: {
     label: "Kind",
     values: SIDE_NAMES as Record<Side, string>,
-    of: (t: Tradeoff): string => sideOfRef(t.id),
+    of: (t: Tradeoff): string => t.kind,
   },
   standing: {
     label: "Standing",
@@ -119,8 +119,7 @@ const isStructure = (order: Order): order is StructureKind => (STRUCTURE_KINDS a
 
 /* What a search matches: what was chosen, what it says, its drawback and benefit, and what it's on. */
 const textOf = (state: DocqetState, t: Tradeoff) => {
-  const { type, id } = subjectOf(t);
-  const on = capabilitiesOfSubject(state, type, id).map((c) => c.name);
+  const on = capabilitiesOn(state, t.on).map((c) => c.name);
   return [t.name, t.id, t.description, t.drawback, t.benefit ?? "", ...on].map(plainText).join(" ").toLowerCase();
 };
 
@@ -139,7 +138,7 @@ function TradeoffList({ state, tradeoffs }: { state: DocqetState; tradeoffs: Tra
   if (!tradeoffs.length) return <Empty>No tradeoffs written down.</Empty>;
 
   const groups: { key: string; head: ReactNode; items: Tradeoff[]; here?: string }[] = isStructure(order)
-    ? byStructure(state, shown, (t) => capabilitiesOfSubject(state, subjectOf(t).type, subjectOf(t).id), order).map((g) => ({
+    ? byStructure(state, shown, (t) => capabilitiesOn(state, t.on), order).map((g) => ({
         key: g.id ?? "none",
         head: <StructureHead kind={order} group={g} />,
         items: g.items,
@@ -161,11 +160,11 @@ function TradeoffList({ state, tradeoffs }: { state: DocqetState; tradeoffs: Tra
               ]
             : [];
         })
-      : bySubject(shown).map((g) => ({
+      : byOn(shown).map((g) => ({
           key: `${g.type}:${g.id}`,
           head: <SubjectLink state={state} type={g.type} id={g.id} withLevel />,
           items: g.items,
-          here: g.id,
+          here: `${g.type}:${g.id}`,
         }));
 
   return (
@@ -200,8 +199,8 @@ function TradeoffList({ state, tradeoffs }: { state: DocqetState; tradeoffs: Tra
             ? isStructure(order)
               ? `By the ${STRUCTURE_NAMES[order].one.toLowerCase()} they're for. One that's for several shows in each.`
               : order === "kind"
-                ? "By kind: product ones on features and capabilities, technical ones on mechanisms and components."
-                : "By what each is on. Open one to see its drawback beside its benefit."
+                ? "By kind: product ones on areas, features and capabilities, technical ones on mechanisms and components."
+                : "By what each is on. One on several shows under each. Open one to see its drawback beside its benefit."
             : undefined
         }
       >
@@ -227,9 +226,8 @@ function TradeoffList({ state, tradeoffs }: { state: DocqetState; tradeoffs: Tra
   );
 }
 
-/* One tradeoff: its kind, what was chosen, opening its page, with its drawback under it, and what it's on unless that's its group. */
+/* One tradeoff: its kind, what was chosen, opening its page, with its drawback under it, and the docs it's on, less its group's, `here`, as a reference. */
 function TradeoffLine({ state, tradeoff: t, here }: { state: DocqetState; tradeoff: Tradeoff; here?: string }) {
-  const subject = subjectOf(t);
   return (
     <Box component="li" sx={[rowSx(true, false), { pl: 1.75, "& + &": { borderTop: 1, borderColor: "divider" } }]}>
       <Box component="span" sx={kindSx}>
@@ -253,7 +251,7 @@ function TradeoffLine({ state, tradeoff: t, here }: { state: DocqetState; tradeo
         </Box>
       </Box>
       <Box component="span" sx={onSx}>
-        {here === subject.id ? null : <SubjectLink state={state} type={subject.type} id={subject.id} quiet />}
+        <OnLinks state={state} on={t.on.filter((ref) => ref !== here)} quiet />
       </Box>
     </Box>
   );

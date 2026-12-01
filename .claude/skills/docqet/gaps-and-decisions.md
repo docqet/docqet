@@ -1,19 +1,89 @@
 # Gaps, tradeoffs and decisions
 
-These are where intention and reality differ, each declared in frontmatter on
-the one doc it's about:
+These are where intention and reality differ. Each is a doc of its own, in
+its own file, such as `docqet/gaps/calendar-needs-a-mouse.md`, with a free
+Markdown body like any doc. It names the docs it's about in `on`, and those
+docs never list it: `docqet show` works out a doc's gaps, tradeoffs and
+decisions from what names it. Closing a gap, reversing a tradeoff or
+answering a decision deletes one file, and its links go with it.
 
-| Declared on            | Gaps                                               | Tradeoffs                                 | Decisions |
-| ---------------------- | -------------------------------------------------- | ----------------------------------------- | --------- |
-| Capability             | What someone using it would notice                 | What it does a certain way on purpose     | Yes       |
-| Feature                | None: a missing capability is a draft              | Capabilities we've decided not to build   | Yes       |
-| Area                   | None                                               | None                                      | Yes       |
-| Mechanism or component | What only someone working on the code would notice | How it's built a certain way on purpose   | Yes       |
+Their fields, in order:
 
-Those on a capability, feature or area are product gaps, tradeoffs and
-decisions. Those on a mechanism or component are technical. Rules, concepts,
-personas, problems, constraints and initiatives have none of them. A choice
-across a whole area is a rule, or a tradeoff on the mechanism behind it.
+| `docqet`   | Frontmatter                                                                                         |
+| ---------- | --------------------------------------------------------------------------------------------------- |
+| `gap`      | `docqet`, `id`, `name`, `kind`, `on`, `affects`, `impact`, `likelihood`, `reach`, `description`     |
+| `tradeoff` | `docqet`, `id`, `name`, `kind`, `on`, `affects`, `description`, `benefit`, `drawback`               |
+| `decision` | `docqet`, `id`, `name`, `kind`, `on`, `affects`, `impact`, `likelihood`, `reach`, `question`        |
+
+`affects` is optional for all three, and so is a tradeoff's `benefit`, though
+you always write one. A decision's ratings are all three or none. The rest
+are required.
+
+## Product or technical
+
+Every gap, tradeoff and decision says its `kind`, `product` or `technical`,
+and `on` names docs of that kind only:
+
+- **A product one** is written in the business's words, for the people the
+  product serves. It's on product or problem docs.
+- **A technical one** is written in the code's words, for engineers. It's on
+  mechanisms and components.
+
+The kind is declared, not worked out from `on`, so the audience is stated up
+front, and `docqet check` can say what's wrong when `on` names the wrong side.
+Mixing kinds in one `on` list is a finding.
+
+**Product and technical stay separate.** A shortfall with a visible effect
+and a technical cause is two docs: a product gap on the capability for the
+effect, and a technical gap or tradeoff on the component or mechanism for the
+cause. Nothing links the two yet, so the technical one says in its
+description what it causes.
+
+## What each can be on
+
+`on` lists one doc or more, so one shortfall in several capabilities is one
+gap on all of them, not one gap each.
+
+| Doc                          | Gap       | Tradeoff  | Decision  |
+| ---------------------------- | --------- | --------- | --------- |
+| Capability                   | product   | product   | product   |
+| Feature                      | no        | product   | product   |
+| Area                         | no        | product   | product   |
+| Persona, problem, constraint | no        | no        | product   |
+| Mechanism, component         | technical | technical | technical |
+| Initiative                   | no        | no        | no        |
+| Rule                         | no        | no        | no        |
+| Concept, archetype           | no        | no        | no        |
+
+Where it can't be, and what to write instead:
+
+- **No gap on a feature.** A capability it lacks is a draft capability, so it
+  can be seen, given a level and planned. A shortfall across several of its
+  capabilities is one gap on those capabilities.
+- **No gap on an area.** A limit across an area is a rule, or a tradeoff. A
+  shortfall in several capabilities is one gap on all of them.
+- **No gap or tradeoff on a persona, problem or constraint.** The problem
+  space never names the software, and isn't chosen: it's the world the
+  software answers to. A gap where something doesn't keep to a constraint yet
+  `affects` the constraint. A question about what they need can be a decision
+  on them.
+- **Nothing on an initiative.** It's deleted when its work is done, and
+  anything on it would go with it. Put it on the capabilities, features or
+  areas the work is about. Order and timing are planning, which Docqet
+  doesn't do.
+- **Nothing on a rule.** A rule is decided once its doc exists. A capability
+  that doesn't hold to it yet has a gap that `affects` the rule. A rule not
+  settled yet is a decision on what it would apply to. A tradeoff can't be about a rule:
+  not holding it can't be a choice.
+- **Nothing on a concept or archetype.** Neither is built, so nothing falls
+  short or is chosen in it. An unsettled meaning is a decision on what uses the word. A
+  question about a kind of component goes on a mechanism, or on the
+  components.
+
+A gap's or rated decision's risk counts on every capability its `on` docs
+cover: a capability itself, a feature's or area's capabilities, those a
+mechanism applies to or a component serves, and, for a decision, a persona's,
+problem's or constraint's capabilities.
 
 ## Gaps
 
@@ -21,36 +91,40 @@ A gap is something we intend to close. Docqet lists it so people know about
 it. When and how it's closed is up to them, so a gap never says.
 
 ```yaml
-gaps:
-  - id: calendar-needs-a-mouse        # unique among this doc's gaps, tradeoffs and decisions, in every project that writes it
-    name: Calendar needs a mouse      # what falls short, in a few words
-    affects:                          # optional: the claims it's why aren't true yet, see below
-      - outcome:usability/beta/everyone
-    impact: blocking                  # see below: how bad it is for those it reaches
-    likelihood: possible              # see below: how likely it is to bite within a year
-    reach: few                        # see below: how many of the people served it would reach
-    description: >-
-      The room calendar can't be used from the keyboard, so a clerk who can't
-      use a mouse can't pick dates. None of the clerks needs to today.
+---
+docqet: gap
+id: calendar-needs-a-mouse          # one across the product, like every doc ID
+name: Calendar needs a mouse        # what falls short, in a few words
+kind: product                       # product or technical
+on: [capability:room-booking]       # the docs it's about, of its kind
+affects: [outcome:usability/beta/everyone]  # optional: the claims it's why aren't true yet, see below
+impact: blocking                    # see below: how bad it is for those it reaches
+likelihood: possible                # see below: how likely it is to bite within a year
+reach: few                          # see below: how many of the people served it would reach
+description: >-
+  The room calendar can't be used from the keyboard, so a clerk who can't use
+  a mouse can't pick dates. None of the clerks needs to today.
+---
 ```
 
-A gap's ID is its doc's reference plus its key:
-`capability:room-booking#calendar-needs-a-mouse`.
-A doc written in several projects, such as a capability, is still
-one doc, so check the keys it already has before choosing one:
-`docqet show <reference> --product` lists its gaps, tradeoffs and decisions
-from every project.
+Its reference is `gap:calendar-needs-a-mouse`. The same ID in another
+project of the product is the same gap, written in both, so check what's
+there before choosing one: `docqet list gaps` lists them, and
+`--on <reference>` and `--kind product` or `technical` narrow it, as for
+tradeoffs and decisions.
 
+- **Put it where it would be noticed.** On the capabilities if people using
+  them would notice, as a product gap. On the component or mechanism if only
+  someone working on the code would, as a technical gap, which shows on every
+  capability relying on it.
 - **Most gaps affect nothing.** They're limits on what the capability does.
   A gap affects an outcome only when it's the reason the capability's level
   falls short of it, a rule only when the capability follows it and
   doesn't hold to it yet, or a constraint only when what it's on respects it
   and doesn't keep to it yet. See [What `affects` says](#what-affects-says).
-- **A rule written before it's built** is followed by its capabilities, each
-  with a gap affecting it, since following a rule otherwise claims it holds.
-- **When a gap has a visible effect and a technical cause**, the gap goes on
-  the capability, and the component's body explains the cause. A gap is never
-  in both.
+- **A rule written before it's built** is followed by its capabilities, with
+  a gap on those that don't hold to it yet that affects it, since following a
+  rule otherwise claims it holds.
 - **Relying on something less stable isn't a gap.** When a capability, or
   part of one, depends on a capability at a lower level, that capability's
   level already says how much can be counted on, so don't write a gap saying
@@ -65,15 +139,14 @@ from every project.
   tracker. A gap needs work nobody has done yet: building, deciding,
   designing or testing. Write a known bug as a gap only when it won't be fixed
   soon and changes what people can rely on.
-- **Mark where it shows in the code** with `docqet:gap <gap ID>` when there's
+- **Mark where it shows in the code** with `docqet:gap gap:<id>` when there's
   a clear place, instead of a bare TODO.
-- **Closing a gap** removes it and its `docqet:gap` annotations, which
-  `docqet show <gap ID>` lists.
+- **Closing a gap** deletes its file and its `docqet:gap` annotations, which
+  `docqet show gap:<id>` lists.
 - **A gap we decide never to close** becomes a tradeoff, with its drawback.
-  That's a person's decision. Under the same key, it's the same thing, now a
-  tradeoff. Under another key, nothing in the docs links the two, and the
-  commit says what the gap became with a `Docqet-Became` trailer (see
-  [SKILL.md](SKILL.md#committing)).
+  That's a person's decision. A tradeoff is a different reference from the
+  gap, even with the same ID, so the commit says what the gap became with a
+  `Docqet-Became` trailer (see [SKILL.md](SKILL.md#committing)).
 
 ### Rating impact, likelihood and reach
 
@@ -129,7 +202,7 @@ the business really has, and anyone able to do what they shouldn't, are
 always `all`.
 
 `docqet` orders gaps by risk, worked out from the three ratings, the level of
-each capability the gap is on, and whether it breaks a claim made there.
+each capability it counts on, and whether it breaks a claim made there.
 `docqet show` and `docqet list gaps --sort risk` show it. Rate each gap you
 add, and say in your report how you rated it, so a person can correct it.
 
@@ -139,70 +212,82 @@ A tradeoff is something chosen over an alternative and lived with. One
 tradeoff is one choice.
 
 ```yaml
-tradeoffs:
-  - id: constraint-not-lock
-    name: Database constraint, not an app lock   # what we chose, in a few words
-    affects:                                     # optional: outcomes it falls short of on purpose
-      - outcome:reliability/beta/data-kept
-    description: >-
-      The database refuses overlapping bookings with an exclusion constraint,
-      rather than the app locking the room while it checks.
-    benefit: >-
-      No two bookings can overlap, however they arrive, without the app having
-      to get locking right.
-    drawback: >-
-      Bookings need Postgres with `btree_gist`, so they can't move to a
-      database without it, should they ever need to.
+---
+docqet: tradeoff
+id: balance-worked-out-on-read
+name: Balance summed on read, not stored   # what we chose, in a few words
+kind: technical
+on: [component:ledger]
+affects: [outcome:efficiency/beta/bounded] # optional: outcomes it falls short of on purpose
+description: >-
+  A bill's balance is added up from its lines every time it's asked for, not
+  stored on the bill.
+benefit: >-
+  The balance can never disagree with the lines, and there's nothing to keep
+  in step when a line is added.
+drawback: >-
+  Opening a bill gets slower as lines are added to it, which shows once a bill
+  grows to thousands of lines, as on a long company stay.
+---
 ```
 
 - **Always write the `benefit`.** A choice whose reason isn't written down
   can't be weighed against its drawback.
 - **The description says what was chosen, and instead of what.**
-- **Mark the code** with `docqet:tradeoff <tradeoff ID>` where it looks wrong
+- **On a feature or area**, it's a capability we've decided not to build, or
+  a choice across all of it. On a capability, it's something it does a
+  certain way on purpose. On a mechanism or component, how it's built.
+- **Mark the code** with `docqet:tradeoff tradeoff:<id>` where it looks wrong
   on purpose, so nobody "fixes" it.
 - **A technical tradeoff you made while building is yours to record.** A
-  product tradeoff, on a capability or a feature, is a person's choice:
-  record it once they've made it.
+  product tradeoff is a person's choice: record it once they've made it.
 - **A tradeoff isn't rated.** It carries no risk: someone already weighed its
   drawback and chose to live with it. A drawback that's worth worrying about
   means the choice isn't settled: record an open decision that affects it,
   which reopens it, or turn it back into a gap.
+- **Reversing it** deletes its file and its `docqet:tradeoff` annotations.
 
 ## Decisions
 
-A decision is a question about what's intended, on the doc it's about. That
-includes questions that building something is meant to answer, which are most
-common while a capability is a prototype.
+A decision is a question about what's intended. That includes questions that
+building something is meant to answer, which are most common while a
+capability is a prototype.
 
 ```yaml
-decisions:
-  - id: no-shows                      # unique among this doc's gaps, tradeoffs and decisions
-    topic: No-shows                   # optional, a few words
-    question: >-
-      Is a guest who never arrives treated as a late cancellation, or charged
-      for the whole stay?
-    affects:                          # optional: what's waiting on the answer
-      - capability:cancellations#no-shows-charged-nothing
-    impact: inconvenient              # optional, all three or none: see below
-    likelihood: certain               # either answer charges no-shows, who are charged nothing now
-    reach: few
+---
+docqet: decision
+id: undoing-a-schema-change
+name: Undoing a schema change       # what it's about, in a few words
+kind: technical
+on: [mechanism:deployment]
+affects:                            # optional: what's waiting on the answer
+  - outcome:reliability/ga/recovery
+  - gap:migrations-only-go-forward
+question: >-
+  Is restoring the night before's database enough to undo a release that
+  changed the schema, or does every migration need a down step?
+---
 ```
 
-- **Its ID is its doc's reference plus its key**, as a gap's is:
-  `capability:cancellations#no-shows`.
+A rated one adds `impact`, `likelihood` and `reach` after `affects`, all
+three or none: see below.
+
+- **Its reference is `decision:<id>`.** Nothing in the code annotates one.
 - **Every decision written down is open**, and shows with the gaps as
   what's open.
 - **Record one** when a question about intention comes up that nobody has
-  answered and you didn't need answered to go on. Write the question so that
-  someone without your context can answer it, and put any options in it.
-- **Answer one** only with a person's answer: delete it, and write the answer
-  where it belongs, as a rule, concept, capability, gap, tradeoff or whatever
-  it became, in the same change, and say what it became in the commit's
-  `Docqet-Became` trailer, by its ID. A decision answered with nothing to
-  write down, such as "no", is just deleted.
-- **Stay on the decision's side.** A decision on an area, feature or
-  capability becomes product docs, or their gaps or tradeoffs. One on a
-  mechanism or component becomes technical docs, or theirs.
+  answered and you didn't need answered to go on. Put it on what the answer
+  would change. Write the question so that someone without your context can
+  answer it, and put any options in it.
+- **Answer one** only with a person's answer: delete its file, and write the
+  answer where it belongs, as a rule, concept, capability, gap, tradeoff or
+  whatever it became, in the same change, and say what it became in the
+  commit's `Docqet-Became` trailer, by its reference. A decision answered with
+  nothing to write down, such as "no", is just deleted.
+- **Stay on the decision's side.** A product decision becomes product docs,
+  or product gaps or tradeoffs. A technical one becomes mechanisms,
+  components, or technical gaps or tradeoffs. A question whose answer is a
+  mechanism or component is technical from the start.
 
 ### Rating a decision
 
@@ -252,10 +337,8 @@ does now, whenever it's given, with no year. When torn, pick the higher:
 
 As with a gap, rate as if people relied on the capability, never lower for
 its level: risk weighs a decision by the level of each capability it counts
-on, so the same question costs little on a Prototype and a lot on GA. A
-decision counts on the capability it's on, every capability of the feature
-or area it's on, the capabilities relying on the component it's on, or
-every capability the mechanism it's on applies to. Say in your report how
+on, as [What each can be on](#what-each-can-be-on) lists, so the same
+question costs little on a Prototype and a lot on GA. Say in your report how
 you rated each decision you add, so a person can correct it.
 
 ## What `affects` says
@@ -263,8 +346,8 @@ you rated each decision you add, so a person can correct it.
 Declaring a level claims every outcome the rubric lists at it, and
 following a rule claims the rule holds. A gap, a tradeoff and a decision are
 the three ways of saying "except here", and `affects` says which claim, or
-which other item, each is about. Its meaning comes from what's doing the
-affecting:
+which other gap or tradeoff, each is about. Its meaning comes from what's
+doing the affecting:
 
 | `affects` → | An outcome | A rule | A constraint | A gap | A tradeoff |
 | --- | --- | --- | --- | --- | --- |
@@ -272,13 +355,21 @@ affecting:
 | **Tradeoff** | Not met, by choice | | | | |
 | **Decision** | Open: neither claimed nor short | | | Waits on its answer | Reopened |
 
+What each kind may name:
+
+| | Product | Technical |
+| --- | --- | --- |
+| Gap | outcomes, rules, constraints | outcomes, constraints |
+| Tradeoff | outcomes | outcomes |
+| Decision | outcomes, product gaps and tradeoffs | outcomes, technical gaps and tradeoffs |
+
 - **Write references**: `outcome:<quality>/<level>/<id>` (`docqet rubric`
-  lists them), `rule:<id>`, `constraint:<id>` from a gap, or a gap's or
-  tradeoff's ID.
+  lists them), `rule:<id>`, `constraint:<id>`, `gap:<id>` or
+  `tradeoff:<id>`.
 - **A gap affecting a constraint** says where the software doesn't keep to it
-  yet. It shows on the constraint; its risk is its own, on the doc it's on.
-- **Never anything else.** The doc an item is on is already what it's about,
-  so it never affects a capability, feature or persona. A gap never affects a
+  yet. It shows on the constraint; its risk is its own, from what it's on.
+- **Never anything else.** What an item is on is already what it's about, so
+  it never affects a capability, feature or persona. A gap never affects a
   gap: which to close first is for a task tracker. A tradeoff never affects a
   rule: a rule can't be broken by choice, so either the rule changes or it's
   a gap.
@@ -292,8 +383,5 @@ affecting:
   tradeoff it affects.
 - **A gap that's really an unsettled question** is written as both: the
   consequence as the gap, and the question as a decision that affects it.
-- **Stay on its side.** Product items affect product gaps and tradeoffs;
-  technical ones affect technical gaps and tradeoffs. Both can affect
-  outcomes.
-- **Closing, reversing or answering** deletes the item with its `affects`, so
+- **Closing, reversing or answering** deletes the file with its `affects`, so
   nothing is left pointing anywhere.

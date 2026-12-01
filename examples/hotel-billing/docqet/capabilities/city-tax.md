@@ -13,17 +13,6 @@ follows:
   - rule:children-pay-no-city-tax
   - rule:city-tax-stops-after-seven-nights
 uses: [concept:bill, concept:charge]
-gaps:
-  - id: children-corrected-by-hand
-    name: City tax charged for children
-    affects:
-      - rule:children-pay-no-city-tax
-    impact: inconvenient
-    likelihood: certain
-    reach: all
-    description: >-
-      Guests' ages aren't recorded, so city tax is added for every guest on a
-      stay, and clerks correct it by hand for children.
 ---
 
 ## Includes

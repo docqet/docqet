@@ -1,5 +1,5 @@
 {
-  "docqet": "0.7",
+  "docqet": "0.8",
   "project": {
     "id": "hotel-billing",
     "name": "Hotel Billing"
@@ -28,6 +28,7 @@
     "gaps": 4,
     "findings": 0,
     "tradeoffs": 4,
+    "decisions": 8,
     "mechanisms": 0,
     "components": 2,
     "archetypes": 0
@@ -42,6 +43,7 @@
         "feature:guest-bills",
         "feature:payments"
       ],
+      "tradeoffs": [],
       "decisions": [],
       "body": "What a guest is charged for a stay is a [billed stay](../concepts/billed-stay.md),\nnot the booking app's booking, which is the hold on a room."
     },
@@ -54,6 +56,7 @@
         "feature:closing-the-day",
         "feature:company-accounts"
       ],
+      "tradeoffs": [],
       "decisions": [],
       "body": ""
     },
@@ -65,16 +68,9 @@
       "features": [
         "feature:front-desk"
       ],
+      "tradeoffs": [],
       "decisions": [
-        {
-          "id": "early-arrivals",
-          "topic": "Early arrivals",
-          "question": "When a guest arrives before the room's usual check-in time, does their stay start that day, or is the night before part of it?",
-          "affects": [],
-          "impact": null,
-          "likelihood": null,
-          "reach": null
-        }
+        "early-arrivals"
       ],
       "body": ""
     }
@@ -178,6 +174,7 @@
         "feature:company-accounts"
       ],
       "initiatives": [],
+      "decisions": [],
       "body": "## Needs\n\n- To get each day's takings into the accounting software without typing them in.\n- To invoice every company once a month, and see what each one owes.\n- To keep companies within the credit the hotel allows them.\n\n## Knows\n\nBookkeeping, and the hotel's accounting software, well. Less about how the front\ndesk works.\n\n## Context\n\nPart time, two or three days a week, at a desk in the back office. Month end is\ntheir busiest time.\n\n## Expects\n\nDays that are closed and stay closed, invoice numbers that run in order, and an\nexport their accounting software takes as it is.\n\n## Cares about\n\nBooks that balance. A day that changes after they've exported it means finding\nthe difference by hand."
     },
     {
@@ -210,6 +207,7 @@
         "feature:company-accounts"
       ],
       "initiatives": [],
+      "decisions": [],
       "body": "## Needs\n\n- To see everything a guest owes on one bill, so check-out is a single payment.\n- To put extras on a bill the moment they happen, so nothing is forgotten.\n- To let company guests leave without paying, knowing their company will be\n  invoiced.\n\n## Knows\n\nWhat every extra costs, and which guests' companies pay for their stays. Not an\naccountant: they think in bills, not ledgers.\n\n## Context\n\nAt the desk, with the guest in front of them and often a queue behind. Check-out\nmornings are the busiest part of their day.\n\n## Expects\n\nA bill that reads like a receipt: each night, each extra, then the total.\nPayments by card at the desk.\n\n## Cares about\n\nA bill the guest doesn't argue with. A charge they can't explain, or one they\ncan't take off when it was a mistake, makes for a hard conversation."
     },
     {
@@ -241,6 +239,7 @@
         "feature:company-accounts"
       ],
       "initiatives": [],
+      "decisions": [],
       "body": "## Needs\n\n- To pay without queueing at the desk on the way out.\n- To leave without paying when their company is paying for the stay.\n- A bill they can understand, with nothing on it they didn't have.\n\n## Knows\n\nNothing about the hotel's systems. Pays for things online and by card all the\ntime.\n\n## Context\n\nOn their phone, often in a hurry: packing, catching a train, or already home.\n\n## Expects\n\nPaying by link to work like any other online payment, in a minute or two.\n\n## Cares about\n\nNot being charged twice, and not being chased for something they've paid."
     },
     {
@@ -271,6 +270,7 @@
         "feature:payments"
       ],
       "initiatives": [],
+      "decisions": [],
       "body": "## Needs\n\n- To see each day's takings, final and broken down, without waiting for the\n  bookkeeper.\n- To be sure every night, every extra and the city's tax are charged, so the\n  hotel isn't out of pocket.\n- To be covered when a guest who booked never arrives.\n\n## Knows\n\nThe hotel's numbers: occupancy, the average rate, last year's takings. Not the\ndetails of how the books are kept.\n\n## Context\n\nLooks at the numbers first thing each morning, on a laptop or their phone.\n\n## Expects\n\nTotals for rooms, food and drink, and tax, the way the owners ask for them.\n\n## Cares about\n\nNumbers that don't change once a day is closed. If yesterday's takings move,\nthey stop trusting all of them."
     },
     {
@@ -291,6 +291,7 @@
         "feature:closing-the-day"
       ],
       "initiatives": [],
+      "decisions": [],
       "body": "## Needs\n\n- To know the day was closed and every guest charged for the night, without\n  staying up to do it by hand.\n- To close the day themselves when the audit didn't run on its own.\n\n## Knows\n\nThe night audit's steps, from years of doing them on paper. Less at ease with\nsoftware that does them for them.\n\n## Context\n\nAt the front desk overnight, alone, with few guests around and no one to ask.\n\n## Expects\n\nTo see, at a glance, that tonight's audit has run, and what it charged.\n\n## Cares about\n\nNot handing over to the morning shift with yesterday still open."
     }
   ],
@@ -307,6 +308,7 @@
       "capabilities": [
         "capability:night-audit"
       ],
+      "decisions": [],
       "body": "Hours of night work. A night charged twice or not at all (assumed). A morning\nthat starts with yesterday open."
     },
     {
@@ -325,6 +327,7 @@
         "capability:direct-billing",
         "capability:invoices"
       ],
+      "decisions": [],
       "body": "Month end becomes the busiest time of the bookkeeper's month. Money is paid\nlate or never (assumed), and companies dispute stays they didn't agree to\ncover (assumed)."
     },
     {
@@ -344,6 +347,7 @@
         "capability:refunds",
         "capability:split-bills"
       ],
+      "decisions": [],
       "body": "A hard conversation with a guest who no longer trusts the bill. A guest\ncharged twice is out of pocket until it's put right."
     },
     {
@@ -363,6 +367,7 @@
         "capability:city-tax",
         "capability:extra-charges"
       ],
+      "decisions": [],
       "body": "Lost takings. The hotel owes the city's tax for every guest night whether or\nnot it charged the guest, so tax it didn't charge comes out of the hotel's own\npocket."
     },
     {
@@ -379,6 +384,7 @@
         "capability:direct-billing",
         "capability:pay-by-link"
       ],
+      "decisions": [],
       "body": "Guests spend their first and last minutes at the hotel waiting. A rushed clerk\nmakes mistakes (assumed)."
     },
     {
@@ -395,6 +401,7 @@
       "capabilities": [
         "capability:deposits"
       ],
+      "decisions": [],
       "body": "That night's takings for the room are lost."
     },
     {
@@ -411,6 +418,7 @@
         "capability:direct-billing",
         "capability:pay-by-link"
       ],
+      "decisions": [],
       "body": "Missed trains and a bad last impression of the hotel. Company guests pay for\nstays their company covers and have to claim it back (assumed)."
     },
     {
@@ -426,6 +434,7 @@
         "capability:daily-takings",
         "capability:night-audit"
       ],
+      "decisions": [],
       "body": "Late answers to the owners. Once yesterday's takings move, the manager stops\ntrusting all of them."
     },
     {
@@ -440,6 +449,7 @@
       "capabilities": [
         "capability:accounting-export"
       ],
+      "decisions": [],
       "body": "Hours of typing, mistakes in the books, and books that don't balance. All of\nit is worst at month end, the bookkeeper's busiest time."
     }
   ],
@@ -460,6 +470,7 @@
       "mechanisms": [],
       "capabilities": [],
       "components": [],
+      "decisions": [],
       "evidence": {
         "implements": [],
         "verifies": []
@@ -482,6 +493,7 @@
       "mechanisms": [],
       "capabilities": [],
       "components": [],
+      "decisions": [],
       "evidence": {
         "implements": [],
         "verifies": []
@@ -502,6 +514,7 @@
       "mechanisms": [],
       "capabilities": [],
       "components": [],
+      "decisions": [],
       "evidence": {
         "implements": [],
         "verifies": []
@@ -524,6 +537,7 @@
       "mechanisms": [],
       "capabilities": [],
       "components": [],
+      "decisions": [],
       "evidence": {
         "implements": [],
         "verifies": []
@@ -547,6 +561,7 @@
       "mechanisms": [],
       "capabilities": [],
       "components": [],
+      "decisions": [],
       "evidence": {
         "implements": [],
         "verifies": []
@@ -567,6 +582,7 @@
       "mechanisms": [],
       "capabilities": [],
       "components": [],
+      "decisions": [],
       "evidence": {
         "implements": [],
         "verifies": []
@@ -600,15 +616,7 @@
       "gaps": [],
       "tradeoffs": [],
       "decisions": [
-        {
-          "id": "day-or-month",
-          "topic": null,
-          "question": "Is a day at a time what the accountant wants, or one export a month?",
-          "affects": [],
-          "impact": null,
-          "likelihood": null,
-          "reach": null
-        }
+        "day-or-month"
       ],
       "evidence": {
         "implements": [],
@@ -645,15 +653,7 @@
       "gaps": [],
       "tradeoffs": [],
       "decisions": [
-        {
-          "id": "emailed-or-printed",
-          "topic": null,
-          "question": "Do guests want their bill emailed as they leave, or printed at the desk?",
-          "affects": [],
-          "impact": null,
-          "likelihood": null,
-          "reach": null
-        }
+        "emailed-or-printed"
       ],
       "evidence": {
         "implements": [],
@@ -689,7 +689,7 @@
         "concept:charge"
       ],
       "gaps": [
-        "capability:city-tax#children-corrected-by-hand"
+        "children-corrected-by-hand"
       ],
       "tradeoffs": [],
       "decisions": [],
@@ -790,15 +790,7 @@
       "gaps": [],
       "tradeoffs": [],
       "decisions": [
-        {
-          "id": "long-stays",
-          "topic": "Long stays",
-          "question": "Is a week's stay still secured by one night's deposit?",
-          "affects": [],
-          "impact": null,
-          "likelihood": null,
-          "reach": null
-        }
+        "long-stays"
       ],
       "evidence": {
         "implements": [
@@ -847,7 +839,7 @@
       ],
       "gaps": [],
       "tradeoffs": [
-        "capability:direct-billing#whole-bill-moves"
+        "whole-bill-moves"
       ],
       "decisions": [],
       "evidence": {
@@ -913,7 +905,7 @@
         "concept:company-account"
       ],
       "gaps": [
-        "capability:invoices#no-payment-reminders"
+        "no-payment-reminders"
       ],
       "tradeoffs": [],
       "decisions": [],
@@ -986,18 +978,10 @@
       ],
       "gaps": [],
       "tradeoffs": [
-        "capability:pay-by-link#hotels-currency-only"
+        "hotels-currency-only"
       ],
       "decisions": [
-        {
-          "id": "before-or-after-leaving",
-          "topic": null,
-          "question": "Do guests pay before they leave, or wait until they're home?",
-          "affects": [],
-          "impact": null,
-          "likelihood": null,
-          "reach": null
-        }
+        "before-or-after-leaving"
       ],
       "evidence": {
         "implements": [
@@ -1037,15 +1021,7 @@
       "gaps": [],
       "tradeoffs": [],
       "decisions": [
-        {
-          "id": "where-the-money-goes",
-          "topic": "Where the money goes",
-          "question": "Always back to the card it came from, or to whichever card the guest has with them?",
-          "affects": [],
-          "impact": null,
-          "likelihood": null,
-          "reach": null
-        }
+        "where-the-money-goes"
       ],
       "evidence": {
         "implements": [],
@@ -1079,15 +1055,7 @@
       "gaps": [],
       "tradeoffs": [],
       "decisions": [
-        {
-          "id": "evenly-or-by-charge",
-          "topic": null,
-          "question": "Do guests split evenly, or charge by charge?",
-          "affects": [],
-          "impact": null,
-          "likelihood": null,
-          "reach": null
-        }
+        "evenly-or-by-charge"
       ],
       "evidence": {
         "implements": [],
@@ -1705,10 +1673,10 @@
         "outcome:reliability/beta/data-kept"
       ],
       "gaps": [
-        "component:ledger#corrections-of-corrections-untested"
+        "corrections-of-corrections-untested"
       ],
       "tradeoffs": [
-        "component:ledger#balance-worked-out-on-read"
+        "balance-worked-out-on-read"
       ],
       "evidence": {
         "implements": [
@@ -1727,17 +1695,7 @@
         ]
       },
       "decisions": [
-        {
-          "id": "long-company-stays",
-          "topic": "Long company stays",
-          "question": "Now that company stays of several months are being booked, should a bill's balance be stored and kept in step as lines are added, rather than summed every time?",
-          "affects": [
-            "component:ledger#balance-worked-out-on-read"
-          ],
-          "impact": null,
-          "likelihood": null,
-          "reach": null
-        }
+        "long-company-stays"
       ],
       "body": "Everything that changes what a guest owes goes through `post`: room nights,\nextras, deposits, payments and corrections. A correction is a new line for\nthe opposite amount, pointing at the line it corrects with `corrects`.\n\nAmounts are whole cents, never fractions of a unit, so totals add up exactly.\nThey're converted at the edges, when reading input and showing amounts.\n\n`post` refuses a closed bill, so anything that closes a bill posts everything\nfirst, deposits included."
     },
@@ -1757,10 +1715,10 @@
       "respects": [],
       "meets": [],
       "gaps": [
-        "component:payments#no-timeout-on-provider-calls"
+        "no-timeout-on-provider-calls"
       ],
       "tradeoffs": [
-        "component:payments#providers-card-form"
+        "providers-card-form"
       ],
       "evidence": {
         "implements": [
@@ -1779,90 +1737,101 @@
   "archetypes": [],
   "gaps": [
     {
-      "id": "capability:city-tax#children-corrected-by-hand",
+      "id": "children-corrected-by-hand",
+      "file": "docqet/gaps/children-corrected-by-hand.md",
+      "name": "City tax charged for children",
+      "description": "Guests' ages aren't recorded, so city tax is added for every guest on a stay, and clerks correct it by hand for children.",
+      "kind": "product",
+      "on": [
+        "capability:city-tax"
+      ],
       "affects": [
         "rule:children-pay-no-city-tax"
       ],
       "impact": "inconvenient",
       "likelihood": "certain",
       "reach": "all",
-      "name": "City tax charged for children",
-      "description": "Guests' ages aren't recorded, so city tax is added for every guest on a stay, and clerks correct it by hand for children.",
-      "places": []
+      "places": [],
+      "body": ""
     },
     {
-      "id": "capability:invoices#no-payment-reminders",
-      "affects": [],
-      "impact": "inconvenient",
-      "likelihood": "certain",
-      "reach": "all",
-      "name": "No reminders for overdue invoices",
-      "description": "Nothing reminds a company when an invoice is overdue. The bookkeeper checks the unpaid invoices each week and chases them by email.",
-      "places": []
-    },
-    {
-      "id": "component:ledger#corrections-of-corrections-untested",
+      "id": "corrections-of-corrections-untested",
+      "file": "docqet/gaps/corrections-of-corrections-untested.md",
+      "name": "Corrections of corrections untested",
+      "description": "Nothing tests correcting a line that is itself a correction, so a change to how corrections work in `correct` could stop a twice-corrected charge netting to zero without anything failing.",
+      "kind": "technical",
+      "on": [
+        "component:ledger"
+      ],
       "affects": [
         "outcome:maintainability/ga/others-can-change"
       ],
       "impact": "damaging",
       "likelihood": "expected",
       "reach": "few",
-      "name": "Corrections of corrections untested",
-      "description": "Nothing tests correcting a line that is itself a correction, so a change to how corrections work in `correct` could stop a twice-corrected charge netting to zero without anything failing.",
       "places": [
         {
           "file": "src/ledger/ledger.ts",
           "line": 22,
           "text": "export function correct(bill: Bill, line: Line, id: string, businessDay: string): void {"
         }
-      ]
+      ],
+      "body": ""
     },
     {
-      "id": "component:payments#no-timeout-on-provider-calls",
+      "id": "no-payment-reminders",
+      "file": "docqet/gaps/no-payment-reminders.md",
+      "name": "No reminders for overdue invoices",
+      "description": "Nothing reminds a company when an invoice is overdue. The bookkeeper checks the unpaid invoices each week and chases them by email.",
+      "kind": "product",
+      "on": [
+        "capability:invoices"
+      ],
+      "affects": [],
+      "impact": "inconvenient",
+      "likelihood": "certain",
+      "reach": "all",
+      "places": [],
+      "body": ""
+    },
+    {
+      "id": "no-timeout-on-provider-calls",
+      "file": "docqet/gaps/no-timeout-on-provider-calls.md",
+      "name": "No timeout on payment provider calls",
+      "description": "Calls to the payment provider have no timeout, so a slow provider holds the request open until the platform gives up on it.",
+      "kind": "technical",
+      "on": [
+        "component:payments"
+      ],
       "affects": [
         "outcome:reliability/beta/fails-clearly"
       ],
       "impact": "inconvenient",
       "likelihood": "expected",
       "reach": "all",
-      "name": "No timeout on payment provider calls",
-      "description": "Calls to the payment provider have no timeout, so a slow provider holds the request open until the platform gives up on it.",
       "places": [
         {
           "file": "src/payments/provider.ts",
           "line": 8,
           "text": "export async function takePayment(provider: PaymentProvider, cardToken: string, amount: number, billId: string): Promise<string> {"
         }
-      ]
+      ],
+      "body": ""
     }
   ],
   "tradeoffs": [
     {
-      "id": "capability:direct-billing#whole-bill-moves",
-      "affects": [],
-      "name": "Whole bills move, not single charges",
-      "description": "A bill moves to a company's account whole, not charge by charge.",
-      "benefit": "Clerks move a bill in one step at check-out, and a company's account only ever holds whole bills.",
-      "drawback": "A guest who pays for their own extras pays for them before their bill moves.",
-      "places": []
-    },
-    {
-      "id": "capability:pay-by-link#hotels-currency-only",
-      "affects": [],
-      "name": "Hotel's currency only",
-      "description": "Guests pay in the hotel's currency, not their own.",
-      "benefit": "The bill, the payment and the hotel's books are all in one currency, with no exchange rates to keep.",
-      "drawback": "Their card provider converts it, at its own rate, so the amount on their statement can differ from the bill.",
-      "places": []
-    },
-    {
-      "id": "component:ledger#balance-worked-out-on-read",
+      "id": "balance-worked-out-on-read",
+      "file": "docqet/tradeoffs/balance-worked-out-on-read.md",
+      "name": "Balance summed on read, not stored",
+      "description": "A bill's balance is added up from its lines every time it's asked for, not stored on the bill.",
+      "kind": "technical",
+      "on": [
+        "component:ledger"
+      ],
       "affects": [
         "outcome:efficiency/beta/bounded"
       ],
-      "name": "Balance summed on read, not stored",
-      "description": "A bill's balance is added up from its lines every time it's asked for, not stored on the bill.",
       "benefit": "The balance can never disagree with the lines, and there's nothing to keep in step when a line is added.",
       "drawback": "Opening a bill gets slower as lines are added to it, which shows once a bill grows to thousands of lines, as on a long company stay.",
       "places": [
@@ -1871,16 +1840,177 @@
           "line": 34,
           "text": "export function balance(bill: Bill): number {"
         }
-      ]
+      ],
+      "body": ""
     },
     {
-      "id": "component:payments#providers-card-form",
+      "id": "hotels-currency-only",
+      "file": "docqet/tradeoffs/hotels-currency-only.md",
+      "name": "Hotel's currency only",
+      "description": "Guests pay in the hotel's currency, not their own.",
+      "kind": "product",
+      "on": [
+        "capability:pay-by-link"
+      ],
       "affects": [],
+      "benefit": "The bill, the payment and the hotel's books are all in one currency, with no exchange rates to keep.",
+      "drawback": "Their card provider converts it, at its own rate, so the amount on their statement can differ from the bill.",
+      "places": [],
+      "body": ""
+    },
+    {
+      "id": "providers-card-form",
+      "file": "docqet/tradeoffs/providers-card-form.md",
       "name": "Provider's hosted card form, not our own",
       "description": "Guests type their card into the provider's hosted form, not one of ours.",
+      "kind": "technical",
+      "on": [
+        "component:payments"
+      ],
+      "affects": [],
       "benefit": "Card numbers never reach our servers, so the hotel stays out of most card-security rules.",
       "drawback": "The payment page looks like the provider's, not the hotel's.",
-      "places": []
+      "places": [],
+      "body": ""
+    },
+    {
+      "id": "whole-bill-moves",
+      "file": "docqet/tradeoffs/whole-bill-moves.md",
+      "name": "Whole bills move, not single charges",
+      "description": "A bill moves to a company's account whole, not charge by charge.",
+      "kind": "product",
+      "on": [
+        "capability:direct-billing"
+      ],
+      "affects": [],
+      "benefit": "Clerks move a bill in one step at check-out, and a company's account only ever holds whole bills.",
+      "drawback": "A guest who pays for their own extras pays for them before their bill moves.",
+      "places": [],
+      "body": ""
+    }
+  ],
+  "decisions": [
+    {
+      "id": "before-or-after-leaving",
+      "file": "docqet/decisions/before-or-after-leaving.md",
+      "name": "Before or after leaving",
+      "kind": "product",
+      "on": [
+        "capability:pay-by-link"
+      ],
+      "question": "Do guests pay before they leave, or wait until they're home?",
+      "affects": [],
+      "impact": null,
+      "likelihood": null,
+      "reach": null,
+      "body": ""
+    },
+    {
+      "id": "day-or-month",
+      "file": "docqet/decisions/day-or-month.md",
+      "name": "A day or a month",
+      "kind": "product",
+      "on": [
+        "capability:accounting-export"
+      ],
+      "question": "Is a day at a time what the accountant wants, or one export a month?",
+      "affects": [],
+      "impact": null,
+      "likelihood": null,
+      "reach": null,
+      "body": ""
+    },
+    {
+      "id": "early-arrivals",
+      "file": "docqet/decisions/early-arrivals.md",
+      "name": "Early arrivals",
+      "kind": "product",
+      "on": [
+        "area:guest-stays"
+      ],
+      "question": "When a guest arrives before the room's usual check-in time, does their stay start that day, or is the night before part of it?",
+      "affects": [],
+      "impact": null,
+      "likelihood": null,
+      "reach": null,
+      "body": ""
+    },
+    {
+      "id": "emailed-or-printed",
+      "file": "docqet/decisions/emailed-or-printed.md",
+      "name": "Emailed or printed",
+      "kind": "product",
+      "on": [
+        "capability:check-out"
+      ],
+      "question": "Do guests want their bill emailed as they leave, or printed at the desk?",
+      "affects": [],
+      "impact": null,
+      "likelihood": null,
+      "reach": null,
+      "body": ""
+    },
+    {
+      "id": "evenly-or-by-charge",
+      "file": "docqet/decisions/evenly-or-by-charge.md",
+      "name": "Evenly or by charge",
+      "kind": "product",
+      "on": [
+        "capability:split-bills"
+      ],
+      "question": "Do guests split evenly, or charge by charge?",
+      "affects": [],
+      "impact": null,
+      "likelihood": null,
+      "reach": null,
+      "body": ""
+    },
+    {
+      "id": "long-company-stays",
+      "file": "docqet/decisions/long-company-stays.md",
+      "name": "Long company stays",
+      "kind": "technical",
+      "on": [
+        "component:ledger"
+      ],
+      "question": "Now that company stays of several months are being booked, should a bill's balance be stored and kept in step as lines are added, rather than summed every time?",
+      "affects": [
+        "tradeoff:balance-worked-out-on-read"
+      ],
+      "impact": null,
+      "likelihood": null,
+      "reach": null,
+      "body": ""
+    },
+    {
+      "id": "long-stays",
+      "file": "docqet/decisions/long-stays.md",
+      "name": "Long stays",
+      "kind": "product",
+      "on": [
+        "capability:deposits"
+      ],
+      "question": "Is a week's stay still secured by one night's deposit?",
+      "affects": [],
+      "impact": null,
+      "likelihood": null,
+      "reach": null,
+      "body": ""
+    },
+    {
+      "id": "where-the-money-goes",
+      "file": "docqet/decisions/where-the-money-goes.md",
+      "name": "Where the money goes",
+      "kind": "product",
+      "on": [
+        "capability:refunds"
+      ],
+      "question": "Always back to the card it came from, or to whichever card the guest has with them?",
+      "affects": [],
+      "impact": null,
+      "likelihood": null,
+      "reach": null,
+      "body": ""
     }
   ],
   "findings": [],

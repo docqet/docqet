@@ -27,11 +27,11 @@ func RenameCommand() *cli.Command {
 		ArgValidator: maxArgs(2),
 		Usage:        "Change an ID everywhere in the project, and say so in history",
 		ArgsUsage:    "<old> <new>",
-		Description: `Changes a doc's ID, or a gap's or tradeoff's key,
+		Description: `Changes a doc's ID, a gap's, tradeoff's or decision's too,
 and every reference to it in the project's docs' frontmatter and its
 annotations. A doc's file is renamed with it when it's named after the old ID.
-A doc's gaps and tradeoffs follow it. Bodies aren't changed, since nothing
-reads them. It prints the Docqet-Became trailer to commit the rename with.`,
+Bodies aren't changed, since nothing reads them. It prints the Docqet-Became
+trailer to commit the rename with.`,
 		Flags: []cli.Flag{
 			&cli.BoolFlag{Name: "dry-run", Usage: "show what would change, without changing it"},
 			productFlag("also list the rest of the product's references, from the server"),
@@ -89,10 +89,8 @@ reads them. It prints the Docqet-Became trailer to commit the rename with.`,
 type renamePlan struct {
 	typ            string
 	oldID, newID   string
-	oldKey, newKey string // a gap's, tradeoff's or decision's keys
 	oldRef, newRef string
-	// docFiles are the files declaring the doc, or the doc the gap or
-	// tradeoff is on.
+	// docFiles are the files declaring the doc.
 	docFiles []string
 	// docs is every doc's file.
 	docs map[string]bool
@@ -123,22 +121,11 @@ func planRename(st *state.State, oldArg, newArg string) (*renamePlan, error) {
 	ids := declaredIDs(st)
 	p := &renamePlan{typ: o.Type, oldID: o.ID, newID: n.ID, docs: map[string]bool{}}
 	p.oldRef, p.newRef = state.DocRef(o.Type, o.ID), state.DocRef(n.Type, n.ID)
-	switch {
-	case (o.Key == "") != (n.Key == ""):
-		return nil, errors.New("rename a doc to a doc, or a gap, tradeoff or decision to one on the same doc")
-	case o.Key != "":
-		if p.oldRef != p.newRef {
-			return nil, errors.New("a gap, tradeoff or decision keeps its doc: rename only its key")
-		}
-		p.oldKey, p.newKey = o.Key, n.Key
-		p.oldRef, p.newRef = p.oldRef+"#"+o.Key, p.newRef+"#"+n.Key
-		if !ids[p.oldRef] {
-			return nil, fmt.Errorf("%s isn't a gap, tradeoff or decision in this project", p.oldRef)
-		}
-	default:
-		if !ids[p.oldRef] {
-			return nil, fmt.Errorf("%s isn't in this project", p.oldRef)
-		}
+	if o.Key != "" || n.Key != "" {
+		return nil, errors.New("gaps, tradeoffs and decisions are docs of their own now: rename one as gap:<old> gap:<new>")
+	}
+	if !ids[p.oldRef] {
+		return nil, fmt.Errorf("%s isn't in this project", p.oldRef)
 	}
 	if p.oldRef == p.newRef {
 		return nil, errors.New("the new reference is the old one")
@@ -196,6 +183,15 @@ func (p *renamePlan) collectFiles(st *state.State) {
 	for _, x := range st.Archetypes {
 		doc(state.TypeArchetype, x.ID, x.File)
 	}
+	for _, x := range st.Gaps {
+		doc(state.TypeGap, x.ID, x.File)
+	}
+	for _, x := range st.Tradeoffs {
+		doc(state.TypeTradeoff, x.ID, x.File)
+	}
+	for _, x := range st.Decisions {
+		doc(state.TypeDecision, x.ID, x.File)
+	}
 	seen := map[string]bool{}
 	places := func(list []state.Place) {
 		for _, pl := range list {
@@ -234,10 +230,9 @@ func (p *renamePlan) collectFiles(st *state.State) {
 }
 
 var (
-	refToken   = regexp.MustCompile(`(?:^|[^a-zA-Z0-9_./:-])((?:area|feature|capability|rule|concept|persona|problem|constraint|initiative|mechanism|component|archetype):[a-z0-9]+(?:-[a-z0-9]+)*(?:@[a-z0-9]+(?:-[a-z0-9]+)*)?(?:#[a-z0-9]+(?:-[a-z0-9]+)*)?)`)
+	refToken   = regexp.MustCompile(`(?:^|[^a-zA-Z0-9_./:-])((?:area|feature|capability|rule|concept|persona|problem|constraint|initiative|mechanism|component|archetype|gap|tradeoff|decision):[a-z0-9]+(?:-[a-z0-9]+)*(?:@[a-z0-9]+(?:-[a-z0-9]+)*)?(?:#[a-z0-9]+(?:-[a-z0-9]+)*)?)`)
 	annotation = regexp.MustCompile(`docqet:(?:implements|verifies|gap|tradeoff)[ \t]`)
 	topKey     = regexp.MustCompile(`^([a-z][a-z-]*):`)
-	itemID     = regexp.MustCompile(`^(\s*-\s+id:\s*)([a-z0-9-]+)(\s*(?:#.*)?)$`)
 )
 
 // apply makes the rename, or with dryRun works out what it would change.
@@ -291,7 +286,7 @@ func (p *renamePlan) apply(root string, dryRun bool) ([]renameEdit, error) {
 		}
 	}
 	// A doc's file named after its old ID takes the new one.
-	if p.oldKey == "" && p.oldID != p.newID {
+	if p.oldID != p.newID {
 		for _, file := range p.docFiles {
 			if path.Base(file) != p.oldID+".md" {
 				continue
@@ -319,19 +314,11 @@ func (p *renamePlan) docFilesAll() []string {
 	return files
 }
 
-// rewriteLine renames what one line says: a doc's own id, or a gap's,
-// tradeoff's or decision's key, when the line is in its own frontmatter,
-// and any reference to it.
+// rewriteLine renames what one line says: a doc's own id, when the line is
+// in its own frontmatter, and any reference to it.
 func (p *renamePlan) rewriteLine(line, file string, isDoc, own bool, section string) (string, string) {
-	if own && isDoc {
-		switch {
-		case p.oldKey == "" && section == "id" && strings.HasPrefix(line, "id:"):
-			return "id: " + p.newID, "id"
-		case p.oldKey != "" && (section == "gaps" || section == "tradeoffs" || section == "decisions"):
-			if m := itemID.FindStringSubmatch(line); m != nil && m[2] == p.oldKey {
-				return m[1] + p.newKey + m[3], section + " key"
-			}
-		}
+	if own && isDoc && section == "id" && strings.HasPrefix(line, "id:") {
+		return "id: " + p.newID, "id"
 	}
 	what := strings.TrimSpace(annotation.FindString(line))
 	if isDoc {
@@ -367,14 +354,8 @@ func (p *renamePlan) replace(r state.Ref) (string, bool) {
 	if r.Type != p.typ || r.ID != p.oldID {
 		return "", false
 	}
-	if p.oldKey != "" && r.Key != p.oldKey {
-		return "", false
-	}
 	out := p.typ + ":" + p.newID
-	switch {
-	case p.oldKey != "":
-		out += "#" + p.newKey
-	case r.Key != "":
+	if r.Key != "" {
 		out += "#" + r.Key
 	}
 	return out, true

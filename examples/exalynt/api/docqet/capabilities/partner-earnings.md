@@ -93,24 +93,6 @@ follows:
   - rule:clients-see-who-referred-them
   - rule:introductions-dont-affect-engineer-assignment
 uses: [concept:partnership, concept:payout-share, concept:capacity-payout-basis, concept:fulfilled]
-tradeoffs:
-  - id: nothing-before-partnership-earnings
-    name: Earnings start from launch, not backdated
-    description: >-
-      Partnerships earn only on blocks fulfilled since partnership earnings
-      existed.
-    drawback: >-
-      Blocks fulfilled before partnership earnings existed earn the partnership
-      nothing.
-  - id: earlier-blocks-count-after-attribution
-    name: Earlier blocks count only after attribution
-    description: >-
-      Blocks a client bought before this was built count as bought for the
-      partnership only if they were bought after the client was attributed to
-      it.
-    drawback: >-
-      Blocks bought before the client was attributed earn the partnership
-      nothing.
 ---
 
 ## Includes

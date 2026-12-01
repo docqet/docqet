@@ -6,7 +6,7 @@ import { RiskList, RiskSpread, byRisk, type RiskRow } from "../../components/ris
 import { decisionHref } from "../../components/Fields";
 import { navigate, param, sectionHref, sideOf, sidedTitle, type Route } from "../../routes";
 import { PageHeader, Stat, View } from "../../components/shell/layout";
-import { decisionKey, heldDecisions, type Capability, type DocqetState } from "../../state";
+import { docOf, find, onOf, type DocqetState } from "../../state";
 
 /*
  * Decisions: every question about what's intended that nobody has answered
@@ -61,17 +61,18 @@ export default function DecisionsPage({ state, route }: { state: DocqetState; ro
 /*
  * Every open decision showing as a row, riskiest first: a rated one scored
  * where it scores highest, as the server gave it, and one that isn't rated
- * last. Each links to its own page.
+ * last, at the level of the first capability it's on, if any. Each links to
+ * its own page.
  */
 function decisionRows(state: DocqetState): RiskRow[] {
-  return heldDecisions(state)
-    .map((held): RiskRow => {
-      const { decision: d, on: holder } = held;
-      const { kind, doc } = holder;
+  return state.decisions
+    .map((d): RiskRow => {
       const rated = d.risk && d.impact && d.likelihood && d.reach ? d.risk : null;
       const on = rated?.on[0] ?? null;
+      const docs = onOf(d).flatMap(({ type, id }) => docOf(state, type, id) ?? []);
+      const capability = onOf(d).flatMap(({ type, id }) => (type === "capability" ? (find(state.capabilities, id) ?? []) : []))[0];
       return {
-        key: decisionKey(held),
+        key: d.id,
         risk: rated,
         on,
         score: rated?.score ?? -1,
@@ -79,15 +80,15 @@ function decisionRows(state: DocqetState): RiskRow[] {
         impact: (rated && d.impact) || "unrated",
         likelihood: (rated && d.likelihood) || "unrated",
         reach: (rated && d.reach) || "unrated",
-        level: on?.capability.stability ?? (kind === "capability" ? (doc as Capability).stability : null),
+        level: on?.capability.stability ?? capability?.stability ?? null,
         claim: on?.claim ?? false,
-        kind: kind === "mechanism" || kind === "component" ? "technical" : "product",
-        subject: { type: kind, id: doc.id },
-        name: d.topic ?? plainText(d.question),
-        detail: d.topic ? plainText(d.question) : undefined,
-        href: decisionHref(held),
+        kind: d.kind,
+        subjects: d.on,
+        name: d.name,
+        detail: plainText(d.question),
+        href: decisionHref(d),
         tip: plainText(d.question),
-        text: `${d.topic ?? ""} ${plainText(d.question)} ${doc.name} ${doc.id}`,
+        text: `${d.name} ${d.id} ${plainText(d.question)} ${docs.map((doc) => `${doc.name} ${doc.id}`).join(" ")}`,
       };
     })
     .sort(byRisk);

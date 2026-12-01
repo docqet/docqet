@@ -59,6 +59,10 @@ the hotel chose.
   obligation itself says `docqet:verifies constraint:<id>`, whatever respects
   it, and a [gap](gap.md) can affect it where it isn't kept to yet. Nothing
   implements a constraint: what keeps to it respects it.
+- **An [open decision](open-decision.md) can be on it**, such as what it
+  really requires. A gap or a [tradeoff](tradeoff.md) can't: nothing is
+  built in it to fall short, and it isn't chosen. A gap on what doesn't keep
+  to it yet affects it instead.
 - **It's one across the product**, as a problem is, and projects
   bound by the same constraint share its ID.
 - **It has no stability level.** It has a

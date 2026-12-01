@@ -3,9 +3,9 @@ get:
   x-stability: prototype
   summary: List a product's tradeoffs
   description: >-
-    Every tradeoff showing on the product's features, capabilities, mechanisms
-    and components, with what it affects and the open decisions that affect
-    it.
+    Every tradeoff showing on the product's areas, features, capabilities,
+    mechanisms and components, with the docs it's on, what it affects and
+    the open decisions that affect it.
   tags:
     - Products
   # No sign-in yet: a server is only reachable by its client's people.

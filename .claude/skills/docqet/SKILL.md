@@ -23,8 +23,8 @@ Every command takes `--json`.
 | When                             | Run                                                                           |
 | -------------------------------- | ----------------------------------------------------------------------------- |
 | Before planning a change         | `docqet touches <paths>`, or `--base origin/main` for a whole branch          |
-| Reading one doc, gap or tradeoff | `docqet show <reference>`                                                     |
-| Finding docs of a type, or gaps  | `docqet list <kind>`, such as `docqet list capabilities --area guest-stays`   |
+| Reading one doc                  | `docqet show <reference>`                                                     |
+| Finding docs of a type           | `docqet list <kind>`, such as `docqet list capabilities --area guest-stays`   |
 | What a level expects             | `docqet rubric`                                                            |
 | Changing an ID                   | `docqet rename <old> <new>`                                                   |
 | Before finishing                 | `docqet check --changed`, then `docqet diff`                                  |
@@ -54,7 +54,10 @@ docqet/
 ├── initiatives/                            bodies of work, such as the MVP, naming the personas they're for
 ├── mechanisms/                             how something works across the whole project
 ├── components/                             one area of the code, the capabilities relying on it, and the bigger component it's within
-└── archetypes/                             the kinds of component, such as a CLI, a service or a job
+├── archetypes/                             the kinds of component, such as a CLI, a service or a job
+├── gaps/                                   what falls short and is meant to be closed, naming the docs it's on
+├── tradeoffs/                              what was chosen over an alternative, naming the docs it's on
+└── decisions/                              questions about intention nobody has answered, naming the docs they're on
 .docqet/                                    written by `docqet`, gitignored, never edited
 ```
 
@@ -63,8 +66,9 @@ exists, and what any solution must keep to, never naming the software. The rest 
 solution space. Areas, features, capabilities, rules, concepts and
 initiatives are product docs: what it does, seen from outside, in the
 business's words. Mechanisms, components and archetypes are technical docs: how it's meant
-to be built, seen from inside, in the code's words. Links only point toward
-why: technical docs to capabilities, capabilities to the problems they
+to be built, seen from inside, in the code's words. Gaps, tradeoffs and open
+decisions are each `product` or `technical`, and name the docs they're `on`.
+Links only point toward why: technical docs to capabilities, capabilities to the problems they
 solve, and whatever keeps to a constraint to the constraint. Within a space
 they point up: a capability names its feature, and a feature its area.
 
@@ -90,11 +94,14 @@ nothing reads. [docs.md](docs.md) says which file has each type's fields.
    product terms, find its capabilities with `docqet list capabilities`, and
    look for the code through the components that list them.
 2. **Read each capability it touches** with `docqet show`: its `stability`,
-   the problems it `solves` and the personas who have them, the rules it `follows`, its `gaps`, `tradeoffs` and open
-   `decisions`, and the evidence for each. Show those rules too, for their
-   `why`, and the concepts for any term you're unsure of. A capability can be
-   written in several projects of a product, each with its own level. Use the
-   level of the project the change is in.
+   the problems it `solves` and the personas who have them, the rules it
+   `follows`, its gaps, tradeoffs and open decisions, worked out from those
+   that name it in `on`, and the evidence for each. Show those rules too, for
+   their `why`, each gap, tradeoff or decision whose detail matters, such as
+   `docqet show gap:calendar-needs-a-mouse`, and the concepts for any term
+   you're unsure of. A capability can be written in several projects of a
+   product, each with its own level. Use the level of the project the change
+   is in.
 3. **Read the technical docs** for the code: the components and mechanisms
    `touches` names, with `docqet show`. Mechanisms apply to every capability,
    so `docqet list mechanisms` too. A `docqet:tradeoff` comment marks code
@@ -120,12 +127,12 @@ changed, not docs to fill in the structure.
 | Something outside the team binds the software, and the user confirmed it   | A constraint, with its `source`, named by the problems it bounds with `subject-to`, or with `applies` when it bounds everything, and linked from whatever keeps to it with `respects` |
 | A capability was asked for and not started                                 | A capability with `stability: draft`                                                                                                      |
 | Something must always or never happen, and the user said so                | A rule, linked from every capability that follows it                                                                                      |
-| A rule is followed but not held yet                                        | A gap on each capability that doesn't hold it, with the rule in its `affects`                                                             |
-| Something is missing that you or the user mean to fix                      | A gap: on the capability if people using it would notice, on the component or mechanism if only someone working on the code would         |
-| Something was chosen over an alternative, with a drawback                  | A tradeoff on the doc it's about, with its `benefit` and `drawback`, and `docqet:tradeoff` on the code where it shows                     |
-| A question about intention came up that nobody has answered                | An open decision on the doc it's about. Ask first if the answer changes what you build                                                    |
-| A decision was made                                                        | Delete it, and write the answer as whatever it became                                                                                     |
-| A gap was closed                                                           | Remove it and its `docqet:gap` annotations, which `docqet show <gap>` lists                                                               |
+| A rule is followed but not held yet                                        | A product gap `on` the capabilities that don't hold it, with the rule in its `affects` |
+| Something is missing that you or the user mean to fix                      | A gap, a doc of its own with its `kind` and the docs it's `on`: product, on the capabilities, if people using them would notice; technical, on the component or mechanism, if only someone working on the code would |
+| Something was chosen over an alternative, with a drawback                  | A tradeoff, a doc of its own with its `kind`, the docs it's `on`, its `benefit` and `drawback`, and `docqet:tradeoff` on the code where it shows |
+| A question about intention came up that nobody has answered                | An open decision, a doc of its own with its `kind` and the docs it's `on`. Ask first if the answer changes what you build |
+| A decision was made                                                        | Delete its file, and write the answer as whatever it became |
+| A gap was closed                                                           | Delete its file and its `docqet:gap` annotations, which `docqet show gap:<id>` lists |
 | Code now implements or verifies a rule, capability, mechanism or component | A `docqet:implements` or `docqet:verifies` annotation on it. See [annotations.md](annotations.md)                                         |
 | A new area of code has something the code can't say                        | A component, with `docqet:implements` on its entry points, `within` the bigger component it's part of, if any. Most code needs no doc        |
 | A new kind of component appears, such as the first job                     | An archetype, named by the component with `is`                                                                                            |
@@ -143,9 +150,10 @@ reach. [docs.md](docs.md) covers what every doc keeps to, and which file has
 the fields for its type.
 
 Product docs never name pages, buttons, endpoints, tables or functions, so a
-redesign doesn't make them wrong. Technical docs use the code's names. A gap
-with a visible effect and a technical cause is the capability's gap, and the
-component's body explains the cause.
+redesign doesn't make them wrong. Technical docs use the code's names. A shortfall
+with a visible effect and a technical cause is two docs: a product gap for the
+effect, and a technical gap or tradeoff for the cause. Nothing links them yet,
+so the technical one says in words what it causes.
 
 ## What you decide, and what you ask
 
@@ -164,8 +172,8 @@ person has stated or confirmed it.
   and the code disagree on. Ask once, with your recommendation, and group
   questions rather than stopping at each one.
 - **Otherwise don't stop.** Take the simplest path that keeps every option
-  open, record the question as an open decision on the doc it's about, and say
-  so in your report.
+  open, record the question as an open decision on what its answer would
+  change, and say so in your report.
 - **Never encode a bug as intention.** Code that contradicts a rule is a gap
   or a bug, not a reason to change the rule. Code doing something no doc
   mentions is a question, not a rule. Intention read from code repeats the
@@ -206,13 +214,13 @@ anything it removed became, so history can follow it. That's a
 `Docqet-Became` trailer, one of git's own trailers, for each pair:
 
 ```sh
-git commit --trailer "Docqet-Became: component:ledger#slow-balances -> component:ledger#balance-worked-out-on-read"
+git commit --trailer "Docqet-Became: gap:slow-balances -> tradeoff:balance-worked-out-on-read"
 ```
 
 - **`docqet diff` lists what the change removed with no trailer yet.** For
   each, say what it became, if it became anything: a gap accepted as a
-  tradeoff under another key, or a capability split in two. Something closed,
-  dropped or answered with nothing to show needs none. Ask when you aren't
+  tradeoff, even under the same ID, or a capability split in two. Something
+  closed, dropped or answered with nothing to show needs none. Ask when you aren't
   sure.
 - **`docqet rename` prints the trailer for its rename.** Pass it to
   `git commit` as it is.

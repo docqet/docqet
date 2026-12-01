@@ -6,37 +6,6 @@ description: >-
   Postgres enforces the organization and partnership boundaries underneath the
   application's Bounds, so a query that forgets its Bounds still can't cross
   them in a request acting in an organization or a partnership.
-gaps:
-  - id: no-organization-runs-on-platform
-    name: Leaving out the organization runs on platform
-    impact: damaging
-    likelihood: unlikely
-    reach: all
-    description: >-
-      `X-Organization-ID` is optional, so anyone signed in can leave it out
-      and run on `api_platform`. Holding no platform role, they hold no
-      permissions and `authz.Require` refuses them, so nothing crosses today,
-      but Bounds are all that stand in the way. That matters if a query
-      reachable without an organization forgets its Bounds.
-  - id: shared-tables-unprotected
-    name: Shared tables lack row-level security
-    impact: damaging
-    likelihood: unlikely
-    reach: all
-    description: >-
-      Shared tables have no row-level security, `users` above all, as staff
-      names appear across organizations: a query there that forgets to filter
-      can read every user's name and email.
-tradeoffs:
-  - id: setting-per-transaction
-    name: Tenant set per transaction, not per connection
-    description: >-
-      The organization or partnership is set with `SET LOCAL` in a
-      transaction around each statement, a `UnitOfWork`'s or a short one of
-      its own, rather than on a connection kept for the request.
-    drawback: >-
-      A statement outside a `UnitOfWork` costs three more round trips, so work
-      issuing many belongs in one.
 ---
 
 Every table holding an organization's records has an `organization_id`, filled

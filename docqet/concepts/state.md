@@ -38,19 +38,20 @@ with each list cut down to its keys:
 
 ```json
 {
-  "docqet": "0.5",
+  "docqet": "0.8",
   "project": { "id": "hotel-bookings", "name": "Hotel Bookings" },
   "commit": "4f2c9e1",
   "indexedAt": "2026-11-18T15:04:00Z",
   "summary": {
     "capabilities": { "draft": 1, "prototype": 4, "alpha": 1, "beta": 2, "ga": 1 },
     "gaps": 4,
-    "tradeoffs": 3,
+    "tradeoffs": 4,
+    "decisions": 9,
     "findings": 0
   },
   "areas": [], "features": [], "personas": [], "problems": [], "constraints": [], "initiatives": [],
   "capabilities": [], "rules": [], "concepts": [], "mechanisms": [],
-  "components": [], "gaps": [], "tradeoffs": [], "findings": [],
+  "components": [], "gaps": [], "tradeoffs": [], "decisions": [], "findings": [],
   "rubric": {}
 }
 ```
@@ -64,26 +65,27 @@ with each list cut down to its keys:
   the repository's root, so a project reads the same wherever it is.
 - **`summary`**: how many areas, features, personas, problems, constraints and initiatives there
   are, capabilities per level with `draft` among them, how many rules, gaps,
-  tradeoffs, mechanisms, components and findings. This is the at-a-glance
+  tradeoffs, decisions, mechanisms, components and findings. This is the at-a-glance
   view.
 - **`areas`**: each of the project's area docs, with its `features`, those
-  that name it, worked out.
+  that name it, worked out, and the `tradeoffs` and `decisions` on it.
 - **`features`**: each with its `area`, as a reference, or `null`, its
-  `capabilities`, those that name it, worked out, and its `tradeoffs`.
+  `capabilities`, those that name it, worked out, and the `tradeoffs` and
+  `decisions` on it.
 - **`capabilities`**: each names its `feature`, as a reference, or `null`,
-  and lists its `gaps` and `tradeoffs`, by ID. Its `stability` can be
+  and lists the `gaps`, `tradeoffs` and `decisions` on it. Its `stability` can be
   `"draft"`. It lists the problems it `solves`, and its `personas`, those of
   the problems it solves, worked out.
 - **`personas`**: each with its `name`, `role` and `title`, `role` and
   `title` as `null` where it has none, the problems that name them, the
-  capabilities that serve them, the features those are in, and the
-  `initiatives` that name them, as references.
+  capabilities that serve them, the features those are in, the
+  `initiatives` that name them, as references, and the `decisions` on them.
 - **`problems`**: each with its ID, file, `name`, `description`, the
   `personas` it names, the capabilities that solve it, drafts
-  among them, and its body.
+  among them, the `decisions` on it, and its body.
 - **`constraints`**: each with its ID, file, `name`, `description`,
   `source`, or `null`, the rules that respect it, the mechanisms that
-  respect it, and its body. A rule and a mechanism each list
+  respect it, the `decisions` on it, and its body. A rule and a mechanism each list
   the constraints they `respect`.
 - **`initiatives`**: each with its ID, file, `name`, `description`, the
   `personas` it names, the capabilities that list it, the features those are
@@ -98,13 +100,11 @@ with each list cut down to its keys:
 - **Fields are named in camel case**, as the rest of `state.json` is:
   `confused-with` is `confusedWith`. A field the doc leaves out is there
   anyway, as `[]` for a list and `null` otherwise, such as a rule's `why` or
-  a persona's `image`. Each decision is its `topic`, or `null`, its
-  `question`, its `affects`, and its `impact`, `likelihood` and `reach`,
-  each `null` when it isn't rated. Each `confusedWith` is its `concept` or
-  `term`, the other `null`, and `summary`.
+  a persona's `image`. Each `confusedWith` is its `concept` or `term`, the
+  other `null`, and `summary`.
 - **`mechanisms`** and **`components`**: each with its ID, file, name,
-  `description`, `capabilities`, `meets`, its `gaps` and `tradeoffs` by ID,
-  its `decisions`, its `evidence`, and its body. A component's
+  `description`, `capabilities`, `meets`, the `gaps`, `tradeoffs` and
+  `decisions` on it, its `evidence`, and its body. A component's
   `capabilities` are as it lists them. A mechanism also has `applies`, and
   its `capabilities` are worked out: every capability the project declares,
   other than drafts, then every one its components list that isn't already
@@ -114,15 +114,19 @@ with each list cut down to its keys:
   also has `evidence`, with `verifies` and `implements` lists of each place's
   `file`, `line` and `text`, as [annotation](annotation.md) describes. Both
   are empty when it has none.
-- **`gaps`**: every gap from every doc, each with its ID, the references it
-  `affects` as written, its `impact`,
-  `likelihood` and `reach`, its `name` and `description`, and
-  `places`: where `docqet:gap` annotations mark it, in the same shape as
-  evidence.
-- **`tradeoffs`**: every tradeoff from every doc, each with its ID, the
-  outcomes it `affects`,
-  `name`, `description`, `benefit`, or `null` where it has none, `drawback`,
-  and `places`, from `docqet:tradeoff` annotations.
+- **The gaps, tradeoffs and decisions on a doc** are worked out from the
+  `on` of each, by ID, since the docs they're on never list them.
+- **`gaps`**: each gap doc, with its ID, file, `name`, `description`,
+  `kind`, the references it's `on` and `affects`, as written, its `impact`,
+  `likelihood` and `reach`, its `places`, where `docqet:gap` annotations mark
+  it, in the same shape as evidence, and its body.
+- **`tradeoffs`**: each tradeoff doc, with its ID, file, `name`,
+  `description`, `kind`, `on`, the outcomes it `affects`, `benefit`, or
+  `null` where it has none, `drawback`, its `places`, from `docqet:tradeoff`
+  annotations, and its body.
+- **`decisions`**: each decision doc, with its ID, file, `name`, `kind`,
+  `on`, `question`, `affects`, its `impact`, `likelihood` and `reach`, each
+  `null` when it isn't rated, and its body.
 - **`findings`**: everything the indexer found wrong (see
   [finding](finding.md)).
 - **`rubric`**: [the stability rubric](rubric.md) the project was

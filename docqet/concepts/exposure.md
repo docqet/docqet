@@ -43,7 +43,8 @@ reaching everyone, that breaks a claim its level makes: 4 × its level weight
 × its level's claim factor, from 1 on a Prototype to 1.5 on GA (see
 [risk](risk.md#how-its-worked-out)). A capability is exposed to the share of
 that of its riskiest gap or decision: its own, or one on its feature or
-area, or on what it's built on. The exposure of several is the average of
+area, on what it's built on, or, for a decision, on a persona it serves, a
+problem it solves or a constraint that bears on it. The exposure of several is the average of
 each started capability's, weighted by its level weight, as in
 [maturity](maturity.md), so exposure on GA counts for more than on a
 Prototype:

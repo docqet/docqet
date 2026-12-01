@@ -105,8 +105,6 @@ paths:
     $ref: "./paths/products/capabilities.yml"
   /products/{product}/capabilities/{id}:
     $ref: "./paths/products/capability.yml"
-  /products/{product}/capabilities/{id}/gaps/{key}:
-    $ref: "./paths/products/capability-gap.yml"
   /products/{product}/rules:
     $ref: "./paths/products/rules.yml"
   /products/{product}/rules/{id}:
@@ -135,24 +133,26 @@ paths:
     $ref: "./paths/products/mechanisms.yml"
   /products/{product}/mechanisms/{id}:
     $ref: "./paths/products/mechanism.yml"
-  /products/{product}/mechanisms/{id}/gaps/{key}:
-    $ref: "./paths/products/mechanism-gap.yml"
   /products/{product}/components:
     $ref: "./paths/products/components.yml"
   /products/{product}/components/{id}:
     $ref: "./paths/products/component.yml"
-  /products/{product}/components/{id}/gaps/{key}:
-    $ref: "./paths/products/component-gap.yml"
   /products/{product}/archetypes:
     $ref: "./paths/products/archetypes.yml"
   /products/{product}/archetypes/{id}:
     $ref: "./paths/products/archetype.yml"
   /products/{product}/gaps:
     $ref: "./paths/products/gaps.yml"
+  /products/{product}/gaps/{id}:
+    $ref: "./paths/products/gap.yml"
   /products/{product}/tradeoffs:
     $ref: "./paths/products/tradeoffs.yml"
+  /products/{product}/tradeoffs/{id}:
+    $ref: "./paths/products/tradeoff.yml"
   /products/{product}/decisions:
     $ref: "./paths/products/decisions.yml"
+  /products/{product}/decisions/{id}:
+    $ref: "./paths/products/decision.yml"
   /products/{product}/findings:
     $ref: "./paths/products/findings.yml"
   /products/{product}/search:

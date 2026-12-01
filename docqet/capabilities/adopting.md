@@ -10,25 +10,6 @@ stability: prototype
 within: feature:working-with-agents
 solves: [problem:no-record-of-what-it-was-for, problem:agents-guess-intention]
 follows: [rule:inferred-intent-needs-a-person]
-gaps:
-  - id: inferred-intention-unmarked
-    name: Inferred intention has no marker
-    impact: inconvenient
-    likelihood: certain
-    reach: some
-    description: >-
-      There's no way to mark intention an agent worked out from code as
-      unconfirmed, so the kit has agents propose it, and write it only once a
-      person confirms it.
-decisions:
-  - id: unconfirmed-intention
-    topic: Unconfirmed intention
-    question: >-
-      How is intention an agent worked out from existing code marked, so it
-      isn't counted as declared until a person confirms it? It isn't a draft
-      capability, which a person has declared and nobody has started.
-    affects:
-      - capability:adopting#inferred-intention-unmarked
 ---
 
 Agents do it with the kit's

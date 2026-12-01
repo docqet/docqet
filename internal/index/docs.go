@@ -17,35 +17,46 @@ import (
 // frontmatter is every field any doc type can have, as written. Which fields
 // a type reads is decided as each entry is built; check validates them.
 type frontmatter struct {
-	Docqet       string         `yaml:"docqet"`
-	ID           string         `yaml:"id"`
-	Name         string         `yaml:"name"`
-	Description  string         `yaml:"description"`
-	Within       *string        `yaml:"within"`
-	Is           *string        `yaml:"is"`
-	Stability    string         `yaml:"stability"`
-	Applies      string         `yaml:"applies"`
-	Why          *string        `yaml:"why"`
-	Source       *string        `yaml:"source"`
-	Role         *string        `yaml:"role"`
-	Title        *string        `yaml:"title"`
-	Image        *string        `yaml:"image"`
-	Serves       []string       `yaml:"serves"`
-	Solves       []string       `yaml:"solves"`
-	SubjectTo    []string       `yaml:"subject-to"`
-	Respects     []string       `yaml:"respects"`
-	FeltBy       []string       `yaml:"felt-by"`
-	For          []string       `yaml:"for"`
-	IncludedIn   []string       `yaml:"included-in"`
-	Follows      []string       `yaml:"follows"`
-	Uses         []string       `yaml:"uses"`
-	Meets        []string       `yaml:"meets"`
-	ConfusedWith []confusion    `yaml:"confused-with"`
-	Gaps         []gap          `yaml:"gaps"`
-	Tradeoffs    []tradeoff     `yaml:"tradeoffs"`
-	Decisions    []decision     `yaml:"decisions"`
-	line         map[string]int // each field's line in the file
-	entryLines   map[string]int // each gap's, tradeoff's and decision's line, by key
+	Docqet       string      `yaml:"docqet"`
+	ID           string      `yaml:"id"`
+	Name         string      `yaml:"name"`
+	Description  string      `yaml:"description"`
+	Within       *string     `yaml:"within"`
+	Is           *string     `yaml:"is"`
+	Stability    string      `yaml:"stability"`
+	Applies      string      `yaml:"applies"`
+	Why          *string     `yaml:"why"`
+	Source       *string     `yaml:"source"`
+	Role         *string     `yaml:"role"`
+	Title        *string     `yaml:"title"`
+	Image        *string     `yaml:"image"`
+	Serves       []string    `yaml:"serves"`
+	Solves       []string    `yaml:"solves"`
+	SubjectTo    []string    `yaml:"subject-to"`
+	Respects     []string    `yaml:"respects"`
+	FeltBy       []string    `yaml:"felt-by"`
+	For          []string    `yaml:"for"`
+	IncludedIn   []string    `yaml:"included-in"`
+	Follows      []string    `yaml:"follows"`
+	Uses         []string    `yaml:"uses"`
+	Meets        []string    `yaml:"meets"`
+	ConfusedWith []confusion `yaml:"confused-with"`
+	Kind         string      `yaml:"kind"`
+	On           []string    `yaml:"on"`
+	Affects      []string    `yaml:"affects"`
+	Impact       *string     `yaml:"impact"`
+	Likelihood   *string     `yaml:"likelihood"`
+	Reach        *string     `yaml:"reach"`
+	Question     string      `yaml:"question"`
+	Benefit      *string     `yaml:"benefit"`
+	Drawback     string      `yaml:"drawback"`
+	// Gaps, Tradeoffs and Decisions are the old embedded form, still read for
+	// old commits: see legacy.
+	Gaps       []gap          `yaml:"gaps"`
+	Tradeoffs  []tradeoff     `yaml:"tradeoffs"`
+	Decisions  []decision     `yaml:"decisions"`
+	line       map[string]int // each field's line in the file
+	entryLines map[string]int // each embedded gap's, tradeoff's and decision's line, by key
 }
 
 type confusion struct {
@@ -159,14 +170,14 @@ func readDoc(file string, data []byte) (d *doc, isDoc bool, findings []state.Fin
 	switch {
 	case !isDocType(fm.Docqet):
 		return nil, true, append(findings, fileFinding(state.InvalidFrontmatter, file, fm.line["docqet"],
-			fmt.Sprintf("docqet is %q, which isn't a doc type: it's one of area, feature, capability, rule, concept, persona, problem, constraint, initiative, mechanism, component or archetype", fm.Docqet)))
+			fmt.Sprintf("docqet is %q, which isn't a doc type: it's one of area, feature, capability, rule, concept, persona, problem, constraint, initiative, mechanism, component, archetype, gap, tradeoff or decision", fm.Docqet)))
 	case fm.ID == "":
 		return nil, true, append(findings, fileFinding(state.InvalidFrontmatter, file, fm.line["docqet"], "A doc needs an id."))
 	}
 	findings = append(findings, unknownFields(file, fm.Docqet, &node, at)...)
 
-	// Gaps, tradeoffs and decisions need a key to be one: without one, there's nothing to
-	// call them by.
+	// Embedded gaps, tradeoffs and decisions need a key to be read: without
+	// one, there's nothing to call them by.
 	gaps := fm.Gaps[:0:0]
 	for _, g := range fm.Gaps {
 		if g.ID == "" {
@@ -244,18 +255,32 @@ func fileFinding(typ, file string, line int, msg string) state.Finding {
 // Each link field reads as a sentence from the doc that writes it: a
 // capability is within a feature, solves a problem and follows a rule.
 var fieldsOf = map[string][]string{
-	state.TypeArea:       {"docqet", "id", "name", "description", "decisions"},
-	state.TypeFeature:    {"docqet", "id", "name", "description", "within", "tradeoffs", "decisions"},
-	state.TypeCapability: {"docqet", "id", "name", "description", "stability", "within", "solves", "included-in", "follows", "respects", "uses", "gaps", "tradeoffs", "decisions"},
+	state.TypeArea:       {"docqet", "id", "name", "description"},
+	state.TypeFeature:    {"docqet", "id", "name", "description", "within"},
+	state.TypeCapability: {"docqet", "id", "name", "description", "stability", "within", "solves", "included-in", "follows", "respects", "uses"},
 	state.TypeRule:       {"docqet", "id", "name", "uses", "respects", "why"},
 	state.TypeConcept:    {"docqet", "id", "name", "description", "confused-with"},
 	state.TypePersona:    {"docqet", "id", "name", "description", "role", "title", "image"},
 	state.TypeProblem:    {"docqet", "id", "name", "description", "felt-by", "subject-to"},
 	state.TypeConstraint: {"docqet", "id", "name", "description", "source", "applies"},
 	state.TypeInitiative: {"docqet", "id", "name", "description", "for"},
-	state.TypeMechanism:  {"docqet", "id", "name", "description", "applies", "respects", "meets", "gaps", "tradeoffs", "decisions"},
-	state.TypeComponent:  {"docqet", "id", "name", "description", "within", "is", "serves", "respects", "meets", "gaps", "tradeoffs", "decisions"},
+	state.TypeMechanism:  {"docqet", "id", "name", "description", "applies", "respects", "meets"},
+	state.TypeComponent:  {"docqet", "id", "name", "description", "within", "is", "serves", "respects", "meets"},
 	state.TypeArchetype:  {"docqet", "id", "name", "description"},
+	state.TypeGap:        {"docqet", "id", "name", "kind", "on", "affects", "impact", "likelihood", "reach", "description"},
+	state.TypeTradeoff:   {"docqet", "id", "name", "kind", "on", "affects", "description", "benefit", "drawback"},
+	state.TypeDecision:   {"docqet", "id", "name", "kind", "on", "affects", "impact", "likelihood", "reach", "question"},
+}
+
+// embedded is the fields a doc once held its gaps, tradeoffs and decisions
+// in, by type. They're still read, for old commits, each as the doc it
+// became, with a finding saying to write it as a doc of its own.
+var embedded = map[string][]string{
+	state.TypeArea:       {"decisions"},
+	state.TypeFeature:    {"tradeoffs", "decisions"},
+	state.TypeCapability: {"gaps", "tradeoffs", "decisions"},
+	state.TypeMechanism:  {"gaps", "tradeoffs", "decisions"},
+	state.TypeComponent:  {"gaps", "tradeoffs", "decisions"},
 }
 
 // movedFields says where a field went, for fields a type used to have, as
@@ -289,7 +314,7 @@ func unknownFields(file, typ string, node *yaml.Node, at func(int) int) []state.
 	m := node.Content[0]
 	for i := 0; i+1 < len(m.Content); i += 2 {
 		key := m.Content[i]
-		if slices.Contains(fields, key.Value) {
+		if slices.Contains(fields, key.Value) || slices.Contains(embedded[typ], key.Value) {
 			continue
 		}
 		msg := fmt.Sprintf("%s isn't a field a %s has: it has %s", key.Value, typ, strings.Join(fields, ", "))
@@ -306,7 +331,8 @@ func unknownFields(file, typ string, node *yaml.Node, at func(int) int) []state.
 func isDocType(t string) bool {
 	switch t {
 	case state.TypeArea, state.TypeFeature, state.TypeCapability, state.TypeRule, state.TypeConcept,
-		state.TypePersona, state.TypeProblem, state.TypeConstraint, state.TypeInitiative, state.TypeMechanism, state.TypeComponent, state.TypeArchetype:
+		state.TypePersona, state.TypeProblem, state.TypeConstraint, state.TypeInitiative, state.TypeMechanism, state.TypeComponent, state.TypeArchetype,
+		state.TypeGap, state.TypeTradeoff, state.TypeDecision:
 		return true
 	}
 	return false
@@ -316,17 +342,6 @@ func isDocType(t string) bool {
 func trimBody(body string) string {
 	body = strings.TrimLeft(body, "\n")
 	return strings.TrimRight(body, " \t\n")
-}
-
-func decisions(ds []decision) []state.Decision {
-	out := make([]state.Decision, 0, len(ds))
-	for _, d := range ds {
-		out = append(out, state.Decision{
-			ID: d.ID, Topic: d.Topic, Question: strings.TrimSpace(d.Question), Affects: list(d.Affects),
-			Impact: d.Impact, Likelihood: d.Likelihood, Reach: d.Reach,
-		})
-	}
-	return out
 }
 
 // list is l, never nil, so it's [] in JSON.
@@ -339,21 +354,4 @@ func list[T any](l []T) []T {
 
 func evidence() state.Evidence {
 	return state.Evidence{Implements: []state.Place{}, Verifies: []state.Place{}}
-}
-
-// entryRefs is each gap's or tradeoff's ID on the doc ref.
-func gapRefs(ref string, gs []gap) []string {
-	out := make([]string, 0, len(gs))
-	for _, g := range gs {
-		out = append(out, ref+"#"+g.ID)
-	}
-	return out
-}
-
-func tradeoffRefs(ref string, ts []tradeoff) []string {
-	out := make([]string, 0, len(ts))
-	for _, t := range ts {
-		out = append(out, ref+"#"+t.ID)
-	}
-	return out
 }

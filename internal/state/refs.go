@@ -5,9 +5,10 @@ import (
 	"strings"
 )
 
-// Ref is a reference, parsed: <type>:<id>, with #<key> for a gap or tradeoff
-// on a doc. Domain is an @<domain> written after the ID, as rules and
-// concepts once were, so a reader can say docs have no domain now.
+// Ref is a reference, parsed: <type>:<id>. Domain is an @<domain> written
+// after the ID, as rules and concepts once were, and Key a #<key>, as gaps,
+// tradeoffs and decisions once were on the doc they were about, so a reader
+// can say what to write now.
 type Ref struct {
 	Type   string
 	ID     string
@@ -58,6 +59,9 @@ const (
 	TypeMechanism  = "mechanism"
 	TypeComponent  = "component"
 	TypeArchetype  = "archetype"
+	TypeGap        = "gap"
+	TypeTradeoff   = "tradeoff"
+	TypeDecision   = "decision"
 )
 
 // Stability levels, in order, after draft.

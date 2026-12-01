@@ -29,11 +29,13 @@ Something that works across the whole project, such as deployment, is a
 [mechanism](mechanism.md) instead.
 
 A component is a technical doc, as a mechanism is: it lists the capabilities
-that rely on it, and holds its technical [gaps](gap.md), [tradeoffs](tradeoff.md) and
-[open decisions](open-decision.md), and any outcomes from the
-[stability rubric](rubric.md) it meets. What it holds, and what it leaves to
-the code, is in [how it's built](../areas/authoring.md#how-its-built). Most parts of the
-code need none.
+that rely on it, and the outcomes from the
+[stability rubric](rubric.md) it meets. Technical [gaps](gap.md),
+[tradeoffs](tradeoff.md) and [open decisions](open-decision.md) can be on
+it, each a doc of its own that names it in `on`. What it holds, and what it
+leaves to the code, is in
+[how it's built](../areas/authoring.md#how-its-built). Most parts of the code
+need none.
 
 ## Big components and their parts
 
@@ -60,9 +62,8 @@ component, and its indexer and checker are components within it.
 ## How it's written
 
 A component is a doc whose `docqet` is `component`. Its frontmatter, in order, is `docqet`, `id`, `name`, `description`,
-`within`, `is`, `serves`, `respects`, `meets`, `gaps`, `tradeoffs` and
-`decisions`. Its
-body is how it works, as a mechanism's is.
+`within`, `is`, `serves`, `respects` and `meets`. Its body is how it works,
+as a mechanism's is.
 
 - **`within`**, optional, names the one bigger component it's part of:
   `within: component:server`. A component within itself, through its parts,
@@ -78,7 +79,12 @@ body is how it works, as a mechanism's is.
 - **It names no code**, as a mechanism doesn't: its entry points say
   `docqet:implements component:bookings`.
 
-[`bookings.md`](../../examples/hotel-bookings/docqet/components/bookings.md):
+[`bookings.md`](../../examples/hotel-bookings/docqet/components/bookings.md),
+with the gap
+[`clashes-logged-as-unknown`](../../examples/hotel-bookings/docqet/gaps/clashes-logged-as-unknown.md)
+and the tradeoff
+[`constraint-not-lock`](../../examples/hotel-bookings/docqet/tradeoffs/constraint-not-lock.md)
+on it:
 
 ```markdown
 ---
@@ -88,34 +94,7 @@ name: Bookings
 description: >-
   Where a room is held for a stay, and where no double-booking is enforced.
 serves: [capability:room-booking, capability:group-bookings, capability:check-in]
-gaps:
-  - id: clashes-logged-as-unknown
-    name: Booking clashes logged as unknown errors
-    affects:
-      - outcome:observability/beta/hears-of-errors
-    impact: inconvenient
-    likelihood: possible
-    reach: all
-    description: >-
-      `saveBooking` passes every database error up as it is, so a clash that
-      only the exclusion constraint caught is logged as an unknown failure,
-      not as a double booking that was refused. That happens when two bookings
-      for the same room arrive at once.
-tradeoffs:
-  - id: constraint-not-lock
-    name: Database constraint, not an app lock
-    impact: inconvenient
-    likelihood: unlikely
-    description: >-
-      The database refuses overlapping bookings with an exclusion
-      constraint, rather than the app locking the room while it checks.
-    benefit: >-
-      No two bookings can overlap, however they arrive at once, without the
-      app having to get locking right. The check in the app is only there to
-      give clerks a clear message first.
-    drawback: >-
-      Bookings need Postgres with `btree_gist`, so they can't move to a
-      database without it.
+respects: [constraint:one-stay-a-room-a-night]
 ---
 
 The app checks the room is free (`assertRoomFree`) so it can tell the clerk

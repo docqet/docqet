@@ -2,7 +2,6 @@ package http
 
 import (
 	"slices"
-	"strings"
 
 	"github.com/docqet/docqet/internal/combine"
 	"github.com/docqet/docqet/internal/derive"
@@ -65,7 +64,7 @@ func newExposureResource(p *combine.Product, e derive.Exposure) ExposureResource
 			to.Gap = &x.Gap.ID
 		}
 		if x.Decision != nil {
-			d := newHeldDecisionResource(p, *x.Decision)
+			d := newDecisionResource(p, x.Decision)
 			to.Decision = &d
 		}
 		r.ExposedTo[i] = to
@@ -105,34 +104,29 @@ func newDecisionSpreadResource(s derive.DecisionSpread) DecisionSpreadResource {
 	return r
 }
 
-func newDecisionResource(d state.Decision) DecisionResource {
-	return DecisionResource{
-		ID: d.ID, Topic: d.Topic, Question: d.Question, Affects: list(d.Affects),
-		Impact: d.Impact, Likelihood: d.Likelihood, Reach: d.Reach,
+func newDecisionResource(p *combine.Product, d *combine.Decision) DecisionResource {
+	r := DecisionResource{
+		DocResource: newDocResource(d.Doc),
+		Kind:        d.Kind,
+		On:          list(d.On),
+		Question:    d.Question,
+		Affects:     list(d.Affects),
+		Impact:      d.Impact,
+		Likelihood:  d.Likelihood,
+		Reach:       d.Reach,
+		Affected:    newAffectedResources(p, d.Affects),
 	}
-}
-
-func newDecisionResources(ds []state.Decision) []DecisionResource {
-	out := make([]DecisionResource, len(ds))
-	for i, d := range ds {
-		out[i] = newDecisionResource(d)
-	}
-	return out
-}
-
-func newHeldDecisionResource(p *combine.Product, h derive.HeldDecision) HeldDecisionResource {
-	r := HeldDecisionResource{DecisionResource: newDecisionResource(h.Decision), On: state.DocRef(h.Kind, h.Doc.ID)}
-	if risk := derive.DecisionRiskOf(p, h); risk != nil {
+	if risk := derive.DecisionRiskOf(p, d); risk != nil {
 		res := newRiskResource(*risk)
 		r.Risk = &res
 	}
 	return r
 }
 
-func newHeldDecisionResources(p *combine.Product, hs []derive.HeldDecision) []HeldDecisionResource {
-	out := make([]HeldDecisionResource, len(hs))
-	for i, h := range hs {
-		out[i] = newHeldDecisionResource(p, h)
+func newDecisionResources(p *combine.Product, ds []*combine.Decision) []DecisionResource {
+	out := make([]DecisionResource, len(ds))
+	for i, d := range ds {
+		out[i] = newDecisionResource(p, d)
 	}
 	return out
 }
@@ -202,7 +196,7 @@ func newStepResource(p *combine.Product, s derive.Step) StepResource {
 		r.Gap = &s.Gap.ID
 	}
 	if s.Decision != nil {
-		d := newHeldDecisionResource(p, *s.Decision)
+		d := newDecisionResource(p, s.Decision)
 		r.Decision = &d
 	}
 	if s.Band != nil {
@@ -249,9 +243,6 @@ func newDocResource(d combine.Doc) DocResource {
 			Role:        f.Role,
 			Title:       f.Title,
 			Why:         f.Why,
-		}
-		if len(f.Decisions) > 0 {
-			c.Decisions = newDecisionResources(f.Decisions)
 		}
 		for _, cw := range f.ConfusedWith {
 			c.ConfusedWith = append(c.ConfusedWith, ConfusionResource{Concept: cw.Concept, Term: cw.Term, Summary: cw.Summary})
@@ -346,6 +337,8 @@ func newAreaResource(p *combine.Product, a *combine.Area) AreaResource {
 		DocResource:  newDocResource(a.Doc),
 		Features:     list(a.Features),
 		Capabilities: capabilityIDs(caps),
+		Tradeoffs:    list(a.Tradeoffs),
+		Decisions:    list(a.Decisions),
 		Maturity:     newMaturityResource(derive.AreaMaturity(p, a)),
 		Readiness:    newReadinessResource(p, readiness),
 		Exposure:     newExposureResource(p, readiness.Exposure),
@@ -359,6 +352,7 @@ func newFeatureResource(p *combine.Product, f *combine.Feature) FeatureResource 
 		Area:         f.Area,
 		Capabilities: list(f.Capabilities),
 		Tradeoffs:    list(f.Tradeoffs),
+		Decisions:    list(f.Decisions),
 		Maturity:     newMaturityResource(derive.FeatureMaturity(p, f)),
 		Readiness:    newReadinessResource(p, readiness),
 		Exposure:     newExposureResource(p, readiness.Exposure),
@@ -382,6 +376,7 @@ func newCapabilityResource(p *combine.Product, c *combine.Capability) Capability
 		Concepts:    list(c.Concepts),
 		Gaps:        list(c.Gaps),
 		Tradeoffs:   list(c.Tradeoffs),
+		Decisions:   list(c.Decisions),
 		BuiltBy:     list(c.BuiltBy),
 		Archetypes:  list(c.Archetypes),
 		Evidence:    newEvidenceResource(c.Evidence),
@@ -389,7 +384,7 @@ func newCapabilityResource(p *combine.Product, c *combine.Capability) Capability
 		Exposure:    newExposureResource(p, readiness.Exposure),
 		Risk:        newRiskSummaryResource(derive.RiskAcross(p, derive.GapsOn(p, c), one)),
 		Open: OpenResource{
-			Decisions: newDecisionResources(open.Decisions),
+			Decisions: newDecisionResources(p, open.Decisions),
 			Gaps:      gapIDs(open.Gaps),
 			Technical: make([]TechnicalGapResource, len(open.Technical)),
 		},
@@ -416,7 +411,7 @@ func newCapabilityResource(p *combine.Product, c *combine.Capability) Capability
 					Standing:  string(s.Standing),
 					Gaps:      gapIDs(s.Gaps),
 					Tradeoffs: ids(s.Tradeoffs, func(t *combine.Tradeoff) string { return t.ID }),
-					Decisions: newDecisionResources(s.Decisions),
+					Decisions: newDecisionResources(p, s.Decisions),
 					By:        ids(s.By, func(t *combine.Technical) string { return state.DocRef(t.Kind, t.ID) }),
 				})
 			}
@@ -461,6 +456,7 @@ func newPersonaResource(p *combine.Product, persona *combine.Persona) PersonaRes
 		Capabilities: list(persona.Capabilities),
 		Features:     list(persona.Features),
 		Initiatives:  list(persona.Initiatives),
+		Decisions:    list(persona.Decisions),
 		Maturity:     newMaturityResource(derive.CapabilitiesMaturity(caps)),
 		Readiness:    newReadinessResource(p, readiness),
 		Exposure:     newExposureResource(p, readiness.Exposure),
@@ -474,6 +470,7 @@ func newProblemResource(p *combine.Product, problem *combine.Problem) ProblemRes
 		DocResource:  newDocResource(problem.Doc),
 		Personas:     list(problem.Personas),
 		Capabilities: list(problem.Capabilities),
+		Decisions:    list(problem.Decisions),
 		Constraints:  constraintsOn(p, problem),
 		Maturity:     newMaturityResource(derive.CapabilitiesMaturity(caps)),
 		Readiness:    newReadinessResource(p, readiness),
@@ -504,6 +501,7 @@ func newConstraintResource(p *combine.Product, cn *combine.Constraint) Constrain
 		RespectedBy: list(slices.Concat(prefixed(state.TypeRule, cn.Rules), prefixed(state.TypeCapability, cn.Capabilities),
 			prefixed(state.TypeMechanism, cn.Mechanisms), prefixed(state.TypeComponent, cn.Components))),
 		Gaps:         list(cn.Gaps),
+		Decisions:    list(cn.Decisions),
 		Evidence:     newEvidenceResource(cn.Evidence),
 		Rules:        list(cn.Rules),
 		Mechanisms:   list(cn.Mechanisms),
@@ -548,6 +546,7 @@ func newTechnicalResource(p *combine.Product, t *combine.Technical) TechnicalRes
 		Meets:        list(t.Meets),
 		Gaps:         list(t.Gaps),
 		Tradeoffs:    list(t.Tradeoffs),
+		Decisions:    list(t.Decisions),
 		Evidence:     newEvidenceResource(t.Evidence),
 		Risk:         newRiskSummaryResource(derive.RiskAcross(p, gaps, nil)),
 	}
@@ -565,13 +564,6 @@ func newArchetypeResource(a *combine.Archetype) ArchetypeResource {
 	return ArchetypeResource{DocResource: newDocResource(a.Doc), Components: list(a.Components), Capabilities: list(a.Capabilities)}
 }
 
-// subjectOf is the doc a gap or tradeoff is on, as a reference: its ID
-// before #.
-func subjectOf(id string) string {
-	subject, _, _ := strings.Cut(id, "#")
-	return subject
-}
-
 func newAffectedResources(p *combine.Product, affects []string) []AffectedResource {
 	found := derive.AffectedBy(p, affects)
 	out := make([]AffectedResource, len(found))
@@ -582,10 +574,12 @@ func newAffectedResources(p *combine.Product, affects []string) []AffectedResour
 			r.Ref, r.Quality = a.Outcome.ID, &a.Quality.ID
 		case derive.AffectsRule:
 			r.Ref = state.DocRef(state.TypeRule, a.Rule.ID)
+		case derive.AffectsConstraint:
+			r.Ref = state.DocRef(state.TypeConstraint, a.Constraint.ID)
 		case derive.AffectsGap:
-			r.Ref = a.Gap.ID
+			r.Ref = derive.GapRef(a.Gap)
 		case derive.AffectsTradeoff:
-			r.Ref = a.Tradeoff.ID
+			r.Ref = derive.TradeoffRef(a.Tradeoff)
 		}
 		out[i] = r
 	}
@@ -597,19 +591,17 @@ func newAffectedResources(p *combine.Product, affects []string) []AffectedResour
 func newGapResource(p *combine.Product, g *combine.Gap, within *derive.Scored) GapResource {
 	risk := derive.RiskOf(p, g)
 	r := GapResource{
-		ID:          g.ID,
-		Subject:     subjectOf(g.ID),
-		Project:     g.Project,
+		DocResource: newDocResource(g.Doc),
+		Kind:        g.Kind,
+		On:          list(g.On),
 		Affects:     list(g.Affects),
 		Impact:      g.Impact,
 		Likelihood:  g.Likelihood,
 		Reach:       g.Reach,
-		Name:        g.Name,
-		Description: g.Description,
 		Places:      newPlaceResources(g.Places),
 		Risk:        newRiskResource(risk),
 		Affected:    newAffectedResources(p, g.Affects),
-		Decisions:   newHeldDecisionResources(p, derive.DecisionsAffecting(p, g.ID)),
+		Decisions:   newDecisionResources(p, derive.DecisionsAffecting(p, derive.GapRef(g))),
 	}
 	if within != nil {
 		s := newScoredGapResource(*within)
@@ -648,17 +640,15 @@ func newRiskResource(risk derive.Risk) RiskResource {
 
 func newTradeoffResource(p *combine.Product, t *combine.Tradeoff) TradeoffResource {
 	return TradeoffResource{
-		ID:          t.ID,
-		Subject:     subjectOf(t.ID),
-		Project:     t.Project,
+		DocResource: newDocResource(t.Doc),
+		Kind:        t.Kind,
+		On:          list(t.On),
 		Affects:     list(t.Affects),
-		Name:        t.Name,
-		Description: t.Description,
 		Benefit:     t.Benefit,
 		Drawback:    t.Drawback,
 		Places:      newPlaceResources(t.Places),
 		Affected:    newAffectedResources(p, t.Affects),
-		Decisions:   newHeldDecisionResources(p, derive.DecisionsAffecting(p, t.ID)),
+		Decisions:   newDecisionResources(p, derive.DecisionsAffecting(p, derive.TradeoffRef(t))),
 	}
 }
 
