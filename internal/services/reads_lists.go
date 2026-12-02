@@ -115,6 +115,7 @@ type SearchResult struct {
 // order. Every project's contribution counts, and a rule's why, a concept's
 // confusions, a tradeoff's drawback and benefit and a decision's question
 // count as body.
+// docqet:implements capability:search-the-docs
 func (v *View) Search(q string) []SearchResult {
 	q = strings.ToLower(q)
 	byMatch := map[string][]SearchResult{}

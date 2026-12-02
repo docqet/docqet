@@ -7,7 +7,7 @@ description: >-
   each endpoint's stability.
 within: component:server
 serves:
-  - capability:api-reference
+  - capability:read-the-api-reference
 ---
 
 How it works is in [API docs](../../docs/architecture/api-docs.md).

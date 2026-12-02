@@ -1,4 +1,4 @@
-// docqet:implements capability:open-decisions component:decisions-page
+// docqet:implements capability:view-decisions component:decisions-page
 import { LeftLabel } from "../../components/left/LeftMark";
 import { plainText } from "../../components/markdown/Markdown";
 import { VERDICT_NAMES } from "../../components/risk/RiskScore";

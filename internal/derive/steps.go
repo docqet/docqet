@@ -152,7 +152,7 @@ func promoteSeveral(p *combine.Product, parts []capabilityShare, base figures, i
 // anywhere raises nothing yet, and an unrated decision never does.
 // Promoting, closing or answering several at once is worked out with the
 // parts, in rolledUp.
-// docqet:implements capability:steps
+// docqet:implements capability:find-the-next-step
 func stepsOf(p *combine.Product, parts []capabilityShare, base figures) []Step {
 	var out []Step
 	add := func(i Step, changed []capabilityShare) {

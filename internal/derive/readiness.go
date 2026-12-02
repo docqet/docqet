@@ -47,7 +47,7 @@ type Readiness struct {
 // exposure, maturity × (1 − exposure), with what would raise it, and the
 // drafts, not started, which never count. by is what its areas are: the
 // parts one level below what it's of.
-// docqet:implements capability:readiness
+// docqet:implements capability:view-readiness
 func ReadinessOf(p *combine.Product, capabilities []*combine.Capability, by Grouping) Readiness {
 	return ReadinessIn(p, capabilities, nil, by)
 }
@@ -58,7 +58,7 @@ func ReadinessOf(p *combine.Product, capabilities []*combine.Capability, by Grou
 // all, so what each step adds reads the same as it did one level up, but
 // its steps are only those that change something among in, and its parts
 // one level below them, as by says. With in nil, it looks into them all.
-// docqet:implements capability:readiness capability:steps
+// docqet:implements capability:view-readiness capability:find-the-next-step
 func ReadinessIn(p *combine.Product, capabilities, in []*combine.Capability, by Grouping) Readiness {
 	var gaps []*combine.Gap
 	seen := map[*combine.Gap]bool{}

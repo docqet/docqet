@@ -4,8 +4,15 @@ id: trailer
 name: Trailer
 description: >-
   A line at the end of a commit message that says what something the commit
-  removed became, so history can follow it.
+  removed became, so history can follow it. Planned: nothing reads trailers
+  yet.
 ---
+
+> **Planned.** Trailers are for following how a project's docs change over
+> time, which is the draft capability
+> [changes](../capabilities/view-doc-changes.md), outside the
+> [MVP](../initiatives/mvp.md). Nothing in Docqet reads or checks them yet,
+> so nobody needs to write them. This doc says what they'll be.
 
 How a project's docs changed is worked out by comparing its
 [state](state.md) at one commit with its state at the next. A reference
@@ -85,8 +92,8 @@ git commit --trailer "Docqet-Became: capability:early-arrival -> capability:earl
 git log --format="%h %(trailers:key=Docqet-Became,valueonly)"
 ```
 
-`docqet rename` prints the `--trailer` argument for its rename, ready to pass
-to `git commit`.
+Once [renaming](../capabilities/rename-a-doc.md) is built, it will print the
+`--trailer` argument for its rename, ready to pass to `git commit`.
 
 ## When one is needed
 
@@ -154,9 +161,9 @@ work the same way.
 
 ## Findings
 
-Trailers are checked over a range of commits, such as a branch before it
-merges, rather than in a project's state, since they're in commit messages
-and not in files:
+Once they're read, trailers will be checked over a range of commits, such as
+a branch before it merges, rather than in a project's state, since they're in
+commit messages and not in files:
 
 | Type | Raised when |
 | --- | --- |

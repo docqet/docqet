@@ -3,7 +3,7 @@ docqet: gap
 id: no-product-reads
 name: No reads across a product's projects
 kind: product
-on: [capability:agent-guidance]
+on: [capability:guide-an-agent]
 impact: inconvenient
 likelihood: expected
 reach: some

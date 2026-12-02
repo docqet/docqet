@@ -1,4 +1,4 @@
-// docqet:implements capability:open-gaps capability:open-decisions
+// docqet:implements capability:view-gaps capability:view-decisions
 import Box from "@mui/material/Box";
 import { InitiativeIcon } from "./shell/Scope";
 import { NAMES } from "./names";

@@ -75,7 +75,7 @@ func (h *ProductsHandler) RegisterRoutes(r chi.Router) {
 }
 
 // ListProducts lists every product, each with every project of its own.
-// docqet:implements capability:product-view
+// docqet:implements capability:view-a-product
 func (h *ProductsHandler) ListProducts(w http.ResponseWriter, r *http.Request) {
 	summaries, err := h.reads.Products(r.Context())
 	if err != nil {
@@ -95,7 +95,7 @@ func (h *ProductsHandler) ListProducts(w http.ResponseWriter, r *http.Request) {
 }
 
 // GetProduct returns a product.
-// docqet:implements capability:overview
+// docqet:implements capability:view-problems-at-a-glance
 func (h *ProductsHandler) GetProduct(w http.ResponseWriter, r *http.Request) {
 	if v, ok := h.view(w, r); ok {
 		render.JSON(w, r, newProductResource(v))
@@ -105,7 +105,7 @@ func (h *ProductsHandler) GetProduct(w http.ResponseWriter, r *http.Request) {
 // GetStatus returns the product at a glance, or the figures of what a ?for=
 // names. With ?in=, its steps are those of one of its parts, such as a
 // feature of a persona's, while its figures stay its own.
-// docqet:implements capability:overview capability:readiness capability:steps
+// docqet:implements capability:view-problems-at-a-glance capability:view-readiness capability:find-the-next-step
 func (h *ProductsHandler) GetStatus(w http.ResponseWriter, r *http.Request) {
 	v, ok := h.view(w, r)
 	if !ok {
@@ -151,7 +151,7 @@ func groupingFor(refs string) derive.Grouping {
 }
 
 // ListProjects lists the product's projects showing.
-// docqet:implements capability:product-view
+// docqet:implements capability:view-a-product
 func (h *ProductsHandler) ListProjects(w http.ResponseWriter, r *http.Request) {
 	v, ok := h.view(w, r)
 	if !ok {
@@ -165,7 +165,7 @@ func (h *ProductsHandler) ListProjects(w http.ResponseWriter, r *http.Request) {
 }
 
 // GetRubric returns the product's rubric, empty when it has none.
-// docqet:implements capability:rubric
+// docqet:implements capability:view-the-rubric
 func (h *ProductsHandler) GetRubric(w http.ResponseWriter, r *http.Request) {
 	v, ok := h.view(w, r)
 	if !ok {
@@ -179,7 +179,7 @@ func (h *ProductsHandler) GetRubric(w http.ResponseWriter, r *http.Request) {
 }
 
 // ListAreas lists the areas showing.
-// docqet:implements capability:overview
+// docqet:implements capability:view-problems-at-a-glance
 func (h *ProductsHandler) ListAreas(w http.ResponseWriter, r *http.Request) {
 	if v, ok := h.view(w, r); ok {
 		writePage(w, r, build(v.Areas, func(a *combine.Area) AreaResource { return newAreaResource(v.Product, a) }))
@@ -187,7 +187,7 @@ func (h *ProductsHandler) ListAreas(w http.ResponseWriter, r *http.Request) {
 }
 
 // GetArea returns an area.
-// docqet:implements capability:overview
+// docqet:implements capability:view-problems-at-a-glance
 func (h *ProductsHandler) GetArea(w http.ResponseWriter, r *http.Request) {
 	if v, ok := h.view(w, r); ok {
 		id := chi.URLParam(r, "id")
@@ -200,7 +200,7 @@ func (h *ProductsHandler) GetArea(w http.ResponseWriter, r *http.Request) {
 }
 
 // ListFeatures lists the features showing.
-// docqet:implements capability:overview
+// docqet:implements capability:view-problems-at-a-glance
 func (h *ProductsHandler) ListFeatures(w http.ResponseWriter, r *http.Request) {
 	if v, ok := h.view(w, r); ok {
 		writePage(w, r, build(v.Features, func(f *combine.Feature) FeatureResource { return newFeatureResource(v.Product, f) }))
@@ -208,7 +208,7 @@ func (h *ProductsHandler) ListFeatures(w http.ResponseWriter, r *http.Request) {
 }
 
 // GetFeature returns a feature.
-// docqet:implements capability:overview
+// docqet:implements capability:view-problems-at-a-glance
 func (h *ProductsHandler) GetFeature(w http.ResponseWriter, r *http.Request) {
 	if v, ok := h.view(w, r); ok {
 		id := chi.URLParam(r, "id")
@@ -222,7 +222,7 @@ func (h *ProductsHandler) GetFeature(w http.ResponseWriter, r *http.Request) {
 
 // ListCapabilities lists the capabilities showing, narrowed by ?for= and
 // ?stability=.
-// docqet:implements capability:overview
+// docqet:implements capability:view-problems-at-a-glance
 func (h *ProductsHandler) ListCapabilities(w http.ResponseWriter, r *http.Request) {
 	levels, ok := listParam(w, r, "stability", append([]string{combine.Draft}, state.Levels...))
 	if !ok {
@@ -242,7 +242,7 @@ func (h *ProductsHandler) ListCapabilities(w http.ResponseWriter, r *http.Reques
 }
 
 // GetCapability returns a capability.
-// docqet:implements capability:overview
+// docqet:implements capability:view-problems-at-a-glance
 func (h *ProductsHandler) GetCapability(w http.ResponseWriter, r *http.Request) {
 	if v, ok := h.view(w, r); ok {
 		id := chi.URLParam(r, "id")
@@ -255,7 +255,7 @@ func (h *ProductsHandler) GetCapability(w http.ResponseWriter, r *http.Request) 
 }
 
 // GetGap returns one gap.
-// docqet:implements capability:readiness capability:how-its-built
+// docqet:implements capability:score-risk capability:view-mechanisms capability:view-components
 func (h *ProductsHandler) GetGap(w http.ResponseWriter, r *http.Request) {
 	v, ok := h.view(w, r)
 	if !ok {
@@ -270,7 +270,7 @@ func (h *ProductsHandler) GetGap(w http.ResponseWriter, r *http.Request) {
 }
 
 // GetTradeoff returns one tradeoff.
-// docqet:implements capability:choices
+// docqet:implements capability:view-tradeoffs
 func (h *ProductsHandler) GetTradeoff(w http.ResponseWriter, r *http.Request) {
 	v, ok := h.view(w, r)
 	if !ok {
@@ -285,7 +285,7 @@ func (h *ProductsHandler) GetTradeoff(w http.ResponseWriter, r *http.Request) {
 }
 
 // GetDecision returns one open decision.
-// docqet:implements capability:open-decisions
+// docqet:implements capability:view-decisions
 func (h *ProductsHandler) GetDecision(w http.ResponseWriter, r *http.Request) {
 	v, ok := h.view(w, r)
 	if !ok {
@@ -300,7 +300,7 @@ func (h *ProductsHandler) GetDecision(w http.ResponseWriter, r *http.Request) {
 }
 
 // ListRules lists the rules showing.
-// docqet:implements capability:language
+// docqet:implements capability:view-rules
 func (h *ProductsHandler) ListRules(w http.ResponseWriter, r *http.Request) {
 	if v, ok := h.view(w, r); ok {
 		writePage(w, r, build(v.Rules, func(x *combine.Rule) RuleResource { return newRuleResource(v.Product, x) }))
@@ -308,7 +308,7 @@ func (h *ProductsHandler) ListRules(w http.ResponseWriter, r *http.Request) {
 }
 
 // GetRule returns a rule.
-// docqet:implements capability:language
+// docqet:implements capability:view-rules
 func (h *ProductsHandler) GetRule(w http.ResponseWriter, r *http.Request) {
 	if v, ok := h.view(w, r); ok {
 		id := chi.URLParam(r, "id")
@@ -321,7 +321,7 @@ func (h *ProductsHandler) GetRule(w http.ResponseWriter, r *http.Request) {
 }
 
 // ListConcepts lists the concepts showing.
-// docqet:implements capability:language
+// docqet:implements capability:view-concepts
 func (h *ProductsHandler) ListConcepts(w http.ResponseWriter, r *http.Request) {
 	if v, ok := h.view(w, r); ok {
 		writePage(w, r, build(v.Concepts, newConceptResource))
@@ -329,7 +329,7 @@ func (h *ProductsHandler) ListConcepts(w http.ResponseWriter, r *http.Request) {
 }
 
 // GetConcept returns a concept.
-// docqet:implements capability:language
+// docqet:implements capability:view-concepts
 func (h *ProductsHandler) GetConcept(w http.ResponseWriter, r *http.Request) {
 	if v, ok := h.view(w, r); ok {
 		id := chi.URLParam(r, "id")
@@ -342,7 +342,7 @@ func (h *ProductsHandler) GetConcept(w http.ResponseWriter, r *http.Request) {
 }
 
 // ListPersonas lists the personas showing.
-// docqet:implements capability:personas
+// docqet:implements capability:view-personas
 func (h *ProductsHandler) ListPersonas(w http.ResponseWriter, r *http.Request) {
 	if v, ok := h.view(w, r); ok {
 		writePage(w, r, build(v.Personas, func(p *combine.Persona) PersonaResource { return newPersonaResource(v.Product, p) }))
@@ -350,7 +350,7 @@ func (h *ProductsHandler) ListPersonas(w http.ResponseWriter, r *http.Request) {
 }
 
 // GetPersona returns a persona.
-// docqet:implements capability:personas
+// docqet:implements capability:view-personas
 func (h *ProductsHandler) GetPersona(w http.ResponseWriter, r *http.Request) {
 	if v, ok := h.view(w, r); ok {
 		id := chi.URLParam(r, "id")
@@ -363,7 +363,7 @@ func (h *ProductsHandler) GetPersona(w http.ResponseWriter, r *http.Request) {
 }
 
 // ListProblems lists the problems showing.
-// docqet:implements capability:problems
+// docqet:implements capability:view-problems
 func (h *ProductsHandler) ListProblems(w http.ResponseWriter, r *http.Request) {
 	if v, ok := h.view(w, r); ok {
 		writePage(w, r, build(v.Problems, func(pr *combine.Problem) ProblemResource { return newProblemResource(v.Product, pr) }))
@@ -371,7 +371,7 @@ func (h *ProductsHandler) ListProblems(w http.ResponseWriter, r *http.Request) {
 }
 
 // GetProblem returns a problem.
-// docqet:implements capability:problems
+// docqet:implements capability:view-problems
 func (h *ProductsHandler) GetProblem(w http.ResponseWriter, r *http.Request) {
 	if v, ok := h.view(w, r); ok {
 		id := chi.URLParam(r, "id")
@@ -384,7 +384,7 @@ func (h *ProductsHandler) GetProblem(w http.ResponseWriter, r *http.Request) {
 }
 
 // ListConstraints lists the constraints showing.
-// docqet:implements capability:constraints
+// docqet:implements capability:view-constraints
 func (h *ProductsHandler) ListConstraints(w http.ResponseWriter, r *http.Request) {
 	if v, ok := h.view(w, r); ok {
 		writePage(w, r, build(v.Constraints, func(cn *combine.Constraint) ConstraintResource { return newConstraintResource(v.Product, cn) }))
@@ -392,7 +392,7 @@ func (h *ProductsHandler) ListConstraints(w http.ResponseWriter, r *http.Request
 }
 
 // GetConstraint returns a constraint.
-// docqet:implements capability:constraints
+// docqet:implements capability:view-constraints
 func (h *ProductsHandler) GetConstraint(w http.ResponseWriter, r *http.Request) {
 	if v, ok := h.view(w, r); ok {
 		id := chi.URLParam(r, "id")
@@ -405,7 +405,7 @@ func (h *ProductsHandler) GetConstraint(w http.ResponseWriter, r *http.Request) 
 }
 
 // ListInitiatives lists the initiatives showing.
-// docqet:implements capability:initiative-scope
+// docqet:implements capability:narrow-to-an-initiative
 func (h *ProductsHandler) ListInitiatives(w http.ResponseWriter, r *http.Request) {
 	if v, ok := h.view(w, r); ok {
 		writePage(w, r, build(v.Initiatives, func(i *combine.Initiative) InitiativeResource { return newInitiativeResource(v.Product, i) }))
@@ -413,7 +413,7 @@ func (h *ProductsHandler) ListInitiatives(w http.ResponseWriter, r *http.Request
 }
 
 // GetInitiative returns an initiative.
-// docqet:implements capability:initiative-scope
+// docqet:implements capability:narrow-to-an-initiative
 func (h *ProductsHandler) GetInitiative(w http.ResponseWriter, r *http.Request) {
 	if v, ok := h.view(w, r); ok {
 		id := chi.URLParam(r, "id")
@@ -426,7 +426,7 @@ func (h *ProductsHandler) GetInitiative(w http.ResponseWriter, r *http.Request) 
 }
 
 // ListArchetypes lists the archetypes showing.
-// docqet:implements capability:how-its-built
+// docqet:implements capability:view-components
 func (h *ProductsHandler) ListArchetypes(w http.ResponseWriter, r *http.Request) {
 	if v, ok := h.view(w, r); ok {
 		writePage(w, r, build(v.Archetypes, newArchetypeResource))
@@ -434,7 +434,7 @@ func (h *ProductsHandler) ListArchetypes(w http.ResponseWriter, r *http.Request)
 }
 
 // GetArchetype returns an archetype.
-// docqet:implements capability:how-its-built
+// docqet:implements capability:view-components
 func (h *ProductsHandler) GetArchetype(w http.ResponseWriter, r *http.Request) {
 	if v, ok := h.view(w, r); ok {
 		id := chi.URLParam(r, "id")
@@ -447,7 +447,7 @@ func (h *ProductsHandler) GetArchetype(w http.ResponseWriter, r *http.Request) {
 }
 
 // listTechnical lists the mechanisms or components showing, by kind.
-// docqet:implements capability:how-its-built
+// docqet:implements capability:view-mechanisms capability:view-components
 func (h *ProductsHandler) listTechnical(kind string) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		v, ok := h.view(w, r)
@@ -463,7 +463,7 @@ func (h *ProductsHandler) listTechnical(kind string) http.HandlerFunc {
 }
 
 // getTechnical returns a mechanism or component, by kind.
-// docqet:implements capability:how-its-built
+// docqet:implements capability:view-mechanisms capability:view-components
 func (h *ProductsHandler) getTechnical(kind string) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		v, ok := h.view(w, r)
@@ -481,7 +481,7 @@ func (h *ProductsHandler) getTechnical(kind string) http.HandlerFunc {
 
 // ListGaps lists the gaps showing, narrowed by ?for= and ?impact=, and
 // riskiest first with ?sort=risk.
-// docqet:implements capability:readiness
+// docqet:implements capability:score-risk
 func (h *ProductsHandler) ListGaps(w http.ResponseWriter, r *http.Request) {
 	rated, ok := listParam(w, r, "impact", impacts)
 	if !ok {
@@ -505,7 +505,7 @@ func (h *ProductsHandler) ListGaps(w http.ResponseWriter, r *http.Request) {
 }
 
 // ListTradeoffs lists the tradeoffs showing.
-// docqet:implements capability:choices
+// docqet:implements capability:view-tradeoffs
 func (h *ProductsHandler) ListTradeoffs(w http.ResponseWriter, r *http.Request) {
 	if v, ok := h.view(w, r); ok {
 		writePage(w, r, build(v.Tradeoffs, func(t *combine.Tradeoff) TradeoffResource { return newTradeoffResource(v.Product, t) }))
@@ -513,7 +513,7 @@ func (h *ProductsHandler) ListTradeoffs(w http.ResponseWriter, r *http.Request) 
 }
 
 // ListDecisions lists the open decisions showing, riskiest first.
-// docqet:implements capability:readiness capability:open-decisions
+// docqet:implements capability:score-risk capability:view-decisions
 func (h *ProductsHandler) ListDecisions(w http.ResponseWriter, r *http.Request) {
 	if v, ok := h.view(w, r); ok {
 		writePage(w, r, newDecisionResources(v.Product, v.ListDecisions()))
@@ -521,7 +521,7 @@ func (h *ProductsHandler) ListDecisions(w http.ResponseWriter, r *http.Request) 
 }
 
 // ListFindings lists the findings showing.
-// docqet:implements capability:seeing-findings
+// docqet:implements capability:view-findings
 func (h *ProductsHandler) ListFindings(w http.ResponseWriter, r *http.Request) {
 	if v, ok := h.view(w, r); ok {
 		writePage(w, r, build(v.Findings, newFindingResource))
@@ -529,6 +529,7 @@ func (h *ProductsHandler) ListFindings(w http.ResponseWriter, r *http.Request) {
 }
 
 // Search lists the projects and docs that match ?q=, best first.
+// docqet:implements capability:search-the-docs
 func (h *ProductsHandler) Search(w http.ResponseWriter, r *http.Request) {
 	q := strings.TrimSpace(r.URL.Query().Get("q"))
 	if q == "" {
@@ -552,10 +553,10 @@ func build[T, R any](items []T, resource func(T) R) []R {
 
 // view returns the product the path names, put together within ?project=,
 // ?initiative=, ?area=, ?feature= and ?persona=. It writes the error and returns false when it can't.
-// docqet:implements capability:initiative-scope
-// docqet:implements capability:area-scope
-// docqet:implements capability:feature-scope
-// docqet:implements capability:persona-scope
+// docqet:implements capability:narrow-to-an-initiative
+// docqet:implements capability:narrow-to-areas
+// docqet:implements capability:narrow-to-features
+// docqet:implements capability:narrow-to-personas
 func (h *ProductsHandler) view(w http.ResponseWriter, r *http.Request) (*services.View, bool) {
 	query := r.URL.Query()
 	scope := services.Scope{Projects: splitList(query.Get("project")), Initiative: query.Get("initiative"), Areas: splitList(query.Get("area")),

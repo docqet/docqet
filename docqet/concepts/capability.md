@@ -18,7 +18,7 @@ confused-with:
       a promise capabilities keep while they do their jobs, not a result.
   - term: "A step, screen or quality"
     summary: >-
-      see [feature, capability or neither?](../areas/authoring.md#feature-capability-or-neither)
+      see [feature, capability or neither?](../areas/intent-as-code.md#feature-capability-or-neither)
 ---
 
 Room booking is a capability of Reservations. Its result is a guest with a

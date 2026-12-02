@@ -1,0 +1,22 @@
+---
+docqet: capability
+id: view-gaps
+name: View gaps
+description: >-
+  Everyone sees every gap still open together, each with what it's on and
+  the risk it carries, and can search them, narrow them by any part of
+  that risk, order them by any of it, and group them by the area, feature,
+  initiative or persona they're for.
+stability: prototype
+within: feature:gaps
+included-in: [initiative:mvp]
+uses: [concept:gap, concept:risk]
+---
+
+It answers "what do we know is missing, and how much does each matter?"
+across everything showing, rather than one doc at a time. Grouped by what
+they're for, a gap on several capabilities shows under each area, feature,
+initiative or persona one of them is in, and one on none of them under
+"in no" that kind, so asking per persona or per initiative doesn't mean
+choosing each one in turn. Narrowing to one is the scope's. Which gap to
+close first is what steps say; this is the whole list, to look through.

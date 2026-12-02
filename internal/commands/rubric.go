@@ -18,7 +18,7 @@ import (
 )
 
 // RubricCommand shows the stability rubric: what each level expects.
-// docqet:implements capability:rubric
+// docqet:implements capability:view-the-rubric
 func RubricCommand() *cli.Command {
 	return &cli.Command{
 		Name:      "rubric",

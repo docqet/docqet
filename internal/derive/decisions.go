@@ -78,6 +78,7 @@ func decisionRated(d *combine.Decision) rated {
 // changing what people rely on now, scored on each capability the docs it's
 // on cover, as a gap's risk is: the same scale, read about the change. It's
 // nil for a decision that isn't rated, which has no risk.
+// docqet:implements capability:score-risk
 func DecisionRiskOf(p *combine.Product, d *combine.Decision) *Risk {
 	if !d.Rated() {
 		return nil

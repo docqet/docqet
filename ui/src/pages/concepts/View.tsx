@@ -1,4 +1,4 @@
-// docqet:implements capability:language
+// docqet:implements capability:view-concepts
 import Box from "@mui/material/Box";
 import { ConceptIcon, related } from "../../components/Concepts";
 import { Term } from "../../components/term/Term";

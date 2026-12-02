@@ -6,7 +6,7 @@ description: >-
   Decisions, `ui/src/pages/decisions`: every open decision in one table,
   searched, filtered and ordered from the address, and each one's own page.
 within: component:ui
-serves: [capability:open-decisions]
+serves: [capability:view-decisions]
 ---
 
 It answers "what's still to decide?" Open decisions are here apart from

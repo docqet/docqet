@@ -18,11 +18,14 @@ Docqet's own concepts are the format's words: capability, rule, gap,
 maturity and the rest. So the concept docs in [`concepts/`](concepts/) are
 the definition of the format. There's no separate spec.
 
-- **Start with the areas.** [Authoring](areas/authoring.md)
+- **Start with the areas.** [Intent as code](areas/intent-as-code.md)
   introduces declaring intention, keeping it current, and how the concepts
-  fit together. [Understanding](areas/understanding.md) introduces
-  the questions Docqet answers for everyone involved, and what it works out
-  to answer them: maturity, readiness, risk and steps.
+  fit together. [Understanding state](areas/understanding-state.md)
+  introduces the questions Docqet answers for everyone involved, and what it
+  works out to answer them: stability against the rubric, then risk,
+  exposure, maturity, readiness and steps. The
+  [problem space](areas/problem-space.md), [product](areas/product-space.md)
+  and [technical](areas/technical-space.md) areas record and read each space's docs.
 - **A concept defines a word for any project.** The
   [rule](concepts/rule.md) concept says what a rule is
   wherever Docqet is used.
@@ -58,7 +61,7 @@ docqet/
 ├── personas/              who Docqet is for
 ├── problems/              the pain points they share
 ├── constraints/           what's imposed on Docqet from outside
-├── initiatives/           bodies of work, such as making why first class
+├── initiatives/           bodies of work, such as the MVP
 ├── mechanisms/            how something works across docqet's code
 ├── components/            one part of docqet's code, within a bigger one, linked to docs/architecture/
 ├── archetypes/            the kinds of component docqet has: a CLI, a service, a web app

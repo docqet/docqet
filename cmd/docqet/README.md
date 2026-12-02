@@ -621,20 +621,20 @@ docqet list decisions --product=hotel --initiative mvp
 What's left out on purpose is written down as tradeoffs in Docqet's own docs:
 on the [Commands](../../docqet/mechanisms/commands.md) mechanism, and on the
 features it's about, such as
-[Declaring intention](../../docqet/features/declaring.md)
-and [Sharing one view](../../docqet/features/sharing.md).
+[Docs](../../docqet/features/docs.md)
+and [Sharing](../../docqet/features/sharing.md).
 Signing in is a gap on
-[Applying states](../../docqet/capabilities/applying.md).
+[Applying states](../../docqet/capabilities/apply-states.md).
 How things changed over time, and renaming an ID with one command,
 are planned for after the [MVP](../../docqet/initiatives/mvp.md), with nothing
 built: the draft capabilities
-[Changes](../../docqet/capabilities/changes.md),
-[Renaming](../../docqet/capabilities/renaming.md),
-[Looking back](../../docqet/capabilities/looking-back.md) and
-[Trends](../../docqet/capabilities/trends.md).
+[Changes](../../docqet/capabilities/view-doc-changes.md),
+[Renaming](../../docqet/capabilities/rename-a-doc.md),
+[Looking back](../../docqet/capabilities/look-back.md) and
+[Trends](../../docqet/capabilities/view-trends.md).
 
 ## Open questions
 
 Open questions are decisions in Docqet's own docs, on the capability each is
-about, such as [Applying states](../../docqet/capabilities/applying.md) and
-[Test and QA results](../../docqet/capabilities/results.md).
+about, such as [Applying states](../../docqet/capabilities/apply-states.md) and
+[Test and QA results](../../docqet/capabilities/send-test-results.md).

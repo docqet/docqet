@@ -3,7 +3,7 @@ docqet: tradeoff
 id: docs-written-by-hand
 name: Docs written by hand
 kind: product
-on: [feature:declaring]
+on: [feature:docs]
 description: >-
   There's no command that writes a doc, such as `docqet new capability`.
   Agents write docs from the kit, and people copy one.

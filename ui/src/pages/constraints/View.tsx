@@ -1,4 +1,4 @@
-// docqet:implements capability:constraints
+// docqet:implements capability:view-constraints
 import Box from "@mui/material/Box";
 import OpenInNewRoundedIcon from "@mui/icons-material/OpenInNewRounded";
 import { Excerpt, InlineMarkdown } from "../../components/markdown/Markdown";

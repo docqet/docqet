@@ -3,7 +3,7 @@ docqet: gap
 id: feature-scope-not-in-the-cli
 name: The command can't narrow by feature
 kind: product
-on: [capability:feature-scope]
+on: [capability:narrow-to-features]
 impact: inconvenient
 likelihood: certain
 reach: few

@@ -1,4 +1,4 @@
-// docqet:implements capability:constraints
+// docqet:implements capability:view-constraints
 import { docHref, type Route } from "../../routes";
 import type { DocqetState } from "../../state";
 import { Listing } from "../../components/list/Listing";

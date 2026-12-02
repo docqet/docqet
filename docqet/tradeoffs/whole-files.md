@@ -3,7 +3,7 @@ docqet: tradeoff
 id: whole-files
 name: Whole files, not just their annotations
 kind: product
-on: [capability:docs-format]
+on: [capability:write-docs]
 description: >-
   An ignored file is left out entirely, docs and annotations alike, rather
   than having only its annotations ignored.

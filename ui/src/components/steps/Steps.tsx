@@ -1,4 +1,4 @@
-// docqet:implements capability:steps
+// docqet:implements capability:find-the-next-step
 import BoltOutlinedIcon from "@mui/icons-material/BoltOutlined";
 import ChevronRightRoundedIcon from "@mui/icons-material/ChevronRightRounded";
 import EastRoundedIcon from "@mui/icons-material/EastRounded";

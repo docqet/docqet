@@ -3,7 +3,7 @@ docqet: tradeoff
 id: committed-kit
 name: The kit is committed to each project
 kind: product
-on: [capability:agent-guidance]
+on: [capability:guide-an-agent]
 description: >-
   Each project commits the kit that whichever `docqet` last ran `docqet kit`
   wrote, rather than agents reading it from the `docqet` they have installed.

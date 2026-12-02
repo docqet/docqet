@@ -1,4 +1,4 @@
-// docqet:implements capability:choices component:tradeoffs-page
+// docqet:implements capability:view-tradeoffs component:tradeoffs-page
 import Box from "@mui/material/Box";
 import { LeftLabel } from "../../components/left/LeftMark";
 import { Excerpt, plainText } from "../../components/markdown/Markdown";

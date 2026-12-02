@@ -1,4 +1,4 @@
-// docqet:implements capability:readiness
+// docqet:implements capability:view-readiness
 import { ReadinessMark } from "../Readiness";
 import { startedOf, type DocqetState } from "../../state";
 import { useStatusFor } from "../../model";

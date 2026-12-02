@@ -8,14 +8,18 @@ description: >-
   maturity, readiness, risk and steps.
 is: archetype:library
 serves:
-  - capability:indexing
-  - capability:checking
-  - capability:product-view
-  - capability:readiness
-  - capability:steps
-  - capability:initiative-scope
-  - capability:problems
-  - capability:constraints
+  - capability:index-a-project
+  - capability:check-for-findings
+  - capability:view-a-product
+  - capability:view-level-claims
+  - capability:score-risk
+  - capability:roll-up-exposure
+  - capability:work-out-maturity
+  - capability:view-readiness
+  - capability:find-the-next-step
+  - capability:narrow-to-an-initiative
+  - capability:view-problems
+  - capability:view-constraints
 ---
 
 The engine is the packages under `internal/` that touch no terminal, network

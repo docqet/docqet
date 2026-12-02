@@ -214,6 +214,7 @@ type OutcomeStanding struct {
 
 // OutcomeStandingOf returns where an expected outcome stands for a
 // capability, at its level in short.
+// docqet:implements capability:view-level-claims
 func OutcomeStandingOf(p *combine.Product, c *combine.Capability, o state.Outcome) OutcomeStanding {
 	on := BuiltOn(p, c)
 	var s OutcomeStanding

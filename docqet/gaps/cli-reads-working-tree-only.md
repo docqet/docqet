@@ -3,7 +3,7 @@ docqet: gap
 id: cli-reads-working-tree-only
 name: Reads only this project's files
 kind: product
-on: [capability:cli-reads]
+on: [capability:look-up-a-doc]
 impact: inconvenient
 likelihood: certain
 reach: some

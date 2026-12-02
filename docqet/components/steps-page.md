@@ -6,7 +6,7 @@ description: >-
   Steps, `ui/src/pages/steps`: what would raise readiness most, within
   the scope, grouped by kind, each kind most first.
 within: component:ui
-serves: [capability:steps]
+serves: [capability:find-the-next-step]
 ---
 
 It answers "what should we do next, and how much would it help?" for

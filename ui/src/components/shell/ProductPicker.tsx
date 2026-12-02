@@ -1,4 +1,4 @@
-// docqet:implements capability:product-view
+// docqet:implements capability:view-a-product
 import { useState, type ReactNode } from "react";
 import FolderOutlinedIcon from "@mui/icons-material/FolderOutlined";
 import Inventory2OutlinedIcon from "@mui/icons-material/Inventory2Outlined";

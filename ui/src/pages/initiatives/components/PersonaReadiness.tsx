@@ -1,4 +1,4 @@
-// docqet:implements capability:initiative-scope
+// docqet:implements capability:narrow-to-an-initiative
 import Skeleton from "@mui/material/Skeleton";
 import { ReadinessMark } from "../../../components/Readiness";
 import { ReadFallback } from "../../../components/ReadFallback";

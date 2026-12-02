@@ -54,7 +54,7 @@ check-in are capabilities that solve it.
 
 Problems and personas are the problem space, why the software exists, and
 everything else is the solution space, as
-[problem space and solution space](../areas/authoring.md#problem-space-and-solution-space)
+[problem space and solution space](../areas/intent-as-code.md#problem-space-and-solution-space)
 sets out. Links only point toward why: a capability links to its problems,
 and a problem never links to the solution.
 

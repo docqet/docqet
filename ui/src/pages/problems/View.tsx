@@ -1,4 +1,4 @@
-// docqet:implements capability:problems
+// docqet:implements capability:view-problems
 import { relatedSubjectTo } from "./components/SubjectTo";
 import { byFeature, capabilitiesById, find, type DocqetState, type Problem } from "../../state";
 import { type Route } from "../../routes";

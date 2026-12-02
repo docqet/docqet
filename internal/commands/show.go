@@ -17,7 +17,7 @@ import (
 )
 
 // ShowCommand shows one doc in full.
-// docqet:implements capability:cli-reads
+// docqet:implements capability:look-up-a-doc
 func ShowCommand() *cli.Command {
 	return &cli.Command{
 		Name:      "show",

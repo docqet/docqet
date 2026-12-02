@@ -1,4 +1,4 @@
-// docqet:implements capability:language
+// docqet:implements capability:view-rules
 import type { Route } from "../../routes";
 import { docHref } from "../../routes";
 import type { DocqetState } from "../../state";

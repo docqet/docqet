@@ -1,5 +1,5 @@
-// docqet:implements capability:feature-scope
-// docqet:implements capability:persona-scope
+// docqet:implements capability:narrow-to-features
+// docqet:implements capability:narrow-to-personas
 import FilterCenterFocusRoundedIcon from "@mui/icons-material/FilterCenterFocusRounded";
 import Box from "@mui/material/Box";
 import Tooltip from "@mui/material/Tooltip";

@@ -126,7 +126,7 @@ people relying on it are relying on something nobody can vouch for yet.
 
 A rated decision counts in [exposure](exposure.md)
 beside gaps, so answering it can be one of the
-[steps](../capabilities/steps.md) that would
+[steps](../capabilities/find-the-next-step.md) that would
 make something more ready.
 
 ## What it affects
@@ -176,9 +176,7 @@ An open decision is a doc whose `docqet` is `decision`, recommended in
 `docqet/decisions/`. Its frontmatter, in order, is:
 
 - **`docqet`** and **`id`**: its ID, one across the product, as a
-  [gap's](gap.md#how-its-written) is, so its reference is `decision:<id>`,
-  which is how a [trailer](trailer.md) names what it became once it's
-  answered.
+  [gap's](gap.md#how-its-written) is, so its reference is `decision:<id>`.
 - **`name`**: what it's about, in a few words, such as `Early arrivals`.
 - **`kind`**: `product` or `technical`.
 - **`on`**: the docs its answer would change, one or more.

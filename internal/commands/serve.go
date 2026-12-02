@@ -135,7 +135,7 @@ func router(logger *slog.Logger, source services.StateSource, db *sql.DB) (http.
 }
 
 // latestStates is each project's latest applied state.
-// docqet:implements capability:overview
+// docqet:implements capability:view-problems-at-a-glance
 func latestStates(states *services.StateService) services.StateSource {
 	return func(ctx context.Context) ([]*state.State, error) {
 		latest, err := states.ListLatest(ctx)

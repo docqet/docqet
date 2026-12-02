@@ -3,7 +3,7 @@ docqet: gap
 id: no-workflows
 name: No workflows
 kind: product
-on: [capability:agent-guidance]
+on: [capability:guide-an-agent]
 impact: inconvenient
 likelihood: certain
 reach: some

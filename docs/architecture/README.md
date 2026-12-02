@@ -97,16 +97,16 @@ Each step builds only what its commands need:
 
 Open decisions are in Docqet's own docs, such as
 [how results and changes are modelled](../../docqet/decisions/results-and-changes.md),
-on the [Understanding](../../docqet/areas/understanding.md) area.
+on the [Understanding state](../../docqet/areas/understanding-state.md) area.
 
 ## Left out for now
 
 What's left out for now is in Docqet's own docs, as gaps, tradeoffs and draft
 capabilities: signing in on
-[Applying states](../../docqet/capabilities/applying.md), and how the server
+[Applying states](../../docqet/capabilities/apply-states.md), and how the server
 is configured on the [Server](../../docqet/components/server.md) component.
 History is planned for after the [MVP](../../docqet/initiatives/mvp.md), with
 nothing built, on the draft capabilities
-[Changes](../../docqet/capabilities/changes.md),
-[Looking back](../../docqet/capabilities/looking-back.md) and
-[Trends](../../docqet/capabilities/trends.md).
+[Changes](../../docqet/capabilities/view-doc-changes.md),
+[Looking back](../../docqet/capabilities/look-back.md) and
+[Trends](../../docqet/capabilities/view-trends.md).

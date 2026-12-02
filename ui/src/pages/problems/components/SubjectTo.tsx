@@ -1,4 +1,4 @@
-// docqet:implements capability:problems
+// docqet:implements capability:view-problems
 import Box from "@mui/material/Box";
 import Tooltip from "@mui/material/Tooltip";
 import CheckRoundedIcon from "@mui/icons-material/CheckRounded";

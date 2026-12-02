@@ -147,6 +147,7 @@ func sharesOf(p *combine.Product, capabilities []*combine.Capability) []capabili
 // count. Its band is the quarter it falls in, from its unrounded percent,
 // and at least moderate while any gap or decision is unacceptable on one of
 // them.
+// docqet:implements capability:roll-up-exposure
 func ExposureOf(p *combine.Product, capabilities []*combine.Capability) Exposure {
 	return exposureOf(sharesOf(p, capabilities))
 }

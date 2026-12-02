@@ -3,7 +3,7 @@ docqet: gap
 id: mechanisms-and-components-unlinked
 name: A mechanism doesn't say which components carry it out
 kind: product
-on: [capability:how-its-built]
+on: [capability:view-mechanisms, capability:view-components]
 impact: inconvenient
 likelihood: certain
 reach: some

@@ -6,7 +6,7 @@ description: >-
   Every open gap, `ui/src/pages/gaps/List.tsx`: one table, searched,
   filtered and ordered from the address.
 within: component:ui
-serves: [capability:open-gaps]
+serves: [capability:view-gaps]
 ---
 
 Each gap is scored where it scores highest, as the server gave it, within

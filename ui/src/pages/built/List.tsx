@@ -1,4 +1,4 @@
-// docqet:implements capability:how-its-built component:built-page
+// docqet:implements capability:view-mechanisms capability:view-components component:built-page
 import Box from "@mui/material/Box";
 import { plural } from "../../components/names";
 import { Excerpt } from "../../components/markdown/Markdown";

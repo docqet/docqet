@@ -25,7 +25,7 @@ func Recheckable(p state.Finding) bool {
 }
 
 // Check returns every finding st shows on its own, in the order of its docs.
-// docqet:implements capability:checking component:check
+// docqet:implements capability:check-for-findings component:check
 func Check(st *state.State) []state.Finding {
 	c := newChecker(st)
 	c.areas()
@@ -82,6 +82,7 @@ func (c *checker) add(typ string, s subject, format string, args ...any) {
 	})
 }
 
+// docqet:implements capability:record-an-area
 func (c *checker) areas() {
 	for _, a := range c.st.Areas {
 		s := subject{ref: state.DocRef(state.TypeArea, a.ID), file: a.File}
@@ -89,6 +90,7 @@ func (c *checker) areas() {
 	}
 }
 
+// docqet:implements capability:record-a-feature
 func (c *checker) features() {
 	for _, f := range c.st.Features {
 		s := subject{ref: state.DocRef(state.TypeFeature, f.ID), file: f.File}
@@ -97,6 +99,7 @@ func (c *checker) features() {
 	}
 }
 
+// docqet:implements capability:record-a-capability
 func (c *checker) capabilities() {
 	for _, cp := range c.st.Capabilities {
 		ref := state.DocRef(state.TypeCapability, cp.ID)
@@ -136,6 +139,7 @@ func (c *checker) capabilities() {
 	}
 }
 
+// docqet:implements capability:record-a-rule
 func (c *checker) rules() {
 	for _, r := range c.st.Rules {
 		ref := state.DocRef(state.TypeRule, r.ID)
@@ -167,6 +171,7 @@ func (c *checker) followers(r state.Rule) []string {
 	return out
 }
 
+// docqet:implements capability:record-a-concept
 func (c *checker) concepts() {
 	for _, cn := range c.st.Concepts {
 		s := subject{ref: state.DocRef(state.TypeConcept, cn.ID), file: cn.File}
@@ -185,6 +190,7 @@ func (c *checker) concepts() {
 	}
 }
 
+// docqet:implements capability:record-a-persona
 func (c *checker) personas() {
 	for _, p := range c.st.Personas {
 		s := subject{ref: state.DocRef(state.TypePersona, p.ID), file: p.File}
@@ -192,6 +198,7 @@ func (c *checker) personas() {
 	}
 }
 
+// docqet:implements capability:record-a-problem
 func (c *checker) problems() {
 	for _, pr := range c.st.Problems {
 		s := subject{ref: state.DocRef(state.TypeProblem, pr.ID), file: pr.File}
@@ -206,6 +213,7 @@ func (c *checker) problems() {
 
 // constraints checks each constraint, and reports one nothing keeps to: it's
 // written down to be kept to, in solving something.
+// docqet:implements capability:record-a-constraint
 func (c *checker) constraints() {
 	for _, cn := range c.st.Constraints {
 		ref := state.DocRef(state.TypeConstraint, cn.ID)
@@ -228,6 +236,7 @@ func (c *checker) constraints() {
 	}
 }
 
+// docqet:implements capability:record-an-initiative
 func (c *checker) initiatives() {
 	for _, in := range c.st.Initiatives {
 		s := subject{ref: state.DocRef(state.TypeInitiative, in.ID), file: in.File}
@@ -236,6 +245,7 @@ func (c *checker) initiatives() {
 	}
 }
 
+// docqet:implements capability:record-a-mechanism
 func (c *checker) mechanisms() {
 	for _, m := range c.st.Mechanisms {
 		s := subject{ref: state.DocRef(state.TypeMechanism, m.ID), file: m.File}
@@ -248,6 +258,7 @@ func (c *checker) mechanisms() {
 	}
 }
 
+// docqet:implements capability:record-a-component
 func (c *checker) components() {
 	for _, cp := range c.st.Components {
 		s := subject{ref: state.DocRef(state.TypeComponent, cp.ID), file: cp.File}
@@ -287,12 +298,14 @@ func (c *checker) withinItself(id string) bool {
 
 // archetypes checks each archetype. One no component is isn't a finding: a
 // project can name its kinds of component before it writes their docs.
+// docqet:implements capability:record-an-archetype
 func (c *checker) archetypes() {
 	for _, a := range c.st.Archetypes {
 		c.common(subject{ref: state.DocRef(state.TypeArchetype, a.ID), file: a.File}, a.ID, a.Name, a.Description, true)
 	}
 }
 
+// docqet:implements capability:record-a-gap
 func (c *checker) gaps() {
 	for _, g := range c.st.Gaps {
 		s := c.openSubject(state.TypeGap, g.ID, g.File, g.On)
@@ -323,6 +336,7 @@ func (c *checker) gaps() {
 	}
 }
 
+// docqet:implements capability:record-a-tradeoff
 func (c *checker) tradeoffs() {
 	for _, t := range c.st.Tradeoffs {
 		s := c.openSubject(state.TypeTradeoff, t.ID, t.File, t.On)
@@ -345,6 +359,7 @@ func (c *checker) tradeoffs() {
 	}
 }
 
+// docqet:implements capability:record-a-decision
 func (c *checker) decisions() {
 	gaps, tradeoffs := map[string]string{}, map[string]string{}
 	for _, g := range c.st.Gaps {

@@ -1,4 +1,4 @@
-// docqet:implements capability:initiative-scope
+// docqet:implements capability:narrow-to-an-initiative
 import { ReadinessMark, readinessLabel } from "../../components/Readiness";
 import { docHref, type Route } from "../../routes";
 import { InitiativeIcon } from "../../components/shell/Scope";

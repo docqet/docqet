@@ -1,0 +1,17 @@
+---
+docqet: capability
+id: record-a-feature
+name: Record a feature
+description: >-
+  People record each feature, a part of what the product offers, named with a
+  noun, in the area it's in.
+stability: prototype
+within: feature:features
+included-in: [initiative:mvp]
+solves: [problem:intent-in-peoples-heads, problem:newcomers-cant-find-their-way]
+uses: [concept:feature]
+---
+
+What a feature doc holds, and every rule about it, is the
+[feature](../concepts/feature.md) concept. What every doc keeps to is
+[writing docs beside the code](write-docs.md).

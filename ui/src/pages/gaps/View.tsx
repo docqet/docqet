@@ -1,4 +1,4 @@
-// docqet:implements capability:readiness
+// docqet:implements capability:score-risk
 import { LEFT_KINDS, gapKind } from "../../components/left/LeftMark";
 import { plainText } from "../../components/markdown/Markdown";
 import { gapClaims } from "../../components/risk/RiskProfile";

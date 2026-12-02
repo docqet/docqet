@@ -3,7 +3,7 @@ docqet: gap
 id: no-technical-layer
 name: How it's built isn't on it
 kind: product
-on: [capability:map]
+on: [capability:view-the-map]
 impact: inconvenient
 likelihood: certain
 reach: some

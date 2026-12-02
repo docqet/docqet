@@ -1,4 +1,4 @@
-// docqet:implements capability:seeing-findings
+// docqet:implements capability:view-findings
 import Box from "@mui/material/Box";
 import { DOC_KINDS, docHref, type DocKind, type Route } from "../../routes";
 import { tagSx } from "../../components/doc/DocPage";

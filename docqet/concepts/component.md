@@ -34,7 +34,7 @@ that rely on it, and the outcomes from the
 [tradeoffs](tradeoff.md) and [open decisions](open-decision.md) can be on
 it, each a doc of its own that names it in `on`. What it holds, and what it
 leaves to the code, is in
-[how it's built](../areas/authoring.md#how-its-built). Most parts of the code
+[how it's built](../areas/intent-as-code.md#how-its-built). Most parts of the code
 need none.
 
 ## Big components and their parts

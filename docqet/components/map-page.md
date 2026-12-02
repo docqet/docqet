@@ -6,7 +6,7 @@ description: >-
   The map, `ui/src/pages/map`: every feature and capability as a card on a
   canvas, in its area, with a peek at whatever is clicked.
 within: component:ui
-serves: [capability:map]
+serves: [capability:view-the-map]
 ---
 
 It answers "how does it all fit together?" Cards sit where each browser last

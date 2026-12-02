@@ -1,4 +1,4 @@
-// docqet:implements capability:choices component:tradeoffs-page
+// docqet:implements capability:view-tradeoffs component:tradeoffs-page
 import type { ReactNode } from "react";
 import Box from "@mui/material/Box";
 import { InlineMarkdown } from "../../components/markdown/Markdown";

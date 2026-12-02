@@ -30,7 +30,7 @@ mechanism is one thing in the code, built once and relied on everywhere.
 
 A mechanism is a technical doc, as a [component](component.md) is: it says how
 part of the software is built, in the code's words, for the engineer or agent
-about to change it. It follows what [how it's built](../areas/authoring.md#how-its-built)
+about to change it. It follows what [how it's built](../areas/intent-as-code.md#how-its-built)
 says of them all:
 
 - **Only what the code can't say.** Leave out what a competent reader learns

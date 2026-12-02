@@ -3,7 +3,7 @@ docqet: gap
 id: no-reindex
 name: Doesn't re-index as files change
 kind: product
-on: [capability:preview]
+on: [capability:preview-a-change]
 impact: inconvenient
 likelihood: certain
 reach: all

@@ -7,21 +7,28 @@ description: >-
   SQLite.
 is: archetype:service
 serves:
-  - capability:applying
-  - capability:api-reference
-  - capability:product-view
-  - capability:readiness
-  - capability:steps
-  - capability:initiative-scope
-  - capability:problems
-  - capability:constraints
-  - capability:personas
-  - capability:overview
-  - capability:choices
-  - capability:language
-  - capability:how-its-built
-  - capability:seeing-findings
-  - capability:rubric
+  - capability:apply-states
+  - capability:read-the-api-reference
+  - capability:view-a-product
+  - capability:view-level-claims
+  - capability:score-risk
+  - capability:roll-up-exposure
+  - capability:work-out-maturity
+  - capability:view-readiness
+  - capability:find-the-next-step
+  - capability:narrow-to-an-initiative
+  - capability:view-problems
+  - capability:view-constraints
+  - capability:view-personas
+  - capability:view-problems-at-a-glance
+  - capability:view-tradeoffs
+  - capability:view-rules
+  - capability:view-concepts
+  - capability:search-the-docs
+  - capability:view-mechanisms
+  - capability:view-components
+  - capability:view-findings
+  - capability:view-the-rubric
 ---
 
 How it works is in [Storage](../../docs/architecture/storage.md) and

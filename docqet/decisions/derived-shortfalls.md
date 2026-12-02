@@ -3,7 +3,7 @@ docqet: decision
 id: derived-shortfalls
 name: Derived shortfalls
 kind: product
-on: [capability:evidence-against-intent]
+on: [capability:view-claims-beside-evidence]
 question: >-
   Which of what a level expects can be worked out as missing from the
   evidence, such as a Beta capability whose rule nothing verifies, or a

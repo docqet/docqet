@@ -6,7 +6,7 @@ description: >-
   Tradeoffs, `ui/src/pages/tradeoffs`: every tradeoff in one list, searched,
   filtered and grouped from the address, and each one's own page.
 within: component:ui
-serves: [capability:choices]
+serves: [capability:view-tradeoffs]
 ---
 
 It answers "what did we choose on purpose, and what did it cost?" A tradeoff

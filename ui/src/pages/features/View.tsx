@@ -1,4 +1,4 @@
-// docqet:implements capability:overview
+// docqet:implements capability:view-problems-at-a-glance
 import { ConceptChips } from "../../components/Concepts";
 import { Term } from "../../components/term/Term";
 import { initiativesOf } from "../../components/Initiatives";

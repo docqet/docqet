@@ -19,7 +19,7 @@ import (
 var listKinds = []string{"areas", "features", "capabilities", "rules", "concepts", "personas", "problems", "constraints", "initiatives", "mechanisms", "components", "archetypes", "gaps", "tradeoffs", "decisions"}
 
 // ListCommand lists docs of one kind, or gaps, tradeoffs or decisions.
-// docqet:implements capability:cli-reads
+// docqet:implements capability:look-up-a-doc
 func ListCommand() *cli.Command {
 	return &cli.Command{
 		Name:      "list",

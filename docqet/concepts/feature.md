@@ -62,7 +62,7 @@ the product that's already there, or gives the product a part it didn't
 have. The first is a capability of that feature, and the second is a new
 feature. Work that only changes how something is built is
 neither. The full test is in
-[feature, capability or neither?](../areas/authoring.md#feature-capability-or-neither)
+[feature, capability or neither?](../areas/intent-as-code.md#feature-capability-or-neither)
 
 ## How it's written
 

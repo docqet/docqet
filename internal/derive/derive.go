@@ -158,7 +158,7 @@ func (c ConstraintOn) Unaddressed() bool {
 
 // ProblemConstraints returns the constraints a problem is subject to, each
 // with what, solving it, keeps to it.
-// docqet:implements capability:constraints
+// docqet:implements capability:view-constraints
 func ProblemConstraints(p *combine.Product, problem *combine.Problem) []ConstraintOn {
 	out := make([]ConstraintOn, 0, len(problem.SubjectTo))
 	for _, id := range problem.SubjectTo {

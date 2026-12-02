@@ -1,3 +1,4 @@
+// docqet:implements capability:search-the-docs
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import BoltOutlinedIcon from "@mui/icons-material/BoltOutlined";
 import RuleRoundedIcon from "@mui/icons-material/RuleRounded";

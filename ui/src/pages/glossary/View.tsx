@@ -1,4 +1,4 @@
-// docqet:implements capability:language
+// docqet:implements capability:view-concepts
 import { useEffect } from "react";
 import Box from "@mui/material/Box";
 import Table from "@mui/material/Table";

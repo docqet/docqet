@@ -18,7 +18,7 @@ import (
 )
 
 // TouchesCommand lists what a set of files, or a change, is about.
-// docqet:implements capability:touches
+// docqet:implements capability:see-what-a-change-touches
 func TouchesCommand() *cli.Command {
 	return &cli.Command{
 		Name:      "touches",

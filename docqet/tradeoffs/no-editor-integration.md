@@ -3,7 +3,7 @@ docqet: tradeoff
 id: no-editor-integration
 name: No watching or editor integration
 kind: product
-on: [feature:keeping-current]
+on: [feature:findings]
 description: >-
   Docqet doesn't watch files, plug into editors, or run as a language server.
   Findings show when `docqet check` runs.

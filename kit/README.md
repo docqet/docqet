@@ -174,6 +174,6 @@ the kit: it's part of the format, built into `docqet`, and agents read it with
 ## Known gaps
 
 The kit's gaps and tradeoffs are on
-[Agent guidance](../docqet/capabilities/agent-guidance.md), in Docqet's own
-docs, and adopting's are on
-[Adopting an existing repository](../docqet/capabilities/adopting.md).
+[Guide an agent's change](../docqet/capabilities/guide-an-agent.md), in Docqet's own
+docs, and adopting a repository's are on
+[Adopt a repository](../docqet/capabilities/adopt-a-repository.md).

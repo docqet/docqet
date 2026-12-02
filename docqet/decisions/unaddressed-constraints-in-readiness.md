@@ -3,7 +3,7 @@ docqet: decision
 id: unaddressed-constraints-in-readiness
 name: Unaddressed constraints in readiness
 kind: product
-on: [capability:constraints]
+on: [capability:view-constraints]
 impact: inconvenient
 likelihood: expected
 reach: some

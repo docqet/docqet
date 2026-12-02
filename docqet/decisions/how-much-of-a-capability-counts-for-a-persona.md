@@ -3,7 +3,7 @@ docqet: decision
 id: how-much-of-a-capability-counts-for-a-persona
 name: How much of a capability counts for a persona
 kind: product
-on: [capability:persona-scope]
+on: [capability:narrow-to-personas]
 question: >-
   A capability that solves one of a persona's problems and another persona's
   too stays whole, with all its gaps, even those only the other persona would

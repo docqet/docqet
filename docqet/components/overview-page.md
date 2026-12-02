@@ -6,7 +6,7 @@ description: >-
   The UI's home, `ui/src/pages/overview`: the product at a glance, the first
   thing anyone opening the UI sees.
 within: component:ui
-serves: [capability:overview]
+serves: [capability:view-problems-at-a-glance]
 ---
 
 It answers "where does it stand, at a glance?" for someone who has a minute.

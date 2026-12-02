@@ -3,7 +3,7 @@ docqet: gap
 id: persona-scope-not-in-the-cli
 name: The command can't narrow by persona
 kind: product
-on: [capability:persona-scope]
+on: [capability:narrow-to-personas]
 impact: inconvenient
 likelihood: certain
 reach: few

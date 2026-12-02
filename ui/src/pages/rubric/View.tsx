@@ -1,4 +1,4 @@
-// docqet:implements capability:rubric
+// docqet:implements capability:view-the-rubric
 import { useEffect, useState } from "react";
 import LayersOutlinedIcon from "@mui/icons-material/LayersOutlined";
 import Box from "@mui/material/Box";

@@ -124,7 +124,7 @@ func groupsOf(p *combine.Product, parts []capabilityShare, by Grouping, in []boo
 // Where everything falls in one of them, it's the next grouping down, and
 // at the finest, a capability's, each step is a part of its own. Only what
 // would raise readiness is listed.
-// docqet:implements capability:steps
+// docqet:implements capability:find-the-next-step
 func partsOf(p *combine.Product, parts []capabilityShare, base figures, steps []Step, by Grouping, in []bool) []Part {
 	groups := groupsOf(p, parts, by, in)
 	for by < ByStep && len(groups) == 1 {

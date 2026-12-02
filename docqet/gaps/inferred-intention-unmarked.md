@@ -3,7 +3,7 @@ docqet: gap
 id: inferred-intention-unmarked
 name: Inferred intention has no marker
 kind: product
-on: [capability:adopting]
+on: [capability:adopt-a-repository]
 impact: inconvenient
 likelihood: certain
 reach: some

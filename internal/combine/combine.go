@@ -18,7 +18,7 @@ import (
 // Then reverse links are worked out again across everything, and
 // contradictions between contributions become findings. It never changes the
 // states it's given.
-// docqet:implements capability:product-view component:engine rule:contradictions-shown
+// docqet:implements capability:view-a-product component:engine rule:contradictions-shown
 func Combine(states []*state.State) *Product {
 	c := newCombiner()
 	for _, st := range states {

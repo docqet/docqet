@@ -1,4 +1,4 @@
-// docqet:implements capability:personas
+// docqet:implements capability:view-personas
 import { PersonaAvatar, personaNameAndRole } from "../../components/Personas";
 import { ReadinessMark, readinessLabel } from "../../components/Readiness";
 import { docHref, type Route } from "../../routes";

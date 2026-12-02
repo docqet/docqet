@@ -3,7 +3,7 @@ docqet: gap
 id: claude-reads-skill-by-instruction
 name: Claude Code reads the skill only when told to
 kind: product
-on: [capability:agent-guidance]
+on: [capability:guide-an-agent]
 impact: inconvenient
 likelihood: possible
 reach: some

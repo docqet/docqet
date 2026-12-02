@@ -15,7 +15,7 @@ import (
 )
 
 // InitCommand makes a folder a Docqet project, writing its docqet.yaml.
-// docqet:implements capability:project-setup
+// docqet:implements capability:set-up-a-project
 func InitCommand() *cli.Command {
 	return &cli.Command{
 		Name:     "init",

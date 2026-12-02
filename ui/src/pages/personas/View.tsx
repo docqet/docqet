@@ -1,4 +1,4 @@
-// docqet:implements capability:personas
+// docqet:implements capability:view-personas
 import Box from "@mui/material/Box";
 import { PersonaAvatar } from "../../components/Personas";
 import { ProblemRows } from "../../components/Problems";

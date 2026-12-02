@@ -1,4 +1,4 @@
-// docqet:implements capability:overview
+// docqet:implements capability:view-problems-at-a-glance
 import Box from "@mui/material/Box";
 import type { Theme } from "@mui/material/styles";
 import type { SystemStyleObject } from "@mui/system";

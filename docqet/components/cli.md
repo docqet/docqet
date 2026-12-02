@@ -3,20 +3,18 @@ docqet: component
 id: cli
 name: CLI
 description: >-
-  The `docqet` command: every subcommand, reading the working tree, a commit
+  The `docqet` command: every subcommand, reading the working tree
   or the server, and the server and UI started with `docqet serve`.
 is: archetype:cli
 serves:
-  - capability:checking
-  - capability:touches
-  - capability:cli-reads
-  - capability:changes
-  - capability:renaming
-  - capability:preview
-  - capability:project-setup
-  - capability:agent-guidance
-  - capability:rubric
-  - capability:applying
+  - capability:check-for-findings
+  - capability:see-what-a-change-touches
+  - capability:look-up-a-doc
+  - capability:preview-a-change
+  - capability:set-up-a-project
+  - capability:guide-an-agent
+  - capability:view-the-rubric
+  - capability:apply-states
 ---
 
 The commands are in `internal/commands`, one file each, and `cmd/docqet` only

@@ -7,7 +7,7 @@ description: >-
   `ui/src/pages/built`: how it's built, its technical gaps, where it is in
   the code, and the capabilities relying on it.
 within: component:ui
-serves: [capability:how-its-built]
+serves: [capability:view-mechanisms, capability:view-components]
 ---
 
 It answers "how is it built, and where does that fall short?" A component

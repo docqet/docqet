@@ -1,4 +1,4 @@
-// docqet:implements capability:language
+// docqet:implements capability:view-rules capability:view-concepts
 import { ConceptIcon } from "../../components/Concepts";
 import { Excerpt } from "../../components/markdown/Markdown";
 import { plural } from "../../components/names";

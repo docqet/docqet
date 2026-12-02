@@ -1,4 +1,4 @@
-// docqet:implements capability:how-its-built
+// docqet:implements capability:view-mechanisms capability:view-components
 import Box from "@mui/material/Box";
 import { STABILITY } from "../../components/stability/stability";
 import { initiativesOf } from "../../components/Initiatives";

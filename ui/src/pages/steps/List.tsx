@@ -1,4 +1,4 @@
-// docqet:implements capability:steps component:steps-page
+// docqet:implements capability:find-the-next-step component:steps-page
 import TrendingUpRoundedIcon from "@mui/icons-material/TrendingUpRounded";
 import ChevronRightRoundedIcon from "@mui/icons-material/ChevronRightRounded";
 import { STEPS_NOTE, StepSections, StepsFigure, WhereChip, bestStep, stepWords, type Where } from "../../components/steps/Steps";

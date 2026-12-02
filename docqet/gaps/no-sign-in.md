@@ -3,7 +3,7 @@ docqet: gap
 id: no-sign-in
 name: No sign-in
 kind: product
-on: [capability:applying]
+on: [capability:apply-states]
 affects: [outcome:security/alpha/access]
 impact: damaging
 likelihood: possible

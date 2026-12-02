@@ -163,10 +163,8 @@ its `docqet/` folder, with a folder per type:
   That's a convention: nothing reads a file's name.
 - **Changing an ID is a breaking change.** Everything that names it, in its
   project and in others in its product, has to change with it, and the
-  indexer reports each one left dangling. The commit that changes it says so
-  with a [trailer](trailer.md), or history sees the old one removed and an
-  unrelated one added. Readers show the `name`, so a doc can be renamed for
-  people without changing its ID.
+  indexer reports each one left dangling. Readers show the `name`, so a doc
+  can be renamed for people without changing its ID.
 
 ## References
 

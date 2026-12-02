@@ -101,7 +101,7 @@ func printFindings(cmd *cli.Command, findings []state.Finding) {
 // files it changed, and any other that wasn't there at base, such as an
 // annotation left naming a gap the change removed. base is the main branch,
 // origin/HEAD, when it's "".
-// docqet:implements capability:checking
+// docqet:implements capability:check-for-findings
 func onlyChanged(ctx context.Context, root, base string, findings []state.Finding) ([]state.Finding, error) {
 	if base == "" {
 		var err error

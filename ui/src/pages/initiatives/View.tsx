@@ -1,4 +1,4 @@
-// docqet:implements capability:initiative-scope
+// docqet:implements capability:narrow-to-an-initiative
 import { areasOf, find, initiativesShowing, type DocqetState, type Initiative, capabilitiesById } from "../../state";
 import { type Route } from "../../routes";
 import { Empty, Tabs, currentTab, type TabDef } from "../../components/shell/layout";

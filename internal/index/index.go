@@ -22,7 +22,7 @@ import (
 // and returns its state. The commit and the time it was indexed are the
 // caller's to fill in. Findings in the docs are in the state; an error means
 // the project couldn't be read at all, such as having no docqet.yaml.
-// docqet:implements capability:indexing component:index rule:docs-with-findings-still-index
+// docqet:implements capability:index-a-project component:index rule:docs-with-findings-still-index
 // docqet:implements rule:same-files-same-state
 func Index(fsys fs.FS) (*state.State, error) {
 	cfg, err := project.ReadConfig(fsys)
@@ -135,16 +135,19 @@ func addEntry(st *state.State, d *doc) {
 	name, description := text(fm.Name), text(fm.Description)
 
 	switch fm.Docqet {
+	// docqet:implements capability:record-an-area
 	case state.TypeArea:
 		st.Areas = append(st.Areas, state.Area{
 			ID: fm.ID, File: d.file, Name: name, Description: description,
 			Features: []string{}, Tradeoffs: []string{}, Decisions: []string{}, Body: d.body,
 		})
+	// docqet:implements capability:record-a-feature
 	case state.TypeFeature:
 		st.Features = append(st.Features, state.Feature{
 			ID: fm.ID, File: d.file, Name: name, Description: description, Area: textPtr(fm.Within),
 			Capabilities: []string{}, Tradeoffs: []string{}, Decisions: []string{}, Body: d.body,
 		})
+	// docqet:implements capability:record-a-capability
 	case state.TypeCapability:
 		rules, constraints := splitFollows(fm.Follows)
 		// respects is the old way a capability named the constraints it
@@ -158,12 +161,14 @@ func addEntry(st *state.State, d *doc) {
 			Rules: rules, Constraints: constraints, Concepts: list(fm.Uses),
 			Gaps: []string{}, Tradeoffs: []string{}, Decisions: []string{}, Evidence: evidence(), Body: d.body,
 		})
+	// docqet:implements capability:record-a-rule
 	case state.TypeRule:
 		st.Rules = append(st.Rules, state.Rule{
 			ID: fm.ID, File: d.file, Name: name,
 			Capabilities: []string{}, Concepts: list(fm.Uses), Respects: list(fm.Respects), Why: textPtr(fm.Why),
 			Evidence: evidence(), Body: d.body,
 		})
+	// docqet:implements capability:record-a-concept
 	case state.TypeConcept:
 		confusions := make([]state.Confusion, 0, len(fm.ConfusedWith))
 		for _, c := range fm.ConfusedWith {
@@ -173,17 +178,20 @@ func addEntry(st *state.State, d *doc) {
 			ID: fm.ID, File: d.file, Name: name, Description: description,
 			Capabilities: []string{}, Rules: []string{}, ConfusedWith: confusions, Body: d.body,
 		})
+	// docqet:implements capability:record-a-persona
 	case state.TypePersona:
 		st.Personas = append(st.Personas, state.Persona{
 			ID: fm.ID, File: d.file, Name: name, Role: fm.Role, Title: fm.Title,
 			Description: description, Image: fm.Image,
 			Problems: []string{}, Capabilities: []string{}, Features: []string{}, Initiatives: []string{}, Decisions: []string{}, Body: d.body,
 		})
+	// docqet:implements capability:record-a-problem
 	case state.TypeProblem:
 		st.Problems = append(st.Problems, state.Problem{
 			ID: fm.ID, File: d.file, Name: name, Description: description,
 			Personas: list(fm.FeltBy), SubjectTo: list(fm.SubjectTo), Capabilities: []string{}, Decisions: []string{}, Body: d.body,
 		})
+	// docqet:implements capability:record-a-constraint
 	case state.TypeConstraint:
 		why := textPtr(fm.Why)
 		if why == nil {
@@ -199,11 +207,13 @@ func addEntry(st *state.State, d *doc) {
 			Problems: []string{}, Capabilities: []string{}, Rules: []string{}, Mechanisms: []string{}, Components: []string{},
 			Decisions: []string{}, Evidence: evidence(), Body: d.body,
 		})
+	// docqet:implements capability:record-an-initiative
 	case state.TypeInitiative:
 		st.Initiatives = append(st.Initiatives, state.Initiative{
 			ID: fm.ID, File: d.file, Name: name, Description: description,
 			Capabilities: []string{}, Features: []string{}, Personas: list(fm.For), Body: d.body,
 		})
+	// docqet:implements capability:record-a-mechanism
 	case state.TypeMechanism:
 		applies := fm.Applies
 		if applies == "" {
@@ -214,6 +224,7 @@ func addEntry(st *state.State, d *doc) {
 			Capabilities: []string{}, Meets: list(fm.Meets),
 			Gaps: []string{}, Tradeoffs: []string{}, Decisions: []string{}, Evidence: evidence(), Body: d.body,
 		})
+	// docqet:implements capability:record-a-component
 	case state.TypeComponent:
 		st.Components = append(st.Components, state.Component{
 			ID: fm.ID, File: d.file, Name: name, Description: description,
@@ -221,22 +232,26 @@ func addEntry(st *state.State, d *doc) {
 			Capabilities: list(fm.Serves), Respects: list(fm.Respects), Meets: list(fm.Meets),
 			Gaps: []string{}, Tradeoffs: []string{}, Decisions: []string{}, Evidence: evidence(), Body: d.body,
 		})
+	// docqet:implements capability:record-an-archetype
 	case state.TypeArchetype:
 		st.Archetypes = append(st.Archetypes, state.Archetype{
 			ID: fm.ID, File: d.file, Name: name, Description: description, Components: []string{}, Body: d.body,
 		})
+	// docqet:implements capability:record-a-gap
 	case state.TypeGap:
 		st.Gaps = append(st.Gaps, state.Gap{
 			ID: fm.ID, File: d.file, Name: name, Description: description, Kind: fm.Kind, On: list(fm.On),
 			Affects: list(fm.Affects), Impact: deref(fm.Impact), Likelihood: deref(fm.Likelihood), Reach: deref(fm.Reach),
 			Places: []state.Place{}, Body: d.body,
 		})
+	// docqet:implements capability:record-a-tradeoff
 	case state.TypeTradeoff:
 		st.Tradeoffs = append(st.Tradeoffs, state.Tradeoff{
 			ID: fm.ID, File: d.file, Name: name, Description: description, Kind: fm.Kind, On: list(fm.On),
 			Affects: list(fm.Affects), Benefit: textPtr(fm.Benefit), Drawback: text(fm.Drawback),
 			Places: []state.Place{}, Body: d.body,
 		})
+	// docqet:implements capability:record-a-decision
 	case state.TypeDecision:
 		st.Decisions = append(st.Decisions, state.Decision{
 			ID: fm.ID, File: d.file, Name: name, Kind: fm.Kind, On: list(fm.On),
@@ -251,7 +266,7 @@ func addEntry(st *state.State, d *doc) {
 // the kind its doc's type is, on that doc. That keeps old commits readable
 // when apply sends them. Each is a finding, saying to write it as a doc of
 // its own.
-// docqet:implements capability:docs-format
+// docqet:implements capability:write-docs
 // docqet:tradeoff tradeoff:embedded-form-still-read
 func addLegacy(st *state.State, d *doc) []state.Finding {
 	fm := d.fm
@@ -319,7 +334,7 @@ func legacyAffects(st *state.State) {
 // attachAnnotations adds each annotation to what it names: evidence on a
 // rule, capability, mechanism or component, or a place on a gap or tradeoff.
 // It returns the findings with the annotations themselves.
-// docqet:implements capability:annotations
+// docqet:implements capability:point-code-at-docs
 func attachAnnotations(st *state.State, annotations []annotation) []state.Finding {
 	var findings []state.Finding
 	for _, a := range annotations {
@@ -345,6 +360,7 @@ func attachAnnotations(st *state.State, annotations []annotation) []state.Findin
 				case !found:
 					bad(state.UnknownID, fmt.Sprintf("docqet:%s names %s, which doesn't exist.", a.verb, raw))
 				}
+			// docqet:implements capability:mark-a-gap-in-code capability:mark-a-tradeoff-in-code
 			case verbGap, verbTradeoff:
 				id := ref.ID
 				switch {
@@ -667,7 +683,7 @@ func openOn(st *state.State) {
 // worked out for each archetype too, as the components that are it. A loop
 // of components within each other ends where it comes back round, and check
 // reports it.
-// docqet:implements capability:indexing
+// docqet:implements capability:index-a-project
 func componentStructure(st *state.State) {
 	byID := map[string]*state.Component{}
 	for i := range st.Components {

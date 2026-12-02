@@ -9,5 +9,5 @@ description: >-
   Every command says where it reads from.
 benefit: Nothing run earlier changes what a command shows.
 drawback: >-
-  Commands that read the server, or a commit, say so every time they're run.
+  Commands that read the server say so every time they're run.
 ---

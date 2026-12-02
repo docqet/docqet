@@ -1,8 +1,8 @@
-// docqet:implements capability:initiative-scope
-// docqet:implements capability:area-scope
-// docqet:implements capability:feature-scope
-// docqet:implements capability:persona-scope
-// docqet:implements capability:product-view
+// docqet:implements capability:narrow-to-an-initiative
+// docqet:implements capability:narrow-to-areas
+// docqet:implements capability:narrow-to-features
+// docqet:implements capability:narrow-to-personas
+// docqet:implements capability:view-a-product
 import { Fragment, useEffect, useRef, useState, type ChangeEvent, type ReactNode } from "react";
 import CheckBoxOutlineBlankRoundedIcon from "@mui/icons-material/CheckBoxOutlineBlankRounded";
 import CheckBoxRoundedIcon from "@mui/icons-material/CheckBoxRounded";

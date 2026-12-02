@@ -3,7 +3,7 @@ docqet: gap
 id: no-lens
 name: Nothing lights up what's in a problem, persona or initiative
 kind: product
-on: [capability:map]
+on: [capability:view-the-map]
 impact: inconvenient
 likelihood: certain
 reach: most

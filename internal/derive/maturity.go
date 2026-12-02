@@ -62,6 +62,7 @@ func maturity(percent float64) *Maturity {
 // MaturityOfLevels returns the maturity of some levels: the weighted average
 // of their scores in MaturityLevels, rounded. Drafts are left out, and it's
 // nil when nothing is started.
+// docqet:implements capability:work-out-maturity
 func MaturityOfLevels(levels []string) *Maturity {
 	total, weights := 0, 0
 	for _, l := range levels {

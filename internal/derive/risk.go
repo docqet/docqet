@@ -221,6 +221,7 @@ func Covers(p *combine.Product, on []string) []*combine.Capability {
 
 // RiskOf returns a gap's risk, scored on each capability the docs it's on
 // cover. A tradeoff has none: it's chosen.
+// docqet:implements capability:score-risk
 func RiskOf(p *combine.Product, g *combine.Gap) Risk {
 	var on []RiskOn
 	for _, c := range Covers(p, g.On) {

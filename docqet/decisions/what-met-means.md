@@ -3,7 +3,7 @@ docqet: decision
 id: what-met-means
 name: What met means
 kind: product
-on: [capability:rubric]
+on: [capability:view-the-rubric]
 question: >-
   An outcome counts as met unless a gap, tradeoff or decision says it isn't,
   so nothing shows which outcomes someone actually looked at, and one added to

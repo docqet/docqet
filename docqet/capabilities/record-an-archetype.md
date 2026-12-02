@@ -1,0 +1,16 @@
+---
+docqet: capability
+id: record-an-archetype
+name: Record an archetype
+description: >-
+  Engineers record each kind of component the project has, such as a CLI, a
+  service or a job, named as the project names it.
+stability: prototype
+within: feature:archetypes
+solves: [problem:no-shared-picture-of-how-its-built]
+uses: [concept:archetype]
+---
+
+What an archetype doc holds, and every rule about it, is the
+[archetype](../concepts/archetype.md) concept. What every doc keeps to is
+[writing docs beside the code](write-docs.md).

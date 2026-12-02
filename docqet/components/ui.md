@@ -7,18 +7,25 @@ description: >-
   projects, reading only the server's API.
 is: archetype:web-app
 serves:
-  - capability:overview
-  - capability:map
-  - capability:readiness
-  - capability:steps
-  - capability:personas
-  - capability:initiative-scope
-  - capability:product-view
-  - capability:seeing-findings
-  - capability:choices
-  - capability:language
-  - capability:how-its-built
-  - capability:preview
+  - capability:view-problems-at-a-glance
+  - capability:view-the-map
+  - capability:view-level-claims
+  - capability:score-risk
+  - capability:roll-up-exposure
+  - capability:work-out-maturity
+  - capability:view-readiness
+  - capability:find-the-next-step
+  - capability:view-personas
+  - capability:narrow-to-an-initiative
+  - capability:view-a-product
+  - capability:view-findings
+  - capability:view-tradeoffs
+  - capability:view-rules
+  - capability:view-concepts
+  - capability:search-the-docs
+  - capability:view-mechanisms
+  - capability:view-components
+  - capability:preview-a-change
 ---
 
 How it's laid out is in [the UI's README](../../ui/README.md), and its move to
@@ -28,7 +35,7 @@ Every view works the same way, so these hold across all its parts:
 
 - **It reads only the server's API.** No view reads a repository or a state
   file, so what the browser shows is what the server has applied, or what
-  `docqet preview` serves for the working tree.
+  `docqet ui` serves for the working tree.
 - **The view is in the URL.** The path says which section or doc is
   showing, one address for each, such as `/gaps` or
   `/capabilities/deposits`. The query says its tab, its list's filters and

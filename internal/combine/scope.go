@@ -56,10 +56,10 @@ const (
 // about is. It returns new
 // states and never changes the ones it's given. With nothing in the scope, it
 // returns them as they are.
-// docqet:implements capability:initiative-scope
-// docqet:implements capability:area-scope
-// docqet:implements capability:feature-scope
-// docqet:implements capability:persona-scope
+// docqet:implements capability:narrow-to-an-initiative
+// docqet:implements capability:narrow-to-areas
+// docqet:implements capability:narrow-to-features
+// docqet:implements capability:narrow-to-personas
 func Narrow(states []*state.State, sc Scope) []*state.State {
 	if sc.empty() {
 		return states

@@ -1,4 +1,4 @@
-// docqet:implements capability:language
+// docqet:implements capability:view-rules
 import type { ReactNode } from "react";
 import Box from "@mui/material/Box";
 import RuleRoundedIcon from "@mui/icons-material/RuleRounded";

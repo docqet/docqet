@@ -1,4 +1,4 @@
-// docqet:implements capability:open-gaps component:gaps-page
+// docqet:implements capability:view-gaps component:gaps-page
 import { LeftLabel } from "../../components/left/LeftMark";
 import { plainText } from "../../components/markdown/Markdown";
 import { RiskScore, VERDICT_NAMES } from "../../components/risk/RiskScore";

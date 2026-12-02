@@ -3,7 +3,7 @@ docqet: tradeoff
 id: problems-off-the-canvas
 name: Problems aren't drawn on the canvas
 kind: product
-on: [capability:map]
+on: [capability:view-the-map]
 description: >-
   Problems aren't cards on the map. Personas link straight to the capabilities
   that serve them, worked out through the problems those solve, and a

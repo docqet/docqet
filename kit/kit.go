@@ -1,4 +1,4 @@
-// docqet:implements capability:agent-guidance
+// docqet:implements capability:guide-an-agent
 
 // Package kit holds the agent development kit, embedded so `docqet kit` can
 // install it into a project.

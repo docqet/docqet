@@ -81,8 +81,8 @@ docqet check                              # exit 1 on any finding but advisory o
 
 ## Learn more
 
-- **The concepts.** The [Authoring](docqet/areas/authoring.md) and
-  [Understanding](docqet/areas/understanding.md) areas, and their
+- **The concepts.** The [Intent as code](docqet/areas/intent-as-code.md) and
+  [Understanding state](docqet/areas/understanding-state.md) areas, and their
   [concepts](docqet/concepts/), define the
   format: capabilities, rules, gaps, stability levels, maturity, readiness and
   the rest.

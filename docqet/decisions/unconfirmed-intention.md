@@ -3,7 +3,7 @@ docqet: decision
 id: unconfirmed-intention
 name: Unconfirmed intention
 kind: product
-on: [capability:adopting]
+on: [capability:adopt-a-repository]
 affects: [gap:inferred-intention-unmarked]
 question: >-
   How is intention an agent worked out from existing code marked, so it isn't

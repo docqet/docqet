@@ -3,7 +3,7 @@ docqet: gap
 id: links-into-other-projects
 name: Links into another project are findings
 kind: product
-on: [capability:checking]
+on: [capability:check-for-findings]
 impact: inconvenient
 likelihood: certain
 reach: some

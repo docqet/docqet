@@ -3,7 +3,7 @@ docqet: tradeoff
 id: any-and-none-are-reserved
 name: Any and none are reserved
 kind: product
-on: [capability:initiative-scope]
+on: [capability:narrow-to-an-initiative]
 description: >-
   What's part of any initiative and what's part of none are asked for by the
   words `any` and `none`, where one initiative is asked for by its ID.

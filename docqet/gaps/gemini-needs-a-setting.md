@@ -3,7 +3,7 @@ docqet: gap
 id: gemini-needs-a-setting
 name: Gemini CLI needs a setting to read AGENTS.md
 kind: product
-on: [capability:agent-guidance]
+on: [capability:guide-an-agent]
 impact: inconvenient
 likelihood: expected
 reach: few

@@ -1,4 +1,4 @@
-// docqet:implements capability:open-decisions component:decisions-page
+// docqet:implements capability:view-decisions component:decisions-page
 import Box from "@mui/material/Box";
 import { plainText } from "../../components/markdown/Markdown";
 import { decisionClaims } from "../../components/risk/RiskProfile";

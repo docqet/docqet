@@ -6,7 +6,7 @@ description: >-
   The problems list and each problem's page, `ui/src/pages/problems`: who
   has it, what any solution must keep to, and how ready what solves it is.
 within: component:ui
-serves: [capability:problems, capability:constraints]
+serves: [capability:view-problems, capability:view-constraints]
 ---
 
 It answers "how close is this problem to being solved dependably?" Every

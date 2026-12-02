@@ -3,7 +3,7 @@ docqet: tradeoff
 id: claims-hold-on-trust
 name: Claims hold unless a gap says otherwise
 kind: product
-on: [capability:readiness, capability:rubric]
+on: [capability:view-readiness, capability:view-the-rubric]
 description: >-
   A rule, constraint or outcome a capability claims holds on trust unless an
   open gap says it doesn't, and readiness is lowered only by the gaps and

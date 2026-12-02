@@ -3,7 +3,7 @@ docqet: gap
 id: no-status
 name: No status
 kind: product
-on: [capability:cli-reads]
+on: [capability:look-up-a-doc]
 impact: inconvenient
 likelihood: certain
 reach: most

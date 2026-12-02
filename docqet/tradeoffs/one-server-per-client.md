@@ -3,7 +3,7 @@ docqet: tradeoff
 id: one-server-per-client
 name: A server for each client
 kind: product
-on: [capability:applying]
+on: [capability:apply-states]
 description: >-
   Each client gets a Docqet server of its own, rather than one server holding
   every client's projects.

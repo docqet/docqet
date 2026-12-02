@@ -1,4 +1,4 @@
-// docqet:implements capability:overview
+// docqet:implements capability:view-problems-at-a-glance
 import Box from "@mui/material/Box";
 import { StabilityStanding } from "./components/Rubric";
 import { ConceptChips } from "../../components/Concepts";

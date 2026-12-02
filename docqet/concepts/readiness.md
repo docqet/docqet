@@ -83,7 +83,7 @@ decision lowers it a lot, through exposure, but doesn't cap it.
 ## Its steps
 
 Readers show with it what would raise it, and by how much, most first:
-its [steps](../capabilities/steps.md). Each is one thing
+its [steps](../capabilities/find-the-next-step.md). Each is one thing
 that could be done:
 
 - **Promoting** a started capability to its next level, which raises

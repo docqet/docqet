@@ -1,0 +1,10 @@
+---
+docqet: capability
+id: look-back
+name: Look back
+description: >-
+  Everyone sees the software as it was at any commit or time.
+stability: draft
+within: feature:history
+solves: [problem:why-it-changed-is-lost]
+---

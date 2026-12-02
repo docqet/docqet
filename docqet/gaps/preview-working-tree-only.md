@@ -3,7 +3,7 @@ docqet: gap
 id: preview-working-tree-only
 name: Only the working tree
 kind: product
-on: [capability:preview]
+on: [capability:preview-a-change]
 impact: inconvenient
 likelihood: certain
 reach: some

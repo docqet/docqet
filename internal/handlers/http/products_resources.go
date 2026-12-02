@@ -173,7 +173,7 @@ func newPartResource(p *combine.Product, a derive.Part) PartResource {
 	return r
 }
 
-// docqet:implements capability:steps
+// docqet:implements capability:find-the-next-step
 func newStepResource(p *combine.Product, s derive.Step) StepResource {
 	r := StepResource{
 		Kind:         string(s.Kind),

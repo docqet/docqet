@@ -1,4 +1,4 @@
-// docqet:implements capability:problems component:problems-page
+// docqet:implements capability:view-problems component:problems-page
 import Box from "@mui/material/Box";
 import { ProblemIcon } from "../../components/names";
 import { ReadinessMark, readinessLabel } from "../../components/Readiness";

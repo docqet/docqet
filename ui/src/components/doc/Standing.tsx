@@ -1,4 +1,4 @@
-// docqet:implements capability:readiness
+// docqet:implements capability:view-readiness capability:work-out-maturity capability:roll-up-exposure
 import type { ReactNode } from "react";
 import Box from "@mui/material/Box";
 import type { Theme } from "@mui/material/styles";

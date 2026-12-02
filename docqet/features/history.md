@@ -1,9 +1,9 @@
 ---
 docqet: feature
 id: history
-name: Seeing what changed
+name: History
 description: >-
-  How has it changed? What the software was like at any point, and how far
+  How the software has changed: what it was like at any point, and how far
   along and how ready it's been over time.
-within: area:understanding
+within: area:understanding-state
 ---

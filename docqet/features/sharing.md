@@ -1,9 +1,9 @@
 ---
 docqet: feature
 id: sharing
-name: One shared picture
+name: Sharing
 description: >-
-  Is everyone looking at the same, current picture? Keeping one shared view of
-  every project, and what's observed of it, on a server of the team's own.
-within: area:understanding
+  One shared picture on a server of the team's own: each commit's state
+  applied there, and an API to build on it.
+within: area:understanding-state
 ---
