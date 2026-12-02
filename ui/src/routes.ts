@@ -1,15 +1,18 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { SCOPE_PARAMS } from "./scope";
 import type { PageAt } from "./state";
 
 /*
  * Where the reader is, all of it in the address so any view can be linked to
- * and back and forward work: a section of the side nav, as `?view=features`,
- * or one doc's page, as `?capability=deposits`, either with `&tab=rules` for
- * one of its tabs. The product, projects and scope showing ride along as
+ * and back and forward work. The path says which view, one address for
+ * each: a section of the side nav, as `/features`, or a doc's page, as
+ * `/capabilities/deposits`. The query says the rest: one of the page's
+ * tabs, as `?tab=rules`, a list's filters, and the product, projects and
+ * scope showing, as
  * `?product=<id>&project=<id>,<id>&scope=<initiative id>&areas=<id>,<id>`.
- * With no view or doc named, it's the overview.
+ * `/` is the overview.
  *
- * Every link in the app is a plain `<a href="?…">`. The shell catches clicks
+ * Every link in the app is a plain `<a href="/…">`. The shell catches clicks
  * on them and moves here without reloading, so a link opens in the same tab,
  * and a middle-click or Ctrl/⌘-click still opens a new one.
  */
@@ -56,10 +59,11 @@ export const DOC_KINDS: DocKind[] = [
   "tradeoff",
 ];
 
+/* A section, or a doc's page. */
 export type Route = { kind: "section"; section: Section; tab: string | null } | { kind: "doc"; doc: DocKind; id: string; tab: string | null };
 
 /* Which side-nav section a doc's page is under, so it stays lit there. */
-const SECTION_OF_DOC: Record<DocKind, Section> = {
+export const SECTION_OF_DOC: Record<DocKind, Section> = {
   area: "features",
   feature: "features",
   capability: "features",
@@ -76,6 +80,25 @@ const SECTION_OF_DOC: Record<DocKind, Section> = {
   tradeoff: "tradeoffs",
 };
 
+/* Each kind's name in an address, as in `/capabilities/deposits`. */
+const SEGMENT: Record<DocKind, string> = {
+  area: "areas",
+  feature: "features",
+  capability: "capabilities",
+  concept: "concepts",
+  persona: "personas",
+  problem: "problems",
+  constraint: "constraints",
+  initiative: "initiatives",
+  mechanism: "mechanisms",
+  component: "components",
+  rule: "rules",
+  gap: "gaps",
+  decision: "decisions",
+  tradeoff: "tradeoffs",
+};
+const KIND_OF_SEGMENT = Object.fromEntries(Object.entries(SEGMENT).map(([k, v]) => [v, k as DocKind])) as Record<string, DocKind>;
+
 export const sectionOf = (route: Route): Section => (route.kind === "section" ? route.section : SECTION_OF_DOC[route.doc]);
 
 /*
@@ -88,16 +111,49 @@ export const SIDES = ["product", "technical"] as const;
 export type Side = (typeof SIDES)[number];
 export const SIDE_NAMES: Record<Side, string> = { product: "Product", technical: "Technical" };
 
-export function routeOf(search: string): Route {
+const OVERVIEW: Route = { kind: "section", section: "overview", tab: null };
+
+/*
+ * The view an address names. `/` is the overview, `/<section>` a section, and
+ * `/<kind>/<id>` a doc's page. A kind's name alone, such as `/capabilities`,
+ * is the section it's under. Anything else is the overview.
+ */
+export function routeOf(pathname: string, search: string): Route {
   const params = new URLSearchParams(search);
   /* Older addresses: Steps was Improvements. */
   const tab = params.get("tab") === "improvements" ? "steps" : params.get("tab");
+  let parts: string[];
+  try {
+    parts = pathname.split("/").filter(Boolean).map(decodeURIComponent);
+  } catch {
+    return OVERVIEW;
+  }
+  if (!parts.length) return legacyRoute(params, tab) ?? { ...OVERVIEW, tab };
+  if (parts.length === 1) {
+    const [name] = parts;
+    if ((SECTIONS as readonly string[]).includes(name)) return { kind: "section", section: name as Section, tab };
+    const kind = KIND_OF_SEGMENT[name];
+    return kind ? { kind: "section", section: SECTION_OF_DOC[kind], tab } : OVERVIEW;
+  }
+  const doc = parts.length === 2 ? KIND_OF_SEGMENT[parts[0]] : undefined;
+  return doc ? { kind: "doc", doc, id: parts[1], tab } : OVERVIEW;
+}
+
+/* The params older addresses named their view with, all in the query: `?view=features`, `?capability=deposits`. */
+const LEGACY_PARAMS = ["view", "domain", "show", ...DOC_KINDS];
+
+/*
+ * An older address, from when the view was all in the query, such as
+ * `?capability=deposits&tab=rules` or `?view=improvements`, as the view it
+ * names now, or null when it isn't one. The app replaces it with its path.
+ */
+function legacyRoute(params: URLSearchParams, tab: string | null): Route | null {
   for (const doc of DOC_KINDS) {
     const id = params.get(doc);
     if (id) return { kind: "doc", doc, id, tab };
   }
   const view = params.get("view");
-  /* Older addresses: a domain's page, now an area's, and the domains list, now the features'. */
+  /* A domain's page, now an area's, and the domains list, now the features'. */
   const domain = params.get("domain");
   if (domain) return { kind: "doc", doc: "area", id: domain, tab };
   if (view === "domains") return { kind: "section", section: "features", tab };
@@ -115,37 +171,62 @@ export function routeOf(search: string): Route {
   if (view === "glossary" && tab === "rubric") return { kind: "section", section: "rubric", tab: null };
   /* Rules, once a tab of Language. */
   if (view === "language" && tab === "rules") return { kind: "section", section: "rules", tab: null };
-  const section = (SECTIONS as readonly string[]).includes(view ?? "") ? (view as Section) : "overview";
+  if (view === null) return null;
+  const section = (SECTIONS as readonly string[]).includes(view) ? (view as Section) : "overview";
   return { kind: "section", section, tab };
 }
+
+/*
+ * The address an older one, all in the query, now has, keeping the rest of
+ * its query, such as the scope and a filter, or null when it isn't an older
+ * one.
+ */
+export function upgradedHref(pathname: string, search: string, hash: string): string | null {
+  const params = new URLSearchParams(search);
+  if (pathname !== "/" || !LEGACY_PARAMS.some((k) => params.has(k))) return null;
+  const route = routeOf(pathname, search);
+  const rest = new URLSearchParams(search);
+  for (const key of [...LEGACY_PARAMS, "tab"]) if (key !== "show") rest.delete(key);
+  if (route.kind !== "section" || route.section !== "map") rest.delete("show");
+  if (route.tab) rest.set("tab", route.tab);
+  return `${route.kind === "doc" ? docPath(route.doc, route.id) : sectionPath(route.section)}${rest.size ? `?${rest}` : ""}${hash}`;
+}
+
+/* A doc's address, such as `/capabilities/deposits`. */
+const docPath = (doc: DocKind, id: string) => `/${SEGMENT[doc]}/${encodeURIComponent(id)}`;
+
+/* A section's address, such as `/gaps`. The overview's is `/`. */
+const sectionPath = (section: Section) => (section === "overview" ? "/" : `/${section}`);
 
 /* The product, projects and scope showing now, to carry over to wherever a link goes. */
 export function showingParams(search = window.location.search): URLSearchParams {
   const now = new URLSearchParams(search);
   const params = new URLSearchParams();
-  for (const key of ["product", "project", "scope", "areas"]) {
+  for (const key of ["product", "project", ...SCOPE_PARAMS]) {
     const value = now.get(key);
     if (value) params.set(key, value);
   }
   return params;
 }
 
-export const withParams = (params: URLSearchParams, hash?: string) => `${params.size ? `?${params}` : window.location.pathname}${hash ? `#${hash}` : ""}`;
+/* An address: a path, then its params, if any, and a place on its page, if named. */
+const hrefOf = (path: string, params: URLSearchParams, hash?: string) => `${path}${params.size ? `?${params}` : ""}${hash ? `#${hash}` : ""}`;
 
-/* A section, such as `?view=left`, with any extra params it takes, such as a filter. The overview needs no view. */
+/* This page's address with other params. */
+export const withParams = (params: URLSearchParams, hash?: string) => hrefOf(window.location.pathname, params, hash);
+
+/* A section, such as `/gaps`, with any extra params it takes, such as a filter. */
 export function sectionHref(section: Section, extra: Record<string, string | null | undefined> = {}): string {
   const params = showingParams();
-  if (section !== "overview") params.set("view", section);
   for (const [key, value] of Object.entries(extra)) if (value) params.set(key, value);
-  return withParams(params);
+  return hrefOf(sectionPath(section), params);
 }
 
-/* A doc's page, such as `?rule=no-double-booking`, at one of its tabs if named. */
+/* A doc's page, such as `/rules/no-double-booking`, at one of its tabs if named. */
 export function docHref(doc: DocKind, id: string, tab?: string | null, hash?: string): string {
   const params = showingParams();
-  params.set(doc, id);
   if (tab) params.set("tab", tab);
-  return withParams(params, hash);
+  return hrefOf(docPath(doc, id), params, hash);
 }
 
 /* The same address with one param changed, or removed with null, such as a page's tab. */
@@ -165,11 +246,12 @@ export function navigate(href: string, replace = false) {
   window.dispatchEvent(new Event(NAVIGATED));
 }
 
-/* The address's query, kept current as the reader moves around. */
-export function useSearch(): string {
-  const [search, setSearch] = useState(window.location.search);
+/* The address's path and query, kept current as the reader moves around. */
+export function useLocation(): { pathname: string; search: string } {
+  const read = () => `${window.location.pathname}${window.location.search}`;
+  const [at, setAt] = useState(read);
   useEffect(() => {
-    const update = () => setSearch(window.location.search);
+    const update = () => setAt(read());
     window.addEventListener("popstate", update);
     window.addEventListener(NAVIGATED, update);
     return () => {
@@ -177,13 +259,19 @@ export function useSearch(): string {
       window.removeEventListener(NAVIGATED, update);
     };
   }, []);
-  return search;
+  return useMemo(() => {
+    const q = at.indexOf("?");
+    return q < 0 ? { pathname: at, search: "" } : { pathname: at.slice(0, q), search: at.slice(q) };
+  }, [at]);
 }
 
+/* Paths on this server that aren't the app's: its API and the API's docs. */
+const NOT_THE_APP = /^\/(api|docs)(\/|$)/;
+
 /*
- * A click on an in-app link, `<a href="?…">`, moves without reloading.
- * Anything else, such as a link to another site, one meant for a new tab or
- * a modified click, is left to the browser.
+ * A click on an in-app link, such as `<a href="/gaps">`, moves without
+ * reloading. Anything else, such as a link to another site or to the API's
+ * docs, one meant for a new tab or a modified click, is left to the browser.
  */
 export function followLink(e: React.MouseEvent) {
   if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
@@ -192,9 +280,9 @@ export function followLink(e: React.MouseEvent) {
   const href = a.getAttribute("href");
   if (!href || href.startsWith("#")) return;
   const url = new URL(href, window.location.href);
-  if (url.origin !== window.location.origin || url.pathname !== window.location.pathname) return;
+  if (url.origin !== window.location.origin || NOT_THE_APP.test(url.pathname)) return;
   e.preventDefault();
-  navigate(url.search + url.hash || window.location.pathname);
+  navigate(url.pathname + url.search + url.hash);
 }
 
 /* A param in the address, such as a filter. */

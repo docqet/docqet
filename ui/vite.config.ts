@@ -12,6 +12,9 @@ export default defineConfig({
   plugins: [react()],
   server: { proxy: { "/api": api } },
   preview: { proxy: { "/api": api } },
-  /* Relative, so the built UI works under whatever path the server serves it from. */
-  base: "./",
+  /*
+   * The UI names its views by path, such as /capabilities/deposits, so its
+   * files are at the root of the server, whatever the path showing.
+   */
+  base: "/",
 });

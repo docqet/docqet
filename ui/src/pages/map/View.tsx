@@ -11,7 +11,7 @@ import Canvas, { panelSx, type CanvasHandle } from "./components/Canvas";
 import { mapGroups, mapItems, tidyMap } from "./components/FeatureMap";
 import Peek, { PICK_KINDS, linkSx } from "./components/Peek";
 import { COLORINGS, quarterId, type Coloring } from "./components/coloring";
-import { navigate, useSearch } from "../../routes";
+import { navigate, useLocation } from "../../routes";
 import {
   READINESS_BANDS,
   RISK_BANDS,
@@ -82,8 +82,8 @@ export default function MapPage({ state, layoutKey }: { state: DocqetState; layo
     };
     if (filtered && !targetOf(state, pick).items.some(visible)) setFilters([]);
   };
-  /* An address asking to show something, as `?view=map&show=<kind>:<id>`, opens it in the peek, then forgets having been asked. */
-  const search = useSearch();
+  /* An address asking to show something, as `/map?show=<kind>:<id>`, opens it in the peek, then forgets having been asked. */
+  const { search } = useLocation();
   const openShown = useEffectEvent(() => {
     const shown = shownInUrl();
     if (!shown) return;

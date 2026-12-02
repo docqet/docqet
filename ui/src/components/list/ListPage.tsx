@@ -47,7 +47,7 @@ export function ListPage({
                 "& svg": { fontSize: 26, width: 26, height: 26, color: "inherit !important" },
               }}
             >
-              {SECTION_ICONS[sectionOf(routeOf(window.location.search))]}
+              {SECTION_ICONS[sectionOf(routeOf(window.location.pathname, window.location.search))]}
             </Box>
             {title}
           </Box>

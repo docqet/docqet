@@ -46,32 +46,33 @@ answers no one question, so the word Risks itself, underlined with dots,
 opens what they are. Each page shows every kind, and filters by it as
 `&kind=product` or `&kind=technical`.
 
-| Group     | Section     | Answers                                                                                                                                                                                                          | Address             |
-| --------- | ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------- |
-|           | Overview    | How is it doing? Maturity, readiness and what it still needs, who it's least ready for, where each area stands, the riskiest gaps                                                                                | (none)              |
-|           | Map         | How does it fit together? Areas, features and capabilities on a canvas, with their personas                                                                                                                      | `?view=map`         |
-|           | Steps       | What would make it more ready, by kind, each most first                                                                                                                                                          | `?view=steps`       |
-|           | Findings    | Contradictions and mistakes in the docs, then advice that never fails a check                                                                                                                                    | `?view=findings`    |
-| Problem   | Personas    | Who it serves, and how ready it is for each                                                                                                                                                                      | `?view=personas`    |
-| Problem   | Problems    | Why it exists: the problems it solves, who has each, and how ready what solves it is, with those nothing solves yet shown as such                                                                                | `?view=problems`    |
-| Problem   | Constraints | The rules from outside it must keep to, which nobody on the team can change by deciding to, such as laws and contracts, laid out as Rules: how many keep to each, its known gaps, and those nothing keeps to yet | `?view=constraints` |
-| Product   | Features    | What can it do? Areas, features and capabilities as a tree                                                                                                                                                       | `?view=features`    |
-| Product   | Initiatives | Bodies of work, such as the MVP, and how ready each is                                                                                                                                                           | `?view=initiatives` |
-| Product   | Rules       | The business rules: the promises it keeps, which the business decided, how many capabilities keep to each, and its known gaps                                                                                    | `?view=rules`       |
-| Product   | Language    | The product's words: its concepts, and what each means                                                                                                                                                           | `?view=language`    |
-| Technical | Mechanisms  | How it works across a whole project or product, worst gap first                                                                                                                                                  | `?view=mechanisms`  |
-| Technical | Components  | The parts of the code and what relies on each, worst gap first                                                                                                                                                   | `?view=components`  |
-| Risks     | Gaps        | Every open gap, product or technical, to search, filter and order by any part of its risk                                                                                                                        | `?view=gaps`        |
-| Risks     | Decisions   | Every open decision, product or technical, on any doc it's on, to search, filter and order by any part of its risk                                                                                               | `?view=decisions`   |
-| Risks     | Tradeoffs   | Every tradeoff, product or technical: what was chosen on purpose, to search, filter by whether it's reopened, and group by what it's on                                                                          | `?view=tradeoffs`   |
+| Group     | Section     | Answers                                                                                                                                                                                                          | Address        |
+| --------- | ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------- |
+|           | Overview    | How is it doing? Maturity, readiness and what it still needs, who it's least ready for, where each area stands, the riskiest gaps                                                                                | `/`            |
+|           | Map         | How does it fit together? Areas, features and capabilities on a canvas, with their personas                                                                                                                      | `/map`         |
+|           | Steps       | What would make it more ready, by kind, each most first                                                                                                                                                          | `/steps`       |
+|           | Findings    | Contradictions and mistakes in the docs, then advice that never fails a check                                                                                                                                    | `/findings`    |
+| Problem   | Personas    | Who it serves, and how ready it is for each                                                                                                                                                                      | `/personas`    |
+| Problem   | Problems    | Why it exists: the problems it solves, who has each, and how ready what solves it is, with those nothing solves yet shown as such                                                                                | `/problems`    |
+| Problem   | Constraints | The rules from outside it must keep to, which nobody on the team can change by deciding to, such as laws and contracts, laid out as Rules: how many keep to each, its known gaps, and those nothing keeps to yet | `/constraints` |
+| Product   | Features    | What can it do? Areas, features and capabilities as a tree                                                                                                                                                       | `/features`    |
+| Product   | Initiatives | Bodies of work, such as the MVP, and how ready each is                                                                                                                                                           | `/initiatives` |
+| Product   | Rules       | The business rules: the promises it keeps, which the business decided, how many capabilities keep to each, and its known gaps                                                                                    | `/rules`       |
+| Product   | Language    | The product's words: its concepts, and what each means                                                                                                                                                           | `/language`    |
+| Technical | Mechanisms  | How it works across a whole project or product, worst gap first                                                                                                                                                  | `/mechanisms`  |
+| Technical | Components  | The parts of the code and what relies on each, worst gap first                                                                                                                                                   | `/components`  |
+| Risks     | Gaps        | Every open gap, product or technical, to search, filter and order by any part of its risk                                                                                                                        | `/gaps`        |
+| Risks     | Decisions   | Every open decision, product or technical, on any doc it's on, to search, filter and order by any part of its risk                                                                                               | `/decisions`   |
+| Risks     | Tradeoffs   | Every tradeoff, product or technical: what was chosen on purpose, to search, filter by whether it's reopened, and group by what it's on                                                                          | `/tradeoffs`   |
 
 Every area, feature, capability, persona, problem, constraint, initiative, concept, rule,
 mechanism, component, gap, open decision and tradeoff has a page of its own, such as
-`?capability=deposits`: a header saying what it is and how it's doing, then
+`/capabilities/deposits`: a header saying what it is and how it's doing, then
 tabs, each answering one question about it, kept in the address as
-`&tab=left`. A gap's, tradeoff's or decision's page is addressed by its ID,
-as any doc's is, such as `?decision=who-goes-first`. A card in a header
-links to the tab or page that says more.
+`?tab=left`. A gap's, tradeoff's or decision's page is addressed by its ID,
+as any doc's is, such as `/decisions/who-goes-first`. Each page has one
+address, the same however it's reached. A card in a header links to the
+tab or page that says more.
 Every doc page is laid out the same way, in three layers. First the thing
 itself: a trail that starts at its section in the nav and goes down through
 where it sits, such as Features › an area › a feature for a capability; its

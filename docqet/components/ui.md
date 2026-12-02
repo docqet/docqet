@@ -29,8 +29,11 @@ Every view works the same way, so these hold across all its parts:
 - **It reads only the server's API.** No view reads a repository or a state
   file, so what the browser shows is what the server has applied, or what
   `docqet preview` serves for the working tree.
-- **The view is in the URL.** Which section, doc and tab is showing is in the
-  query string, `?view=`, `?capability=` and the rest, so back and forward
-  work, and any view can be linked to.
+- **The view is in the URL.** The path says which section or doc is
+  showing, one address for each, such as `/gaps` or
+  `/capabilities/deposits`. The query says its tab, its list's filters and
+  the scope. Back and forward work, any view can be linked to, and an older
+  address, all in the query, such as `?capability=deposits`, is replaced
+  with its path.
 - **Each view answers a question.** A view's parts are the components within
   this one, each saying the question it answers.

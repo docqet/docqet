@@ -1,6 +1,7 @@
 import Box from "@mui/material/Box";
 import { PageHeader, View } from "../shell/layout";
 import { SCOPE_PARAMS, isScoped, scopeOf } from "../../scope";
+import { withParams } from "../../routes";
 
 /* The address with some params changed, or removed with null. */
 function hrefWith(changes: Record<string, string | null>): string {
@@ -9,7 +10,7 @@ function hrefWith(changes: Record<string, string | null>): string {
     if (value === null) params.delete(key);
     else params.set(key, value);
   }
-  return params.size ? `?${params}` : window.location.pathname;
+  return withParams(params);
 }
 
 /*

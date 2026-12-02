@@ -26,9 +26,9 @@ import { ConstraintIcon, ProblemIcon } from "../names";
 import ProductPicker, { type ProductChoice } from "./ProductPicker";
 import { InitiativeIcon, ScopeButton, ScopeDrawer, type ScopePart } from "./Scope";
 import { scopeRelation, type Scope, type ScopeChoices } from "../../scope";
-import { followLink, navigate, sectionHref, sectionOf, docHref, type Route, type Section } from "../../routes";
+import { docHref, followLink, navigate, sectionHref, sectionOf, type Route, type Section } from "../../routes";
 import Search, { type Selection } from "./Search";
-import { pageHref, type DocqetState, type Product } from "../../state";
+import { type DocqetState, type Product } from "../../state";
 import { GapIcon } from "../left/LeftMark";
 import { Term } from "../term/Term";
 import type { TermId } from "../term/terms";
@@ -73,7 +73,7 @@ export default function Shell({
   const [scoping, setScoping] = useState<{ focus: ScopePart | null } | null>(null);
   const scopeProps = { scope, choices, product, showing: state.projects, onProjects };
   const select = (s: Selection) => {
-    if ("pick" in s) navigate(pageHref(s.pick));
+    if ("pick" in s) navigate(docHref(s.pick.kind, s.pick.id));
     else if ("rule" in s) navigate(docHref("rule", s.rule));
     else if ("href" in s) navigate(s.href);
     else onProjects([s.project]);

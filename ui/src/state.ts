@@ -1,6 +1,7 @@
 import type { Showing } from "./services/docqet/client";
 import { STABILITY_LEVEL_IDS, type StabilityLevelId } from "./components/stability/stability";
-import { ANY_INITIATIVE, NO_INITIATIVE, SCOPE_PARAMS } from "./scope";
+import { ANY_INITIATIVE, NO_INITIATIVE } from "./scope";
+import { docHref, sectionHref } from "./routes";
 
 /*
  * What the pages hold about the product showing (DocqetState): each doc, put
@@ -1068,49 +1069,17 @@ export function inRiskOrder<T>(items: T[], of: (item: T) => Gap): T[] {
 /* What a detail page can show: a doc of the product, a mechanism or component, or every gap and tradeoff at once. */
 export type PageAt = Pick | { kind: TechnicalKind | "problem" | "constraint" | "initiative"; id: string } | { kind: "gaps"; id: "" };
 
-const PAGE_KINDS: Exclude<PageAt["kind"], "gaps">[] = [
-  "area",
-  "feature",
-  "capability",
-  "concept",
-  "persona",
-  "problem",
-  "constraint",
-  "initiative",
-  "mechanism",
-  "component",
-];
-
-/* The product, projects and scope showing, as the address has them, carried over to the pages it links to. */
-function showingParams(): URLSearchParams {
-  const now = new URLSearchParams(window.location.search);
-  const params = new URLSearchParams();
-  for (const key of ["product", "project", ...SCOPE_PARAMS]) {
-    const value = now.get(key);
-    if (value) params.set(key, value);
-  }
-  return params;
-}
-
-/* A detail page, as `?capability=deposits` or `?view=gaps`, showing the same product and projects as this page. */
+/* A doc's page, such as a capability's, reached from here, so on a doc's page it nests under it; or the Gaps page. */
 export function pageHref(pick: PageAt, section?: string): string {
-  const params = showingParams();
-  if (pick.kind === "gaps") params.set("view", "gaps");
-  else params.set(pick.kind, pick.id);
-  return `?${params}${section ? `#${section}` : ""}`;
+  return pick.kind === "gaps" ? sectionHref("gaps") : docHref(pick.kind, pick.id, null, section);
 }
 
 /*
  * The map, showing the same product and projects as this page. Given
  * something on the map, it opens with that in the side panel and in view, as
- * `?show=<kind>:<id>`.
+ * `/map?show=<kind>:<id>`.
  */
-export function mapHref(at?: Pick): string {
-  const params = showingParams();
-  params.set("view", "map");
-  if (at) params.set("show", `${at.kind}:${at.id}`);
-  return `?${params}`;
-}
+export const mapHref = (at?: Pick): string => sectionHref("map", { show: at ? `${at.kind}:${at.id}` : null });
 
 const PICK_KINDS: Pick["kind"][] = ["area", "feature", "capability", "concept", "persona"];
 
@@ -1120,17 +1089,6 @@ export function shownInUrl(): Pick | null {
   const at = show.indexOf(":");
   const kind = show.slice(0, at) as Pick["kind"];
   return at > 0 && PICK_KINDS.includes(kind) ? { kind, id: show.slice(at + 1) } : null;
-}
-
-/* The detail page the address names, or null for the map. */
-export function pageInUrl(): PageAt | null {
-  const params = new URLSearchParams(window.location.search);
-  if (params.get("view") === "gaps") return { kind: "gaps", id: "" };
-  for (const kind of PAGE_KINDS) {
-    const id = params.get(kind);
-    if (id) return { kind, id } as PageAt;
-  }
-  return null;
 }
 
 /*

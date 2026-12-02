@@ -1,5 +1,4 @@
 // docqet:implements capability:open-decisions component:decisions-page
-import { useEffect } from "react";
 import { LeftLabel } from "../../components/left/LeftMark";
 import { plainText } from "../../components/markdown/Markdown";
 import { VERDICT_NAMES } from "../../components/risk/RiskScore";
@@ -9,7 +8,7 @@ import { OnLinks } from "../../components/SubjectLink";
 import { Listing } from "../../components/list/Listing";
 import { CountStat, FirstStat, ListPage, SpreadStat } from "../../components/list/ListPage";
 import { listHref } from "../../components/list/controls";
-import { navigate, param, sectionHref } from "../../routes";
+import { sectionHref } from "../../routes";
 import { docOf, find, onOf, type DocqetState } from "../../state";
 
 /*
@@ -22,14 +21,6 @@ import { docOf, find, onOf, type DocqetState } from "../../state";
  * decisions are both here, told apart by the kind filter.
  */
 export default function DecisionsPage({ state }: { state: DocqetState }) {
-  /* An older address, Decided's, becomes this page's in place, so its filters link here. Its tabs are gone. */
-  useEffect(() => {
-    if (param("view") !== "decided") return;
-    const params = new URLSearchParams(window.location.search);
-    params.set("view", "decisions");
-    params.delete("tab");
-    navigate(`?${params}`, true);
-  }, []);
   const open = decisionRows(state);
   const riskiest = open.find((r) => r.risk) ?? null;
   const unrated = open.filter((r) => r.verdict === "unrated").length;

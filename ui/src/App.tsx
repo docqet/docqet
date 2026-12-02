@@ -31,7 +31,7 @@ import ProblemView from "./pages/problems/View";
 import ConstraintView from "./pages/constraints/View";
 import TechnicalView from "./pages/built/View";
 import type { ProductChoice } from "./components/shell/ProductPicker";
-import { navigate, routeOf, useSearch, type Route } from "./routes";
+import { navigate, routeOf, upgradedHref, useLocation, withParams, type Route } from "./routes";
 import Alert from "@mui/material/Alert";
 import AlertTitle from "@mui/material/AlertTitle";
 import Box from "@mui/material/Box";
@@ -72,9 +72,14 @@ const choiceOf = (p: ProductResource): ProductChoice => ({
  * which, and the server narrows what it serves to it.
  */
 export default function App() {
-  const search = useSearch();
+  const { pathname, search } = useLocation();
   const wanted = useMemo(() => showingIn(search), [search]);
-  const route = useMemo(() => routeOf(search), [search]);
+  const route = useMemo(() => routeOf(pathname, search), [pathname, search]);
+  /* An older address, all in the query, such as `?capability=deposits`, is replaced with its path, so links from it nest. */
+  useEffect(() => {
+    const upgraded = upgradedHref(pathname, search, window.location.hash);
+    if (upgraded) navigate(upgraded, true);
+  }, [pathname, search]);
   const scope = useMemo(() => scopeOf(search), [search]);
 
   const listed = useRead("products", (signal) => listProducts(signal));
@@ -151,7 +156,7 @@ export default function App() {
       if (v === null) params.delete(k);
       else params.set(k, v);
     }
-    navigate(params.size ? `?${params}` : window.location.pathname, true);
+    navigate(withParams(params), true);
     announceDropped(dropped);
   }, [ready, scope, chosen, choices]);
   /*
@@ -175,7 +180,8 @@ export default function App() {
     if (!of) return;
     const projects = ids.length === of.projects.length ? [] : ids;
     const params = new URLSearchParams(window.location.search);
-    if (productId !== product?.id) for (const key of [...params.keys()]) if (key !== "view") params.delete(key);
+    const other = productId !== product?.id;
+    if (other) for (const key of [...params.keys()]) params.delete(key);
     params.delete("product");
     params.delete("project");
     /*
@@ -193,7 +199,8 @@ export default function App() {
     }
     if (products.length > 1) params.set("product", productId);
     if (projects.length) params.set("project", projects.join(","));
-    navigate(params.size ? `?${params}` : window.location.pathname);
+    const path = other && route.kind === "doc" ? "/" : window.location.pathname;
+    navigate(`${path}${params.size ? `?${params}` : ""}`);
   };
 
   if (listed.error || (loaded.error && !state)) {

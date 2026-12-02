@@ -13,7 +13,7 @@ export type Showing = { product: string; projects: string[]; initiative: string 
 /* A read of the whole product, through no scope, such as to choose a scope from. */
 export const wholeProduct = (product: string): Showing => ({ product, projects: [], initiative: null, areas: [], features: [], personas: [] });
 
-const base = "./api/v1";
+const base = "/api/v1";
 
 /* The query a read of what's showing takes, with any of its own. */
 function query(showing: Showing, extra: Record<string, string> = {}): string {
