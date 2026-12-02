@@ -106,6 +106,9 @@ export function KindIcon({ kind, size = 15 }: { kind: DocKind; size?: number }) 
       return <ExtensionOutlinedIcon sx={{ fontSize: size, flex: "none", color: "text.secondary" }} />;
     case "gap":
       return <GapIcon sx={{ fontSize: size, flex: "none", color: "text.secondary" }} />;
+    case "decision":
+    case "tradeoff":
+      return <LeftMark kind={kind} size={size} decorative />;
   }
 }
 

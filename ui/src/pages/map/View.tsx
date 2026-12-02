@@ -9,7 +9,7 @@ import CloseRoundedIcon from "@mui/icons-material/CloseRounded";
 import FilterListRoundedIcon from "@mui/icons-material/FilterListRounded";
 import Canvas, { panelSx, type Anchor, type CanvasHandle, type CanvasLink } from "./components/Canvas";
 import { mapGroups, mapItems, tidyMap } from "./components/FeatureMap";
-import Peek, { PICK_KINDS, linkSx } from "./components/Peek";
+import Peek, { PEEK_ROOM, PICK_KINDS, linkSx } from "./components/Peek";
 import { COLORINGS, quarterId, type Coloring } from "./components/coloring";
 import { ShowBar } from "./components/ShowBar";
 import {
@@ -220,9 +220,6 @@ function linkFrom(state: DocqetState, shown: Shown, stack: Stack, at: MapPick | 
   const to = endsOf(state, at, relation).flatMap((id) => anchorOf(state, shown, { kind: relation.target, id }, stack) ?? []);
   return { from, to, tone };
 }
-
-/* How much of the map's right edge the peek covers, with the room around it: its width in Peek, and 12px either side. */
-const PEEK_ROOM = 340 + 24;
 
 /*
  * Across the top of the canvas: what the cards are colored by, and the

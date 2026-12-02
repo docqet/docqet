@@ -11,12 +11,18 @@ within: feature:map
 uses: [concept:link]
 ---
 
-It's for any doc that has a page of its own, and shows the same
-relationships, in the same order, as the doc lists beside it, so the two
-never disagree. Each way it's related is named once, such as who has a
-problem, with everything related that way under it. What it's related to
-in the problem space and the product sits on one side of it, and how it's
-built, the work and the risks on the other.
+It's for any doc that has a page of its own, and looks and works as the
+whole map does, slimmed down to that one thing and what's around it. What it's
+related to is grouped by kind, such as its problems or its gaps, each group
+joined to it by a line saying how they're related, read from it, such as a
+persona who has problems or a gap that's on a capability. What's within something,
+or holds it, and the gaps, tradeoffs and open decisions on it, are among
+them, though the whole map shows those differently or not at all. What it's
+related to in the problem space and the product sits on one side of it, and
+how it's built, the work and the risks on the other.
 
-Going to anything on it goes to that thing's own page. It doesn't follow
-relationships past the first: the whole product's map does that.
+Things on it can be moved and the view zoomed, but none of it is kept: it
+opens tidy each time. It opens with a closer look at the thing itself, as the whole map gives
+whatever is picked on it, and picking anything else on it looks closer at
+that instead, leading on to its own page.
+It doesn't follow relationships past the first: the whole map does that.

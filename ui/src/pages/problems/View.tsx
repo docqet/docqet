@@ -14,7 +14,6 @@ import { DocBody, RelatedGroup, areasOfFeatures, relatedAreas, relatedInitiative
 import { docHref } from "../../routes";
 import { DragFigure, EXPOSURE_TAB, ExposureTab, NextStepFigure, ReadinessFigure } from "../../components/doc/Standing";
 import { Trail } from "../../components/doc/Trail";
-import { hereOf } from "../../components/doc/DocMap";
 
 /* A problem's page, or what shows when it isn't in the projects showing. */
 export default function ProblemView({ state, id, route }: { state: DocqetState; id: string; route: Route }) {
@@ -77,7 +76,7 @@ export function ProblemPage({ problem, route, ...go }: DocPageProps & { problem:
         }
       />
       <DocBody
-        here={hereOf("problem", problem.name)}
+        here={{ state, kind: "problem", id: problem.id }}
         related={
           <>
             <RelatedGroup label="Who has it" term="persona" items={relatedPersonas(personas)} />

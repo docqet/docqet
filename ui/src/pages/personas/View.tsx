@@ -14,7 +14,6 @@ import { Missing } from "../../components/doc/Missing";
 import { DocBody, RelatedGroup, areasOfFeatures, relatedAreas, relatedConstraints, relatedFeatures, relatedInitiatives } from "../../components/doc/Related";
 import { DragFigure, EXPOSURE_TAB, ExposureTab, ReadinessFigure } from "../../components/doc/Standing";
 import { Trail } from "../../components/doc/Trail";
-import { hereOf } from "../../components/doc/DocMap";
 
 /* A persona's page, or what shows when it isn't in the projects showing. */
 export default function PersonaView({ state, id, route }: { state: DocqetState; id: string; route: Route }) {
@@ -105,7 +104,7 @@ export function PersonaPage({ persona, route, ...go }: DocPageProps & { persona:
         }
       />
       <DocBody
-        here={hereOf("persona", persona.name)}
+        here={{ state, kind: "persona", id: persona.id }}
         related={
           <>
             <RelatedGroup label="Bound by" term="constraint" items={relatedConstraints(constraints)} />

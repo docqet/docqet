@@ -19,7 +19,6 @@ import { initiativesOf } from "../../components/Initiatives";
 import { relatedGaps } from "../../components/left/LeftDoc";
 import { DocBody, RelatedGroup, areasOfFeatures, relatedAreas, relatedFeatures, relatedInitiatives, relatedProblems } from "../../components/doc/Related";
 import { Trail } from "../../components/doc/Trail";
-import { hereOf } from "../../components/doc/DocMap";
 
 /* A constraint's page, or what shows when it isn't in the projects showing. */
 export default function ConstraintView({ state, id, route }: { state: DocqetState; id: string; route: Route }) {
@@ -108,7 +107,7 @@ export function ConstraintPage({ constraint, route, ...go }: DocPageProps & { co
         }
       />
       <DocBody
-        here={hereOf("constraint", constraint.name)}
+        here={{ state, kind: "constraint", id: constraint.id }}
         related={
           <>
             <RelatedGroup label="Subject to it" term="problem" items={relatedProblems(problems)} />

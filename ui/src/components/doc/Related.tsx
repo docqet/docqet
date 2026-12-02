@@ -14,7 +14,7 @@ import { Term } from "../term/Term";
 import { STABILITY, STABILITY_LEVEL_IDS } from "../stability/stability";
 import type { TermId } from "../term/terms";
 import { docHref } from "../../routes";
-import { DocMap, type MapHere } from "./DocMap";
+import { DocMap, type DocMapAt } from "../../pages/map/components/DocMap";
 import {
   find,
   type Area,
@@ -47,10 +47,10 @@ import {
  * making the page scroll. Taller tabs still make it taller. Below md the
  * rail comes after the tabs instead, as tall as it needs.
  *
- * The rail opens the same groups as a map of the doc, `here`, at its center
- * (see DocMap).
+ * The rail opens a map of the doc, `here`, with what it's related to around
+ * it (see DocMap).
  */
-export function DocBody({ here, related, children }: { here: MapHere; related: ReactNode; children: ReactNode }) {
+export function DocBody({ here, related, children }: { here: DocMapAt; related: ReactNode; children: ReactNode }) {
   const rail = useRef<HTMLElement>(null);
   const tallest = useRailMax(rail);
   const [mapped, setMapped] = useState(false);
@@ -89,7 +89,7 @@ export function DocBody({ here, related, children }: { here: MapHere; related: R
         </Box>
         {related}
       </Box>
-      <DocMap here={here} related={related} open={mapped} onClose={() => setMapped(false)} />
+      <DocMap at={here} open={mapped} onClose={() => setMapped(false)} />
     </Box>
   );
 }
@@ -156,7 +156,7 @@ export function RelatedGroup({
   const more = count - RELATED_MAX;
   const shown = more > 0 && !open ? items!.slice(0, RELATED_MAX) : items;
   return (
-    <Box component="section" data-related={label} sx={{ display: "flex", flexDirection: "column", gap: "2px" }}>
+    <Box component="section" sx={{ display: "flex", flexDirection: "column", gap: "2px" }}>
       <Box component="h3" sx={{ display: "flex", alignItems: "center", gap: 0.75, mb: 0.25, typography: "overline", color: "text.disabled" }}>
         {term ? <Term id={term}>{label}</Term> : label}
         {count ? <Box component="span">{count}</Box> : null}

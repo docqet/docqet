@@ -230,7 +230,7 @@ export function mapItems(state: DocqetState, onOpen: (at: MapPick) => void, show
  * peek (focusSx, in View): a card, or a capability's row in one, on its own.
  * A row's grip, buttons and marks keep their own clicks.
  */
-const slotSx: SystemStyleObject<Theme> = {
+export const slotSx: SystemStyleObject<Theme> = {
   width: SLOT,
   "& > .MuiCard-root, & li[data-capability]": { transition: "border-color 120ms, box-shadow 120ms, background-color 120ms" },
   "&:hover:not(:has(li[data-capability]:hover, button:hover)) > .MuiCard-root": {

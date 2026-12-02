@@ -16,7 +16,6 @@ import { DocBody, RelatedGroup, relatedClaims, relatedConstraints, relatedInitia
 import { DragFigure, EXPOSURE_TAB, ExposureTab, NextStepFigure, ReadinessFigure } from "../../components/doc/Standing";
 import { tabHref } from "../../components/doc/DocPage";
 import { Trail } from "../../components/doc/Trail";
-import { hereOf } from "../../components/doc/DocMap";
 
 /* A feature's page, or what shows when it isn't in the projects showing. */
 export default function FeatureView({ state, id, route }: { state: DocqetState; id: string; route: Route }) {
@@ -71,7 +70,7 @@ export function FeaturePage({ feature, route, ...go }: DocPageProps & { feature:
         }
       />
       <DocBody
-        here={hereOf("feature", feature.name)}
+        here={{ state, kind: "feature", id: feature.id }}
         related={
           <>
             <RelatedGroup label="Serves" term="persona" items={relatedPersonas(personas)} />

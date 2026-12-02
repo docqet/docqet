@@ -203,9 +203,9 @@ export default function Peek({
   state: DocqetState;
   at: MapPick;
   onClose: () => void;
-  /* Whether the map is filtered to it, and filtering to it or not. */
-  filtering: boolean;
-  onFilter: () => void;
+  /* Whether the map is filtered to it, and filtering to it or not, where the map can be filtered. */
+  filtering?: boolean;
+  onFilter?: () => void;
   /* What the map's cards are colored by, picked out where it stands, and coloring them by another. */
   coloring: Coloring;
   onColoring: (coloring: Coloring) => void;
@@ -387,7 +387,7 @@ export default function Peek({
           Open page
           <ArrowForwardRoundedIcon sx={{ fontSize: 17 }} />
         </Box>
-        {filterable(at) ? (
+        {filterable(at) && onFilter ? (
           <Box component="button" type="button" sx={filterButtonSx} aria-pressed={filtering} onClick={onFilter}>
             <FilterListRoundedIcon sx={{ fontSize: 15 }} />
             {filtering ? "Stop filtering to this" : "Filter the map to this"}
@@ -526,6 +526,9 @@ export const linkSx: SystemStyleObject<Theme> = {
  * On a phone, a sheet across the map's bottom, over the zoom controls, as
  * tall as its content up to a little over half the map.
  */
+/* How much of the canvas's right edge the peek covers, with the room around it: its width, and 12px either side. On a phone it's a sheet across the bottom instead. */
+export const PEEK_ROOM = 340 + 24;
+
 const peekSx: SystemStyleObject<Theme> = {
   position: "absolute",
   zIndex: 5,

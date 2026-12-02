@@ -52,8 +52,8 @@ export type CanvasGroup = { id: string; items: string[]; label: ReactNode; onOpe
  * feature's card.
  */
 export type Anchor = { item: string; row?: string };
-/* Lines from one card or row to others: solid for what's selected, dashed for what's hovered. */
-export type CanvasLink = { from: Anchor; to: Anchor[]; tone: "selected" | "hover" };
+/* Lines from one card or row to others: solid for what's selected, dashed for what's hovered. `label`, such as how they're related, sits on each line, halfway along. */
+export type CanvasLink = { from: Anchor; to: Anchor[]; tone: "selected" | "hover"; label?: string };
 /* The room a group leaves around its cards, and above them for its label. */
 export const GROUP_PAD = 18;
 export const GROUP_HEAD = 44;
@@ -124,7 +124,8 @@ const clamp = (zoom: number) => Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, zoom));
  * Where the cards are and where the canvas is looking are kept in this
  * browser's localStorage under `storageKey`, so they survive a reload. Only
  * this browser sees them, and a card with no saved place goes where `tidy`
- * puts it. Fitting keeps the content below `clearOf`, the header floating
+ * puts it. Without `storageKey` nothing is kept, and it opens with
+ * everything fitted in view. Fitting keeps the content below `clearOf`, the header floating
  * over the top of it. Through `ref`, the page can bring a card into view.
  * `groups` are regions behind cards, each wrapping its own, and `show` can
  * bring one of them into view too. `links` draws lines from a card or a row in
@@ -150,7 +151,7 @@ export default function Canvas({
   items: CanvasItem[];
   groups?: CanvasGroup[];
   tidy: (sizes: Record<string, Size>) => Record<string, Pos>;
-  storageKey: string;
+  storageKey?: string;
   clearOf: RefObject<HTMLElement | null>;
   /* When this changes, such as when a filter does, everything left is fitted into view. */
   fitKey?: string;
@@ -171,7 +172,7 @@ export default function Canvas({
   /* Set as a drag ends, so the click its release makes doesn't open what's under it. */
   const dragged = useRef(false);
 
-  const [saved] = useState<Saved>(() => readSaved(storageKey));
+  const [saved] = useState<Saved>(() => (storageKey ? readSaved(storageKey) : { positions: {} }));
   const [view, setView] = useState<View>(saved.view ?? { x: PAD, y: PAD, zoom: 1 });
   const [moved, setMoved] = useState<Record<string, Pos>>(saved.positions);
   const [resized, setResized] = useState<Record<string, Box>>(saved.groups ?? {});
@@ -267,20 +268,23 @@ export default function Canvas({
     return group ? groupBox(group, place) : null;
   };
 
-  /* Everything in view, no larger than 100%. `readable` keeps it at least 75% on a narrow screen. */
+  /* Everything in view, clear of any panel over the canvas, no larger than 100%. `readable` keeps it at least 75% on a narrow screen. */
   const fit = useCallback(
     (positions: (id: string) => Pos, readable = false, own?: Record<string, Box>) => {
       const f = frame.current;
       const b = bounds(positions, own);
       if (!f || !b) return;
       const top = clearBelow(f, clearOf.current) + PAD / 2;
-      const across = (f.clientWidth - PAD * 2) / b.width;
-      const down = (f.clientHeight - top - PAD) / b.height;
+      const bottom = clearAbove(f, clearUnder?.current ?? null);
+      /* What a panel over the right edge leaves, such as the peek. */
+      const width = f.clientWidth - clearRight;
+      const across = (width - PAD * 2) / b.width;
+      const down = (f.clientHeight - top - (bottom ? bottom + PAD / 2 : PAD)) / b.height;
       const zoom = readable ? clamp(Math.max(Math.min(across, 1), 0.75)) : clamp(Math.min(across, down, 1));
-      const x = b.width * zoom < f.clientWidth ? (f.clientWidth - b.width * zoom) / 2 : PAD / 4;
+      const x = b.width * zoom < width ? (width - b.width * zoom) / 2 : PAD / 4;
       setView({ zoom, x: x - b.minX * zoom, y: top - b.minY * zoom });
     },
-    [bounds, clearOf],
+    [bounds, clearOf, clearRight, clearUnder],
   );
 
   /* Measure every card once it's drawn, so `tidy` knows how tall each is. */
@@ -318,7 +322,7 @@ export default function Canvas({
   /* The first view, once the cards are measured: the saved one, or everything fitted. */
   const placed = useRef(false);
   const firstView = useEffectEvent(() => {
-    if (!saved.view) fit(place, true);
+    if (!saved.view) fit(place, storageKey !== undefined);
   });
   useLayoutEffect(() => {
     if (!sizes || placed.current) return;
@@ -350,7 +354,7 @@ export default function Canvas({
 
   /* Keep where the cards are and where the canvas is looking, a moment after they change. */
   useEffect(() => {
-    if (!placed.current) return;
+    if (!placed.current || !storageKey) return;
     const timer = setTimeout(() => writeSaved(storageKey, { positions: moved, groups: resized, view }), 250);
     return () => clearTimeout(timer);
   }, [storageKey, moved, resized, view]);
@@ -598,7 +602,7 @@ export default function Canvas({
         if (!from) return [];
         return l.to.flatMap((a) => {
           const to = anchorBox(a);
-          return to ? [{ id: `${n}|${l.tone}|${rowKey(a)}`, tone: l.tone, ...curve(from, to) }] : [];
+          return to ? [{ id: `${n}|${l.tone}|${rowKey(a)}`, tone: l.tone, label: l.label, ...curve(from, to) }] : [];
         });
       })
     : [];
@@ -689,6 +693,13 @@ export default function Canvas({
               ))}
             </Box>
           ) : null}
+          {linkPaths.map((l) =>
+            l.label ? (
+              <Box key={l.id} component="span" sx={linkLabelSx} style={{ left: l.mx, top: l.my }}>
+                {l.label}
+              </Box>
+            ) : null,
+          )}
           {items.map(({ id, node }) => {
             const p = place(id);
             const lifted = active?.kind === "card" && active.id === id;
@@ -916,20 +927,42 @@ const linksSx: SystemStyleObject<Theme> = {
   "& circle": { fill: (t) => t.vars.palette.primary.main },
 };
 
+/* A line's label, halfway along it, over the line and under the cards. */
+const linkLabelSx: SystemStyleObject<Theme> = {
+  position: "absolute",
+  transform: "translate(-50%, -50%)",
+  px: 1,
+  py: "2px",
+  fontSize: 12,
+  fontWeight: 600,
+  lineHeight: 1.4,
+  whiteSpace: "nowrap",
+  color: "primary.main",
+  bgcolor: "background.default",
+  border: 1,
+  borderColor: (t) => `color-mix(in srgb, ${t.vars.palette.primary.main} 45%, transparent)`,
+  borderRadius: 999,
+  pointerEvents: "none",
+};
+
 /* No lines: one array, so the canvas doesn't measure rows again on every render. */
 const NO_LINKS: CanvasLink[] = [];
 
 /* An anchor as a key: its card, and its row, if any. */
 const rowKey = (a: Anchor) => `${a.item}\n${a.row ?? ""}`;
 
+/* The point halfway along a cubic curve, from its ends and control points. */
+const halfway = (a: number, b: number, c: number, d: number) => (a + 3 * b + 3 * c + d) / 8;
+
 /*
- * A line between two boxes, as an SVG path, and where it ends. One in a lane
+ * A line between two boxes, as an SVG path, where it ends, and the point
+ * halfway along it, `mx` and `my`. One in a lane
  * above or below the other is joined bottom to top. Side by side, or from or
  * to a row, which has a card's edges only at its sides, they're joined side
  * to side, the sides facing each other, or both right sides when one is
  * above the other.
  */
-function curve(f: Box & { row: boolean }, t: Box & { row: boolean }): { d: string; x2: number; y2: number } {
+function curve(f: Box & { row: boolean }, t: Box & { row: boolean }): { d: string; x2: number; y2: number; mx: number; my: number } {
   const overlapY = t.y < f.y + f.h && t.y + t.h > f.y;
   if (!f.row && !t.row && !overlapY) {
     const down = t.y >= f.y + f.h;
@@ -938,7 +971,13 @@ function curve(f: Box & { row: boolean }, t: Box & { row: boolean }): { d: strin
     const x2 = t.x + t.w / 2;
     const y2 = down ? t.y : t.y + t.h;
     const bend = Math.max(48, Math.abs(y2 - y1) / 2) * (down ? 1 : -1);
-    return { d: `M${x1},${y1} C${x1},${y1 + bend} ${x2},${y2 - bend} ${x2},${y2}`, x2, y2 };
+    return {
+      d: `M${x1},${y1} C${x1},${y1 + bend} ${x2},${y2 - bend} ${x2},${y2}`,
+      x2,
+      y2,
+      mx: halfway(x1, x1, x2, x2),
+      my: halfway(y1, y1 + bend, y2 - bend, y2),
+    };
   }
   const y1 = f.y + f.h / 2;
   const y2 = t.y + t.h / 2;
@@ -947,13 +986,20 @@ function curve(f: Box & { row: boolean }, t: Box & { row: boolean }): { d: strin
     const x1 = f.x + f.w;
     const x2 = t.x + t.w;
     const bend = Math.max(48, Math.abs(y2 - y1) / 4);
-    return { d: `M${x1},${y1} C${Math.max(x1, x2) + bend},${y1} ${Math.max(x1, x2) + bend},${y2} ${x2},${y2}`, x2, y2 };
+    const cx = Math.max(x1, x2) + bend;
+    return { d: `M${x1},${y1} C${cx},${y1} ${cx},${y2} ${x2},${y2}`, x2, y2, mx: halfway(x1, cx, cx, x2), my: halfway(y1, y1, y2, y2) };
   }
   const right = t.x > f.x;
   const x1 = right ? f.x + f.w : f.x;
   const x2 = right ? t.x : t.x + t.w;
   const bend = Math.max(48, Math.abs(x2 - x1) / 2) * (right ? 1 : -1);
-  return { d: `M${x1},${y1} C${x1 + bend},${y1} ${x2 - bend},${y2} ${x2},${y2}`, x2, y2 };
+  return {
+    d: `M${x1},${y1} C${x1 + bend},${y1} ${x2 - bend},${y2} ${x2},${y2}`,
+    x2,
+    y2,
+    mx: halfway(x1, x1 + bend, x2 - bend, x2),
+    my: halfway(y1, y1, y2, y2),
+  };
 }
 
 /* The zoom controls, at the canvas's bottom right. */

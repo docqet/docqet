@@ -31,7 +31,6 @@ import {
   stepFor,
 } from "../../components/left/LeftDoc";
 import { Trail } from "../../components/doc/Trail";
-import { hereOf } from "../../components/doc/DocMap";
 
 /* A gap's page, or what shows when it isn't in the projects showing. */
 export default function GapPage({ state, id, route }: { state: DocqetState; id: string; route: Route }) {
@@ -83,7 +82,7 @@ function GapView({ state, gap, route }: { state: DocqetState; gap: Gap; route: R
         }
       />
       <DocBody
-        here={hereOf(kind, plainTitle(gap.name))}
+        here={{ state, kind: "gap", id: gap.id }}
         related={
           <>
             <RelatedGroup label="On" items={relatedOn(state, gap.on)} />
