@@ -127,10 +127,10 @@ changed, not docs to fill in the structure.
 | Someone has a pain the software is meant to solve, and the user confirmed it | A problem, naming the personas who have it, in the `solves` of every feature that solves it                                               |
 | Something nobody deciding the product's rules can change binds it, such as a law, and the user confirmed it | A constraint, with its `source`, named by the problems it bounds with `subject-to`, followed by the capabilities that keep to it, and respected by a rule only when the rule promises something more specific |
 | A capability was asked for and not started                                 | A capability with `stability: draft`                                                                                                      |
-| Something must always or never happen, the business decided it, and the user said so | A rule, linked from every capability that follows it                                                                            |
+| Something about the business must always or never happen, breaking it would be a bug, the business decided it, and the user said so | A rule, linked from every capability that follows it                                                                            |
 | A rule or constraint is followed but not held yet                          | A product gap `on` the capabilities that don't hold it, with it in its `affects` |
 | Something is missing that you or the user mean to fix                      | A gap, a doc of its own with its `kind` and the docs it's `on`: product, on the capabilities, if people using them would notice; technical, on the component or mechanism, if only someone working on the code would |
-| Something was chosen over an alternative, with a drawback                  | A tradeoff, a doc of its own with its `kind`, the docs it's `on`, its `benefit` and `drawback`, and `docqet:tradeoff` on the code where it shows |
+| Something was chosen that gives up a better product                       | A tradeoff, a doc of its own with its `kind`, the docs it's `on`, its `benefit` and `drawback`, and `docqet:tradeoff` on the code where it shows |
 | A question about intention came up that nobody has answered                | An open decision, a doc of its own with its `kind` and the docs it's `on`. Ask first if the answer changes what you build |
 | A decision was made                                                        | Delete its file, and write the answer as whatever it became |
 | A gap was closed                                                           | Delete its file and its `docqet:gap` annotations, which `docqet show gap:<id>` lists |
@@ -144,14 +144,19 @@ changed, not docs to fill in the structure.
 | Code that an annotation names was deleted or moved                         | Move or remove the annotation with it                                                                                                     |
 
 Before writing a new doc, place it: [placing.md](placing.md) says which
-space and type it belongs in, and what words keep out of each.
+space and type it belongs in, and what words keep out of each. Each thing is
+said once: a choice is a tradeoff or a rule, never both, and nothing
+restates a constraint, gap, tradeoff or decision as another kind. Check what's
+already on the same docs before adding one.
 [gaps-and-decisions.md](gaps-and-decisions.md) covers gaps, tradeoffs and
 decisions, including how to rate a gap's or decision's impact, likelihood and
 reach. [docs.md](docs.md) covers what every doc keeps to, and which file has
 the fields for its type.
 
-Product docs never name pages, buttons, endpoints, tables or functions, so a
-redesign doesn't make them wrong. Technical docs use the code's names. A shortfall
+Product docs, and the product gaps, tradeoffs and decisions on them, never
+name pages, buttons, endpoints, tables or functions, so a redesign doesn't
+make them wrong. How it's built and shown, and why, goes in mechanisms' and
+components' bodies. Technical docs use the code's names. A shortfall
 with a visible effect and a technical cause is two docs: a product gap for the
 effect, and a technical gap or tradeoff for the cause. Nothing links them yet,
 so the technical one says in words what it causes.

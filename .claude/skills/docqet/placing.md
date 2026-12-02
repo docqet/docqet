@@ -36,7 +36,7 @@ Ask them in order, about whatever you're about to write:
 2. **Constraint or rule?** Could whoever decides the product's rules change
    it just by deciding to? Then it's a rule, a business rule. If not, it's a
    constraint, and capabilities follow it as they would a rule. Something
-   anyone would be glad to see stop holding, such as a technical limit, is
+   the software would be better without, such as a technical limit, is
    neither: it's a tradeoff or a gap.
 3. **Capability or technical?** Could it be built a completely different way
    and still be the same? Then it's product: a capability, a rule or a
@@ -49,6 +49,36 @@ Ask them in order, about whatever you're about to write:
    can find is a noun for a result, such as "Room booking", turn it into the
    verb phrase; if it's only a verb with no result, it's a step of another
    capability.
+
+## Said once
+
+What must hold, what's chosen, what's missing and what's unsettled are each
+written once, as one kind of doc. Before writing a rule, tradeoff, gap,
+decision or constraint, ask in order, and stop at the first yes:
+
+1. **Is it unsettled?** An open decision, on what its answer would change.
+2. **Does it come from outside?** A constraint.
+3. **Do we mean to change it?** A gap.
+4. **If the software did otherwise, would that be a better product we chose
+   not to pay for?** A tradeoff.
+5. **Would it be a bug, in the business's words, whatever the software looks
+   like and however it's built?** A rule.
+6. **Otherwise**, it's what a capability does, in its description or body,
+   or how something is built, in a mechanism's or component's body. It's not
+   a doc of its own.
+
+So a choice is a tradeoff or a rule, never both, and nothing restates
+another doc in other words. Before writing one, `docqet list` the others on
+the same docs, such as `docqet list tradeoffs --on capability:<id>`, and
+`docqet show` the rules its capabilities follow: if one already says it,
+change that one instead. Docs of different kinds link rather than repeat:
+a rule respects a constraint only by promising something more specific, a
+gap affects a rule a capability doesn't hold yet, and a decision affects the
+gap or tradeoff it would reopen.
+
+Most choices made while building, such as how a page is laid out, aren't
+tradeoffs at all: nothing is given up, so the other way would only be
+different. Say why in the component's body, if the code doesn't show it.
 
 ## Feature, capability or neither
 
@@ -80,7 +110,8 @@ Some things are never features or capabilities:
   screens, features or capabilities, and anything it does. A problem that
   reads as "can't" or "no way to" followed by something the software would do
   is a capability with "can't" in front.
-- **In areas, features, capabilities, rules and concepts**: screens, pages,
+- **In areas, features, capabilities, rules and concepts, and product gaps,
+  tradeoffs and decisions**: screens, pages,
   buttons, forms, fields, endpoints, APIs, commands, services, databases,
   tables, columns, queues, jobs, functions, classes, files, languages,
   frameworks, libraries and vendors. Say what people get, in the business's
@@ -97,6 +128,10 @@ Some things are never features or capabilities:
 | Capability | The bookings API creates a reservation row                             | Names an endpoint and a table           | Clerks book a free room for a guest's stay                                                             |
 | Capability | Booking form with a date picker                                        | A screen and a step                     | Clerks book a free room for a guest's stay, and the date picking is part of it                         |
 | Rule       | A unique index on room and night stops duplicate rows                  | How it's enforced, not what's promised  | A room is never booked twice for one night (the index is a `docqet:implements` on it)                  |
+| Rule       | A booking holds only one room                                          | Doing otherwise would be a better product, not a bug | A product tradeoff on room booking: one room per booking, and families make two bookings     |
+| Rule       | The calendar shows today's arrivals first                              | How one capability's screen goes about it | Nothing of its own: the capability's body says clerks see today's arrivals first, if it matters   |
+| Tradeoff   | The booking form has one room field                                    | A product tradeoff that names a screen  | A booking holds one room, not several                                                                  |
+| Tradeoff   | The room list opens in a side panel so the calendar stays visible      | Nothing given up: it's a design reason  | A sentence in the component's body, if the code doesn't show why                                       |
 | Feature    | The bookings service                                                   | How it's delivered                      | Reservations: taking bookings and handling changes to them, before the guest arrives                  |
 | Constraint | Invoices use a Postgres sequence                                       | A choice the team made                  | The tax office requires invoices numbered in one sequence, with none missing or used twice            |
 | Capability | Fast search                                                            | A quality, not a result                 | A gap on the capability where it falls short, such as search taking too long for a full hotel         |

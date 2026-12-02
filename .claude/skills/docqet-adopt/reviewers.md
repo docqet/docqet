@@ -85,7 +85,10 @@ low):
   capabilities that follow it, and whether the code holds it everywhere. A
   rule the business couldn't change by deciding to is a constraint, followed
   by those capabilities, and a technical limit is a gap or tradeoff, not a
-  rule.
+  rule. A rule is one where the software doing otherwise would be a bug, in
+  the business's words: a limit where doing otherwise would be a better
+  product is a tradeoff, and how one screen behaves is only what its
+  capability does.
 - **Concepts**: the word, what it means here, and any other word or meaning
   it's confused with.
 - **Gaps**: what falls short, as people using it would notice, and where it

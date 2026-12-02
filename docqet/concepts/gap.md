@@ -53,7 +53,8 @@ Every gap says which it is in `kind`:
 
 - **A product gap**, such as the room calendar not being usable from the
   keyboard, is on capabilities, and written in the business's words, for the
-  people the product serves.
+  people the product serves: what they can't do or get yet, never how the
+  software is built.
 - **A technical gap**, such as nothing testing a correction of a correction
   in the ledger, is on mechanisms or components, and written in the code's
   words, for engineers. It shows on every capability that relies on what it's

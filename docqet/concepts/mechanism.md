@@ -85,7 +85,10 @@ A mechanism is a doc whose `docqet` is `mechanism`. Its frontmatter, in order, i
   since product docs never name their implementation. A mechanism names no
   capabilities either.
 - **Its body** is usually how it works, including what's correct but would
-  surprise whoever changes it, in whatever shape explains it best.
+  surprise whoever changes it, in whatever shape explains it best. It holds
+  the how that capabilities, features and rules never say. A choice that
+  gives something up is a technical [tradeoff](tradeoff.md) on it, which the
+  body names rather than saying again.
 
 [`deployment.md`](../../examples/hotel-bookings/docqet/mechanisms/deployment.md),
 with the gap

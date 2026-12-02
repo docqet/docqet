@@ -101,11 +101,18 @@ uses: [concept:booking]
 ```
 
 What a capability doesn't do goes elsewhere: what must always or never happen
-is a rule or a constraint, what's missing for now is a gap, what it does a certain way on
+is a rule or a constraint, what's missing for now is a gap, what it gives up on
 purpose is a tradeoff, and a whole result it doesn't produce yet is another capability, as
 a draft. Gaps, tradeoffs and decisions are docs of their own that name the
 capability in `on`, and it never lists them. Following a rule or constraint
 claims the capability holds to it, unless one of its gaps affects it.
+
+Its body says what else people do with it, never how it's shown or built:
+that's its component's body. An item that's a limit, saying "only",
+"never", "can't" or "without", goes where [placing.md](placing.md#said-once)
+sends it, a rule, tradeoff or gap, and leaves the body, so it's said once.
+Don't write a rule for every limit: most are tradeoffs, or only what the
+capability does.
 
 A capability never lists `solves` or `personas`: the problems it solves are
 those of its feature's claims that rely on it, and its personas are theirs,
@@ -122,8 +129,13 @@ A business rule: what must always or never happen, which the business
 decided, one rule per file. "A room can't be double-booked", "cancelling 48
 hours ahead is free" and "card numbers are never kept" are rules. One the
 business couldn't change by deciding to, such as tax law, is a constraint,
-in [problem-docs.md](problem-docs.md). One anyone would be glad to see stop
-holding, such as a booking holding only one room, is a tradeoff. Rules can be kept in
+in [problem-docs.md](problem-docs.md). If the software broke a rule, that
+would be a bug. Where doing otherwise would be a better product we chose not
+to pay for, such as a booking holding several rooms, it's a tradeoff. A
+rule is about the business, whatever the software looks like and however
+it's built: how one capability shows things is what that capability does,
+and how the code enforces a rule is its component's, pointing at the rule
+with `docqet:implements`. Rules can be kept in
 folders of their own, such as one per part of the business, like `rules/booking/`,
 never one per capability or feature. The folders mean nothing to tools. A
 rule's ID doesn't change as capabilities start or stop following it. Its name

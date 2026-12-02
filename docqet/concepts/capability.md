@@ -81,8 +81,8 @@ What a capability doesn't do is said elsewhere:
   sequence".
 - **What's missing for now** is a known [gap](gap.md): "the room calendar
   can't be used from the keyboard".
-- **What it does a certain way on purpose** is a [tradeoff](tradeoff.md): "a
-  booking holds one room, not several".
+- **What it gives up on purpose** is a [tradeoff](tradeoff.md): "a booking
+  holds one room, not several".
 - **A whole result it doesn't produce yet** is another capability, as a draft
   until work starts on it: the waitlist, beside room booking.
 
@@ -99,11 +99,17 @@ does that nothing else on it says:
 
 - **It adds to the description**, and never says it again in other words. If
   the description shows everything, the capability includes nothing more.
-- **It's something done, not a limit on doing it.** What must or can't
-  happen is a rule, even when it's about one action. An item that says
-  "only", "never", "can't", "without" or "before they can" is a rule in
-  disguise: the capability lists that rule, writing it if there isn't one, and
-  the item goes.
+- **It's something done, not a limit on doing it.** An item that says
+  "only", "never", "can't", "without" or "before they can" is a limit, and
+  goes where limits go. Ask: if the software did otherwise, would that be a
+  bug, or a better product we chose not to pay for? A bug, in the business's
+  words, is a [rule](rule.md): the capability lists it, writing it if there
+  isn't one. A better product is a [tradeoff](tradeoff.md). One we mean to
+  lift is a [gap](gap.md). Whichever it is, the item goes, so the limit is
+  said once.
+- **It's what, never how.** It says what people can do and what they get,
+  never the screen, layout or code that delivers it. How it's shown or built
+  is said in the body of the [component](component.md) that builds it.
 - **It's this capability's.** What another capability does is said there, and
   not here as a pointer to it.
 

@@ -124,10 +124,15 @@ showing anything:
    parts of the code is one doc. Choose one ID, check it against what's
    declared, and keep the evidence from both.
 2. **Place each candidate** with the four questions in
-   [placing.md](../docqet/placing.md). Move what's in the wrong
+   [placing.md](../docqet/placing.md), and each rule, gap, tradeoff, decision
+   and constraint with its [said once](../docqet/placing.md#said-once) steps.
+   Move what's in the wrong
    space or type: a "problem" that names the software is a capability or
    nothing, a "capability" that's a screen is part of another capability, a
-   "rule" that's how something is enforced is an annotation on the rule.
+   "rule" that's how something is enforced is an annotation on the rule, a
+   "rule" where doing otherwise would be a better product is a tradeoff, and
+   a "rule" about how one screen behaves is part of its capability. Keep
+   each thing once: never a rule and a tradeoff for the same choice.
    Name each feature with a noun and each capability with a verb phrase, as
    [product-docs.md](../docqet/product-docs.md) says.
 3. **Rewrite leaks.** Problem docs never name the software. Product docs

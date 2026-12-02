@@ -48,8 +48,8 @@ only the people building it. A policy the hotel sets for itself is a rule.
 One its owners can't change on their own, such as a policy set by the
 company above them, is a constraint.
 
-Something we'd be glad to see stop holding isn't a constraint, or a rule. A
-technical limit, such as an export that stops at 10,000 rows because the
+Something the software would be better without, if lifting it cost nothing,
+isn't a constraint, or a rule. A technical limit, such as an export that stops at 10,000 rows because the
 data can't be streamed yet, is a [tradeoff](tradeoff.md) when it was chosen
 and a [gap](gap.md) when it's still to fix. A budget, a deadline or a
 technology the team picked is a limit on the project, not something the

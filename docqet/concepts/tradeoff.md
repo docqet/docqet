@@ -11,7 +11,10 @@ confused-with:
       something we intend to close.
   - concept: "concept:rule"
     summary: >-
-      a promise the software keeps, which it's wrong to break. A tradeoff is a choice with a drawback we'd remove if it cost nothing: doing better than it is a new choice, not a bug.
+      a promise the software keeps. If the software did otherwise than a rule, that would be a bug; if it did otherwise than a tradeoff, that would be a better product we chose not to pay for.
+  - term: "A reason for how something is built"
+    summary: >-
+      why code or a screen is the way it is, with nothing given up for it. It's said in the body of the component or mechanism, not as a tradeoff.
 ---
 
 A booking holds one room, not several, so a family that needs two rooms makes
@@ -27,6 +30,33 @@ came with the choice.
 - **It's a doc of its own**, with its own file, ID and body. It names the
   docs the choice was made about, and they never list it.
 
+## Tradeoff or not
+
+Ask one question: **if the software did otherwise, would that be a bug, or
+a better product we chose not to pay for?**
+
+- **A better product: it's a tradeoff.** A booking holding two rooms would
+  serve families better, and nothing would be wrong. The hotel chose not to
+  pay for it yet.
+- **A bug: it's a [rule](rule.md)**, or a [constraint](constraint.md) when
+  it comes from outside. Charging for a cancellation 72 hours ahead isn't a
+  better product: it cheats the guest.
+- **Neither, since the other way would only be different: it isn't a
+  tradeoff.** It's what the capability does, or, when it's about how it's
+  built, a reason in the body of its [component](component.md) or
+  [mechanism](mechanism.md), such as a page that opens what's clicked beside
+  what's shown rather than in place of it, so the whole stays in view.
+
+A limit we mean to lift isn't a tradeoff either: it's a [gap](gap.md).
+
+## Said once
+
+A choice is written once, as a tradeoff, and nothing else says it again. It
+isn't also a rule: if the software did otherwise, that would be a better
+product, so it can't be a bug as well. A component's or mechanism's body can
+explain the code a technical tradeoff is about, and names the tradeoff rather
+than saying it again.
+
 ## What it's on
 
 A tradeoff is on the docs the choice was made about. Its `kind`, `product`
@@ -36,10 +66,10 @@ the types its kind allows:
 
 | Doc | Tradeoff | Why, and where it goes instead |
 | --- | --- | --- |
-| [Capability](capability.md) | Product | Something it does a certain way on purpose, such as a booking holding one room. |
+| [Capability](capability.md) | Product | Something it gives up on purpose, such as a booking holding one room, not several. |
 | [Feature](feature.md) | Product | A capability we've decided not to build, such as taking no bookings from online travel agencies. |
 | [Area](area.md) | Product | A choice about that part of the business as a whole. One that's a must, rather than a choice, is a [rule](rule.md). |
-| [Mechanism](mechanism.md), [component](component.md) | Technical | How it's built a certain way on purpose, such as working out a bill's balance every time it's asked for. |
+| [Mechanism](mechanism.md), [component](component.md) | Technical | Something how it's built gives up on purpose, such as working out a bill's balance every time it's asked for. |
 | [Initiative](initiative.md) | None | It's deleted once its work is done. A choice made for a stretch of work is about the product, so it goes on its features or capabilities. |
 | [Persona](persona.md), [problem](problem.md), [constraint](constraint.md) | None | The problem space isn't chosen: it's the world the software answers to. A technical limit isn't a constraint: it's a tradeoff on what it limits, or a gap. |
 | [Rule](rule.md) | None | A rule is a promise the software keeps, so not holding it can't be a choice. Either the rule changes, or it's a gap. |
@@ -48,6 +78,16 @@ the types its kind allows:
 A doc in `on` that its kind doesn't allow, or an `on` that mixes kinds, is
 `invalid-frontmatter`. Product and technical stay separate, as they do for
 [gaps](gap.md#product-or-technical).
+
+**A product tradeoff says what, never how.** Areas, features and
+capabilities stay the same however they're built and whatever they look
+like, so a tradeoff on them is too. It says what people get, or don't, in
+the business's words: "a booking holds one room", not "the booking form has
+one room field". A choice about how the software is built, or how a screen
+is laid out, is a technical tradeoff on the component or mechanism, in the
+code's words. When a choice about how it's built changes what people get,
+the product tradeoff says what they get, and the technical one, if it needs
+one, says how it's built and what it causes.
 
 ## No risk
 

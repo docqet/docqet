@@ -25,7 +25,9 @@ Every gap, tradeoff and decision says its `kind`, `product` or `technical`,
 and `on` names docs of that kind only:
 
 - **A product one** is written in the business's words, for the people the
-  product serves. It's on product or problem docs.
+  product serves. It's on product or problem docs, and says what people get
+  or don't, never how the software is built or what its screens look like,
+  since the docs it's on stay the same however they're built.
 - **A technical one** is written in the code's words, for engineers. It's on
   mechanisms and components.
 
@@ -209,6 +211,13 @@ add, and say in your report how you rated it, so a person can correct it.
 A tradeoff is something chosen over an alternative and lived with. One
 tradeoff is one choice.
 
+Ask: **if the software did otherwise, would that be a bug, or a better
+product we chose not to pay for?** Only a better product makes it a
+tradeoff. A bug makes it a rule, or a constraint when it comes from outside,
+and never also a tradeoff. When the other way would only be different, with
+nothing given up, it isn't a tradeoff at all: it's what the capability does,
+or a reason in its component's or mechanism's body.
+
 ```yaml
 ---
 docqet: tradeoff
@@ -233,8 +242,15 @@ drawback: >-
   can't be weighed against its drawback.
 - **The description says what was chosen, and instead of what.**
 - **On a feature or area**, it's a capability we've decided not to build, or
-  a choice across all of it. On a capability, it's something it does a
-  certain way on purpose. On a mechanism or component, how it's built.
+  a choice across all of it. On a capability, it's something it gives up on
+  purpose. On a mechanism or component, what how it's built gives up.
+- **A product tradeoff says what people get, never how.** "A booking holds
+  one room", not "the booking form has one room field". A choice about how
+  it's built, or how a screen is laid out, is a technical tradeoff on the
+  component or mechanism.
+- **Say it once.** Never write a rule that says what a tradeoff says, or a
+  tradeoff and a gap for the same limit: one we mean to lift is a gap, one
+  we've accepted is a tradeoff.
 - **Mark the code** with `docqet:tradeoff tradeoff:<id>` where it looks wrong
   on purpose, so nobody "fixes" it.
 - **A technical tradeoff you made while building is yours to record.** A

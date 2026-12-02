@@ -63,7 +63,11 @@ component, and its indexer and checker are components within it.
 
 A component is a doc whose `docqet` is `component`. Its frontmatter, in order, is `docqet`, `id`, `name`, `description`,
 `within`, `is`, `serves`, `respects` and `meets`. Its body is how it works,
-as a mechanism's is.
+as a mechanism's is: the how that capabilities, features and rules never
+say, such as why a page opens what's clicked beside what's shown rather than
+in place of it. A choice that gives something up is a technical
+[tradeoff](tradeoff.md) on it, which the body names rather than saying
+again.
 
 - **`within`**, optional, names the one bigger component it's part of:
   `within: component:server`. A component within itself, through its parts,

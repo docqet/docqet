@@ -294,13 +294,44 @@ Four questions place a doc:
   just by deciding to? Then it's a rule, a business rule. If not, because a
   law, a contract, a policy set elsewhere or a fact requires it, it's a
   constraint, and capabilities follow it as they would a rule. Something
-  we'd be glad to see stop holding, such as a technical limit, is neither:
-  it's a tradeoff or a gap.
+  the software would be better without, such as a technical limit, is
+  neither: it's a tradeoff or a gap.
 - **Capability or technical?** Could it be built a completely different way
   and still be the same? Then it's a capability.
 - **Feature or capability?** Would someone using it name it as a part of the
   product? Then it's a feature. One result, with a stability level, is a
   capability.
+
+### Each thing is said once
+
+What must hold, what's chosen, what's missing and what's unsettled are each
+written once, as one kind of doc, and never said again as another. Ask in
+order, and stop at the first yes:
+
+1. **Is it unsettled?** It's an [open decision](../concepts/open-decision.md)
+   on what its answer would change.
+2. **Does it come from outside?** It's a
+   [constraint](../concepts/constraint.md).
+3. **Do we mean to change it?** It's a [gap](../concepts/gap.md).
+4. **If the software did otherwise, would that be a better product we chose
+   not to pay for?** It's a [tradeoff](../concepts/tradeoff.md).
+5. **Would it be a bug, in the business's words, whatever the software looks
+   like and however it's built?** It's a [rule](../concepts/rule.md).
+6. **Otherwise** it's what a capability does, said in its description or
+   body, or how something is built, said in the body of its
+   [mechanism](../concepts/mechanism.md) or
+   [component](../concepts/component.md).
+
+What and how stay apart. Areas, features, capabilities and rules, and the
+product gaps, tradeoffs and decisions on them, say what the software does,
+never how it's built or what its screens look like. How it's built is in
+mechanisms and components: their bodies, and the technical gaps, tradeoffs
+and decisions on them.
+
+Docs of different kinds can still link: a rule respects a constraint by
+promising something more specific, a gap affects a rule a capability doesn't
+hold yet, and a decision affects the gap or tradeoff it would reopen. A link
+says how two things relate, without either saying the other again.
 
 ## Agnostic of implementation
 
@@ -389,7 +420,8 @@ Some things are never features or capabilities:
   not what it is.
 - **A problem** is why a capability exists, never the capability itself.
 - **A rule** is a promise capabilities keep while they do their jobs:
-  something that must always be true, or must never happen.
+  something about the business that must always be true, or must never
+  happen.
 - **A quality**, such as being fast, accessible or secure, is how well
   capabilities do their job. Where one falls short, that's a gap in the
   capability.

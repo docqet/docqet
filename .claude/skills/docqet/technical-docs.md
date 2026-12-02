@@ -79,4 +79,9 @@ of every one. Write one when a component first needs it, and keep the set
 small: a handful per product.
 
 The body of either is how it works, including what's correct but would
-surprise whoever changes it.
+surprise whoever changes it. It's where the how goes that product docs never
+say: how a capability is shown or built, and why, such as a page opening
+what's clicked beside the rest rather than in place of it. A reason like that
+gives nothing up, so it isn't a tradeoff. A choice that does give something
+up is a technical tradeoff on the doc, which the body names rather than
+saying again.

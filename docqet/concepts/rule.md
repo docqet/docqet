@@ -3,11 +3,11 @@ docqet: concept
 id: rule
 name: Rule
 description: >-
-  A business rule: a promise the software keeps while its capabilities do
-  their jobs, which the business decided and could decide differently. It's
-  something that must always be true, or must never happen, in the
-  business's words, such as "a room can't be double-booked" or "cancelling
-  48 hours ahead is free".
+  A business rule: a promise about the business that the software keeps,
+  whatever it looks like and however it's built, which the business decided
+  and could decide differently. It's something that must always be true, or
+  must never happen, in the business's words, such as "a room can't be
+  double-booked" or "cancelling 48 hours ahead is free".
 confused-with:
   - concept: "concept:open-decision"
     summary: >-
@@ -20,10 +20,14 @@ confused-with:
       a rule that comes from outside, which the business couldn't change by deciding to, such as a law. Capabilities follow it as they do a rule.
   - concept: "concept:tradeoff"
     summary: >-
-      a choice we made with a drawback we'd remove if it cost nothing. Breaking a rule is a bug; doing better than a tradeoff is a new choice.
+      a choice we made. If the software did otherwise than a rule, that would be a bug; if it did otherwise than a tradeoff, that would be a better product we chose not to pay for.
+  - concept: "concept:capability"
+    summary: >-
+      what one capability does for the people using it, including how it goes about it. A rule holds across the business, whichever capabilities keep it.
 ---
 
-Each rule says what it is and why, and nothing about how the code enforces it.
+Each rule says what it is and why, in the business's words. It says nothing
+about how the software looks or how the code enforces it.
 
 | A business rule | Why the business holds to it |
 | --- | --- |
@@ -32,7 +36,9 @@ Each rule says what it is and why, and nothing about how the code enforces it.
 | A late cancellation costs the first night | The room usually can't be rebooked at such short notice |
 | Card numbers are never kept | Keeping them would bring the card schemes' audits |
 
-## Rule, constraint or tradeoff
+## Rule or something else
+
+Ask, in order:
 
 - **Could whoever decides the product's rules change it just by deciding
   to?** If not, it comes from outside, and it's a
@@ -40,17 +46,26 @@ Each rule says what it is and why, and nothing about how the code enforces it.
   a fact. Capabilities follow a constraint as they do a rule, so it isn't
   written again as a rule. A rule respects a constraint when it promises
   something more specific to keep to it.
-- **Would anyone be glad if it stopped holding?** Then it isn't a rule. A
-  booking that holds one room, not several, is a
-  [tradeoff](tradeoff.md): families would be glad to book two rooms at
-  once, and nothing would be wrong. A limit nobody chose yet is a
-  [gap](gap.md). A rule is something the software is wrong to break, in
-  either direction: charging for a cancellation 72 hours ahead cheats the
-  guest, and waiving the fee a day ahead costs the hotel.
+- **If the software did otherwise, would that be a bug, or a better product
+  we chose not to pay for?** A rule is the first: something the software is
+  wrong to break, in either direction. Charging for a cancellation 72 hours
+  ahead cheats the guest, and waiving the fee a day ahead costs the hotel. A
+  booking that holds one room, not several, is the second, a
+  [tradeoff](tradeoff.md): a booking holding two rooms would serve families
+  better, and nothing would be wrong. A limit we mean to lift is a
+  [gap](gap.md).
+- **Is it about the business, whatever the software looks like and however
+  it's built?** A rule stays true through a redesign or a rewrite. How one
+  capability goes about its job for the people using it, such as which
+  bookings a calendar shows first, is what that
+  [capability](capability.md) does, said in its description or body. How the
+  code keeps a rule, such as a unique index, belongs to the
+  [component](component.md) or [mechanism](mechanism.md) that builds it, and
+  points at the rule as evidence.
 - **Is the reason a technical one?** It's still a rule if the business would
   call the software wrong for breaking it, and its `why` says the reason,
   such as uploads stopping at 10 MB to keep storage costs down. A limit that
-  exists only because of how it was built is a tradeoff.
+  exists only because of how it was built is a tradeoff or a gap.
 
 A rule isn't a preference, a default or a guideline. It holds every time, for
 everyone it covers, and software that lets it be broken is wrong. Something
@@ -59,6 +74,18 @@ still being decided isn't a rule. Write it as what the capability does, or as
 an [open decision](open-decision.md), until the business commits to it. When
 the business does allow an exception, such as a manager waiving a cancellation
 fee, the exception is part of the rule, and the rule still holds every time.
+
+## Said once
+
+A rule is written once, as a rule, and nothing else says it again:
+
+- **Not as a tradeoff.** A choice is a tradeoff or a rule, never both: the
+  question above has one answer. A choice we made isn't written as a
+  tradeoff and again as the rule that follows from it.
+- **Not as a constraint.** A rule that only says what a constraint says
+  isn't written: capabilities follow the constraint.
+- **Not in a capability's body.** A capability lists the rules it follows
+  rather than saying them again.
 
 ## It belongs to the product
 
