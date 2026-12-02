@@ -32,7 +32,10 @@ uses:
 Any kind can be shown: personas, problems, constraints, initiatives,
 features, capabilities, rules, concepts, components and mechanisms.
 Capabilities sit in their features, so being within one is shown by where
-it sits, never by a line. Each other kind is a row of its own, the problem
+it sits, never by a line: as rows on each feature, or as things of their
+own inside it. Each thing shows once, so the concepts a feature's
+capabilities use are listed on it only while concepts aren't shown as
+things of their own. Each other kind is a row of its own, the problem
 space above the product and the technical layer below it.
 
 Features and capabilities are grouped by area, by the project that defines

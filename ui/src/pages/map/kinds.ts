@@ -320,6 +320,19 @@ export function groupIn(search: string, state: DocqetState): Group {
   return groupsFor(state).find((g) => g.id === raw)?.id ?? "area";
 }
 
+/*
+ * How capabilities stack with their features: as rows on each feature's
+ * card, or as cards of their own in a region for each feature. It only
+ * means something while both are showing.
+ */
+export type Stack = "rows" | "cards";
+
+/* How capabilities stack, as the address says it, `stack=cards`: as rows when it says nothing. */
+export const stackIn = (search: string): Stack => (new URLSearchParams(search).get("stack") === "cards" ? "cards" : "rows");
+
+/* Whether capabilities are cards in their features' regions: stacked so, with features and capabilities both showing. */
+export const stacksCards = (shown: Shown, stack: Stack) => stack === "cards" && "feature" in shown && "capability" in shown;
+
 /* A component's parts that are showing: with any, it's a region holding them on the map, rather than a card. */
 export const partsOf = (state: DocqetState, id: string): string[] => (find(state.components, id)?.parts ?? []).filter((p) => find(state.components, p));
 
@@ -336,11 +349,11 @@ export function endsOf(state: DocqetState, at: MapPick, relation: Relationship):
  * feature's card, its row there, or for a component with parts, its region.
  * Null for an area, which only groups, and for a kind that isn't showing.
  */
-export function anchorOf(state: DocqetState, shown: Shown, at: MapPick): Anchor | null {
+export function anchorOf(state: DocqetState, shown: Shown, at: MapPick, stack: Stack): Anchor | null {
   if (!(at.kind in shown) || at.kind === "area") return null;
   if (at.kind === "capability") {
     const feature = find(state.capabilities, at.id)?.feature;
-    if ("feature" in shown && feature && find(state.features, feature)) return { item: featureCard(feature), row: at.id };
+    if ("feature" in shown && !stacksCards(shown, stack) && feature && find(state.features, feature)) return { item: featureCard(feature), row: at.id };
     return { item: capabilityCard(at.id) };
   }
   return { item: cardOf(at) };
@@ -362,9 +375,9 @@ const FILTERABLE: Pick["kind"][] = ["area", "feature", "capability", "concept", 
 export const filterable = (at: MapPick): at is Pick => (FILTERABLE as string[]).includes(at.kind);
 
 /* Where something is on the canvas, to bring it into view. */
-export function mapTarget(state: DocqetState, shown: Shown, at: MapPick): Target {
-  if (filterable(at) && at.kind !== "concept") return targetOf(state, at);
-  const anchor = anchorOf(state, shown, at);
+export function mapTarget(state: DocqetState, shown: Shown, at: MapPick, stack: Stack): Target {
+  if (filterable(at) && (at.kind === "area" || at.kind === "persona")) return targetOf(state, at);
+  const anchor = anchorOf(state, shown, at, stack);
   if (anchor) return { items: [anchor.item], row: anchor.row ? `li[data-capability="${CSS.escape(anchor.row)}"]` : undefined };
   return filterable(at) ? targetOf(state, at) : { items: [] };
 }

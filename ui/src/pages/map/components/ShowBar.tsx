@@ -26,6 +26,7 @@ import {
   type Group,
   type MapKind,
   type Shown,
+  type Stack,
 } from "../kinds";
 
 /*
@@ -42,12 +43,16 @@ export function ShowBar({
   onShown,
   group,
   onGroup,
+  stack,
+  onStack,
   state,
 }: {
   shown: Shown;
   onShown: (shown: Shown) => void;
   group: Group;
   onGroup: (group: Group) => void;
+  stack: Stack;
+  onStack: (stack: Stack) => void;
   state: DocqetState;
 }) {
   const [questions, setQuestions] = useState<HTMLElement | null>(null);
@@ -126,9 +131,25 @@ export function ShowBar({
                 {KINDS[kind].many}
               </MenuItem>
             );
-            if (!on || !KINDS[kind].relationships.length) return [row];
+            if (!on) return [row];
+            /* Capabilities, while features show too, stack as rows on them or as cards in them. */
+            const stacking =
+              kind === "capability" && "feature" in shown ? (
+                <MenuItem
+                  key={`${kind}:stack`}
+                  role="menuitemcheckbox"
+                  aria-checked={stack === "cards"}
+                  onClick={() => onStack(stack === "cards" ? "rows" : "cards")}
+                  sx={{ pl: "34px", py: "3px", fontSize: 12.5, color: "text.secondary" }}
+                >
+                  <Check on={stack === "cards"} />
+                  As cards in their features
+                </MenuItem>
+              ) : null;
+            if (!KINDS[kind].relationships.length) return [row, stacking].filter((x) => x !== null);
             return [
               row,
+              ...(stacking ? [stacking] : []),
               <MenuItem
                 key={`${kind}:lines`}
                 aria-haspopup="menu"

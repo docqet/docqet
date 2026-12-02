@@ -14,7 +14,7 @@ import { RiskScore } from "../../../components/risk/RiskScore";
 import { ReadinessMark } from "../../../components/Readiness";
 import { quarterId } from "./coloring";
 import { DocCard } from "./DocCard";
-import { KINDS, cardOf, partsOf, type Group, type MapKind, type MapPick, type Shown } from "../kinds";
+import { KINDS, cardOf, partsOf, stacksCards, type Group, type MapKind, type MapPick, type Shown, type Stack } from "../kinds";
 import { KindIcon } from "../../../components/indexParts";
 import {
   areaGroup,
@@ -26,12 +26,12 @@ import {
   isExposed,
   personaCard,
   projectName,
-  type Area,
   type Capability,
   type Doc,
   type DecisionSpread,
   type DocqetState,
   type Exposure,
+  type Feature,
   type Gap,
   type MapFilter,
   type Readiness,
@@ -104,9 +104,10 @@ const opener = (onOpen: (at: MapPick) => void, pick: MapPick) => (e: MouseEvent<
  * is on the map, of the kinds it covers: the others stay. Clicking a card,
  * or a capability's row on one, calls `onOpen` with it.
  */
-export function mapItems(state: DocqetState, onOpen: (at: MapPick) => void, shown: Shown, filter?: MapFilter | null): CanvasItem[] {
-  const features = "feature" in shown;
+export function mapItems(state: DocqetState, onOpen: (at: MapPick) => void, shown: Shown, stack: Stack, filter?: MapFilter | null): CanvasItem[] {
   const capabilities = "capability" in shown;
+  /* Concepts shown as cards of their own aren't also chips on features: each thing shows once. */
+  const chips = !("concept" in shown);
   const header = (doc: Doc, type: string) => {
     /* A capability's own card says so on its line instead. */
     const findings = type === "capability" ? [] : contradictionsOf(state, type, doc.id).map((p) => p.message);
@@ -125,28 +126,38 @@ export function mapItems(state: DocqetState, onOpen: (at: MapPick) => void, show
       </Box>
     );
   };
-  const items: CanvasItem[] = [
-    ...state.capabilities
-      .filter((c) => capabilities && (!features || !c.feature || !find(state.features, c.feature)))
-      .filter((c) => !filter || filter.capabilities.has(c.id) || filter.cards.has(capabilityCard(c.id)))
-      .map((c) => {
+  const kept = (card: string) => {
+    if (!filter) return true;
+    const capability = card.startsWith("capability:") ? card.slice("capability:".length) : null;
+    return filter.cards.has(card) || (capability !== null && filter.capabilities.has(capability));
+  };
+  const items: CanvasItem[] = productUnits(state, shown, stack)
+    .flatMap((u) => u.cards)
+    .filter(kept)
+    .flatMap((card): CanvasItem[] => {
+      const id = card.slice(card.indexOf(":") + 1);
+      if (card.startsWith("capability:")) {
+        const c = find(state.capabilities, id);
+        if (!c) return [];
         const { data, ...row } = line(state, c);
-        return {
-          id: capabilityCard(c.id),
-          node: (
-            <Box className="slot" sx={slotSx} data-capability={c.id} {...data} onClick={opener(onOpen, { kind: "capability", id: c.id })}>
-              {header(c, "capability")}
-              <CapabilityCard grip {...row} />
-            </Box>
-          ),
-        };
-      }),
-    ...(features ? state.features : [])
-      .filter((feature) => !filter || filter.cards.has(featureCard(feature.id)))
-      .map((feature) => {
-        const concepts = conceptsOf(state, feature.capabilities);
-        return {
-          id: featureCard(feature.id),
+        return [
+          {
+            id: card,
+            node: (
+              <Box className="slot" sx={slotSx} data-capability={c.id} {...data} onClick={opener(onOpen, { kind: "capability", id: c.id })}>
+                {header(c, "capability")}
+                <CapabilityCard grip {...row} />
+              </Box>
+            ),
+          },
+        ];
+      }
+      const feature = find(state.features, id);
+      if (!feature) return [];
+      const concepts = chips ? conceptsOf(state, feature.capabilities) : [];
+      return [
+        {
+          id: card,
           node: (
             <Box className="slot" sx={slotSx} data-feature={feature.id} onClick={opener(onOpen, { kind: "feature", id: feature.id })}>
               {header(feature, "feature")}
@@ -161,24 +172,28 @@ export function mapItems(state: DocqetState, onOpen: (at: MapPick) => void, show
                     <AreaMarks risk={feature.readiness.gaps} decisions={feature.readiness.decisions} exposure={feature.exposure} of={feature.name} />
                   </>
                 }
-                capabilities={feature.capabilities.flatMap((cid) => {
-                  const c = find(state.capabilities, cid);
-                  return c ? [{ id: c.id, ...line(state, c) }] : [];
-                })}
+                capabilities={
+                  stacksCards(shown, stack)
+                    ? []
+                    : feature.capabilities.flatMap((cid) => {
+                        const c = find(state.capabilities, cid);
+                        return c ? [{ id: c.id, ...line(state, c) }] : [];
+                      })
+                }
                 footer={
                   concepts.length ? (
                     <Box component="span" sx={{ display: "flex", alignItems: "flex-start", gap: 1, "& > svg": { mt: "3px" } }}>
                       <ConceptIcon size={15} />
-                      <ConceptChips concepts={concepts} onOpen={(id) => onOpen({ kind: "concept", id })} />
+                      <ConceptChips concepts={concepts} onOpen={(cid) => onOpen({ kind: "concept", id: cid })} />
                     </Box>
                   ) : undefined
                 }
               />
             </Box>
           ),
-        };
-      }),
-  ];
+        },
+      ];
+    });
   if ("persona" in shown)
     for (const p of state.personas) {
       if (filter && !filter.cards.has(personaCard(p.id))) continue;
@@ -230,86 +245,103 @@ const LANES: MapKind[] = ["persona", "problem", "constraint", "initiative", "rul
 const ABOVE: MapKind[] = ["persona", "problem", "constraint", "initiative"];
 const BELOW: MapKind[] = ["rule", "concept", "component", "mechanism"];
 
-/* An area's cards on the map: its features', or with features not showing, their capabilities'. */
-const cardsIn = (area: Area, shown: Shown) =>
-  "feature" in shown ? area.features.map((id) => featureCard(id)) : "capability" in shown ? area.capabilities.map((id) => capabilityCard(id)) : [];
-
-/* The cards in no area: the features that name none, then the capabilities on no feature's card. */
-function cardsInNoArea(state: DocqetState, shown: Shown): string[] {
-  const inArea = (feature: string | null) => {
-    const f = feature ? find(state.features, feature) : undefined;
-    return !!f?.area && !!find(state.areas, f.area);
-  };
-  if (!("feature" in shown)) return "capability" in shown ? state.capabilities.filter((c) => !inArea(c.feature)).map((c) => capabilityCard(c.id)) : [];
-  return [
-    ...state.features.filter((f) => !inArea(f.id)).map((f) => featureCard(f.id)),
-    ...("capability" in shown ? state.capabilities.filter((c) => !c.feature || !find(state.features, c.feature)).map((c) => capabilityCard(c.id)) : []),
-  ];
-}
-
 /* Every card of a lane's kind, whether or not it's drawn. */
 const laneCards = (state: DocqetState, kind: MapKind) => KINDS[kind].list(state).map((d) => cardOf({ kind, id: d.id }));
 
-/* The features' and capabilities' cards: every feature's, then each capability's not on a feature's card. */
-function productCards(state: DocqetState, shown: Shown): string[] {
+/*
+ * A part of the features and capabilities on the map, as regions group them:
+ * a feature's card, with its capabilities as rows; a capability's card, when
+ * it's on no feature's; or, with capabilities stacked as cards, a feature's
+ * region, `region`, holding its capabilities' cards. `id` is the card's or
+ * the region's, which are the same: `feature:<id>` or `capability:<id>`.
+ */
+type Unit = { id: string; cards: string[]; region: boolean };
+
+/*
+ * Every unit: each feature, then each capability on no feature's card, of
+ * the kinds showing. A feature with no capabilities showing is a card even
+ * with capabilities stacked as cards, so it doesn't vanish.
+ */
+function productUnits(state: DocqetState, shown: Shown, stack: Stack): Unit[] {
   const features = "feature" in shown;
+  const cards = stacksCards(shown, stack);
   return [
-    ...(features ? state.features.map((f) => featureCard(f.id)) : []),
-    ...("capability" in shown
-      ? state.capabilities.filter((c) => !features || !c.feature || !find(state.features, c.feature)).map((c) => capabilityCard(c.id))
-      : []),
+    ...(features ? state.features : []).map((f): Unit => {
+      const own = cards ? f.capabilities.filter((id) => find(state.capabilities, id)).map((id) => capabilityCard(id)) : [];
+      return own.length ? { id: featureCard(f.id), cards: own, region: true } : { id: featureCard(f.id), cards: [featureCard(f.id)], region: false };
+    }),
+    ...("capability" in shown ? state.capabilities.filter((c) => !features || !c.feature || !find(state.features, c.feature)) : []).map((c): Unit => ({
+      id: capabilityCard(c.id),
+      cards: [capabilityCard(c.id)],
+      region: false,
+    })),
   ];
 }
 
-/* A feature's or capability's card's doc. */
-function cardDoc(state: DocqetState, card: string) {
-  const at = card.indexOf(":");
-  const id = card.slice(at + 1);
-  return card.slice(0, at) === "feature" ? find(state.features, id) : find(state.capabilities, id);
+/* A unit's doc: its feature or capability. */
+function unitDoc(state: DocqetState, unit: Unit) {
+  const id = unit.id.slice(unit.id.indexOf(":") + 1);
+  return unit.id.startsWith("feature:") ? find(state.features, id) : find(state.capabilities, id);
+}
+
+/* The area a unit is in, through its feature for a capability, or null. */
+function unitArea(state: DocqetState, unit: Unit): string | null {
+  const id = unit.id.slice(unit.id.indexOf(":") + 1);
+  const feature = unit.id.startsWith("feature:") ? id : find(state.capabilities, id)?.feature;
+  const area = feature ? find(state.features, feature)?.area : null;
+  return area && find(state.areas, area) ? area : null;
 }
 
 /*
- * What a feature's or capability's card is in, of a grouping by project or
- * initiative, by ID: the projects that define it, or the initiatives it's
- * part of, a feature through its capabilities, as each initiative says.
+ * What a unit is in, of a grouping by project or initiative, by ID: the
+ * projects that define it, or the initiatives it's part of, a feature
+ * through its capabilities, as each initiative says.
  */
-function cardIn(state: DocqetState, card: string, group: "project" | "initiative"): string[] {
-  const doc = cardDoc(state, card);
+function unitIn(state: DocqetState, unit: Unit, group: "project" | "initiative"): string[] {
+  const doc = unitDoc(state, unit);
   if (!doc) return [];
   if (group === "project") return [...new Set(doc.from.map((f) => f.project))];
-  if (card.startsWith("feature:")) return state.initiatives.filter((i) => i.features.includes(doc.id)).map((i) => i.id);
+  if (unit.id.startsWith("feature:")) return state.initiatives.filter((i) => i.features.includes(doc.id)).map((i) => i.id);
   return (find(state.capabilities, doc.id)?.initiatives ?? []).filter((id) => find(state.initiatives, id));
 }
 
-/* A region features and capabilities are grouped into: its ID, its cards, and, for one that's a doc, which. */
-type Region = { id: string; items: string[]; at?: MapPick };
+/* A region features and capabilities are grouped into: its ID, its units, and, for one that's a doc, which. */
+type Region = { id: string; units: Unit[]; at?: MapPick };
 
 /*
- * The regions features and capabilities are grouped into, each with its
- * cards: each area's, then what's in no area; each project's, then what
- * several projects define; each initiative's, then what's part of several,
- * then what's part of none; or none.
+ * The regions units are grouped into: each area's, then what's in no area;
+ * each project's, then what several projects define; each initiative's,
+ * then what's part of several, then what's part of none; or none.
  */
-function productRegions(state: DocqetState, shown: Shown, group: Group): Region[] {
-  if (group === "area")
-    return [
-      ...state.areas.map((a) => ({ id: areaGroup(a.id), items: cardsIn(a, shown), at: { kind: "area" as const, id: a.id } })),
-      { id: areaGroup(null), items: cardsInNoArea(state, shown) },
-    ];
+function productRegions(state: DocqetState, units: Unit[], group: Group): Region[] {
   if (group === "none") return [];
-  const cards = productCards(state, shown).map((card) => ({ card, of: cardIn(state, card, group) }));
-  const ofOnly = (id: string) => cards.filter((c) => c.of.length === 1 && c.of[0] === id).map((c) => c.card);
+  if (group === "area") {
+    const areas = units.map((u) => ({ u, area: unitArea(state, u) }));
+    return [
+      ...state.areas.map((a) => ({
+        id: areaGroup(a.id),
+        units: areas.filter((x) => x.area === a.id).map((x) => x.u),
+        at: { kind: "area" as const, id: a.id },
+      })),
+      { id: areaGroup(null), units: areas.filter((x) => x.area === null).map((x) => x.u) },
+    ];
+  }
+  const of = units.map((u) => ({ u, of: unitIn(state, u, group) }));
+  const only = (id: string) => of.filter((x) => x.of.length === 1 && x.of[0] === id).map((x) => x.u);
   if (group === "project")
     return [
-      ...state.projects.map((p) => ({ id: `project:${p.id}`, items: ofOnly(p.id) })),
-      { id: "project:", items: cards.filter((c) => c.of.length !== 1).map((c) => c.card) },
+      ...state.projects.map((p) => ({ id: `project:${p.id}`, units: only(p.id) })),
+      { id: "project:", units: of.filter((x) => x.of.length !== 1).map((x) => x.u) },
     ];
   return [
-    ...state.initiatives.map((i) => ({ id: `in-initiative:${i.id}`, items: ofOnly(i.id), at: { kind: "initiative" as const, id: i.id } })),
-    { id: "in-initiative:several", items: cards.filter((c) => c.of.length > 1).map((c) => c.card) },
-    { id: "in-initiative:", items: cards.filter((c) => !c.of.length).map((c) => c.card) },
+    ...state.initiatives.map((i) => ({ id: `in-initiative:${i.id}`, units: only(i.id), at: { kind: "initiative" as const, id: i.id } })),
+    { id: "in-initiative:several", units: of.filter((x) => x.of.length > 1).map((x) => x.u) },
+    { id: "in-initiative:", units: of.filter((x) => !x.of.length).map((x) => x.u) },
   ];
 }
+
+/* A region's cards, its units' and theirs, and the feature regions inside it. */
+const regionItems = (r: Region) => ({ items: r.units.flatMap((u) => u.cards), parts: r.units.filter((u) => u.region).map((u) => u.id) });
 
 /* The components showing that are within none showing: the top of each tree. */
 const rootComponents = (state: DocqetState) => state.components.filter((c) => !c.within || !find(state.components, c.within)).map((c) => c.id);
@@ -327,8 +359,62 @@ function leafCards(state: DocqetState, id: string): string[] {
  * no feature. A region wraps whichever of its cards are on the map, so one
  * with none drawn has none. Clicking an area's calls `onOpen` with it.
  */
-export function mapGroups(state: DocqetState, onOpen: (at: MapPick) => void, shown: Shown, group: Group): CanvasGroup[] {
-  return [...productGroups(state, onOpen, shown, group), ...("component" in shown ? componentGroups(state, onOpen) : [])];
+export function mapGroups(state: DocqetState, onOpen: (at: MapPick) => void, shown: Shown, group: Group, stack: Stack): CanvasGroup[] {
+  const units = productUnits(state, shown, stack);
+  return [
+    ...productGroups(state, onOpen, productRegions(state, units, group), group),
+    ...featureGroups(state, onOpen, units),
+    ...("component" in shown ? componentGroups(state, onOpen) : []),
+  ];
+}
+
+/*
+ * With capabilities stacked as cards, each feature with any as a region
+ * holding their cards, in place of its card: labelled as its card is, with
+ * its name, readiness, exposure and maturity. Clicking one opens it.
+ */
+function featureGroups(state: DocqetState, onOpen: (at: MapPick) => void, units: Unit[]): CanvasGroup[] {
+  return units
+    .filter((u) => u.region)
+    .flatMap((u) => {
+      const feature = unitDoc(state, u) as Feature | undefined;
+      if (!feature) return [];
+      const at = { kind: "feature" as const, id: feature.id };
+      const capabilities = feature.capabilities.flatMap((id) => find(state.capabilities, id) ?? []);
+      return [
+        {
+          id: u.id,
+          items: u.cards,
+          onOpen: () => onOpen(at),
+          label: (
+            <>
+              <Box component="span" sx={{ display: "flex", alignItems: "center", gap: 0.75, minWidth: 0 }}>
+                <KindIcon kind="feature" size={15} />
+                <Box component="span" sx={[ellipsisSx, { flex: "0 1 auto", fontSize: 14, fontWeight: 700, color: "text.primary" }]}>
+                  {feature.name}
+                </Box>
+              </Box>
+              <Box component="span" sx={{ display: "contents", "& > :is(.shows-risk, .shows-readiness)": areaEndSx }} data-no-pan>
+                <ReadinessMarks readiness={feature.readiness} of={feature.name} size={22} />
+                <AreaMarks risk={feature.readiness.gaps} decisions={feature.readiness.decisions} exposure={feature.exposure} of={feature.name} />
+              </Box>
+              {feature.maturity !== null ? (
+                <Box component="span" className="shows-stability" sx={areaEndSx} data-no-pan>
+                  <MaturityRing
+                    progress={feature.maturity}
+                    subject="feature"
+                    count={capabilities.filter((c) => c.stability !== null).length}
+                    label={feature.name}
+                    size={22}
+                    spread={capabilities.map((c) => c.stability)}
+                  />
+                </Box>
+              ) : null}
+            </>
+          ),
+        },
+      ];
+    });
 }
 
 /*
@@ -366,50 +452,59 @@ function componentGroups(state: DocqetState, onOpen: (at: MapPick) => void): Can
  * its name, an initiative's opening it, and those for what's in several or
  * none saying so; each area's as below.
  */
-function productGroups(state: DocqetState, onOpen: (at: MapPick) => void, shown: Shown, group: Group): CanvasGroup[] {
-  if (group === "none") return [];
+function productGroups(state: DocqetState, onOpen: (at: MapPick) => void, regions: Region[], group: Group): CanvasGroup[] {
+  const filled = regions.filter((r) => r.units.length);
   if (group === "project" || group === "initiative")
-    return productRegions(state, shown, group)
-      .filter((r) => r.items.length)
-      .map((r) => {
-        const own = r.at ? KINDS[r.at.kind].list(state).find((d) => d.id === r.at!.id)?.name : undefined;
-        const name =
-          group === "project"
-            ? r.id === "project:"
-              ? "In several projects"
-              : projectName(state, r.id.slice("project:".length))
-            : (own ?? (r.id === "in-initiative:several" ? "In several initiatives" : "In no initiative"));
-        const at = r.at;
-        return {
-          id: r.id,
-          items: r.items,
-          onOpen: at ? () => onOpen(at) : undefined,
-          label: (
-            <Box component="span" sx={{ display: "flex", alignItems: "center", gap: 0.75, minWidth: 0 }}>
-              {group === "project" ? <ProjectIcon size={15} /> : <KindIcon kind="initiative" size={15} />}
-              <Box
-                component="span"
-                sx={[
-                  ellipsisSx,
-                  {
-                    flex: "0 1 auto",
-                    fontSize: 15,
-                    fontWeight: 700,
-                    color: at || (group === "project" && r.id !== "project:") ? "text.primary" : "text.secondary",
-                  },
-                ]}
-              >
-                {name}
-              </Box>
+    return filled.map((r) => {
+      const own = r.at ? KINDS[r.at.kind].list(state).find((d) => d.id === r.at!.id)?.name : undefined;
+      const name =
+        group === "project"
+          ? r.id === "project:"
+            ? "In several projects"
+            : projectName(state, r.id.slice("project:".length))
+          : (own ?? (r.id === "in-initiative:several" ? "In several initiatives" : "In no initiative"));
+      const at = r.at;
+      return {
+        id: r.id,
+        ...regionItems(r),
+        onOpen: at ? () => onOpen(at) : undefined,
+        label: (
+          <Box component="span" sx={{ display: "flex", alignItems: "center", gap: 0.75, minWidth: 0 }}>
+            {group === "project" ? <ProjectIcon size={15} /> : <KindIcon kind="initiative" size={15} />}
+            <Box
+              component="span"
+              sx={[
+                ellipsisSx,
+                {
+                  flex: "0 1 auto",
+                  fontSize: 15,
+                  fontWeight: 700,
+                  color: at || (group === "project" && r.id !== "project:") ? "text.primary" : "text.secondary",
+                },
+              ]}
+            >
+              {name}
             </Box>
-          ),
-        };
-      });
-  const groups: CanvasGroup[] = state.areas.map((area) => {
+          </Box>
+        ),
+      };
+    });
+  return filled.map((r): CanvasGroup => {
+    const area = r.at ? find(state.areas, r.at.id) : undefined;
+    if (!area)
+      return {
+        id: r.id,
+        ...regionItems(r),
+        label: (
+          <Box component="span" sx={[ellipsisSx, { flex: "0 1 auto", fontSize: 15, fontWeight: 700, color: "text.secondary" }]}>
+            No area
+          </Box>
+        ),
+      };
     const features = area.features.flatMap((id) => find(state.features, id) ?? []);
     return {
-      id: areaGroup(area.id),
-      items: cardsIn(area, shown),
+      id: r.id,
+      ...regionItems(r),
       onOpen: () => onOpen({ kind: "area", id: area.id }),
       label: (
         <>
@@ -447,18 +542,6 @@ function productGroups(state: DocqetState, onOpen: (at: MapPick) => void, shown:
       ),
     };
   });
-  const loose = cardsInNoArea(state, shown);
-  if (loose.length)
-    groups.push({
-      id: areaGroup(null),
-      items: loose,
-      label: (
-        <Box component="span" sx={[ellipsisSx, { flex: "0 1 auto", fontSize: 15, fontWeight: 700, color: "text.secondary" }]}>
-          No area
-        </Box>
-      ),
-    });
-  return groups;
 }
 
 const ellipsisSx: SystemStyleObject<Theme> = { minWidth: 0, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" };
@@ -510,13 +593,31 @@ function ReadinessMarks({ readiness, of, size }: { readiness: Readiness; of: str
 const ACROSS = 4;
 const AREA_GAP = 36;
 
-/* Masonry: each card into whichever of `columns` is shortest so far. Returns how tall it came out. */
-function pack(ids: string[], columns: number, x: number, y: number, height: (id: string) => number, positions: Record<string, Pos>) {
+/*
+ * Masonry: each unit into whichever of `columns` is shortest so far, each
+ * column `width` wide. A feature's region stacks its capabilities' cards
+ * inside it, under room for its label, and a card on its own sits where
+ * those cards would, so they line up. Returns how tall it came out.
+ */
+function pack(units: Unit[], columns: number, width: number, x: number, y: number, height: (id: string) => number, positions: Record<string, Pos>) {
+  const inset = width > SLOT ? GROUP_PAD : 0;
   const tops: number[] = Array(columns).fill(y);
-  for (const id of ids) {
+  for (const unit of units) {
     const column = tops.indexOf(Math.min(...tops));
-    positions[id] = { x: x + column * (SLOT + GAP), y: tops[column] };
-    tops[column] += height(id) + GAP;
+    const left = x + column * (width + GAP);
+    let top = tops[column];
+    if (unit.region) {
+      let card = top + GROUP_HEAD;
+      for (const id of unit.cards) {
+        positions[id] = { x: left + GROUP_PAD, y: card };
+        card += height(id) + GAP;
+      }
+      top = card - GAP + GROUP_PAD;
+    } else {
+      positions[unit.cards[0]] = { x: left + inset, y: top };
+      top += height(unit.cards[0]);
+    }
+    tops[column] = top + GAP;
   }
   return Math.max(...tops) - GAP - y;
 }
@@ -530,10 +631,11 @@ const LANE_ACROSS = 5;
  * the features' regions, by area or by project, side by side, wrapping once
  * a row is ACROSS columns wide, what's in none last, then the lanes below
  * them. Ungrouped, the features' cards are packed together. Within a region,
- * each card goes into whichever column is shortest so far. Components with
+ * each feature goes into whichever column is shortest so far, as a card or,
+ * with capabilities stacked as cards, as a region of them. Components with
  * parts are regions holding them, nested as they are.
  */
-export function tidyMap(state: DocqetState, sizes: Record<string, Size>, shown: Shown, group: Group): Record<string, Pos> {
+export function tidyMap(state: DocqetState, sizes: Record<string, Size>, shown: Shown, group: Group, stack: Stack): Record<string, Pos> {
   const height = (id: string) => sizes[id]?.h ?? 0;
   const drawn = (id: string) => id in sizes;
   const positions: Record<string, Pos> = {};
@@ -592,28 +694,32 @@ export function tidyMap(state: DocqetState, sizes: Record<string, Size>, shown: 
     if (placed.h) y += placed.h + AREA_GAP;
   };
   ABOVE.forEach(lane);
+  /* The features' units, with only their cards that are drawn, and a column wide enough for a feature's region when there's any. */
+  const units = productUnits(state, shown, stack)
+    .map((u) => ({ ...u, cards: u.cards.filter(drawn) }))
+    .filter((u) => u.cards.length);
+  const column = units.some((u) => u.region) ? SLOT + GROUP_PAD * 2 : SLOT;
   if (group !== "none") {
-    const regions = productRegions(state, shown, group)
-      .map((r) => r.items.filter(drawn))
-      .filter((ids) => ids.length);
+    const regions = productRegions(state, units, group)
+      .map((r) => r.units)
+      .filter((us) => us.length);
     let x = 0;
     let used = 0;
     let row = 0;
-    for (const ids of regions) {
-      const across = Math.min(ids.length, 3);
+    for (const us of regions) {
+      const across = Math.min(us.length, 3);
       if (used && used + across > ACROSS) {
         y += row + AREA_GAP;
         x = used = row = 0;
       }
-      const inner = pack(ids, across, x + GROUP_PAD, y + GROUP_HEAD, height, positions);
+      const inner = pack(us, across, column, x + GROUP_PAD, y + GROUP_HEAD, height, positions);
       row = Math.max(row, GROUP_HEAD + inner + GROUP_PAD);
-      x += across * (SLOT + GAP) - GAP + GROUP_PAD * 2 + AREA_GAP;
+      x += across * (column + GAP) - GAP + GROUP_PAD * 2 + AREA_GAP;
       used += across;
     }
     if (regions.length) y += row + AREA_GAP;
-  } else {
-    const ids = productCards(state, shown).filter(drawn);
-    if (ids.length) y += pack(ids, Math.min(ids.length, ACROSS), 0, y, height, positions) + AREA_GAP;
+  } else if (units.length) {
+    y += pack(units, Math.min(units.length, ACROSS), column, 0, y, height, positions) + AREA_GAP;
   }
   BELOW.forEach(lane);
   return positions;

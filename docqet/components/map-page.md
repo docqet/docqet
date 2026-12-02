@@ -33,8 +33,11 @@ What it shows is `kinds` in the address, such as
 `kinds=persona:problems,problem:personas`: each kind showing, with the
 relationship it draws lines for after a colon. With none, it shows the
 default preset. How features are grouped is `group`, `project`,
-`initiative` or `none`, and by area when it's left out. Neither changes
-where the canvas is looking: only the projects showing and the filters fit
+`initiative` or `none`, and by area when it's left out. `stack=cards`, with features and
+capabilities both showing, makes each feature with capabilities a region
+holding their cards, in place of its card; a feature with none stays a card.
+Feature cards drop their concept chips while concepts are cards. None of these
+changes where the canvas is looking: only the projects showing and the filters fit
 it again. Areas are only ever regions, never a kind to
 show. A component with parts is a region rather than a card, nested as deep
 as its parts go, and lines, hovering and the peek treat the region as the
