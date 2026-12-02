@@ -248,15 +248,17 @@ export function RuleList({
   capability?: Capability;
 }) {
   const rows: Followed[] = [...rules.map((doc): Followed => ({ kind: "rule", doc })), ...constraints.map((doc): Followed => ({ kind: "constraint", doc }))];
+  /* Constraints alone say where they come from instead of a Constraint tag. */
+  const among = rules.length > 0;
   return (
     <Listing
       rows={rows}
       rowKey={(f) => `${f.kind}:${f.doc.id}`}
       href={(f) => docHref(f.kind, f.doc.id)}
-      of={{ one: "rule", many: "rules" }}
+      of={among || !constraints.length ? { one: "rule", many: "rules" } : { one: "constraint", many: "constraints" }}
       title={null}
       orders={[{ id: "standing", name: "Not held first", sort: byStanding(state, capability) }]}
-      item={(f) => ruleItem(state, f, { capability })}
+      item={(f) => ruleItem(state, f, { capability, tag: among })}
       leadWidth={RULE_LEAD}
       figureWidth={RULE_FIGURE}
       empty="None written down yet."

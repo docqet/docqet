@@ -22,8 +22,9 @@ function sharedIndent(lines: string[]): string {
 
 /*
  * Lines of a file, highlighted in its language by its name, beside their
- * line numbers from `first`. The highlighting builds elements, never HTML,
- * so code read from anywhere can't run.
+ * line numbers from `first`, unframed, for the card they're in to frame.
+ * The highlighting builds elements, never HTML, so code read from anywhere
+ * can't run.
  */
 export function Code({ file, lines, first }: { file: string; lines: string[]; first: number }) {
   const body = useMemo(() => {
@@ -38,23 +39,27 @@ export function Code({ file, lines, first }: { file: string; lines: string[]; fi
         gridTemplateColumns: "auto minmax(0, 1fr)",
         fontFamily: "fontFamilyMono",
         fontSize: 12.5,
-        lineHeight: 1.6,
-        bgcolor: (t) => `color-mix(in srgb, ${t.vars.palette.text.primary} 4%, transparent)`,
-        border: 1,
-        borderColor: "divider",
-        borderRadius: "8px",
-        overflow: "hidden",
-        "& pre": { m: 0, py: 1, font: "inherit", tabSize: 4 },
+        lineHeight: 1.65,
+        "& pre": { m: 0, py: 1.25, font: "inherit", tabSize: 4 },
       }}
     >
       <Box
         component="pre"
         aria-hidden
-        sx={{ px: 1.25, textAlign: "right", color: "text.disabled", userSelect: "none", borderRight: 1, borderColor: "divider" }}
+        sx={{
+          minWidth: "3.5em",
+          px: 1.5,
+          textAlign: "right",
+          color: "text.disabled",
+          userSelect: "none",
+          bgcolor: (t) => `color-mix(in srgb, ${t.vars.palette.text.primary} 2%, transparent)`,
+          borderRight: 1,
+          borderColor: "divider",
+        }}
       >
         {lines.map((_, i) => first + i).join("\n")}
       </Box>
-      <Box component="pre" sx={{ px: 1.5, overflowX: "auto", color: "text.primary", ...hljsSx }}>
+      <Box component="pre" sx={{ px: 2, overflowX: "auto", color: "text.primary", ...hljsSx }}>
         <code>{body}</code>
       </Box>
     </Box>

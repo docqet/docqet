@@ -4,14 +4,23 @@ import dockerfile from "highlight.js/lib/languages/dockerfile";
 import gherkin from "highlight.js/lib/languages/gherkin";
 import { common, createLowlight } from "lowlight";
 
-/* Highlighting in the theme's colors, for highlight.js's `hljs-*` classes, wherever code is shown. */
+/*
+ * Highlighting in the theme's colors, for highlight.js's `hljs-*` classes,
+ * wherever code is shown: keywords in the accent, names being declared in
+ * blue, types in tan, strings in teal, numbers and literals in amber,
+ * attributes in sky, and comments and punctuation faint.
+ */
 export const hljsSx: SystemStyleObject<Theme> = {
   "& :is(.hljs-comment, .hljs-quote)": { color: "text.disabled", fontStyle: "italic" },
-  "& :is(.hljs-keyword, .hljs-selector-tag, .hljs-built_in, .hljs-type)": { color: "primary.main" },
-  "& :is(.hljs-string, .hljs-regexp, .hljs-symbol)": { color: "concept.main" },
-  "& :is(.hljs-number, .hljs-literal)": { color: "warning.main" },
-  "& :is(.hljs-title, .hljs-attr, .hljs-property)": { color: "persona.main" },
-  "& .hljs-meta": { color: "text.secondary" },
+  "& :is(.hljs-keyword, .hljs-selector-tag, .hljs-doctag)": { color: "primary.main" },
+  "& :is(.hljs-title, .hljs-section, .hljs-selector-id, .hljs-selector-class)": { color: "persona.main" },
+  "& :is(.hljs-type, .hljs-built_in, .hljs-title.class_)": { color: "constraint.main" },
+  "& :is(.hljs-string, .hljs-regexp, .hljs-char, .hljs-template-tag)": { color: "concept.main" },
+  "& :is(.hljs-number, .hljs-literal, .hljs-symbol, .hljs-variable.constant_)": { color: "warning.main" },
+  "& :is(.hljs-attr, .hljs-attribute, .hljs-property, .hljs-name)": { color: "problem.main" },
+  "& :is(.hljs-meta, .hljs-operator, .hljs-punctuation)": { color: "text.secondary" },
+  "& .hljs-addition": { color: "success.main" },
+  "& .hljs-deletion": { color: "error.main" },
 };
 
 /* The languages code in a repository is highlighted in: highlight.js's common ones, which Markdown's code blocks use too, and the few more annotations often sit in. */

@@ -87,7 +87,9 @@ export function CapabilityPage({ capability, route, ...go }: DocPageProps & { ca
 
   const tabs: TabDef[] = [
     ABOUT_TAB,
-    ...(follows ? [{ id: "rules", label: notHeld ? `Rules · ${notHeld} not held` : "Rules", term: "rule" as const, count: follows }] : []),
+    ...(follows
+      ? [{ id: "rules", label: notHeld ? `Rules & Constraints · ${notHeld} not held` : "Rules & Constraints", term: "rule" as const, count: follows }]
+      : []),
     ...(state.rubric || capability.levels.length > 1 ? [{ id: "stability", label: "Stability", term: "rubric" as const }] : []),
     ...(places ? [{ id: "built", label: "Evidence", term: "evidence" as const, count: places }] : []),
     ...(tradeoffs ? [{ id: "tradeoffs", label: "Tradeoffs", term: "tradeoff" as const, count: tradeoffs }] : []),
@@ -149,12 +151,26 @@ export function CapabilityPage({ capability, route, ...go }: DocPageProps & { ca
         {tab === "about" ? (
           <About {...go} kind="capability" doc={capability} />
         ) : tab === "rules" ? (
-          <Section
-            title={<Term id="rule">Rules</Term>}
-            note="The rules it follows, and the constraints, rules that come from outside. Following one claims it holds. Evidence is optional: one with none holds on trust, unless a gap says it isn't held yet. Each one's page has its evidence."
-          >
-            <RuleList state={state} rules={rules} constraints={constraints} capability={capability} />
-          </Section>
+          <>
+            {rules.length ? (
+              <Section
+                title={<Term id="rule">Rules</Term>}
+                count={rules.length}
+                note="The business rules it follows. Following one claims it holds. Evidence is optional: one with none holds on trust, unless a gap says it isn't held yet. Each one's page has its evidence."
+              >
+                <RuleList state={state} rules={rules} capability={capability} />
+              </Section>
+            ) : null}
+            {constraints.length ? (
+              <Section
+                title={<Term id="constraint">Constraints</Term>}
+                count={constraints.length}
+                note="The rules from outside it follows, which nobody here can change by deciding to. Each holds as a rule does. Those it keeps to through others are beside this, under Related."
+              >
+                <RuleList state={state} rules={[]} constraints={constraints} capability={capability} />
+              </Section>
+            ) : null}
+          </>
         ) : tab === "stability" ? (
           <>
             {state.rubric ? (

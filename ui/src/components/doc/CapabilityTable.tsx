@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import Box from "@mui/material/Box";
 import Table from "@mui/material/Table";
 import TableBody from "@mui/material/TableBody";
@@ -42,19 +43,22 @@ export const leastReadyFirst = (capabilities: Capability[]) =>
  * ready it is, its steps, what would make it more ready, opening that tab of
  * its page, and who it serves. On a phone, who it serves is left out. With
  * `features`, each names its feature, for a list that spans several, least
- * ready first.
+ * ready first. With `column`, each also has a column of its own after its
+ * name and feature, such as how it stands on the rule whose page it's on.
  */
 export function CapabilityTable({
   state,
   capabilities: given,
   compact = false,
   features = false,
+  column,
 }: {
   state: DocqetState;
   capabilities: Capability[];
   /* Just each one's level, name and steps, for where it stands. */
   compact?: boolean;
   features?: boolean;
+  column?: { title: ReactNode; cell: (c: Capability) => ReactNode };
 }) {
   if (!given.length) return <Empty>None yet.</Empty>;
   const capabilities = features ? leastReadyFirst(given) : given;
@@ -77,6 +81,7 @@ export function CapabilityTable({
                 </Term>
               </TableCell>
             ) : null}
+            {column ? <TableCell>{column.title}</TableCell> : null}
             <TableCell>Level</TableCell>
             <TableCell>
               <Term id="readiness" hoverOnly>
@@ -118,6 +123,7 @@ export function CapabilityTable({
                     )}
                   </TableCell>
                 ) : null}
+                {column ? <TableCell sx={{ minWidth: 150 }}>{column.cell(c)}</TableCell> : null}
                 <TableCell sx={rest}>
                   <LevelName level={c.stability} name={c.name} />
                 </TableCell>
