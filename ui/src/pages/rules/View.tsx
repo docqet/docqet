@@ -11,7 +11,7 @@ import { ProjectIcon } from "../../components/shell/ProductPicker";
 import { type Route } from "../../routes";
 import { PageHeader, Tabs, currentTab, type TabDef } from "../../components/shell/layout";
 import { contradictionsOf, find, gapsById, projectName, type DocqetState, type Rule } from "../../state";
-import { Crumb, DocView, SectionCrumb, docGo, faintSx, tabHref, type DocGo } from "../../components/doc/DocPage";
+import { Crumb, DocView, docGo, faintSx, tabHref, type DocGo } from "../../components/doc/DocPage";
 import { ABOUT_TAB, About } from "../../components/doc/About";
 import {
   DocBody,
@@ -29,6 +29,7 @@ import { KeptByStat, KnownGapsStat } from "../../components/doc/Kept";
 import { relatedGaps } from "../../components/left/LeftDoc";
 import { Missing } from "../../components/doc/Missing";
 import { initiativesOf } from "../../components/Initiatives";
+import { Trail } from "../../components/doc/Trail";
 
 /* A rule's page, or what shows when it isn't in the projects showing. */
 export default function RulePage({ state, id, route }: { state: DocqetState; id: string; route: Route }) {
@@ -72,6 +73,7 @@ function RuleView({ rule, route, ...go }: DocGo & { rule: Rule; route: Route }) 
     <DocView title={rule.name} route={route}>
       <RuleHeader
         state={state}
+        route={route}
         rule={rule}
         lede={description ? <InlineMarkdown text={description} /> : written.length ? <Excerpt text={written[0].body} lines={3} /> : undefined}
         stats={
@@ -122,7 +124,7 @@ function RuleView({ rule, route, ...go }: DocGo & { rule: Rule; route: Route }) 
  * it; its kind, name and sentence; its figures; and any contradictions, as
  * a callout under it.
  */
-function RuleHeader({ state, rule, lede, stats }: { state: DocqetState; rule: Rule; lede: ReactNode; stats: ReactNode }) {
+function RuleHeader({ state, route, rule, lede, stats }: { state: DocqetState; route: Route; rule: Rule; lede: ReactNode; stats: ReactNode }) {
   const findings = contradictionsOf(state, "rule", rule.id);
   const project = rule.from.length === 1 && state.projects.length > 1 ? projectName(state, rule.from[0].project) : null;
   return (
@@ -130,7 +132,7 @@ function RuleHeader({ state, rule, lede, stats }: { state: DocqetState; rule: Ru
       <PageHeader
         trail={
           <>
-            <SectionCrumb section="rules" label="Rules" />
+            <Trail state={state} route={route} />
             {project ? (
               <>
                 <Box component="span" sx={faintSx}>

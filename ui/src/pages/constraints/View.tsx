@@ -8,7 +8,7 @@ import { TechnicalRows } from "../../components/Technical";
 import { byFeature, capabilitiesById, find, gapsById, type Constraint, type DocqetState, type Evidence, type Reference } from "../../state";
 import { type Route } from "../../routes";
 import { Empty, Section, Tabs, currentTab, type TabDef } from "../../components/shell/layout";
-import { cardSx, DocHeader, DocView, SectionCrumb, docGo, tabHref, type DocPageProps } from "../../components/doc/DocPage";
+import { cardSx, DocHeader, DocView, docGo, tabHref, type DocPageProps } from "../../components/doc/DocPage";
 import { ABOUT_TAB, About, aboutIsEmpty, landingTab } from "../../components/doc/About";
 import { CapabilityTable } from "../../components/doc/CapabilityTable";
 import { RuleList } from "../../components/doc/RuleList";
@@ -18,6 +18,7 @@ import { Missing } from "../../components/doc/Missing";
 import { initiativesOf } from "../../components/Initiatives";
 import { relatedGaps } from "../../components/left/LeftDoc";
 import { DocBody, RelatedGroup, areasOfFeatures, relatedAreas, relatedFeatures, relatedInitiatives, relatedProblems } from "../../components/doc/Related";
+import { Trail } from "../../components/doc/Trail";
 
 /* A constraint's page, or what shows when it isn't in the projects showing. */
 export default function ConstraintView({ state, id, route }: { state: DocqetState; id: string; route: Route }) {
@@ -86,7 +87,7 @@ export function ConstraintPage({ constraint, route, ...go }: DocPageProps & { co
         state={state}
         kind="constraint"
         doc={constraint}
-        trail={<SectionCrumb section="constraints" label="Constraints" />}
+        trail={<Trail state={state} route={route} />}
         lede={
           <>
             {written.length === 1 ? <Excerpt text={written[0].body} lines={3} /> : null}

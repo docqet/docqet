@@ -5,7 +5,7 @@ import { initiativesOf } from "../../components/Initiatives";
 import { featureConcepts, find, type DocqetState, type Feature } from "../../state";
 import { type Route } from "../../routes";
 import { Empty, Section, Tabs, currentTab, type TabDef } from "../../components/shell/layout";
-import { AreaCrumb, DocHeader, DocView, SectionCrumb, TrailSep, docGo, type DocPageProps } from "../../components/doc/DocPage";
+import { DocHeader, DocView, docGo, type DocPageProps } from "../../components/doc/DocPage";
 import { openAcross, StepsTab } from "../../components/doc/Open";
 import { STEPS_TAB, stepCount } from "../../components/steps/Steps";
 import { ABOUT_TAB, About, aboutIsEmpty, landingTab } from "../../components/doc/About";
@@ -32,6 +32,7 @@ import {
   WhySection,
   whyHref,
 } from "../../components/doc/Standing";
+import { Trail } from "../../components/doc/Trail";
 
 /* A feature's page, or what shows when it isn't in the projects showing. */
 export default function FeatureView({ state, id, route }: { state: DocqetState; id: string; route: Route }) {
@@ -77,13 +78,7 @@ export function FeaturePage({ feature, route, ...go }: DocPageProps & { feature:
         state={state}
         kind="feature"
         doc={feature}
-        trail={
-          <>
-            <SectionCrumb section="features" label="Features" />
-            <TrailSep />
-            {feature.area ? <AreaCrumb state={state} id={feature.area} /> : <span>In no area</span>}
-          </>
-        }
+        trail={<Trail state={state} route={route} />}
         stats={
           <>
             <ReadinessFigure readiness={readiness} of={`Readiness of ${feature.name}`} href={whyHref(onWhy, "readiness")} />

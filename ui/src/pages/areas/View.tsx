@@ -12,7 +12,7 @@ import { InlineMarkdown } from "../../components/markdown/Markdown";
 import { areaCapabilities, conceptsOf, find, type Area, type DocqetState } from "../../state";
 import { docHref, type Route } from "../../routes";
 import { Empty, Section, Tabs, currentTab, type TabDef } from "../../components/shell/layout";
-import { DocHeader, DocView, SectionCrumb, docGo, type DocPageProps } from "../../components/doc/DocPage";
+import { DocHeader, DocView, docGo, type DocPageProps } from "../../components/doc/DocPage";
 import { openAcross, StepsTab } from "../../components/doc/Open";
 import { STEPS_TAB, stepCount } from "../../components/steps/Steps";
 import { ABOUT_TAB, About, aboutIsEmpty, landingTab } from "../../components/doc/About";
@@ -30,6 +30,7 @@ import {
 } from "../../components/doc/Related";
 import { DragFigure, ExposureWhy, NextStepFigure, ReadinessFigure, ReadinessWhy, WHY_TAB, WhySection, whyHref } from "../../components/doc/Standing";
 import { AreaMaturityWhy } from "./components/MaturityWhy";
+import { Trail } from "../../components/doc/Trail";
 
 /* A feature in an area, as a card that's a link to its page, lit in the accent on hover. */
 const featureCardSx: SystemStyleObject<Theme> = {
@@ -92,7 +93,7 @@ export function AreaPage({ area, route, ...go }: DocPageProps & { area: Area }) 
         state={state}
         kind="area"
         doc={area}
-        trail={<SectionCrumb section="features" label="Features" />}
+        trail={<Trail state={state} route={route} />}
         stats={
           <>
             <ReadinessFigure readiness={readiness} of={`Readiness of ${area.name}`} href={whyHref(onWhy, "readiness")} />

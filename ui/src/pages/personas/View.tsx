@@ -5,7 +5,7 @@ import { ProblemRows } from "../../components/Problems";
 import { find, type DocqetState, type Persona, type Problem } from "../../state";
 import { type Route } from "../../routes";
 import { Empty, Section, Stat, Tabs, currentTab, type TabDef } from "../../components/shell/layout";
-import { DocHeader, DocView, SectionCrumb, docGo, tabHref, type DocPageProps } from "../../components/doc/DocPage";
+import { DocHeader, DocView, docGo, tabHref, type DocPageProps } from "../../components/doc/DocPage";
 import { openAcross, StepsTab } from "../../components/doc/Open";
 import { STEPS_TAB, stepCount } from "../../components/steps/Steps";
 import { ABOUT_TAB, About, aboutIsEmpty, landingTab } from "../../components/doc/About";
@@ -13,6 +13,7 @@ import { CapabilityTable } from "../../components/doc/CapabilityTable";
 import { Missing } from "../../components/doc/Missing";
 import { DocBody, RelatedGroup, areasOfFeatures, relatedAreas, relatedConstraints, relatedFeatures, relatedInitiatives } from "../../components/doc/Related";
 import { DragFigure, ExposureWhy, MaturityWhy, ReadinessFigure, ReadinessWhy, WHY_TAB, WhySection, whyHref } from "../../components/doc/Standing";
+import { Trail } from "../../components/doc/Trail";
 
 /* A persona's page, or what shows when it isn't in the projects showing. */
 export default function PersonaView({ state, id, route }: { state: DocqetState; id: string; route: Route }) {
@@ -88,7 +89,7 @@ export function PersonaPage({ persona, route, ...go }: DocPageProps & { persona:
             {name}
           </Box>
         }
-        trail={<SectionCrumb section="personas" label="Personas" />}
+        trail={<Trail state={state} route={route} />}
         stats={
           <>
             <ReadinessFigure readiness={readiness} of={`Readiness for ${name}`} href={whyHref(onWhy, "readiness")} />

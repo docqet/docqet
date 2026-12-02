@@ -3,7 +3,7 @@ import { relatedSubjectTo } from "./components/SubjectTo";
 import { byFeature, capabilitiesById, find, type DocqetState, type Problem } from "../../state";
 import { type Route } from "../../routes";
 import { Empty, Section, Tabs, currentTab, type TabDef } from "../../components/shell/layout";
-import { DocHeader, DocView, SectionCrumb, docGo, type DocPageProps } from "../../components/doc/DocPage";
+import { DocHeader, DocView, docGo, type DocPageProps } from "../../components/doc/DocPage";
 import { openAcross, StepsTab } from "../../components/doc/Open";
 import { STEPS_TAB, stepCount } from "../../components/steps/Steps";
 import { ABOUT_TAB, About, aboutIsEmpty, landingTab } from "../../components/doc/About";
@@ -22,6 +22,7 @@ import {
   WhySection,
   whyHref,
 } from "../../components/doc/Standing";
+import { Trail } from "../../components/doc/Trail";
 
 /* A problem's page, or what shows when it isn't in the projects showing. */
 export default function ProblemView({ state, id, route }: { state: DocqetState; id: string; route: Route }) {
@@ -70,7 +71,7 @@ export function ProblemPage({ problem, route, ...go }: DocPageProps & { problem:
         state={state}
         kind="problem"
         doc={problem}
-        trail={<SectionCrumb section="problems" label="Problems" />}
+        trail={<Trail state={state} route={route} />}
         stats={
           <>
             <ReadinessFigure readiness={readiness} of={`Readiness of ${of}`} href={whyHref(onWhy, "readiness")} />

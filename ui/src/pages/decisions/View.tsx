@@ -14,7 +14,6 @@ import { docHref, type Route } from "../../routes";
 import { affectedBy, byRisk, find, riskScore, type Decision, type DocqetState, type Gap } from "../../state";
 import {
   LeftHeader,
-  LeftTrail,
   OutcomeGroup,
   RISK_TAB,
   RiskFigure,
@@ -26,6 +25,7 @@ import {
   scoredOn,
   stepFor,
 } from "../../components/left/LeftDoc";
+import { Trail } from "../../components/doc/Trail";
 
 /* An open decision's page, at `?decision=<id>`, or what shows when it isn't showing. */
 export default function DecisionPage({ state, id, route }: { state: DocqetState; id: string; route: Route }) {
@@ -62,7 +62,7 @@ function DecisionView({ state, decision: d, route }: { state: DocqetState; decis
   return (
     <DocView title={plainTitle(plainText(d.name))} route={route}>
       <LeftHeader
-        trail={<LeftTrail section="decisions" title="Decisions" />}
+        trail={<Trail state={state} route={route} />}
         kind="decision"
         term="open-decision"
         name="Open decision"

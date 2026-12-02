@@ -6,7 +6,7 @@ import { initiativesOf } from "../../components/Initiatives";
 import { find, type Concept, type DocqetState, capabilitiesById } from "../../state";
 import { docHref, type Route } from "../../routes";
 import { Section, Tabs, currentTab, type TabDef } from "../../components/shell/layout";
-import { DocHeader, DocView, SectionCrumb, docGo, faintSx, type DocPageProps } from "../../components/doc/DocPage";
+import { DocHeader, DocView, docGo, faintSx, type DocPageProps } from "../../components/doc/DocPage";
 import { ABOUT_TAB, About, aboutIsEmpty, landingTab } from "../../components/doc/About";
 import {
   DocBody,
@@ -20,6 +20,7 @@ import {
 import { CapabilityTable } from "../../components/doc/CapabilityTable";
 import { RuleList } from "../../components/doc/RuleList";
 import { Missing } from "../../components/doc/Missing";
+import { Trail } from "../../components/doc/Trail";
 
 /* A concept's page, or what shows when it isn't in the projects showing. */
 export default function ConceptView({ state, id, route }: { state: DocqetState; id: string; route: Route }) {
@@ -56,7 +57,7 @@ export function ConceptPage({ concept, route, ...go }: DocPageProps & { concept:
   const tab = currentTab(route, tabs, landing);
   return (
     <DocView title={concept.name} route={route}>
-      <DocHeader state={state} kind="concept" doc={concept} trail={<SectionCrumb section="language" label="Language" />} stats={null} />
+      <DocHeader state={state} kind="concept" doc={concept} trail={<Trail state={state} route={route} />} stats={null} />
       <DocBody
         related={
           <>

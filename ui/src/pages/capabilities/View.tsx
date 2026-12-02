@@ -5,9 +5,8 @@ import { ConceptChips } from "../../components/Concepts";
 import { STABILITY } from "../../components/stability/stability";
 import { StabilityMark } from "../../components/stability/StabilityMark";
 import { Term } from "../../components/term/Term";
-import { NAMES } from "../../components/names";
 import { DRAFT, levelName } from "../../components/stability/stability";
-import { areaOfFeature, outcomesOf, builtOn, find, nextLevel, projectName, type Capability, type DocqetState } from "../../state";
+import { outcomesOf, builtOn, find, nextLevel, projectName, type Capability, type DocqetState } from "../../state";
 import { CapabilityWhy } from "./components/Why";
 import { DragFigure, ReadinessFigure, WHY_TAB, whyHref } from "../../components/doc/Standing";
 import {
@@ -19,14 +18,13 @@ import {
   relatedProblems,
   relatedTechnical,
 } from "../../components/doc/Related";
-import { docHref, type Route } from "../../routes";
+import { type Route } from "../../routes";
 import { Section, Stat, Tabs, currentTab, type TabDef } from "../../components/shell/layout";
 import { type DocPageProps } from "../../components/doc/DocPage";
 import { openAcross, StepsTab } from "../../components/doc/Open";
 import { STEPS_TAB, stepCount } from "../../components/steps/Steps";
 import { DocView } from "../../components/doc/DocPage";
 import { DocHeader } from "../../components/doc/DocPage";
-import { AreaCrumb } from "../../components/doc/DocPage";
 import { ProjectIcon } from "../../components/shell/ProductPicker";
 import { LevelName } from "../../components/doc/DocPage";
 import { ABOUT_TAB, About, aboutIsEmpty, landingTab } from "../../components/doc/About";
@@ -34,7 +32,8 @@ import { TradeoffsTab } from "../../components/doc/TradeoffsTab";
 import { RuleList } from "../../components/doc/RuleList";
 import { EvidencePair } from "../../components/doc/EvidencePair";
 import { Missing } from "../../components/doc/Missing";
-import { docGo, Crumb, levelsSx, SectionCrumb, TrailSep } from "../../components/doc/DocPage";
+import { docGo, Crumb, levelsSx } from "../../components/doc/DocPage";
+import { Trail } from "../../components/doc/Trail";
 
 /* A capability's page, or what shows when it isn't in the projects showing. */
 export default function CapabilityView({ state, id, route }: { state: DocqetState; id: string; route: Route }) {
@@ -76,8 +75,6 @@ export function CapabilityPage({ capability, route, ...go }: DocPageProps & { ca
         .filter((l) => l.level === next)
         .reduce((n, l) => n + l.outcomes.length, 0)
     : 0;
-  const feature = capability.feature ? find(state.features, capability.feature) : undefined;
-  const area = areaOfFeature(state, feature);
   const on = builtOn(state, capability);
   const places = capability.evidence.implements.length + capability.evidence.verifies.length;
   const readiness = capability.readiness;
@@ -114,25 +111,7 @@ export function CapabilityPage({ capability, route, ...go }: DocPageProps & { ca
         state={state}
         kind="capability"
         doc={capability}
-        trail={
-          <>
-            <SectionCrumb section="features" label="Features" />
-            <TrailSep />
-            {area ? (
-              <>
-                <AreaCrumb state={state} id={area.id} />
-                <TrailSep />
-              </>
-            ) : null}
-            {feature ? (
-              <Crumb href={docHref("feature", feature.id)} icon={NAMES.feature.icon}>
-                {feature.name}
-              </Crumb>
-            ) : (
-              <span>Not in a feature</span>
-            )}
-          </>
-        }
+        trail={<Trail state={state} route={route} />}
         stats={
           <>
             <ReadinessFigure readiness={readiness} of={`Readiness of ${capability.name}`} href={whyHref(onWhy, "readiness")} levels={false} />

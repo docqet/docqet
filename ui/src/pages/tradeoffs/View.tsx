@@ -12,17 +12,8 @@ import { DocBody, RelatedGroup, relatedConstraints, relatedInitiatives } from ".
 import { Missing } from "../../components/doc/Missing";
 import type { Route } from "../../routes";
 import type { DocqetState, Tradeoff } from "../../state";
-import {
-  CODE_TAB,
-  InTheCode,
-  LeftHeader,
-  LeftTrail,
-  OutcomeGroup,
-  constraintsOn,
-  plainTitle,
-  relatedDecisions,
-  relatedOn,
-} from "../../components/left/LeftDoc";
+import { CODE_TAB, InTheCode, LeftHeader, OutcomeGroup, constraintsOn, plainTitle, relatedDecisions, relatedOn } from "../../components/left/LeftDoc";
+import { Trail } from "../../components/doc/Trail";
 
 /* A tradeoff's page, or what shows when it isn't in the projects showing. */
 export default function TradeoffPage({ state, id, route }: { state: DocqetState; id: string; route: Route }) {
@@ -53,7 +44,7 @@ function TradeoffView({ state, tradeoff: t, route }: { state: DocqetState; trade
   return (
     <DocView title={plainTitle(t.name)} route={route}>
       <LeftHeader
-        trail={<LeftTrail section="tradeoffs" title="Tradeoffs" />}
+        trail={<Trail state={state} route={route} />}
         kind="tradeoff"
         term="tradeoff"
         name="Tradeoff"

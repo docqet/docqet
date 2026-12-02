@@ -2,7 +2,7 @@
 import { areasOf, find, initiativesShowing, type DocqetState, type Initiative, capabilitiesById } from "../../state";
 import { type Route } from "../../routes";
 import { Empty, Tabs, currentTab, type TabDef } from "../../components/shell/layout";
-import { DocHeader, DocView, SectionCrumb, docGo, type DocPageProps } from "../../components/doc/DocPage";
+import { DocHeader, DocView, docGo, type DocPageProps } from "../../components/doc/DocPage";
 import { openAcross, StepsTab } from "../../components/doc/Open";
 import { STEPS_TAB, stepCount } from "../../components/steps/Steps";
 import { ABOUT_TAB, About, aboutIsEmpty, landingTab } from "../../components/doc/About";
@@ -21,6 +21,7 @@ import {
   whyHref,
 } from "../../components/doc/Standing";
 import { PersonaReadiness } from "./components/PersonaReadiness";
+import { Trail } from "../../components/doc/Trail";
 
 /*
  * An initiative's page, or what shows when it isn't in the projects showing,
@@ -73,7 +74,7 @@ export function InitiativePage({ initiative, route, ...go }: DocPageProps & { in
         state={state}
         kind="initiative"
         doc={initiative}
-        trail={<SectionCrumb section="initiatives" label="Initiatives" />}
+        trail={<Trail state={state} route={route} />}
         stats={
           <>
             <ReadinessFigure readiness={readiness} of={`Readiness of ${name}`} href={whyHref(onWhy, "readiness")} />

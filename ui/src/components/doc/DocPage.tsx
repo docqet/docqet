@@ -11,13 +11,12 @@ import { StabilityMark } from "../stability/StabilityMark";
 import { Term } from "../term/Term";
 import { CapabilityStability } from "../CapabilityLabel";
 import { TECHNICAL_NAMES, NAMES, type ExploreKind } from "../names";
-import { ConstraintIcon, AreaIcon, ProblemIcon } from "../names";
+import { ConstraintIcon, ProblemIcon } from "../names";
 import { PersonaAvatar, personaNameAndRole } from "../Personas";
 import { ProjectIcon } from "../shell/ProductPicker";
 import { InitiativeIcon } from "../shell/Scope";
 import { InitiativeTags } from "../Initiatives";
 import {
-  areaName,
   contradictionsOf,
   pageHref,
   projectName,
@@ -31,7 +30,7 @@ import {
   type Pick,
 } from "../../state";
 import Tooltip from "@mui/material/Tooltip";
-import { docHref, navigate, sectionHref, withParam, type Route, type Section } from "../../routes";
+import { docHref, navigate, withParam, type Route } from "../../routes";
 import { PageHeader, View } from "../shell/layout";
 
 export type DocGo = {
@@ -251,30 +250,12 @@ export function DocHeader({
   );
 }
 
-/*
- * The section a doc's kind lives in, first in its trail, so where it sits is
- * always in sight: Features before an area, Personas before a persona. Then
- * a separator before whatever comes next in the hierarchy.
- */
-export function SectionCrumb({ section, label, tab }: { section: Section; label: string; tab?: string }) {
-  return <Crumb href={sectionHref(section, tab ? { tab } : {})}>{label}</Crumb>;
-}
-
 /* What separates the steps of a trail. */
 export function TrailSep() {
   return (
     <Box component="span" sx={faintSx}>
       ›
     </Box>
-  );
-}
-
-/* An area in a trail, as a link to its page. */
-export function AreaCrumb({ state, id }: { state: DocqetState; id: string }) {
-  return (
-    <Crumb href={docHref("area", id)} icon={<AreaIcon size={14} />}>
-      {areaName(state, id)}
-    </Crumb>
   );
 }
 

@@ -18,7 +18,6 @@ import {
   CODE_TAB,
   InTheCode,
   LeftHeader,
-  LeftTrail,
   OutcomeGroup,
   RISK_TAB,
   RiskFigure,
@@ -31,6 +30,7 @@ import {
   scoredOn,
   stepFor,
 } from "../../components/left/LeftDoc";
+import { Trail } from "../../components/doc/Trail";
 
 /* A gap's page, or what shows when it isn't in the projects showing. */
 export default function GapPage({ state, id, route }: { state: DocqetState; id: string; route: Route }) {
@@ -66,7 +66,7 @@ function GapView({ state, gap, route }: { state: DocqetState; gap: Gap; route: R
   return (
     <DocView title={plainTitle(gap.name)} route={route}>
       <LeftHeader
-        trail={<LeftTrail section="gaps" title="Gaps" />}
+        trail={<Trail state={state} route={route} />}
         kind={kind}
         term="gap"
         name="Gap"

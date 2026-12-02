@@ -1,17 +1,15 @@
 // docqet:implements capability:how-its-built
-import { Fragment } from "react";
 import Box from "@mui/material/Box";
 import { STABILITY } from "../../components/stability/stability";
-import { TECHNICAL_NAMES } from "../../components/names";
 import { initiativesOf } from "../../components/Initiatives";
 import { LeftLabel } from "../../components/left/LeftMark";
 import { TradeoffRows } from "../../components/TradeoffRows";
 import { GapRows } from "../../components/risk/GapRows";
 import { VERDICT_NAMES, verdictCounts } from "../../components/risk/RiskScore";
 import { decisionsById, expectedOutcome, gapsById, inRiskOrder, find, tradeoffsById, type Capability, type DocqetState, type TechnicalDoc } from "../../state";
-import { docHref, type Route } from "../../routes";
+import { type Route } from "../../routes";
 import { Section, Stat, Tabs, currentTab, type TabDef } from "../../components/shell/layout";
-import { Crumb, DocHeader, DocView, SectionCrumb, TrailSep, docGo, cardSx, tabHref, tagSx, type DocGo, type DocPageProps } from "../../components/doc/DocPage";
+import { DocHeader, DocView, docGo, cardSx, tabHref, tagSx, type DocGo, type DocPageProps } from "../../components/doc/DocPage";
 import { ABOUT_TAB, About, aboutIsEmpty, landingTab } from "../../components/doc/About";
 import {
   DocBody,
@@ -26,6 +24,7 @@ import { openTotal, type OpenHere } from "../../components/doc/Open";
 import { DecisionList } from "../../components/Fields";
 import { EvidencePair } from "../../components/doc/EvidencePair";
 import { Missing } from "../../components/doc/Missing";
+import { Trail } from "../../components/doc/Trail";
 
 /* A mechanism's or component's page, or what shows when it isn't in the projects showing. */
 export default function TechnicalView({ state, kind, id, route }: { state: DocqetState; kind: "mechanism" | "component"; id: string; route: Route }) {
@@ -77,12 +76,7 @@ export function TechnicalPage({ doc, route, ...go }: DocPageProps & { doc: Techn
         state={state}
         kind={doc.kind}
         doc={doc}
-        trail={
-          <>
-            <SectionCrumb section={doc.kind === "mechanism" ? "mechanisms" : "components"} label={doc.kind === "mechanism" ? "Mechanisms" : "Components"} />
-            <WithinTrail state={state} doc={doc} />
-          </>
-        }
+        trail={<Trail state={state} route={route} />}
         stats={
           <>
             <OpenGapsStat open={open} capabilities={capabilities} href={openTotal(open) ? tabHref("open") : undefined} />
@@ -240,36 +234,6 @@ function OpenOnTechnical({ doc, open, ...go }: DocGo & { doc: TechnicalDoc; open
           <GapRows state={state} rows={open.gaps} here={doc} allOpen />
         </Section>
       ) : null}
-    </>
-  );
-}
-
-/*
- * In a component's trail, after Components: the bigger components it's
- * within, outermost first, each a link to its page, so a newcomer can go
- * back up from a small part to the big runnable one it's inside. Nothing
- * for a mechanism or a component within none. A loop in what's within what
- * stops where it would come round again.
- */
-function WithinTrail({ state, doc }: { state: DocqetState; doc: TechnicalDoc }) {
-  const chain: { id: string; name: string }[] = [];
-  const seen = new Set([doc.id]);
-  for (let id = doc.within; id && !seen.has(id);) {
-    seen.add(id);
-    const up = find(state.components, id);
-    chain.unshift({ id, name: up?.name ?? id });
-    id = up?.within ?? null;
-  }
-  return (
-    <>
-      {chain.map((c) => (
-        <Fragment key={c.id}>
-          <TrailSep />
-          <Crumb href={docHref("component", c.id)} icon={TECHNICAL_NAMES.component.icon}>
-            {c.name}
-          </Crumb>
-        </Fragment>
-      ))}
     </>
   );
 }
