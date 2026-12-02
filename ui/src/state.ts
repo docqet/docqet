@@ -138,6 +138,8 @@ export type Area = Doc & {
 export type Feature = Doc & {
   /* The area it names, or null. */
   area: string | null;
+  /* The problems it solves: each with how, if it says, and the capabilities the answer relies on, by ID, none when it's all of them. */
+  solves: Claim[];
   /* The capabilities that name it, by name. */
   capabilities: string[];
   /* 0 to 100, from its capabilities, each once at its level in short, or null with none. */
@@ -150,8 +152,11 @@ export type Feature = Doc & {
   exposure: Exposure;
 };
 
+/* A problem a feature solves, by ID, with how, if it says, and the capabilities it's through, by ID, none when it's all of them. */
+export type Claim = { problem: string; how: string | null; through: string[] };
+
 export type Capability = Doc & {
-  /* The problems it solves. */
+  /* The problems it solves: those of its feature's claims that rely on it. */
   solves: string[];
   /* The personas it serves: those of the problems it solves. */
   personas: string[];
@@ -288,7 +293,9 @@ export type Persona = Doc & {
 export type Problem = Doc & {
   /* The personas who have it. */
   personas: string[];
-  /* Every capability that solves it, drafts among them. */
+  /* The features that solve it, each with how, if it says. */
+  features: { feature: string; how: string | null }[];
+  /* Every capability that solves it, those the features solving it rely on, drafts among them. */
   capabilities: string[];
   /*
    * The constraints it's subject to, each with what, solving it, keeps to it, as references: the capabilities

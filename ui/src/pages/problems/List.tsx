@@ -53,8 +53,8 @@ export default function ProblemsPage({ state }: { state: DocqetState; route: Rou
           key="count"
           label="Unsolved"
           n={unsolved}
-          note={unsolved === 1 ? "Problem no capability solves yet" : "Problems no capability solves yet"}
-          none="A capability solves every problem"
+          note={unsolved === 1 ? "Problem nothing solves yet" : "Problems nothing solves yet"}
+          none="Something solves every problem"
           href={listHref(undefined, { solved: "no" })}
         />,
       ]}

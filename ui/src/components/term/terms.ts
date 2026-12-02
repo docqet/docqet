@@ -104,7 +104,7 @@ export const TERMS: Record<TermId, TermEntry> = {
     name: "Product · What",
     means:
       "What the software does, seen from outside, in the business's words: its areas, features, capabilities, rules, concepts and initiatives. The half of the solution anyone using it can see.",
-    more: "Each capability answers a why, naming the problems it solves, and stays the same however it's built. The how serves it, and the what never names the how.",
+    more: "Each feature answers a why, naming the problems it solves and how, and stays the same however it's built. The how serves it, and the what never names the how.",
   },
   "solution-technical": {
     within: "Solution space",
@@ -122,8 +122,8 @@ export const TERMS: Record<TermId, TermEntry> = {
   problem: {
     name: "Problem",
     means:
-      "A pain point one or more personas share, said in their words without naming the software: why the software exists. Capabilities say which problems they solve.",
-    more: "“A guest's room is given to someone else” is a problem the front desk clerk has; room booking solves it. A problem would still be true if the software didn't exist, and one nothing solves yet is shown as such.",
+      "A pain point one or more personas share, said in their words without naming the software: why the software exists. Features say which problems they solve, and how.",
+    more: "“A guest's room is given to someone else” is a problem the front desk clerk has; Reservations solves it, through booking a room. A problem would still be true if the software didn't exist, and one nothing solves yet is shown as such.",
   },
   constraint: {
     name: "Constraint",

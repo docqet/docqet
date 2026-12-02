@@ -102,7 +102,8 @@ function useRailMax(rail: RefObject<HTMLElement | null>): number | undefined {
 }
 
 /* One thing in the rail: a link to its page, with its icon, and anything after its name, such as a capability's level. */
-export type RelatedItem = { key: string; href: string; icon: ReactNode; name: string; after?: ReactNode };
+/* One related doc in the rail. `note`, shown with its name on hover, says more about the relation, such as how a feature solves a problem. */
+export type RelatedItem = { key: string; href: string; icon: ReactNode; name: string; note?: string; after?: ReactNode };
 
 /* How many of a relation the rail lists before "+N more". */
 export const RELATED_MAX = 5;
@@ -150,7 +151,7 @@ export function RelatedGroup({
           <Box component="span" sx={{ display: "inline-flex", flex: "none", "& svg": { fontSize: "15px !important" } }}>
             {item.icon}
           </Box>
-          <Tooltip title={item.name} enterDelay={600} placement="left">
+          <Tooltip title={item.note ? <RelatedNote name={item.name} note={item.note} /> : item.name} enterDelay={600} placement="left">
             <Box component="span" sx={{ flex: 1, minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
               {item.name}
             </Box>
@@ -174,6 +175,17 @@ export function RelatedGroup({
   );
 }
 
+function RelatedNote({ name, note }: { name: string; note: string }) {
+  return (
+    <>
+      <Box component="strong" sx={{ display: "block" }}>
+        {name}
+      </Box>
+      {note}
+    </>
+  );
+}
+
 /* How some capabilities' levels sum up in a rail group, such as "all Prototype" or "10 Prototype · 2 Alpha · 1 not started". */
 export function levelSummary(capabilities: Capability[]): string | undefined {
   if (capabilities.length < 2) return undefined;
@@ -191,6 +203,20 @@ export const relatedPersonas = (personas: Persona[]): RelatedItem[] =>
 
 export const relatedProblems = (problems: Problem[]): RelatedItem[] =>
   problems.map((p) => ({ key: p.id, href: docHref("problem", p.id), icon: <ProblemIcon size={15} />, name: p.name }));
+
+/* The problems a feature solves, each with how it says it does, those showing only. */
+export const relatedClaims = (state: DocqetState, feature: Feature): RelatedItem[] =>
+  feature.solves.flatMap((c) => {
+    const p = find(state.problems, c.problem);
+    return p ? [{ ...relatedProblems([p])[0], note: c.how ?? undefined }] : [];
+  });
+
+/* The features that solve a problem, each with how it says it does, those showing only. */
+export const relatedSolutions = (state: DocqetState, problem: Problem): RelatedItem[] =>
+  problem.features.flatMap((s) => {
+    const f = find(state.features, s.feature);
+    return f ? [{ ...relatedFeatures([f])[0], note: s.how ?? undefined }] : [];
+  });
 
 export const relatedConstraints = (constraints: Constraint[]): RelatedItem[] =>
   constraints.map((c) => ({ key: c.id, href: docHref("constraint", c.id), icon: <ConstraintIcon size={15} />, name: c.name }));

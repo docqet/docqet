@@ -247,6 +247,7 @@ function modelOf(r: Awaited<ReturnType<typeof readProduct>>, showing: Showing): 
     features: r.features.map((f): Feature => ({
       ...doc(f),
       area: f.area,
+      solves: f.solves,
       capabilities: f.capabilities,
       tradeoffs: f.tradeoffs,
       decisions: f.decisions,
@@ -308,6 +309,7 @@ function modelOf(r: Awaited<ReturnType<typeof readProduct>>, showing: Showing): 
     problems: r.problems.map((p): Problem => ({
       ...doc(p),
       personas: p.personas,
+      features: p.features,
       capabilities: p.capabilities,
       constraints: p.constraints,
       decisions: p.decisions,

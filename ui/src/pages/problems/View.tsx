@@ -1,6 +1,6 @@
 // docqet:implements capability:view-problems
 import { relatedSubjectTo } from "./components/SubjectTo";
-import { byFeature, capabilitiesById, find, type DocqetState, type Problem } from "../../state";
+import { capabilitiesById, find, type DocqetState, type Problem } from "../../state";
 import { type Route } from "../../routes";
 import { Empty, Section, Tabs, currentTab, type TabDef } from "../../components/shell/layout";
 import { DocHeader, DocView, docGo, tabHref, type DocPageProps } from "../../components/doc/DocPage";
@@ -10,7 +10,8 @@ import { ABOUT_TAB, About, aboutIsEmpty, landingTab } from "../../components/doc
 import { CapabilityTable } from "../../components/doc/CapabilityTable";
 import { Missing } from "../../components/doc/Missing";
 import { initiativesOf } from "../../components/Initiatives";
-import { DocBody, RelatedGroup, areasOfFeatures, relatedAreas, relatedFeatures, relatedInitiatives, relatedPersonas } from "../../components/doc/Related";
+import { DocBody, RelatedGroup, areasOfFeatures, relatedAreas, relatedInitiatives, relatedPersonas, relatedSolutions } from "../../components/doc/Related";
+import { docHref } from "../../routes";
 import { DragFigure, EXPOSURE_TAB, ExposureTab, NextStepFigure, ReadinessFigure } from "../../components/doc/Standing";
 import { Trail } from "../../components/doc/Trail";
 
@@ -27,10 +28,11 @@ export default function ProblemView({ state, id, route }: { state: DocqetState; 
  * raise it most, or, with nothing started, the first thing to start. Beside
  * its tabs, always in sight, who has it, what any solution must keep to,
  * each marked with whether that's kept and shown to be, the areas and
- * features addressing it, and the initiatives they're in. It says
- * "addressed", not "solved", since what addresses it may be far from ready.
- * Its tabs: what it is; the capabilities that solve it, in one list across
- * features, least ready first; its steps; its gaps and decisions, each
+ * features addressing it, each with how it says it does, and the
+ * initiatives they're in. It says "addressed", not "solved", since what
+ * addresses it may be far from ready. Its tabs: what it is; what solves
+ * it, feature by feature, each with how and the capabilities it relies on,
+ * least ready first; its steps; its gaps and decisions, each
  * when it has any (only what someone using it would notice); and last its
  * exposure. Like a persona's page, everything on it counts only the
  * capabilities that solve it. One nothing solves says so.
@@ -38,7 +40,11 @@ export default function ProblemView({ state, id, route }: { state: DocqetState; 
 export function ProblemPage({ problem, route, ...go }: DocPageProps & { problem: Problem }) {
   const { state } = go;
   const capabilities = capabilitiesById(state, problem.capabilities);
-  const features = byFeature(state, problem.capabilities).flatMap((g) => g.feature ?? []);
+  const solutions = problem.features.flatMap((s) => {
+    const feature = find(state.features, s.feature);
+    return feature ? [{ feature, how: s.how, capabilities: capabilities.filter((c) => c.feature === feature.id) }] : [];
+  });
+  const features = solutions.map((s) => s.feature);
   const personas = problem.personas.flatMap((id) => find(state.personas, id) ?? []);
   const areas = areasOfFeatures(state, features);
   const readiness = problem.readiness;
@@ -47,7 +53,7 @@ export function ProblemPage({ problem, route, ...go }: DocPageProps & { problem:
   const of = `what solves “${name}”`;
   const tabs: TabDef[] = [
     ABOUT_TAB,
-    { id: "solves", label: "What solves it", term: "capability" as const, count: capabilities.length },
+    { id: "solves", label: "What solves it", term: "feature" as const, count: solutions.length },
     { id: STEPS_TAB, label: "Steps", term: "step" as const, count: stepCount(readiness) || undefined },
     ...openTabs(open),
     EXPOSURE_TAB,
@@ -75,7 +81,7 @@ export function ProblemPage({ problem, route, ...go }: DocPageProps & { problem:
             <RelatedGroup label="Who has it" term="persona" items={relatedPersonas(personas)} />
             <RelatedGroup label="Must keep to" term="constraint" items={relatedSubjectTo(state, problem)} />
             <RelatedGroup label="Addressed in" term="area" items={relatedAreas(areas)} />
-            <RelatedGroup label="Addressed by" term="feature" items={relatedFeatures(features)} />
+            <RelatedGroup label="Addressed by" term="feature" items={relatedSolutions(state, problem)} />
             <RelatedGroup label="Initiatives" term="initiative" items={relatedInitiatives(state, initiativesOf(state, capabilities))} />
           </>
         }
@@ -84,13 +90,17 @@ export function ProblemPage({ problem, route, ...go }: DocPageProps & { problem:
         {tab === ABOUT_TAB.id ? (
           <About {...go} kind="problem" doc={problem} />
         ) : tab === "solves" ? (
-          <Section title="What solves it" term="capability" note="Every capability that solves it, in whichever feature, least ready first.">
-            {capabilities.length ? (
-              <CapabilityTable state={state} capabilities={capabilities} features />
-            ) : (
+          solutions.length ? (
+            solutions.map((s) => (
+              <Section key={s.feature.id} title={<a href={docHref("feature", s.feature.id)}>{s.feature.name}</a>} term="feature" note={s.how ?? undefined}>
+                {s.capabilities.length ? <CapabilityTable state={state} capabilities={s.capabilities} /> : <Empty>None of its capabilities are showing.</Empty>}
+              </Section>
+            ))
+          ) : (
+            <Section title="What solves it" term="feature">
               <Empty>Nothing solves it yet. It&rsquo;s a problem the software doesn&rsquo;t answer yet.</Empty>
-            )}
-          </Section>
+            </Section>
+          )
         ) : tab === STEPS_TAB ? (
           <StepsTab state={state} readiness={readiness} forRef={`problem:${problem.id}`} here={problem} />
         ) : tab === GAPS_TAB ? (

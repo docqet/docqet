@@ -12,15 +12,7 @@ import { ABOUT_TAB, About, aboutIsEmpty, landingTab } from "../../components/doc
 import { TradeoffsTab } from "../../components/doc/TradeoffsTab";
 import { CapabilityTable } from "../../components/doc/CapabilityTable";
 import { Missing } from "../../components/doc/Missing";
-import {
-  DocBody,
-  RelatedGroup,
-  problemsOfCapabilities,
-  relatedConstraints,
-  relatedInitiatives,
-  relatedPersonas,
-  relatedProblems,
-} from "../../components/doc/Related";
+import { DocBody, RelatedGroup, relatedClaims, relatedConstraints, relatedInitiatives, relatedPersonas } from "../../components/doc/Related";
 import { DragFigure, EXPOSURE_TAB, ExposureTab, NextStepFigure, ReadinessFigure } from "../../components/doc/Standing";
 import { tabHref } from "../../components/doc/DocPage";
 import { Trail } from "../../components/doc/Trail";
@@ -81,7 +73,7 @@ export function FeaturePage({ feature, route, ...go }: DocPageProps & { feature:
         related={
           <>
             <RelatedGroup label="Serves" term="persona" items={relatedPersonas(personas)} />
-            <RelatedGroup label="Solves" term="problem" items={relatedProblems(problemsOfCapabilities(state, capabilities))} />
+            <RelatedGroup label="Solves" term="problem" items={relatedClaims(state, feature)} />
             <RelatedGroup label="Keeps to" term="constraint" items={relatedConstraints(constraints)} />
             {concepts.length ? (
               <RelatedGroup label="Words it uses" term="concept">

@@ -196,7 +196,7 @@ function entries(state: DocqetState): (Entry & { projects: string[] })[] {
       key: `problem:${p.id}`,
       kind: "problem" as const,
       title: p.name,
-      context: p.capabilities.length ? plural(p.capabilities.length, "capability solves it", "capabilities solve it") : "Nothing solves it yet",
+      context: p.features.length ? plural(p.features.length, "feature solves it", "features solve it") : "Nothing solves it yet",
       target: { pick: { kind: "problem" as const, id: p.id } },
       projects: docProjects(p),
     })),
