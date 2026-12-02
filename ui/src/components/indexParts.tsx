@@ -53,20 +53,46 @@ export const visuallyHiddenSx: SystemStyleObject<Theme> = {
   border: 0,
 };
 
-/* A row's name as a link to its page: a picture or mark, then the name over a line saying more, such as a persona's role. A long name, such as a problem's, can `wrap` rather than be cut short. */
-export function NameLink({ href, mark, name, note, wrap = false }: { href: string; mark: ReactNode; name: ReactNode; note?: ReactNode; wrap?: boolean }) {
+/*
+ * A row's name as a link to its page: a picture or mark, then the name over a
+ * line saying more, such as a persona's role. A long name, such as a
+ * problem's, can `wrap` rather than be cut short. `under` is anything more
+ * under them, such as initiative tags, lined up with the name rather than
+ * the mark, and outside the link, since it may hold links of its own.
+ */
+export function NameLink({
+  href,
+  mark,
+  name,
+  note,
+  under,
+  wrap = false,
+}: {
+  href: string;
+  mark: ReactNode;
+  name: ReactNode;
+  note?: ReactNode;
+  under?: ReactNode;
+  wrap?: boolean;
+}) {
   return (
-    <Box component="a" href={href} sx={{ display: "flex", alignItems: "center", gap: 1.25, minWidth: 0 }}>
-      {mark}
+    <Box component="span" sx={{ display: "flex", alignItems: under ? "flex-start" : "center", gap: 1.25, minWidth: 0 }}>
+      {/* The mark links too, as a click on it would be expected to, but only the name is read out and focused. */}
+      <Box component="a" href={href} tabIndex={-1} aria-hidden sx={{ display: "inline-flex", flex: "none" }}>
+        {mark}
+      </Box>
       <Box component="span" sx={{ display: "flex", flexDirection: "column", minWidth: 0 }}>
-        <Box component="span" sx={wrap ? { minWidth: 0 } : ellipsisSx}>
-          {name}
-        </Box>
-        {note ? (
-          <Box component="span" sx={whereSx}>
-            {note}
+        <Box component="a" href={href} sx={{ display: "flex", flexDirection: "column", minWidth: 0 }}>
+          <Box component="span" sx={wrap ? { minWidth: 0 } : ellipsisSx}>
+            {name}
           </Box>
-        ) : null}
+          {note ? (
+            <Box component="span" sx={whereSx}>
+              {note}
+            </Box>
+          ) : null}
+        </Box>
+        {under}
       </Box>
     </Box>
   );

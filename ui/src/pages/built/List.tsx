@@ -6,7 +6,7 @@ import { VERDICT_NAMES } from "../../components/risk/RiskScore";
 import { VERDICT_COLOR } from "../../components/risk/RiskList";
 import { docHref } from "../../routes";
 import { VERDICTS, type DocqetState, type TechnicalDoc, type TechnicalKind, type Verdict } from "../../state";
-import { DocLink, Num, byName, whereSx } from "../../components/indexParts";
+import { KindIcon, NameLink, Num, byName, whereSx } from "../../components/indexParts";
 import { Listing, type ListColumn } from "../../components/list/Listing";
 import { CountStat, FirstStat, ListPage, SpreadStat } from "../../components/list/ListPage";
 import { listHref } from "../../components/list/controls";
@@ -141,12 +141,7 @@ function columns(kind: TechnicalKind): ListColumn<TechnicalDoc>[] {
       term: kind,
       width: "40%",
       cell: (d) => (
-        <>
-          <DocLink kind={kind} id={d.id} name={d.name} />
-          <Box sx={{ mt: "2px", color: "text.secondary", fontSize: 12.5 }}>
-            <Excerpt text={d.description} lines={1} />
-          </Box>
-        </>
+        <NameLink href={docHref(kind, d.id)} mark={<KindIcon kind={kind} size={20} />} name={d.name} note={<Excerpt text={d.description} lines={1} />} />
       ),
     },
     {

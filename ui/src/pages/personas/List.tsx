@@ -85,10 +85,13 @@ function columns(state: DocqetState): ListColumn<Persona>[] {
       cell: (p) => {
         const { name, role } = personaNameAndRole(p);
         return (
-          <>
-            <NameLink href={docHref("persona", p.id)} mark={<PersonaAvatar persona={p} size={28} />} name={name} note={role} />
-            <InitiativeTags state={state} ids={p.initiatives} block />
-          </>
+          <NameLink
+            href={docHref("persona", p.id)}
+            mark={<PersonaAvatar persona={p} size={28} />}
+            name={name}
+            note={role}
+            under={<InitiativeTags state={state} ids={p.initiatives} block />}
+          />
         );
       },
     },
