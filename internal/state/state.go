@@ -212,24 +212,33 @@ type Initiative struct {
 
 // Constraint is a constraint doc: a rule that comes from outside, which
 // whoever decides the product's rules couldn't change just by deciding to,
-// such as a law, a contract or a fact. Source says where it comes from. The
+// such as a law, a contract or a fact. Source says where it comes from, and
+// References the documents or clauses it's in, if any are named. The
 // problems subject to it, the capabilities that follow it, and the rules,
 // mechanisms and components that respect it, are worked out, not declared.
 // Places can verify it; nothing implements it.
 type Constraint struct {
-	ID           string   `json:"id"`
-	File         string   `json:"file"`
-	Name         string   `json:"name"`
-	Source       *string  `json:"source"`
-	Why          *string  `json:"why"`
-	Problems     []string `json:"problems"`
-	Capabilities []string `json:"capabilities"`
-	Rules        []string `json:"rules"`
-	Mechanisms   []string `json:"mechanisms"`
-	Components   []string `json:"components"`
-	Decisions    []string `json:"decisions"`
-	Evidence     Evidence `json:"evidence"`
-	Body         string   `json:"body"`
+	ID           string      `json:"id"`
+	File         string      `json:"file"`
+	Name         string      `json:"name"`
+	Source       *string     `json:"source"`
+	References   []Reference `json:"references"`
+	Why          *string     `json:"why"`
+	Problems     []string    `json:"problems"`
+	Capabilities []string    `json:"capabilities"`
+	Rules        []string    `json:"rules"`
+	Mechanisms   []string    `json:"mechanisms"`
+	Components   []string    `json:"components"`
+	Decisions    []string    `json:"decisions"`
+	Evidence     Evidence    `json:"evidence"`
+	Body         string      `json:"body"`
+}
+
+// Reference is a document or clause a constraint comes from: its name, and
+// where to read it, for one with a public link.
+type Reference struct {
+	Name string  `json:"name"`
+	URL  *string `json:"url"`
 }
 
 // Mechanism is a mechanism doc. Its capabilities are worked out, not

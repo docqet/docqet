@@ -257,9 +257,14 @@ func (c *combiner) add(st *state.State) {
 	for _, cn := range st.Constraints {
 		from := contribution(project, cn.File, cn.Name, "", cn.Body)
 		from.Source, from.Why = cn.Source, cn.Why
+		references := make([]string, 0, len(cn.References))
+		for _, r := range cn.References {
+			references = append(references, r.Name+" "+deref(r.URL))
+		}
+		from.Rest = strings.Join(references, "\n")
 		constraint := contribute(&c.p.Constraints, c.constraints, cn.ID, from, func(base Doc) *Constraint {
 			return &Constraint{
-				Doc: base, Source: cn.Source, Problems: []string{}, Capabilities: []string{},
+				Doc: base, Source: cn.Source, References: cn.References, Problems: []string{}, Capabilities: []string{},
 				Rules: []string{}, Mechanisms: []string{}, Components: []string{},
 				Gaps: []string{}, Decisions: []string{}, Evidence: newEvidence(),
 			}
@@ -764,7 +769,7 @@ func (c *combiner) personasAndInitiatives() {
 
 // contradictions adds a finding for each doc whose contributions say
 // different things: its name, a persona's role or title, a constraint's
-// source, its description, a gap's, tradeoff's or decision's kind, question,
+// source and references, its description, a gap's, tradeoff's or decision's kind, question,
 // ratings, benefit and drawback, and a rule's body too.
 func (c *combiner) contradictions() {
 	differing := func(typ string, docs []*Doc) {

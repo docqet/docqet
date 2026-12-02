@@ -65,7 +65,8 @@ low):
 - Problems, with who has them and where it's said
 - Constraints, with their source: a law, a contract, a policy set elsewhere,
   or a fact, which nobody deciding the product's rules could change by
-  deciding to
+  deciding to, and any document or clause the repository names for it, with
+  its link where the repository gives one
 
 **On the deep pass**, the same fields for each candidate, and:
 

@@ -1,0 +1,63 @@
+package check
+
+import (
+	"strings"
+	"testing"
+
+	"github.com/docqet/docqet/internal/state"
+)
+
+func TestConstraintReferences(t *testing.T) {
+	url := func(s string) *string { return &s }
+	tests := []struct {
+		name       string
+		references []state.Reference
+		want       []string // what each invalid-frontmatter finding's message holds
+	}{
+		{name: "none", references: nil},
+		{name: "a name and an https url", references: []state.Reference{
+			{Name: "VAT Directive 2006/112/EC, Article 226", URL: url("https://eur-lex.europa.eu/eli/dir/2006/112/oj")},
+		}},
+		{name: "an http url", references: []state.Reference{{Name: "A law", URL: url("http://example.com/law")}}},
+		{name: "a name and no url", references: []state.Reference{{Name: "Partner Agreement §4.2"}}},
+		{name: "no name", references: []state.Reference{{URL: url("https://example.com")}},
+			want: []string{"Each reference has a name"}},
+		{name: "a javascript url", references: []state.Reference{{Name: "A law", URL: url("javascript:alert(1)")}},
+			want: []string{`url is "javascript:alert(1)"`}},
+		{name: "a data url", references: []state.Reference{{Name: "A law", URL: url("data:text/html,<script>alert(1)</script>")}},
+			want: []string{"url is"}},
+		{name: "a url that isn't absolute", references: []state.Reference{{Name: "A law", URL: url("/laws/vat")}},
+			want: []string{`url is "/laws/vat"`}},
+		{name: "a url with no host", references: []state.Reference{{Name: "A law", URL: url("https:///vat")}},
+			want: []string{"url is"}},
+		{name: "an empty url", references: []state.Reference{{Name: "A law", URL: url("")}},
+			want: []string{`url is ""`}},
+		{name: "each reference checked", references: []state.Reference{
+			{Name: "", URL: url("ftp://example.com/law")},
+			{Name: "A law", URL: url("https://example.com/law")},
+		}, want: []string{"Each reference has a name", `url is "ftp://example.com/law"`}},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			source := "Tax law"
+			st := &state.State{Constraints: []state.Constraint{{
+				ID: "invoice-numbers-in-sequence", File: "constraint.md", Name: "Invoice numbers run in sequence",
+				Source: &source, References: tt.references, Capabilities: []string{"invoices"},
+			}}}
+			var got []string
+			for _, f := range Check(st) {
+				if f.Type == state.InvalidFrontmatter && f.Subject == "constraint:invoice-numbers-in-sequence" {
+					got = append(got, f.Message)
+				}
+			}
+			if len(got) != len(tt.want) {
+				t.Fatalf("findings = %q, want %d holding %q", got, len(tt.want), tt.want)
+			}
+			for i, w := range tt.want {
+				if !strings.Contains(got[i], w) {
+					t.Errorf("finding %d = %q, want it to hold %q", i, got[i], w)
+				}
+			}
+		})
+	}
+}

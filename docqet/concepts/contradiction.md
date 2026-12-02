@@ -19,7 +19,7 @@ can be fixed.
 What should agree, so that a difference is a contradiction:
 
 - **Any doc's name or description**, in every project that declares it, a
-  persona's role or title, a constraint's source, a rule's body, since
+  persona's role or title, a constraint's source and references, a rule's body, since
   that's the rule in full, and a gap's, tradeoff's or decision's kind,
   question, ratings, benefit and drawback, since those say what it is. What else each contribution
   says is its own: its body, and its frontmatter fields that aren't links,

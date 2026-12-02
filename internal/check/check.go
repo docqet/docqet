@@ -214,6 +214,14 @@ func (c *checker) constraints() {
 		if cn.Source == nil {
 			c.add(state.InvalidFrontmatter, s, "A constraint has a source: the law, contract, policy or fact it comes from, which is why nobody here can change it.")
 		}
+		for _, r := range cn.References {
+			if r.Name == "" {
+				c.add(state.InvalidFrontmatter, s, "Each reference has a name: the document or clause the constraint comes from.")
+			}
+			if r.URL != nil && !state.IsWebURL(*r.URL) {
+				c.add(state.InvalidFrontmatter, s, "A reference's url is %q: it's an http or https link, or left out for a document with none.", *r.URL)
+			}
+		}
 		if len(cn.Capabilities) == 0 && len(cn.Rules) == 0 && len(cn.Mechanisms) == 0 && len(cn.Components) == 0 {
 			c.add(state.KeptByNothing, s, "Nothing keeps to it yet: follow it from the capabilities that keep to it, or name it with respects from the rules, mechanisms or components that do.")
 		}

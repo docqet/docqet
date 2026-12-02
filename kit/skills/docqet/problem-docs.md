@@ -64,6 +64,9 @@ docqet: constraint
 id: invoice-numbers-in-sequence
 name: Invoice numbers run in sequence
 source: Tax law                   # required: the law, contract, policy or fact it comes from
+references:                       # optional: the documents or clauses it comes from
+  - name: VAT Directive 2006/112/EC, Article 226
+    url: https://eur-lex.europa.eu/eli/dir/2006/112/oj   # optional, http or https only: leave it out for a document with no public link
 why: The tax office checks the sequence to tell that no invoice is missing.   # optional
 ---
 

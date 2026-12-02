@@ -457,6 +457,16 @@
       "file": "docqet/constraints/card-scheme-security-rules.md",
       "name": "Keeping card numbers brings the card schemes' audits",
       "source": "The card schemes' rules for merchants",
+      "references": [
+        {
+          "name": "PCI DSS v4.0.1, Requirement 3",
+          "url": "https://www.pcisecuritystandards.org/document_library/"
+        },
+        {
+          "name": "The hotel's merchant agreement with its card acquirer",
+          "url": null
+        }
+      ],
       "why": "The card schemes protect cardholders by auditing whoever keeps their numbers.",
       "problems": [
         "problem:guests-leave-owing"
@@ -479,6 +489,7 @@
       "file": "docqet/constraints/charges-kept-for-the-tax-office.md",
       "name": "Every charge stays on the record for the tax office",
       "source": "Tax law",
+      "references": [],
       "why": "The tax office and the hotel's accountant must be able to see every charge ever made, mistakes and their corrections included.",
       "problems": [],
       "capabilities": [],
@@ -499,6 +510,7 @@
       "file": "docqet/constraints/city-tax-owed-per-guest-night.md",
       "name": "The city's tax is owed for every guest night",
       "source": "The city's tourist tax",
+      "references": [],
       "why": null,
       "problems": [],
       "capabilities": [],
@@ -521,6 +533,7 @@
       "file": "docqet/constraints/company-credit-agreements.md",
       "name": "Each company's credit agreement sets what it will pay for",
       "source": "Each company's agreement with the hotel",
+      "references": [],
       "why": null,
       "problems": [
         "problem:company-debts-go-unwatched"
@@ -544,6 +557,12 @@
       "file": "docqet/constraints/invoice-numbers-in-sequence.md",
       "name": "Invoice numbers run in sequence",
       "source": "Tax law",
+      "references": [
+        {
+          "name": "VAT Directive 2006/112/EC, Article 226",
+          "url": "https://eur-lex.europa.eu/eli/dir/2006/112/oj"
+        }
+      ],
       "why": "The tax office checks the sequence to tell that no invoice is missing.",
       "problems": [],
       "capabilities": [

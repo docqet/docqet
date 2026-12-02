@@ -1,6 +1,7 @@
 package state
 
 import (
+	"net/url"
 	"regexp"
 	"strings"
 )
@@ -43,6 +44,15 @@ var kebab = regexp.MustCompile(`^[a-z0-9]+(?:-[a-z0-9]+)*$`)
 // IsKebab reports whether s is kebab case, as IDs and values are.
 func IsKebab(s string) bool {
 	return kebab.MatchString(s)
+}
+
+// IsWebURL reports whether s is an absolute http or https URL with a host,
+// the only kind of link a doc may give, since whatever shows it makes it a
+// link to follow: a javascript: or data: URL would run, or show, what the doc
+// says.
+func IsWebURL(s string) bool {
+	u, err := url.Parse(s)
+	return err == nil && (u.Scheme == "http" || u.Scheme == "https") && u.Host != ""
 }
 
 // The doc types, as `docqet` names them.

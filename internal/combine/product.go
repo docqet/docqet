@@ -65,8 +65,9 @@ type Contribution struct {
 	Source   *string // a constraint's
 	Kind     string  // a gap's, tradeoff's or decision's
 	Question string  // a decision's
-	// Rest is a gap's, tradeoff's or decision's ratings, benefit and
-	// drawback, put together only to tell when projects say different things.
+	// Rest is a constraint's references, or a gap's, tradeoff's or
+	// decision's ratings, benefit and drawback, put together only to tell
+	// when projects say different things.
 	Rest string
 
 	Why          *string           // a rule's
@@ -195,8 +196,9 @@ type Problem struct {
 type Constraint struct {
 	Doc
 	Source       *string
-	Problems     []string // every problem subject to it
-	Capabilities []string // every capability that follows it, drafts aside
+	References   []state.Reference // the first contribution's, or none
+	Problems     []string          // every problem subject to it
+	Capabilities []string          // every capability that follows it, drafts aside
 	// What respects it: rules, mechanisms and components.
 	Rules      []string
 	Mechanisms []string

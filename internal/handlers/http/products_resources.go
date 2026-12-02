@@ -503,9 +503,21 @@ func newConstraintResource(p *combine.Product, cn *combine.Constraint) Constrain
 	for _, c := range derive.CapabilitiesByID(p, cn.Capabilities) {
 		standings[c.ID] = string(derive.ConstraintStandingOf(c, cn))
 	}
+	references := make([]ReferenceResource, 0, len(cn.References))
+	for _, r := range cn.References {
+		// A state is sent by whoever can reach the server, not only by
+		// index, so a url that isn't a web link isn't passed on to be shown
+		// as one, whether or not check found it.
+		url := r.URL
+		if url != nil && !state.IsWebURL(*url) {
+			url = nil
+		}
+		references = append(references, ReferenceResource{Name: r.Name, URL: url})
+	}
 	return ConstraintResource{
 		DocResource: newDocResource(cn.Doc),
 		Source:      cn.Source,
+		References:  references,
 		Problems:    list(cn.Problems),
 		Followers:   list(cn.Capabilities),
 		Standings:   standings,

@@ -335,6 +335,7 @@
       "file": "docqet/constraints/one-stay-a-room-a-night.md",
       "name": "A room holds one stay a night",
       "source": "A fact of the building",
+      "references": [],
       "why": null,
       "problems": [
         "problem:room-given-to-two-guests"
@@ -366,6 +367,7 @@
       "file": "docqet/constraints/rooms-cleaned-between-stays.md",
       "name": "A room is cleaned between one stay and the next",
       "source": "The hotel's house rules, and the time cleaning takes",
+      "references": [],
       "why": null,
       "problems": [
         "problem:arrivals-wait-for-rooms"

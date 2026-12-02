@@ -190,8 +190,12 @@ func addEntry(st *state.State, d *doc) {
 			// An old commit's description said what must be kept to and why.
 			why = nonEmpty(description)
 		}
+		references := make([]state.Reference, 0, len(fm.References))
+		for _, r := range fm.References {
+			references = append(references, state.Reference{Name: text(r.Name), URL: textPtr(r.URL)})
+		}
 		st.Constraints = append(st.Constraints, state.Constraint{
-			ID: fm.ID, File: d.file, Name: name, Source: textPtr(fm.Source), Why: why,
+			ID: fm.ID, File: d.file, Name: name, Source: textPtr(fm.Source), References: references, Why: why,
 			Problems: []string{}, Capabilities: []string{}, Rules: []string{}, Mechanisms: []string{}, Components: []string{},
 			Decisions: []string{}, Evidence: evidence(), Body: d.body,
 		})

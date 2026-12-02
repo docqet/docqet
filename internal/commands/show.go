@@ -249,6 +249,14 @@ func showOf(p *combine.Product, ref string) (*shown, error) {
 		if cn.Source != nil {
 			s.add("source", *cn.Source)
 		}
+		for _, rf := range cn.References {
+			// One field each, since a reference's name can have commas.
+			if rf.URL != nil {
+				s.add("reference", rf.Name+" ("+*rf.URL+")")
+			} else {
+				s.add("reference", rf.Name)
+			}
+		}
 		if len(cn.From) > 0 && cn.From[0].Why != nil {
 			s.add("why", oneLine(*cn.From[0].Why, 1000))
 		}

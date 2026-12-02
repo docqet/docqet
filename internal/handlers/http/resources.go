@@ -211,6 +211,14 @@ type DecisionResource struct {
 	Affected   []AffectedResource `json:"affected"`
 }
 
+// ReferenceResource is a document or clause a constraint comes from. URL is
+// where to read it, always an http or https link, or null for a document
+// with none.
+type ReferenceResource struct {
+	Name string  `json:"name"`
+	URL  *string `json:"url"`
+}
+
 // ConfusionResource is what a concept is easily mistaken for.
 type ConfusionResource struct {
 	Concept *string `json:"concept"`
@@ -466,8 +474,9 @@ type ConstraintOnResource struct {
 // the figures of every capability it bears on.
 type ConstraintResource struct {
 	DocResource
-	Source   *string  `json:"source"`
-	Problems []string `json:"problems"`
+	Source     *string             `json:"source"`
+	References []ReferenceResource `json:"references"`
+	Problems   []string            `json:"problems"`
 	// Followers is the capabilities that follow it, by ID, and Standings how
 	// each stands on it, as a rule's do.
 	Followers []string          `json:"followers"`

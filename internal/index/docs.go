@@ -27,6 +27,7 @@ type frontmatter struct {
 	Applies      string      `yaml:"applies"`
 	Why          *string     `yaml:"why"`
 	Source       *string     `yaml:"source"`
+	References   []reference `yaml:"references"`
 	Role         *string     `yaml:"role"`
 	Title        *string     `yaml:"title"`
 	Image        *string     `yaml:"image"`
@@ -57,6 +58,11 @@ type frontmatter struct {
 	Decisions  []decision     `yaml:"decisions"`
 	line       map[string]int // each field's line in the file
 	entryLines map[string]int // each embedded gap's, tradeoff's and decision's line, by key
+}
+
+type reference struct {
+	Name string  `yaml:"name"`
+	URL  *string `yaml:"url"`
 }
 
 type confusion struct {
@@ -262,7 +268,7 @@ var fieldsOf = map[string][]string{
 	state.TypeConcept:    {"docqet", "id", "name", "description", "confused-with"},
 	state.TypePersona:    {"docqet", "id", "name", "description", "role", "title", "image"},
 	state.TypeProblem:    {"docqet", "id", "name", "description", "felt-by", "subject-to"},
-	state.TypeConstraint: {"docqet", "id", "name", "source", "why"},
+	state.TypeConstraint: {"docqet", "id", "name", "source", "references", "why"},
 	state.TypeInitiative: {"docqet", "id", "name", "description", "for"},
 	state.TypeMechanism:  {"docqet", "id", "name", "description", "applies", "respects", "meets"},
 	state.TypeComponent:  {"docqet", "id", "name", "description", "within", "is", "serves", "respects", "meets"},

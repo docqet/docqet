@@ -655,6 +655,20 @@ components:
         summary:
           type: string
 
+    Reference:
+      type: object
+      description: A document or clause a constraint comes from.
+      required: [name, url]
+      properties:
+        name:
+          type: string
+        url:
+          type: string
+          nullable: true
+          description: >-
+            Where to read it, always an http or https link, or null for a
+            document with none.
+
     Contribution:
       type: object
       description: What one project says about a doc.
@@ -1187,12 +1201,17 @@ components:
       allOf:
         - $ref: "#/components/schemas/Doc"
         - type: object
-          required: [source, problems, followers, standings, respectedBy, gaps, decisions, evidence, rules, mechanisms, capabilities, maturity, readiness, exposure]
+          required: [source, references, problems, followers, standings, respectedBy, gaps, decisions, evidence, rules, mechanisms, capabilities, maturity, readiness, exposure]
           properties:
             source:
               type: string
               nullable: true
               description: The law, contract, policy or fact it comes from.
+            references:
+              type: array
+              description: The documents or clauses it comes from, in the order written.
+              items:
+                $ref: "#/components/schemas/Reference"
             problems:
               description: The problems subject to it.
               allOf:

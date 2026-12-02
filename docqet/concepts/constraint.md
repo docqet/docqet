@@ -117,22 +117,29 @@ standard is not keeping it.
 When a part needs links of its own, because different capabilities keep to
 different parts, or a part has evidence or gaps of its own, that part
 becomes a constraint of its own, with the same `source`. Summarize a
-standard rather than copying it, and cite its clauses.
+standard rather than copying it, and cite its clauses in `references`.
 
 ## How it's written
 
 A constraint is a doc whose `docqet` is `constraint`. Its frontmatter, in
-order, is `docqet`, `id`, `name`, `source` and `why`:
+order, is `docqet`, `id`, `name`, `source`, `references` and `why`:
 
 - **`name`** is the constraint in a few words, as a rule's is: `Invoice
   numbers run in sequence`.
 - **`source`** says where it comes from: a law, a contract, a policy and who
   sets it, or a fact. It's what makes it a constraint, so every constraint
   has one.
+- **`references`**, optional, lists the documents or clauses it comes from,
+  so whoever doubts it can read them. Each has a **`name`**, such as
+  `VAT Directive 2006/112/EC, Article 226`, and a **`url`** where it can be
+  read, left out for a document with no public link, such as a contract.
+  A `url` is always an `http` or `https` link, since it's shown as one.
+  `source` says what kind of thing binds the product, and `references` which
+  texts say so.
 - **`why`**, optional, says why whoever imposes it requires it, so whoever
   meets a case it didn't foresee can judge it.
 - **It has no `description`.** Its body, if it has one, states it in full
-  where the name doesn't say it all, such as the clauses it comes from, or
+  where the name doesn't say it all, such as what its clauses require, or
   what happens if it's broken.
 
 [`invoice-numbers-in-sequence.md`](../../examples/hotel-billing/docqet/constraints/invoice-numbers-in-sequence.md):
@@ -143,6 +150,9 @@ docqet: constraint
 id: invoice-numbers-in-sequence
 name: Invoice numbers run in sequence
 source: Tax law
+references:
+  - name: VAT Directive 2006/112/EC, Article 226
+    url: https://eur-lex.europa.eu/eli/dir/2006/112/oj
 why: The tax office checks the sequence to tell that no invoice is missing.
 ---
 

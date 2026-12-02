@@ -230,7 +230,7 @@ What has no name, such as what a concept is confused with, is said in its
 | concept | `docqet`, `id`, `name`, `description`, `confused-with` | Its details: what it's made of, how it relates to other concepts, and the states it moves through | [booking](../../examples/hotel-bookings/docqet/concepts/booking.md) |
 | persona | `docqet`, `id`, `name`, `description`, `role`, `title`, `image` | Anything more about who they are, such as what they know, their context, what they expect, and what they care about | [front-desk-clerk](../../examples/hotel-bookings/docqet/personas/front-desk-clerk.md) |
 | problem | `docqet`, `id`, `name`, `description`, `cost`, `felt-by` (required), `subject-to` | Anything more about the pain, such as when it happens and what people do about it today | [room-given-to-two-guests](../../examples/hotel-bookings/docqet/problems/room-given-to-two-guests.md) |
-| constraint | `docqet`, `id`, `name`, `source`, `why` | The constraint in full, where its name doesn't say it all, such as the clauses it comes from, or what happens if it's broken | [invoice-numbers-in-sequence](../../examples/hotel-billing/docqet/constraints/invoice-numbers-in-sequence.md) |
+| constraint | `docqet`, `id`, `name`, `source`, `references`, `why` | The constraint in full, where its name doesn't say it all, such as what its clauses require, or what happens if it's broken | [invoice-numbers-in-sequence](../../examples/hotel-billing/docqet/constraints/invoice-numbers-in-sequence.md) |
 | initiative | `docqet`, `id`, `name`, `description`, `for` | Anything more about the work, such as what's in it and why | [busy-season](../../examples/hotel-bookings/docqet/initiatives/busy-season.md) |
 | mechanism | `docqet`, `id`, `name`, `description`, `applies`, `respects`, `meets` | How it works | [deployment](../../examples/hotel-bookings/docqet/mechanisms/deployment.md) |
 | component | `docqet`, `id`, `name`, `description`, `within`, `is`, `serves`, `respects`, `meets` | How it works | [bookings](../../examples/hotel-bookings/docqet/components/bookings.md) |
@@ -257,7 +257,8 @@ Each field is defined by the concept it's about:
 - **`cost`** says what a problem costs the people who have it.
 - **`respects`** lists the [constraints](constraint.md) a rule, mechanism or
   component keeps to, **`subject-to`** those a problem is bound by, and
-  **`source`** says where a constraint comes from.
+  **`source`** says where a constraint comes from, and **`references`**
+  the documents or clauses it's in, each a `name` and an optional `url`.
 - **`included-in`** lists the [initiatives](initiative.md) a capability is
   part of.
 - **`follows`** lists the [rules](rule.md) and

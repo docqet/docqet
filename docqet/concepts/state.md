@@ -84,7 +84,8 @@ with each list cut down to its keys:
   `personas` it names, the capabilities that solve it, drafts
   among them, the `decisions` on it, and its body.
 - **`constraints`**: each with its ID, file, `name`, `source` and `why`,
-  each or `null`, the problems subject to it, the capabilities that follow
+  each or `null`, its `references`, each a `name` and a `url` or `null`, in
+  the order written, the problems subject to it, the capabilities that follow
   it, drafts aside, the rules, mechanisms and components that respect it,
   the `decisions` on it, its evidence and its body. Each capability lists its
   `rules` and its `constraints`, the two halves of what it follows, and a
