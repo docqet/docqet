@@ -3,7 +3,6 @@ docqet: rule
 id: docs-hold-nothing-private
 name: Docs never hold anything private
 uses: [concept:doc]
-respects: [constraint:repositories-hold-nothing-private]
 why: >-
   Docs are committed with the code, so whatever they say goes everywhere the
   repository does, for good.
