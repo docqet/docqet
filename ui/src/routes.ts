@@ -12,10 +12,6 @@ import type { PageAt } from "./state";
  * `?product=<id>&project=<id>,<id>&scope=<initiative id>&areas=<id>,<id>`.
  * `/` is the overview.
  *
- * Where a page sits is the address's, the same for everyone. How the reader
- * got there is theirs alone, so it isn't in the address: it's the journey,
- * kept with each entry of the tab's history (see `navigate`).
- *
  * Every link in the app is a plain `<a href="/…">`. The shell catches clicks
  * on them and moves here without reloading, so a link opens in the same tab,
  * and a middle-click or Ctrl/⌘-click still opens a new one.
@@ -243,47 +239,13 @@ export function withParam(key: string, value: string | null): string {
 
 const NAVIGATED = "docqet:navigate";
 
-/* A page the reader came through: its address as they left it, with its tab and filters, and its title. */
-export type Visit = { href: string; title: string };
-
-/* The most visits a journey keeps. */
-const JOURNEY_MAX = 20;
-
-/* The journey to the page showing, as this entry of the tab's history keeps it. */
-export function journey(): Visit[] {
-  const kept = (window.history.state as { journey?: unknown } | null)?.journey;
-  return Array.isArray(kept) ? (kept as Visit[]) : [];
-}
-
-const pathnameOf = (href: string) => new URL(href, window.location.href).pathname;
-
 /*
  * Go somewhere in the app without reloading. `replace` swaps the current
  * history entry, for changes back shouldn't step through.
- *
- * Each entry keeps the journey to its page: the pages the reader came
- * through, oldest first. Moving to another page adds the one being left,
- * as it was left, so going back to it returns to the same tab. Going to a
- * page already on the journey cuts it back to there, as a stack does, so it
- * never comes full circle. A change within the page, such as its tab or a
- * filter, isn't a step. Back and forward bring each entry's journey with
- * it, and a reload keeps it. A page opened in a new tab, or from a link,
- * starts with none.
  */
 export function navigate(href: string, replace = false) {
-  const before = journey();
-  const to = pathnameOf(href);
-  let next = before;
-  if (!replace && to !== window.location.pathname) {
-    const back = before.findIndex((v) => pathnameOf(v.href) === to);
-    const leaving: Visit = {
-      href: `${window.location.pathname}${window.location.search}`,
-      title: document.title.replace(/ · Docqet$/, ""),
-    };
-    next = back >= 0 ? before.slice(0, back) : [...before, leaving].slice(-JOURNEY_MAX);
-  }
-  if (replace) window.history.replaceState({ journey: next }, "", href);
-  else window.history.pushState({ journey: next }, "", href);
+  if (replace) window.history.replaceState(null, "", href);
+  else window.history.pushState(null, "", href);
   window.dispatchEvent(new Event(NAVIGATED));
 }
 
@@ -311,8 +273,11 @@ const NOT_THE_APP = /^\/(api|docs)(\/|$)/;
 
 /*
  * A click on an in-app link, such as `<a href="/gaps">`, moves without
- * reloading. Anything else, such as a link to another site or to the API's
- * docs, one meant for a new tab or a modified click, is left to the browser.
+ * reloading, or, on a doc's page, peeks at the doc it names (see `go`).
+ * Anything else, such as a link to another site or to the API's docs, one
+ * meant for a new tab or a modified click, is left to the browser. A link
+ * inside `[data-navigate]`, such as the trail's, always moves; one inside
+ * `[data-peek]`, the peek itself, peeks from it.
  */
 export function followLink(e: React.MouseEvent) {
   if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
@@ -323,7 +288,92 @@ export function followLink(e: React.MouseEvent) {
   const url = new URL(href, window.location.href);
   if (url.origin !== window.location.origin || NOT_THE_APP.test(url.pathname)) return;
   e.preventDefault();
-  navigate(url.pathname + url.search + url.hash);
+  if (a.closest("[data-navigate]")) navigate(url.pathname + url.search + url.hash);
+  else go(url.pathname + url.search + url.hash, a.closest("[data-peek]") !== null);
+}
+
+/* ——— The peek ——— */
+
+/* A doc to peek at: its kind and ID, as `<kind>:<id>` in the address. */
+export type PeekAt = { kind: DocKind; id: string };
+
+export const peekRef = (at: PeekAt) => `${at.kind}:${at.id}`;
+export const samePeek = (a: PeekAt | undefined, b: PeekAt | undefined) => !!a && !!b && a.kind === b.kind && a.id === b.id;
+
+function peekOfRef(ref: unknown): PeekAt | null {
+  if (typeof ref !== "string") return null;
+  const i = ref.indexOf(":");
+  const kind = ref.slice(0, i) as DocKind;
+  return i > 0 && DOC_KINDS.includes(kind) ? { kind, id: ref.slice(i + 1) } : null;
+}
+
+/*
+ * What a doc page's peek shows, the one showing last: the address's `peek`,
+ * as `?peek=gap:no-retries`, after those it was reached through from inside
+ * the peek, which this entry of the tab's history keeps, so its back button
+ * and a reload keep them. None with it closed.
+ */
+export function peeksOf(search: string): PeekAt[] {
+  const top = peekOfRef(new URLSearchParams(search).get("peek"));
+  if (!top) return [];
+  const kept = (window.history.state as { peeks?: unknown } | null)?.peeks;
+  const stack = Array.isArray(kept) ? kept.flatMap((ref) => peekOfRef(ref) ?? []) : [];
+  return samePeek(stack.at(-1), top) ? stack : [top];
+}
+
+/*
+ * Shows these in the peek, the last showing, or closes it with none. Opening
+ * it is a step in the tab's history, so back closes it rather than leaving
+ * the page; moving within it isn't. Closing it steps back where opening it
+ * stepped forward, and otherwise, as when the page was opened peeking, takes
+ * it out of the address.
+ */
+export function setPeeks(stack: PeekAt[]) {
+  const params = new URLSearchParams(window.location.search);
+  const kept = (window.history.state ?? {}) as { peeked?: boolean };
+  const hash = window.location.hash.slice(1) || undefined;
+  if (!stack.length) {
+    if (kept.peeked) return window.history.back();
+    params.delete("peek");
+    window.history.replaceState(null, "", withParams(params, hash));
+  } else {
+    const open = params.has("peek");
+    params.set("peek", peekRef(stack.at(-1)!));
+    const state = { peeks: stack.map(peekRef), peeked: open ? kept.peeked : true };
+    if (open) window.history.replaceState(state, "", withParams(params, hash));
+    else window.history.pushState(state, "", withParams(params, hash));
+  }
+  window.dispatchEvent(new Event(NAVIGATED));
+}
+
+/*
+ * The doc a link would peek at, or null where it would move: only on a doc's
+ * page, and only to another doc, never this page's own, as one of its tabs,
+ * nor what the peek already shows.
+ */
+function peekTarget(href: string): PeekAt | null {
+  const here = routeOf(window.location.pathname, window.location.search);
+  if (here.kind !== "doc") return null;
+  const url = new URL(href, window.location.href);
+  const to = routeOf(url.pathname, url.search);
+  if (to.kind !== "doc" || (to.doc === here.doc && to.id === here.id)) return null;
+  const at = { kind: to.doc, id: to.id };
+  return samePeek(peeksOf(window.location.search).at(-1), at) ? null : at;
+}
+
+/*
+ * Where a link to a doc goes. On a doc's page, it peeks at it, so the page
+ * stays as the reader left it and leaving is their choice: from inside the
+ * peek, on from what it shows, which its back button returns to, and from
+ * anywhere else, afresh. A doc already among those it was reached through
+ * cuts back to it. Anywhere else, and to anything that isn't a doc, it moves.
+ */
+export function go(href: string, fromPeek = false) {
+  const at = peekTarget(href);
+  if (!at) return navigate(href);
+  const stack = fromPeek ? peeksOf(window.location.search) : [];
+  const back = stack.findIndex((p) => samePeek(p, at));
+  setPeeks(back >= 0 ? stack.slice(0, back + 1) : [...stack, at]);
 }
 
 /* A param in the address, such as a filter. */

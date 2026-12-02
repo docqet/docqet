@@ -16,11 +16,11 @@ import { FeatureCard } from "./FeatureCard";
 import { slotSx } from "./FeatureMap";
 import Peek, { PEEK_ROOM } from "./Peek";
 import type { Coloring } from "./coloring";
-import { KINDS, type MapKind, type MapPick } from "../kinds";
+import { KINDS, type MapKind } from "../kinds";
 import { PersonaCard } from "../../../components/Personas";
 import { KindIcon } from "../../../components/indexParts";
 import { plainText } from "../../../components/markdown/Markdown";
-import { docHref, navigate, type DocKind } from "../../../routes";
+import type { DocKind, PeekAt } from "../../../routes";
 import { find, refParts, rulesAffected, type Doc, type DocqetState } from "../../../state";
 
 /* The doc a page is about, for its map: the state it's in, its kind and its ID. */
@@ -43,7 +43,6 @@ type Relation = { id: string; verb: string; kind: DocKind; ends: End[] };
  * can be moved and the canvas zoomed as on the map, but nothing is kept:
  * each time it opens, it's tidy and fitted. As on the map, clicking a card
  * peeks at it, and it opens peeking at the doc; the peek leads to its page.
- * A gap, tradeoff or decision has no peek, so clicking one goes to its page.
  */
 export function DocMap({ at, open, onClose }: { at: DocMapAt; open: boolean; onClose: () => void }) {
   const phone = useMediaQuery((t: Theme) => t.breakpoints.down("sm"));
@@ -105,18 +104,16 @@ function Spread({ at, onGo }: { at: DocMapAt; onGo: () => void }) {
   const sides = useMemo(() => sidesOf(relationsOf(state, at), at.kind), [state, at]);
   const relations = [...sides.left, ...sides.right];
   /* What the peek shows, the doc itself to begin with, or null with it closed; and what its standing picks out. */
-  const [peek, setPeek] = useState<MapPick | null>(() => (isMapKind(at.kind) ? { kind: at.kind, id: at.id } : null));
+  const [peek, setPeek] = useState<PeekAt | null>({ kind: at.kind, id: at.id });
   const [coloring, setColoring] = useState<Coloring>("readiness");
   const peeking = (end: End) => peek?.kind === end.kind && peek.id === end.id;
 
-  /* A card peeks at what it is, or goes to its page if it has no peek. */
+  /* A card peeks at what it is. */
   const open = (end: End) => (e: MouseEvent<HTMLElement>) => {
     if ((e.target as HTMLElement).closest(".grip, button, a")) return;
-    if (isMapKind(end.kind)) return setPeek({ kind: end.kind, id: end.id });
-    onGo();
-    navigate(docHref(end.kind, end.id));
+    setPeek({ kind: end.kind, id: end.id });
   };
-  /* A link in the peek goes to a page, so the map closes. */
+  /* A link in the peek goes on to a page, or to a peek over the page, so the map closes. */
   const onLink = (e: MouseEvent) => {
     if ((e.target as Element).closest("a[href]")) onGo();
   };
@@ -181,6 +178,7 @@ function Spread({ at, onGo }: { at: DocMapAt; onGo: () => void }) {
             ref={sheet}
             state={state}
             at={peek}
+            here={{ kind: at.kind, id: at.id }}
             onClose={() => setPeek(null)}
             coloring={coloring}
             onColoring={setColoring}

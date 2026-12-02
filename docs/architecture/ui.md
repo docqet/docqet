@@ -44,9 +44,7 @@ CLI's, which writes and sends them, and the server's, which takes them.
   highlighted with lowlight, in the language its file's name says.
 - **The view is the path, at the server's root.** `ui/src/routes.ts` reads
   the path, such as `/capabilities/deposits`, and builds every link.
-  `navigate` keeps the journey, the pages the reader came through, in
-  `history.state`, so each history entry has its own and the address stays
-  one per page. `UIHandler` answers any path that isn't one of the
+  `UIHandler` answers any path that isn't one of the
   UI's files, or under `/api` or `/assets`, with its page. The UI's files and
   the API are at absolute paths, so it's served at the root of its server,
   not under a path.

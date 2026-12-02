@@ -5,7 +5,6 @@ import { Term } from "../term/Term";
 import { NoPopovers } from "../popovers/DetailsPopover";
 import type { TermId } from "../term/terms";
 import { withParams, type Route } from "../../routes";
-import { Journey } from "./Journey";
 
 /*
  * The parts every view is built from, so each one reads the same way:
@@ -50,8 +49,7 @@ export function View({ title, wide = false, children }: { title: string; wide?: 
 /*
  * The top of a page. `kind` is the small label over the name, such as a
  * capability's icon and "Capability"; `trail` the breadcrumb above it, such
- * as its area and feature, as links, with the journey here at the far end
- * of its line; `lede` its one sentence; `marks` what
+ * as its area and feature, as links; `lede` its one sentence; `marks` what
  * sits beside the name, such as its stability level; `stats` a row of Stat
  * tiles under it; `actions` anything at the far right. The name is the
  * page's one h1.
@@ -76,8 +74,9 @@ export function PageHeader({
 }) {
   return (
     <Box component="header" sx={{ display: "flex", flexDirection: "column", gap: 1.25, mb: 3 }}>
-      {/* Where it sits, then, at the far end, how the reader got here. */}
+      {/* Where it sits: ways to other pages, so they move rather than peek. */}
       <Box
+        data-navigate
         sx={{
           display: "flex",
           flexWrap: "wrap",
@@ -90,7 +89,6 @@ export function PageHeader({
         {trail ? (
           <Box sx={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "4px 8px", fontSize: 12.5, color: "text.secondary" }}>{trail}</Box>
         ) : null}
-        <Journey />
       </Box>
       <Box sx={{ display: "flex", alignItems: "flex-start", gap: 2 }}>
         <Box sx={{ flex: 1, minWidth: 0 }}>

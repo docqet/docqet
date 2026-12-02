@@ -28,6 +28,7 @@ import { InitiativeIcon, ScopeButton, ScopeDrawer, type ScopePart } from "./Scop
 import { scopeRelation, type Scope, type ScopeChoices } from "../../scope";
 import { docHref, followLink, navigate, sectionHref, sectionOf, type Route, type Section } from "../../routes";
 import Search, { type Selection } from "./Search";
+import FloatingPeek from "../peek/FloatingPeek";
 import { type DocqetState, type Product } from "../../state";
 import { GapIcon } from "../left/LeftMark";
 import { Term } from "../term/Term";
@@ -43,7 +44,8 @@ import type { TermId } from "../term/terms";
  * nav stay put. Below md the nav folds into a drawer, opened from a button at
  * the start of the bar, and on a phone the bar wraps, putting the product on
  * a line of its own. Clicks on in-app links anywhere inside
- * move without reloading.
+ * move without reloading, and on a doc's page, a link to another doc peeks
+ * at it over the page (see FloatingPeek). The side nav always moves.
  */
 export default function Shell({
   state,
@@ -172,6 +174,7 @@ export default function Shell({
         }}
       >
         {children}
+        <FloatingPeek state={state} route={route} />
       </Box>
       <ScopeDrawer {...scopeProps} open={scoping !== null} focus={scoping?.focus ?? null} onClose={() => setScoping(null)} />
     </Box>

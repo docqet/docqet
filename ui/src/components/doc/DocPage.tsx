@@ -29,7 +29,7 @@ import {
   type Pick,
 } from "../../state";
 import Tooltip from "@mui/material/Tooltip";
-import { docHref, navigate, withParam, type Route } from "../../routes";
+import { docHref, go, withParam, type Route } from "../../routes";
 import { PageHeader, View } from "../shell/layout";
 
 export type DocGo = {
@@ -307,9 +307,9 @@ export function Avatars({ personas }: { personas: Persona[] }) {
   );
 }
 
-/* Where links on a doc page go: to the page of what they name. */
+/* Where links on a doc page go: a peek at what they name, which leads to its page (see `go`). */
 export function docGo(state: DocqetState): DocGo {
-  const onGo = (pick: PageAt) => navigate(pageHref(pick));
+  const onGo = (pick: PageAt) => go(pageHref(pick));
   return {
     state,
     onOpen: (kind, id) => {

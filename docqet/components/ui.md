@@ -10,6 +10,7 @@ serves:
   - capability:view-problems-at-a-glance
   - capability:view-the-map
   - capability:see-one-thing-on-a-map
+  - capability:peek-at-a-related-doc
   - capability:view-level-claims
   - capability:score-risk
   - capability:roll-up-exposure
@@ -47,12 +48,20 @@ Every view works the same way, so these hold across all its parts:
   the scope. Back and forward work, any view can be linked to, and an older
   address, all in the query, such as `?capability=deposits`, is replaced
   with its path.
-- **Where it sits and how you got there are apart.** A page's trail is
-  where it sits, the same for everyone. How the reader got there is the
-  journey, kept with each entry of the browser tab's history rather than in
-  the address, so it never leaks into a link. Going back to a page on it
-  cuts it there, so it never comes full circle. The server answers every path that isn't a
-  file or under `/api` with the UI's page, so the UI is served at the root
-  of its server.
+- **A page's trail is where it sits**, the same for everyone, however the
+  reader got there. The server answers every path that isn't a file or
+  under `/api` with the UI's page, so the UI is served at the root of its
+  server.
+- **A doc's page peeks before it moves.** On a doc's page, a link to any
+  other doc, wherever it is on the page, opens a peek at it, a panel
+  floating over the page that can be dragged anywhere in the view, rather
+  than leaving: `src/components/peek/`. The shell's one link handler,
+  `followLink`, and `go` in `src/routes.ts` decide it, so every link and
+  row does it with nothing of its own. The peek is `?peek=<kind>:<id>` in
+  the address, and opening it is a step in the tab's history, so back closes
+  it; what it was reached through from inside it is kept with that entry,
+  for its back button. Its Open page and the trail are marked
+  `data-navigate`, and always move. Lists, the map and every other view
+  still move.
 - **Each view answers a question.** A view's parts are the components within
   this one, each saying the question it answers.

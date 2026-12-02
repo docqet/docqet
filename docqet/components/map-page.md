@@ -45,6 +45,6 @@ component. `kinds.ts` holds every kind, its relationships and the
 presets, and the menu, the lines, the fading and the peek all read it. Lines
 are drawn by the canvas between anchors, a card or a capability's row in
 one, from what's hovered or being dragged (dashed), so they follow a card as it moves, and what the peek has open (solid). A
-phone has no hover, so only what's open draws them. Kinds the peek has no
-summary of its own for, such as rules, get one listing what's at the other
-end of each of their relationships.
+phone has no hover, so only what's open draws them. What the peek says
+about each kind is `src/components/peek/`, shared with the doc's own map and
+the peek over a doc's page.

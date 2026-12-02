@@ -8,7 +8,7 @@ import MenuItem from "@mui/material/MenuItem";
 import type { Theme } from "@mui/material/styles";
 import type { SystemStyleObject } from "@mui/system";
 import { menuSlots } from "../shell/ProductPicker";
-import { navigate, withParams } from "../../routes";
+import { go, withParams } from "../../routes";
 
 /*
  * The toolbar every list and table shares, and what it keeps in the
@@ -60,6 +60,7 @@ export const passes = <T,>(row: T, filters: ListFilter<T>[], chosen: Record<stri
 
 /*
  * What a click on a row does: opens `href`, as its title's link would,
+ * peeking at it on a doc's page (see `go`),
  * unless it landed on something of its own inside the row, such as another
  * link, a button or a popover's mark, or on a popover the row opened, or
  * the reader was selecting text. With a modifier key or the middle button
@@ -75,7 +76,7 @@ export function rowLink(href: string) {
     if (hit && e.currentTarget.contains(hit)) return;
     if (window.getSelection()?.toString()) return;
     if (newTab) window.open(href, "_blank", "noopener");
-    else navigate(href);
+    else go(href, e.currentTarget.closest("[data-peek]") !== null);
   };
   return {
     onClick: (e: MouseEvent<HTMLElement>) => {

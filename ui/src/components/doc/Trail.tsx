@@ -73,8 +73,7 @@ function nameOf(state: DocqetState, { doc, id }: Step): string {
  * something, what that is: a capability's area and feature, a feature's
  * area, a component's bigger components. A gap, decision, tradeoff, rule or
  * concept can be on or used by several docs, so it sits in its section
- * alone, and what it's on is in the rail. How the reader got here is the
- * journey's, beside it.
+ * alone, and what it's on is in the rail.
  */
 export function Trail({ state, route }: { state: DocqetState; route: Route }) {
   if (route.kind !== "doc") return null;

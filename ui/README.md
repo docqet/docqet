@@ -153,7 +153,8 @@ read each row's words, each row in the same slots: a mark at the left
 that matches the order, its name with any tags, its own words in two
 lines at most, a quiet line saying what it's on, and at most one figure
 at the right. Open decisions, tradeoffs, findings, concepts, rules,
-constraints and steps are lists. A click anywhere on a row opens its page, unless it's
+constraints and steps are lists. A click anywhere on a row opens its page, or
+on a doc's page peeks at it, unless it's
 on something of its own in the row, such as a link or a mark that opens
 a popover. `src/components/list/` draws all of it.
 
@@ -210,6 +211,18 @@ shows only its own marks, at the right of each card and row, and the peek
 picks out the one showing; clicking another of its three colors the map by
 that. A persona's readiness always shows on their card. Where the cards sit
 is this browser's own, for each product.
+
+On a doc's page, the same peek opens for whatever another doc's link names,
+anywhere on the page: in Related, in a tab, in a step or in a popover. It
+floats over the page, at the top right until it's dragged by its header,
+and opens where it was last left. It heads with how what it shows relates
+to the page, such as "This capability follows it · not held yet", then
+where it stands: readiness, maturity and exposure for the kinds that have
+them, and what says most for the rest, such as a gap's risk or how many
+capabilities hold a rule. Links in it peek on, and its back button returns.
+Open page, Ctrl/⌘-click and middle-click go to the page, as does the
+trail. `?peek=<kind>:<id>` in the address keeps it open across a
+reload, and back closes it. On a phone it's a sheet across the bottom.
 
 ### Several projects
 
