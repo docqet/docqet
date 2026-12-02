@@ -19,9 +19,9 @@ is written down. The search, the filters, the order and the page are in the
 address.
 
 One tradeoff's page, `View.tsx`, is laid out as a gap's and an open
-decision's are, with `ui/src/components/left/LeftDoc.tsx`: on About, what
-was chosen, its drawback beside its benefit; where the code marks it, on a
-tab of its own; and, in the rail, the docs it's on, under On, with what else
+decision's are, with `ui/src/components/left/LeftDoc.tsx`: above its tabs,
+its benefit beside its drawback; on About, what was chosen; where the code
+marks it, on a tab of its own; and, in the rail, the docs it's on, under On, with what else
 it's related to. It has no figures unless an open decision has reopened it. The pages
 of what tradeoffs are on still list them in place, with `TradeoffRows`, each
 opening to its own page.

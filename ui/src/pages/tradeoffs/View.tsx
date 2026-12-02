@@ -26,9 +26,9 @@ export default function TradeoffPage({ state, id, route }: { state: DocqetState;
  * A tradeoff, laid out as every doc page is. First where it sits, under its
  * side's Tradeoffs, its kind, product or technical, and its name. Every
  * tradeoff is chosen, so there's no figure to show, unless open decisions
- * have reopened it, and then one says how many. Then its tabs: what was
- * chosen, its body, with its drawback beside its benefit, and where the code
- * marks it. Beside them, always in sight, what it's related to: the docs
+ * have reopened it, and then one says how many. Then its benefit beside its
+ * drawback, and under them its tabs: what was chosen, its body, and where
+ * the code marks it. Beside them, always in sight, what it's related to: the docs
  * it's on, the constraints they keep to, the expected outcomes it falls
  * short of on purpose, the initiatives of the capabilities it covers, and
  * the open decisions that reopen it.
@@ -77,25 +77,22 @@ function TradeoffView({ state, tradeoff: t, route }: { state: DocqetState; trade
           </>
         }
       >
+        <Box sx={{ display: "grid", gridTemplateColumns: { xs: "minmax(0, 1fr)", sm: "repeat(2, minmax(0, 1fr))" }, gap: 1.5, mb: 3 }}>
+          <Side label="Benefit" color="success.main">
+            {t.benefit?.trim() ? (
+              <InlineMarkdown text={t.benefit} />
+            ) : (
+              <Box component="span" sx={{ color: "text.disabled" }}>
+                No benefit written down, so there&rsquo;s nothing to weigh the drawback against.
+              </Box>
+            )}
+          </Side>
+          <Side label="Drawback" color="warning.main">
+            <InlineMarkdown text={t.drawback} />
+          </Side>
+        </Box>
         <Tabs tabs={tabs} current={tab} />
-        {tab === ABOUT_TAB.id ? (
-          <About {...go} kind="tradeoff" doc={t}>
-            <Box sx={{ display: "grid", gridTemplateColumns: { xs: "minmax(0, 1fr)", sm: "repeat(2, minmax(0, 1fr))" }, gap: 1.5, maxWidth: 820 }}>
-              <Side label="Drawback" color="warning.main">
-                <InlineMarkdown text={t.drawback} />
-              </Side>
-              <Side label="Benefit" color="success.main">
-                {t.benefit?.trim() ? (
-                  <InlineMarkdown text={t.benefit} />
-                ) : (
-                  <Box component="span" sx={{ color: "text.disabled" }}>
-                    No benefit written down, so there&rsquo;s nothing to weigh the drawback against.
-                  </Box>
-                )}
-              </Side>
-            </Box>
-          </About>
-        ) : null}
+        {tab === ABOUT_TAB.id ? <About {...go} kind="tradeoff" doc={t} /> : null}
         {tab === CODE_TAB.id ? <InTheCode state={state} places={t.places} /> : null}
       </DocBody>
     </DocView>

@@ -315,8 +315,8 @@ decisions and tradeoffs.
   all together on the Tradeoffs page, to search, narrow by kind, by
   whether it's reopened and by whether its benefit is written down, and
   group by kind or by what it's for. A
-  tradeoff's page shows its drawback beside its benefit, or that no benefit
-  is written down, the expected outcomes it falls short of on purpose, any
+  tradeoff's page shows its benefit beside its drawback, above its tabs,
+  or that no benefit is written down, the expected outcomes it falls short of on purpose, any
   open decision that reopens it, and where the code marks it.
 - **Drafts** are placeholders for ideas, marked Draft with none of the
   stability mark's four squares filled, in muted text. They count toward no
