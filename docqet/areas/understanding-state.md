@@ -54,6 +54,8 @@ capability's ID is its name:
 | [Readiness](../features/readiness.md)         | Risk scored, exposure rolled up, maturity worked out, readiness viewed |
 | [History](../features/history.md)             | How it's changed over time                                             |
 | [Sharing](../features/sharing.md)             | One shared picture on a server                                         |
+| [Authentication](../features/authentication.md) | Who's let in to the server: signing up, in and out, and managing users |
+| [API keys](../features/api-keys.md)           | Created for CI and other tools to reach the server, and revoked        |
 
 ## What's worked out
 

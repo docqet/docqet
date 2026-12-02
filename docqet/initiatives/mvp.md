@@ -31,6 +31,9 @@ and [understanding state](../areas/understanding-state.md). It leaves out:
 - **What the server observes.** [Sharing](../features/sharing.md),
   and the test and QA [results](../capabilities/send-test-results.md) sent beside each
   state.
+- **Who's let in.** [Authentication](../features/authentication.md), signing
+  up, in and out and managing users, and [API keys](../features/api-keys.md)
+  for CI and other tools.
 - **Change over time.** [History](../features/history.md), how
   docs [changed](../capabilities/view-doc-changes.md) between commits, and
   [renaming](../capabilities/rename-a-doc.md) with a record of what something
