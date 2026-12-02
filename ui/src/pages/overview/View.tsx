@@ -2,7 +2,7 @@
 import Box from "@mui/material/Box";
 import type { Theme } from "@mui/material/styles";
 import type { SystemStyleObject } from "@mui/system";
-import { useMemo } from "react";
+import { useEffect, useMemo } from "react";
 import { Maturity } from "../../components/maturity/Maturity";
 import { plural } from "../../components/names";
 import { KIND_NAMES } from "../../components/doc/DocPage";
@@ -71,6 +71,11 @@ export default function OverviewPage({ state }: { state: DocqetState; route: Rou
   const several = state.projects.length > 1;
   const name = several ? (state.projects[0]?.product.name ?? "Product") : (state.projects[0]?.name ?? "Project");
   const { maturity, readiness } = state.status;
+  /* Open at the section the address names, such as #steps, where the Gaps and Decisions pages link. */
+  useEffect(() => {
+    const at = window.location.hash.slice(1);
+    if (at) document.getElementById(decodeURIComponent(at))?.scrollIntoView();
+  }, []);
   /* Each persona with their readiness, least ready first, those with nothing started last. */
   const personas = useMemo(
     () =>
@@ -145,7 +150,7 @@ export default function OverviewPage({ state }: { state: DocqetState; route: Rou
             <Stat
               label="Steps"
               term="step"
-              href={sectionHref("steps")}
+              href="#steps"
               value={bestStep(readiness) ? <StepsFigure readiness={readiness} /> : "None now"}
               note={
                 bestStep(readiness)
@@ -173,9 +178,8 @@ export default function OverviewPage({ state }: { state: DocqetState; route: Rou
         title="Steps"
         term="step"
         note="What would raise readiness most, by kind, with each area's steps of a kind as one row: open one to see each. They're what could be done, not a finish line: what's worth doing is yours to judge."
-        aside={bestStep(readiness) ? <a href={sectionHref("steps")}>See all steps</a> : null}
       >
-        <StepSections state={state} readiness={readiness} forRef={null} limit={3} />
+        <StepSections state={state} readiness={readiness} forRef={null} />
       </Section>
 
       {state.areas.length ? (

@@ -27,8 +27,8 @@ export default function DecisionsPage({ state }: { state: DocqetState }) {
       lede={
         <>
           What&rsquo;s still to decide, product or technical, riskiest first: questions about what&rsquo;s intended that nobody has answered yet, and what each
-          answer could change. What would make it more ready is under <a href={sectionHref("steps")}>Steps</a>; what&rsquo;s missing, under{" "}
-          <a href={sectionHref("gaps")}>Gaps</a>.
+          answer could change. What would make it more ready is under the overview&rsquo;s <a href={`${sectionHref("overview")}#steps`}>Steps</a>; what&rsquo;s
+          missing, under <a href={sectionHref("gaps")}>Gaps</a>.
         </>
       }
       cards={[

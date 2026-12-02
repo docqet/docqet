@@ -11,7 +11,6 @@ import TradeoffsPage from "./pages/tradeoffs/List";
 import GlossaryPage from "./pages/glossary/View";
 import RubricPage from "./pages/rubric/View";
 import LanguagePage from "./pages/language/List";
-import StepsPage from "./pages/steps/List";
 import MapPage from "./pages/map/View";
 import OverviewPage from "./pages/overview/View";
 import InitiativesPage from "./pages/initiatives/List";
@@ -321,8 +320,6 @@ function content(state: DocqetState, route: Route, layoutKey: string): ReactNode
       return <TechnicalListPage state={state} kind="mechanism" />;
     case "components":
       return <TechnicalListPage state={state} kind="component" />;
-    case "steps":
-      return <StepsPage state={state} route={route} />;
     case "gaps":
       return <GapsPage state={state} />;
     case "decisions":

@@ -7,7 +7,6 @@ import InsightsOutlinedIcon from "@mui/icons-material/InsightsOutlined";
 import MenuRoundedIcon from "@mui/icons-material/MenuRounded";
 import RuleRoundedIcon from "@mui/icons-material/RuleRounded";
 import StairsRoundedIcon from "@mui/icons-material/StairsRounded";
-import TrendingUpRoundedIcon from "@mui/icons-material/TrendingUpRounded";
 import WarningAmberRoundedIcon from "@mui/icons-material/WarningAmberRounded";
 import WidgetsOutlinedIcon from "@mui/icons-material/WidgetsOutlined";
 import Box from "@mui/material/Box";
@@ -216,12 +215,6 @@ function SideNav({ state, at, onGo }: { state: DocqetState; at: Section; onGo: (
           items: [
             { section: "overview", label: "Overview", icon: <InsightsOutlinedIcon />, question: "How is it doing?" },
             { section: "map", label: "Map", icon: <HubOutlinedIcon />, question: "How does it all fit together?" },
-            {
-              section: "steps",
-              label: "Steps",
-              icon: <TrendingUpRoundedIcon />,
-              question: "What would make it more ready",
-            },
             {
               section: "findings",
               label: "Findings",

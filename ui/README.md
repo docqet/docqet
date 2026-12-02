@@ -32,7 +32,7 @@ DOCQET_API=http://localhost:8090 npm run dev  # or another server, such as make 
 
 A bar across the top says where you are and finds anything: the product and
 its scope, search, the stability rubric, and the glossary of Docqet's words. A nav down the side
-picks which question you're asking. The overview, the map, steps and findings
+picks which question you're asking. The overview, the map and findings
 span everything, so they come first, under no heading. Then the problem, why
 the software exists, then the solution in two parts: the product, what it
 does, and the technical side, how it's built. Each heading says which
@@ -48,9 +48,8 @@ opens what they are. Each page shows every kind, and filters by it as
 
 | Group     | Section     | Answers                                                                                                                                                                                                          | Address        |
 | --------- | ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------- |
-|           | Overview    | How is it doing? Maturity, readiness and what it still needs, who it's least ready for, where each area stands, the riskiest gaps                                                                                | `/`            |
+|           | Overview    | How is it doing? Maturity, readiness and every step that would raise it, who it's least ready for, where each area stands, the riskiest gaps                                                                     | `/`            |
 |           | Map         | How does it fit together? Areas, features and capabilities on a canvas, with their personas                                                                                                                      | `/map`         |
-|           | Steps       | What would make it more ready, by kind, each most first                                                                                                                                                          | `/steps`       |
 |           | Findings    | Contradictions and mistakes in the docs, then advice that never fails a check                                                                                                                                    | `/findings`    |
 | Problem   | Personas    | Who it serves, and how ready it is for each                                                                                                                                                                      | `/personas`    |
 | Problem   | Problems    | Why it exists: the problems it solves, who has each, and how ready what solves it is, with those nothing solves yet shown as such                                                                                | `/problems`    |
@@ -190,8 +189,7 @@ parts and says so. The server leaves out whatever they leave
 nothing of, the mechanisms and components nothing left in relies on, their
 gaps and tradeoffs, and the findings about docs that went, so a list never
 shows a row the scope rules out. Initiatives are always read, so the scope
-can offer each, but the Initiatives page, search, the Steps
-picker and the tags name only those the scope leaves something of: through
+can offer each, but the Initiatives page, search and the tags name only those the scope leaves something of: through
 one initiative, only it. A doc's page the scope rules out says so, and links
 to the same page with no scope, or, for another initiative, to looking
 through it.
@@ -324,13 +322,13 @@ decisions and tradeoffs.
   closing a gap or answering a rated open decision. Every page, list row and
   tile shows the most one would add and how many more there are, and never
   says anything is done. What's open is the open decisions and the gaps,
-  and nothing else: missing evidence is never open. The Steps page is
-  for everything showing, or for one project, persona, initiative, area,
-  feature or capability, chosen at the top right, with each gap scored on
-  that one's capabilities. Its first tab is the steps; then the
-  gaps, with their risk spread and how many there are at each risk, and the
-  open decisions, each with what it affects and, when it's rated, its own
-  risk. Gaps are a table showing
+  and nothing else: missing evidence is never open. Steps have no page of
+  their own: the whole product's are on the overview, and each doc's on its
+  Steps tab. A step rolling up several, such as a feature's gaps, opens
+  under itself into them, one level down, each still adding what it adds
+  to that page's readiness, and where a step is, its part or what its gap
+  or decision is on, links to that doc.
+- **The Gaps page** is a table showing
   each one's risk, which opens how it's worked out, its impact, likelihood,
   reach, its kind, and whether it breaks a claim. Impact, likelihood and reach are tags, each
   value in its color, the same in the table, the filters and their popovers. Each of those is a filter, with counts given

@@ -63,15 +63,16 @@ doing, and when to stop, is for people to decide.
   part stays a step of its own, so it isn't hidden in any one.
 - What a rolled-up step would add is worked out with all of it done at
   once, not added up, since steps overlap.
-- Opening a rolled-up step looks into its part: its steps one level down,
-  each adding what it adds to what was being looked at, so they read the
-  same as the step that was opened, and anyone can follow what holds
-  readiness down to the single steps that would raise it.
-- Looking into a part keeps the way there: what the steps were first
-  opened from, and every part opened since, each leading back to its
-  steps. Whichever way a part was reached, through an area, a feature, a
-  persona, an initiative or anything else that cuts across them, it leads
-  back the same way, so nobody loses their place.
+- Opening a rolled-up step looks into its part, under the step: its steps
+  of that kind one level down, each adding what it adds to what was being
+  looked at, so they read the same as the step that was opened, and anyone
+  can follow what holds readiness down to the single steps that would
+  raise it.
+- Looking into a part never leaves what was being looked at: its steps
+  open in place, and a part opened among them opens the same way, so
+  however far down anyone looks, nobody loses their place.
+- Where a step is, the part it rolls up or what its gap or decision is
+  on, leads to that thing.
 - Each step shows one figure, how much it would add, drawn on readiness
   now as a bar, with what it would add carried on from the end of it.
   Pointing at a step shows the bar as it would be with the step taken,
@@ -96,8 +97,9 @@ doing, and when to stop, is for people to decide.
 - In a list of capabilities, features or areas, each shows how much the
   step that would raise its readiness most would add.
 - Each thing's steps are in one place where it's shown, with every gap and
-  decision still open on it beside them. Elsewhere it shows only how much
-  its biggest step would add, leading there.
+  decision still open on it beside them, and the whole product's are on
+  its overview. Elsewhere it shows only how much its biggest step would
+  add, leading there.
 - Seen by initiative, steps count only what's showing, as every other
   figure does.
 - Something with nothing that would raise its readiness, such as a feature

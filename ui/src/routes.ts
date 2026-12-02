@@ -30,7 +30,6 @@ export const SECTIONS = [
   "language",
   "mechanisms",
   "components",
-  "steps",
   "gaps",
   "decisions",
   "tradeoffs",
@@ -157,10 +156,10 @@ function legacyRoute(params: URLSearchParams, tab: string | null): Route | null 
   const domain = params.get("domain");
   if (domain) return { kind: "doc", doc: "area", id: domain, tab };
   if (view === "domains") return { kind: "section", section: "features", tab };
-  /* Steps' page, once Improvements. */
-  if (view === "improvements") return { kind: "section", section: "steps", tab };
-  /* What's left, and Steps' gaps tab, now the Gaps page; and the map opening on something. */
-  if (view === "left") return tab === "decisions" ? { kind: "section", section: "steps", tab: null } : { kind: "section", section: "gaps", tab: null };
+  /* Steps' page, once Improvements, now the overview's. */
+  if (view === "improvements") return OVERVIEW;
+  /* What's left, and Steps' gaps tab, now the Gaps and Decisions pages; and the map opening on something. */
+  if (view === "left") return { kind: "section", section: tab === "decisions" ? "decisions" : "gaps", tab: null };
   if (view === "steps" && tab === "gaps") return { kind: "section", section: "gaps", tab: null };
   /* Decided, now Decisions. */
   if (view === "decided") return { kind: "section", section: "decisions", tab: null };

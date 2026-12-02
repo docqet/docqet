@@ -7,13 +7,16 @@ import HubOutlinedIcon from "@mui/icons-material/HubOutlined";
 import KeyboardDoubleArrowUpRoundedIcon from "@mui/icons-material/KeyboardDoubleArrowUpRounded";
 import WidgetsOutlinedIcon from "@mui/icons-material/WidgetsOutlined";
 import Box from "@mui/material/Box";
+import Skeleton from "@mui/material/Skeleton";
 import Tooltip from "@mui/material/Tooltip";
 import { keyframes, type Theme } from "@mui/material/styles";
 import type { SystemStyleObject } from "@mui/system";
-import type { ReactNode } from "react";
-import { docHref, sectionHref } from "../../routes";
+import { useState, type ReactNode } from "react";
+import { useStatusFor } from "../../model";
+import { docHref } from "../../routes";
 import { docOf, nextLevel, onOf, type Capability, type Doc, type DocqetState, type Level, type Readiness, type Step } from "../../state";
 import { decisionHref } from "../Fields";
+import { ReadFallback } from "../ReadFallback";
 import { readinessColor } from "../Readiness";
 import { visuallyHiddenSx } from "../indexParts";
 import { LeftMark, gapKind } from "../left/LeftMark";
@@ -35,8 +38,10 @@ import { STABILITY, levelColor } from "../stability/stability";
  * looked at: an area's or a feature's gaps are one row, closing them all,
  * and so are its decisions and its promotions, so looking higher up shows a few
  * big steps rather than many small ones. Opening a rolled-up row looks
- * into that part, where its steps show one by one, each still adding what
- * it adds here. A step that holds back more than one part stays a row of
+ * into that part in place, under the row: its steps of the row's kind one
+ * level down, each still adding what it adds here, any rolled up again
+ * opening the same way. Where a row is, its part or the docs its gap or
+ * decision is on, links to that doc. A step that holds back more than one part stays a row of
  * its own, and a part with one step of a kind shows that step. Steps that
  * add less than 1% fold away.
  *
@@ -112,35 +117,23 @@ function whereOf(state: DocqetState, s: Step): Where[] {
   });
 }
 
-/* A step to show, with where it is and, for several rolled into one, the part to open. */
-type Row = { step: Step; where: Where[]; opens: string | null };
+/* A step to show, with where it is and, for several rolled into one, the part it opens into. */
+type Row = { step: Step; where: Where[]; part: Where | null };
 
 /* One step's identity, so a step in more than one part is one row. */
 const keyOf = (s: Step) => [s.kind, s.capability?.id, s.to, s.feature?.id, s.area?.id, s.gap?.id, s.decision?.id].join("/");
 
-/*
- * A readiness's steps as rows: each part's, each kind rolled up into one,
- * and each step that spans more than one part. `forRef` is what the
- * readiness is of, as a reference, or null for everything showing; a
- * rolled-up row opens its part within it, after `trail`, the parts already
- * opened to get here, so the way back keeps every one of them. Without
- * `forRef`, a rolled-up row opens nothing, and without `state`, no row says
- * where it is.
- */
-function rowsOf(state: DocqetState | null, readiness: Readiness, forRef: string | null | undefined, trail: string[] = []): Row[] {
+/* A readiness's steps as rows, most first: each part's, each kind rolled up into one, and each step that spans more than one part, once. */
+function rowsOf(state: DocqetState, readiness: Readiness): Row[] {
   const seen = new Set<string>();
   const rows: Row[] = [];
   for (const part of readiness.parts) {
-    const of = part.feature ? `feature:${part.feature.id}` : part.area ? `area:${part.area.id}` : null;
     for (const step of part.steps) {
       const key = keyOf(step);
       if (seen.has(key)) continue;
       seen.add(key);
-      rows.push({
-        step,
-        where: state ? whereOf(state, step) : [],
-        opens: rolled(step) && of && forRef !== undefined ? sectionHref("steps", { for: forRef, in: [...trail, of].join(",") }) : null,
-      });
+      const where = whereOf(state, step);
+      rows.push({ step, where, part: rolled(step) ? (where[0] ?? null) : null });
     }
   }
   return rows.sort((a, b) => b.step.gain - a.step.gain);
@@ -371,20 +364,28 @@ function StepBar({ now, gain }: { now: number; gain: number }) {
 
 /* ——— A row ——— */
 
+/* A row's link or button, made to cover the whole row, so the whole row opens it. Links within the row, such as where it is, sit above it. */
+const coverSx: SystemStyleObject<Theme> = {
+  "&::after": { content: '""', position: "absolute", inset: 0, borderRadius: "6px" },
+  "&:focus-visible": { outline: "none" },
+  "&:focus-visible::after": { outline: "2px solid", outlineColor: "primary.main", outlineOffset: -2 },
+};
+
 /*
- * What a step would do, as its row's words: a link to what it's about, or
- * to the part it opens, and a quieter line under it. `named` when a chip or
- * the page already says where it is; otherwise its words name the
- * capability it promotes or the part it rolls up.
+ * What a step would do, as its row's words: a link to what it's about, or,
+ * for several rolled into one, a button opening them under it, and a
+ * quieter line under it. `named` when a chip or the page already says where
+ * it is; otherwise its words name the capability it promotes or the part it
+ * rolls up.
  */
-function StepWhat({ row, named }: { row: Row; named: boolean }) {
-  const { step: s, opens } = row;
+function StepWhat({ row, named, open, onToggle }: { row: Row; named: boolean; open: boolean; onToggle: () => void }) {
+  const { step: s, part } = row;
   const of = s.feature ?? s.area;
   const its = named || !of ? "its" : `${of.name}’s`;
   const band = s.band ? `reaches ${s.band.name}` : null;
   const quiet = (parts: (string | null | false)[]) => parts.filter(Boolean).join(" · ");
   let title: ReactNode = null;
-  let href: string | null = opens;
+  let href: string | null = null;
   let detail = "";
   let lead: ReactNode = null;
   if (s.kind === "close-several") {
@@ -414,27 +415,34 @@ function StepWhat({ row, named }: { row: Row; named: boolean }) {
     href = decisionHref(s.decision);
     detail = quiet(["Open decision", s.capabilities.length > 1 && `on ${s.capabilities.length} capabilities`, band]);
   }
+  const titleSx: SystemStyleObject<Theme> = {
+    fontSize: 14,
+    fontWeight: 600,
+    color: "text.primary",
+    overflow: "hidden",
+    textOverflow: "ellipsis",
+    whiteSpace: "nowrap",
+  };
   return (
     <Box sx={{ display: "flex", flexDirection: "column", gap: "3px", minWidth: 0 }}>
       <Box component="span" sx={{ display: "flex", alignItems: "center", gap: 1, minWidth: 0 }}>
         {lead}
-        {href ? (
+        {part ? (
           <Box
-            component="a"
-            href={href}
-            sx={{
-              fontSize: 14,
-              fontWeight: 600,
-              color: "text.primary",
-              overflow: "hidden",
-              textOverflow: "ellipsis",
-              whiteSpace: "nowrap",
-              /* The whole row opens it. */
-              "&::after": { content: '""', position: "absolute", inset: 0, borderRadius: "6px" },
-              "&:focus-visible": { outline: "none" },
-              "&:focus-visible::after": { outline: "2px solid", outlineColor: "primary.main", outlineOffset: -2 },
-            }}
+            component="button"
+            type="button"
+            aria-expanded={open}
+            onClick={onToggle}
+            sx={[
+              titleSx,
+              coverSx,
+              { p: 0, border: 0, bgcolor: "transparent", font: "inherit", fontSize: 14, fontWeight: 600, textAlign: "left", cursor: "pointer", minWidth: 0 },
+            ]}
           >
+            {title}
+          </Box>
+        ) : href ? (
+          <Box component="a" href={href} sx={[titleSx, coverSx]}>
             {title}
           </Box>
         ) : (
@@ -483,48 +491,107 @@ const rowSx: SystemStyleObject<Theme> = {
   transition: "background-color 150ms",
   "& .step-bar": { gridColumn: { xs: "1 / -1", md: "auto" }, gridRow: { xs: 2, md: "auto" } },
   "&:hover, &:focus-within": { bgcolor: (t) => `color-mix(in srgb, ${t.vars.palette.primary.main} 5%, transparent)`, ...lit },
-  "&:hover .step-open, &:focus-within .step-open": { color: "primary.main", transform: "translateX(3px)" },
+  "&:hover .step-open, &:focus-within .step-open": { color: "primary.main" },
+  "&:hover .step-open:not(.step-opened), &:focus-within .step-open:not(.step-opened)": { transform: "translateX(3px)" },
 };
 
-function StepRow({ row, now, here }: { row: Row; now: number; here?: Doc }) {
-  const { step, where, opens } = row;
+/* Where a step is, as a chip linking to that doc, above the row's own link. */
+function WhereLink({ where }: { where: Where }) {
+  return (
+    <Box
+      component="a"
+      href={docHref(where.kind, where.doc.id)}
+      sx={{
+        position: "relative",
+        zIndex: 1,
+        display: "inline-flex",
+        maxWidth: "100%",
+        minWidth: 0,
+        borderRadius: "5px",
+        "&:hover > span, &:focus-visible > span": { outline: "1px solid", outlineColor: "divider" },
+      }}
+    >
+      <WhereChip where={where} />
+    </Box>
+  );
+}
+
+/*
+ * One step's row, and, for several rolled into one, its steps under it once
+ * opened. `forRef` is what the readiness is of, as a reference, or null for
+ * everything showing, so its part's steps add what they add to that.
+ */
+function StepRow({ state, row, now, here, forRef }: { state: DocqetState; row: Row; now: number; here?: Doc; forRef: string | null }) {
+  const { step, where, part } = row;
+  const [open, setOpen] = useState(false);
   const shown = where.filter((w) => w.doc !== here);
   const to = Math.min(now + step.gain, 100);
   return (
-    <Box component="li" sx={[rowSx, (t) => ({ "--to": readinessColor(to)(t) })]}>
-      <Box
-        sx={{
-          display: "grid",
-          gridTemplateColumns: { xs: "minmax(0, 1fr)", md: "180px minmax(0, 1fr)" },
-          alignItems: "center",
-          gap: { xs: 0.75, md: 2 },
-          minWidth: 0,
-        }}
-      >
-        <Box sx={{ minWidth: 0, display: { xs: shown.length ? "flex" : "none", md: "flex" }, flexDirection: "column", alignItems: "flex-start", gap: 0.5 }}>
-          {shown.map((w) => (
-            <WhereChip key={`${w.kind}:${w.doc.id}`} where={w} />
-          ))}
-        </Box>
-        <StepWhat row={row} named={where.length > 0} />
-      </Box>
-      <Box className="step-bar">
-        <StepBar now={now} gain={step.gain} />
-      </Box>
-      <Tooltip title={readinessMove(now, step.gain)}>
+    <Box component="li">
+      <Box sx={[rowSx, (t) => ({ "--to": readinessColor(to)(t) })]}>
         <Box
-          component="span"
-          className="step-figure"
-          sx={{ fontSize: 16, fontWeight: 700, textAlign: "right", whiteSpace: "nowrap", fontVariantNumeric: "tabular-nums", transition: "color 150ms" }}
+          sx={{
+            display: "grid",
+            gridTemplateColumns: { xs: "minmax(0, 1fr)", md: "180px minmax(0, 1fr)" },
+            alignItems: "center",
+            gap: { xs: 0.75, md: 2 },
+            minWidth: 0,
+          }}
         >
-          {gainText(step.gain)}
+          <Box sx={{ minWidth: 0, display: { xs: shown.length ? "flex" : "none", md: "flex" }, flexDirection: "column", alignItems: "flex-start", gap: 0.5 }}>
+            {shown.map((w) => (
+              <WhereLink key={`${w.kind}:${w.doc.id}`} where={w} />
+            ))}
+          </Box>
+          <StepWhat row={row} named={where.length > 0} open={open} onToggle={() => setOpen((o) => !o)} />
         </Box>
-      </Tooltip>
-      <Box component="span" aria-hidden sx={{ display: "inline-flex" }}>
-        {opens ? (
-          <ChevronRightRoundedIcon className="step-open" sx={{ fontSize: 18, color: "text.disabled", transition: "transform 150ms, color 150ms" }} />
-        ) : null}
+        <Box className="step-bar">
+          <StepBar now={now} gain={step.gain} />
+        </Box>
+        <Tooltip title={readinessMove(now, step.gain)}>
+          <Box
+            component="span"
+            className="step-figure"
+            sx={{ fontSize: 16, fontWeight: 700, textAlign: "right", whiteSpace: "nowrap", fontVariantNumeric: "tabular-nums", transition: "color 150ms" }}
+          >
+            {gainText(step.gain)}
+          </Box>
+        </Tooltip>
+        <Box component="span" aria-hidden sx={{ display: "inline-flex" }}>
+          {part ? (
+            <ChevronRightRoundedIcon
+              className={open ? "step-open step-opened" : "step-open"}
+              sx={{ fontSize: 18, color: "text.disabled", transform: open ? "rotate(90deg)" : "none", transition: "transform 150ms, color 150ms" }}
+            />
+          ) : null}
+        </Box>
       </Box>
+      {open && part ? <PartSteps state={state} forRef={forRef} part={part} group={groupOf(step)} now={now} /> : null}
+    </Box>
+  );
+}
+
+/*
+ * A rolled-up row's steps, opened under it: its part's steps of the row's
+ * kind, one level down, each adding what it adds to what `forRef` names, so
+ * they read the same as the row. Only the part goes to the server, whose
+ * `/status?in=` keeps every figure that of `forRef`.
+ */
+function PartSteps({ state, forRef, part, group, now }: { state: DocqetState; forRef: string | null; part: Where; group: StepGroup; now: number }) {
+  const read = useStatusFor(state, forRef, undefined, `${part.kind}:${part.doc.id}`);
+  const readiness = read.data?.readiness;
+  const rows = readiness ? rowsOf(state, readiness).filter((r) => groupOf(r.step) === group) : [];
+  return (
+    <Box sx={{ ml: { xs: 1, md: 2 }, pl: { xs: 1.5, md: 2 }, mb: 1, borderLeft: 1, borderColor: "divider" }}>
+      {!readiness ? (
+        <ReadFallback read={read} what={`${part.doc.name}’s steps`} skeleton={<Skeleton variant="rounded" height={44} />} />
+      ) : rows.length ? (
+        <Rows state={state} rows={rows} now={now} here={part.doc} forRef={forRef} />
+      ) : (
+        <Box component="p" sx={{ m: 0, py: 1, fontSize: 13, color: "text.secondary" }}>
+          Nothing in it would raise readiness now.
+        </Box>
+      )}
     </Box>
   );
 }
@@ -558,14 +625,49 @@ function Quarters() {
   );
 }
 
-/* One kind's steps, most first, those adding under 1% folded, or, with `limit`, the first few. */
-function GroupSection({ group, rows, now, here, limit }: { group: StepGroup; rows: Row[]; now: number; here?: Doc; limit?: number }) {
+/* Rows of steps, most first, those adding under 1% folded away when bigger ones show. */
+function Rows({ state, rows, now, here, forRef }: { state: DocqetState; rows: Row[]; now: number; here?: Doc; forRef: string | null }) {
+  const big = rows.filter((r) => r.step.gain >= 1);
+  const shown = big.length ? big : rows;
+  const rest = big.length ? rows.filter((r) => r.step.gain < 1) : [];
+  const row = (r: Row) => <StepRow key={keyOf(r.step)} state={state} row={r} now={now} here={here} forRef={forRef} />;
+  return (
+    <>
+      <Box component="ul" sx={{ m: 0, p: 0, listStyle: "none" }}>
+        {shown.map(row)}
+      </Box>
+      {rest.length ? (
+        <Box component="details" sx={{ borderTop: 1, borderColor: "divider", py: 0.75 }}>
+          <Box component="summary" sx={{ cursor: "pointer", fontSize: 12.5, color: "text.secondary", py: 0.5 }}>
+            {plural(rest.length, "smaller step", "smaller steps")}, under 1% each
+          </Box>
+          <Box component="ul" sx={{ m: 0, p: 0, listStyle: "none" }}>
+            {rest.map(row)}
+          </Box>
+        </Box>
+      ) : null}
+    </>
+  );
+}
+
+/* One kind's steps, under its name and how many there are. */
+function GroupSection({
+  state,
+  group,
+  rows,
+  now,
+  here,
+  forRef,
+}: {
+  state: DocqetState;
+  group: StepGroup;
+  rows: Row[];
+  now: number;
+  here?: Doc;
+  forRef: string | null;
+}) {
   const { title, one, many } = GROUPS[group];
   const count = rows.reduce((n, r) => n + countOf(r.step), 0);
-  const big = rows.filter((r) => r.step.gain >= 1);
-  const shown = limit ? rows.slice(0, limit) : big.length ? big : rows;
-  const rest = limit ? [] : big.length ? rows.filter((r) => r.step.gain < 1) : [];
-  const more = limit ? rows.length - shown.length : 0;
   return (
     <Box
       component="section"
@@ -596,28 +698,7 @@ function GroupSection({ group, rows, now, here, limit }: { group: StepGroup; row
           <Quarters />
         </Box>
       </Box>
-      <Box component="ul" sx={{ m: 0, p: 0, listStyle: "none" }}>
-        {shown.map((r) => (
-          <StepRow key={keyOf(r.step)} row={r} now={now} here={here} />
-        ))}
-      </Box>
-      {rest.length ? (
-        <Box component="details" sx={{ borderTop: 1, borderColor: "divider", py: 0.75 }}>
-          <Box component="summary" sx={{ cursor: "pointer", fontSize: 12.5, color: "text.secondary", py: 0.5 }}>
-            {plural(rest.length, "smaller step", "smaller steps")}, under 1% each
-          </Box>
-          <Box component="ul" sx={{ m: 0, p: 0, listStyle: "none" }}>
-            {rest.map((r) => (
-              <StepRow key={keyOf(r.step)} row={r} now={now} here={here} />
-            ))}
-          </Box>
-        </Box>
-      ) : null}
-      {more > 0 ? (
-        <Box sx={{ borderTop: 1, borderColor: "divider", py: 1, fontSize: 12.5, color: "text.secondary" }}>
-          {plural(more, "more", "more")}, each adding less
-        </Box>
-      ) : null}
+      <Rows state={state} rows={rows} now={now} here={here} forRef={forRef} />
     </Box>
   );
 }
@@ -625,27 +706,12 @@ function GroupSection({ group, rows, now, here, limit }: { group: StepGroup; row
 /*
  * A readiness's steps, by kind, each kind's section ordered by the most
  * its biggest step adds. `forRef` is what the readiness is of, as a
- * reference, or null for everything showing, so a rolled-up row opens its
- * part within it, after `trail`, the parts opened to get here; `here` is
- * the doc a page is about, which a row needn't name. With `limit`, each kind
- * shows its first few. With none, a line saying so, and never that anything
- * is done.
+ * reference, or null for everything showing, so a rolled-up row's steps,
+ * opened under it, add what they add to that; `here` is the doc a page is
+ * about, which a row needn't name. With none, a line saying so, and never
+ * that anything is done.
  */
-export function StepSections({
-  state,
-  readiness,
-  forRef,
-  trail,
-  here,
-  limit,
-}: {
-  state: DocqetState;
-  readiness: Readiness;
-  forRef: string | null;
-  trail?: string[];
-  here?: Doc;
-  limit?: number;
-}) {
+export function StepSections({ state, readiness, forRef, here }: { state: DocqetState; readiness: Readiness; forRef: string | null; here?: Doc }) {
   const lineSx: SystemStyleObject<Theme> = { m: 0, fontSize: 13.5, color: "text.secondary" };
   if (readiness.percent === null)
     return (
@@ -653,7 +719,7 @@ export function StepSections({
         Nothing started yet, so there&rsquo;s no readiness to raise.
       </Box>
     );
-  const rows = rowsOf(state, readiness, forRef, trail);
+  const rows = rowsOf(state, readiness);
   if (!rows.length)
     return (
       <Box component="p" sx={lineSx}>
@@ -667,7 +733,7 @@ export function StepSections({
   return (
     <Box sx={listSx}>
       {groups.map((g) => (
-        <GroupSection key={g.group} group={g.group} rows={g.rows} now={readiness.percent!} here={here} limit={limit} />
+        <GroupSection key={g.group} state={state} group={g.group} rows={g.rows} now={readiness.percent!} here={here} forRef={forRef} />
       ))}
     </Box>
   );
@@ -701,8 +767,8 @@ const compactRowSx: SystemStyleObject<Theme> = {
 };
 
 /* What a compact row is about, where it leads, the level a promotion would reach, and the rest, in words, for when it's pointed at. */
-function compactWhat(row: Row, here?: Doc): { name: ReactNode; href: string | null; to: Level | null; more: string } {
-  const { step: s, where, opens } = row;
+function compactWhat(row: Row, opens: string | null, here?: Doc): { name: ReactNode; href: string | null; to: Level | null; more: string } {
+  const { step: s, where } = row;
   const shown = where.filter((w) => w.doc !== here);
   const on = shown.length ? `on ${shown.map((w) => w.doc.name).join(", ")}` : null;
   const band = s.band ? `reaches ${s.band.name}` : null;
@@ -740,10 +806,10 @@ function compactWhat(row: Row, here?: Doc): { name: ReactNode; href: string | nu
   return { name: of?.name ?? "", href: opens, to: null, more: more([each, band]) };
 }
 
-function CompactStepRow({ row, now, here }: { row: Row; now: number; here?: Doc }) {
+function CompactStepRow({ row, now, here, opens }: { row: Row; now: number; here?: Doc; opens: string | null }) {
   const { step } = row;
   const to = Math.min(now + step.gain, 100);
-  const what = compactWhat(row, here);
+  const what = compactWhat(row, opens, here);
   const nameSx: SystemStyleObject<Theme> = {
     minWidth: 0,
     fontSize: 13.5,
@@ -764,10 +830,7 @@ function CompactStepRow({ row, now, here }: { row: Row; now: number; here?: Doc 
               href={what.href}
               sx={{
                 ...nameSx,
-                /* The whole row opens it. */
-                "&::after": { content: '""', position: "absolute", inset: 0, borderRadius: "6px" },
-                "&:focus-visible": { outline: "none" },
-                "&:focus-visible::after": { outline: "2px solid", outlineColor: "primary.main", outlineOffset: -2 },
+                ...coverSx,
               }}
             >
               {what.name}
@@ -801,7 +864,7 @@ function CompactStepRow({ row, now, here }: { row: Row; now: number; here?: Doc 
         </Box>
       </Tooltip>
       <Box component="span" aria-hidden sx={{ display: "inline-flex" }}>
-        {row.opens ? (
+        {row.part && opens ? (
           <ChevronRightRoundedIcon className="step-open" sx={{ fontSize: 18, color: "text.disabled", transition: "transform 150ms, color 150ms" }} />
         ) : null}
       </Box>
@@ -812,21 +875,22 @@ function CompactStepRow({ row, now, here }: { row: Row; now: number; here?: Doc 
 /*
  * The few biggest steps, rolled up as everywhere else, for a narrow space
  * such as the map's peek, most first, whatever their kind, each row as
- * CompactStepRow draws it. `forRef` and `here` as for StepSections. Its page
- * lists them all, by kind. With none, a line saying so, and never that
- * anything is done.
+ * CompactStepRow draws it. `here` as for StepSections. Its page lists them
+ * all, by kind, and `opens` is where, which a rolled-up row leads to, to be
+ * opened there. With none, a line saying so, and never that anything is
+ * done.
  */
 export function StepRows({
   state,
   readiness,
-  forRef,
   here,
+  opens,
   limit = 3,
 }: {
   state: DocqetState;
   readiness: Readiness;
-  forRef: string | null;
   here?: Doc;
+  opens: string;
   limit?: number;
 }) {
   const lineSx: SystemStyleObject<Theme> = { m: 0, fontSize: 13, color: "text.secondary" };
@@ -836,7 +900,7 @@ export function StepRows({
         Nothing started yet, so there&rsquo;s no readiness to raise.
       </Box>
     );
-  const rows = rowsOf(state, readiness, forRef).slice(0, limit);
+  const rows = rowsOf(state, readiness).slice(0, limit);
   if (!rows.length)
     return (
       <Box component="p" sx={lineSx}>
@@ -846,7 +910,7 @@ export function StepRows({
   return (
     <Box component="ul" sx={{ m: 0, p: 0, listStyle: "none", display: "flex", flexDirection: "column", fontSize: 13.5 }}>
       {rows.map((r) => (
-        <CompactStepRow key={keyOf(r.step)} row={r} now={readiness.percent!} here={here} />
+        <CompactStepRow key={keyOf(r.step)} row={r} now={readiness.percent!} here={here} opens={opens} />
       ))}
     </Box>
   );

@@ -290,7 +290,7 @@ function SectionList({
       </Box>
     ) : null;
 
-  if (x.steps) return <StepRows state={state} readiness={x.steps} forRef={`${at.kind}:${at.id}`} here={peekDoc(state, at)} limit={PEEK_ROWS} />;
+  if (x.steps) return <StepRows state={state} readiness={x.steps} here={peekDoc(state, at)} opens={page(x.tab)} limit={PEEK_ROWS} />;
   if (x.problems)
     return (
       <>

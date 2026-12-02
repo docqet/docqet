@@ -6,7 +6,6 @@ import HubOutlinedIcon from "@mui/icons-material/HubOutlined";
 import InsightsOutlinedIcon from "@mui/icons-material/InsightsOutlined";
 import RuleRoundedIcon from "@mui/icons-material/RuleRounded";
 import StairsRoundedIcon from "@mui/icons-material/StairsRounded";
-import TrendingUpRoundedIcon from "@mui/icons-material/TrendingUpRounded";
 import WarningAmberRoundedIcon from "@mui/icons-material/WarningAmberRounded";
 import WidgetsOutlinedIcon from "@mui/icons-material/WidgetsOutlined";
 import { ConceptIcon } from "../Concepts";
@@ -24,7 +23,6 @@ import type { Section } from "../../routes";
 export const SECTION_ICONS: Record<Section, ReactNode> = {
   overview: <InsightsOutlinedIcon />,
   map: <HubOutlinedIcon />,
-  steps: <TrendingUpRoundedIcon />,
   findings: <WarningAmberRoundedIcon />,
   personas: <PersonaIcon size={20} />,
   problems: <ProblemIcon size={20} />,

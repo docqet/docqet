@@ -25,7 +25,8 @@ export default function GapsPage({ state }: { state: DocqetState }) {
       lede={
         <>
           Everything written down as missing, product or technical, riskiest first: what&rsquo;s at stake in leaving each open, and what it&rsquo;s on. Which to
-          close first is under <a href={sectionHref("steps")}>Steps</a>; what&rsquo;s still to decide is under <a href={sectionHref("decisions")}>Decisions</a>.
+          close first is under the overview&rsquo;s <a href={`${sectionHref("overview")}#steps`}>Steps</a>; what&rsquo;s still to decide is under{" "}
+          <a href={sectionHref("decisions")}>Decisions</a>.
         </>
       }
       cards={[
