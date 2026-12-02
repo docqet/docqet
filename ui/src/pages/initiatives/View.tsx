@@ -97,7 +97,7 @@ export function InitiativePage({ initiative, route, ...go }: DocPageProps & { in
           <StepsTab state={state} readiness={readiness} forRef={`initiative:${initiative.id}`} />
         ) : tab === "capabilities" ? (
           capabilities.length ? (
-            <CapabilityTable state={state} capabilities={capabilities} features initiative={initiative.id} />
+            <CapabilityTable state={state} capabilities={capabilities} features />
           ) : (
             <Empty>None of its capabilities is in the scope showing.</Empty>
           )

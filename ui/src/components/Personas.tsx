@@ -6,7 +6,6 @@ import type { SystemStyleObject } from "@mui/system";
 import { Grip } from "./Grip";
 import { ReadinessMark } from "./Readiness";
 import type { ReactNode } from "react";
-import { InitiativeTags } from "./Initiatives";
 import type { ExploreKind } from "./names";
 import { useStatusFor } from "../model";
 import { startedOf, type DocqetState, type Feature, type Persona, type Pick, type Target } from "../state";
@@ -115,12 +114,7 @@ export function PersonaRow({ state, persona: p, feature, onOpen }: { state: Docq
   /* Beside the row's button rather than in it, so its popover and a retry are their own to focus and press. */
   return (
     <Box component="li" sx={{ display: "flex", alignItems: "center", gap: 1, "& > button": { flex: 1, minWidth: 0 } }}>
-      <Row
-        icon={<PersonaAvatar persona={p} size={28} />}
-        {...rowName(p)}
-        tags={<InitiativeTags state={state} ids={p.initiatives} plain />}
-        onClick={() => onOpen("persona", p.id)}
-      />
+      <Row icon={<PersonaAvatar persona={p} size={28} />} {...rowName(p)} onClick={() => onOpen("persona", p.id)} />
       {!feature ? null : readiness ? (
         startedOf(readiness) ? (
           <ReadinessMark readiness={readiness} of={`${feature.name}'s readiness for ${personaNameAndRole(p).name}`} />
@@ -157,8 +151,8 @@ export const rowSx: SystemStyleObject<Theme> = {
   "&:disabled": { cursor: "default" },
 };
 
-/* What a row says: its icon, then its name, with a line under it and what it's part of. */
-export function RowBody({ icon, name, summary, tags }: { icon: ReactNode; name: string; summary?: ReactNode; tags?: ReactNode }) {
+/* What a row says: its icon, then its name, with a line under it. */
+export function RowBody({ icon, name, summary }: { icon: ReactNode; name: string; summary?: ReactNode }) {
   return (
     <>
       <Box component="span" sx={{ alignSelf: "flex-start", mt: "2px", display: "inline-flex" }}>
@@ -173,7 +167,6 @@ export function RowBody({ icon, name, summary, tags }: { icon: ReactNode; name: 
             {summary}
           </Box>
         ) : null}
-        {tags}
       </Box>
     </>
   );
@@ -183,21 +176,18 @@ export function Row({
   icon,
   name,
   summary,
-  tags,
   onClick,
   children,
 }: {
   icon: ReactNode;
   name: string;
   summary?: ReactNode;
-  /* What it's part of, such as its initiatives, under its name. */
-  tags?: ReactNode;
   onClick: () => void;
   children?: ReactNode;
 }) {
   return (
     <Box component="button" type="button" onClick={onClick} sx={rowSx}>
-      <RowBody icon={icon} name={name} summary={summary} tags={tags} />
+      <RowBody icon={icon} name={name} summary={summary} />
       {children}
     </Box>
   );

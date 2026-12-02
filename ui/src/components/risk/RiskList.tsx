@@ -13,7 +13,6 @@ import type { ListColumn, ListFilter, ListGroup, ListItem, ListOrder, RowContext
 import type { SpreadPart } from "../list/ListPage";
 import { listHref } from "../list/controls";
 import { decisionHref } from "../Fields";
-import { GapInitiatives } from "./GapRows";
 import { docHref } from "../../routes";
 import {
   IMPACTS,
@@ -75,8 +74,6 @@ export type RiskRow = {
   tip: string;
   /* What a search matches. */
   text: string;
-  /* Anything to show beside what it's on, such as a gap's initiatives. */
-  aside?: ReactNode;
 };
 
 /* What a list is of, in words, and what its impact means. */
@@ -337,7 +334,6 @@ export function riskColumns(state: DocqetState, of: RiskListOf): ListColumn<Risk
       cell: (r, at) => (
         <Box component="span" sx={{ display: "block", maxWidth: 220, overflow: "hidden", whiteSpace: "nowrap", textOverflow: "ellipsis", fontSize: 12.5 }}>
           <OnLinks state={state} on={r.subjects.filter((ref) => ref !== at.here)} quiet />
-          {r.aside}
         </Box>
       ),
     },
@@ -393,7 +389,6 @@ export function gapRows(state: DocqetState, gaps: Gap[]): RiskRow[] {
         href: docHref("gap", gap.id),
         tip: plainText(gap.description),
         text: `${gap.name} ${gap.id} ${plainText(gap.description)} ${onNames(state, gap)}`,
-        aside: <GapInitiatives state={state} gap={gap} />,
       };
     })
     .sort(byRisk);

@@ -36,7 +36,6 @@ import {
   type Gap,
   type Level,
 } from "../../state";
-import { GapInitiatives } from "../../components/risk/GapRows";
 
 /* What isn't there yet, said quietly: "Nothing started", "No capabilities". */
 const faintSx: SystemStyleObject<Theme> = { color: "text.disabled", fontWeight: 500, fontSize: 13 };
@@ -417,8 +416,7 @@ function GapOn({ state, gap }: { state: DocqetState; gap: Gap }) {
 
 /*
  * One of the riskiest gaps: its risk, opening how it's worked out, what it
- * says, linking to its page, and what it's on, with its initiatives under
- * that. On a phone the three stack rather than squeeze.
+ * says, linking to its page, and what it's on. On a phone the three stack rather than squeeze.
  */
 function GapRow({ state, gap }: { state: DocqetState; gap: Gap }) {
   const risk = gap.risk;
@@ -453,9 +451,8 @@ function GapRow({ state, gap }: { state: DocqetState; gap: Gap }) {
       >
         <InlineMarkdown text={gap.name} />
       </Box>
-      <Box component="span" sx={{ minWidth: 0, textAlign: "right", "& .initiative-tags": { justifyContent: "flex-end" } }}>
+      <Box component="span" sx={{ minWidth: 0, textAlign: "right" }}>
         <GapOn state={state} gap={gap} />
-        <GapInitiatives state={state} gap={gap} />
       </Box>
     </Box>
   );

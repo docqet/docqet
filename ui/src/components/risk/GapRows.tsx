@@ -6,9 +6,8 @@ import { LeftMark, gapKind } from "../left/LeftMark";
 import Tooltip from "@mui/material/Tooltip";
 import { docHref } from "../../routes";
 import { OnLinks, SubjectLink } from "../SubjectLink";
-import { VERDICTS, capabilitiesById, onOf, type Doc, type DocqetState, type Gap, type Risk, type RiskAcross, type TechnicalDoc } from "../../state";
+import { VERDICTS, type Doc, type DocqetState, type Gap, type Risk, type RiskAcross, type TechnicalDoc } from "../../state";
 import { GapRiskMark, RiskBars, RiskScore, VERDICT_NAMES, riskScoreSx } from "./RiskScore";
-import { InitiativeTags } from "../Initiatives";
 import { Count } from "../shell/layout";
 
 export type GapRow = { gap: Gap; on?: TechnicalDoc };
@@ -173,20 +172,9 @@ function GapLine({ state, row, risk, here, flat = false }: { state: DocqetState;
         ) : (
           <OnLinks state={state} on={gap.on} here={here} quiet />
         )}
-        <GapInitiatives state={state} gap={gap} />
       </Box>
     </Box>
   );
-}
-
-/* The initiatives the capabilities a product gap is on are part of, at the right under what it's on. A technical gap shows on too many capabilities to say. */
-export function GapInitiatives({ state, gap }: { state: DocqetState; gap: Gap }) {
-  const capabilities = capabilitiesById(
-    state,
-    onOf(gap).flatMap(({ type, id }) => (type === "capability" ? [id] : [])),
-  );
-  const ids = [...new Set(capabilities.flatMap((c) => c.initiatives))];
-  return ids.length ? <InitiativeTags state={state} ids={ids} block end /> : null;
 }
 
 /*

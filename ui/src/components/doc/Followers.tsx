@@ -7,7 +7,6 @@ import { RULE_STANDING_LABELS } from "../names";
 import { CapabilityStability } from "../CapabilityLabel";
 import { Excerpt } from "../markdown/Markdown";
 import { StandingMark } from "../standing/StandingMark";
-import { InitiativeTags } from "../Initiatives";
 import { docHref } from "../../routes";
 import { Empty, Section } from "../shell/layout";
 import { byFeature, gapsById, type Capability, type DocqetState, type Evidence, type RuleStanding } from "../../state";
@@ -87,7 +86,6 @@ function Follower({ state, followed, capability }: { state: DocqetState; followe
             {capability.name}
           </Box>
           <CapabilityStability level={capability.stability} name={capability.name} />
-          <InitiativeTags state={state} ids={capability.initiatives} />
         </Box>
         <Box component="span" sx={rowNoteSx}>
           {RULE_STANDING_LABELS[standing]}

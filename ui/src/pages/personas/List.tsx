@@ -4,7 +4,6 @@ import { ReadinessMark, readinessLabel } from "../../components/Readiness";
 import { docHref, type Route } from "../../routes";
 import { find, gapsById, type DocqetState, type Persona } from "../../state";
 import { NameLink, Num } from "../../components/indexParts";
-import { InitiativeTags } from "../../components/Initiatives";
 import { Listing, type ListColumn } from "../../components/list/Listing";
 import { CountStat, FirstStat, ListPage, SpreadStat } from "../../components/list/ListPage";
 import { listHref } from "../../components/list/controls";
@@ -84,15 +83,7 @@ function columns(state: DocqetState): ListColumn<Persona>[] {
       term: "persona",
       cell: (p) => {
         const { name, role } = personaNameAndRole(p);
-        return (
-          <NameLink
-            href={docHref("persona", p.id)}
-            mark={<PersonaAvatar persona={p} size={28} />}
-            name={name}
-            note={role}
-            under={<InitiativeTags state={state} ids={p.initiatives} block />}
-          />
-        );
+        return <NameLink href={docHref("persona", p.id)} mark={<PersonaAvatar persona={p} size={28} />} name={name} note={role} />;
       },
     },
     {

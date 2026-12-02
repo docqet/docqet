@@ -26,7 +26,6 @@ import {
   areaCapabilities,
   find,
   pickList,
-  type Capability,
   type DocqetState,
   type Gap,
   type Pick,
@@ -36,7 +35,6 @@ import {
   isExposed,
 } from "../../../state";
 import { gapsAcross } from "../../../model";
-import { InitiativeTags, initiativesOf } from "../../../components/Initiatives";
 import { panelSx } from "./Canvas";
 import { COLORINGS, type Coloring } from "./coloring";
 
@@ -61,10 +59,8 @@ type Figure = { label: string; value: ReactNode; tab: string };
  * the steps that would make it more ready, most first: `readiness`, whose
  * maturity, as `mark` draws it, and exposure stand beside it. A concept has
  * no readiness, so it has the gaps that say a rule about it doesn't hold yet
- * instead, riskiest first: `risk`. `within`: its capabilities, for the
- * initiatives they're part of.
+ * instead, riskiest first: `risk`.
  */
-/* `initiatives`: those it says it's part of; left out, those its capabilities (`within`) are part of. */
 type Summary = {
   name: string;
   picture?: ReactNode;
@@ -74,8 +70,6 @@ type Summary = {
   figures: Figure[];
   readiness?: Readiness;
   risk?: RiskAcross<Gap>;
-  within?: Capability[];
-  initiatives?: string[];
   /* A persona's problems: why what serves them is built. */
   problems?: Problem[];
 };
@@ -93,7 +87,6 @@ function summarize(state: DocqetState, at: Pick): Summary | null {
     const held = rules.filter((id) => c.ruleStandings[id] !== "gap").length + constraints.filter((id) => c.constraintStandings[id] !== "gap").length;
     return {
       name: c.name,
-      initiatives: c.initiatives,
       mark: <LevelStanding level={c.stability ?? DRAFT.id} of={c.name} />,
       figures: [
         { label: "Steps", value: stepCount(c.readiness), tab: "steps" },
@@ -101,7 +94,6 @@ function summarize(state: DocqetState, at: Pick): Summary | null {
         { label: "Personas served", value: c.personas.filter((id) => find(state.personas, id)).length, tab: "about" },
       ],
       readiness: c.readiness,
-      within: [c],
     };
   }
   if (at.kind === "feature") {
@@ -117,7 +109,6 @@ function summarize(state: DocqetState, at: Pick): Summary | null {
         { label: "Personas served", value: new Set(capabilities.flatMap((c) => c.personas)).size, tab: "personas" },
       ],
       readiness: f.readiness,
-      within: capabilities,
     };
   }
   if (at.kind === "area") {
@@ -141,7 +132,6 @@ function summarize(state: DocqetState, at: Pick): Summary | null {
         { label: "Steps", value: stepCount(d.readiness), tab: "steps" },
       ],
       readiness: d.readiness,
-      within: capabilities,
     };
   }
   if (at.kind === "concept") {
@@ -168,7 +158,6 @@ function summarize(state: DocqetState, at: Pick): Summary | null {
     name,
     role,
     picture: <PersonaAvatar persona={p} size={40} />,
-    initiatives: p.initiatives,
     problems: p.problems.flatMap((id) => find(state.problems, id) ?? []),
     mark: <Maturity value={p.maturity} subject="persona" of="nothing that serves them has a level" spread={capabilities.map((c) => c.stability)} />,
     figures: [
@@ -177,7 +166,6 @@ function summarize(state: DocqetState, at: Pick): Summary | null {
       { label: "Steps", value: stepCount(p.readiness), tab: "steps" },
     ],
     readiness: p.readiness,
-    within: capabilities,
   };
 }
 
@@ -261,7 +249,6 @@ export default function Peek({
           {s.role ? <Box sx={{ mt: "2px", fontSize: 13, color: "text.secondary" }}>{s.role}</Box> : null}
         </div>
       </Box>
-      <InitiativeTags state={state} ids={s.initiatives ?? initiativesOf(state, s.within ?? [])} block />
       {readiness ? (
         <Standing
           coloring={coloring}

@@ -15,7 +15,6 @@ import { ConstraintIcon, ProblemIcon } from "../names";
 import { PersonaAvatar, personaNameAndRole } from "../Personas";
 import { ProjectIcon } from "../shell/ProductPicker";
 import { InitiativeIcon } from "../shell/Scope";
-import { InitiativeTags } from "../Initiatives";
 import {
   contradictionsOf,
   pageHref,
@@ -165,7 +164,6 @@ export function DocHeader({
   title = doc.name,
   kindNote,
   trail,
-  initiatives = [],
   marks,
   lede,
   stats,
@@ -176,8 +174,6 @@ export function DocHeader({
   title?: ReactNode;
   kindNote?: ReactNode;
   trail?: ReactNode;
-  /* The initiatives it's part of, its own or its capabilities', as tags at the end of the trail. */
-  initiatives?: string[];
   marks?: ReactNode;
   /* What it is in a sentence, for a doc with no description of its own, such as a constraint: the start of its body. */
   lede?: ReactNode;
@@ -190,7 +186,7 @@ export function DocHeader({
     <>
       <PageHeader
         trail={
-          trail || project || initiatives.length ? (
+          trail || project ? (
             <>
               {trail}
               {trail && project ? (
@@ -199,7 +195,6 @@ export function DocHeader({
                 </Box>
               ) : null}
               {project ? <Crumb icon={<ProjectIcon size={14} />}>{project}</Crumb> : null}
-              <InitiativeTags state={state} ids={initiatives} />
             </>
           ) : undefined
         }

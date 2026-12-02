@@ -21,7 +21,6 @@ import {
 } from "../../state";
 import { StepsFigure, STEPS_TAB, bestStep } from "../../components/steps/Steps";
 import { DocLink, LevelMark, PersonaFaces, byName, ellipsisSx, whereSx } from "../../components/indexParts";
-import { InitiativeTags, initiativesOf } from "../../components/Initiatives";
 import { Listing, type ListColumn, type ListGroup, type ListOrder } from "../../components/list/Listing";
 import { CountStat, ListPage, SpreadStat } from "../../components/list/ListPage";
 import { listHref } from "../../components/list/controls";
@@ -127,7 +126,6 @@ function columns(state: DocqetState): ListColumn<Capability>[] {
       cell: (c, at) => (
         <Box component="span" sx={{ display: "flex", alignItems: "baseline", gap: 1.25, minWidth: 0, overflow: "hidden" }}>
           <DocLink kind="capability" id={c.id} name={c.name} sx={{ alignSelf: "center" }} />
-          <InitiativeTags state={state} ids={c.initiatives} />
           {at.here ? null : (
             <Box component="span" sx={{ ...whereSx, ...ellipsisSx }}>
               {whereIs(state, c)}
@@ -178,12 +176,7 @@ function featureGroup(state: DocqetState, feature: Feature, rows: Capability[]):
   const levels = capabilities.map((c) => c.stability);
   return {
     key: `feature:${feature.id}`,
-    head: (
-      <>
-        <DocLink kind="feature" id={feature.id} name={feature.name} />
-        <InitiativeTags state={state} ids={initiativesOf(state, capabilities)} />
-      </>
-    ),
+    head: <DocLink kind="feature" id={feature.id} name={feature.name} />,
     cells: bandCells(feature, "feature", levels.filter(Boolean).length, levels),
     rows: rows.filter((c) => c.feature === feature.id).sort(byName),
     empty: "No capabilities yet.",

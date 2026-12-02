@@ -10,7 +10,6 @@ import type { SystemStyleObject } from "@mui/system";
 import { Excerpt } from "../markdown/Markdown";
 import { Term } from "../term/Term";
 import { StepsFigure, STEPS_TAB, bestStep } from "../steps/Steps";
-import { InitiativeTags } from "../Initiatives";
 import { find, type Capability, type DocqetState } from "../../state";
 import { docHref } from "../../routes";
 import { Empty } from "../shell/layout";
@@ -43,22 +42,19 @@ export const leastReadyFirst = (capabilities: Capability[]) =>
  * ready it is, its steps, what would make it more ready, opening that tab of
  * its page, and who it serves. On a phone, who it serves is left out. With
  * `features`, each names its feature, for a list that spans several, least
- * ready first; `initiative` is the page's own, whose tag would only repeat
- * it.
+ * ready first.
  */
 export function CapabilityTable({
   state,
   capabilities: given,
   compact = false,
   features = false,
-  initiative,
 }: {
   state: DocqetState;
   capabilities: Capability[];
   /* Just each one's level, name and steps, for where it stands. */
   compact?: boolean;
   features?: boolean;
-  initiative?: string;
 }) {
   if (!given.length) return <Empty>None yet.</Empty>;
   const capabilities = features ? leastReadyFirst(given) : given;
@@ -107,7 +103,6 @@ export function CapabilityTable({
               <TableRow key={c.id}>
                 <TableCell sx={{ minWidth: { xs: 120, sm: 240 } }}>
                   <a href={docHref("capability", c.id)}>{c.name}</a>
-                  <InitiativeTags state={state} ids={c.initiatives.filter((i) => i !== initiative)} />
                   {compact ? null : (
                     <Box component="span" sx={cellSubSx}>
                       <Excerpt text={c.description} lines={1} />
