@@ -8,7 +8,7 @@ import { STEPS_TAB, gainText } from "../../components/steps/Steps";
 import { Section, Stat, Tabs, currentTab, type TabDef } from "../../components/shell/layout";
 import { DocView, docGo, lineSx, tabHref } from "../../components/doc/DocPage";
 import { ABOUT_TAB, About, aboutIsEmpty, landingTab } from "../../components/doc/About";
-import { DocBody, RelatedGroup, relatedInitiatives } from "../../components/doc/Related";
+import { DocBody, RelatedGroup, problemsOfCapabilities, relatedInitiatives, relatedProblems } from "../../components/doc/Related";
 import { Missing } from "../../components/doc/Missing";
 import { docHref, type Route } from "../../routes";
 import { affectedBy, byRisk, find, riskScore, type Decision, type DocqetState, type Gap } from "../../state";
@@ -42,6 +42,7 @@ export default function DecisionPage({ state, id, route }: { state: DocqetState;
  * what more it says, its body, and how its risk is worked out, or why it has
  * none. Decisions can't be marked in code, so there's no tab for that.
  * Beside them, always in sight, what it's related to: the docs it's on, the
+ * problems behind them, those the capabilities it bears on solve, the
  * gaps waiting on its answer, the tradeoffs it reopens, the expected
  * outcomes it leaves open, the capabilities it's scored on and their
  * initiatives.
@@ -54,6 +55,8 @@ function DecisionView({ state, decision: d, route }: { state: DocqetState; decis
   const reopened = affected.flatMap((a) => (a.kind === "tradeoff" ? [a.tradeoff] : []));
   const capabilities = rated?.on.length ? rated.on.map((o) => o.capability) : capabilitiesOn(state, d.on);
   const gain = stepFor(capabilities, (s) => s.decision?.id === d.id);
+  /* The problems behind what it's on: those the capabilities it bears on solve, less any it's on itself, which are under On. */
+  const problems = problemsOfCapabilities(state, capabilitiesOn(state, d.on)).filter((p) => !d.on.includes(`problem:${p.id}`));
 
   const tabs: TabDef[] = [ABOUT_TAB, RISK_TAB];
   const landing = landingTab(tabs, aboutIsEmpty("decision", d, go));
@@ -103,6 +106,7 @@ function DecisionView({ state, decision: d, route }: { state: DocqetState; decis
         related={
           <>
             <RelatedGroup label="On" items={relatedOn(state, d.on)} />
+            <RelatedGroup through label="Problems" term="problem" items={relatedProblems(problems)} />
             <RelatedGroup label="Holds up" term="gap" items={relatedGaps(waiting)} />
             <RelatedGroup label="Reopens" term="tradeoff" items={relatedTradeoffs(reopened)} />
             <OutcomeGroup label="Leaves open" affected={affected} />

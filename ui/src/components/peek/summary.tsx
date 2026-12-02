@@ -14,6 +14,7 @@ import { STABILITY_LEVEL_IDS } from "../stability/stability";
 import { stepCount } from "../steps/Steps";
 import type { TermId } from "../term/terms";
 import { gapsAcross } from "../../model";
+import { capabilitiesOn } from "../structure";
 import type { PeekAt } from "../../routes";
 import {
   areaCapabilities,
@@ -739,6 +740,17 @@ function summary(state: DocqetState, at: PeekAt): Summary | null {
         ],
         sections: [
           rowsSection("on", "On", undefined, onRows(state, on)),
+          rowsSection(
+            "problems",
+            "Problems",
+            "problem",
+            problemsRanked(
+              state,
+              capabilitiesOn(state, d.on).flatMap((c) => c.solves),
+            )
+              .filter((p) => !d.on.includes(`problem:${p.id}`))
+              .map((p) => ({ at: { kind: "problem", id: p.id }, after: <ReadyText readiness={p.readiness} /> })),
+          ),
           { ...gapsSection(gaps), label: "Gaps it holds up" },
           { ...rowsSection("tradeoffs", "Tradeoffs it holds up", "tradeoff", rows(tradeoffs)) },
         ],
