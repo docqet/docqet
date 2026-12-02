@@ -251,13 +251,38 @@ function entries(state: DocqetState): (Entry & { projects: string[] })[] {
   ];
 }
 
-/* The title with the first match of each term marked: the search, as one term, since that's what the server matches. */
+/*
+ * The words of a search, as the server compares them: lower case, apostrophes
+ * dropped, and anything else that isn't a letter or digit between words.
+ */
+function searchWords(q: string): string[] {
+  return q
+    .toLowerCase()
+    .replace(/['‘’]/g, "")
+    .split(/[^\p{L}\p{N}]+/u)
+    .filter(Boolean);
+}
+
+/*
+ * The title with the first match of each word marked, ignoring apostrophes as
+ * the server does, so "its" marks "it's".
+ */
 function highlight(title: string, terms: string[]): ReactNode {
-  const lower = title.toLowerCase();
+  /* The title without apostrophes, and where each of its characters is in the title. */
+  let lower = "";
+  const at: number[] = [];
+  for (let i = 0; i < title.length; i++) {
+    if (/['‘’]/.test(title[i])) continue;
+    for (const ch of title[i].toLowerCase()) {
+      lower += ch;
+      at.push(i);
+    }
+  }
+  at.push(title.length);
   const spans: [number, number][] = [];
   for (const term of terms) {
-    const at = lower.indexOf(term);
-    if (at >= 0) spans.push([at, at + term.length]);
+    const i = lower.indexOf(term);
+    if (i >= 0) spans.push([at[i], at[i + term.length - 1] + 1]);
   }
   spans.sort((a, b) => a[0] - b[0]);
   const parts: ReactNode[] = [];
@@ -321,7 +346,7 @@ export default function Search({ state, all, onSelect }: { state: DocqetState; a
   }, [state.showing, q, attempt]);
   const searching = useDelayed(!!q && found?.q !== q);
 
-  const terms = useMemo(() => (q && found ? [found.q.toLowerCase()] : []), [q, found]);
+  const terms = useMemo(() => (q && found ? searchWords(found.q) : []), [q, found]);
   const groups = useMemo(() => {
     if (!q || !found) return [];
     const results = found.results.flatMap((r) => entries.get(`${r.kind}:${r.id}`) ?? []);

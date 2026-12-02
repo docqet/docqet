@@ -3,6 +3,7 @@ package services
 import (
 	"slices"
 	"strings"
+	"unicode"
 
 	"github.com/docqet/docqet/internal/combine"
 	"github.com/docqet/docqet/internal/derive"
@@ -110,14 +111,17 @@ type SearchResult struct {
 }
 
 // Search returns the projects and docs, gaps, tradeoffs and decisions
-// among them, whose text contains q, ignoring case: those whose name matches
-// first, then their description, then their body, each in the product's
-// order. Every project's contribution counts, and a rule's why, a concept's
-// confusions, a tradeoff's drawback and benefit and a decision's question
-// count as body.
+// among them whose text has every word of q, in any order, ignoring case and
+// punctuation: those whose name has them all first, then those whose name and
+// description do, then the rest, each in the product's order. Every project's
+// contribution counts, and a rule's why, a concept's confusions, a tradeoff's
+// drawback and benefit and a decision's question count as body.
 // docqet:implements capability:search-the-docs
 func (v *View) Search(q string) []SearchResult {
-	q = strings.ToLower(q)
+	words := strings.Fields(searchable(q))
+	if len(words) == 0 {
+		return []SearchResult{}
+	}
 	byMatch := map[string][]SearchResult{}
 	add := func(kind string, d combine.Doc) {
 		names, descriptions, bodies := []string{d.Name}, []string{d.Description}, []string{d.Body}
@@ -132,11 +136,15 @@ func (v *View) Search(q string) []SearchResult {
 				bodies = append(bodies, c.Summary)
 			}
 		}
+		// Each match looks at more of the doc than the one before, so words
+		// split between its name and description still find it.
+		var text strings.Builder
 		for _, m := range []struct {
 			match string
 			texts []string
 		}{{MatchName, names}, {MatchDescription, descriptions}, {MatchBody, bodies}} {
-			if slices.ContainsFunc(m.texts, func(t string) bool { return strings.Contains(strings.ToLower(t), q) }) {
+			text.WriteString(" " + searchable(strings.Join(m.texts, " ")))
+			if hasWords(text.String(), words) {
 				byMatch[m.match] = append(byMatch[m.match], SearchResult{Kind: kind, ID: d.ID, Name: d.Name, Description: d.Description, Match: m.match})
 				return
 			}
@@ -199,4 +207,31 @@ func (v *View) Search(q string) []SearchResult {
 		out = append(out, byMatch[m]...)
 	}
 	return out
+}
+
+// searchable is s as search compares it: lower case, with apostrophes
+// dropped, so "it's" and "its" are the same word, and any other character
+// that isn't a letter or digit a space between words.
+func searchable(s string) string {
+	return strings.Map(func(r rune) rune {
+		switch {
+		case r == '\'' || r == '’' || r == '‘':
+			return -1
+		case unicode.IsLetter(r) || unicode.IsDigit(r):
+			return unicode.ToLower(r)
+		default:
+			return ' '
+		}
+	}, s)
+}
+
+// hasWords reports whether text, already searchable, contains every one of
+// words, each anywhere in it, so a word part-typed still matches.
+func hasWords(text string, words []string) bool {
+	for _, w := range words {
+		if !strings.Contains(text, w) {
+			return false
+		}
+	}
+	return true
 }

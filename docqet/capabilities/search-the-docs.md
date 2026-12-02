@@ -12,6 +12,10 @@ included-in: [initiative:mvp]
 uses: [concept:doc, concept:product]
 ---
 
+A search finds a doc with every word searched for somewhere in it, in any
+order, ignoring case and punctuation, so "what its for" finds "What it's for
+is repeated". A word part-typed still matches.
+
 Every project's contribution to a doc counts. A rule's why, a concept's
 confusions, a tradeoff's benefit and drawback and a decision's question are
 searched with the rest of its text. Searching within one list, such as the
