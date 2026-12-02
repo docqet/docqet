@@ -1,9 +1,10 @@
-import { type ReactNode } from "react";
+import { useRef, type ReactNode } from "react";
 import Box from "@mui/material/Box";
 import type { Theme } from "@mui/material/styles";
 import type { SystemStyleObject } from "@mui/system";
 import { Facets, facets } from "../Fields";
-import { Body } from "../markdown/Markdown";
+import { Contents, WIDE } from "../markdown/Contents";
+import { Body, headingCount, type From } from "../markdown/Markdown";
 import { ProjectIcon } from "../shell/ProductPicker";
 import { projectName, type Contribution, type Doc, type DocqetState } from "../../state";
 import { Empty } from "../shell/layout";
@@ -37,6 +38,8 @@ const sourceSx: SystemStyleObject<Theme> = {
     "& h3": { fontSize: "1.25em", fontWeight: 700 },
     "& h4": { fontSize: "1.1em" },
     "& li + li": { mt: 0.75 },
+    /* A heading scrolled to from Contents sits a little below the top, not against it. */
+    "& :is(h3, h4, h5, h6)[id]": { scrollMarginTop: 16 },
   },
 };
 
@@ -65,16 +68,43 @@ export const hasBody = (doc: Doc) => doc.from.some((f) => f.body.trim());
 /* On a tab of its own, a body is shown nearly whole: only a very long one is cut short. */
 export const BODY_LIMIT = 2400;
 
-/* A doc's body, as written, or each source's, side by side, where several wrote one. */
+/* A body with at least this many headings is outlined beside it. */
+const OUTLINED = 2;
+
+/*
+ * One body, outlined in Contents beside it when it has headings enough to
+ * find your way by. Outlined, it's shown whole, since Contents is how a long
+ * one is read, and its headings are anchored, so a section has an address.
+ */
+function OneBody({ from, go }: { from: From; go: DocGo }) {
+  const body = useRef<HTMLDivElement>(null);
+  if (headingCount(from.body) < OUTLINED)
+    return (
+      <Box sx={[sourceSx, { maxWidth: 820 }]}>
+        <Body from={from} go={go} limit={BODY_LIMIT} />
+      </Box>
+    );
+  return (
+    <Box sx={{ containerType: "inline-size" }}>
+      <Box sx={{ display: "grid", gap: 2, [WIDE]: { gridTemplateColumns: "minmax(0, 1fr) 200px", gap: 4 } }}>
+        <Box ref={body} sx={sourceSx}>
+          <Body from={from} go={go} limit={Infinity} anchors />
+        </Box>
+        <Contents body={body} />
+      </Box>
+    </Box>
+  );
+}
+
+/*
+ * A doc's body, as written, or each source's, side by side, where several
+ * wrote one. Side by side, they aren't outlined: there's no room for
+ * Contents beside each, and their headings could share ids.
+ */
 export function Bodies({ doc, ...go }: DocGo & { doc: Doc }) {
   const written = doc.from.filter((f) => f.body.trim());
   if (!written.length) return null;
-  if (written.length === 1)
-    return (
-      <Box sx={[sourceSx, { maxWidth: 820 }]}>
-        <Body from={written[0]} go={go} limit={BODY_LIMIT} />
-      </Box>
-    );
+  if (written.length === 1) return <OneBody from={written[0]} go={go} />;
   return (
     <Box sx={sourcesSx}>
       {written.map((f, i) => (

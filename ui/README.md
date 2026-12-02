@@ -97,7 +97,16 @@ doesn't repeat it. The rail is at least as tall as the tabs beside it, and
 a long one stops at the bottom of the window and scrolls inside rather
 than making the page scroll, unless the tabs are taller still.
 Last, its tabs. The first is always About: what it is, its fields and body,
-or that nothing more is written than its name and sentence. A page lands
+or that nothing more is written than its name and sentence. A body is
+Markdown as GitHub shows it, a ```mermaid block drawn as its diagram. An
+image, diagram, code block or table fits the column, and opens large in an
+overlay, from a button on it or, for an image or diagram, a click, where a
+picture fits the window or, clicked, shows at its own size. One
+with two headings or more has Contents beside it, its headings nested as
+written: each a link to its place, which becomes the address, the one being
+read marked as the page scrolls, and a section's headings folded under it
+until it's reached or opened. Where there's no room beside it, Contents is
+folded above it. A page lands
 on About unless that's all it would say, and then on the tab after it.
 Then the tabs listing what's under it, its steps, each gap and decision
 once, and, on a page with a readiness, last, "Why it stands here", the

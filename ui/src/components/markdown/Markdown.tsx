@@ -1,14 +1,17 @@
-import { useLayoutEffect, useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import ExpandMoreRoundedIcon from "@mui/icons-material/ExpandMoreRounded";
 import Box from "@mui/material/Box";
 import type { SxProps, Theme } from "@mui/material/styles";
 import type { ResponsiveStyleValue, SystemStyleObject } from "@mui/system";
 import ReactMarkdown, { type Components } from "react-markdown";
 import rehypeHighlight from "rehype-highlight";
+import rehypeSlug from "rehype-slug";
 import remarkGfm from "remark-gfm";
 import remarkParse from "remark-parse";
-import { unified } from "unified";
+import { unified, type PluggableList } from "unified";
 import { capabilityTarget, featureTarget, type DocqetState, type Pick, type Target } from "../../state";
+import { Enlarge } from "./Enlarge";
+import { Mermaid } from "./Mermaid";
 
 /*
  * Markdown, wherever the UI shows it: a doc's body (a capability's, feature's,
@@ -17,7 +20,9 @@ import { capabilityTarget, featureTarget, type DocqetState, type Pick, type Targ
  *
  * It's the author's own embellishment, so nothing about it is assumed. It
  * may be missing, a word, or pages; with headings or none; tables, code,
- * images, task lists, or anything else GitHub-flavored Markdown has. Nothing
+ * images, task lists, or anything else GitHub-flavored Markdown has, and,
+ * as on GitHub, a ```mermaid code block shows as its diagram. An image,
+ * diagram, code block or table fits where it is, and opens large. Nothing
  * here reads structure out of it, and nothing that uses it should either:
  * show it as written, or, where it can't be formatted, as plain text.
  *
@@ -26,7 +31,8 @@ import { capabilityTarget, featureTarget, type DocqetState, type Pick, type Targ
  * more about it, under MORE_ABOUT, the same way for every type: folded in a
  * side panel (MoreAboutFold), and a section of its own on a detail page.
  *
- * - Body: a doc's body, cut short when it's long.
+ * - Body: a doc's body, cut short when it's long, its headings anchored when
+ *   Contents outlines it.
  * - MoreAboutFold: a doc's body in a side panel, folded under MORE_ABOUT.
  * - Markdown: any Markdown, whole. What a frontmatter text value shows.
  * - InlineMarkdown: a sentence or two inside a line, such as a gap's text.
@@ -166,7 +172,8 @@ const markdownSx: SystemStyleObject<Theme> = {
   "& th": { fontWeight: 650, bgcolor: faintFill(3) },
   "& tr:last-child td": { borderBottom: 0 },
   "& a": { color: "concept.main" },
-  "& button": linkButtonSx,
+  /* Links that act inside the page, not MUI's own buttons, such as a diagram's. */
+  "& button:not(.MuiButtonBase-root)": linkButtonSx,
   "& :is(.hljs-comment, .hljs-quote)": { color: "text.disabled", fontStyle: "italic" },
   "& :is(.hljs-keyword, .hljs-selector-tag, .hljs-built_in, .hljs-type)": { color: "primary.main" },
   "& :is(.hljs-string, .hljs-regexp, .hljs-symbol)": { color: "concept.main" },
@@ -175,17 +182,71 @@ const markdownSx: SystemStyleObject<Theme> = {
   "& .hljs-meta": { color: "text.secondary" },
 };
 
+const tableBoxSx: SystemStyleObject<Theme> = { overflowX: "auto", border: 1, borderColor: "divider", borderRadius: "8px" };
+
+type HastNode = { type: string; value?: string; tagName?: string; properties?: { className?: unknown }; children?: HastNode[] };
+
+const textOf = (node: HastNode): string => node.value ?? node.children?.map(textOf).join("") ?? "";
+
+/* The language a code block is written in, from its ```fence, if it says. */
+function language(pre: HastNode | undefined): string | null {
+  const classes = pre?.children?.find((c) => c.tagName === "code")?.properties?.className;
+  const named = Array.isArray(classes) ? classes.find((c): c is string => typeof c === "string" && c.startsWith("language-")) : undefined;
+  return named ? named.slice("language-".length) : null;
+}
+
+/* What's opened large (Enlarge) shows outside the Markdown, so it's styled as Markdown again, a little larger. */
+function Large({ children }: { children: ReactNode }) {
+  return <Box sx={[markdownSx, { mt: 0, fontSize: 15, "& pre": { m: 0, fontSize: 14 }, "& table": { fontSize: 14 } }]}>{children}</Box>;
+}
+
+/*
+ * What a heading's id starts with, where its Markdown is anchored: its slug
+ * as GitHub makes it, such as "about-keeping-intention-current", kept clear
+ * of the page's own ids, such as "about".
+ */
+export const ANCHOR_PREFIX = "about-";
+
+const plugins: PluggableList = [[rehypeHighlight, { detect: false }]];
+const anchoredPlugins: PluggableList = [...plugins, [rehypeSlug, { prefix: ANCHOR_PREFIX }]];
+
+/* To a heading in the same Markdown, smoothly, keeping the address on it without making it a step back. */
+export function goToHeading(id: string) {
+  const at = document.getElementById(id);
+  if (!at) return;
+  at.scrollIntoView({ behavior: "smooth", block: "start" });
+  history.replaceState(history.state, "", `${window.location.pathname}${window.location.search}#${id}`);
+}
+
 /*
  * Any Markdown, whole. Links resolve from `from`: one to another doc opens it
  * in Docqet, one with a scheme opens in a new tab, and one Docqet can't place
  * shows as its text. Its headings sit under the heading of whatever shows it,
- * so they keep their order but start a few levels down.
+ * so they keep their order but start a few levels down. With `anchors`, for
+ * the one place on a page a body is outlined, its headings have ids and a
+ * link to one, such as `#why`, goes to it.
  */
-export function Markdown({ text, from, go, sx }: { text: string | null | undefined; from: From; go: Go; sx?: SxProps<Theme> }) {
+export function Markdown({
+  text,
+  from,
+  go,
+  sx,
+  anchors = false,
+}: {
+  text: string | null | undefined;
+  from: From;
+  go: Go;
+  sx?: SxProps<Theme>;
+  anchors?: boolean;
+}) {
   if (!has(text)) return null;
   const heading =
     (Tag: "h3" | "h4" | "h5" | "h6"): Components["h1"] =>
-    ({ children, className: own }) => <Tag className={own}>{children}</Tag>;
+    ({ children, className: own, id }) => (
+      <Tag className={own} id={id}>
+        {children}
+      </Tag>
+    );
   const components: Components = {
     h1: heading("h3"),
     h2: heading("h4"),
@@ -193,14 +254,64 @@ export function Markdown({ text, from, go, sx }: { text: string | null | undefin
     h4: heading("h6"),
     h5: heading("h6"),
     h6: heading("h6"),
-    img: ({ src, alt }) => <img src={typeof src === "string" ? src : undefined} alt={alt ?? ""} loading="lazy" />,
+    /* Images, diagrams, code and tables each open large. */
+    pre: ({ node, children }) => {
+      const pre = node as HastNode | undefined;
+      const lang = language(pre);
+      if (lang === "mermaid") return <Mermaid source={textOf(pre!).trimEnd()} />;
+      return (
+        <Enlarge
+          label={lang ? `Code: ${lang}` : "Code"}
+          large={
+            <Large>
+              <pre>{children}</pre>
+            </Large>
+          }
+        >
+          <pre>{children}</pre>
+        </Enlarge>
+      );
+    },
+    img: ({ src, alt }) => {
+      const at = typeof src === "string" ? src : undefined;
+      return (
+        <Enlarge label={alt ? `Image: ${alt}` : "Image"} picture hug large={<img src={at} alt={alt ?? ""} />}>
+          <img src={at} alt={alt ?? ""} loading="lazy" />
+        </Enlarge>
+      );
+    },
     /* A wide table scrolls inside its own box rather than the page. */
     table: ({ children }) => (
-      <Box sx={{ m: "4px 0 12px", overflowX: "auto", border: 1, borderColor: "divider", borderRadius: "8px" }}>
-        <table>{children}</table>
-      </Box>
+      <Enlarge
+        label="Table"
+        large={
+          <Large>
+            <Box sx={tableBoxSx}>
+              <table>{children}</table>
+            </Box>
+          </Large>
+        }
+      >
+        <Box sx={[tableBoxSx, { m: "4px 0 12px" }]}>
+          <table>{children}</table>
+        </Box>
+      </Enlarge>
     ),
     a: ({ href, children }) => {
+      if (anchors && href?.startsWith("#") && href.length > 1) {
+        const id = ANCHOR_PREFIX + decodeURIComponent(href.slice(1));
+        return (
+          <a
+            href={`#${id}`}
+            onClick={(e) => {
+              e.preventDefault();
+              goToHeading(id);
+            }}
+          >
+            {children}
+          </a>
+        );
+      }
       const to = href ? follow(go.state, from, href) : null;
       if (!to) return <>{children}</>;
       if ("href" in to)
@@ -219,7 +330,7 @@ export function Markdown({ text, from, go, sx }: { text: string | null | undefin
   return (
     /* markdown: a hook for a detail page's body panel, which sets it larger, at a readable width. */
     <Box className="markdown" sx={[markdownSx, ...(Array.isArray(sx) ? sx : [sx])]}>
-      <ReactMarkdown remarkPlugins={[remarkGfm]} rehypePlugins={[[rehypeHighlight, { detect: false }]]} components={components}>
+      <ReactMarkdown remarkPlugins={[remarkGfm]} rehypePlugins={anchors ? anchoredPlugins : plugins} components={components}>
         {text.trim()}
       </ReactMarkdown>
     </Box>
@@ -231,7 +342,7 @@ export function Markdown({ text, from, go, sx }: { text: string | null | undefin
  * fading out, with a button to show it all; a short one is shown whole, with
  * no button. Nothing shows when it has no body.
  */
-export function Body({ from, go, limit = 520 }: { from: From; go: Go; limit?: number }) {
+export function Body({ from, go, limit = 520, anchors = false }: { from: From; go: Go; limit?: number; anchors?: boolean }) {
   const ref = useRef<HTMLDivElement>(null);
   const [long, setLong] = useState(false);
   const [open, setOpen] = useState(false);
@@ -257,7 +368,7 @@ export function Body({ from, go, limit = 520 }: { from: From; go: Go; limit?: nu
         sx={[{ minWidth: 0 }, clamped && { overflow: "hidden", WebkitMaskImage: fade, maskImage: fade }]}
         style={clamped ? { maxHeight: limit } : undefined}
       >
-        <Markdown text={from.body} from={from} go={go} />
+        <Markdown text={from.body} from={from} go={go} anchors={anchors} />
       </Box>
       {long ? (
         <Box
@@ -328,6 +439,12 @@ export function InlineMarkdown({ text }: { text: string | null | undefined }) {
       {text.trim()}
     </ReactMarkdown>
   );
+}
+
+/* How many headings it has, to say whether it's worth outlining. */
+export function headingCount(markdown: string | null | undefined): number {
+  if (!has(markdown)) return 0;
+  return (parser.parse(markdown) as MdNode).children?.filter((n) => n.type === "heading").length ?? 0;
 }
 
 /* ——— As text alone ——— */
