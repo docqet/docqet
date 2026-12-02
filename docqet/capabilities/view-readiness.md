@@ -18,6 +18,7 @@ uses: [concept:readiness, concept:maturity, concept:exposure]
 
 ## Includes
 
-- Every readiness says, beside it, what causes it, and links to why:
-  readiness as [maturity](work-out-maturity.md) less
-  [exposure](roll-up-exposure.md), with the step that would raise it most.
+- Every readiness says, beside it, what drags it most and the step that
+  would raise it most, and links to its steps.
+- Its gaps, its open decisions and what its
+  [exposure](roll-up-exposure.md) comes from are each seen on their own.

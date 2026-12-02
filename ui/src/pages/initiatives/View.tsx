@@ -2,24 +2,14 @@
 import { areasOf, find, initiativesShowing, type DocqetState, type Initiative, capabilitiesById } from "../../state";
 import { type Route } from "../../routes";
 import { Empty, Tabs, currentTab, type TabDef } from "../../components/shell/layout";
-import { DocHeader, DocView, docGo, type DocPageProps } from "../../components/doc/DocPage";
-import { openAcross, StepsTab } from "../../components/doc/Open";
+import { DocHeader, DocView, docGo, tabHref, type DocPageProps } from "../../components/doc/DocPage";
+import { DECISIONS_TAB, DecisionsTab, GAPS_TAB, GapsTab, openAcross, openTabs, StepsTab } from "../../components/doc/Open";
 import { STEPS_TAB, stepCount } from "../../components/steps/Steps";
 import { ABOUT_TAB, About, aboutIsEmpty, landingTab } from "../../components/doc/About";
 import { CapabilityTable } from "../../components/doc/CapabilityTable";
 import { Missing, throughInitiative } from "../../components/doc/Missing";
 import { DocBody, RelatedGroup, problemsOfCapabilities, relatedAreas, relatedFeatures, relatedPersonas, relatedProblems } from "../../components/doc/Related";
-import {
-  DragFigure,
-  ExposureWhy,
-  MaturityWhy,
-  NextStepFigure,
-  ReadinessFigure,
-  ReadinessWhy,
-  WHY_TAB,
-  WhySection,
-  whyHref,
-} from "../../components/doc/Standing";
+import { DragFigure, EXPOSURE_TAB, ExposureTab, NextStepFigure, ReadinessFigure } from "../../components/doc/Standing";
 import { PersonaReadiness } from "./components/PersonaReadiness";
 import { Trail } from "../../components/doc/Trail";
 
@@ -46,8 +36,9 @@ export default function InitiativeView({ state, id, route }: { state: DocqetStat
  * its capabilities are in. Its tabs are what it is; its steps, before its
  * capabilities, since what's left to do is what an initiative is read for;
  * its capabilities in one list, least ready first, each naming its feature;
- * and last why it stands where it does. Like a persona's page, everything on
- * it counts only its capabilities.
+ * its product gaps and decisions, each when it has any; and last its
+ * exposure. Like a persona's page, everything on it counts only its
+ * capabilities.
  */
 export function InitiativePage({ initiative, route, ...go }: DocPageProps & { initiative: Initiative }) {
   const { state } = go;
@@ -58,16 +49,15 @@ export function InitiativePage({ initiative, route, ...go }: DocPageProps & { in
   const open = openAcross(state, capabilities, readiness, undefined, false);
   const personas = initiative.personas.flatMap((id) => find(state.personas, id) ?? []);
   const name = initiative.name;
-  const best = readiness.steps[0] ?? null;
   const tabs: TabDef[] = [
     ABOUT_TAB,
     { id: STEPS_TAB, label: "Steps", term: "step", count: stepCount(readiness) || undefined },
     { id: "capabilities", label: "Capabilities", term: "capability", count: capabilities.length },
-    WHY_TAB,
+    ...openTabs(open),
+    EXPOSURE_TAB,
   ];
   const landing = landingTab(tabs, aboutIsEmpty("initiative", initiative, go));
   const tab = currentTab(route, tabs, landing);
-  const onWhy = tab === WHY_TAB.id;
   return (
     <DocView title={name} route={route}>
       <DocHeader
@@ -77,8 +67,8 @@ export function InitiativePage({ initiative, route, ...go }: DocPageProps & { in
         trail={<Trail state={state} route={route} />}
         stats={
           <>
-            <ReadinessFigure readiness={readiness} of={`Readiness of ${name}`} href={whyHref(onWhy, "readiness")} />
-            <DragFigure readiness={readiness} exposure={initiative.exposure} whyHref={whyHref(onWhy, "exposure")} />
+            <ReadinessFigure readiness={readiness} of={`Readiness of ${name}`} href={tabHref(STEPS_TAB)} />
+            <DragFigure readiness={readiness} exposure={initiative.exposure} href={tabHref(EXPOSURE_TAB.id)} />
             <NextStepFigure readiness={readiness} start={capabilities.find((c) => !c.stability)?.name} />
           </>
         }
@@ -104,25 +94,19 @@ export function InitiativePage({ initiative, route, ...go }: DocPageProps & { in
         {tab === "about" ? (
           <About {...go} kind="initiative" doc={initiative} />
         ) : tab === STEPS_TAB ? (
-          <StepsTab
-            {...go}
-            readiness={readiness}
-            forRef={`initiative:${initiative.id}`}
-            open={open}
-            nothing="Nothing open in it: no open decisions or product gaps are written down on its capabilities."
-          />
+          <StepsTab state={state} readiness={readiness} forRef={`initiative:${initiative.id}`} />
         ) : tab === "capabilities" ? (
           capabilities.length ? (
             <CapabilityTable state={state} capabilities={capabilities} features initiative={initiative.id} />
           ) : (
             <Empty>None of its capabilities is in the scope showing.</Empty>
           )
+        ) : tab === GAPS_TAB ? (
+          <GapsTab state={state} open={open} />
+        ) : tab === DECISIONS_TAB ? (
+          <DecisionsTab state={state} open={open} />
         ) : (
-          <WhySection>
-            <ReadinessWhy readiness={readiness} best={best} />
-            <MaturityWhy capabilities={capabilities} />
-            <ExposureWhy readiness={readiness} exposure={initiative.exposure} />
-          </WhySection>
+          <ExposureTab state={state} readiness={readiness} exposure={initiative.exposure} />
         )}
       </DocBody>
     </DocView>

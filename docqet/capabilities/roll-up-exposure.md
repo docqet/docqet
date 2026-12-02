@@ -20,8 +20,8 @@ Exposure is what [readiness](view-readiness.md) takes off
 
 ## Includes
 
-- Beside each exposure, each capability's riskiest gap or rated decision,
-  the one adding most first.
-- For one capability, everything open on it as a share of the most its level
-  could be exposed to, the riskiest picked out as what its exposure comes
-  from, and when another ties it.
+- Beside each exposure, every gap and rated decision behind it, most
+  exposure first, each as its share of the most the capability it's on
+  could be exposed to, and on what.
+- Each capability's riskiest picked out as what its exposure comes from,
+  and when another ties it.

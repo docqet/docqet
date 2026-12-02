@@ -12,8 +12,8 @@ import { InlineMarkdown } from "../../components/markdown/Markdown";
 import { areaCapabilities, conceptsOf, find, type Area, type DocqetState } from "../../state";
 import { docHref, type Route } from "../../routes";
 import { Empty, Section, Tabs, currentTab, type TabDef } from "../../components/shell/layout";
-import { DocHeader, DocView, docGo, type DocPageProps } from "../../components/doc/DocPage";
-import { openAcross, StepsTab } from "../../components/doc/Open";
+import { DocHeader, DocView, docGo, tabHref, type DocPageProps } from "../../components/doc/DocPage";
+import { DECISIONS_TAB, DecisionsTab, GAPS_TAB, GapsTab, openAcross, openTabs, StepsTab } from "../../components/doc/Open";
 import { STEPS_TAB, stepCount } from "../../components/steps/Steps";
 import { ABOUT_TAB, About, aboutIsEmpty, landingTab } from "../../components/doc/About";
 import { TradeoffsTab } from "../../components/doc/TradeoffsTab";
@@ -28,8 +28,7 @@ import {
   relatedPersonas,
   relatedProblems,
 } from "../../components/doc/Related";
-import { DragFigure, ExposureWhy, NextStepFigure, ReadinessFigure, ReadinessWhy, WHY_TAB, WhySection, whyHref } from "../../components/doc/Standing";
-import { AreaMaturityWhy } from "./components/MaturityWhy";
+import { DragFigure, EXPOSURE_TAB, ExposureTab, NextStepFigure, ReadinessFigure } from "../../components/doc/Standing";
 import { Trail } from "../../components/doc/Trail";
 
 /* A feature in an area, as a card that's a link to its page, lit in the accent on hover. */
@@ -63,8 +62,8 @@ export default function AreaView({ state, id, route }: { state: DocqetState; id:
  * they serve, what they solve, the constraints they keep to, the words they
  * use and the initiatives they're in. Its features aren't there: they're its
  * parts, on a tab of their own. Its tabs are what it is, its features, each
- * with its capabilities, the tradeoffs it's made, its steps, and last why it stands where it does,
- * with its maturity by feature, since that's what an area's maturity weighs.
+ * with its capabilities, the tradeoffs it's made, its steps, its gaps and
+ * decisions, each when it has any, and last its exposure.
  */
 export function AreaPage({ area, route, ...go }: DocPageProps & { area: Area }) {
   const { state, onConcept } = go;
@@ -75,18 +74,17 @@ export function AreaPage({ area, route, ...go }: DocPageProps & { area: Area }) 
   const constraints = state.constraints.filter((c) => c.capabilities.some((id) => ids.has(id)));
   const readiness = area.readiness;
   const open = openAcross(state, capabilities, readiness, area);
-  const best = readiness.steps[0] ?? null;
   const tradeoffs = area.tradeoffs.length;
   const tabs: TabDef[] = [
     ABOUT_TAB,
     { id: "features", label: "Features", term: "feature", count: features.length },
     ...(tradeoffs ? [{ id: "tradeoffs", label: "Tradeoffs", term: "tradeoff" as const, count: tradeoffs }] : []),
     { id: STEPS_TAB, label: "Steps", term: "step", count: stepCount(readiness) || undefined },
-    WHY_TAB,
+    ...openTabs(open),
+    EXPOSURE_TAB,
   ];
   const landing = landingTab(tabs, aboutIsEmpty("area", area, go));
   const tab = currentTab(route, tabs, landing);
-  const onWhy = tab === WHY_TAB.id;
   return (
     <DocView title={area.name} route={route}>
       <DocHeader
@@ -96,8 +94,8 @@ export function AreaPage({ area, route, ...go }: DocPageProps & { area: Area }) 
         trail={<Trail state={state} route={route} />}
         stats={
           <>
-            <ReadinessFigure readiness={readiness} of={`Readiness of ${area.name}`} href={whyHref(onWhy, "readiness")} />
-            <DragFigure readiness={readiness} exposure={area.exposure} whyHref={whyHref(onWhy, "exposure")} />
+            <ReadinessFigure readiness={readiness} of={`Readiness of ${area.name}`} href={tabHref(STEPS_TAB)} />
+            <DragFigure readiness={readiness} exposure={area.exposure} href={tabHref(EXPOSURE_TAB.id)} />
             <NextStepFigure readiness={readiness} start={capabilities.find((c) => !c.stability)?.name} />
           </>
         }
@@ -166,13 +164,13 @@ export function AreaPage({ area, route, ...go }: DocPageProps & { area: Area }) 
             note="Choices made on purpose for it, each with the benefit and drawback that came with it."
           />
         ) : tab === STEPS_TAB ? (
-          <StepsTab {...go} readiness={readiness} forRef={`area:${area.id}`} open={open} here={area} />
+          <StepsTab state={state} readiness={readiness} forRef={`area:${area.id}`} here={area} />
+        ) : tab === GAPS_TAB ? (
+          <GapsTab state={state} open={open} here={area} />
+        ) : tab === DECISIONS_TAB ? (
+          <DecisionsTab state={state} open={open} here={area} />
         ) : (
-          <WhySection>
-            <ReadinessWhy readiness={readiness} best={best} />
-            <AreaMaturityWhy features={features} readiness={readiness} />
-            <ExposureWhy readiness={readiness} exposure={area.exposure} />
-          </WhySection>
+          <ExposureTab state={state} readiness={readiness} exposure={area.exposure} here={area} />
         )}
       </DocBody>
     </DocView>

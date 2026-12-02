@@ -7,8 +7,7 @@ import { StabilityMark } from "../../components/stability/StabilityMark";
 import { Term } from "../../components/term/Term";
 import { DRAFT, levelName } from "../../components/stability/stability";
 import { outcomesOf, builtOn, find, nextLevel, projectName, type Capability, type DocqetState } from "../../state";
-import { CapabilityWhy } from "./components/Why";
-import { DragFigure, ReadinessFigure, WHY_TAB, whyHref } from "../../components/doc/Standing";
+import { DragFigure, EXPOSURE_TAB, ExposureTab, ReadinessFigure } from "../../components/doc/Standing";
 import {
   DocBody,
   RelatedGroup,
@@ -21,7 +20,7 @@ import {
 import { type Route } from "../../routes";
 import { Section, Stat, Tabs, currentTab, type TabDef } from "../../components/shell/layout";
 import { type DocPageProps } from "../../components/doc/DocPage";
-import { openAcross, StepsTab } from "../../components/doc/Open";
+import { DECISIONS_TAB, DecisionsTab, GAPS_TAB, GapsTab, openAcross, openTabs, StepsTab } from "../../components/doc/Open";
 import { STEPS_TAB, stepCount } from "../../components/steps/Steps";
 import { DocView } from "../../components/doc/DocPage";
 import { DocHeader } from "../../components/doc/DocPage";
@@ -32,7 +31,7 @@ import { TradeoffsTab } from "../../components/doc/TradeoffsTab";
 import { RuleList } from "../../components/doc/RuleList";
 import { EvidencePair } from "../../components/doc/EvidencePair";
 import { Missing } from "../../components/doc/Missing";
-import { docGo, Crumb, levelsSx } from "../../components/doc/DocPage";
+import { docGo, Crumb, levelsSx, tabHref } from "../../components/doc/DocPage";
 import { Trail } from "../../components/doc/Trail";
 
 /* A capability's page, or what shows when it isn't in the projects showing. */
@@ -53,9 +52,10 @@ export default function CapabilityView({ state, id, route }: { state: DocqetStat
  * initiatives it's in. Its tabs are what it is, its fields and body; then
  * what's under it: its rules and the constraints it follows, where it
  * stands against its level's outcomes in the rubric, its
- * evidence and its tradeoffs, each when it has any; its steps; and last why
- * it stands where it does, with its level in each project it's in, when
- * it's in several.
+ * evidence and its tradeoffs, each when it has any, with its level in each
+ * project it's in, when it's in several, under Stability; its steps; its
+ * gaps and decisions, each when it has any; and last its exposure, each gap
+ * and rated decision on it, most first.
  */
 export function CapabilityPage({ capability, route, ...go }: DocPageProps & { capability: Capability }) {
   const { state, onConcept } = go;
@@ -83,18 +83,17 @@ export function CapabilityPage({ capability, route, ...go }: DocPageProps & { ca
   const notHeld =
     rules.filter((r) => capability.ruleStandings[r.id] === "gap").length + constraints.filter((c) => capability.constraintStandings[c.id] === "gap").length;
   const follows = rules.length + constraints.length;
-  /* What would make it more ready: the step that would add most, and nothing asked of a draft. */
-  const best = level ? (readiness.steps[0] ?? null) : null;
   const met = counts ? counts.count - counts.notMet - counts.byChoice - counts.open : 0;
 
   const tabs: TabDef[] = [
     ABOUT_TAB,
     ...(follows ? [{ id: "rules", label: notHeld ? `Rules · ${notHeld} not held` : "Rules", term: "rule" as const, count: follows }] : []),
-    ...(state.rubric ? [{ id: "stability", label: "Stability", term: "rubric" as const }] : []),
+    ...(state.rubric || capability.levels.length > 1 ? [{ id: "stability", label: "Stability", term: "rubric" as const }] : []),
     ...(places ? [{ id: "built", label: "Evidence", term: "evidence" as const, count: places }] : []),
     ...(tradeoffs ? [{ id: "tradeoffs", label: "Tradeoffs", term: "tradeoff" as const, count: tradeoffs }] : []),
     { id: STEPS_TAB, label: "Steps", term: "step", count: stepCount(readiness) || undefined },
-    WHY_TAB,
+    ...openTabs(open),
+    EXPOSURE_TAB,
   ];
   const landing = landingTab(tabs, aboutIsEmpty("capability", capability, go));
   /* Links to the rubric can name it as a section, #rubric, or as older ones did, #expectations or #checklist. */
@@ -103,7 +102,6 @@ export function CapabilityPage({ capability, route, ...go }: DocPageProps & { ca
     tabs,
     landing,
   );
-  const onWhy = tab === WHY_TAB.id;
 
   return (
     <DocView title={capability.name} route={route}>
@@ -114,7 +112,7 @@ export function CapabilityPage({ capability, route, ...go }: DocPageProps & { ca
         trail={<Trail state={state} route={route} />}
         stats={
           <>
-            <ReadinessFigure readiness={readiness} of={`Readiness of ${capability.name}`} href={whyHref(onWhy, "readiness")} levels={false} />
+            <ReadinessFigure readiness={readiness} of={`Readiness of ${capability.name}`} href={tabHref(STEPS_TAB)} levels={false} />
             <Stat
               label="Stability"
               term="stability"
@@ -125,9 +123,9 @@ export function CapabilityPage({ capability, route, ...go }: DocPageProps & { ca
                   : "A draft claims nothing yet"
               }
               tone={counts?.notMet ? "warn" : undefined}
-              href={whyHref(onWhy, "stability")}
+              href={tabHref("stability")}
             />
-            <DragFigure readiness={readiness} exposure={capability.exposure} whyHref={whyHref(onWhy, "exposure")} own />
+            <DragFigure readiness={readiness} exposure={capability.exposure} href={tabHref(EXPOSURE_TAB.id)} own />
           </>
         }
       />
@@ -157,10 +155,26 @@ export function CapabilityPage({ capability, route, ...go }: DocPageProps & { ca
           >
             <RuleList state={state} rules={rules} constraints={constraints} capability={capability} />
           </Section>
-        ) : tab === "stability" && state.rubric ? (
-          <Section title={<Term id="rubric">{level ? `What ${STABILITY[level].name} expects` : "Stability"}</Term>} id="rubric">
-            <StabilityStanding rubric={state.rubric} capability={capability} />
-          </Section>
+        ) : tab === "stability" ? (
+          <>
+            {state.rubric ? (
+              <Section title={<Term id="rubric">{level ? `What ${STABILITY[level].name} expects` : "Stability"}</Term>} id="rubric">
+                <StabilityStanding rubric={state.rubric} capability={capability} />
+              </Section>
+            ) : null}
+            {capability.levels.length > 1 ? (
+              <Section title="Its level in each project">
+                <Box component="ul" sx={levelsSx}>
+                  {capability.levels.map((l) => (
+                    <li key={l.project}>
+                      <Crumb icon={<ProjectIcon size={14} />}>{projectName(state, l.project)}</Crumb>
+                      <LevelName level={l.level} name={capability.name} named />
+                    </li>
+                  ))}
+                </Box>
+              </Section>
+            ) : null}
+          </>
         ) : tab === "built" ? (
           <Section
             title={<Term id="evidence">Evidence</Term>}
@@ -176,29 +190,13 @@ export function CapabilityPage({ capability, route, ...go }: DocPageProps & { ca
             note="Choices it makes on purpose, each with the benefit and drawback that came with it."
           />
         ) : tab === STEPS_TAB ? (
-          <StepsTab {...go} readiness={readiness} forRef={`capability:${capability.id}`} open={open} here={capability} />
+          <StepsTab state={state} readiness={readiness} forRef={`capability:${capability.id}`} here={capability} />
+        ) : tab === GAPS_TAB ? (
+          <GapsTab state={state} open={open} here={capability} />
+        ) : tab === DECISIONS_TAB ? (
+          <DecisionsTab state={state} open={open} here={capability} />
         ) : (
-          <>
-            <CapabilityWhy
-              state={state}
-              capability={capability}
-              best={best}
-              rubric={counts ? { met, count: counts.count, notMet: counts.notMet } : null}
-              adds={adds}
-            />
-            {capability.levels.length > 1 ? (
-              <Section title="Its level in each project">
-                <Box component="ul" sx={levelsSx}>
-                  {capability.levels.map((l) => (
-                    <li key={l.project}>
-                      <Crumb icon={<ProjectIcon size={14} />}>{projectName(state, l.project)}</Crumb>
-                      <LevelName level={l.level} name={capability.name} named />
-                    </li>
-                  ))}
-                </Box>
-              </Section>
-            ) : null}
-          </>
+          <ExposureTab state={state} readiness={readiness} exposure={capability.exposure} here={capability} own />
         )}
       </DocBody>
     </DocView>

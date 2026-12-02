@@ -6,13 +6,13 @@ import { find, type DocqetState, type Persona, type Problem } from "../../state"
 import { type Route } from "../../routes";
 import { Empty, Section, Stat, Tabs, currentTab, type TabDef } from "../../components/shell/layout";
 import { DocHeader, DocView, docGo, tabHref, type DocPageProps } from "../../components/doc/DocPage";
-import { openAcross, StepsTab } from "../../components/doc/Open";
+import { DECISIONS_TAB, DecisionsTab, GAPS_TAB, GapsTab, openAcross, openTabs, StepsTab } from "../../components/doc/Open";
 import { STEPS_TAB, stepCount } from "../../components/steps/Steps";
 import { ABOUT_TAB, About, aboutIsEmpty, landingTab } from "../../components/doc/About";
 import { CapabilityTable } from "../../components/doc/CapabilityTable";
 import { Missing } from "../../components/doc/Missing";
 import { DocBody, RelatedGroup, areasOfFeatures, relatedAreas, relatedConstraints, relatedFeatures, relatedInitiatives } from "../../components/doc/Related";
-import { DragFigure, ExposureWhy, MaturityWhy, ReadinessFigure, ReadinessWhy, WHY_TAB, WhySection, whyHref } from "../../components/doc/Standing";
+import { DragFigure, EXPOSURE_TAB, ExposureTab, ReadinessFigure } from "../../components/doc/Standing";
 import { Trail } from "../../components/doc/Trail";
 
 /* A persona's page, or what shows when it isn't in the projects showing. */
@@ -48,9 +48,9 @@ const leastReady = (problems: Problem[]) =>
  * must keep to, the areas and features that serve them, and the
  * initiatives whose work is for them. Its tabs: who they are; their
  * problems, least ready first; the capabilities serving them, in one list
- * across features, least ready first; its steps, with what's open that no
- * step covers (only what someone using it would notice); and why it stands
- * where it does. Everything on it counts only the capabilities that serve
+ * across features, least ready first; its steps; its gaps and decisions,
+ * each when it has any (only what someone using it would notice); and last
+ * its exposure. Everything on it counts only the capabilities that serve
  * them.
  */
 export function PersonaPage({ persona, route, ...go }: DocPageProps & { persona: Persona }) {
@@ -63,7 +63,6 @@ export function PersonaPage({ persona, route, ...go }: DocPageProps & { persona:
   const constraints = state.constraints.filter((c) => bound.has(c.id));
   const readiness = persona.readiness;
   const open = openAcross(state, capabilities, readiness, persona, false);
-  const best = readiness.steps[0] ?? null;
   const name = persona.name;
   const notStarted = problems.filter((p) => p.readiness.percent === null).length;
   const tabs: TabDef[] = [
@@ -71,11 +70,11 @@ export function PersonaPage({ persona, route, ...go }: DocPageProps & { persona:
     { id: "problems", label: "Their problems", term: "problem" as const, count: problems.length },
     { id: "serves", label: "Capabilities serving them", term: "capability" as const, count: capabilities.length },
     { id: STEPS_TAB, label: "Steps", term: "step" as const, count: stepCount(readiness) || undefined },
-    WHY_TAB,
+    ...openTabs(open),
+    EXPOSURE_TAB,
   ];
   const landing = landingTab(tabs, aboutIsEmpty("persona", persona, go));
   const tab = currentTab(route, tabs, landing);
-  const onWhy = tab === WHY_TAB.id;
   return (
     <DocView title={name} route={route}>
       <DocHeader
@@ -92,7 +91,7 @@ export function PersonaPage({ persona, route, ...go }: DocPageProps & { persona:
         trail={<Trail state={state} route={route} />}
         stats={
           <>
-            <ReadinessFigure readiness={readiness} of={`Readiness for ${name}`} href={whyHref(onWhy, "readiness")} />
+            <ReadinessFigure readiness={readiness} of={`Readiness for ${name}`} href={tabHref(STEPS_TAB)} />
             <Stat
               label="Their problems"
               term="problem"
@@ -100,7 +99,7 @@ export function PersonaPage({ persona, route, ...go }: DocPageProps & { persona:
               note={!problems.length ? "No problem names them yet" : notStarted ? `${notStarted} not started` : "Something started on each"}
               href={tabHref("problems")}
             />
-            <DragFigure readiness={readiness} exposure={persona.exposure} whyHref={whyHref(onWhy, "exposure")} />
+            <DragFigure readiness={readiness} exposure={persona.exposure} href={tabHref(EXPOSURE_TAB.id)} />
           </>
         }
       />
@@ -126,23 +125,13 @@ export function PersonaPage({ persona, route, ...go }: DocPageProps & { persona:
             {capabilities.length ? <CapabilityTable state={state} capabilities={capabilities} features /> : <Empty>Nothing serves them yet.</Empty>}
           </Section>
         ) : tab === STEPS_TAB ? (
-          <StepsTab
-            {...go}
-            readiness={readiness}
-            forRef={`persona:${persona.id}`}
-            open={open}
-            here={persona}
-            nothing="Nothing open for them: no open decisions or product gaps are written down in what serves them."
-          />
+          <StepsTab state={state} readiness={readiness} forRef={`persona:${persona.id}`} here={persona} />
+        ) : tab === GAPS_TAB ? (
+          <GapsTab state={state} open={open} here={persona} />
+        ) : tab === DECISIONS_TAB ? (
+          <DecisionsTab state={state} open={open} here={persona} />
         ) : (
-          <WhySection>
-            <ReadinessWhy readiness={readiness} best={best} />
-            <MaturityWhy
-              capabilities={capabilities}
-              note="Each started capability that serves them scores by its level, and counts by its weight, so what's stable counts most."
-            />
-            <ExposureWhy readiness={readiness} exposure={persona.exposure} />
-          </WhySection>
+          <ExposureTab state={state} readiness={readiness} exposure={persona.exposure} here={persona} />
         )}
       </DocBody>
     </DocView>

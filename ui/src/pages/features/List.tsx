@@ -61,7 +61,7 @@ export default function FeaturesPage({ state }: { state: DocqetState; route: Rou
           }))}
           none="No capabilities written down yet"
         />,
-        <DragFigure key="first" readiness={state.status.readiness} exposure={state.status.exposure} whyHref={sectionHref("overview")} />,
+        <DragFigure key="first" readiness={state.status.readiness} exposure={state.status.exposure} href={sectionHref("overview")} />,
         <CountStat
           key="count"
           label="Drafts"

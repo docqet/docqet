@@ -1,5 +1,3 @@
-import { DecisionList } from "../Fields";
-import { LeftLabel } from "../left/LeftMark";
 import {
   decisionsById,
   inRiskOrder,
@@ -10,17 +8,16 @@ import {
   type DocqetState,
   type Gap,
   type RiskAcross,
-  type Step,
   type TechnicalDoc,
 } from "../../state";
 import { someOf } from "../../model";
-import { GapRows, LeftFigure } from "../risk/GapRows";
-import { Section, Stat } from "../shell/layout";
+import { LeftFigure } from "../risk/GapRows";
+import { RISK_FILTERS, decisionItem, decisionRows, gapOrders, gapRows, riskColumns, riskOrders } from "../risk/RiskList";
+import { Listing } from "../list/Listing";
+import { Section, Stat, type TabDef } from "../shell/layout";
+import { Term } from "../term/Term";
 import { StepsList } from "../steps/Steps";
-import Box from "@mui/material/Box";
-import { type DocGo } from "./DocPage";
 import { tabHref } from "./DocPage";
-import { cardSx } from "./DocPage";
 
 /* A gap, and for a technical one under a capability, the mechanism or component it's on. */
 export type OpenGap = { gap: Gap; on?: TechnicalDoc };
@@ -65,108 +62,70 @@ export function OpenStat({ open, of, tab }: { open: OpenHere; of: string; tab: s
   );
 }
 
-/*
- * What's open: open decisions, each with what it's on, then gaps, riskiest
- * first, under a page's steps. `here` is the page's own doc, which needn't
- * be named. With nothing open, it says so in a line.
- */
-export function OpenTab({ open: left, here, nothing, also = false, ...go }: DocGo & { open: OpenHere; here?: Doc; nothing?: string; also?: boolean }) {
-  const { state } = go;
-  if (!openTotal(left))
-    return (
-      <Box
-        component="p"
-        sx={{
-          px: 2.5,
-          py: 2.25,
-          fontSize: 14,
-          color: "success.main",
-          bgcolor: (t) => `color-mix(in srgb, ${t.vars.palette.success.main} 7%, transparent)`,
-          border: 1,
-          borderColor: (t) => `color-mix(in srgb, ${t.vars.palette.success.main} 22%, transparent)`,
-          borderRadius: "10px",
-        }}
-      >
-        {nothing ?? "Nothing open: no open decisions or gaps are written down."}
-      </Box>
-    );
+/* The tabs listing what's open, each when there's any. */
+export const GAPS_TAB = "gaps";
+export const DECISIONS_TAB = "decisions";
+
+export function openTabs(open: OpenHere): TabDef[] {
+  return [
+    ...(open.gaps.length ? [{ id: GAPS_TAB, label: "Gaps", term: "gap" as const, count: open.gaps.length }] : []),
+    ...(open.decisions.length ? [{ id: DECISIONS_TAB, label: "Decisions", term: "open-decision" as const, count: open.decisions.length }] : []),
+  ];
+}
+
+const GAPS_OF = { one: "gap", many: "gaps", eyebrow: "What's at stake in this gap" };
+
+/* A page's Gaps tab: its gaps as the Gaps page shows them, a table to compare their risk, each scored where it scores highest. */
+export function GapsTab({ state, open, here }: { state: DocqetState; open: OpenHere; here?: Doc }) {
   return (
-    <>
-      {left.decisions.length ? (
-        <Section
-          title={also ? "Other open decisions" : <LeftLabel kind="decision" size={16} />}
-          count={left.decisions.length}
-          note={also ? "Not settled yet, but answering them wouldn't raise readiness now." : "Questions not settled yet: each answer changes what's intended."}
-        >
-          <Box sx={cardSx}>
-            <DecisionList decisions={left.decisions} here={here} go={go} />
-          </Box>
-        </Section>
-      ) : null}
-      {left.gaps.length ? (
-        <Section
-          title={
-            <LeftLabel kind="product-gap" term="gap" size={16}>
-              {also ? "Other gaps" : "Gaps"}
-            </LeftLabel>
-          }
-          count={left.gaps.length}
-          note={
-            also
-              ? "Open, but closing them wouldn't raise readiness now. By risk, worst first; open a score to see how it's worked out."
-              : "By risk, worst first. The acceptable are folded; open a score to see how it's worked out."
-          }
-        >
-          <GapRows state={state} rows={left.gaps} here={here} />
-        </Section>
-      ) : null}
-    </>
+    <Section
+      title={<Term id="gap">Gaps</Term>}
+      note="What's written down as missing, product or technical, riskiest first: what's at stake in leaving each open, and what it's on. Open a score to see how it's worked out."
+    >
+      <Listing
+        rows={gapRows(
+          state,
+          open.gaps.map((g) => g.gap),
+        )}
+        rowKey={(r) => r.key}
+        href={(r) => r.href}
+        of={GAPS_OF}
+        title={null}
+        search={(r) => r.text}
+        filters={RISK_FILTERS}
+        orders={gapOrders(state)}
+        columns={riskColumns(state, GAPS_OF, here)}
+        empty="No gaps written down."
+      />
+    </Section>
   );
 }
 
-/* The gaps and decisions some steps close or answer, by ID. */
-function steppedOn(readiness: Readiness): { gaps: Set<string>; decisions: Set<string> } {
-  const gaps = new Set<string>();
-  const decisions = new Set<string>();
-  const walk = (s: Step) => {
-    if (s.kind !== "close" && s.kind !== "close-several" && s.kind !== "answer" && s.kind !== "answer-several") return;
-    if (s.gap) gaps.add(s.gap.id);
-    if (s.decision) decisions.add(s.decision.id);
-    s.steps.forEach(walk);
-  };
-  readiness.steps.forEach(walk);
-  return { gaps, decisions };
+/* A page's Decisions tab: its open decisions as the Decisions page shows them, a list to read each question, riskiest first. */
+export function DecisionsTab({ state, open, here }: { state: DocqetState; open: OpenHere; here?: Doc }) {
+  return (
+    <Section
+      title={<Term id="open-decision">Decisions</Term>}
+      note="Questions about what's intended that nobody has answered yet, riskiest first: each answer changes what's intended."
+    >
+      <Listing
+        rows={decisionRows(state, open.decisions)}
+        rowKey={(r) => r.key}
+        href={(r) => r.href}
+        of={{ one: "open decision", many: "open decisions" }}
+        title={null}
+        search={(r) => r.text}
+        filters={RISK_FILTERS}
+        orders={riskOrders(state)}
+        item={decisionItem(state, here)}
+        leadWidth={58}
+        empty="No open decisions written down."
+      />
+    </Section>
+  );
 }
 
-/*
- * A page's steps tab: what would raise its readiness, most first, then
- * what's open on it that no step closes or answers, so each gap and
- * decision shows once. With nothing open, it says so, but only once
- * something's started, since nothing open on what isn't started says
- * nothing.
- */
-export function StepsTab({
-  readiness,
-  forRef,
-  open,
-  here,
-  nothing,
-  ...go
-}: DocGo & { state: DocqetState; readiness: Readiness; forRef: string | null; open: OpenHere; here?: Doc; nothing?: string }) {
-  const { gaps, decisions } = steppedOn(readiness);
-  const rest: OpenHere = {
-    decisions: open.decisions.filter((d) => !decisions.has(d.id)),
-    gaps: open.gaps.filter((g) => !gaps.has(g.gap.id)),
-    risk: open.risk,
-  };
-  return (
-    <>
-      <StepsList state={go.state} readiness={readiness} forRef={forRef} here={here} />
-      {openTotal(rest) ? (
-        <OpenTab {...go} open={rest} here={here} also />
-      ) : !openTotal(open) && readiness.percent !== null ? (
-        <OpenTab {...go} open={open} here={here} nothing={nothing} />
-      ) : null}
-    </>
-  );
+/* A page's Steps tab: what would raise its readiness, most first. What's open is on its own tabs. */
+export function StepsTab({ state, readiness, forRef, here }: { state: DocqetState; readiness: Readiness; forRef: string | null; here?: Doc }) {
+  return <StepsList state={state} readiness={readiness} forRef={forRef} here={here} />;
 }

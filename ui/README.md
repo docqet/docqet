@@ -108,9 +108,11 @@ read marked as the page scrolls, and a section's headings folded under it
 until it's reached or opened. Where there's no room beside it, Contents is
 folded above it. A page lands
 on About unless that's all it would say, and then on the tab after it.
-Then the tabs listing what's under it, its steps, each gap and decision
-once, and, on a page with a readiness, last, "Why it stands here", the
-workings behind its readiness. A gap's, an open decision's and a
+Then the tabs listing what's under it, its steps, its gaps and its open
+decisions, each a tab of its own laid out as its list page is, and, on a
+page with a readiness, last, Exposure: each gap and rated decision behind
+it, most exposure first, as its share of the most the capability it's on
+could be exposed to, those that drive it tagged. A gap's, an open decision's and a
 tradeoff's page has the same three layers: About, with its body, then its
 risk or the code it's marked in. Its trail is its list, such as Gaps,
 and the docs it's on, one or more, are the rail's first

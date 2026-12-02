@@ -6,7 +6,7 @@ import { featureConcepts, find, type DocqetState, type Feature } from "../../sta
 import { type Route } from "../../routes";
 import { Empty, Section, Tabs, currentTab, type TabDef } from "../../components/shell/layout";
 import { DocHeader, DocView, docGo, type DocPageProps } from "../../components/doc/DocPage";
-import { openAcross, StepsTab } from "../../components/doc/Open";
+import { DECISIONS_TAB, DecisionsTab, GAPS_TAB, GapsTab, openAcross, openTabs, StepsTab } from "../../components/doc/Open";
 import { STEPS_TAB, stepCount } from "../../components/steps/Steps";
 import { ABOUT_TAB, About, aboutIsEmpty, landingTab } from "../../components/doc/About";
 import { TradeoffsTab } from "../../components/doc/TradeoffsTab";
@@ -21,17 +21,8 @@ import {
   relatedPersonas,
   relatedProblems,
 } from "../../components/doc/Related";
-import {
-  DragFigure,
-  ExposureWhy,
-  MaturityWhy,
-  NextStepFigure,
-  ReadinessFigure,
-  ReadinessWhy,
-  WHY_TAB,
-  WhySection,
-  whyHref,
-} from "../../components/doc/Standing";
+import { DragFigure, EXPOSURE_TAB, ExposureTab, NextStepFigure, ReadinessFigure } from "../../components/doc/Standing";
+import { tabHref } from "../../components/doc/DocPage";
 import { Trail } from "../../components/doc/Trail";
 
 /* A feature's page, or what shows when it isn't in the projects showing. */
@@ -48,8 +39,8 @@ export default function FeatureView({ state, id, route }: { state: DocqetState; 
  * raise it most. Beside its tabs, who it serves, what it solves, the
  * constraints its capabilities keep to, the words it uses and the
  * initiatives it's in. Its tabs are what it is, its capabilities, the
- * tradeoffs it's made, which support reaches for most, its steps, and last
- * why it stands where it does.
+ * tradeoffs it's made, which support reaches for most, its steps, its gaps
+ * and decisions, and last its exposure, what's behind it.
  */
 export function FeaturePage({ feature, route, ...go }: DocPageProps & { feature: Feature }) {
   const { state, onConcept } = go;
@@ -61,17 +52,16 @@ export function FeaturePage({ feature, route, ...go }: DocPageProps & { feature:
   const readiness = feature.readiness;
   const open = openAcross(state, capabilities, readiness, feature);
   const tradeoffs = feature.tradeoffs.length;
-  const best = readiness.steps[0] ?? null;
   const tabs: TabDef[] = [
     ABOUT_TAB,
     { id: "capabilities", label: "Capabilities", term: "capability", count: capabilities.length },
     ...(tradeoffs ? [{ id: "tradeoffs", label: "Tradeoffs", term: "tradeoff" as const, count: tradeoffs }] : []),
     { id: STEPS_TAB, label: "Steps", term: "step", count: stepCount(readiness) || undefined },
-    WHY_TAB,
+    ...openTabs(open),
+    EXPOSURE_TAB,
   ];
   const landing = landingTab(tabs, aboutIsEmpty("feature", feature, go));
   const tab = currentTab(route, tabs, landing);
-  const onWhy = tab === WHY_TAB.id;
   return (
     <DocView title={feature.name} route={route}>
       <DocHeader
@@ -81,8 +71,8 @@ export function FeaturePage({ feature, route, ...go }: DocPageProps & { feature:
         trail={<Trail state={state} route={route} />}
         stats={
           <>
-            <ReadinessFigure readiness={readiness} of={`Readiness of ${feature.name}`} href={whyHref(onWhy, "readiness")} />
-            <DragFigure readiness={readiness} exposure={feature.exposure} whyHref={whyHref(onWhy, "exposure")} />
+            <ReadinessFigure readiness={readiness} of={`Readiness of ${feature.name}`} href={tabHref(STEPS_TAB)} />
+            <DragFigure readiness={readiness} exposure={feature.exposure} href={tabHref(EXPOSURE_TAB.id)} />
             <NextStepFigure readiness={readiness} start={capabilities.find((c) => !c.stability)?.name} />
           </>
         }
@@ -116,13 +106,13 @@ export function FeaturePage({ feature, route, ...go }: DocPageProps & { feature:
         ) : tab === "tradeoffs" ? (
           <TradeoffsTab {...go} doc={feature} tradeoffs={feature.tradeoffs} note="Left out on purpose, each with the benefit and drawback of leaving it out." />
         ) : tab === STEPS_TAB ? (
-          <StepsTab {...go} readiness={readiness} forRef={`feature:${feature.id}`} open={open} here={feature} />
+          <StepsTab state={state} readiness={readiness} forRef={`feature:${feature.id}`} here={feature} />
+        ) : tab === GAPS_TAB ? (
+          <GapsTab state={state} open={open} here={feature} />
+        ) : tab === DECISIONS_TAB ? (
+          <DecisionsTab state={state} open={open} here={feature} />
         ) : (
-          <WhySection>
-            <ReadinessWhy readiness={readiness} best={best} />
-            <MaturityWhy capabilities={capabilities} />
-            <ExposureWhy readiness={readiness} exposure={feature.exposure} />
-          </WhySection>
+          <ExposureTab state={state} readiness={readiness} exposure={feature.exposure} here={feature} />
         )}
       </DocBody>
     </DocView>

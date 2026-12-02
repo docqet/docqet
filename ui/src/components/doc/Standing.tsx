@@ -1,57 +1,49 @@
 // docqet:implements capability:view-readiness capability:work-out-maturity capability:roll-up-exposure
-import type { ReactNode } from "react";
 import Box from "@mui/material/Box";
+import Tooltip from "@mui/material/Tooltip";
 import type { Theme } from "@mui/material/styles";
 import type { SystemStyleObject } from "@mui/system";
-import { InlineMarkdown } from "../markdown/Markdown";
+import { InlineMarkdown, plainText } from "../markdown/Markdown";
 import { RISK_BAND_COLORS } from "../risk/RiskRing";
+import { VERDICT_COLORS, VERDICT_NAMES } from "../risk/RiskScore";
+import { LeftMark } from "../left/LeftMark";
 import { ReadinessMark } from "../Readiness";
-import { CapabilityStability } from "../CapabilityLabel";
 import { STABILITY, STABILITY_LEVEL_IDS } from "../stability/stability";
-import { StabilityTrack } from "../stability/StabilityTrack";
-import { MATURITY_LEVELS } from "../maturity/maturity";
 import { decisionHref } from "../Fields";
+import { OnLinks, onShown } from "../SubjectLink";
 import { Term } from "../term/Term";
-import type { TermId } from "../term/terms";
-import { Stat } from "../shell/layout";
+import { Listing, type ListFilter } from "../list/Listing";
+import { Section, Stat } from "../shell/layout";
 import { STEPS_TAB, gainText, stepWords } from "../steps/Steps";
 import { docHref } from "../../routes";
 import {
   RISK_BANDS,
   exposureText,
   isExposed,
+  verdictOf,
   type Capability,
   type CapabilityLevel,
+  type Doc,
+  type DocqetState,
   type ExposedTo,
   type Exposure,
   type Readiness,
-  type Step,
+  type RiskOn,
+  type Verdict,
 } from "../../state";
 import { plural } from "../names";
 import { tabHref } from "./DocPage";
 
 /*
- * Where something stands, and why, the same on every page that has a
- * readiness: in its header, readiness, saying in words how far along its
- * capabilities are, and beside it the cards its kind needs, such as what
- * drags readiness most and the step that would raise it most. On its "Why it
- * stands here" tab, a part apiece saying why, which readiness links to. The
- * header says what; the parts say what's behind it, so neither repeats the
- * other.
+ * Where something stands, the same on every page that has a readiness: in
+ * its header, readiness, saying in words how far along its capabilities
+ * are, and beside it the cards its kind needs, such as what drags readiness
+ * most and the step that would raise it most. On its Exposure tab, last,
+ * each gap and rated decision behind its exposure, most first.
  */
 
-/* The tab that says why something stands where it does, after the tabs listing what's under it. */
-export const WHY_TAB = { id: "why", label: "Why it stands here" } as const;
-
-/* Where each part of why is, for the header's figures to link to. */
-export const WHY_IDS = { readiness: "why-readiness", maturity: "why-maturity", stability: "why-stability", exposure: "why-exposure" } as const;
-export type WhyPartId = keyof typeof WHY_IDS;
-
-/*
- * A link to one part of why: on the why tab, the part itself; on any other,
- * the why tab, scrolled to it.
- */
-export const whyHref = (onWhyTab: boolean, part: WhyPartId) => (onWhyTab ? `#${WHY_IDS[part]}` : `${tabHref(WHY_TAB.id)}#${WHY_IDS[part]}`);
+/* The tab listing what it's exposed to, last. */
+export const EXPOSURE_TAB = { id: "exposure", label: "Exposure", term: "exposure" } as const;
 
 /*
  * How far along some capabilities are, in words: how many, at which levels,
@@ -107,20 +99,20 @@ export function ReadinessFigure({ readiness, of, href, levels = true }: { readin
 export function DragFigure({
   readiness,
   exposure,
-  whyHref: why,
+  href,
   own = false,
   label = "Biggest drag",
 }: {
   readiness: Readiness;
   exposure: Exposure;
-  whyHref: string;
+  href: string;
   own?: boolean;
   label?: string;
 }) {
   const exposed = isExposed(exposure, readiness.gaps, readiness.decisions);
   const cause = exposureCause(exposure);
-  if (readiness.percent === null) return <Stat label={label} term="exposure" value="Not started" note="Nothing started yet, so nothing drags it" href={why} />;
-  if (!exposed || !cause) return <Stat label={label} term="exposure" value="Nothing open" tone="ok" note="No gaps or rated decisions on it" href={why} />;
+  if (readiness.percent === null) return <Stat label={label} term="exposure" value="Not started" note="Nothing started yet, so nothing drags it" href={href} />;
+  if (!exposed || !cause) return <Stat label={label} term="exposure" value="Nothing open" tone="ok" note="No gaps or rated decisions on it" href={href} />;
   return (
     <Stat
       label={label}
@@ -157,154 +149,170 @@ export function NextStepFigure({ readiness, start }: { readiness: Readiness; sta
   return <Stat label="Next step" term="step" value={gainText(best.gain)} note={stepWords(best)} href={steps} />;
 }
 
-/* The section that holds why, on the why tab. */
-export function WhySection({ children }: { children: ReactNode }) {
-  return (
-    <Box component="section" sx={{ mb: 4 }}>
-      <Box component="h2" sx={{ mb: 1.5, fontSize: 16, fontWeight: "bold", letterSpacing: "-0.01em" }}>
-        Why it stands where it does
-      </Box>
-      <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", md: "1fr 1fr" }, gap: 1.5, "& > .wide": { gridColumn: "1 / -1" } }}>{children}</Box>
-    </Box>
-  );
-}
-
-/* One part of why: a card with its name, and why. `wide` takes the whole row. */
-export function WhyPart({ part, term, label, wide = false, children }: { part: WhyPartId; term: TermId; label: string; wide?: boolean; children: ReactNode }) {
-  return (
-    <Box id={WHY_IDS[part]} component="article" className={wide ? "wide" : undefined} sx={partSx}>
-      <Box component="h3" sx={{ typography: "overline", color: "text.disabled" }}>
-        <Term id={term}>{label}</Term>
-      </Box>
-      {children}
-    </Box>
-  );
-}
-
-/* Why readiness is what it is: the sum, its two figures linking to their parts, and the step that would raise it most. */
-export function ReadinessWhy({ readiness, best, maturityPart = "maturity" }: { readiness: Readiness; best: Step | null; maturityPart?: WhyPartId }) {
-  return (
-    <WhyPart part="readiness" term="readiness" label="Readiness">
-      {readiness.percent === null ? (
-        <p>Nothing in it is started, so it has no readiness. Drafts don&rsquo;t count.</p>
-      ) : (
-        <>
-          <Box component="p" sx={formulaSx}>
-            <a href={`#${WHY_IDS[maturityPart]}`}>{Math.round(readiness.maturity ?? 0)}% mature</a> × (1 &minus;{" "}
-            <a href={`#${WHY_IDS.exposure}`}>{exposureText(readiness.exposure.percent ?? 0)} exposure</a>) = {readiness.percent}%
-          </Box>
-          <p>
-            How far along the work is, less what&rsquo;s open on it puts at stake.{" "}
-            {best ? (
-              <>
-                Most would come from <a href={tabHref(STEPS_TAB)}>{stepWords(best)}</a>, adding {Math.round(best.gain)}%.
-              </>
-            ) : (
-              "Nothing written down would raise it now."
-            )}
-          </p>
-        </>
-      )}
-    </WhyPart>
-  );
-}
+/* One gap or rated decision behind an exposure: where its share is highest, and whether it's what some capability's exposure comes from. */
+type ExposureRow = {
+  key: string;
+  kind: "product-gap" | "technical-gap" | "decision";
+  name: string;
+  href: string;
+  /* The docs it's on, as references. */
+  on: string[];
+  capability: Capability;
+  percent: number;
+  score: number;
+  verdict: Verdict;
+  drives: boolean;
+  text: string;
+};
 
 /*
- * Why some capabilities are as mature as they are: how many are at each
- * level, what each level scores and weighs, and each capability by name,
- * lowest first, since those hold it down. `note` says what the page's own
- * maturity counts, where that isn't its capabilities, such as an area's.
+ * Every gap and rated decision on some started capabilities, their own and
+ * those of what they're built on, each at its highest share of the most a
+ * capability it's on could be exposed to, most first, then riskiest. One
+ * that's a capability's riskiest drives exposure, since only that one counts
+ * there, as does one that ties it.
  */
-export function MaturityWhy({ capabilities, note }: { capabilities: Capability[]; note?: ReactNode }) {
-  const started = capabilities.filter((c) => c.stability);
-  const drafts = capabilities.length - started.length;
+function exposureRows(state: DocqetState, readiness: Readiness, exposure: Exposure): ExposureRow[] {
+  const most = new Map(exposure.exposedTo.map((x) => [x.capability.id, x.most]));
+  /* What a capability's exposure comes from, and, where another ties it, that one too, since closing either alone won't lower it. */
+  const drives = (key: string, on: RiskOn[]) =>
+    exposure.exposedTo.some(
+      (x) =>
+        key === (x.gap ? `gap:${x.gap.id}` : `decision:${x.decision!.id}`) ||
+        (x.tied && on.some((o) => o.capability.id === x.capability.id && o.raw === x.raw)),
+    );
+  const highest = (on: RiskOn[]) =>
+    on
+      .filter((o) => most.has(o.capability.id))
+      .map((o) => ({ on: o, percent: (o.raw / most.get(o.capability.id)!) * 100 }))
+      .sort((a, b) => b.percent - a.percent || b.on.score - a.on.score)[0];
+  const row = (key: string, base: Omit<ExposureRow, "key" | "capability" | "percent" | "score" | "verdict" | "drives">, on: RiskOn[]): ExposureRow[] => {
+    const h = highest(on);
+    return h
+      ? [{ ...base, key, capability: h.on.capability, percent: h.percent, score: h.on.score, verdict: verdictOf(h.on.score), drives: drives(key, on) }]
+      : [];
+  };
+  const gaps = [...new Map(readiness.gaps.items.map((i) => [i.item.id, i.item])).values()].flatMap((g) =>
+    row(
+      `gap:${g.id}`,
+      {
+        kind: g.kind === "technical" ? "technical-gap" : "product-gap",
+        name: g.name,
+        href: docHref("gap", g.id),
+        on: g.on,
+        text: `${g.name} ${g.id} ${plainText(g.description)}`,
+      },
+      g.risk.on,
+    ),
+  );
+  const decisions = state.decisions.flatMap((d) =>
+    d.risk && d.impact && d.likelihood && d.reach
+      ? row(
+          `decision:${d.id}`,
+          { kind: "decision", name: d.name, href: decisionHref(d), on: d.on, text: `${d.name} ${d.id} ${plainText(d.question)}` },
+          d.risk.on,
+        )
+      : [],
+  );
+  return [...gaps, ...decisions].sort(byExposure);
+}
+
+const byExposure = (a: ExposureRow, b: ExposureRow) => b.percent - a.percent || b.score - a.score;
+
+const KIND_FILTER: ListFilter<ExposureRow> = {
+  id: "kind",
+  label: "Kind",
+  values: ["gap", "decision"],
+  name: (v) => (v === "gap" ? "Gaps" : "Decisions"),
+  of: (r) => (r.kind === "decision" ? "decision" : "gap"),
+};
+
+/*
+ * The Exposure tab: each gap and rated decision behind something's
+ * exposure, as a list, most first, each with what it's on, its verdict and
+ * risk, and, at the right, its share of the most the capability it's on
+ * could be exposed to. Those that drive exposure, a capability's riskiest,
+ * are tagged. `here` is the page's own doc, which needn't be named; `own`
+ * says it's one capability's, so where the share is from isn't named.
+ */
+export function ExposureTab({
+  state,
+  readiness,
+  exposure,
+  here,
+  own = false,
+}: {
+  state: DocqetState;
+  readiness: Readiness;
+  exposure: Exposure;
+  here?: Doc;
+  own?: boolean;
+}) {
+  const rows = exposureRows(state, readiness, exposure);
+  const level = own && exposure.exposedTo[0]?.capability.stability;
   return (
-    <WhyPart part="maturity" term="maturity" label="Maturity">
-      <p>
-        {note ?? "Each started capability scores by its level, and counts by its weight, so what's stable counts most."}
-        {drafts ? ` ${drafts === 1 ? "One draft doesn't" : `${drafts} drafts don't`} count.` : ""}
-      </p>
-      <Box component="ul" sx={levelRowsSx}>
-        {STABILITY_LEVEL_IDS.map((level) => {
-          const at = started.filter((c) => c.stability === level);
-          if (!at.length) return null;
-          const { score, weight } = MATURITY_LEVELS[level];
-          return (
-            <li key={level}>
-              <Box component="span" sx={{ display: "inline-flex", alignItems: "center", gap: 0.75, fontWeight: 600, color: `stability.${level}` }}>
-                <StabilityTrack level={level} />
-                {STABILITY[level].name}
+    <Section
+      title={<Term id="exposure">Exposure</Term>}
+      note={
+        own
+          ? `Each gap and rated decision on it, its own and those of what it's built on, most exposure first: its share of the most ${level ? `a ${STABILITY[level].name}` : "it"} could be exposed to. Only the riskiest counts, so closing the others won't lower it until that one is closed, and where two tie, closing either alone won't either.`
+          : "Each gap and rated decision on its capabilities, most exposure first: its share of the most the capability it weighs most on could be exposed to. Each capability counts only its riskiest, which drives exposure, weighed by its level, GA most."
+      }
+    >
+      <Listing
+        rows={rows}
+        rowKey={(r) => r.key}
+        href={(r) => r.href}
+        of={{ one: "gap or decision", many: "gaps and decisions" }}
+        title={null}
+        search={(r) => r.text}
+        filters={[KIND_FILTER]}
+        orders={[{ id: "exposure", name: "Most exposure first", sort: byExposure }]}
+        item={(r) => ({
+          lead: <LeftMark kind={r.kind} size={16} />,
+          title: <InlineMarkdown text={r.name} />,
+          tags: r.drives ? (
+            <Box component="span" sx={drivesTagSx}>
+              Drives exposure
+            </Box>
+          ) : undefined,
+          meta: (
+            <>
+              {r.kind === "decision" ? "Decision" : r.kind === "technical-gap" ? "Technical gap" : "Product gap"}
+              {onShown(state, r.on, here).length ? (
+                <>
+                  {" on "}
+                  <OnLinks state={state} on={r.on} here={here} quiet />
+                </>
+              ) : null}
+              {" · "}
+              <Tooltip title={VERDICT_NAMES[r.verdict].means}>
+                <Box component="span" sx={{ color: VERDICT_COLORS[r.verdict] }}>
+                  {VERDICT_NAMES[r.verdict].name.toLowerCase()}, risk {r.score}
+                </Box>
+              </Tooltip>
+              {own ? null : (
+                <>
+                  {" · most on "}
+                  <a href={docHref("capability", r.capability.id)}>{r.capability.name}</a>
+                </>
+              )}
+            </>
+          ),
+          figure: (
+            <Box component="span" sx={{ display: "inline-grid", gridTemplateColumns: "120px 40px", alignItems: "center", columnGap: 1.5 }}>
+              <ShareBar percent={r.percent} />
+              <Box component="span" sx={{ fontVariantNumeric: "tabular-nums", fontWeight: r.drives ? 700 : 500, textAlign: "right" }}>
+                {exposureText(r.percent)}
               </Box>
-              <Box component="span" sx={{ color: "text.secondary", fontSize: 12.5 }}>
-                {at.length} · scores {score}%, weighs {weight}
-              </Box>
-              <Box component="span" sx={{ gridColumn: "1 / -1", display: "flex", flexWrap: "wrap", gap: "2px 12px", fontSize: 13 }}>
-                {at.map((c) => (
-                  <a key={c.id} href={docHref("capability", c.id)}>
-                    {c.name}
-                  </a>
-                ))}
-              </Box>
-            </li>
-          );
+            </Box>
+          ),
         })}
-      </Box>
-    </WhyPart>
-  );
-}
-
-/*
- * Why some capabilities are as exposed as they are: each capability that's
- * exposed to anything, adding most first, with its riskiest gap or
- * decision, what it's on, and its share of the most it could be exposed
- * to. They count by their level's weight, GA most, so a share on GA adds
- * more than the same share on a Prototype.
- */
-export function ExposureWhy({ readiness, exposure }: { readiness: Readiness; exposure: Exposure }) {
-  const exposed = isExposed(exposure, readiness.gaps, readiness.decisions);
-  return (
-    <WhyPart part="exposure" term="exposure" label="Exposure" wide>
-      {!exposed ? (
-        <p>{readiness.percent === null ? "Nothing in it is started, so nothing is exposed." : "Nothing open on it counts: no gaps, and no rated decisions."}</p>
-      ) : (
-        <>
-          <p>
-            Each capability is exposed to its riskiest gap or decision, as a share of the most its level could be exposed to. They count by their level&rsquo;s
-            weight, GA most, so the first here adds most. Closing or answering a capability&rsquo;s riskiest lowers it to the next riskiest on that capability.
-          </p>
-          <Box component="ul" sx={rowsSx}>
-            {exposure.exposedTo.map((x, i) => (
-              <Box component="li" key={x.capability.id} className={i === 0 ? "drives" : undefined}>
-                <Box sx={{ minWidth: 0 }}>
-                  <Box sx={{ display: "flex", alignItems: "center", gap: 0.75, minWidth: 0 }}>
-                    <Box component="a" href={docHref("capability", x.capability.id)} sx={nameLinkSx}>
-                      {x.capability.name}
-                    </Box>
-                    <CapabilityStability level={x.capability.stability} name={x.capability.name} focusable={false} />
-                    {i === 0 ? (
-                      <Box component="span" sx={drivesTagSx}>
-                        Adds most
-                      </Box>
-                    ) : null}
-                  </Box>
-                  <Box sx={{ mt: "2px", fontSize: 12.5, color: "text.secondary" }}>
-                    {x.gap ? "Gap" : "Decision"}:{" "}
-                    <a href={causeHref(x)}>
-                      <InlineMarkdown text={causeName(x)} />
-                    </a>
-                    {x.tied ? " · tied with another" : ""}
-                  </Box>
-                </Box>
-                <ShareBar percent={x.percent} />
-                <Box component="span" sx={{ fontVariantNumeric: "tabular-nums", fontWeight: i === 0 ? 700 : 500, textAlign: "right" }}>
-                  {exposureText(x.percent)}
-                </Box>
-              </Box>
-            ))}
-          </Box>
-        </>
-      )}
-    </WhyPart>
+        leadWidth={24}
+        figureWidth={172}
+        empty={readiness.percent === null ? "Nothing in it is started, so nothing is exposed." : "Nothing open on it counts: no gaps, and no rated decisions."}
+      />
+    </Section>
   );
 }
 
@@ -318,56 +326,6 @@ export function ShareBar({ percent }: { percent: number }) {
   );
 }
 
-export const partSx: SystemStyleObject<Theme> = {
-  display: "flex",
-  flexDirection: "column",
-  gap: 1,
-  px: 2.25,
-  py: 1.75,
-  bgcolor: "background.paper",
-  border: 1,
-  borderColor: "divider",
-  borderRadius: "12px",
-  scrollMarginTop: 16,
-  fontSize: 14,
-  lineHeight: 1.55,
-  "& > p": { color: "text.secondary" },
-  "& a": { color: "primary.main", textDecoration: "none" },
-  "&:target": { borderColor: "primary.main" },
-};
-
-export const formulaSx: SystemStyleObject<Theme> = { color: "text.primary !important", fontWeight: 600, fontVariantNumeric: "tabular-nums" };
-
-const nameLinkSx: SystemStyleObject<Theme> = {
-  fontWeight: 600,
-  color: "inherit !important",
-  minWidth: 0,
-  overflow: "hidden",
-  textOverflow: "ellipsis",
-  whiteSpace: "nowrap",
-  "&:hover": { color: "primary.main !important" },
-};
-
-/* Rows of a breakdown: what, a share bar, and the share, the first lit as what adds most. */
-export const rowsSx: SystemStyleObject<Theme> = {
-  display: "flex",
-  flexDirection: "column",
-  mx: -1,
-  "& > li": {
-    display: "grid",
-    gridTemplateColumns: "minmax(0, 1fr) minmax(80px, 160px) 44px",
-    alignItems: "center",
-    columnGap: 1.5,
-    px: 1,
-    py: 1,
-    borderRadius: "8px",
-    borderBottom: 1,
-    borderColor: "divider",
-  },
-  "& > li:last-of-type": { borderBottom: 0 },
-  "& > li.drives": { bgcolor: (t) => `color-mix(in srgb, ${t.vars.palette.warning.main} 9%, transparent)`, borderColor: "transparent" },
-};
-
 export const drivesTagSx: SystemStyleObject<Theme> = {
   flex: "none",
   px: 0.75,
@@ -380,20 +338,4 @@ export const drivesTagSx: SystemStyleObject<Theme> = {
   border: 1,
   borderColor: (t) => `color-mix(in srgb, ${t.vars.palette.warning.main} 40%, transparent)`,
   borderRadius: "4px",
-};
-
-const levelRowsSx: SystemStyleObject<Theme> = {
-  display: "flex",
-  flexDirection: "column",
-  "& > li": {
-    display: "grid",
-    gridTemplateColumns: "auto 1fr",
-    alignItems: "center",
-    columnGap: 1.5,
-    rowGap: 0.5,
-    py: 1,
-    borderBottom: 1,
-    borderColor: "divider",
-  },
-  "& > li:last-of-type": { borderBottom: 0 },
 };
