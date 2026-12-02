@@ -25,6 +25,7 @@ import { DecisionList } from "../../components/Fields";
 import { EvidencePair } from "../../components/doc/EvidencePair";
 import { Missing } from "../../components/doc/Missing";
 import { Trail } from "../../components/doc/Trail";
+import { hereOf } from "../../components/doc/DocMap";
 
 /* A mechanism's or component's page, or what shows when it isn't in the projects showing. */
 export default function TechnicalView({ state, kind, id, route }: { state: DocqetState; kind: "mechanism" | "component"; id: string; route: Route }) {
@@ -80,6 +81,7 @@ export function TechnicalPage({ doc, route, ...go }: DocPageProps & { doc: Techn
             <Stat label="Tradeoffs" term="tradeoff" value={tradeoffs || "None"} href={tradeoffs ? tabHref("tradeoffs") : undefined} />
           </>
         }
+        here={hereOf(doc.kind, doc.name)}
         related={
           doc.kind === "mechanism" ? (
             <>

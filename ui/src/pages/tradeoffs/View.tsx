@@ -14,6 +14,7 @@ import type { Route } from "../../routes";
 import type { DocqetState, Tradeoff } from "../../state";
 import { CODE_TAB, InTheCode, LeftHeader, OutcomeGroup, constraintsOn, plainTitle, relatedDecisions, relatedOn } from "../../components/left/LeftDoc";
 import { Trail } from "../../components/doc/Trail";
+import { hereOf } from "../../components/doc/DocMap";
 
 /* A tradeoff's page, or what shows when it isn't in the projects showing. */
 export default function TradeoffPage({ state, id, route }: { state: DocqetState; id: string; route: Route }) {
@@ -69,6 +70,7 @@ function TradeoffView({ state, tradeoff: t, route }: { state: DocqetState; trade
             />
           ) : undefined
         }
+        here={hereOf("tradeoff", plainTitle(t.name))}
         related={
           <>
             <RelatedGroup label="On" items={relatedOn(state, t.on)} />

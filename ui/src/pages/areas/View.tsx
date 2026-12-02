@@ -30,6 +30,7 @@ import {
 } from "../../components/doc/Related";
 import { DragFigure, EXPOSURE_TAB, ExposureTab, NextStepFigure, ReadinessFigure } from "../../components/doc/Standing";
 import { Trail } from "../../components/doc/Trail";
+import { hereOf } from "../../components/doc/DocMap";
 
 /* A feature in an area, as a card that's a link to its page, lit in the accent on hover. */
 const featureCardSx: SystemStyleObject<Theme> = {
@@ -96,6 +97,7 @@ export function AreaPage({ area, route, ...go }: DocPageProps & { area: Area }) 
             <NextStepFigure readiness={readiness} start={capabilities.find((c) => !c.stability)?.name} />
           </>
         }
+        here={hereOf("area", area.name)}
         related={
           <>
             <RelatedGroup label="Serves" term="persona" items={relatedPersonas(personasOfCapabilities(state, capabilities))} />

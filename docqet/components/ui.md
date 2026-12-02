@@ -9,6 +9,7 @@ is: archetype:web-app
 serves:
   - capability:view-problems-at-a-glance
   - capability:view-the-map
+  - capability:see-one-thing-on-a-map
   - capability:view-level-claims
   - capability:score-risk
   - capability:roll-up-exposure

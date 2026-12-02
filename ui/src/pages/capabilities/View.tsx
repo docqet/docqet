@@ -33,6 +33,7 @@ import { EvidencePair } from "../../components/doc/EvidencePair";
 import { Missing } from "../../components/doc/Missing";
 import { docGo, Crumb, levelsSx, tabHref } from "../../components/doc/DocPage";
 import { Trail } from "../../components/doc/Trail";
+import { hereOf } from "../../components/doc/DocMap";
 
 /* A capability's page, or what shows when it isn't in the projects showing. */
 export default function CapabilityView({ state, id, route }: { state: DocqetState; id: string; route: Route }) {
@@ -127,6 +128,7 @@ export function CapabilityPage({ capability, route, ...go }: DocPageProps & { ca
             <DragFigure readiness={readiness} exposure={capability.exposure} href={tabHref(EXPOSURE_TAB.id)} own />
           </>
         }
+        here={hereOf("capability", capability.name)}
         related={
           <>
             <RelatedGroup label="Serves" term="persona" items={relatedPersonas(personas)} />

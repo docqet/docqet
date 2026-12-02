@@ -12,6 +12,7 @@ import { DocBody, RelatedGroup, problemsOfCapabilities, relatedAreas, relatedFea
 import { DragFigure, EXPOSURE_TAB, ExposureTab, NextStepFigure, ReadinessFigure } from "../../components/doc/Standing";
 import { PersonaReadiness } from "./components/PersonaReadiness";
 import { Trail } from "../../components/doc/Trail";
+import { hereOf } from "../../components/doc/DocMap";
 
 /*
  * An initiative's page, or what shows when it isn't in the projects showing,
@@ -69,6 +70,7 @@ export function InitiativePage({ initiative, route, ...go }: DocPageProps & { in
             <NextStepFigure readiness={readiness} start={capabilities.find((c) => !c.stability)?.name} />
           </>
         }
+        here={hereOf("initiative", initiative.name)}
         related={
           <>
             <RelatedGroup

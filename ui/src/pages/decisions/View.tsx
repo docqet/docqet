@@ -26,6 +26,7 @@ import {
   stepFor,
 } from "../../components/left/LeftDoc";
 import { Trail } from "../../components/doc/Trail";
+import { hereOf } from "../../components/doc/DocMap";
 
 /* An open decision's page, at `?decision=<id>`, or what shows when it isn't showing. */
 export default function DecisionPage({ state, id, route }: { state: DocqetState; id: string; route: Route }) {
@@ -101,6 +102,7 @@ function DecisionView({ state, decision: d, route }: { state: DocqetState; decis
             />
           </>
         }
+        here={hereOf("decision", plainTitle(plainText(d.name)))}
         related={
           <>
             <RelatedGroup label="On" items={relatedOn(state, d.on)} />

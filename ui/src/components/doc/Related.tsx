@@ -1,6 +1,8 @@
 import { useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from "react";
 import Box from "@mui/material/Box";
+import Button from "@mui/material/Button";
 import Tooltip from "@mui/material/Tooltip";
+import HubOutlinedIcon from "@mui/icons-material/HubOutlined";
 import RuleRoundedIcon from "@mui/icons-material/RuleRounded";
 import type { Theme } from "@mui/material/styles";
 import type { SystemStyleObject } from "@mui/system";
@@ -12,6 +14,7 @@ import { Term } from "../term/Term";
 import { STABILITY, STABILITY_LEVEL_IDS } from "../stability/stability";
 import type { TermId } from "../term/terms";
 import { docHref } from "../../routes";
+import { DocMap, type MapHere } from "./DocMap";
 import {
   find,
   type Area,
@@ -45,10 +48,26 @@ import {
  * at the bottom of the window and scrolls inside, rather than making the page
  * scroll. Taller tabs still make it taller. Below md it's one column: the
  * header, the figures, the tabs, then the rail, as tall as it needs.
+ *
+ * The rail opens the same groups as a map of the doc, `here`, at its center
+ * (see DocMap).
  */
-export function DocBody({ header, figures, related, children }: { header: ReactNode; figures?: ReactNode; related: ReactNode; children: ReactNode }) {
+export function DocBody({
+  here,
+  header,
+  figures,
+  related,
+  children,
+}: {
+  here: MapHere;
+  header: ReactNode;
+  figures?: ReactNode;
+  related: ReactNode;
+  children: ReactNode;
+}) {
   const rail = useRef<HTMLElement>(null);
   const tallest = useRailMax(rail);
+  const [mapped, setMapped] = useState(false);
   return (
     <Box
       sx={{
@@ -94,12 +113,25 @@ export function DocBody({ header, figures, related, children }: { header: ReactN
           ]}
           style={tallest ? ({ "--rail-max": `${tallest}px` } as CSSProperties) : undefined}
         >
-          <Box component="h2" sx={{ fontSize: 14, fontWeight: 700 }}>
-            Related
+          <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 1 }}>
+            <Box component="h2" sx={{ fontSize: 14, fontWeight: 700 }}>
+              Related
+            </Box>
+            <Tooltip title="See it at the center of what it's related to">
+              <Button
+                size="small"
+                onClick={() => setMapped(true)}
+                startIcon={<HubOutlinedIcon sx={{ fontSize: "15px !important" }} />}
+                sx={{ minWidth: 0, my: -0.5, mr: -0.75, px: 0.75, fontSize: 12.5, fontWeight: 600 }}
+              >
+                Map
+              </Button>
+            </Tooltip>
           </Box>
           {related}
         </Box>
       </Box>
+      <DocMap here={here} related={related} open={mapped} onClose={() => setMapped(false)} />
     </Box>
   );
 }
@@ -166,7 +198,7 @@ export function RelatedGroup({
   const more = count - RELATED_MAX;
   const shown = more > 0 && !open ? items!.slice(0, RELATED_MAX) : items;
   return (
-    <Box component="section" sx={{ display: "flex", flexDirection: "column", gap: "2px" }}>
+    <Box component="section" data-related={label} sx={{ display: "flex", flexDirection: "column", gap: "2px" }}>
       <Box component="h3" sx={{ display: "flex", alignItems: "center", gap: 0.75, mb: 0.25, typography: "overline", color: "text.disabled" }}>
         {term ? <Term id={term}>{label}</Term> : label}
         {count ? <Box component="span">{count}</Box> : null}

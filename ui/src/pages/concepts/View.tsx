@@ -21,6 +21,7 @@ import { CapabilityTable } from "../../components/doc/CapabilityTable";
 import { RuleList } from "../../components/doc/RuleList";
 import { Missing } from "../../components/doc/Missing";
 import { Trail } from "../../components/doc/Trail";
+import { hereOf } from "../../components/doc/DocMap";
 
 /* A concept's page, or what shows when it isn't in the projects showing. */
 export default function ConceptView({ state, id, route }: { state: DocqetState; id: string; route: Route }) {
@@ -59,6 +60,7 @@ export function ConceptPage({ concept, route, ...go }: DocPageProps & { concept:
     <DocView title={concept.name} route={route}>
       <DocBody
         header={<DocHeader state={state} kind="concept" doc={concept} trail={<Trail state={state} route={route} />} />}
+        here={hereOf("concept", concept.name)}
         related={
           <>
             <RelatedGroup label="Areas" term="area" items={relatedAreas(areasOfFeatures(state, features))} />

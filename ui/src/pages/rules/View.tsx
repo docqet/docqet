@@ -30,6 +30,7 @@ import { relatedGaps } from "../../components/left/LeftDoc";
 import { Missing } from "../../components/doc/Missing";
 import { initiativesOf } from "../../components/Initiatives";
 import { Trail } from "../../components/doc/Trail";
+import { hereOf } from "../../components/doc/DocMap";
 
 /* A rule's page, or what shows when it isn't in the projects showing. */
 export default function RulePage({ state, id, route }: { state: DocqetState; id: string; route: Route }) {
@@ -91,6 +92,7 @@ function RuleView({ rule, route, ...go }: DocGo & { rule: Rule; route: Route }) 
             <KnownGapsStat gaps={gaps.length} notHeld={notHeld.length} href={tabHref("followers")} />
           </>
         }
+        here={hereOf("rule", rule.name)}
         related={
           <>
             {concepts.length ? (
