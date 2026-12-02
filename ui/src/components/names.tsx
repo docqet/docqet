@@ -29,7 +29,7 @@ export const TECHNICAL_NAMES: Record<TechnicalKind, { one: string; many: string;
 export const RULE_STANDING_LABELS: Record<RuleStanding, string> = {
   evidence: "Held, with evidence",
   trust: "Held, on trust",
-  gap: "Not held yet: a gap says so",
+  gap: "Not held yet",
 };
 
 export const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;

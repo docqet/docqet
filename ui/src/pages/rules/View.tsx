@@ -9,8 +9,8 @@ import { Excerpt, InlineMarkdown } from "../../components/markdown/Markdown";
 import { Term } from "../../components/term/Term";
 import { ProjectIcon } from "../../components/shell/ProductPicker";
 import { type Route } from "../../routes";
-import { PageHeader, Stat, Tabs, currentTab, type TabDef } from "../../components/shell/layout";
-import { contradictionsOf, find, projectName, type DocqetState, type Rule } from "../../state";
+import { PageHeader, Tabs, currentTab, type TabDef } from "../../components/shell/layout";
+import { contradictionsOf, find, gapsById, projectName, type DocqetState, type Rule } from "../../state";
 import { Crumb, DocView, SectionCrumb, docGo, faintSx, tabHref, type DocGo } from "../../components/doc/DocPage";
 import { ABOUT_TAB, About } from "../../components/doc/About";
 import {
@@ -25,6 +25,8 @@ import {
 } from "../../components/doc/Related";
 import { FollowedEvidence, Followers } from "../../components/doc/Followers";
 import { placesOf } from "../../components/doc/RuleList";
+import { KeptByStat, KnownGapsStat } from "../../components/doc/Kept";
+import { relatedGaps } from "../../components/left/LeftDoc";
 import { Missing } from "../../components/doc/Missing";
 import { initiativesOf } from "../../components/Initiatives";
 
@@ -36,21 +38,22 @@ export default function RulePage({ state, id, route }: { state: DocqetState; id:
 }
 
 /*
- * A rule, laid out as every doc page is: what must always hold, and does
- * it? First where it sits, under Rules, its name and sentence, and
- * whether the capabilities that follow it hold to it, each figure saying in
- * a few words why. Then, beside its tabs, what it's related to: the
- * concepts it's in the words of, the constraints it respects, the features
- * and areas of the capabilities that follow it, and their initiatives. Its
- * first tab is what it is, its fields and body; the rest are where it
- * applies and the evidence that it holds.
+ * A rule, laid out as every doc page is, and as a constraint's page is:
+ * what must always hold, and does it? First where it sits, under Rules,
+ * its name and sentence, then how many capabilities keep to it, with how
+ * many with evidence, and how many known gaps say it isn't held yet. Then,
+ * beside its tabs, what it's related to: the concepts it's in the words
+ * of, the constraints it respects, the features and areas of the
+ * capabilities that follow it, their initiatives, and its known gaps. Its
+ * first tab is what it is, its fields and body; the rest are the
+ * capabilities that follow it and the evidence that it holds.
  */
 function RuleView({ rule, route, ...go }: DocGo & { rule: Rule; route: Route }) {
   const { state, onConcept } = go;
   const following = rule.capabilities.flatMap((id) => find(state.capabilities, id) ?? []);
   const features = featuresOfCapabilities(state, following);
   const notHeld = following.filter((c) => rule.standings[c.id] === "gap");
-  const held = following.length - notHeld.length;
+  const gaps = gapsById(state, rule.gaps);
   const withEvidence = following.filter((c) => rule.standings[c.id] === "evidence").length;
   const concepts = rule.concepts.flatMap((cid) => find(state.concepts, cid) ?? []);
   const respects = rule.respects.flatMap((cid) => find(state.constraints, cid) ?? []);
@@ -60,7 +63,7 @@ function RuleView({ rule, route, ...go }: DocGo & { rule: Rule; route: Route }) 
 
   const tabs: TabDef[] = [
     ABOUT_TAB,
-    { id: "applies", label: "Applies to", count: following.length },
+    { id: "followers", label: "Followed by", term: "capability", count: following.length },
     { id: "evidence", label: <Term id="evidence" />, count: places },
   ];
   const tab = currentTab(route, tabs);
@@ -73,28 +76,13 @@ function RuleView({ rule, route, ...go }: DocGo & { rule: Rule; route: Route }) 
         lede={description ? <InlineMarkdown text={description} /> : written.length ? <Excerpt text={written[0].body} lines={3} /> : undefined}
         stats={
           <>
-            <Stat
-              label="Held"
-              value={following.length ? `${held} of ${following.length}` : "—"}
-              note={
-                !following.length
-                  ? "Nothing follows it yet"
-                  : !held
-                    ? "None of them holds to it yet"
-                    : withEvidence
-                      ? "With evidence"
-                      : "On trust: nothing points at it as evidence"
-              }
-              tone={following.length && !notHeld.length ? "ok" : undefined}
-              href={following.length ? tabHref("applies") : undefined}
+            <KeptByStat
+              value={plural(following.length, "capability", "capabilities")}
+              kept={following.length}
+              evidenced={withEvidence}
+              href={tabHref("followers")}
             />
-            <Stat
-              label="Not held"
-              value={notHeld.length}
-              note={notHeld.length ? `A gap says so in ${plural(notHeld.length, "capability", "capabilities")}` : "No gap names it"}
-              tone={notHeld.length ? "warn" : undefined}
-              href={notHeld.length ? tabHref("applies") : undefined}
-            />
+            <KnownGapsStat gaps={gaps.length} notHeld={notHeld.length} href={tabHref("followers")} />
           </>
         }
       />
@@ -110,13 +98,14 @@ function RuleView({ rule, route, ...go }: DocGo & { rule: Rule; route: Route }) 
             <RelatedGroup label="Features" term="feature" items={relatedFeatures(features)} />
             <RelatedGroup label="Areas" term="area" items={relatedAreas(areasOfFeatures(state, features))} />
             <RelatedGroup label="Initiatives" term="initiative" items={relatedInitiatives(state, initiativesOf(state, following))} />
+            <RelatedGroup label="Gaps" term="gap" items={relatedGaps(gaps)} />
           </>
         }
       >
         <Tabs tabs={tabs} current={tab} />
         {tab === "about" ? (
           <About {...go} kind="rule" doc={rule} />
-        ) : tab === "applies" ? (
+        ) : tab === "followers" ? (
           <Followers state={state} followed={rule} capabilities={rule.capabilities} empty="No capability showing follows this rule yet." />
         ) : (
           <FollowedEvidence state={state} followed={rule} kind="rule" />

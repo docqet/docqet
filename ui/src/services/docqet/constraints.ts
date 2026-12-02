@@ -9,6 +9,8 @@ import type { DocResource, EvidenceResource, FiguresResource } from "./shared";
 export type ConstraintResource = DocResource &
   FiguresResource & {
     source: string | null;
+    /* The documents it comes from, such as a law's articles, each named, with a link where there's one. */
+    references: ReferenceResource[];
     problems: string[];
     /* The capabilities that follow it, by ID, and how each stands on it, by the capability's ID. */
     followers: string[];
@@ -26,5 +28,8 @@ export type ConstraintResource = DocResource &
     /* The open decisions on it, by ID. */
     decisions: string[];
   };
+
+/* A document a constraint comes from: its name, and its http or https address, or null with none. */
+export type ReferenceResource = { name: string; url: string | null };
 
 export const listConstraints = (showing: Showing, signal?: AbortSignal) => getAll<ConstraintResource>(productPath(showing, "/constraints"), signal);

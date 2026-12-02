@@ -313,6 +313,8 @@ export type Problem = Doc & {
 export type Constraint = Doc & {
   /* Where it comes from, such as the law or contract, or null when it isn't written down. */
   source: string | null;
+  /* The documents it comes from, such as a law's articles, each named, with a link where there's one. */
+  references: Reference[];
   /* The problems subject to it. */
   problems: string[];
   /* The capabilities that follow it, and how each stands on it, by the capability's ID, as on a rule. */
@@ -336,6 +338,9 @@ export type Constraint = Doc & {
   readiness: Readiness;
   exposure: Exposure;
 };
+
+/* A document a constraint comes from: its name, and its address, or null with none. */
+export type Reference = { name: string; url: string | null };
 
 /* How many things keep to a constraint: the capabilities that follow it, and the rules, mechanisms and components that respect it. */
 export const keeping = (c: Constraint) => c.followers.length + c.respectedBy.length;

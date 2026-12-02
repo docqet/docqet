@@ -228,7 +228,7 @@ export function facets(kind: string, f: Contribution, go: Go): Facet[] {
   if (kind === "rule") {
     text("Why", f.why);
   } else if (kind === "constraint") {
-    text("Where it comes from", f.source);
+    /* Where it comes from is in its page's header, with the documents it cites. */
     text("Why", f.why);
   } else if (kind === "concept") {
     if (f.confusedWith?.length)

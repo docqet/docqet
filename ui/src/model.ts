@@ -319,6 +319,7 @@ function modelOf(r: Awaited<ReturnType<typeof readProduct>>, showing: Showing): 
     constraints: r.constraints.map((c): Constraint => ({
       ...withSource(doc(c), c.source),
       source: c.source,
+      references: c.references ?? [],
       problems: c.problems,
       followers: c.followers,
       standings: c.standings as Record<string, RuleStanding>,
