@@ -24,7 +24,7 @@ import {
   relatedInitiatives,
 } from "../../components/doc/Related";
 import { FollowedEvidence, Followers } from "../../components/doc/Followers";
-import { placesOf } from "../../components/doc/RuleTable";
+import { placesOf } from "../../components/doc/RuleList";
 import { Missing } from "../../components/doc/Missing";
 import { initiativesOf } from "../../components/Initiatives";
 

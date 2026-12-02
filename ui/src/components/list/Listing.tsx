@@ -317,7 +317,8 @@ function TableParts<T>({
         <TableHead>
           <TableRow>
             {columns.map((c) => (
-              <TableCell key={c.id} align={c.align} sx={cellSx(c)}>
+              /* Headings stay on one line, so each sits level with the others and over its column. */
+              <TableCell key={c.id} align={c.align} sx={[...cellSx(c), { whiteSpace: "nowrap" }]}>
                 {c.term ? (
                   <Term id={c.term} hoverOnly>
                     {c.head}
@@ -484,7 +485,8 @@ export function ListLine({
         ...sx,
       ]}
     >
-      <Box component="span" sx={{ display: "inline-flex", alignItems: "center", minHeight: 20, minWidth: 0 }}>
+      {/* The lead sits level with the title's line: a mark loses the nudge down it has beside text. */}
+      <Box component="span" sx={{ display: "inline-flex", alignItems: "center", minHeight: 20, minWidth: 0, "& .sc-standing": { mt: 0 } }}>
         {item.lead}
       </Box>
       <Box component="span" sx={{ display: "flex", flexDirection: "column", gap: "2px", minWidth: 0 }}>
@@ -523,7 +525,14 @@ export function ListLine({
       {item.figure ? (
         <Box
           component="span"
-          sx={{ gridColumn: { xs: 2, sm: 3 }, justifySelf: { xs: "start", sm: "end" }, display: "inline-flex", alignItems: "center", minHeight: 20 }}
+          sx={{
+            gridColumn: { xs: 2, sm: 3 },
+            justifySelf: { xs: "start", sm: "end" },
+            display: "inline-flex",
+            alignItems: "center",
+            minHeight: 20,
+            whiteSpace: "nowrap",
+          }}
         >
           {item.figure}
         </Box>

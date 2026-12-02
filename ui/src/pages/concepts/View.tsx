@@ -18,7 +18,7 @@ import {
   type RelatedItem,
 } from "../../components/doc/Related";
 import { CapabilityTable } from "../../components/doc/CapabilityTable";
-import { RuleTable } from "../../components/doc/RuleTable";
+import { RuleList } from "../../components/doc/RuleList";
 import { Missing } from "../../components/doc/Missing";
 
 /* A concept's page, or what shows when it isn't in the projects showing. */
@@ -88,7 +88,7 @@ export function ConceptPage({ concept, route, ...go }: DocPageProps & { concept:
               </>
             }
           >
-            <RuleTable rules={rules} />
+            <RuleList state={state} rules={rules} />
           </Section>
         )}
       </DocBody>

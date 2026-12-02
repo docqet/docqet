@@ -31,7 +31,7 @@ import { ProjectIcon } from "../../components/shell/ProductPicker";
 import { LevelName } from "../../components/doc/DocPage";
 import { ABOUT_TAB, About, aboutIsEmpty, landingTab } from "../../components/doc/About";
 import { TradeoffsTab } from "../../components/doc/TradeoffsTab";
-import { RuleTable } from "../../components/doc/RuleTable";
+import { RuleList } from "../../components/doc/RuleList";
 import { EvidencePair } from "../../components/doc/EvidencePair";
 import { Missing } from "../../components/doc/Missing";
 import { docGo, Crumb, levelsSx, SectionCrumb, TrailSep } from "../../components/doc/DocPage";
@@ -176,7 +176,7 @@ export function CapabilityPage({ capability, route, ...go }: DocPageProps & { ca
             title={<Term id="rule">Rules</Term>}
             note="The rules it follows, and the constraints, rules that come from outside. Following one claims it holds. Evidence is optional: one with none holds on trust, unless a gap says it isn't held yet. Each one's page has its evidence."
           >
-            <RuleTable rules={rules} constraints={constraints} capability={capability} />
+            <RuleList state={state} rules={rules} constraints={constraints} capability={capability} />
           </Section>
         ) : tab === "stability" && state.rubric ? (
           <Section title={<Term id="rubric">{level ? `What ${STABILITY[level].name} expects` : "Stability"}</Term>} id="rubric">

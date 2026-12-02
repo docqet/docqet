@@ -12,7 +12,7 @@ import { openAcross, StepsTab } from "../../components/doc/Open";
 import { STEPS_TAB, stepCount } from "../../components/steps/Steps";
 import { ABOUT_TAB, About, aboutIsEmpty, landingTab } from "../../components/doc/About";
 import { CapabilityTable } from "../../components/doc/CapabilityTable";
-import { RuleTable } from "../../components/doc/RuleTable";
+import { RuleList } from "../../components/doc/RuleList";
 import { FollowedEvidence, Followers } from "../../components/doc/Followers";
 import { Missing } from "../../components/doc/Missing";
 import { initiativesOf } from "../../components/Initiatives";
@@ -163,7 +163,7 @@ export function ConstraintPage({ constraint, route, ...go }: DocPageProps & { co
           <>
             {rules.length ? (
               <Section title={<Term id="rule">Rules</Term>} count={rules.length} note="The business's own promises that keep to it.">
-                <RuleTable rules={rules} evidenceFirst />
+                <RuleList state={state} rules={rules} />
               </Section>
             ) : null}
             {mechanisms.length ? (

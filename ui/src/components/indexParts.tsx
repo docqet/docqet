@@ -1,10 +1,9 @@
 import { CapabilityStability } from "./CapabilityLabel";
-import type { ChangeEvent, ReactNode } from "react";
+import type { ReactNode } from "react";
 import BoltOutlinedIcon from "@mui/icons-material/BoltOutlined";
 import ExtensionOutlinedIcon from "@mui/icons-material/ExtensionOutlined";
 import HubOutlinedIcon from "@mui/icons-material/HubOutlined";
 import RuleRoundedIcon from "@mui/icons-material/RuleRounded";
-import SearchRoundedIcon from "@mui/icons-material/SearchRounded";
 import WidgetsOutlinedIcon from "@mui/icons-material/WidgetsOutlined";
 import { ConceptIcon } from "./Concepts";
 import { ConstraintIcon, AreaIcon, ProblemIcon } from "./names";
@@ -190,46 +189,6 @@ export function PersonaFaces({ personas, max = 4 }: { personas: Persona[]; max?:
     </Box>
   );
 }
-
-/* A box to narrow a long list by typing. */
-export function FilterBox({ value, onChange, placeholder }: { value: string; onChange: (value: string) => void; placeholder: string }) {
-  return (
-    <Box
-      component="label"
-      sx={{
-        display: "inline-flex",
-        alignItems: "center",
-        gap: 0.75,
-        width: "min(360px, 100%)",
-        py: 0.75,
-        px: 1.25,
-        border: 1,
-        borderColor: "surface.borderStrong",
-        borderRadius: "8px",
-        bgcolor: "background.paper",
-        /* The box's border is the input's focus ring. */
-        "&:focus-within": { borderColor: "primary.main" },
-      }}
-    >
-      <SearchRoundedIcon sx={{ fontSize: 17, color: "text.secondary" }} />
-      <Box
-        component="input"
-        type="search"
-        value={value}
-        placeholder={placeholder}
-        aria-label={placeholder}
-        onChange={(e: ChangeEvent<HTMLInputElement>) => onChange(e.target.value)}
-        sx={{ flex: 1, minWidth: 0, border: 0, outline: 0, bgcolor: "transparent", color: "text.primary", font: "inherit", fontSize: 13.5 }}
-      />
-    </Box>
-  );
-}
-
-/* Whether a doc matches what's typed: its name, its ID, or `more`, such as its description. */
-export const matches = (query: string, doc: { id: string; name: string }, more = "") => {
-  const q = query.trim().toLowerCase();
-  return !q || `${doc.name} ${doc.id} ${more}`.toLowerCase().includes(q);
-};
 
 /* A plain number, faint at zero. */
 export function Num({ n, children }: { n: number; children?: ReactNode }) {

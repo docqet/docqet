@@ -27,7 +27,7 @@ const DecisionIcon = LEFT_KINDS.decision.Icon;
  * decision's violet, since whether to meet it isn't settled; and not
  * expected, faint.
  */
-const COLORS: Record<Standing, string | ((theme: Theme) => string)> = {
+export const STANDING_COLORS: Record<Standing, string | ((theme: Theme) => string)> = {
   evidence: "success.main",
   trust: (t) => `color-mix(in srgb, ${t.vars.palette.success.main} 50%, ${t.vars.palette.text.disabled})`,
   gap: "warning.main",
@@ -40,7 +40,7 @@ export function StandingMark({ standing, label }: { standing: Standing; label: s
   return (
     <Tooltip title={label}>
       {/* sc-standing: a hook for the lists and legends that line it up with their text. */}
-      <Box component="span" className="sc-standing" role="img" aria-label={label} sx={{ display: "inline-flex", mt: "2px", color: COLORS[standing] }}>
+      <Box component="span" className="sc-standing" role="img" aria-label={label} sx={{ display: "inline-flex", mt: "2px", color: STANDING_COLORS[standing] }}>
         {standing === "evidence" ? (
           <TaskAltRoundedIcon sx={{ fontSize: 16 }} />
         ) : standing === "trust" ? (

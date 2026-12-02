@@ -1,100 +1,102 @@
 // docqet:implements capability:language
-import { useState } from "react";
-import Box from "@mui/material/Box";
-import Table from "@mui/material/Table";
-import TableBody from "@mui/material/TableBody";
-import TableCell from "@mui/material/TableCell";
-import TableContainer from "@mui/material/TableContainer";
-import TableHead from "@mui/material/TableHead";
-import TableRow from "@mui/material/TableRow";
-import type { Theme } from "@mui/material/styles";
-import type { SystemStyleObject } from "@mui/system";
-import { Term } from "../../components/term/Term";
+import { ConceptIcon } from "../../components/Concepts";
 import { Excerpt } from "../../components/markdown/Markdown";
-import type { Route } from "../../routes";
-import { Empty, PageHeader, View } from "../../components/shell/layout";
-import { type Concept, type DocqetState } from "../../state";
-import { DocLink, FilterBox, Num, byName, matches, numSx, visuallyHiddenSx, wideOnlySx } from "../../components/indexParts";
+import { plural } from "../../components/names";
+import { docHref, sectionHref, type Route } from "../../routes";
+import type { Concept, DocqetState } from "../../state";
+import { byName } from "../../components/indexParts";
+import { Listing } from "../../components/list/Listing";
+import { CountStat, FirstStat, ListPage, SpreadStat } from "../../components/list/ListPage";
+import { listHref } from "../../components/list/controls";
 
 /*
- * The product's language: what its words mean. One list of its concepts,
- * one line a row, with a box to narrow them by name. How many match is read
- * out as the box narrows them. Its rules have a page of their own.
+ * The product's language: what its words mean. A list, since each concept
+ * is read for what it means, like a dictionary: A to Z, each with what it
+ * means and how many capabilities and rules use it. Its rules have a page
+ * of their own.
  */
 export default function LanguagePage({ state }: { state: DocqetState; route: Route }) {
-  const [query, setQuery] = useState("");
-  const matching = state.concepts.filter((c) => matches(query, c, c.description)).length;
+  const concepts = state.concepts;
+  const unused = concepts.filter((c) => !c.capabilities.length).length;
+  const most = [...concepts].sort((a, b) => b.capabilities.length - a.capabilities.length)[0];
   return (
-    <View title="Language" wide>
-      <PageHeader title="Language" lede="What do the words mean? The product's concepts: what each is, and how many capabilities use it." />
-      <Box sx={{ mb: 2 }}>
-        <FilterBox value={query} onChange={setQuery} placeholder="Filter concepts" />
-        <Box role="status" aria-live="polite" sx={visuallyHiddenSx}>
-          {query.trim() ? `${matching} ${matching === 1 ? "concept" : "concepts"} match` : ""}
-        </Box>
-      </Box>
-      <Concepts state={state} query={query} />
-    </View>
-  );
-}
-
-/* A table of one line a row, its columns as wide as its headings say, what doesn't fit cut short. */
-const onelineSx: SystemStyleObject<Theme> = {
-  tableLayout: "fixed",
-  "& td": { whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" },
-};
-
-/* A count of capabilities: a phone leaves it out. */
-const countSx: SystemStyleObject<Theme>[] = [numSx, { width: 110 }, wideOnlySx];
-
-/* A name that fits its cell, cut short when it doesn't. */
-const fitSx: SystemStyleObject<Theme> = { maxWidth: "100%" };
-
-/* The concepts, A to Z: name, what it means, and how many capabilities use it. A phone shows just the names and counts. */
-function Concepts({ state, query }: { state: DocqetState; query: string }) {
-  if (!state.concepts.length) return <Empty>No concepts are written down yet.</Empty>;
-  const shown = state.concepts.filter((c) => matches(query, c, c.description)).sort(byName);
-  if (!shown.length) return <Empty>No concept matches “{query}”.</Empty>;
-  return (
-    <TableContainer>
-      <Table sx={onelineSx}>
-        <TableHead>
-          <TableRow>
-            <TableCell sx={{ width: { sm: "28%" } }}>
-              <Term id="concept" hoverOnly>
-                Concept
-              </Term>
-            </TableCell>
-            <TableCell sx={wideOnlySx}>What it means</TableCell>
-            <TableCell align="right" sx={countSx}>
-              <Term id="capability" hoverOnly>
-                Capabilities
-              </Term>
-            </TableCell>
-          </TableRow>
-        </TableHead>
-        <TableBody>
-          {shown.map((c) => (
-            <ConceptRow key={c.id} concept={c} />
-          ))}
-        </TableBody>
-      </Table>
-    </TableContainer>
-  );
-}
-
-function ConceptRow({ concept }: { concept: Concept }) {
-  return (
-    <TableRow>
-      <TableCell>
-        <DocLink kind="concept" id={concept.id} name={concept.name} sx={fitSx} />
-      </TableCell>
-      <TableCell sx={[{ color: "text.secondary" }, wideOnlySx]}>
-        <Excerpt text={concept.description} lines={1} />
-      </TableCell>
-      <TableCell align="right" sx={countSx}>
-        <Num n={concept.capabilities.length} />
-      </TableCell>
-    </TableRow>
+    <ListPage
+      title="Language"
+      lede={
+        <>
+          What do the words mean? The product&rsquo;s concepts, A to Z, each in the business&rsquo;s words. The promises it keeps are under{" "}
+          <a href={sectionHref("rules")}>Rules</a>.
+        </>
+      }
+      cards={[
+        <SpreadStat
+          key="spread"
+          label="Concepts"
+          term="concept"
+          value={concepts.length}
+          parts={[
+            { key: "used", name: "used by a capability", n: concepts.length - unused, color: "primary.main", href: listHref(undefined, { used: "yes" }) },
+            { key: "unused", name: "used by nothing", n: unused, color: "text.disabled", href: listHref(undefined, { used: "no" }) },
+          ]}
+          none="No concepts written down yet"
+        />,
+        <FirstStat
+          key="first"
+          label="Most used"
+          term="concept"
+          name={most?.capabilities.length ? most.name : null}
+          note={most ? `Used by ${plural(most.capabilities.length, "capability", "capabilities")}` : undefined}
+          href={most ? docHref("concept", most.id) : undefined}
+          none={{ value: "None", note: "No capability uses a concept yet" }}
+          quiet
+        />,
+        <CountStat
+          key="count"
+          label="Used by nothing"
+          n={unused}
+          note={unused === 1 ? "Concept no capability uses yet" : "Concepts no capability uses yet"}
+          none="A capability uses every concept"
+          href={listHref(undefined, { used: "no" })}
+        />,
+      ]}
+    >
+      <Listing
+        rows={concepts}
+        rowKey={(c) => c.id}
+        href={(c) => docHref("concept", c.id)}
+        of={{ one: "concept", many: "concepts" }}
+        term="concept"
+        search={(c) => `${c.name} ${c.id} ${c.description}`}
+        filters={[
+          {
+            id: "used",
+            label: "Used",
+            values: ["yes", "no"],
+            name: (v) => (v === "yes" ? "By a capability" : "By nothing"),
+            of: (c: Concept) => (c.capabilities.length ? "yes" : "no"),
+          },
+        ]}
+        orders={[
+          { id: "name", name: "Name", note: "A to Z.", sort: byName },
+          {
+            id: "used",
+            name: "Most used",
+            note: "Those the most capabilities use first.",
+            sort: (a, b) => b.capabilities.length - a.capabilities.length || byName(a, b),
+          },
+        ]}
+        item={(c) => ({
+          lead: <ConceptIcon size={16} />,
+          title: c.name,
+          body: c.description ? <Excerpt text={c.description} lines={2} /> : undefined,
+          meta: [
+            c.capabilities.length ? `Used by ${plural(c.capabilities.length, "capability", "capabilities")}` : "Used by no capability",
+            ...(c.rules.length ? [`in ${plural(c.rules.length, "rule", "rules")}`] : []),
+          ].join(" · "),
+        })}
+        leadWidth={28}
+        empty="No concepts are written down yet."
+      />
+    </ListPage>
   );
 }
