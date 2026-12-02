@@ -305,9 +305,10 @@ decisions and tradeoffs.
   level. It marks each outcome not met (a gap affects it), not met by
   choice (a tradeoff affects it), open (a decision affects it), met with
   evidence (a mechanism or component the capability is built on meets it),
-  or met on its level's word, and lists those not met first. What it meets,
-  and what the next level would add, fold away, and each outcome links to
-  its quality on the rubric's page.
+  or met on its level's word. They come in groups, each headed by the level
+  it's for: those not met first, then those met, then what the next level
+  would add, each an open circle since nothing claims it yet. Each outcome
+  links to its quality on the rubric's page.
 
 `npm run build` writes the UI to `dist/`, which `go build` embeds in the
 binary, so `docqet serve` and `docqet ui` serve it beside the API it reads.

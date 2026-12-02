@@ -6,21 +6,23 @@ import { STABILITY } from "../../../components/stability/stability";
 import { StabilityMark } from "../../../components/stability/StabilityMark";
 import { LEFT_KINDS, LeftLabel, gapKind } from "../../../components/left/LeftMark";
 import { InlineMarkdown } from "../../../components/markdown/Markdown";
-import { StandingMark, type Standing } from "../../../components/standing/StandingMark";
+import { STANDING_COLORS, StandingMark, type Standing } from "../../../components/standing/StandingMark";
 import { TechnicalLink } from "../../../components/Technical";
 import { plural } from "../../../components/names";
 import { Guidance, rubricHref } from "../../../components/rubric/RubricParts";
 import { docHref } from "../../../routes";
-import { nextLevel, outcomesOf, type Capability, type ExpectedOutcome, type Rubric, type RubricQuality } from "../../../state";
+import { nextLevel, outcomesOf, type Capability, type ExpectedOutcome, type Level, type Rubric, type RubricQuality } from "../../../state";
 
 /*
  * Where a capability stands against its own level, for its Stability tab:
- * how many of the outcomes its level expects it meets, then those it
- * doesn't, each with what says so, first. What it meets folds into a list of
- * its own, and what the next level would add into another, outcome text
- * only. What each level means, and how meeting an outcome might look, are on
- * the rubric's page, which this links to; only outcomes still to be met
- * carry their guidance here, where someone is deciding what to build.
+ * how many of the outcomes its level expects it meets, as a figure and a
+ * bar, then its outcomes in groups, each a card headed by its level: those
+ * not met, not met by choice and open first, each with what says so; then
+ * those met; then what the next level would add, each an open circle, since
+ * nothing claims it yet. What each level means, and how meeting an outcome
+ * might look, are on the rubric's page, which this links to; only outcomes
+ * still to be met carry their guidance here, where someone is deciding what
+ * to build.
  *
  * Each outcome its level expects is not met where a gap affects it, on the
  * capability or on what it's built on; not met by choice where a tradeoff
@@ -50,48 +52,70 @@ export function StabilityStanding({ rubric, capability }: { rubric: Rubric; capa
   const notMet = having("gap");
   const byChoice = having("tradeoff");
   const open = having("open");
-  const met = having("evidence", "trust");
-  const evidence = having("evidence").length;
+  const evidence = having("evidence");
+  const trust = having("trust");
+  const met = [...evidence, ...trust];
   const name = STABILITY[own].name;
+  /* The bar's parts and its legend, in the order the groups come, those with none left out. */
+  const parts: { standing: Standing; count: number; label: string }[] = [
+    { standing: "gap" as const, count: notMet.length, label: "not met" },
+    { standing: "tradeoff" as const, count: byChoice.length, label: "not met by choice" },
+    { standing: "open" as const, count: open.length, label: "open" },
+    { standing: "evidence" as const, count: evidence.length, label: "met with evidence" },
+    { standing: "trust" as const, count: trust.length, label: `met on ${name}'s word` },
+  ].filter((p) => p.count);
 
   return (
     <div>
-      <Box sx={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "8px 14px", mb: 0.75 }}>
-        <StabilityMark level={own} size="extra-long" statement={false} />
-        <Box component="strong" sx={{ fontSize: 15, color: notMet.length ? "warning.main" : "success.main" }}>
-          {met.length} of {expected.length} outcomes met
+      <Box sx={{ display: "flex", flexWrap: "wrap", alignItems: "baseline", justifyContent: "space-between", gap: "4px 16px" }}>
+        <Box component="p" sx={{ fontSize: 15, fontWeight: 650 }}>
+          <Box component="span" sx={{ fontSize: 22, fontWeight: 700, color: notMet.length ? "warning.main" : "success.main" }}>
+            {met.length} of {expected.length}
+          </Box>{" "}
+          outcomes met
+        </Box>
+        <Box component="a" href={rubricHref(own)} sx={{ fontSize: 13 }}>
+          What each level means
         </Box>
       </Box>
-      <Box component="p" sx={leadSx}>
-        {[
-          notMet.length ? `${notMet.length} not met` : null,
-          byChoice.length ? `${byChoice.length} not met by choice` : null,
-          open.length ? `${open.length} open` : null,
-          `${evidence} met with evidence from what it's built on, and the rest on ${name}'s word`,
-        ]
-          .filter(Boolean)
-          .join(" · ")}
-        . <a href={rubricHref(own)}>What each level means</a>
+      <Box
+        role="img"
+        aria-label={parts.map((p) => `${p.count} ${p.label}`).join(", ")}
+        sx={{ display: "flex", gap: "2px", height: 6, mt: 1, borderRadius: 999, overflow: "hidden" }}
+      >
+        {parts.map((p) => (
+          <Box key={p.standing} sx={{ flex: p.count, bgcolor: STANDING_COLORS[p.standing] }} />
+        ))}
+      </Box>
+      <Box component="ul" sx={{ display: "flex", flexWrap: "wrap", gap: "4px 16px", mt: 1, mb: 3, fontSize: 12.5, color: "text.secondary" }}>
+        {parts.map((p) => (
+          <Box component="li" key={p.standing} sx={{ display: "inline-flex", alignItems: "center", gap: 0.75 }}>
+            <Box component="span" sx={{ width: 8, height: 8, borderRadius: "2px", bgcolor: STANDING_COLORS[p.standing] }} />
+            {p.count} {p.label}
+          </Box>
+        ))}
       </Box>
 
-      <Group title="Not met" items={notMet} capability={capability} rubric={rubric} guidance />
-      <Group title="Not met, by choice" items={byChoice} capability={capability} rubric={rubric} />
-      <Group title="Open" items={open} capability={capability} rubric={rubric} guidance />
-      <Group title="Met" items={met} capability={capability} rubric={rubric} folded />
-      {next ? (
-        <Fold title={`At ${STABILITY[next].name}`} count={adds.length} note={`What promoting it to ${STABILITY[next].name} would add.`}>
-          <Box component="ul" sx={listSx}>
+      <Box sx={{ display: "grid", gap: 2 }}>
+        <Group level={own} title="Not met" items={notMet} capability={capability} rubric={rubric} guidance />
+        <Group level={own} title="Not met, by choice" items={byChoice} capability={capability} rubric={rubric} />
+        <Group level={own} title="Open" items={open} capability={capability} rubric={rubric} guidance />
+        <Group level={own} title="Met" items={met} capability={capability} rubric={rubric} />
+        {next && adds.length ? (
+          <Card
+            level={next}
+            title="What it would add"
+            count={adds.length}
+            note={`Expected once it's promoted to ${STABILITY[next].name}. Nothing claims these yet.`}
+          >
             {adds.map(({ quality, outcome }) => (
-              <Box component="li" key={outcome.id} sx={rowSx}>
-                <StabilityMark level={next} size="short" statement={false} focusable={false} />
-                <div>
-                  {outcome.text} <QualityTag quality={quality} level={next} />
-                </div>
-              </Box>
+              <Row key={outcome.id} standing="not-expected" label={`Expected from ${STABILITY[next].name}`} quality={quality} level={next}>
+                {outcome.text}
+              </Row>
             ))}
-          </Box>
-        </Fold>
-      ) : null}
+          </Card>
+        ) : null}
+      </Box>
     </div>
   );
 }
@@ -99,138 +123,128 @@ export function StabilityStanding({ rubric, capability }: { rubric: Rubric; capa
 type Item = { quality: RubricQuality; outcome: ExpectedOutcome };
 
 /*
- * One standing's outcomes: those not met or open in full, each with what
- * says so and, where `guidance`, how meeting it might look; those met folded,
- * a line each. A standing with none isn't shown.
+ * One standing's outcomes, as a card: those not met or open each with what
+ * says so and, where `guidance`, how meeting it might look; those met with
+ * what meets them, if anything does. A standing with none isn't shown.
  */
 function Group({
+  level,
   title,
   items,
   capability,
   rubric,
   guidance = false,
-  folded = false,
 }: {
+  level: Level;
   title: string;
   items: Item[];
   capability: Capability;
   rubric: Rubric;
   guidance?: boolean;
-  folded?: boolean;
 }) {
   if (!items.length) return null;
-  const rows = (
-    <Box component="ul" sx={listSx}>
+  return (
+    <Card level={level} title={title} count={items.length}>
       {items.map(({ quality, outcome }) => {
         const of = capability.outcomes[outcome.id];
         return (
-          <Box component="li" key={outcome.id} sx={rowSx}>
-            <StandingMark standing={of.standing} label={STANDING_LABELS[of.standing]} />
-            <div>
-              {outcome.text} <QualityTag quality={quality} level={outcome.level} />
-              {folded ? (
-                of.by.length ? (
-                  <MetBy capability={capability} outcome={outcome} />
-                ) : null
-              ) : (
-                <>
-                  {guidance ? <Guidance implementation={outcome.implementation} overengineering={outcome.overengineering} rubric={rubric} /> : null}
-                  {of.gaps.map((g) => (
-                    <OutcomeNote
-                      key={g.id}
-                      label={
-                        <LeftLabel kind={gapKind(g)} size={13}>
-                          {LEFT_KINDS[gapKind(g)].one}
-                        </LeftLabel>
-                      }
-                    >
-                      <a href={docHref("gap", g.id)}>{g.name}</a>
-                    </OutcomeNote>
-                  ))}
-                  {of.tradeoffs.map((t) => (
-                    <OutcomeNote
-                      key={t.id}
-                      label={
-                        <LeftLabel kind="tradeoff" size={13}>
-                          Tradeoff
-                        </LeftLabel>
-                      }
-                    >
-                      <a href={docHref("tradeoff", t.id)}>{t.name}</a>
-                    </OutcomeNote>
-                  ))}
-                  {of.decisions.map((d) => (
-                    <OutcomeNote
-                      key={d.id}
-                      decision
-                      label={
-                        <LeftLabel kind="decision" size={13}>
-                          Open decision
-                        </LeftLabel>
-                      }
-                    >
-                      <a href={docHref("decision", d.id)}>
-                        <InlineMarkdown text={d.question} />
-                      </a>
-                    </OutcomeNote>
-                  ))}
-                </>
-              )}
-            </div>
-          </Box>
+          <Row key={outcome.id} standing={of.standing} label={STANDING_LABELS[of.standing]} quality={quality} level={outcome.level}>
+            {outcome.text}
+            {of.by.length ? <MetBy by={of.by} /> : null}
+            {guidance ? <Guidance implementation={outcome.implementation} overengineering={outcome.overengineering} rubric={rubric} /> : null}
+            {of.gaps.map((g) => (
+              <OutcomeNote
+                key={g.id}
+                label={
+                  <LeftLabel kind={gapKind(g)} size={13}>
+                    {LEFT_KINDS[gapKind(g)].one}
+                  </LeftLabel>
+                }
+              >
+                <a href={docHref("gap", g.id)}>{g.name}</a>
+              </OutcomeNote>
+            ))}
+            {of.tradeoffs.map((t) => (
+              <OutcomeNote
+                key={t.id}
+                label={
+                  <LeftLabel kind="tradeoff" size={13}>
+                    Tradeoff
+                  </LeftLabel>
+                }
+              >
+                <a href={docHref("tradeoff", t.id)}>{t.name}</a>
+              </OutcomeNote>
+            ))}
+            {of.decisions.map((d) => (
+              <OutcomeNote
+                key={d.id}
+                decision
+                label={
+                  <LeftLabel kind="decision" size={13}>
+                    Open decision
+                  </LeftLabel>
+                }
+              >
+                <a href={docHref("decision", d.id)}>
+                  <InlineMarkdown text={d.question} />
+                </a>
+              </OutcomeNote>
+            ))}
+          </Row>
         );
       })}
-    </Box>
+    </Card>
   );
-  if (folded)
-    return (
-      <Fold title={title} count={items.length}>
-        {rows}
-      </Fold>
-    );
+}
+
+/* A group of outcomes: a header with the level they're expected at, what the group is and how many, a note if any, then a row each. */
+function Card({ level, title, count, note, children }: { level: Level; title: string; count: number; note?: string; children: ReactNode }) {
   return (
-    <Box component="section" sx={groupSx}>
-      <Box component="h3" sx={groupTitleSx}>
-        {title}{" "}
-        <Box component="span" sx={countSx}>
-          {items.length}
+    <Box component="section" sx={cardSx}>
+      <Box component="header" sx={cardHeaderSx}>
+        <Box component="h3" sx={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "4px 10px", fontSize: 14, fontWeight: 700 }}>
+          <StabilityMark level={level} statement={false} />
+          <span>
+            {title}
+            <Box component="span" sx={{ ml: 0.75, fontSize: 12, fontWeight: 600, color: "text.disabled" }}>
+              {count}
+            </Box>
+          </span>
         </Box>
+        {note ? (
+          <Box component="p" sx={{ mt: 0.5, fontSize: 12.5, color: "text.secondary" }}>
+            {note}
+          </Box>
+        ) : null}
       </Box>
-      {rows}
+      <Box component="ul">{children}</Box>
     </Box>
   );
 }
 
-/* A group folded until opened: its title and count, and a note when open. */
-function Fold({ title, count, note, children }: { title: string; count: number; note?: string; children: ReactNode }) {
-  if (!count) return null;
+/* An outcome: its standing, what it expects with anything under it, and its quality, at the right on a wide screen and under it on a phone. */
+function Row({ standing, label, quality, level, children }: { standing: Standing; label: string; quality: RubricQuality; level: Level; children: ReactNode }) {
   return (
-    <Box component="details" sx={[groupSx, { "& > summary": { cursor: "pointer", "&:hover": { color: "primary.main" } } }]}>
-      <Box component="summary" sx={groupTitleSx}>
-        {title}{" "}
-        <Box component="span" sx={countSx}>
-          {count}
-        </Box>
+    <Box component="li" sx={rowSx}>
+      <StandingMark standing={standing} label={label} />
+      <Box sx={{ minWidth: 0 }}>{children}</Box>
+      <Box
+        component="a"
+        href={rubricHref(level, quality.id)}
+        sx={{
+          gridColumn: { xs: 2, sm: 3 },
+          justifySelf: "start",
+          mt: { xs: 0, sm: "1px" },
+          fontSize: 12,
+          color: "text.disabled",
+          textDecoration: "none",
+          whiteSpace: "nowrap",
+          "&:hover": { color: "primary.main" },
+        }}
+      >
+        {quality.name}
       </Box>
-      {note ? (
-        <Box component="p" sx={{ mt: 0.75, fontSize: 12.5, color: "text.secondary" }}>
-          {note}
-        </Box>
-      ) : null}
-      {children}
-    </Box>
-  );
-}
-
-/* An outcome's quality and level, small, opening the quality on the rubric's page at that level. */
-function QualityTag({ quality, level }: { quality: RubricQuality; level: ExpectedOutcome["level"] }) {
-  return (
-    <Box
-      component="a"
-      href={rubricHref(level, quality.id)}
-      sx={{ ml: 0.5, fontSize: 12, color: "text.disabled", textDecoration: "none", whiteSpace: "nowrap", "&:hover": { color: "primary.main" } }}
-    >
-      {quality.name}
     </Box>
   );
 }
@@ -265,8 +279,7 @@ function OutcomeNote({ label, decision = false, children }: { label: ReactNode; 
 }
 
 /* What meets an outcome, on its line: the mechanisms and components that say so. */
-function MetBy({ capability, outcome }: { capability: Capability; outcome: ExpectedOutcome }) {
-  const by = capability.outcomes[outcome.id].by;
+function MetBy({ by }: { by: Capability["outcomes"][string]["by"] }) {
   return (
     <Box
       component="span"
@@ -282,7 +295,7 @@ function MetBy({ capability, outcome }: { capability: Capability; outcome: Expec
         "& a": { color: "concept.main", textDecoration: "none", "&:hover": { textDecoration: "underline" }, "& svg": { fontSize: 13 } },
       }}
     >
-      by
+      met by
       {by.map((e) => (
         <TechnicalLink key={e.id} doc={e} />
       ))}
@@ -301,19 +314,24 @@ const STANDING_LABELS: Record<Standing, string> = {
 
 const leadSx: SystemStyleObject<Theme> = { maxWidth: 760, mb: 2.5, fontSize: 13.5, lineHeight: 1.55, color: "text.secondary" };
 
-const groupSx: SystemStyleObject<Theme> = { pt: 1.75, pb: 1.5, borderTop: 1, borderColor: "divider" };
+const cardSx: SystemStyleObject<Theme> = {
+  bgcolor: "background.paper",
+  border: 1,
+  borderColor: "divider",
+  borderRadius: "10px",
+  overflow: "hidden",
+};
 
-const groupTitleSx: SystemStyleObject<Theme> = { fontSize: 14, fontWeight: 700 };
-
-const countSx: SystemStyleObject<Theme> = { ml: 0.5, fontSize: 12, fontWeight: 600, color: "text.disabled" };
-
-const listSx: SystemStyleObject<Theme> = { mt: 1.25 };
+const cardHeaderSx: SystemStyleObject<Theme> = { px: 2, py: 1.25, borderBottom: 1, borderColor: "divider" };
 
 const rowSx: SystemStyleObject<Theme> = {
   display: "grid",
-  gridTemplateColumns: "18px minmax(0, 1fr)",
-  gap: 1,
+  gridTemplateColumns: { xs: "18px minmax(0, 1fr)", sm: "18px minmax(0, 1fr) auto" },
+  columnGap: 1.25,
+  rowGap: 0.25,
+  px: 2,
+  py: 1.1,
   fontSize: 13.5,
   lineHeight: 1.5,
-  "& + &": { mt: 1 },
+  "& + &": { borderTop: 1, borderColor: "divider" },
 };
