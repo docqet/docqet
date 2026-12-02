@@ -10,8 +10,8 @@ within: feature:changes
 uses: [concept:trailer]
 ---
 
-Nothing builds it yet. `docqet diff` and the trailer check once did, and were
-taken out so the MVP tracks nothing over time. Docs and annotations are
+Nothing builds it yet. It was built once, with a check of trailers, and taken
+out so the MVP tracks nothing over time. Docs and annotations are
 still in git, so history can be worked out once this is built.
 
 ## Includes

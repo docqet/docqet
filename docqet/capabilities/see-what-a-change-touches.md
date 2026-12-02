@@ -9,5 +9,3 @@ stability: prototype
 within: feature:changes
 included-in: [initiative:mvp]
 ---
-
-Today it's `docqet touches`.

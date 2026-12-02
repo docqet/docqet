@@ -9,5 +9,12 @@ description: >-
 stability: prototype
 within: feature:annotations
 included-in: [initiative:mvp]
+follows: [constraint:client-code-stays-with-the-client]
 uses: [concept:annotation, concept:evidence]
 ---
+
+Each place is recorded as its file and the lines of what it's on, never the
+code there, so no code leaves the repository with the docs. Whatever shows
+the code reads it from the repository, at that commit, from where
+[the project says its files can be read](../concepts/project.md#where-its-files-can-be-read).
+Without access to the repository, a place is its file and its lines.

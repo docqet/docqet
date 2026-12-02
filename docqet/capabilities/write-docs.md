@@ -14,8 +14,6 @@ follows:
   - rule:location-means-nothing
   - rule:links-point-toward-why
   - rule:docs-hold-nothing-private
-  - rule:ignored-files-arent-read
-  - rule:docs-hold-no-presentation
 uses: [concept:doc, concept:link, concept:project]
 ---
 

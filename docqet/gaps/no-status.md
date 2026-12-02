@@ -1,13 +1,13 @@
 ---
 docqet: gap
 id: no-status
-name: No status
+name: No overview from the command line
 kind: product
 on: [capability:look-up-a-doc]
 impact: inconvenient
 likelihood: certain
 reach: most
 description: >-
-  `docqet show` and `docqet list` are built, but `docqet status` isn't, so the
-  overview of maturity, readiness and risk is only in the UI.
+  Docs can be looked up from the command line, but the overview of maturity,
+  readiness and risk is only in the UI.
 ---

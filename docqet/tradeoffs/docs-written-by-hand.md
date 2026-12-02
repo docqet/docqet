@@ -5,8 +5,8 @@ name: Docs written by hand
 kind: product
 on: [feature:docs]
 description: >-
-  There's no command that writes a doc, such as `docqet new capability`.
-  Agents write docs from the kit, and people copy one.
+  Nothing writes a doc for anyone. Agents write docs from the kit, and people
+  copy one.
 benefit: >-
   Nothing to build, or to keep in step with the format, while the format is
   still changing.

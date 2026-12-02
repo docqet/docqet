@@ -5,7 +5,8 @@ name: Matching tests to evidence
 kind: product
 on: [capability:send-test-results]
 question: >-
-  JUnit names a test by its class or file and its name, while an annotation is
-  on a file and line. How roughly does that match on real projects, and does
-  it need an annotation format that names the test?
+  Test results name a test, such as JUnit's class or file and name, while an
+  annotation names a place in a file. How is a result tied to the claim its
+  test is evidence for, and does an annotation need to be able to name its
+  test?
 ---

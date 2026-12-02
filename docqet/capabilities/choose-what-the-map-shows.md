@@ -8,11 +8,6 @@ description: >-
   has which problems, and has the map set both to answer it.
 stability: prototype
 within: feature:map
-follows:
-  - rule:map-draws-one-relationship-per-kind
-  - rule:map-draws-lines-only-on-demand
-  - rule:map-fades-what-has-none
-  - rule:map-puts-each-thing-in-one-region
 uses:
   - concept:persona
   - concept:problem
@@ -41,15 +36,19 @@ space above the product and the technical layer below it.
 Features and capabilities are grouped by area, by the project that defines
 them, by the initiative they're part of, or not at all. What several
 projects define, or what's part of several initiatives or none, has a region
-of its own. By project is offered only while several projects are showing,
+of its own, so nothing is in two regions at once, and what something relates
+to many of, such as the personas it serves, is shown by its relationships
+instead. By project is offered only while several projects are showing,
 and by initiative only while there are any. A feature is part of the
 initiatives its capabilities are. A component
 with parts holds them, and those with parts of their own hold theirs.
 
 Each kind lists its relationships as they read from its side, such as a
 persona's problems they have, or the capabilities that serve them, and
-draws lines for the one picked. What a mechanism applies to isn't one of
-them: it's every capability.
+draws lines for the one picked. What has none of it, such as a problem
+nothing solves, stands out, so what's missing shows without looking at each
+thing in turn. What a mechanism applies to isn't one of them: it's every
+capability.
 
 The questions it answers ready-made are:
 

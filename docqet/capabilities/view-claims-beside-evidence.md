@@ -14,6 +14,6 @@ uses: [concept:evidence, concept:gap, concept:rubric, concept:declared-and-deriv
 ---
 
 What's declared missing is a gap. What the evidence shows is missing, though
-nobody declared it, is a derived shortfall, and it never fails
-`docqet check`: it's the derived side of
+nobody declared it, is a derived shortfall, and it's never a finding that
+fails a check: it's the derived side of
 [declared and derived](../concepts/declared-and-derived.md).

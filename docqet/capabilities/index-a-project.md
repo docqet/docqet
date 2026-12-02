@@ -12,9 +12,6 @@ follows:
   - rule:location-means-nothing
   - rule:same-files-same-state
   - rule:nested-projects-are-separate
-  - rule:ignored-files-arent-read
   - rule:docs-with-findings-still-index
 uses: [concept:indexer, concept:state, concept:project]
 ---
-
-Today it's `docqet index`.

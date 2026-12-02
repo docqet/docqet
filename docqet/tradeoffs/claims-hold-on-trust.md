@@ -3,13 +3,13 @@ docqet: tradeoff
 id: claims-hold-on-trust
 name: Claims hold unless a gap says otherwise
 kind: product
-on: [capability:view-readiness, capability:view-the-rubric]
+on: [capability:view-readiness, capability:view-the-rubric, capability:check-for-findings]
 description: >-
   A rule, constraint or outcome a capability claims holds on trust unless an
   open gap says it doesn't, and readiness is lowered only by the gaps and
   rated decisions people write. It isn't a checklist ticked off with
-  evidence, and nothing has to be shown met before something is called a
-  level.
+  evidence, nothing has to be shown met before something is called a
+  level, and having no evidence is never a finding.
 benefit: >-
   It supports engineering judgment rather than gating it: calling something a
   level takes no paperwork, and the one thing anyone writes is what falls

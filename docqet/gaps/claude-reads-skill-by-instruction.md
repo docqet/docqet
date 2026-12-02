@@ -8,9 +8,9 @@ impact: inconvenient
 likelihood: possible
 reach: some
 description: >-
-  In a project where the kit isn't installed for Claude Code, Claude Code
-  doesn't load the skill from `.agents/skills/` itself: it reads it only
-  because the block in `AGENTS.md` says to, can miss it, and can't be asked
-  for it with `/docqet`. `docqet kit install --agent claude` writes it where
-  Claude Code reads it.
+  In a project where the kit is installed only for other agents, Claude Code
+  doesn't load the skill on its own: it reads it only because the kit's
+  always-on instructions say to, can miss it, and can't be asked for it by
+  name. Installing the kit for Claude Code too puts it where Claude Code
+  reads it.
 ---

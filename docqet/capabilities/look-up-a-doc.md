@@ -12,5 +12,4 @@ included-in: [initiative:mvp]
 follows: [rule:nothing-only-an-agent-can-do]
 ---
 
-Today it's `docqet show` and `docqet list`. Agents work only through commands,
-so for them this is the only way to read the intention.
+For agents, this is the only way to read the intention.

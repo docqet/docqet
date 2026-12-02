@@ -9,6 +9,6 @@ description: >-
 benefit: >-
   The server holds one line of states per project: the one people rely on.
 drawback: >-
-  Work on a branch can't be seen on the server, only by whoever has it, with
-  `docqet ui`.
+  Work on a branch can't be seen on the server, only by whoever has it,
+  previewing it on their own machine.
 ---

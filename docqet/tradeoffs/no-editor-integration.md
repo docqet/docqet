@@ -6,7 +6,7 @@ kind: product
 on: [feature:findings]
 description: >-
   Docqet doesn't watch files, plug into editors, or run as a language server.
-  Findings show when `docqet check` runs.
+  Findings show when someone checks for them.
 benefit: >-
   One command that works the same everywhere, with no editor to support.
 drawback: >-

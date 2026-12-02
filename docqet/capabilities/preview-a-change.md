@@ -10,6 +10,4 @@ within: feature:changes
 included-in: [initiative:mvp]
 ---
 
-Today `docqet ui` shows the working tree as the server will show it. What a
-branch would change on the server isn't shown: that's change over time,
-outside the [MVP](../initiatives/mvp.md).
+It shows the working tree as the server will show it.

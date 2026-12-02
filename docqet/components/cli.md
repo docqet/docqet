@@ -15,9 +15,39 @@ serves:
   - capability:guide-an-agent
   - capability:view-the-rubric
   - capability:apply-states
+  - capability:index-a-project
 ---
 
 The commands are in `internal/commands`, one file each, and `cmd/docqet` only
 starts them. How every command behaves is the
 [commands](../mechanisms/commands.md) mechanism, and each command's flags are
 drafted in [cmd/docqet](../../cmd/docqet/README.md).
+
+Each capability it serves is a command, or a few:
+
+| Capability | Commands |
+| --- | --- |
+| Check for findings | `docqet check` |
+| See what a change touches | `docqet touches` |
+| Look up a doc | `docqet show` and `docqet list`, the only way agents read the intention |
+| Preview a change | `docqet ui`, showing the working tree as the server will |
+| Set up a project | `docqet init`, writing `docqet.yaml` and a `docqet/` folder |
+| Guide an agent's change | `docqet kit`, with `agents`, `status` and `check` for CI |
+| View the rubric | `docqet rubric` |
+| Apply states | `docqet apply` |
+| Index a project | `docqet index` |
+
+`docqet results` will send test results, and says it isn't built yet.
+
+`docqet kit` installs the kit from [kit/](../../kit/) where each agent
+reads it: its two skills, `docqet` and `docqet-adopt`, in `.agents/skills/`
+and its block in `AGENTS.md` for most agents, and the skills in
+`.claude/skills/` and the block in `CLAUDE.md` for Claude Code. It adds the
+skills' folders to the project's `.docqetignore`, since their example
+annotations would otherwise be read as the project's own.
+
+Where agents fall short of reading it: Claude Code doesn't load skills from
+`.agents/skills/` on its own, so `docqet kit install --agent claude` writes
+them to `.claude/skills/`. Copilot in VS Code reads skills only from
+`.github/skills/`. Gemini CLI reads `GEMINI.md` unless its
+`context.fileName` setting includes `AGENTS.md`.

@@ -10,5 +10,3 @@ stability: prototype
 within: feature:problems
 included-in: [initiative:mvp]
 ---
-
-The UI is in [ui/](../../ui/).

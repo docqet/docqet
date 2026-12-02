@@ -9,7 +9,7 @@ stability: draft
 within: feature:docs
 ---
 
-Nothing builds it yet. `docqet rename` once did, and was taken out with
-everything else that tracks change over time. Until it's built, an ID is
-changed by hand along with every reference to it, and `docqet check` reports
-any reference left behind.
+Nothing builds it yet. It was built once, and taken out with everything else
+that tracks change over time. Until it's built again, an ID is changed by
+hand along with every reference to it, and checking for findings reports any
+reference left behind.

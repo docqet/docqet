@@ -7,5 +7,3 @@ description: >-
 stability: draft
 within: feature:evidence
 ---
-
-Today it's `docqet results`.

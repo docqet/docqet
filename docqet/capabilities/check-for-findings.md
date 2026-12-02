@@ -10,8 +10,5 @@ within: feature:findings
 included-in: [initiative:mvp]
 follows:
   - rule:docs-with-findings-still-index
-  - rule:no-evidence-isnt-a-finding
 uses: [concept:finding]
 ---
-
-Today it's `docqet check`.
