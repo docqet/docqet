@@ -63,15 +63,20 @@ export function ProblemPage({ problem, route, ...go }: DocPageProps & { problem:
   const tab = currentTab(route, tabs, landing);
   return (
     <DocView title={name} route={route}>
-      <DocBody
-        header={<DocHeader state={state} kind="problem" doc={problem} trail={<Trail state={state} route={route} />} />}
-        figures={
+      <DocHeader
+        state={state}
+        kind="problem"
+        doc={problem}
+        trail={<Trail state={state} route={route} />}
+        stats={
           <>
             <ReadinessFigure readiness={readiness} of={`Readiness of ${of}`} href={tabHref(STEPS_TAB)} />
             <DragFigure readiness={readiness} exposure={problem.exposure} href={tabHref(EXPOSURE_TAB.id)} />
             <NextStepFigure readiness={readiness} start={readiness.notStarted[0]?.name} />
           </>
         }
+      />
+      <DocBody
         here={hereOf("problem", problem.name)}
         related={
           <>

@@ -437,16 +437,6 @@ export function InlineMarkdown({ text }: { text: string | null | undefined }) {
   );
 }
 
-/* A paragraph or a few, and their lists, as a header's lede: a decision's question, say. Links show as their text. */
-export function LedeMarkdown({ text }: { text: string | null | undefined }) {
-  if (!has(text)) return null;
-  return (
-    <ReactMarkdown remarkPlugins={[remarkGfm]} components={{ a: ({ children }) => <>{children}</> }}>
-      {text.trim()}
-    </ReactMarkdown>
-  );
-}
-
 /* How many headings it has, to say whether it's worth outlining. */
 export function headingCount(markdown: string | null | undefined): number {
   if (!has(markdown)) return 0;

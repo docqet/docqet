@@ -84,22 +84,18 @@ export function ConstraintPage({ constraint, route, ...go }: DocPageProps & { co
   const tab = currentTab(route, tabs, landing);
   return (
     <DocView title={name} route={route}>
-      <DocBody
-        header={
-          <DocHeader
-            state={state}
-            kind="constraint"
-            doc={constraint}
-            trail={<Trail state={state} route={route} />}
-            lede={
-              <>
-                {written.length === 1 ? <Excerpt text={written[0].body} lines={3} /> : null}
-                <ComesFrom source={constraint.source} references={constraint.references} />
-              </>
-            }
-          />
+      <DocHeader
+        state={state}
+        kind="constraint"
+        doc={constraint}
+        trail={<Trail state={state} route={route} />}
+        lede={
+          <>
+            {written.length === 1 ? <Excerpt text={written[0].body} lines={3} /> : null}
+            <ComesFrom source={constraint.source} references={constraint.references} />
+          </>
         }
-        figures={
+        stats={
           <>
             <KeptByStat
               value={keptBy.length > 1 ? <span className="stat-name">{keptBy.join(", ")}</span> : keptBy[0]}
@@ -110,6 +106,8 @@ export function ConstraintPage({ constraint, route, ...go }: DocPageProps & { co
             <KnownGapsStat gaps={gaps.length} notHeld={notHeld.length} href={tabHref("followers")} />
           </>
         }
+      />
+      <DocBody
         here={hereOf("constraint", constraint.name)}
         related={
           <>

@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import Box from "@mui/material/Box";
 import CodeRoundedIcon from "@mui/icons-material/CodeRounded";
 import { LeftMark, gapKind, type LeftKind } from "./LeftMark";
-import { LedeMarkdown, plainText } from "../markdown/Markdown";
+import { InlineMarkdown, plainText } from "../markdown/Markdown";
 import { CapabilityStability } from "../CapabilityLabel";
 import { NAMES } from "../names";
 import { RiskBars, VERDICT_NAMES } from "../risk/RiskScore";
@@ -42,16 +42,16 @@ import {
 /*
  * What the pages of a gap, an open decision and a tradeoff share, so the
  * three read alike and as every doc page does: a trail to its list,
- * and to the docs opened on the way here, its kind and name, then its tabs,
- * About first, and beside them its figures and, always in sight, what it's
- * related to, the docs it's on first.
+ * and to the docs opened on the way here, its kind and name, its figures, then its tabs, About first, and beside
+ * them, always in sight, what it's related to, the docs it's on first.
  * They have a header of their own, laid out as a doc's.
  */
 
 /*
  * The top of the page, as a doc's: its trail, its kind with its mark, saying
  * what it is first, "Gap", then which, "Product gap", as the note, its name,
- * and what it says, such as a decision's question, its lists kept.
+ * and its figures. What it says in full is on its About tab, so it isn't
+ * repeated here.
  */
 export function LeftHeader({
   trail,
@@ -61,6 +61,7 @@ export function LeftHeader({
   note,
   title,
   lede,
+  stats,
 }: {
   trail: ReactNode;
   kind: LeftKind;
@@ -68,8 +69,9 @@ export function LeftHeader({
   name: string;
   note?: ReactNode;
   title: ReactNode;
-  /* What it is in a sentence or two, or a decision's question, as written, its Markdown rendered. */
+  /* What it is in a sentence or two, as written, its Markdown rendered. */
   lede?: string | null;
+  stats?: ReactNode;
 }) {
   return (
     <PageHeader
@@ -86,7 +88,8 @@ export function LeftHeader({
         </>
       }
       title={title}
-      lede={lede?.trim() ? <LedeMarkdown text={lede} /> : undefined}
+      lede={lede?.trim() ? <InlineMarkdown text={lede} /> : undefined}
+      stats={stats}
     />
   );
 }

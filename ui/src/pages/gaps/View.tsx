@@ -66,25 +66,23 @@ function GapView({ state, gap, route }: { state: DocqetState; gap: Gap; route: R
 
   return (
     <DocView title={plainTitle(gap.name)} route={route}>
-      <DocBody
-        header={
-          <LeftHeader
-            trail={<Trail state={state} route={route} />}
-            kind={kind}
-            term="gap"
-            name="Gap"
-            note={LEFT_KINDS[kind].one}
-            title={gap.name}
-            lede={gap.description}
-          />
-        }
-        figures={
+      <LeftHeader
+        trail={<Trail state={state} route={route} />}
+        kind={kind}
+        term="gap"
+        name="Gap"
+        note={LEFT_KINDS[kind].one}
+        title={gap.name}
+        lede={gap.description}
+        stats={
           <>
             <RiskFigure risk={risk} />
             <MovesFigure gap={gap} capabilities={capabilities} />
             <PlannedFigure state={state} decisions={gap.decisions} initiatives={initiatives} />
           </>
         }
+      />
+      <DocBody
         here={hereOf(kind, plainTitle(gap.name))}
         related={
           <>

@@ -29,13 +29,11 @@ import {
 } from "../../state";
 
 /*
- * Every doc page below its trail, in two columns. On the left, `header`, the
- * doc's kind, name and what it is, then the tabs, so what it says reads on
- * into its About. On the right, its figures, `figures`, then what the doc is
- * related to, each a link to its page. Where it sits in the hierarchy is the
- * header's trail, so the rail holds what it's related to across it. Every
- * page lists its groups in the side nav's order, so where a group sits says
- * which space it's in:
+ * Every doc page's body below its header: the tabs, and beside them, always
+ * in sight, what the doc is related to, each a link to its page. Where it
+ * sits in the hierarchy is the header's trail, so the rail holds what it's
+ * related to across it. Every page lists its groups in the side nav's order,
+ * so where a group sits says which space it's in:
  *
  * 1. Why: personas, problems and constraints.
  * 2. What: areas, features, capabilities and the words it uses.
@@ -43,28 +41,16 @@ import {
  * 4. Work: initiatives.
  * 5. Risks: gaps, open decisions and tradeoffs that bear on it.
  *
- * A group with nothing in it isn't shown. The rail reaches at least as far
- * down as the tabs, so a short one doesn't leave a stub, and a long one stops
- * at the bottom of the window and scrolls inside, rather than making the page
- * scroll. Taller tabs still make it taller. Below md it's one column: the
- * header, the figures, the tabs, then the rail, as tall as it needs.
+ * A group with nothing in it isn't shown. Beside the tabs, the rail is as
+ * tall as the tabs at least, so a short one doesn't leave a stub, and a long
+ * one stops at the bottom of the window and scrolls inside, rather than
+ * making the page scroll. Taller tabs still make it taller. Below md the
+ * rail comes after the tabs instead, as tall as it needs.
  *
  * The rail opens the same groups as a map of the doc, `here`, at its center
  * (see DocMap).
  */
-export function DocBody({
-  here,
-  header,
-  figures,
-  related,
-  children,
-}: {
-  here: MapHere;
-  header: ReactNode;
-  figures?: ReactNode;
-  related: ReactNode;
-  children: ReactNode;
-}) {
+export function DocBody({ here, related, children }: { here: MapHere; related: ReactNode; children: ReactNode }) {
   const rail = useRef<HTMLElement>(null);
   const tallest = useRailMax(rail);
   const [mapped, setMapped] = useState(false);
@@ -73,63 +59,35 @@ export function DocBody({
       sx={{
         display: "grid",
         gridTemplateColumns: { xs: "minmax(0, 1fr)", md: "minmax(0, 1fr) 260px" },
-        /* The side spans both rows, and the second is flexible, so the header's row is only as tall as the header, however tall the figures. */
-        gridTemplateRows: { md: "auto 1fr" },
-        gridTemplateAreas: { xs: '"header" "figures" "main" "rail"', md: '"header side" "main side"' },
         columnGap: 3,
         alignItems: "start",
       }}
     >
-      <Box sx={{ gridArea: "header", minWidth: 0 }}>{header}</Box>
-      <Box sx={{ gridArea: "main", minWidth: 0 }}>{children}</Box>
-      {/* Below md the side's two parts take their own places in the column. */}
+      <Box sx={{ minWidth: 0 }}>{children}</Box>
       <Box
-        sx={{
-          display: { xs: "contents", md: "grid" },
-          gridArea: { md: "side" },
-          gridTemplateRows: { md: figures ? "auto 1fr" : "1fr" },
-          rowGap: 1.5,
-          alignSelf: "stretch",
-          minWidth: 0,
-        }}
+        ref={rail}
+        component="aside"
+        aria-label="Related"
+        /* min-height wins over max-height, so tabs taller than the window still stretch the rail. A grid item's percentage resolves against its row once the row is sized. */
+        sx={[railSx, { mt: { xs: 2, md: 0 }, minHeight: { md: "100%" }, maxHeight: { md: "var(--rail-max)" }, overflowY: { md: "auto" } }]}
+        style={tallest ? ({ "--rail-max": `${tallest}px` } as CSSProperties) : undefined}
       >
-        {figures ? (
-          <Box sx={{ gridArea: { xs: "figures", md: "auto" }, display: "flex", flexDirection: "column", gap: 1.5, mb: { xs: 3, md: 0 } }}>{figures}</Box>
-        ) : null}
-        <Box
-          ref={rail}
-          component="aside"
-          aria-label="Related"
-          /* min-height wins over max-height, so tabs taller than the window still stretch the rail. A grid item's percentage resolves against its row once the row is sized. */
-          sx={[
-            railSx,
-            {
-              gridArea: { xs: "rail", md: "auto" },
-              mt: { xs: 2, md: 0 },
-              minHeight: { md: "100%" },
-              maxHeight: { md: "var(--rail-max)" },
-              overflowY: { md: "auto" },
-            },
-          ]}
-          style={tallest ? ({ "--rail-max": `${tallest}px` } as CSSProperties) : undefined}
-        >
-          <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 1 }}>
-            <Box component="h2" sx={{ fontSize: 14, fontWeight: 700 }}>
-              Related
-            </Box>
-            <Tooltip title="See it at the center of what it's related to">
-              <Button
-                size="small"
-                onClick={() => setMapped(true)}
-                startIcon={<HubOutlinedIcon sx={{ fontSize: "15px !important" }} />}
-                sx={{ minWidth: 0, my: -0.5, mr: -0.75, px: 0.75, fontSize: 12.5, fontWeight: 600 }}
-              >
-                Map
-              </Button>
-            </Tooltip>
+        <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 1 }}>
+          <Box component="h2" sx={{ fontSize: 14, fontWeight: 700 }}>
+            Related
           </Box>
-          {related}
+          <Tooltip title="See it at the center of what it's related to">
+            <Button
+              size="small"
+              onClick={() => setMapped(true)}
+              startIcon={<HubOutlinedIcon sx={{ fontSize: "15px !important" }} />}
+              sx={{ minWidth: 0, my: -0.5, mr: -0.75, px: 0.75, fontSize: 12.5, fontWeight: 600 }}
+            >
+              Map
+            </Button>
+          </Tooltip>
         </Box>
+        {related}
       </Box>
       <DocMap here={here} related={related} open={mapped} onClose={() => setMapped(false)} />
     </Box>
