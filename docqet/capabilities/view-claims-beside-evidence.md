@@ -9,6 +9,7 @@ description: >-
 stability: draft
 within: feature:evidence
 included-in: [initiative:mvp]
+follows: [constraint:client-code-stays-with-the-client]
 uses: [concept:evidence, concept:gap, concept:rubric, concept:declared-and-derived]
 ---
 

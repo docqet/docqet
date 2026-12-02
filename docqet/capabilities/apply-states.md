@@ -12,6 +12,7 @@ follows:
   - rule:intention-only-from-repository
   - rule:applying-twice-changes-nothing
   - rule:same-findings-everywhere
+  - constraint:client-code-stays-with-the-client
 uses: [concept:state, concept:finding]
 ---
 
