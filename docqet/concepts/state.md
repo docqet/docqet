@@ -38,9 +38,14 @@ with each list cut down to its keys:
 
 ```json
 {
-  "docqet": "0.8",
+  "docqet": "0.10",
   "project": { "id": "hotel-bookings", "name": "Hotel Bookings" },
   "commit": "4f2c9e1",
+  "branch": "main",
+  "source": {
+    "view": "https://github.com/docqet/docqet/blob/{commit}/examples/hotel-bookings/{path}#L{line}-L{end}",
+    "raw": "https://raw.githubusercontent.com/docqet/docqet/{commit}/examples/hotel-bookings/{path}"
+  },
   "indexedAt": "2026-11-18T15:04:00Z",
   "summary": {
     "capabilities": { "draft": 1, "prototype": 4, "alpha": 1, "beta": 2, "ga": 1 },
@@ -59,7 +64,12 @@ with each list cut down to its keys:
 ## What's in it
 
 - **Header**: the `project` (its ID and name), its `product` (ID and name)
-  when `docqet.yaml` declares one, and the commit indexed.
+  when `docqet.yaml` declares one, the commit indexed, the `branch` it was
+  on, left out when HEAD was detached, as in most CI runs, and `source`, the
+  URL templates its files can be read at, when `docqet.yaml` declares them.
+- **No code is in it.** Evidence and a gap's or tradeoff's `places` say
+  which file and lines, never what's written there, as
+  [Annotation](annotation.md#what-the-indexer-records) says.
 - **Every `file` is from the project's folder**, the one with its
   `docqet.yaml`, such as `docqet/concepts/bill.md`, not from
   the repository's root, so a project reads the same wherever it is.

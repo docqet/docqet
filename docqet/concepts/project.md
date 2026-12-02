@@ -86,13 +86,43 @@ product:
 - **`product`**, optional, says which
   [software product](product.md) the project is part
   of, with its own `id` and `name`, as the product describes.
+- **`source`**, optional, says where its files can be read, as
+  [below](#where-its-files-can-be-read).
+
+### Where its files can be read
+
+A [state](state.md) says which file and lines each annotation is on, never
+what's written there. `source` says where a reader can read them, as URL
+templates, so it works with any host, self-hosted ones included:
+
+```yaml
+source:
+  view: https://git.example.com/hotel/bookings/src/{commit}/{path}#L{line}-L{end}
+  raw: https://git.example.com/hotel/bookings/raw/{commit}/{path}
+```
+
+- **`view`** is a page that shows a place, for a person to open: the UI
+  links each place to it. It takes `{commit}`, `{path}`, `{line}` and
+  `{end}`.
+- **`raw`** is a file's bytes, at a commit. The UI a server serves fetches
+  it in the reader's browser, straight from the host, to show a place's
+  code, and never through the server, so the server never holds it. That
+  works only where the host lets a browser read it from another site, as
+  most do for public repositories. It takes `{commit}` and `{path}`.
+- **`{path}` is from the project's folder**, as every `file` in its state
+  is. A project in a subfolder of its repository writes the folder into
+  both, such as `.../{commit}/services/billing/{path}`.
+- **Both are optional**, and each is an `http` or `https` URL with `{path}`
+  in it. Without `raw`, the UI shows a place's file and lines and its link.
+  `docqet ui` reads the working tree instead, so it shows code with no
+  `source` at all.
 
 Its [state](state.md) starts with the same, the commit it describes, and a
 summary:
 
 ```json
 {
-  "docqet": "0.8",
+  "docqet": "0.10",
   "project": { "id": "hotel-bookings", "name": "Hotel Bookings" },
   "product": { "id": "hotel", "name": "Hotel" },
   "commit": "4f2c9e1",

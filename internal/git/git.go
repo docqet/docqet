@@ -57,6 +57,16 @@ func Resolve(ctx context.Context, dir, rev string) (string, error) {
 	return strings.TrimSpace(string(out)), nil
 }
 
+// Branch returns the name of the branch checked out in dir, or "" when HEAD
+// is detached, as it is in most CI runs.
+func Branch(ctx context.Context, dir string) string {
+	out, err := run(ctx, dir, "symbolic-ref", "--short", "--quiet", "HEAD")
+	if err != nil {
+		return ""
+	}
+	return strings.TrimSpace(string(out))
+}
+
 // Commit is what git knows about a commit that docqet sends with its state.
 type Commit struct {
 	SHA         string

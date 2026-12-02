@@ -145,7 +145,7 @@ func (c *combiner) add(st *state.State) {
 		product = *st.Product
 	}
 	c.p.Projects = append(c.p.Projects, Project{
-		ID: st.Project.ID, Name: st.Project.Name, Product: product, Commit: st.Commit, IndexedAt: st.IndexedAt,
+		ID: st.Project.ID, Name: st.Project.Name, Product: product, Commit: st.Commit, Branch: st.Branch, Source: st.Source, IndexedAt: st.IndexedAt,
 	})
 
 	serves := c.serves[product.ID]

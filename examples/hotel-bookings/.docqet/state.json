@@ -1,5 +1,5 @@
 {
-  "docqet": "0.9",
+  "docqet": "0.10",
   "project": {
     "id": "hotel-bookings",
     "name": "Hotel Bookings"
@@ -9,6 +9,10 @@
     "name": "Hotel"
   },
   "commit": "4f2c9e1",
+  "source": {
+    "view": "https://github.com/docqet/docqet/blob/{commit}/examples/hotel-bookings/{path}#L{line}-L{end}",
+    "raw": "https://raw.githubusercontent.com/docqet/docqet/{commit}/examples/hotel-bookings/{path}"
+  },
   "indexedAt": "2026-11-18T15:04:00Z",
   "summary": {
     "areas": 2,
@@ -416,8 +420,8 @@
         "verifies": [
           {
             "file": "db/checks/one-stay-a-night.sql",
-            "line": 3,
-            "text": "SELECT a.room_id, a.id AS booking, b.id AS clashes_with"
+            "line": 4,
+            "end": 4
           }
         ]
       },
@@ -695,15 +699,15 @@
         "implements": [
           {
             "file": "src/booking/repository.ts",
-            "line": 6,
-            "text": "export async function saveBooking(db: Pool, booking: Booking): Promise<void> {"
+            "line": 8,
+            "end": 13
           }
         ],
         "verifies": [
           {
             "file": "e2e/booking.spec.ts",
-            "line": 19,
-            "text": "test(\"a clerk books a free room for a guest\", async ({ page }) => {"
+            "line": 20,
+            "end": 27
           }
         ]
       },
@@ -796,15 +800,15 @@
         "implements": [
           {
             "file": "src/booking/stay.ts",
-            "line": 11,
-            "text": "export function parseStay(checkIn: string, checkOut: string): Stay {"
+            "line": 12,
+            "end": 17
           }
         ],
         "verifies": [
           {
             "file": "src/booking/stay.test.ts",
-            "line": 12,
-            "text": "it(\"rejects a stay that ends the day it starts\", () => {"
+            "line": 13,
+            "end": 15
           }
         ]
       },
@@ -831,35 +835,35 @@
         "implements": [
           {
             "file": "db/migrations/001_bookings.sql",
-            "line": 10,
-            "text": "EXCLUDE USING gist (room_id WITH =, nights WITH &&) WHERE (status <> 'cancelled')"
+            "line": 12,
+            "end": 12
           },
           {
             "file": "src/booking/availability.ts",
-            "line": 9,
-            "text": "export function assertRoomFree(roomId: string, stay: Stay, existing: Booking[]): void {"
+            "line": 10,
+            "end": 20
           }
         ],
         "verifies": [
           {
             "file": "e2e/booking.spec.ts",
-            "line": 9,
-            "text": "test(\"a clerk can't book a room that's taken\", async ({ page }) => {"
+            "line": 10,
+            "end": 17
           },
           {
             "file": "features/booking.feature",
-            "line": 3,
-            "text": "Rule: A room can't be double-booked"
+            "line": 4,
+            "end": 14
           },
           {
             "file": "src/booking/availability.test.ts",
-            "line": 13,
-            "text": "it(\"refuses a room that's booked for one of the nights\", () => {"
+            "line": 14,
+            "end": 16
           },
           {
             "file": "test/integration/bookings.test.ts",
-            "line": 11,
-            "text": "it(\"is refused by the database when the room is taken that night\", async () => {"
+            "line": 12,
+            "end": 17
           }
         ]
       },
@@ -885,8 +889,8 @@
         "implements": [
           {
             "file": "src/booking/availability.ts",
-            "line": 4,
-            "text": "export function overlaps(a: Stay, b: Stay): boolean {"
+            "line": 5,
+            "end": 7
           }
         ],
         "verifies": []
@@ -909,20 +913,20 @@
         "implements": [
           {
             "file": "src/cancellations/refund.ts",
-            "line": 4,
-            "text": "export function refundAmount(paid: number, checkIn: Date, cancelledAt: Date): number {"
+            "line": 5,
+            "end": 13
           }
         ],
         "verifies": [
           {
             "file": "features/cancellations.feature",
-            "line": 3,
-            "text": "Rule: Cancelling 48 hours ahead is free"
+            "line": 4,
+            "end": 14
           },
           {
             "file": "src/cancellations/refund.test.ts",
-            "line": 5,
-            "text": "it(\"refunds in full exactly 48 hours ahead\", () => {"
+            "line": 6,
+            "end": 8
           }
         ]
       },
@@ -1021,15 +1025,15 @@
         "implements": [
           {
             "file": ".github/workflows/deploy.yml",
-            "line": 13,
-            "text": "deploy:"
+            "line": 14,
+            "end": 19
           }
         ],
         "verifies": [
           {
             "file": ".github/workflows/deploy.yml",
-            "line": 22,
-            "text": "rollback:"
+            "line": 23,
+            "end": 28
           }
         ]
       },
@@ -1069,18 +1073,18 @@
         "implements": [
           {
             "file": "db/migrations/001_bookings.sql",
-            "line": 10,
-            "text": "EXCLUDE USING gist (room_id WITH =, nights WITH &&) WHERE (status <> 'cancelled')"
+            "line": 12,
+            "end": 12
           },
           {
             "file": "src/booking/availability.ts",
-            "line": 9,
-            "text": "export function assertRoomFree(roomId: string, stay: Stay, existing: Booking[]): void {"
+            "line": 10,
+            "end": 20
           },
           {
             "file": "src/booking/repository.ts",
-            "line": 6,
-            "text": "export async function saveBooking(db: Pool, booking: Booking): Promise<void> {"
+            "line": 8,
+            "end": 13
           }
         ],
         "verifies": []
@@ -1127,8 +1131,8 @@
       "places": [
         {
           "file": "src/booking/repository.ts",
-          "line": 7,
-          "text": "export async function saveBooking(db: Pool, booking: Booking): Promise<void> {"
+          "line": 8,
+          "end": 13
         }
       ],
       "body": ""
@@ -1186,8 +1190,8 @@
       "places": [
         {
           "file": "db/migrations/001_bookings.sql",
-          "line": 11,
-          "text": "EXCLUDE USING gist (room_id WITH =, nights WITH &&) WHERE (status <> 'cancelled')"
+          "line": 12,
+          "end": 12
         }
       ],
       "body": ""

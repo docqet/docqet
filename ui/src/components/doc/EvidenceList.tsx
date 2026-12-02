@@ -1,30 +1,19 @@
 import type { ReactNode } from "react";
 import Box from "@mui/material/Box";
-import Tooltip from "@mui/material/Tooltip";
-import { projectName, type DocqetState, type EvidencePlace } from "../../state";
+import { CodePlace } from "../code/CodePlace";
+import type { DocqetState, EvidencePlace } from "../../state";
 
-/* Places in the code: the line below each annotation, as written, on one line cut short, and its file and line. */
-export function EvidenceList({ state, places, icon }: { state: DocqetState; places: EvidencePlace[]; icon: ReactNode }) {
-  const several = state.projects.length > 1;
+/*
+ * Places in the code: each one's file and lines, with its code read from
+ * the working tree or the repository, never from what the server holds.
+ * `open` shows each one's code straight away; a narrow rail leaves it to be
+ * asked for.
+ */
+export function EvidenceList({ state, places, icon, open = true }: { state: DocqetState; places: EvidencePlace[]; icon: ReactNode; open?: boolean }) {
   return (
-    <Box component="ul" sx={{ display: "flex", flexDirection: "column", gap: 1 }}>
-      {places.map((e) => (
-        <Box component="li" key={`${e.project}:${e.file}:${e.line}`} sx={{ display: "flex", alignItems: "flex-start", gap: 1 }}>
-          <Box component="span" sx={{ display: "inline-flex", flex: "none", mt: "3px", color: "text.disabled" }}>
-            {icon}
-          </Box>
-          <Box component="span" sx={{ display: "flex", flexDirection: "column", gap: "2px", minWidth: 0 }}>
-            <Tooltip title={e.text}>
-              <Box component="code" sx={{ overflow: "hidden", fontSize: 12.5, whiteSpace: "nowrap", textOverflow: "ellipsis" }}>
-                {e.text}
-              </Box>
-            </Tooltip>
-            <Box component="span" sx={{ fontFamily: "fontFamilyMono", fontSize: 11.5, color: "text.disabled" }}>
-              {e.file}:{e.line}
-              {several && e.project ? ` · ${projectName(state, e.project)}` : ""}
-            </Box>
-          </Box>
-        </Box>
+    <Box component="ul" sx={{ display: "flex", flexDirection: "column", gap: open ? 2 : 1 }}>
+      {places.map((p) => (
+        <CodePlace key={`${p.project}:${p.file}:${p.line}`} state={state} place={p} icon={icon} open={open} />
       ))}
     </Box>
   );

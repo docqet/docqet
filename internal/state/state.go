@@ -3,8 +3,16 @@
 // what check validates, what apply sends, and what the server stores.
 package state
 
+import (
+	"fmt"
+	"net/url"
+	"regexp"
+	"slices"
+	"strings"
+)
+
 // Version is the version of the state format this docqet writes and reads.
-const Version = "0.9"
+const Version = "0.10"
 
 // State is one project's state, indexed from its docs and annotations.
 type State struct {
@@ -12,6 +20,8 @@ type State struct {
 	Project      Ident        `json:"project"`
 	Product      *Ident       `json:"product,omitempty"`
 	Commit       string       `json:"commit"`
+	Branch       string       `json:"branch,omitempty"`
+	Source       *Source      `json:"source,omitempty"`
 	IndexedAt    string       `json:"indexedAt"`
 	Summary      Summary      `json:"summary"`
 	Areas        []Area       `json:"areas"`
@@ -68,12 +78,54 @@ type CapabilityTally struct {
 	GA        int `json:"ga"`
 }
 
-// Place is where an annotation is: its file, and the line it's on and that
-// line's text.
+// Source is where a project's files can be read at a commit, as its
+// docqet.yaml declares: URL templates with {commit}, {path}, {line} and {end}
+// in them. View is a page to open at a place, and Raw the file's bytes, for
+// a browser to fetch. Either can be empty.
+type Source struct {
+	View string `json:"view,omitempty"`
+	Raw  string `json:"raw,omitempty"`
+}
+
+var placeholder = regexp.MustCompile(`\{[^{}]*\}`)
+
+// Check reports what's wrong with s's templates, if anything: each is an
+// http or https URL, names {path}, and has only the placeholders it takes,
+// since the UI makes a link and a fetch of them.
+func (s Source) Check() error {
+	if err := checkTemplate("view", s.View, "{commit}", "{path}", "{line}", "{end}"); err != nil {
+		return err
+	}
+	return checkTemplate("raw", s.Raw, "{commit}", "{path}")
+}
+
+func checkTemplate(name, tmpl string, allowed ...string) error {
+	if tmpl == "" {
+		return nil
+	}
+	u, err := url.Parse(placeholder.ReplaceAllString(tmpl, "x"))
+	if err != nil || (u.Scheme != "https" && u.Scheme != "http") || u.Host == "" {
+		return fmt.Errorf("source.%s needs to be an http or https URL", name)
+	}
+	if !strings.Contains(tmpl, "{path}") {
+		return fmt.Errorf("source.%s needs {path} in it", name)
+	}
+	for _, p := range placeholder.FindAllString(tmpl, -1) {
+		if !slices.Contains(allowed, p) {
+			return fmt.Errorf("source.%s can't have %s: it takes %s", name, p, strings.Join(allowed, ", "))
+		}
+	}
+	return nil
+}
+
+// Place is where an annotation is: its file, from the project's folder, and
+// the lines of what it's on, Line to End. It never holds what's written
+// there, which stays in the repository.
+// docqet:implements constraint:client-code-stays-with-the-client
 type Place struct {
 	File string `json:"file"`
 	Line int    `json:"line"`
-	Text string `json:"text"`
+	End  int    `json:"end"`
 }
 
 // Evidence is the places that verify or implement a doc.

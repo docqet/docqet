@@ -9,6 +9,7 @@ import (
 
 	"github.com/urfave/cli/v3"
 
+	httphandlers "github.com/docqet/docqet/internal/handlers/http"
 	"github.com/docqet/docqet/internal/logs"
 	"github.com/docqet/docqet/internal/project"
 	"github.com/docqet/docqet/internal/services"
@@ -24,7 +25,8 @@ const uiAddr = "127.0.0.1:4100"
 // server's API, over the project's .docqet/state.json as docqet index wrote
 // it, read on every request, so re-indexing shows on reload. It doesn't
 // index the working tree itself. Only the working tree can be shown: the
-// source flags answer that they aren't built.
+// source flags answer that they aren't built. It also hands the UI the files
+// places are in, from the working tree, which `docqet serve` never does.
 // docqet:implements capability:preview-a-change
 func UICommand() *cli.Command {
 	return &cli.Command{
@@ -54,7 +56,12 @@ func UICommand() *cli.Command {
 			logger := logs.New(os.Stderr, "info", "text")
 			logger.InfoContext(ctx, "showing the project's state as it is, without re-indexing", "state", state, "url", "http://"+uiAddr)
 
-			handler, err := router(logger, fileState(state), nil)
+			states := fileState(state)
+			files, err := httphandlers.NewSourceHandler(root, states)
+			if err != nil {
+				return err
+			}
+			handler, err := router(logger, states, nil, files)
 			if err != nil {
 				return err
 			}

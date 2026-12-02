@@ -1,5 +1,5 @@
 {
-  "docqet": "0.9",
+  "docqet": "0.10",
   "project": {
     "id": "exalynt-api",
     "name": "Exalynt API"
@@ -4382,8 +4382,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/access-tokens.feature",
-            "line": 184,
-            "text": "Rule: A token's organizations are fixed when it's created"
+            "line": 185,
+            "end": 191
           }
         ]
       },
@@ -4404,8 +4404,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/access-tokens.feature",
-            "line": 252,
-            "text": "Rule: A banned person's tokens don't work until the ban is lifted"
+            "line": 253,
+            "end": 264
           }
         ]
       },
@@ -4426,8 +4426,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/access-tokens.feature",
-            "line": 244,
-            "text": "Rule: Deleting someone deletes their tokens"
+            "line": 245,
+            "end": 250
           }
         ]
       },
@@ -4448,8 +4448,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/access-tokens.feature",
-            "line": 228,
-            "text": "Rule: An expired token doesn't sign anyone in"
+            "line": 229,
+            "end": 234
           }
         ]
       },
@@ -4470,8 +4470,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/access-tokens.feature",
-            "line": 236,
-            "text": "Rule: An expired token stays listed until it's revoked"
+            "line": 237,
+            "end": 242
           }
         ]
       },
@@ -4492,8 +4492,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/access-tokens.feature",
-            "line": 266,
-            "text": "Rule: Using a token records when it was last used"
+            "line": 267,
+            "end": 272
           }
         ]
       },
@@ -4514,8 +4514,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/access-tokens.feature",
-            "line": 193,
-            "text": "Rule: A limited token can't act for its creator outside its organizations"
+            "line": 194,
+            "end": 217
           }
         ]
       },
@@ -4536,8 +4536,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/access-tokens.feature",
-            "line": 274,
-            "text": "Rule: A limited token has at least one organization"
+            "line": 275,
+            "end": 280
           }
         ]
       },
@@ -4558,8 +4558,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/access-tokens.feature",
-            "line": 127,
-            "text": "Rule: A limited token has to name one of its organizations"
+            "line": 128,
+            "end": 134
           }
         ]
       },
@@ -4580,8 +4580,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/access-tokens.feature",
-            "line": 168,
-            "text": "Rule: A limited token reveals only its own organizations"
+            "line": 169,
+            "end": 182
           }
         ]
       },
@@ -4602,8 +4602,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/access-tokens.feature",
-            "line": 112,
-            "text": "Rule: A limited token works only in its organizations, with its creator's role in each"
+            "line": 113,
+            "end": 125
           }
         ]
       },
@@ -4624,8 +4624,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/access-tokens.feature",
-            "line": 145,
-            "text": "Rule: A token can only be limited to organizations its creator belongs to"
+            "line": 146,
+            "end": 166
           }
         ]
       },
@@ -4646,8 +4646,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/access-tokens.feature",
-            "line": 282,
-            "text": "Rule: A limit never widens"
+            "line": 283,
+            "end": 302
           }
         ]
       },
@@ -4668,8 +4668,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/access-tokens.feature",
-            "line": 56,
-            "text": "Rule: Managing tokens needs a signed-in session"
+            "line": 57,
+            "end": 68
           }
         ]
       },
@@ -4690,8 +4690,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/access-tokens.feature",
-            "line": 304,
-            "text": "Rule: A token's owner sees which organizations it's limited to"
+            "line": 305,
+            "end": 310
           }
         ]
       },
@@ -4712,8 +4712,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/access-tokens.feature",
-            "line": 84,
-            "text": "Rule: A revoked token can no longer sign anyone in"
+            "line": 85,
+            "end": 90
           }
         ]
       },
@@ -4734,8 +4734,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/access-tokens.feature",
-            "line": 22,
-            "text": "Rule: A change to its creator's roles or memberships applies at once"
+            "line": 23,
+            "end": 33
           }
         ]
       },
@@ -4756,8 +4756,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/access-tokens.feature",
-            "line": 43,
-            "text": "Rule: The secret is shown once, when the token is created"
+            "line": 44,
+            "end": 54
           }
         ]
       },
@@ -4778,8 +4778,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/access-tokens.feature",
-            "line": 70,
-            "text": "Rule: A token is only its owner's to see or revoke"
+            "line": 71,
+            "end": 82
           }
         ]
       },
@@ -4800,8 +4800,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/access-tokens.feature",
-            "line": 9,
-            "text": "Rule: A token has its creator's access when it's used, within any limit it has"
+            "line": 10,
+            "end": 20
           }
         ]
       },
@@ -4822,8 +4822,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/access-tokens.feature",
-            "line": 92,
-            "text": "Rule: A token works in all of its creator's organizations unless they limit it when creating it"
+            "line": 93,
+            "end": 110
           }
         ]
       },
@@ -4844,8 +4844,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/access-tokens.feature",
-            "line": 35,
-            "text": "Rule: A token can't act in an organization its creator doesn't belong to"
+            "line": 36,
+            "end": 41
           }
         ]
       },
@@ -4866,8 +4866,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/access-tokens.feature",
-            "line": 221,
-            "text": "Rule: An unknown token doesn't sign anyone in"
+            "line": 222,
+            "end": 226
           }
         ]
       },
@@ -4888,8 +4888,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/access-tokens.feature",
-            "line": 136,
-            "text": "Rule: A token that works in all organizations follows its creator"
+            "line": 137,
+            "end": 143
           }
         ]
       },
@@ -4913,8 +4913,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/agreements.feature",
-            "line": 143,
-            "text": "Rule: An organization is offered the Client Agreement when it's created"
+            "line": 144,
+            "end": 150
           }
         ]
       },
@@ -4938,8 +4938,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/agreements.feature",
-            "line": 48,
-            "text": "Rule: A newer agreement replaces one still waiting"
+            "line": 49,
+            "end": 54
           }
         ]
       },
@@ -4963,8 +4963,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/agreements.feature",
-            "line": 27,
-            "text": "Rule: An agreement is in effect only once accepted, and the latest accepted supersedes any before it"
+            "line": 28,
+            "end": 33
           }
         ]
       },
@@ -4988,8 +4988,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/agreements.feature",
-            "line": 84,
-            "text": "Rule: Accepted agreements never change"
+            "line": 85,
+            "end": 95
           }
         ]
       },
@@ -5013,8 +5013,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/agreements.feature",
-            "line": 97,
-            "text": "Rule: An accepted agreement outlives its party's account"
+            "line": 98,
+            "end": 103
           }
         ]
       },
@@ -5038,8 +5038,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/agreements.feature",
-            "line": 105,
-            "text": "Rule: Agreements stay private"
+            "line": 106,
+            "end": 141
           }
         ]
       },
@@ -5063,8 +5063,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/agreements.feature",
-            "line": 15,
-            "text": "Rule: An admin can send an Engineer Agreement with no Commercial Terms"
+            "line": 16,
+            "end": 25
           }
         ]
       },
@@ -5090,8 +5090,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/agreements.feature",
-            "line": 6,
-            "text": "Rule: An engineer is offered the Engineer Agreement on the terms their invitation set"
+            "line": 7,
+            "end": 13
           }
         ]
       },
@@ -5115,8 +5115,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/agreements.feature",
-            "line": 171,
-            "text": "Rule: A partnership's Partner Agreement is accepted by its manager"
+            "line": 172,
+            "end": 183
           }
         ]
       },
@@ -5140,8 +5140,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/agreements.feature",
-            "line": 35,
-            "text": "Rule: New terms hold only once accepted; until then the agreement in effect keeps its own"
+            "line": 36,
+            "end": 46
           }
         ]
       },
@@ -5165,8 +5165,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/agreements.feature",
-            "line": 56,
-            "text": "Rule: Only the waiting agreement can be accepted, and only once"
+            "line": 57,
+            "end": 82
           }
         ]
       },
@@ -5190,8 +5190,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/agreements.feature",
-            "line": 185,
-            "text": "Rule: An invited partner can read the Partner Agreement before accepting, and only the address invited can"
+            "line": 186,
+            "end": 196
           }
         ]
       },
@@ -5215,8 +5215,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/agreements.feature",
-            "line": 152,
-            "text": "Rule: An organization's Client Agreement is accepted for it by someone whose role can manage it"
+            "line": 153,
+            "end": 169
           }
         ]
       },
@@ -5237,8 +5237,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/availability.feature",
-            "line": 96,
-            "text": "Rule: An engineer's adjustments never cover the same week"
+            "line": 97,
+            "end": 107
           }
         ]
       },
@@ -5259,8 +5259,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/availability.feature",
-            "line": 57,
-            "text": "Rule: Admins set their own availability, as engineers do"
+            "line": 58,
+            "end": 63
           }
         ]
       },
@@ -5281,8 +5281,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/availability.feature",
-            "line": 117,
-            "text": "Rule: Availability is offered in whole weeks, in quarters of a week"
+            "line": 118,
+            "end": 128
           }
         ]
       },
@@ -5303,8 +5303,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/availability.feature",
-            "line": 5,
-            "text": "Rule: A week's availability is the engineer's adjustment for it, otherwise their baseline once it has started, otherwise nothing"
+            "line": 6,
+            "end": 27
           }
         ]
       },
@@ -5325,8 +5325,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/availability.feature",
-            "line": 88,
-            "text": "Rule: An engineer has one baseline"
+            "line": 89,
+            "end": 94
           }
         ]
       },
@@ -5347,8 +5347,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/availability.feature",
-            "line": 44,
-            "text": "Rule: Nobody sets anyone else's availability"
+            "line": 45,
+            "end": 55
           }
         ]
       },
@@ -5371,8 +5371,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/availability.feature",
-            "line": 160,
-            "text": "Rule: Weeks that have gone by can't be changed"
+            "line": 161,
+            "end": 205
           }
         ]
       },
@@ -5393,8 +5393,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/availability.feature",
-            "line": 130,
-            "text": "Rule: A reduction that leaves too little room takes blocks out"
+            "line": 131,
+            "end": 150
           }
         ]
       },
@@ -5415,8 +5415,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/availability.feature",
-            "line": 29,
-            "text": "Rule: An engineer's reduction of their availability takes effect without approval"
+            "line": 30,
+            "end": 42
           }
         ]
       },
@@ -5439,8 +5439,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/availability.feature",
-            "line": 152,
-            "text": "Rule: A reduction never takes out work that has started"
+            "line": 153,
+            "end": 158
           }
         ]
       },
@@ -5461,8 +5461,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/availability.feature",
-            "line": 109,
-            "text": "Rule: Removing an adjustment returns its weeks to the baseline"
+            "line": 110,
+            "end": 115
           }
         ]
       },
@@ -5483,8 +5483,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/availability.feature",
-            "line": 65,
-            "text": "Rule: An engineer's availability is seen by them, their team, and admins"
+            "line": 66,
+            "end": 86
           }
         ]
       },
@@ -5505,8 +5505,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/billing.feature",
-            "line": 66,
-            "text": "Rule: A purchase whose total changed since it was quoted buys nothing and owes nothing"
+            "line": 67,
+            "end": 75
           }
         ]
       },
@@ -5527,8 +5527,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/billing.feature",
-            "line": 102,
-            "text": "Rule: At most 20 blocks can be bought at once"
+            "line": 103,
+            "end": 109
           }
         ]
       },
@@ -5549,8 +5549,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/billing.feature",
-            "line": 36,
-            "text": "Rule: Buying charges the default payment method at once, on one invoice"
+            "line": 37,
+            "end": 44
           }
         ]
       },
@@ -5573,8 +5573,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/billing.feature",
-            "line": 22,
-            "text": "Rule: Capacity can't be bought without a payment method"
+            "line": 23,
+            "end": 34
           }
         ]
       },
@@ -5611,8 +5611,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/billing.feature",
-            "line": 148,
-            "text": "Rule: Company details entered with the payment provider stay as the client left them"
+            "line": 149,
+            "end": 154
           }
         ]
       },
@@ -5633,8 +5633,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/billing.feature",
-            "line": 93,
-            "text": "Rule: A declined purchase buys nothing and owes nothing"
+            "line": 94,
+            "end": 100
           }
         ]
       },
@@ -5655,8 +5655,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/billing.feature",
-            "line": 126,
-            "text": "Rule: A client can't see or act on another organization's billing"
+            "line": 127,
+            "end": 138
           }
         ]
       },
@@ -5677,8 +5677,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/billing.feature",
-            "line": 111,
-            "text": "Rule: Unpaid capacity becomes usable once its invoice is paid"
+            "line": 112,
+            "end": 124
           }
         ]
       },
@@ -5701,8 +5701,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/billing.feature",
-            "line": 56,
-            "text": "Rule: A purchase is quoted with its tax before it's bought, and quoting buys nothing"
+            "line": 57,
+            "end": 64
           }
         ]
       },
@@ -5725,8 +5725,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/billing.feature",
-            "line": 77,
-            "text": "Rule: Capacity can't be bought or quoted unless the payment provider can tell where the client is for tax"
+            "line": 78,
+            "end": 91
           }
         ]
       },
@@ -5749,8 +5749,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/billing.feature",
-            "line": 46,
-            "text": "Rule: The payment provider works out a purchase's tax, and it's charged on the invoice"
+            "line": 47,
+            "end": 54
           }
         ]
       },
@@ -5773,8 +5773,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/billing.feature",
-            "line": 140,
-            "text": "Rule: An unpaid invoice is paid at the payment provider's current page for it"
+            "line": 141,
+            "end": 146
           }
         ]
       },
@@ -5795,8 +5795,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/billing.feature",
-            "line": 156,
-            "text": "Rule: Company details count as given once the payment provider holds the client's address"
+            "line": 157,
+            "end": 167
           }
         ]
       },
@@ -5817,8 +5817,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/billing.feature",
-            "line": 9,
-            "text": "Rule: Admins and Billing members manage billing on the payment provider's pages; Members don't"
+            "line": 10,
+            "end": 20
           }
         ]
       },
@@ -5839,8 +5839,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/capacity-purchasing.feature",
-            "line": 76,
-            "text": "Rule: Blocks are numbered in turn within each organization, and keep their number"
+            "line": 77,
+            "end": 91
           }
         ]
       },
@@ -5861,8 +5861,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/capacity-purchasing.feature",
-            "line": 68,
-            "text": "Rule: A block is bought, then scheduled"
+            "line": 69,
+            "end": 74
           }
         ]
       },
@@ -5883,8 +5883,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/capacity-purchasing.feature",
-            "line": 8,
-            "text": "Rule: A client can't reach another organization's blocks"
+            "line": 9,
+            "end": 26
           }
         ]
       },
@@ -5905,8 +5905,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/capacity-purchasing.feature",
-            "line": 60,
-            "text": "Rule: A client can buy before it has a team, and its blocks wait until it can schedule them"
+            "line": 61,
+            "end": 66
           }
         ]
       },
@@ -5927,8 +5927,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/capacity-purchasing.feature",
-            "line": 36,
-            "text": "Rule: A client can only buy a defined capacity type"
+            "line": 37,
+            "end": 42
           }
         ]
       },
@@ -5949,8 +5949,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/capacity-purchasing.feature",
-            "line": 44,
-            "text": "Rule: Capacity is shown in blocks and units, never as hours spent, reserved or remaining, or a price per hour"
+            "line": 45,
+            "end": 50
           }
         ]
       },
@@ -5971,8 +5971,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/capacity-purchasing.feature",
-            "line": 28,
-            "text": "Rule: The capacity types are listed smallest first, each with a description"
+            "line": 29,
+            "end": 34
           }
         ]
       },
@@ -5993,8 +5993,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/capacity-purchasing.feature",
-            "line": 52,
-            "text": "Rule: Clients never choose who works a block"
+            "line": 53,
+            "end": 58
           }
         ]
       },
@@ -6017,8 +6017,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/capacity-purchasing.feature",
-            "line": 93,
-            "text": "Rule: Retrying a purchase never charges twice"
+            "line": 94,
+            "end": 133
           }
         ]
       },
@@ -6175,8 +6175,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/conversations.feature",
-            "line": 64,
-            "text": "Rule: A block's conversations are for its client and the teams supporting it"
+            "line": 65,
+            "end": 75
           }
         ]
       },
@@ -6197,8 +6197,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/conversations.feature",
-            "line": 24,
-            "text": "Rule: A subject is used once on a block"
+            "line": 25,
+            "end": 36
           }
         ]
       },
@@ -6219,8 +6219,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/conversations.feature",
-            "line": 46,
-            "text": "Rule: Anyone at the client, or on a team supporting it, starts its blocks' conversations"
+            "line": 47,
+            "end": 62
           }
         ]
       },
@@ -6241,8 +6241,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/conversations.feature",
-            "line": 6,
-            "text": "Rule: Conversations start by hand, on a subject"
+            "line": 7,
+            "end": 22
           }
         ]
       },
@@ -6263,8 +6263,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/conversations.feature",
-            "line": 38,
-            "text": "Rule: None start on a fulfilled block"
+            "line": 39,
+            "end": 44
           }
         ]
       },
@@ -6290,8 +6290,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/earnings-and-payouts.feature",
-            "line": 203,
-            "text": "Rule: A block earns for the partnership its client was attributed to when it bought the block"
+            "line": 204,
+            "end": 220
           }
         ]
       },
@@ -6317,8 +6317,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/earnings-and-payouts.feature",
-            "line": 65,
-            "text": "Rule: Each available teammate earns the Team Support Share of their own agreement"
+            "line": 66,
+            "end": 90
           }
         ]
       },
@@ -6346,8 +6346,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/earnings-and-payouts.feature",
-            "line": 19,
-            "text": "Rule: A block's payout basis is its capacity units × $1,750, and its price never enters it"
+            "line": 20,
+            "end": 31
           }
         ]
       },
@@ -6373,8 +6373,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/earnings-and-payouts.feature",
-            "line": 179,
-            "text": "Rule: Each share rounds on its own"
+            "line": 180,
+            "end": 186
           }
         ]
       },
@@ -6400,8 +6400,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/earnings-and-payouts.feature",
-            "line": 222,
-            "text": "Rule: A client's earning window opens at the first block it buys while attributed to the partnership, and lasts as long as the partnership's Earning Window"
+            "line": 223,
+            "end": 256
           }
         ]
       },
@@ -6427,8 +6427,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/earnings-and-payouts.feature",
-            "line": 222,
-            "text": "Rule: A client's earning window opens at the first block it buys while attributed to the partnership, and lasts as long as the partnership's Earning Window"
+            "line": 223,
+            "end": 256
           }
         ]
       },
@@ -6454,8 +6454,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/payout-schedule.feature",
-            "line": 247,
-            "text": "Rule: A partnership's earnings are its own, paid to its payout account and never its manager's"
+            "line": 248,
+            "end": 256
           }
         ]
       },
@@ -6483,8 +6483,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/earnings-and-payouts.feature",
-            "line": 33,
-            "text": "Rule: The engineer on a block when it's fulfilled earns the Engineer Share of their Engineer Agreement"
+            "line": 34,
+            "end": 46
           }
         ]
       },
@@ -6510,8 +6510,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/earnings-and-payouts.feature",
-            "line": 188,
-            "text": "Rule: A partnership earns on every kind of Engineering Capacity its clients buy"
+            "line": 189,
+            "end": 201
           }
         ]
       },
@@ -6537,8 +6537,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/earnings-and-payouts.feature",
-            "line": 140,
-            "text": "Rule: Each share is worked out on its own, so no share reduces another"
+            "line": 141,
+            "end": 154
           }
         ]
       },
@@ -6585,8 +6585,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/payout-accounts.feature",
-            "line": 86,
-            "text": "Rule: Only a partnership's manager sets up, sees or changes its payout account"
+            "line": 87,
+            "end": 97
           }
         ]
       },
@@ -6675,8 +6675,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/earnings-and-payouts.feature",
-            "line": 258,
-            "text": "Rule: A partner sees only their own partnership's earnings"
+            "line": 259,
+            "end": 265
           }
         ]
       },
@@ -6702,8 +6702,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/earnings-and-payouts.feature",
-            "line": 156,
-            "text": "Rule: A partnership earns the Referral Share of its Partner Agreement on its client's blocks, once each is fulfilled"
+            "line": 157,
+            "end": 177
           }
         ]
       },
@@ -6729,8 +6729,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/earnings-and-payouts.feature",
-            "line": 156,
-            "text": "Rule: A partnership earns the Referral Share of its Partner Agreement on its client's blocks, once each is fulfilled"
+            "line": 157,
+            "end": 177
           }
         ]
       },
@@ -6758,8 +6758,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/partnerships.feature",
-            "line": 55,
-            "text": "Rule: An admin sets a partnership's terms when inviting it, and its Partner Agreement offers them"
+            "line": 56,
+            "end": 74
           }
         ]
       },
@@ -6787,8 +6787,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/earnings-and-payouts.feature",
-            "line": 156,
-            "text": "Rule: A partnership earns the Referral Share of its Partner Agreement on its client's blocks, once each is fulfilled"
+            "line": 157,
+            "end": 177
           }
         ]
       },
@@ -6814,8 +6814,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/payout-schedule.feature",
-            "line": 182,
-            "text": "Rule: Earnings wait while their payee has no valid account, then go in the first payout after it's valid"
+            "line": 183,
+            "end": 201
           }
         ]
       },
@@ -6841,8 +6841,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/earnings-and-payouts.feature",
-            "line": 19,
-            "text": "Rule: A block's payout basis is its capacity units × $1,750, and its price never enters it"
+            "line": 20,
+            "end": 31
           }
         ]
       },
@@ -6910,8 +6910,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/earnings-and-payouts.feature",
-            "line": 140,
-            "text": "Rule: Each share is worked out on its own, so no share reduces another"
+            "line": 141,
+            "end": 154
           }
         ]
       },
@@ -6937,8 +6937,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/earnings-and-payouts.feature",
-            "line": 6,
-            "text": "Rule: A block's shares are earned when it's fulfilled, and not before"
+            "line": 7,
+            "end": 17
           }
         ]
       },
@@ -6964,8 +6964,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/earnings-and-payouts.feature",
-            "line": 48,
-            "text": "Rule: The engineer's team lead earns the Team Lead Share of their own agreement, but not on their own block"
+            "line": 49,
+            "end": 63
           }
         ]
       },
@@ -6991,8 +6991,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/earnings-and-payouts.feature",
-            "line": 140,
-            "text": "Rule: Each share is worked out on its own, so no share reduces another"
+            "line": 141,
+            "end": 154
           }
         ]
       },
@@ -7018,8 +7018,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/earnings-and-payouts.feature",
-            "line": 156,
-            "text": "Rule: A partnership earns the Referral Share of its Partner Agreement on its client's blocks, once each is fulfilled"
+            "line": 157,
+            "end": 177
           }
         ]
       },
@@ -7047,8 +7047,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/earnings-and-payouts.feature",
-            "line": 92,
-            "text": "Rule: A share someone's agreement in effect doesn't list, or having none in effect, earns them nothing"
+            "line": 93,
+            "end": 138
           }
         ]
       },
@@ -7132,8 +7132,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/engineer-profiles.feature",
-            "line": 48,
-            "text": "Rule: A bio is short, at most 500 characters"
+            "line": 49,
+            "end": 58
           }
         ]
       },
@@ -7154,8 +7154,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/engineer-profiles.feature",
-            "line": 60,
-            "text": "Rule: Clearing a bio leaves none"
+            "line": 61,
+            "end": 66
           }
         ]
       },
@@ -7176,8 +7176,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/engineer-profiles.feature",
-            "line": 9,
-            "text": "Rule: An engineer edits their own bio, and Exalynt's admins can edit anyone's"
+            "line": 10,
+            "end": 28
           }
         ]
       },
@@ -7198,8 +7198,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/engineer-profiles.feature",
-            "line": 30,
-            "text": "Rule: An engineer's bio is seen by their teammates and by the clients their team supports, and by no other client"
+            "line": 31,
+            "end": 46
           }
         ]
       },
@@ -7220,8 +7220,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/estimates.feature",
-            "line": 177,
-            "text": "Rule: A Focus belongs to one estimate"
+            "line": 178,
+            "end": 184
           }
         ]
       },
@@ -7242,8 +7242,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/estimates.feature",
-            "line": 89,
-            "text": "Rule: A client reads their own organization's estimates and no one else's"
+            "line": 90,
+            "end": 100
           }
         ]
       },
@@ -7264,8 +7264,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/estimates.feature",
-            "line": 162,
-            "text": "Rule: Deleting an estimate is permanent"
+            "line": 163,
+            "end": 168
           }
         ]
       },
@@ -7286,8 +7286,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/estimates.feature",
-            "line": 47,
-            "text": "Rule: A discount takes a percentage off the whole project"
+            "line": 48,
+            "end": 63
           }
         ]
       },
@@ -7308,8 +7308,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/estimates.feature",
-            "line": 36,
-            "text": "Rule: Each Focus is planned at a pace, and the estimate costs every Focus at its own"
+            "line": 37,
+            "end": 45
           }
         ]
       },
@@ -7330,8 +7330,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/estimates.feature",
-            "line": 117,
-            "text": "Rule: An engineer works on the estimates of the clients their team supports"
+            "line": 118,
+            "end": 145
           }
         ]
       },
@@ -7352,8 +7352,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/estimates.feature",
-            "line": 170,
-            "text": "Rule: An estimate is for an existing organization, or for a prospect"
+            "line": 171,
+            "end": 175
           }
         ]
       },
@@ -7374,8 +7374,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/estimates.feature",
-            "line": 65,
-            "text": "Rule: An estimate keeps the prices it was written at"
+            "line": 66,
+            "end": 71
           }
         ]
       },
@@ -7396,8 +7396,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/estimates.feature",
-            "line": 73,
-            "text": "Rule: An estimate records who wrote it"
+            "line": 74,
+            "end": 78
           }
         ]
       },
@@ -7418,8 +7418,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/estimates.feature",
-            "line": 11,
-            "text": "Rule: A Focus's size spans a range of units, and each block type prices them"
+            "line": 12,
+            "end": 34
           }
         ]
       },
@@ -7440,8 +7440,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/estimates.feature",
-            "line": 102,
-            "text": "Rule: Only Exalynt writes, changes, and deletes estimates"
+            "line": 103,
+            "end": 115
           }
         ]
       },
@@ -7462,8 +7462,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/estimates.feature",
-            "line": 147,
-            "text": "Rule: A prospect sees their estimate only once it's attached to their organization"
+            "line": 148,
+            "end": 160
           }
         ]
       },
@@ -7484,8 +7484,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/estimates.feature",
-            "line": 80,
-            "text": "Rule: Replacing an estimate replaces all of it"
+            "line": 81,
+            "end": 87
           }
         ]
       },
@@ -7506,8 +7506,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/fulfillment.feature",
-            "line": 74,
-            "text": "Rule: A focus is its own record, on any of its client's blocks"
+            "line": 75,
+            "end": 119
           }
         ]
       },
@@ -7528,8 +7528,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/fulfillment.feature",
-            "line": 56,
-            "text": "Rule: Clients follow a block's status"
+            "line": 57,
+            "end": 72
           }
         ]
       },
@@ -7550,8 +7550,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/fulfillment.feature",
-            "line": 244,
-            "text": "Rule: Clients read a block's updates"
+            "line": 245,
+            "end": 255
           }
         ]
       },
@@ -7572,8 +7572,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/fulfillment.feature",
-            "line": 25,
-            "text": "Rule: A block's engineer marks it fulfilled"
+            "line": 26,
+            "end": 38
           }
         ]
       },
@@ -7594,8 +7594,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/fulfillment.feature",
-            "line": 198,
-            "text": "Rule: A block's engineer posts updates on it"
+            "line": 199,
+            "end": 224
           }
         ]
       },
@@ -7616,8 +7616,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/fulfillment.feature",
-            "line": 6,
-            "text": "Rule: A block's engineer starts it, from the start of its week"
+            "line": 7,
+            "end": 23
           }
         ]
       },
@@ -7638,8 +7638,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/fulfillment.feature",
-            "line": 185,
-            "text": "Rule: A focus's attachments are its client's objects"
+            "line": 186,
+            "end": 196
           }
         ]
       },
@@ -7662,8 +7662,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/fulfillment.feature",
-            "line": 48,
-            "text": "Rule: Marking it fulfilled is final"
+            "line": 49,
+            "end": 54
           }
         ]
       },
@@ -7700,8 +7700,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/fulfillment.feature",
-            "line": 226,
-            "text": "Rule: Only its writer changes an update"
+            "line": 227,
+            "end": 242
           }
         ]
       },
@@ -7722,8 +7722,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/fulfillment.feature",
-            "line": 40,
-            "text": "Rule: A block must be started before it's marked fulfilled"
+            "line": 41,
+            "end": 46
           }
         ]
       },
@@ -7744,8 +7744,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/fulfillment.feature",
-            "line": 257,
-            "text": "Rule: Starting a block records who started it and when"
+            "line": 258,
+            "end": 263
           }
         ]
       },
@@ -7766,8 +7766,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/fulfillment.feature",
-            "line": 121,
-            "text": "Rule: Only someone who can manage its block, or its client, changes a focus"
+            "line": 122,
+            "end": 183
           }
         ]
       },
@@ -7790,8 +7790,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/joining.feature",
-            "line": 5,
-            "text": "Rule: Someone who takes on another hat keeps their one account, and gains what the new hat needs alongside what they had"
+            "line": 6,
+            "end": 20
           }
         ]
       },
@@ -7814,8 +7814,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/joining.feature",
-            "line": 22,
-            "text": "Rule: Gaining a hat never takes another away"
+            "line": 23,
+            "end": 30
           }
         ]
       },
@@ -7838,13 +7838,13 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/organizations.feature",
-            "line": 184,
-            "text": "Rule: An invitation to an organization is accepted only by the person it was sent to, signed in with that address"
+            "line": 185,
+            "end": 192
           },
           {
             "file": "tests/acceptance/features/organizations.feature",
-            "line": 194,
-            "text": "Rule: Accepting an invitation makes the invitee a member, with the role they were invited to, and it's no longer pending"
+            "line": 195,
+            "end": 204
           }
         ]
       },
@@ -7867,18 +7867,18 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/joining.feature",
-            "line": 32,
-            "text": "Rule: An invitation stays pending until it's accepted or revoked, and doesn't expire"
+            "line": 33,
+            "end": 39
           },
           {
             "file": "tests/acceptance/features/organizations.feature",
-            "line": 194,
-            "text": "Rule: Accepting an invitation makes the invitee a member, with the role they were invited to, and it's no longer pending"
+            "line": 195,
+            "end": 204
           },
           {
             "file": "tests/acceptance/features/organizations.feature",
-            "line": 217,
-            "text": "Rule: A revoked invitation is no longer pending for the invitee and can't be accepted"
+            "line": 218,
+            "end": 227
           }
         ]
       },
@@ -7901,13 +7901,13 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/joining.feature",
-            "line": 5,
-            "text": "Rule: Someone who takes on another hat keeps their one account, and gains what the new hat needs alongside what they had"
+            "line": 6,
+            "end": 20
           },
           {
             "file": "tests/acceptance/features/organizations.feature",
-            "line": 20,
-            "text": "Rule: Creating an organization gives its creator the portal, alongside the applications they already had"
+            "line": 21,
+            "end": 27
           }
         ]
       },
@@ -7930,8 +7930,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/organizations.feature",
-            "line": 125,
-            "text": "Rule: Only a client Admin sees or revokes the organization's invitations"
+            "line": 126,
+            "end": 138
           }
         ]
       },
@@ -8288,8 +8288,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/objects.feature",
-            "line": 5,
-            "text": "Rule: Another organization can't reach a client's objects"
+            "line": 6,
+            "end": 28
           }
         ]
       },
@@ -8398,8 +8398,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/onboarding.feature",
-            "line": 5,
-            "text": "Rule: An engineer invited onto a team joins it on accepting"
+            "line": 6,
+            "end": 30
           }
         ]
       },
@@ -8438,8 +8438,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/organization-boundaries.feature",
-            "line": 6,
-            "text": "Rule: What belongs to a person works wherever they act"
+            "line": 7,
+            "end": 24
           }
         ]
       },
@@ -8460,8 +8460,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/organization-boundaries.feature",
-            "line": 26,
-            "text": "Rule: A team's room is shared by the clients it supports"
+            "line": 27,
+            "end": 41
           }
         ]
       },
@@ -8483,8 +8483,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/organizations.feature",
-            "line": 194,
-            "text": "Rule: Accepting an invitation makes the invitee a member, with the role they were invited to, and it's no longer pending"
+            "line": 195,
+            "end": 204
           }
         ]
       },
@@ -8506,8 +8506,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/organizations.feature",
-            "line": 125,
-            "text": "Rule: Only a client Admin sees or revokes the organization's invitations"
+            "line": 126,
+            "end": 138
           }
         ]
       },
@@ -8529,13 +8529,13 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/organizations.feature",
-            "line": 20,
-            "text": "Rule: Creating an organization gives its creator the portal, alongside the applications they already had"
+            "line": 21,
+            "end": 27
           },
           {
             "file": "tests/acceptance/features/roles-and-access.feature",
-            "line": 27,
-            "text": "Rule: A new organization's creator holds the role given to creators"
+            "line": 28,
+            "end": 33
           }
         ]
       },
@@ -8557,8 +8557,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/organizations.feature",
-            "line": 229,
-            "text": "Rule: A member who can't manage members can't remove anyone else, but can remove themselves, leaving the organization"
+            "line": 230,
+            "end": 243
           }
         ]
       },
@@ -8580,8 +8580,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/organizations.feature",
-            "line": 93,
-            "text": "Rule: A client's Billing member sees invoices, pays them, and manages payment methods, and doesn't work with capacity, scheduling, or members"
+            "line": 94,
+            "end": 99
           }
         ]
       },
@@ -8603,8 +8603,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/organizations.feature",
-            "line": 54,
-            "text": "Rule: A client Admin runs the organization: capacity, billing, and members"
+            "line": 55,
+            "end": 60
           }
         ]
       },
@@ -8626,8 +8626,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/organizations.feature",
-            "line": 83,
-            "text": "Rule: A client Member can see whether a block is pending payment or its payment failed, but not its invoice"
+            "line": 84,
+            "end": 91
           }
         ]
       },
@@ -8649,8 +8649,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/organizations.feature",
-            "line": 75,
-            "text": "Rule: A client Member schedules capacity, but can't purchase capacity or see billing"
+            "line": 76,
+            "end": 81
           }
         ]
       },
@@ -8672,8 +8672,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/organizations.feature",
-            "line": 20,
-            "text": "Rule: Creating an organization gives its creator the portal, alongside the applications they already had"
+            "line": 21,
+            "end": 27
           }
         ]
       },
@@ -8695,8 +8695,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/organizations.feature",
-            "line": 253,
-            "text": "Rule: Someone who left an organization can be invited again and rejoin it"
+            "line": 254,
+            "end": 261
           }
         ]
       },
@@ -8718,8 +8718,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/organizations.feature",
-            "line": 117,
-            "text": "Rule: Once another member holds a role that can manage members, a member can give up their own ability to manage members"
+            "line": 118,
+            "end": 123
           }
         ]
       },
@@ -8741,8 +8741,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/organizations.feature",
-            "line": 140,
-            "text": "Rule: An organization invitation only goes to an organization role, never a platform role"
+            "line": 141,
+            "end": 148
           }
         ]
       },
@@ -8764,8 +8764,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/organizations.feature",
-            "line": 245,
-            "text": "Rule: Someone who has left an organization can no longer act in it"
+            "line": 246,
+            "end": 251
           }
         ]
       },
@@ -8787,8 +8787,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/organizations.feature",
-            "line": 293,
-            "text": "Rule: A logo must be a raster image, so an SVG is refused"
+            "line": 294,
+            "end": 299
           }
         ]
       },
@@ -8810,8 +8810,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/organizations.feature",
-            "line": 6,
-            "text": "Rule: A client can't reach another organization's logo"
+            "line": 7,
+            "end": 18
           }
         ]
       },
@@ -8833,8 +8833,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/organizations.feature",
-            "line": 45,
-            "text": "Rule: Someone may act only in an organization they belong to"
+            "line": 46,
+            "end": 52
           }
         ]
       },
@@ -8856,8 +8856,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/organizations.feature",
-            "line": 206,
-            "text": "Rule: Acting in the organization, a new member holds exactly their role's permissions, and has the portal"
+            "line": 207,
+            "end": 215
           }
         ]
       },
@@ -8879,8 +8879,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/organizations.feature",
-            "line": 29,
-            "text": "Rule: Someone newly signed up belongs to no organization until they create one, and then it's the only one they see"
+            "line": 30,
+            "end": 43
           }
         ]
       },
@@ -8902,8 +8902,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/organizations.feature",
-            "line": 150,
-            "text": "Rule: Someone can't be invited to an organization twice while an invitation to them is pending, whatever the case of their email address"
+            "line": 151,
+            "end": 158
           }
         ]
       },
@@ -8925,8 +8925,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/organizations.feature",
-            "line": 62,
-            "text": "Rule: Only a client Admin can purchase capacity or manage members"
+            "line": 63,
+            "end": 73
           }
         ]
       },
@@ -8948,13 +8948,13 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/organization-boundaries.feature",
-            "line": 6,
-            "text": "Rule: What belongs to a person works wherever they act"
+            "line": 7,
+            "end": 24
           },
           {
             "file": "tests/acceptance/features/organizations.feature",
-            "line": 184,
-            "text": "Rule: An invitation to an organization is accepted only by the person it was sent to, signed in with that address"
+            "line": 185,
+            "end": 192
           }
         ]
       },
@@ -8978,8 +8978,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/organizations.feature",
-            "line": 160,
-            "text": "Rule: An organization, and each person, can send at most 50 invitations a day, and revoking one doesn't free up another"
+            "line": 161,
+            "end": 182
           }
         ]
       },
@@ -9001,8 +9001,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/organizations.feature",
-            "line": 279,
-            "text": "Rule: An organization's listing shows whether it has a logo, and a removed logo can no longer be downloaded"
+            "line": 280,
+            "end": 291
           }
         ]
       },
@@ -9024,8 +9024,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/roles-and-access.feature",
-            "line": 6,
-            "text": "Rule: What someone may do follows where they act"
+            "line": 7,
+            "end": 17
           }
         ]
       },
@@ -9047,8 +9047,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/organizations.feature",
-            "line": 272,
-            "text": "Rule: An organization has no logo until one is set"
+            "line": 273,
+            "end": 277
           }
         ]
       },
@@ -9070,8 +9070,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/organizations.feature",
-            "line": 263,
-            "text": "Rule: Someone outside an organization can't rename it"
+            "line": 264,
+            "end": 270
           }
         ]
       },
@@ -9093,8 +9093,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/organizations.feature",
-            "line": 217,
-            "text": "Rule: A revoked invitation is no longer pending for the invitee and can't be accepted"
+            "line": 218,
+            "end": 227
           }
         ]
       },
@@ -9116,8 +9116,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/organizations.feature",
-            "line": 101,
-            "text": "Rule: An organization always has at least one member who can manage members"
+            "line": 102,
+            "end": 115
           }
         ]
       },
@@ -9164,8 +9164,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/partnerships.feature",
-            "line": 21,
-            "text": "Rule: Accepting the invitation makes the invitee the partnership's manager, with the Partner Hub"
+            "line": 22,
+            "end": 40
           }
         ]
       },
@@ -9191,8 +9191,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/partnerships.feature",
-            "line": 324,
-            "text": "Rule: Admins can adjust attribution"
+            "line": 325,
+            "end": 351
           }
         ]
       },
@@ -9218,8 +9218,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/partnerships.feature",
-            "line": 55,
-            "text": "Rule: An admin sets a partnership's terms when inviting it, and its Partner Agreement offers them"
+            "line": 56,
+            "end": 74
           }
         ]
       },
@@ -9245,8 +9245,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/partnerships.feature",
-            "line": 372,
-            "text": "Rule: A client sees the partnership that referred it, and only its name"
+            "line": 373,
+            "end": 388
           }
         ]
       },
@@ -9335,8 +9335,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/partnerships.feature",
-            "line": 142,
-            "text": "Rule: A partner can resend or revoke an invitation until the client signs up"
+            "line": 143,
+            "end": 170
           }
         ]
       },
@@ -9362,8 +9362,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/partnerships.feature",
-            "line": 9,
-            "text": "Rule: Exalynt enrolls partners by inviting them, and inviting creates the partnership at once"
+            "line": 10,
+            "end": 19
           }
         ]
       },
@@ -9389,8 +9389,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/partnerships.feature",
-            "line": 85,
-            "text": "Rule: A partnership's manager never sees or changes another partnership"
+            "line": 86,
+            "end": 97
           }
         ]
       },
@@ -9416,8 +9416,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/partnerships.feature",
-            "line": 209,
-            "text": "Rule: A new client who signs up with a referral code is attributed to its partnership"
+            "line": 210,
+            "end": 230
           }
         ]
       },
@@ -9464,8 +9464,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/partnerships.feature",
-            "line": 353,
-            "text": "Rule: A client has at most one partnership"
+            "line": 354,
+            "end": 361
           }
         ]
       },
@@ -9491,8 +9491,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/partnerships.feature",
-            "line": 209,
-            "text": "Rule: A new client who signs up with a referral code is attributed to its partnership"
+            "line": 210,
+            "end": 230
           }
         ]
       },
@@ -9518,8 +9518,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/partnerships.feature",
-            "line": 99,
-            "text": "Rule: A partner can invite someone to become a client"
+            "line": 100,
+            "end": 130
           }
         ]
       },
@@ -9545,8 +9545,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/partnerships.feature",
-            "line": 304,
-            "text": "Rule: A partner sees how long their partnership earns on each client"
+            "line": 305,
+            "end": 322
           }
         ]
       },
@@ -9572,8 +9572,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/partnerships.feature",
-            "line": 287,
-            "text": "Rule: A partner sees the clients attributed to their partnership, and no others"
+            "line": 288,
+            "end": 302
           }
         ]
       },
@@ -9599,8 +9599,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/partnerships.feature",
-            "line": 183,
-            "text": "Rule: A partner only sees and changes their own partnership's invitations"
+            "line": 184,
+            "end": 207
           }
         ]
       },
@@ -9628,13 +9628,13 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/partnerships.feature",
-            "line": 132,
-            "text": "Rule: A partnership can send at most 50 new invitations a day"
+            "line": 133,
+            "end": 140
           },
           {
             "file": "tests/acceptance/features/partnerships.feature",
-            "line": 172,
-            "text": "Rule: An invitation can be resent at most once a day"
+            "line": 173,
+            "end": 181
           }
         ]
       },
@@ -9681,8 +9681,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/partnerships.feature",
-            "line": 267,
-            "text": "Rule: Referral codes attribute only new clients"
+            "line": 268,
+            "end": 285
           }
         ]
       },
@@ -9729,8 +9729,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/partnerships.feature",
-            "line": 76,
-            "text": "Rule: Revoking a partner's invitation removes the partnership it created"
+            "line": 77,
+            "end": 83
           }
         ]
       },
@@ -9756,8 +9756,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/partnerships.feature",
-            "line": 232,
-            "text": "Rule: An invited address is attributed by the code it uses, or else by the one partner who invited it"
+            "line": 233,
+            "end": 265
           }
         ]
       },
@@ -9783,8 +9783,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/partnerships.feature",
-            "line": 42,
-            "text": "Rule: The manager names the partnership, and can rename it"
+            "line": 43,
+            "end": 53
           }
         ]
       },
@@ -9810,8 +9810,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/partnerships.feature",
-            "line": 363,
-            "text": "Rule: A partner sees a client's name, how it came to them, and since when"
+            "line": 364,
+            "end": 370
           }
         ]
       },
@@ -9834,8 +9834,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/payout-accounts.feature",
-            "line": 18,
-            "text": "Rule: A partnership's payout account is its own"
+            "line": 19,
+            "end": 31
           }
         ]
       },
@@ -9858,8 +9858,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/payout-accounts.feature",
-            "line": 99,
-            "text": "Rule: An admin sees whether an engineer can be paid, and nothing else about their account"
+            "line": 100,
+            "end": 116
           }
         ]
       },
@@ -9882,8 +9882,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/payout-accounts.feature",
-            "line": 118,
-            "text": "Rule: A limited token can't reach its creator's payout account"
+            "line": 119,
+            "end": 129
           }
         ]
       },
@@ -9906,8 +9906,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/payout-accounts.feature",
-            "line": 4,
-            "text": "Rule: A person has at most one payout account, and a new one replaces it"
+            "line": 5,
+            "end": 16
           }
         ]
       },
@@ -9930,8 +9930,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/payout-accounts.feature",
-            "line": 73,
-            "text": "Rule: People see and change only their own payout account"
+            "line": 74,
+            "end": 84
           }
         ]
       },
@@ -9956,8 +9956,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/payout-accounts.feature",
-            "line": 33,
-            "text": "Rule: A payout account can be removed, except while a payout is on its way to it"
+            "line": 34,
+            "end": 53
           }
         ]
       },
@@ -9980,8 +9980,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/payout-accounts.feature",
-            "line": 55,
-            "text": "Rule: A person sees whether their account can be paid, and what to fix if not"
+            "line": 56,
+            "end": 71
           }
         ]
       },
@@ -10004,8 +10004,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/payout-schedule.feature",
-            "line": 79,
-            "text": "Rule: An admin sees and releases each run, and nothing is sent without that"
+            "line": 80,
+            "end": 90
           }
         ]
       },
@@ -10028,8 +10028,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/payout-schedule.feature",
-            "line": 213,
-            "text": "Rule: A payout canceled before any money leaves is Canceled, and its earnings stay unsent"
+            "line": 214,
+            "end": 220
           }
         ]
       },
@@ -10052,8 +10052,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/payout-schedule.feature",
-            "line": 28,
-            "text": "Rule: Each earning shows where it stands, and earnings on hold say what to fix"
+            "line": 29,
+            "end": 52
           }
         ]
       },
@@ -10076,8 +10076,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/payout-schedule.feature",
-            "line": 230,
-            "text": "Rule: Earnings are still paid after someone leaves"
+            "line": 231,
+            "end": 237
           }
         ]
       },
@@ -10100,8 +10100,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/payout-schedule.feature",
-            "line": 54,
-            "text": "Rule: Exalynt aims for weekly payouts, each covering all unsent earnings fulfilled by the end of the previous Sunday, UTC"
+            "line": 55,
+            "end": 77
           }
         ]
       },
@@ -10126,8 +10126,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/payout-schedule.feature",
-            "line": 102,
-            "text": "Rule: Earnings are only ever sent once"
+            "line": 103,
+            "end": 108
           }
         ]
       },
@@ -10150,8 +10150,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/payout-schedule.feature",
-            "line": 150,
-            "text": "Rule: Earnings show whether they're waiting, processing, paid, or failed"
+            "line": 151,
+            "end": 167
           }
         ]
       },
@@ -10174,8 +10174,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/payout-schedule.feature",
-            "line": 182,
-            "text": "Rule: Earnings wait while their payee has no valid account, then go in the first payout after it's valid"
+            "line": 183,
+            "end": 201
           }
         ]
       },
@@ -10198,8 +10198,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/payout-schedule.feature",
-            "line": 4,
-            "text": "Rule: From assignment, people can see what a block will pay them"
+            "line": 5,
+            "end": 17
           }
         ]
       },
@@ -10224,8 +10224,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/payout-schedule.feature",
-            "line": 203,
-            "text": "Rule: A failed payout's earnings go out in a new payout, and the failed one says why and links to it"
+            "line": 204,
+            "end": 211
           }
         ]
       },
@@ -10248,8 +10248,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/payout-schedule.feature",
-            "line": 124,
-            "text": "Rule: A payout is Processing once sent, Paid when the payment provider posts it, and Failed if it's returned"
+            "line": 125,
+            "end": 140
           }
         ]
       },
@@ -10272,8 +10272,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/payout-schedule.feature",
-            "line": 222,
-            "text": "Rule: There's no minimum payout"
+            "line": 223,
+            "end": 228
           }
         ]
       },
@@ -10296,8 +10296,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/payout-schedule.feature",
-            "line": 92,
-            "text": "Rule: A payee gets one payout per run, covering any number of earnings"
+            "line": 93,
+            "end": 100
           }
         ]
       },
@@ -10320,8 +10320,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/payout-schedule.feature",
-            "line": 258,
-            "text": "Rule: A partner sees only their own partnership's payouts, and an admin sees them without the account"
+            "line": 259,
+            "end": 270
           }
         ]
       },
@@ -10344,8 +10344,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/payout-schedule.feature",
-            "line": 247,
-            "text": "Rule: A partnership's earnings are its own, paid to its payout account and never its manager's"
+            "line": 248,
+            "end": 256
           }
         ]
       },
@@ -10368,8 +10368,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/payout-schedule.feature",
-            "line": 142,
-            "text": "Rule: Payouts are sent in US dollars"
+            "line": 143,
+            "end": 148
           }
         ]
       },
@@ -10392,8 +10392,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/payout-schedule.feature",
-            "line": 110,
-            "text": "Rule: A payout goes to the payee's account when it's sent"
+            "line": 111,
+            "end": 122
           }
         ]
       },
@@ -10416,8 +10416,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/payout-schedule.feature",
-            "line": 19,
-            "text": "Rule: People see only their own earnings"
+            "line": 20,
+            "end": 26
           }
         ]
       },
@@ -10462,8 +10462,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/payout-schedule.feature",
-            "line": 239,
-            "text": "Rule: What a sent payout lists never changes"
+            "line": 240,
+            "end": 245
           }
         ]
       },
@@ -10486,8 +10486,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/payout-schedule.feature",
-            "line": 169,
-            "text": "Rule: People see their own payouts, and an admin sees everyone's"
+            "line": 170,
+            "end": 180
           }
         ]
       },
@@ -10524,8 +10524,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/profile.feature",
-            "line": 8,
-            "text": "Rule: The name someone gives is the one everyone who sees them sees"
+            "line": 9,
+            "end": 14
           }
         ]
       },
@@ -10546,8 +10546,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/profile.feature",
-            "line": 16,
-            "text": "Rule: An invitation goes by the address someone has made primary"
+            "line": 17,
+            "end": 30
           }
         ]
       },
@@ -10568,8 +10568,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/profile-photos.feature",
-            "line": 10,
-            "text": "Rule: The photo someone uploads is the one everyone who sees them sees"
+            "line": 11,
+            "end": 25
           }
         ]
       },
@@ -10590,8 +10590,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/profile-photos.feature",
-            "line": 27,
-            "text": "Rule: Someone who removes their photo is shown without one"
+            "line": 28,
+            "end": 33
           }
         ]
       },
@@ -10630,8 +10630,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/roles-and-access.feature",
-            "line": 55,
-            "text": "Rule: Someone who is both an engineer and a client member acts as one or the other, never both"
+            "line": 56,
+            "end": 68
           }
         ]
       },
@@ -10670,8 +10670,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/roles-and-access.feature",
-            "line": 27,
-            "text": "Rule: A new organization's creator holds the role given to creators"
+            "line": 28,
+            "end": 33
           }
         ]
       },
@@ -10693,8 +10693,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/roles-and-access.feature",
-            "line": 175,
-            "text": "Rule: Once a role is deleted, it can't be found"
+            "line": 176,
+            "end": 186
           }
         ]
       },
@@ -10733,8 +10733,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/roles-and-access.feature",
-            "line": 138,
-            "text": "Rule: Nobody can grant what only Exalynt's own systems hold"
+            "line": 139,
+            "end": 143
           }
         ]
       },
@@ -10756,8 +10756,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/roles-and-access.feature",
-            "line": 252,
-            "text": "Rule: An organization role someone holds can't be deleted"
+            "line": 253,
+            "end": 258
           }
         ]
       },
@@ -10779,8 +10779,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/roles-and-access.feature",
-            "line": 188,
-            "text": "Rule: A platform role someone holds can't be deleted"
+            "line": 189,
+            "end": 199
           }
         ]
       },
@@ -10802,8 +10802,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/roles-and-access.feature",
-            "line": 260,
-            "text": "Rule: An organization role someone holds keeps the ability to manage members"
+            "line": 261,
+            "end": 267
           }
         ]
       },
@@ -10825,8 +10825,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/roles-and-access.feature",
-            "line": 201,
-            "text": "Rule: A role someone has been invited to can't be deleted"
+            "line": 202,
+            "end": 207
           }
         ]
       },
@@ -10865,8 +10865,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/roles-and-access.feature",
-            "line": 279,
-            "text": "Rule: Someone with no platform role can't list people"
+            "line": 280,
+            "end": 285
           }
         ]
       },
@@ -10888,8 +10888,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/roles-and-access.feature",
-            "line": 35,
-            "text": "Rule: A member's permissions follow their role"
+            "line": 36,
+            "end": 44
           }
         ]
       },
@@ -10928,8 +10928,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/roles-and-access.feature",
-            "line": 19,
-            "text": "Rule: Acting in no organization, someone with no platform role holds no permissions"
+            "line": 20,
+            "end": 25
           }
         ]
       },
@@ -10951,8 +10951,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/roles-and-access.feature",
-            "line": 114,
-            "text": "Rule: Only Exalynt lists its clients"
+            "line": 115,
+            "end": 123
           }
         ]
       },
@@ -10974,8 +10974,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/roles-and-access.feature",
-            "line": 235,
-            "text": "Rule: Only one organization role is given to creators"
+            "line": 236,
+            "end": 242
           }
         ]
       },
@@ -10997,8 +10997,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/roles-and-access.feature",
-            "line": 46,
-            "text": "Rule: Someone can't change roles in an organization they don't belong to"
+            "line": 47,
+            "end": 53
           }
         ]
       },
@@ -11020,8 +11020,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/roles-and-access.feature",
-            "line": 96,
-            "text": "Rule: An engineer allowed to read capacity only at their own scope sees only the blocks they're staffed on"
+            "line": 97,
+            "end": 103
           }
         ]
       },
@@ -11043,8 +11043,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/roles-and-access.feature",
-            "line": 269,
-            "text": "Rule: Acting in no organization, the people listed are only those who work with Exalynt, holding a platform role, never clients"
+            "line": 270,
+            "end": 277
           }
         ]
       },
@@ -11066,8 +11066,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/roles-and-access.feature",
-            "line": 6,
-            "text": "Rule: What someone may do follows where they act"
+            "line": 7,
+            "end": 17
           }
         ]
       },
@@ -11123,8 +11123,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/roles-and-access.feature",
-            "line": 105,
-            "text": "Rule: An engineer who can only read can't staff a block"
+            "line": 106,
+            "end": 112
           }
         ]
       },
@@ -11163,8 +11163,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/roles-and-access.feature",
-            "line": 222,
-            "text": "Rule: Role names are unique among their kind, ignoring case"
+            "line": 223,
+            "end": 233
           }
         ]
       },
@@ -11186,8 +11186,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/roles-and-access.feature",
-            "line": 145,
-            "text": "Rule: A role only grants what its kind may grant"
+            "line": 146,
+            "end": 160
           }
         ]
       },
@@ -11226,8 +11226,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/roles-and-access.feature",
-            "line": 70,
-            "text": "Rule: An engineer allowed to read capacity at team scope sees only what their team supports"
+            "line": 71,
+            "end": 94
           }
         ]
       },
@@ -11249,8 +11249,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/roles-and-access.feature",
-            "line": 244,
-            "text": "Rule: The role given to creators can manage members"
+            "line": 245,
+            "end": 250
           }
         ]
       },
@@ -11272,8 +11272,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/roles-and-access.feature",
-            "line": 125,
-            "text": "Rule: What each kind of role may grant"
+            "line": 126,
+            "end": 136
           }
         ]
       },
@@ -11295,8 +11295,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/roles-and-access.feature",
-            "line": 209,
-            "text": "Rule: Only someone who manages people's roles gives out platform roles"
+            "line": 210,
+            "end": 220
           }
         ]
       },
@@ -11335,8 +11335,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/roles-and-access.feature",
-            "line": 162,
-            "text": "Rule: Only someone who manages roles reads the permissions roles can grant, or makes roles"
+            "line": 163,
+            "end": 173
           }
         ]
       },
@@ -11374,8 +11374,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/scheduling.feature",
-            "line": 92,
-            "text": "Rule: A client can move a scheduled block until its week starts"
+            "line": 93,
+            "end": 117
           }
         ]
       },
@@ -11396,8 +11396,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/scheduling.feature",
-            "line": 56,
-            "text": "Rule: Clients of the same team share its room"
+            "line": 57,
+            "end": 81
           }
         ]
       },
@@ -11418,8 +11418,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/scheduling.feature",
-            "line": 119,
-            "text": "Rule: A client can take a scheduled block out of its week until that week starts"
+            "line": 120,
+            "end": 136
           }
         ]
       },
@@ -11441,8 +11441,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/scheduling.feature",
-            "line": 164,
-            "text": "Rule: Exalynt can move a block whose week ended with no work begun"
+            "line": 165,
+            "end": 175
           }
         ]
       },
@@ -11463,8 +11463,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/scheduling.feature",
-            "line": 138,
-            "text": "Rule: Blocks come out last in, first out, with an exact fit first"
+            "line": 139,
+            "end": 151
           }
         ]
       },
@@ -11485,8 +11485,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/scheduling.feature",
-            "line": 83,
-            "text": "Rule: A week without room for a block can't be scheduled into"
+            "line": 84,
+            "end": 90
           }
         ]
       },
@@ -11507,8 +11507,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/scheduling.feature",
-            "line": 153,
-            "text": "Rule: Only blocks the teams can't fit come out"
+            "line": 154,
+            "end": 162
           }
         ]
       },
@@ -11529,8 +11529,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/scheduling.feature",
-            "line": 30,
-            "text": "Rule: A client's room comes only from the engineers on its assigned teams"
+            "line": 31,
+            "end": 54
           }
         ]
       },
@@ -11551,8 +11551,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/scheduling.feature",
-            "line": 9,
-            "text": "Rule: A block must be scheduled before it can be worked on"
+            "line": 10,
+            "end": 20
           }
         ]
       },
@@ -11590,8 +11590,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/scheduling.feature",
-            "line": 177,
-            "text": "Rule: The preferred week is a target, and a missed week doesn't cancel the block"
+            "line": 178,
+            "end": 183
           }
         ]
       },
@@ -11612,8 +11612,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/scheduling.feature",
-            "line": 22,
-            "text": "Rule: An unscheduled block reserves no room"
+            "line": 23,
+            "end": 28
           }
         ]
       },
@@ -11706,8 +11706,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/staffing.feature",
-            "line": 32,
-            "text": "Rule: An engineer must be eligible to claim a block: on a team assigned to its client"
+            "line": 33,
+            "end": 40
           }
         ]
       },
@@ -11730,8 +11730,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/staffing.feature",
-            "line": 22,
-            "text": "Rule: Claiming puts the engineer straight on the block, with no team-held step in between"
+            "line": 23,
+            "end": 30
           }
         ]
       },
@@ -11754,8 +11754,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/staffing.feature",
-            "line": 42,
-            "text": "Rule: A block can't be claimed by an engineer whose availability that week can't fit it alongside what they already have"
+            "line": 43,
+            "end": 58
           }
         ]
       },
@@ -11832,8 +11832,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/staffing.feature",
-            "line": 79,
-            "text": "Rule: Once its week ends, a block nobody's on can't be claimed until it's moved"
+            "line": 80,
+            "end": 87
           }
         ]
       },
@@ -11856,8 +11856,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/staffing.feature",
-            "line": 70,
-            "text": "Rule: A block nobody's on can still be claimed during its week"
+            "line": 71,
+            "end": 77
           }
         ]
       },
@@ -11880,8 +11880,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/staffing.feature",
-            "line": 131,
-            "text": "Rule: An engineer who leaves a client's teams comes off its blocks whose week hasn't started"
+            "line": 132,
+            "end": 157
           }
         ]
       },
@@ -11904,8 +11904,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/staffing.feature",
-            "line": 5,
-            "text": "Rule: The blocks an engineer is on can be listed across every client, and narrowed to a range of weeks"
+            "line": 6,
+            "end": 20
           }
         ]
       },
@@ -11946,8 +11946,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/staffing.feature",
-            "line": 60,
-            "text": "Rule: An engineer can't claim a block someone else is on"
+            "line": 61,
+            "end": 68
           }
         ]
       },
@@ -12024,8 +12024,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/staffing.feature",
-            "line": 89,
-            "text": "Rule: An engineer can unclaim a block they're on until its week starts"
+            "line": 90,
+            "end": 111
           }
         ]
       },
@@ -12048,8 +12048,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/staffing.feature",
-            "line": 113,
-            "text": "Rule: An engineer is told before claiming a block that leaves another of that week's blocks with nobody who can take it"
+            "line": 114,
+            "end": 129
           }
         ]
       },
@@ -12071,8 +12071,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/team-assignment.feature",
-            "line": 47,
-            "text": "Rule: Between teams with as much unfulfilled capacity, it gets the one with the fewest clients"
+            "line": 48,
+            "end": 54
           }
         ]
       },
@@ -12094,8 +12094,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/team-assignment.feature",
-            "line": 5,
-            "text": "Rule: A new client gets the team with the least unfulfilled capacity"
+            "line": 6,
+            "end": 45
           }
         ]
       },
@@ -12117,8 +12117,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/team-assignment.feature",
-            "line": 56,
-            "text": "Rule: Only a team with an engineer offering time in the coming weeks can be given"
+            "line": 57,
+            "end": 69
           }
         ]
       },
@@ -12140,8 +12140,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/team-assignment.feature",
-            "line": 71,
-            "text": "Rule: A new client signs up even when it can't be given a team, and waits for Exalynt to assign one"
+            "line": 72,
+            "end": 85
           }
         ]
       },
@@ -12163,8 +12163,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/teams.feature",
-            "line": 197,
-            "text": "Rule: When a team's lead moves to another team, their old team is left with no lead, and they lead the new team only if put on it as lead"
+            "line": 198,
+            "end": 210
           }
         ]
       },
@@ -12186,8 +12186,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/teams.feature",
-            "line": 28,
-            "text": "Rule: A client can have several teams, and sees each by name, with its own members and its own lead"
+            "line": 29,
+            "end": 36
           }
         ]
       },
@@ -12211,8 +12211,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/teams.feature",
-            "line": 46,
-            "text": "Rule: A client sees only itself among a team's clients, never which others the team works with"
+            "line": 47,
+            "end": 52
           }
         ]
       },
@@ -12234,8 +12234,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/teams.feature",
-            "line": 54,
-            "text": "Rule: A client sees only teams that support it"
+            "line": 55,
+            "end": 77
           }
         ]
       },
@@ -12257,8 +12257,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/teams.feature",
-            "line": 162,
-            "text": "Rule: Once a team is deleted, its clients no longer see it"
+            "line": 163,
+            "end": 168
           }
         ]
       },
@@ -12280,8 +12280,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/roles-and-access.feature",
-            "line": 70,
-            "text": "Rule: An engineer allowed to read capacity at team scope sees only what their team supports"
+            "line": 71,
+            "end": 94
           }
         ]
       },
@@ -12303,8 +12303,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/teams.feature",
-            "line": 87,
-            "text": "Rule: Naming a client, Exalynt sees that client's teams and every client each supports; naming none, every team"
+            "line": 88,
+            "end": 99
           }
         ]
       },
@@ -12326,8 +12326,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/teams.feature",
-            "line": 79,
-            "text": "Rule: A client's members see its teams only if their role lets them"
+            "line": 80,
+            "end": 85
           }
         ]
       },
@@ -12349,8 +12349,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/teams.feature",
-            "line": 170,
-            "text": "Rule: A team's members are listed lead first, each with their name and email address"
+            "line": 171,
+            "end": 177
           }
         ]
       },
@@ -12372,8 +12372,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/teams.feature",
-            "line": 188,
-            "text": "Rule: A team has at most one lead, so making someone its lead makes the old lead an ordinary member"
+            "line": 189,
+            "end": 195
           }
         ]
       },
@@ -12395,8 +12395,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/teams.feature",
-            "line": 179,
-            "text": "Rule: An engineer belongs to at most one team, so putting them on another moves them off their old one"
+            "line": 180,
+            "end": 186
           }
         ]
       },
@@ -12418,8 +12418,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/teams.feature",
-            "line": 101,
-            "text": "Rule: Only Exalynt assigns teams to clients and takes them off"
+            "line": 102,
+            "end": 119
           }
         ]
       },
@@ -12441,8 +12441,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/teams.feature",
-            "line": 8,
-            "text": "Rule: Only Exalynt makes teams"
+            "line": 9,
+            "end": 18
           }
         ]
       },
@@ -12464,8 +12464,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/teams.feature",
-            "line": 228,
-            "text": "Rule: Only Exalynt's own people can be on a team, and someone who leaves Exalynt is no longer shown on it"
+            "line": 229,
+            "end": 241
           }
         ]
       },
@@ -12487,8 +12487,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/teams.feature",
-            "line": 212,
-            "text": "Rule: Taking someone off a team takes them off every client's view of it"
+            "line": 213,
+            "end": 218
           }
         ]
       },
@@ -12510,8 +12510,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/teams.feature",
-            "line": 154,
-            "text": "Rule: Taking a client off one of its teams leaves it its other teams"
+            "line": 155,
+            "end": 160
           }
         ]
       },
@@ -12533,8 +12533,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/teams.feature",
-            "line": 220,
-            "text": "Rule: Taking someone off a team they've already left finds nothing to take them off"
+            "line": 221,
+            "end": 226
           }
         ]
       },
@@ -12556,8 +12556,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/teams.feature",
-            "line": 121,
-            "text": "Rule: Assigning a team to a client it already supports changes nothing"
+            "line": 122,
+            "end": 127
           }
         ]
       },
@@ -12579,8 +12579,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/teams.feature",
-            "line": 20,
-            "text": "Rule: Team names are unique, ignoring case and surrounding spaces"
+            "line": 21,
+            "end": 26
           }
         ]
       },
@@ -12602,8 +12602,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/teams.feature",
-            "line": 38,
-            "text": "Rule: A team can support several clients, and Exalynt sees every client a team is assigned to"
+            "line": 39,
+            "end": 44
           }
         ]
       },
@@ -12625,8 +12625,8 @@
         "verifies": [
           {
             "file": "tests/acceptance/features/teams.feature",
-            "line": 129,
-            "text": "Rule: A team counts as updated when its engineers or clients change"
+            "line": 130,
+            "end": 152
           }
         ]
       },

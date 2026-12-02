@@ -214,7 +214,7 @@ func newStepResource(p *combine.Product, s derive.Step) StepResource {
 func newPlaceResources(places []combine.Place) []PlaceResource {
 	out := make([]PlaceResource, len(places))
 	for i, p := range places {
-		out[i] = PlaceResource{Project: p.Project, File: p.File, Line: p.Line, Text: p.Text}
+		out[i] = PlaceResource{Project: p.Project, File: p.File, Line: p.Line, End: p.End}
 	}
 	return out
 }
@@ -252,12 +252,27 @@ func newDocResource(d combine.Doc) DocResource {
 	return r
 }
 
+func newSourceResource(s *state.Source) *SourceResource {
+	if s == nil {
+		return nil
+	}
+	orNil := func(v string) *string {
+		if v == "" {
+			return nil
+		}
+		return &v
+	}
+	return &SourceResource{View: orNil(s.View), Raw: orNil(s.Raw)}
+}
+
 func newProductProjectResource(v *services.View, p combine.Project) ProductProjectResource {
 	return ProductProjectResource{
 		ID:        p.ID,
 		Name:      p.Name,
 		Product:   p.Product,
 		Commit:    p.Commit,
+		Branch:    p.Branch,
+		Source:    newSourceResource(p.Source),
 		IndexedAt: p.IndexedAt,
 		Maturity:  newMaturityResource(v.ProjectMaturity(p.ID)),
 	}

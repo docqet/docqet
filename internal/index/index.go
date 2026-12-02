@@ -19,8 +19,8 @@ import (
 )
 
 // Index reads the project rooted at fsys, the folder with its docqet.yaml,
-// and returns its state. The commit and the time it was indexed are the
-// caller's to fill in. Findings in the docs are in the state; an error means
+// and returns its state. The commit, its branch and the time it was indexed
+// are the caller's to fill in. Findings in the docs are in the state; an error means
 // the project couldn't be read at all, such as having no docqet.yaml.
 // docqet:implements capability:index-a-project component:index rule:docs-with-findings-still-index
 // docqet:implements rule:same-files-same-state
@@ -57,6 +57,9 @@ func Index(fsys fs.FS) (*state.State, error) {
 	}
 	if cfg.Product != nil {
 		st.Product = &state.Ident{ID: cfg.Product.ID, Name: cfg.Product.Name}
+	}
+	if cfg.Source != nil && (cfg.Source.View != "" || cfg.Source.Raw != "") {
+		st.Source = &state.Source{View: cfg.Source.View, Raw: cfg.Source.Raw}
 	}
 
 	ig, err := readIgnore(fsys)

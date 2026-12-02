@@ -146,6 +146,11 @@ components:
               type: string
         commit:
           type: string
+        branch:
+          type: string
+          description: The branch it was indexed on, left out when HEAD was detached.
+        source:
+          $ref: "#/components/schemas/Source"
         indexedAt:
           type: string
           format: date-time
@@ -685,20 +690,29 @@ components:
 
     Place:
       type: object
-      description: Where an annotation is, in which project's files.
-      required: [project, file, line, text]
+      description: >-
+        Where an annotation is, in which project's files: the lines of what
+        it's on, `line` to `end`. It never holds what's written there: the
+        project's `source` says where to read it.
+      required: [project, file, line, end]
       properties:
         project:
           type: string
           example: hotel-bookings
         file:
           type: string
+          description: The file's path from the project's folder.
           example: internal/bookings/service.go
         line:
           type: integer
+          description: The first line of what the annotation is on.
           example: 42
-        text:
-          type: string
+        end:
+          type: integer
+          description: >-
+            The last line of its block, worked out from indentation, or
+            `line` again for a block of one line.
+          example: 51
 
     Evidence:
       type: object
@@ -749,7 +763,7 @@ components:
       description: >-
         One of a product's projects, from its state, with its maturity from
         its own features alone.
-      required: [id, name, product, commit, indexedAt, maturity]
+      required: [id, name, product, commit, branch, source, indexedAt, maturity]
       properties:
         id:
           type: string
@@ -770,11 +784,53 @@ components:
         commit:
           type: string
           example: 57754415c7c52e1675e2a07edc9def8155be3729
+        branch:
+          type: string
+          description: The branch it was indexed on, or `""` when HEAD was detached.
+          example: main
+        source:
+          $ref: "#/components/schemas/Source"
         indexedAt:
           type: string
           format: date-time
         maturity:
           $ref: "#/components/schemas/Maturity"
+
+    Source:
+      type: object
+      nullable: true
+      description: >-
+        URL templates a project's files can be read at, on any host, as its
+        `docqet.yaml` declares, or null when it doesn't. `{path}` is a
+        place's file, `{commit}` the project's commit, and `{line}` and
+        `{end}` a place's lines.
+      required: [view, raw]
+      properties:
+        view:
+          type: string
+          nullable: true
+          description: A page that shows a place, for a person to open.
+          example: "https://github.com/docqet/docqet/blob/{commit}/{path}#L{line}-L{end}"
+        raw:
+          type: string
+          nullable: true
+          description: >-
+            A file's bytes, which the UI fetches from the browser, never
+            through the server.
+          example: "https://raw.githubusercontent.com/docqet/docqet/{commit}/{path}"
+
+    SourceFile:
+      type: object
+      description: A file in the working tree, as it is now.
+      required: [text, changed]
+      properties:
+        text:
+          type: string
+        changed:
+          type: boolean
+          description: >-
+            Whether it changed after the state was indexed, so its places'
+            lines may have moved.
 
     Product:
       type: object

@@ -50,7 +50,9 @@ func parseAnnotation(line string) (verb string, refs []string, ok bool) {
 
 // scanAnnotations finds every annotation in a file that isn't a Docqet doc.
 // Each is on the first line below it that isn't blank or another annotation,
-// and is recorded as its own line with that line's text, as the spec says.
+// and is recorded as the lines of what it's on, that line to the end of its
+// block, never their text.
+// docqet:implements constraint:client-code-stays-with-the-client
 func scanAnnotations(file string, data []byte) []annotation {
 	if isBinary(data) || !bytes.Contains(data, []byte("docqet:")) {
 		return nil
@@ -63,21 +65,102 @@ func scanAnnotations(file string, data []byte) []annotation {
 			continue
 		}
 		a := annotation{verb: verb, refs: refs, file: file, line: i + 1}
-		a.place = state.Place{File: file, Line: i + 1, Text: strings.TrimSpace(line)}
+		a.place = state.Place{File: file, Line: i + 1, End: i + 1}
 		for j := i + 1; j < len(lines); j++ {
-			next := strings.TrimSpace(lines[j])
-			if next == "" {
+			if strings.TrimSpace(lines[j]) == "" {
 				continue
 			}
 			if _, _, isAnnotation := parseAnnotation(lines[j]); isAnnotation {
 				continue
 			}
-			a.place.Text = next
+			a.place.Line, a.place.End = j+1, blockEnd(lines, j)+1
 			break
 		}
 		found = append(found, a)
 	}
 	return found
+}
+
+// blockEnd returns the index of the last line of the block that starts at
+// lines[start], worked out from indentation alone, so it's the same in any
+// language: the lines below it that are indented further, and a line back
+// at its indentation that only closes it, such as "}" or "end". A closing
+// line that opens again, such as "} else {" or ") error {", carries on. So
+// do attributes and decorators, such as "@Test", over what they're on, and
+// a brace alone on the line below. A line that starts nothing further in,
+// such as a statement, is a block of one line.
+// docqet:tradeoff tradeoff:block-end-by-indentation
+func blockEnd(lines []string, start int) int {
+	base := indent(lines[start])
+	end := start
+	head := isAttribute(lines[start])
+	for j := start + 1; j < len(lines); j++ {
+		text := strings.TrimSpace(lines[j])
+		if text == "" {
+			continue
+		}
+		in := indent(lines[j])
+		switch {
+		case in > base:
+			end, head = j, false
+		case in < base:
+			return end
+		case head || (end == start && text == "{"):
+			end, head = j, isAttribute(lines[j])
+		case closes(text):
+			end = j
+			if !opens(text) {
+				return end
+			}
+		default:
+			return end
+		}
+	}
+	return end
+}
+
+// indent is how far in a line starts, a tab counting as four spaces.
+func indent(line string) int {
+	n := 0
+	for _, r := range line {
+		switch r {
+		case ' ':
+			n++
+		case '\t':
+			n += 4
+		default:
+			return n
+		}
+	}
+	return n
+}
+
+// isAttribute reports whether a line is an attribute or decorator, such as
+// Java's "@Test" or Rust's "#[test]", which stands above what it's on.
+func isAttribute(line string) bool {
+	text := strings.TrimSpace(line)
+	return strings.HasPrefix(text, "@") || strings.HasPrefix(text, "#[")
+}
+
+// closes reports whether a line starts by closing a block.
+func closes(text string) bool {
+	if strings.HasPrefix(text, "</") {
+		return true
+	}
+	switch text[0] {
+	case '}', ')', ']':
+		return true
+	}
+	return text == "end" || strings.HasPrefix(text, "end ") || strings.HasPrefix(text, "end;") || strings.HasPrefix(text, "end)")
+}
+
+// opens reports whether a line ends by opening a block again.
+func opens(text string) bool {
+	switch text[len(text)-1] {
+	case '{', '(', '[', ':':
+		return true
+	}
+	return false
 }
 
 // isBinary reports whether data looks like a binary file rather than text.

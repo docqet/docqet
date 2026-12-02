@@ -6,3 +6,8 @@ project:
 product:
   id: hotel
   name: Hotel
+# Where its files can be read at a commit. It's a folder in Docqet's own
+# repository, so the folder is part of each path.
+source:
+  view: https://github.com/docqet/docqet/blob/{commit}/examples/hotel-bookings/{path}#L{line}-L{end}
+  raw: https://raw.githubusercontent.com/docqet/docqet/{commit}/examples/hotel-bookings/{path}

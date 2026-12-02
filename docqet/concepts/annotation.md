@@ -92,6 +92,17 @@ export async function saveBooking(db: Pool, booking: Booking): Promise<void> {
 annotation. Put it directly above the function, test, constraint or step it's
 about. Nobody writes a line number down.
 
+**What it's on runs to the end of that line's block**, worked out from
+indentation alone, so it's the same in any language: the lines below it
+indented further, and a line back at its indentation that only closes it,
+such as `}`, `)` or `end`. A closing line that opens again, such as
+`} else {`, carries on, and so do attributes and decorators, such as `@Test`,
+over what they're on. A function, a test, a Gherkin `Rule:` or a YAML job is
+its whole body. A statement, such as a database constraint, is one line.
+Blocks that aren't indented, such as SQL clauses written flush left, come
+out as their first line: see
+[the tradeoff](../tradeoffs/block-end-by-indentation.md).
+
 **One at the top of a file stands for the whole file.** Where only part of a
 file is about something, such as one function in a file that's mostly about
 something else, only that part is annotated.
@@ -118,12 +129,22 @@ left out by its [`.docqetignore`](project.md), in whatever comment syntax the
 file uses. A folder inside it with a `docqet.yaml` of its own is another
 project, with annotations of its own.
 
-For each one, it records the file, the annotation's line, and the text of the
-line it's on, as written, every time it runs, so readers can tell what it's
-on without knowing the language. They're a rule's, capability's,
-mechanism's or component's evidence in [state](state.md), as
-[Evidence](evidence.md#how-its-written) shows, and a gap's or tradeoff's
-`places`, in the same shape.
+For each one, it records the file, from the project's folder, `line`, the
+first line of what it's on, and `end`, the last line of its block, every time
+it runs. **It never records what's written there**, so no code leaves the
+repository: a [state](state.md), and the server that keeps it, hold where
+code is, never the code, as
+[A client's code stays in its own repository](../constraints/client-code-stays-with-the-client.md)
+requires. They're a rule's, capability's, mechanism's or component's evidence
+in state, as [Evidence](evidence.md#how-its-written) shows, and a gap's or
+tradeoff's `places`, in the same shape.
+
+**Readers read the code from the repository** when they show it:
+`docqet ui` from the working tree, and the UI a server serves straight from
+the repository's host, in the browser, through the `source` templates in
+[`docqet.yaml`](project.md#where-its-files-can-be-read). Where nothing can be
+read, they show the file and lines alone, with a link to them when there's a
+`view` template.
 
 ## Findings
 

@@ -40,34 +40,26 @@ them a database constraint.
 
 ## How it's written
 
-The indexer records each place's file, the annotation's line, and the line
-it's on, as [Annotation](annotation.md#what-the-indexer-records) describes.
-No double-booking's evidence, in Hotel Bookings' [state](state.md),
-shortened:
+The indexer records each place's file and the lines of what it's on, `line`
+to `end`, never the code itself, as
+[Annotation](annotation.md#what-the-indexer-records) describes. No
+double-booking's evidence, in Hotel Bookings' [state](state.md), shortened:
 
 ```json
 "evidence": {
   "implements": [
-    {
-      "file": "db/migrations/001_bookings.sql",
-      "line": 10,
-      "text": "EXCLUDE USING gist (room_id WITH =, nights WITH &&) WHERE (status <> 'cancelled')"
-    },
-    {
-      "file": "src/booking/availability.ts",
-      "line": 9,
-      "text": "export function assertRoomFree(roomId: string, stay: Stay, existing: Booking[]): void {"
-    }
+    { "file": "db/migrations/001_bookings.sql", "line": 12, "end": 12 },
+    { "file": "src/booking/availability.ts", "line": 10, "end": 20 }
   ],
   "verifies": [
-    {
-      "file": "features/booking.feature",
-      "line": 3,
-      "text": "Rule: A room can't be double-booked"
-    }
+    { "file": "features/booking.feature", "line": 4, "end": 14 }
   ]
 }
 ```
+
+A one-line constraint is a block of one line. A function and a Gherkin
+`Rule:` run to the end of their bodies. A reader that shows the code reads it
+from the repository at the state's `commit`.
 
 A rule or capability with none has both lists empty, and readers say plainly
 that it holds on trust, without a warning.

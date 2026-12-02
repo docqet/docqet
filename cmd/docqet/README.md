@@ -282,8 +282,10 @@ working tree, and never `--remote` alone.
 ### `docqet show`
 
 One doc, with its frontmatter, its links in both directions, its evidence,
-its gaps scored by risk, and its body as written. With `--remote`, its
-evidence also shows the latest test and QA results for what verifies it.
+its gaps scored by risk, and its body as written. Each place in its evidence
+is its file and lines, such as `src/booking/stay.ts:11-24`, since a state
+holds no code. With `--remote`, its evidence also shows the latest test and
+QA results for what verifies it.
 
 ```sh
 docqet show capability:room-booking
@@ -443,7 +445,8 @@ docqet results junit reports/*.xml --commit 9b1e004
 
 - **Test results** are JUnit XML, which nearly every test runner can write.
   A test case is matched to evidence when its file is an annotated place's
-  file, and its name is in the annotated line's text, such as
+  file, and its name is in the place's lines, read from the repository it's
+  run in, since a state holds no code, such as
   `it("rejects a stay that ends the day it starts", () => {`. The match is
   rough on purpose. A rule's evidence then shows whether what verifies it
   passed at that commit.
@@ -483,6 +486,10 @@ docqet ui --product            # among the rest of the product, from the server
   needs no sign-in, and can't be told to listen anywhere else, so it can never
   be deployed as the server by mistake.
 - **It only reads.** It never writes to the repository or the server.
+- **It shows the code places are on**, from the working tree, which
+  `docqet serve` never does: the UI asks it for a file only a place is in,
+  and is told when the file changed since it was indexed. With a `source`
+  in `docqet.yaml`, each place also links to its lines on the host.
 - **It replaces the UI's own dev server** for anyone looking at their docs.
   Working on the UI itself still uses Vite, against `docqet ui`'s API.
 
@@ -490,7 +497,10 @@ docqet ui --product            # among the rest of the product, from the server
 
 Runs the Docqet server: it takes applied states and results from `apply` and
 `results`, answers `--remote` and `--product` reads, and serves the UI to the
-people allowed to see each project.
+people allowed to see each project. It never fetches, passes on or keeps a
+project's code: the UI it serves reads the code a place is on straight from
+the repository's host, in the reader's browser, through the `raw` template
+in `docqet.yaml`.
 
 ```sh
 docqet serve --config /etc/docqet/server.yaml

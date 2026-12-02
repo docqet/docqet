@@ -30,7 +30,18 @@ CLI's, which writes and sends them, and the server's, which takes them.
   are how the UI shows things, not figures. So is coloring a server's number
   by its band or verdict, with the same cutoffs the glossary shows.
 - **`serve` and `docqet ui` serve the same API**, from what was applied or
-  from `.docqet/state.json`, so the UI can't tell which it's talking to.
+  from `.docqet/state.json`, so the UI can't tell which it's talking to,
+  with one exception: the code a place is on.
+- **Code is read from the repository, never from the server.** A state
+  holds a place's file and lines, never its code. `ui/src/code.ts` reads the
+  file when a place's code is shown: from `/api/v1/source`, which only
+  `docqet ui` serves, from the working tree, and otherwise straight from the
+  repository's host, in the browser, through the project's `raw` template,
+  with `ui/src/services/repository.ts`. A file at a commit never changes, so
+  it's kept in the browser's cache by URL. A host that won't let the browser
+  read it, as for a private repository, leaves the place with its link to
+  the host, from the `view` template. `components/code/` shows it,
+  highlighted with lowlight, in the language its file's name says.
 - **The view is the path, at the server's root.** `ui/src/routes.ts` reads
   the path, such as `/capabilities/deposits`, and builds every link.
   `navigate` keeps the journey, the pages the reader came through, in

@@ -5,3 +5,9 @@
 project:
   id: docqet
   name: Docqet
+# Where its files can be read at a commit, so the UI can link to and show the
+# code each annotation is on. The server never fetches or keeps the code: the
+# browser reads raw files straight from GitHub.
+source:
+  view: https://github.com/docqet/docqet/blob/{commit}/{path}#L{line}-L{end}
+  raw: https://raw.githubusercontent.com/docqet/docqet/{commit}/{path}

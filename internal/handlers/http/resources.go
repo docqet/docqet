@@ -239,12 +239,13 @@ type ContributionResource struct {
 	ConfusedWith []ConfusionResource `json:"confusedWith,omitempty"`
 }
 
-// PlaceResource is where an annotation is, in which project's files.
+// PlaceResource is where an annotation is, in which project's files: the
+// lines of what it's on, Line to End, never their text.
 type PlaceResource struct {
 	Project string `json:"project"`
 	File    string `json:"file"`
 	Line    int    `json:"line"`
-	Text    string `json:"text"`
+	End     int    `json:"end"`
 }
 
 // EvidenceResource is the places that implement or verify a doc.
@@ -272,8 +273,17 @@ type ProductProjectResource struct {
 	Name      string            `json:"name"`
 	Product   state.Ident       `json:"product"`
 	Commit    string            `json:"commit"`
+	Branch    string            `json:"branch"`
+	Source    *SourceResource   `json:"source"`
 	IndexedAt string            `json:"indexedAt"`
 	Maturity  *MaturityResource `json:"maturity"`
+}
+
+// SourceResource is where a project's files can be read at its commit: URL
+// templates, as its docqet.yaml declares them.
+type SourceResource struct {
+	View *string `json:"view"`
+	Raw  *string `json:"raw"`
 }
 
 // ProductResource is a product: its projects, and the maturity of what's

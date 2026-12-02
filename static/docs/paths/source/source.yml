@@ -1,0 +1,16 @@
+get:
+  operationId: getSource
+  x-stability: prototype
+  summary: Whether files can be read
+  description: >-
+    Answers 204 from `docqet ui`, so the UI knows it can show the code a
+    place is on from the working tree. `docqet serve` answers 404: it never
+    reads a repository.
+  tags:
+    - Source
+  security: []
+  responses:
+    "204":
+      description: Files can be read.
+    "404":
+      $ref: "../../schemas.yml#/components/responses/NotFound"

@@ -192,7 +192,7 @@ export function InTheCode({ state, places }: { state: DocqetState; places: Evide
   return (
     <Section title="In the code" term="evidence">
       {places.length ? (
-        <EvidenceList state={state} places={places} icon={<CodeRoundedIcon sx={{ fontSize: 15 }} />} />
+        <EvidenceList state={state} places={places} icon={<CodeRoundedIcon sx={{ fontSize: 15 }} />} open={false} />
       ) : (
         <Box component="p" sx={{ fontSize: 13.5, color: "text.disabled" }}>
           Not marked yet

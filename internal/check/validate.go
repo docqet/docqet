@@ -26,6 +26,11 @@ func Validate(st *state.State) error {
 	if st.Product != nil && (!state.IsKebab(st.Product.ID) || st.Product.Name == "") {
 		fail("the product needs a kebab-case id and a name")
 	}
+	if st.Source != nil {
+		if err := st.Source.Check(); err != nil {
+			fail("%s", err)
+		}
+	}
 	entry := func(kind, id, file string) {
 		if id == "" || file == "" {
 			fail("every %s needs an id and a file", kind)

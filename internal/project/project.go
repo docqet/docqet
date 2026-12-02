@@ -9,6 +9,8 @@ import (
 	"path/filepath"
 
 	"go.yaml.in/yaml/v3"
+
+	"github.com/docqet/docqet/internal/state"
 )
 
 // ErrNotInProject is returned when no docqet.yaml is found.
@@ -58,6 +60,18 @@ type Config struct {
 	} `yaml:"product"`
 	// Server is where the project's Docqet server is, if it has one.
 	Server string `yaml:"server"`
+	// Source is where the project's files can be read at a commit, if it
+	// says: URL templates, so any host works.
+	Source *Source `yaml:"source"`
+}
+
+// Source is the URL templates a project's files can be read at. View opens
+// a place in a page, with {commit}, {path}, {line} and {end}. Raw is a
+// file's bytes, with {commit} and {path}. {path} is a file's path from the
+// project's folder, so a project in a subfolder writes the folder into both.
+type Source struct {
+	View string `yaml:"view"`
+	Raw  string `yaml:"raw"`
 }
 
 // ReadConfig reads docqet.yaml from the root of project. It's an error when
@@ -76,6 +90,11 @@ func ReadConfig(project fs.FS) (Config, error) {
 	}
 	if cfg.Product != nil && (cfg.Product.ID == "" || cfg.Product.Name == "") {
 		return Config{}, errors.New("docqet.yaml: product needs an id and a name")
+	}
+	if cfg.Source != nil {
+		if err := (state.Source{View: cfg.Source.View, Raw: cfg.Source.Raw}).Check(); err != nil {
+			return Config{}, fmt.Errorf("docqet.yaml: %w", err)
+		}
 	}
 	return cfg, nil
 }

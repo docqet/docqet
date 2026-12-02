@@ -228,12 +228,12 @@ export type TechnicalDoc = Doc & {
 };
 
 /*
- * A place an annotation points at a rule or capability from: the file, the
- * annotation's line, and the first line below it, as written, so it reads the
- * same in any language, test or not. `project` is the repository the file is
- * in, filled in when projects are put together.
+ * A place an annotation is on: the file, from its project's folder, and the
+ * lines of what it's on, `line` to `end`, found the same way in any language,
+ * test or not. It never holds the code: that's read from the working tree or
+ * the repository. `project` is the project the file is in.
  */
-export type EvidencePlace = { project?: string; file: string; line: number; text: string };
+export type EvidencePlace = { project?: string; file: string; line: number; end: number };
 
 /* What a rule or capability has as evidence, if anyone gave it any: the places annotated as implementing it, and as verifying it. */
 export type Evidence = { implements: EvidencePlace[]; verifies: EvidencePlace[] };
@@ -532,6 +532,10 @@ export type Project = {
   /* The product it's part of: the one its docqet.yaml declares, or else a product of its own, named for it. */
   product: { id: string; name: string };
   commit: string;
+  /* The branch it was indexed on, or "" when HEAD was detached. */
+  branch: string;
+  /* Where its files can be read at its commit, as URL templates, if its docqet.yaml says. */
+  source: { view: string | null; raw: string | null } | null;
   indexedAt: string;
   maturity: number | null;
   band: Level | null;

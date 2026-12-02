@@ -1,5 +1,5 @@
 {
-  "docqet": "0.9",
+  "docqet": "0.10",
   "project": {
     "id": "hotel-billing",
     "name": "Hotel Billing"
@@ -681,15 +681,15 @@
         "implements": [
           {
             "file": "src/invoices/numbering.ts",
-            "line": 3,
-            "text": "export function nextInvoiceNumber(lastNumber: number | null): number {"
+            "line": 4,
+            "end": 6
           }
         ],
         "verifies": [
           {
             "file": "src/invoices/numbering.test.ts",
-            "line": 5,
-            "text": "it(\"follows the last invoice's number\", () => {"
+            "line": 6,
+            "end": 8
           }
         ]
       },
@@ -899,15 +899,15 @@
         "implements": [
           {
             "file": "src/payments/provider.ts",
-            "line": 7,
-            "text": "export async function takePayment(provider: PaymentProvider, cardToken: string, amount: number, billId: string): Promise<string> {"
+            "line": 10,
+            "end": 13
           }
         ],
         "verifies": [
           {
             "file": "e2e/check-out.spec.ts",
-            "line": 9,
-            "text": "test(\"a guest's deposit is taken off their bill at check-out\", async ({ page }) => {"
+            "line": 10,
+            "end": 14
           }
         ]
       },
@@ -1090,8 +1090,8 @@
         "implements": [
           {
             "file": "src/payments/provider.ts",
-            "line": 7,
-            "text": "export async function takePayment(provider: PaymentProvider, cardToken: string, amount: number, billId: string): Promise<string> {"
+            "line": 10,
+            "end": 13
           }
         ],
         "verifies": []
@@ -1188,15 +1188,15 @@
         "implements": [
           {
             "file": "src/ledger/ledger.ts",
-            "line": 21,
-            "text": "export function correct(bill: Bill, line: Line, id: string, businessDay: string): void {"
+            "line": 23,
+            "end": 32
           }
         ],
         "verifies": [
           {
             "file": "features/bills.feature",
-            "line": 3,
-            "text": "Rule: A charge is never changed or deleted"
+            "line": 4,
+            "end": 10
           }
         ]
       },
@@ -1222,15 +1222,15 @@
         "implements": [
           {
             "file": "src/ledger/ledger.ts",
-            "line": 13,
-            "text": "export function post(bill: Bill, line: Line): void {"
+            "line": 14,
+            "end": 19
           }
         ],
         "verifies": [
           {
             "file": "src/ledger/ledger.test.ts",
-            "line": 14,
-            "text": "it(\"refuses a charge on a closed bill\", () => {"
+            "line": 15,
+            "end": 18
           }
         ]
       },
@@ -1275,15 +1275,15 @@
         "implements": [
           {
             "file": "src/companies/credit.ts",
-            "line": 5,
-            "text": "export function assertWithinLimit(account: CompanyAccount, amount: number): void {"
+            "line": 6,
+            "end": 10
           }
         ],
         "verifies": [
           {
             "file": "features/company-accounts.feature",
-            "line": 3,
-            "text": "Rule: A company can't go over its credit limit"
+            "line": 4,
+            "end": 15
           }
         ]
       },
@@ -1308,8 +1308,8 @@
         "implements": [
           {
             "file": "src/companies/credit.ts",
-            "line": 12,
-            "text": "export function assertNamedGuest(account: CompanyAccount, guestId: string): void {"
+            "line": 13,
+            "end": 17
           }
         ],
         "verifies": []
@@ -1335,15 +1335,15 @@
         "implements": [
           {
             "file": "src/night-audit/audit.ts",
-            "line": 6,
-            "text": "export function assertDayOpen(day: BusinessDay): void {"
+            "line": 7,
+            "end": 11
           }
         ],
         "verifies": [
           {
             "file": "features/night-audit.feature",
-            "line": 16,
-            "text": "Rule: A closed day can't change"
+            "line": 17,
+            "end": 22
           }
         ]
       },
@@ -1366,20 +1366,20 @@
         "implements": [
           {
             "file": "src/night-audit/audit.ts",
-            "line": 14,
-            "text": "export function runNightAudit(day: BusinessDay, inHouse: Stay[]): void {"
+            "line": 15,
+            "end": 27
           }
         ],
         "verifies": [
           {
             "file": "features/night-audit.feature",
-            "line": 3,
-            "text": "Rule: A guest is charged once a night for their room"
+            "line": 4,
+            "end": 14
           },
           {
             "file": "src/night-audit/audit.test.ts",
-            "line": 6,
-            "text": "it(\"charges each guest in the hotel for the night\", () => {"
+            "line": 7,
+            "end": 17
           }
         ]
       },
@@ -1404,20 +1404,20 @@
         "implements": [
           {
             "file": "src/payments/provider.ts",
-            "line": 9,
-            "text": "export async function takePayment(provider: PaymentProvider, cardToken: string, amount: number, billId: string): Promise<string> {"
+            "line": 10,
+            "end": 13
           }
         ],
         "verifies": [
           {
             "file": "features/deposits.feature",
-            "line": 11,
-            "text": "Rule: Card numbers are never kept"
+            "line": 12,
+            "end": 17
           },
           {
             "file": "test/integration/provider.test.ts",
-            "line": 6,
-            "text": "it(\"sends the provider only a token for the card\", async () => {"
+            "line": 7,
+            "end": 11
           }
         ]
       },
@@ -1440,20 +1440,20 @@
         "implements": [
           {
             "file": "src/payments/deposit.ts",
-            "line": 8,
-            "text": "export function applyDeposit(bill: Bill, amount: number, paymentId: string, businessDay: string): void {"
+            "line": 9,
+            "end": 11
           }
         ],
         "verifies": [
           {
             "file": "e2e/check-out.spec.ts",
-            "line": 9,
-            "text": "test(\"a guest's deposit is taken off their bill at check-out\", async ({ page }) => {"
+            "line": 10,
+            "end": 14
           },
           {
             "file": "src/payments/deposit.test.ts",
-            "line": 6,
-            "text": "it(\"counts the deposit towards the bill\", () => {"
+            "line": 7,
+            "end": 12
           }
         ]
       },
@@ -1475,15 +1475,15 @@
         "implements": [
           {
             "file": "src/payments/deposit.ts",
-            "line": 3,
-            "text": "export function depositAmount(firstNightRate: number, firstNightCityTax: number): number {"
+            "line": 4,
+            "end": 6
           }
         ],
         "verifies": [
           {
             "file": "features/deposits.feature",
-            "line": 3,
-            "text": "Rule: A deposit is the first night"
+            "line": 4,
+            "end": 9
           }
         ]
       },
@@ -1545,15 +1545,15 @@
         "implements": [
           {
             "file": "src/tax/city-tax.ts",
-            "line": 10,
-            "text": "export function cityTax(guests: number, nights: string[], ratePerGuestNight: number): { night: string; amount: number }[] {"
+            "line": 11,
+            "end": 13
           }
         ],
         "verifies": [
           {
             "file": "features/city-tax.feature",
-            "line": 3,
-            "text": "Rule: City tax is charged per guest, per night"
+            "line": 4,
+            "end": 9
           }
         ]
       },
@@ -1577,8 +1577,8 @@
         "implements": [
           {
             "file": "src/tax/city-tax.ts",
-            "line": 3,
-            "text": "export function taxedNights(nights: string[]): string[] {"
+            "line": 4,
+            "end": 6
           }
         ],
         "verifies": []
@@ -1750,15 +1750,15 @@
         "implements": [
           {
             "file": "src/ledger/ledger.ts",
-            "line": 13,
-            "text": "export function post(bill: Bill, line: Line): void {"
+            "line": 14,
+            "end": 19
           }
         ],
         "verifies": [
           {
             "file": "src/ledger/ledger.test.ts",
-            "line": 7,
-            "text": "it(\"adds a charge to an open bill\", () => {"
+            "line": 8,
+            "end": 12
           }
         ]
       },
@@ -1792,8 +1792,8 @@
         "implements": [
           {
             "file": "src/payments/provider.ts",
-            "line": 7,
-            "text": "export async function takePayment(provider: PaymentProvider, cardToken: string, amount: number, billId: string): Promise<string> {"
+            "line": 10,
+            "end": 13
           }
         ],
         "verifies": []
@@ -1840,8 +1840,8 @@
       "places": [
         {
           "file": "src/ledger/ledger.ts",
-          "line": 22,
-          "text": "export function correct(bill: Bill, line: Line, id: string, businessDay: string): void {"
+          "line": 23,
+          "end": 32
         }
       ],
       "body": ""
@@ -1880,8 +1880,8 @@
       "places": [
         {
           "file": "src/payments/provider.ts",
-          "line": 8,
-          "text": "export async function takePayment(provider: PaymentProvider, cardToken: string, amount: number, billId: string): Promise<string> {"
+          "line": 10,
+          "end": 13
         }
       ],
       "body": ""
@@ -1905,8 +1905,8 @@
       "places": [
         {
           "file": "src/ledger/ledger.ts",
-          "line": 34,
-          "text": "export function balance(bill: Bill): number {"
+          "line": 35,
+          "end": 37
         }
       ],
       "body": ""

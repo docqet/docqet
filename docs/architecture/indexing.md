@@ -35,11 +35,16 @@ func Index(project fs.FS) (*state.State, error)
 
 - **Each doc's entry**, from its frontmatter, with its body trimmed of the
   blank lines around it, and every list `[]` rather than `null`.
-- **Evidence and places.** An annotation is recorded as its own line, with
-  the text of the first line below it that isn't blank or another
-  annotation, as the [annotation](../../docqet/concepts/annotation.md)
-  concept says. Every file is scanned in path order, so evidence is ordered by file,
-  then line.
+- **Evidence and places.** An annotation is recorded as the lines of what
+  it's on: the first line below it that isn't blank or another annotation,
+  to the end of that line's block, which `blockEnd` works out from
+  indentation, never the text, as the
+  [annotation](../../docqet/concepts/annotation.md) concept says. Every file
+  is scanned in path order, so evidence is ordered by file, then line.
+- **Branch and source.** `source` is copied from `docqet.yaml`, whose
+  templates `state.Source.Check` checks, as `check.Validate` does again on
+  the server. The branch, like the commit, is the caller's: `index` and
+  `apply` ask git for the branch checked out, `""` when HEAD is detached.
 - **Reverse links.** A draft claims nothing, so it's left out of the
   capabilities that follow a rule or use a concept, though it still counts
   for its problems, personas and initiatives, and as following a rule for

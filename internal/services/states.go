@@ -115,7 +115,7 @@ func (s *StateService) Apply(ctx context.Context, project, sha string, a state.A
 // one, and the hash it's stored under.
 func stateBody(st *state.State) (hash string, body []byte, err error) {
 	stored := *st
-	stored.Commit, stored.IndexedAt = "", ""
+	stored.Commit, stored.Branch, stored.IndexedAt = "", "", ""
 	body, err = json.Marshal(stored)
 	if err != nil {
 		return "", nil, err

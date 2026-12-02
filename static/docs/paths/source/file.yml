@@ -1,0 +1,35 @@
+get:
+  operationId: getSourceFile
+  x-stability: prototype
+  summary: Get a file a place is in
+  description: >-
+    A file in the working tree, as it is now. Only a file the state names a
+    place in can be read, so nothing else in the project's folder, or outside
+    it, can be. Only `docqet ui` serves it.
+  tags:
+    - Source
+  security: []
+  parameters:
+    - $ref: "../../schemas.yml#/components/parameters/Project"
+    - name: file
+      in: path
+      required: true
+      description: The file's path from the project's folder, slashes and all.
+      schema:
+        type: string
+        example: src/booking/availability.ts
+  responses:
+    "200":
+      description: The file.
+      content:
+        application/json:
+          schema:
+            $ref: "../../schemas.yml#/components/schemas/SourceFile"
+    "404":
+      $ref: "../../schemas.yml#/components/responses/NotFound"
+    "413":
+      description: The file is too large to show.
+      content:
+        application/json:
+          schema:
+            $ref: "../../schemas.yml#/components/schemas/Error"

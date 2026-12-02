@@ -64,6 +64,11 @@ tags:
     description: >-
       Each project's states, one per commit on its main branch, as
       `docqet apply` sends them and the CLI reads them back.
+  - name: Source
+    description: >-
+      The files places are in, from the working tree. Only `docqet ui`
+      serves these, on this machine: `docqet serve` never reads a
+      repository, and answers 404.
   - name: Products
     description: >-
       What a product's projects define, put together, with the figures worked
@@ -81,6 +86,10 @@ paths:
     $ref: "./paths/projects/state.yml"
   /projects/{project}/commits/{sha}:
     $ref: "./paths/projects/commit.yml"
+  /source:
+    $ref: "./paths/source/source.yml"
+  /source/{project}/{file}:
+    $ref: "./paths/source/file.yml"
   /products:
     $ref: "./paths/products/products.yml"
   /products/{product}:

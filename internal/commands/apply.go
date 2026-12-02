@@ -191,6 +191,9 @@ func applyCommit(ctx context.Context, cmd *cli.Command, srv *client.Client, root
 		return sent{}, err
 	}
 	st.Commit = sha
+	// Every commit sent is on HEAD's first-parent line, so on the branch
+	// checked out, when there is one.
+	st.Branch = git.Branch(ctx, root)
 	st.IndexedAt = time.Now().UTC().Format(time.RFC3339)
 	// The server refuses a state that isn't one with this same check, so a
 	// state that fails it here is docqet's bug, not the project's.

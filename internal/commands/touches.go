@@ -84,8 +84,11 @@ func touchedPaths(ctx context.Context, cmd *cli.Command, root string) ([]string,
 	return paths, nil
 }
 
+// touchedAnnotation is an annotation in a file, by the lines of what it's
+// on, Line to End.
 type touchedAnnotation struct {
 	Line int    `json:"line"`
+	End  int    `json:"end"`
 	Verb string `json:"verb"`
 	Ref  string `json:"ref"`
 }
@@ -141,7 +144,7 @@ func touchesOf(p *combine.Product, findings []state.Finding, paths []string) tou
 		for _, pl := range places {
 			if inPaths(pl.File) {
 				f := fileOf(pl.File)
-				f.Annotations = append(f.Annotations, touchedAnnotation{Line: pl.Line, Verb: verb, Ref: ref})
+				f.Annotations = append(f.Annotations, touchedAnnotation{Line: pl.Line, End: pl.End, Verb: verb, Ref: ref})
 				named[ref] = true
 			}
 		}
@@ -248,7 +251,11 @@ func (t touches) print(out io.Writer) {
 	for _, f := range t.Files {
 		_, _ = fmt.Fprintln(out, f.File)
 		for _, a := range f.Annotations {
-			_, _ = fmt.Fprintf(out, "  %d  %s %s\n", a.Line, a.Verb, a.Ref)
+			at := fmt.Sprint(a.Line)
+			if a.End > a.Line {
+				at = fmt.Sprintf("%d-%d", a.Line, a.End)
+			}
+			_, _ = fmt.Fprintf(out, "  %s  %s %s\n", at, a.Verb, a.Ref)
 		}
 		for _, pr := range f.Findings {
 			_, _ = fmt.Fprintf(out, "  finding: %s\n", pr)

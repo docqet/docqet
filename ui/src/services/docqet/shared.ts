@@ -117,7 +117,7 @@ export type ContributionResource = {
   why?: string | null;
   confusedWith?: { concept: string | null; term: string | null; summary: string }[];
 };
-export type PlaceResource = { project: string; file: string; line: number; text: string };
+export type PlaceResource = { project: string; file: string; line: number; end: number };
 export type EvidenceResource = { implements: PlaceResource[]; verifies: PlaceResource[] };
 /* What every doc has, put together across the projects that define it. */
 export type DocResource = {

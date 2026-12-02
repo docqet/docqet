@@ -516,6 +516,14 @@ func (s *shown) print(out io.Writer) {
 
 func printPlaces(out io.Writer, verb string, places []state.Place) {
 	for _, p := range places {
-		_, _ = fmt.Fprintf(out, "  %s  %s:%d  %s\n", verb, p.File, p.Line, oneLine(p.Text, 80))
+		_, _ = fmt.Fprintf(out, "  %s  %s\n", verb, lines(p))
 	}
+}
+
+// lines is where a place is, as file:line, or file:line-end for a block.
+func lines(p state.Place) string {
+	if p.End > p.Line {
+		return fmt.Sprintf("%s:%d-%d", p.File, p.Line, p.End)
+	}
+	return fmt.Sprintf("%s:%d", p.File, p.Line)
 }

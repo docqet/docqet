@@ -111,7 +111,7 @@ it:
    each doc's entry, and the rubric, once each by its hash, and a
    state as the list of them. Most commits change one or two docs, so most of
    each state is already stored. It also catches what whole-state hashing
-   misses: a code change that only moves an annotated line changes the state,
+   misses: a code change that only moves or grows an annotated block changes the state,
    but only that doc's entry. Reading a state means putting it back together,
    so it costs more to read.
 

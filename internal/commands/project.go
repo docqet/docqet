@@ -74,10 +74,12 @@ func indexHere(ctx context.Context) (indexed, error) {
 		return indexed{}, err
 	}
 	src := source{When: "working-tree"}
+	branch := ""
 	if git.IsRepository(ctx, root) {
 		if sha, err := git.Resolve(ctx, root, "HEAD"); err == nil {
 			src.Commit = sha
 		}
+		branch = git.Branch(ctx, root)
 		if src.Uncommitted, err = git.IsDirty(ctx, root); err != nil {
 			return indexed{}, err
 		}
@@ -88,6 +90,7 @@ func indexHere(ctx context.Context) (indexed, error) {
 		return indexed{}, err
 	}
 	st.Commit = src.Commit
+	st.Branch = branch
 	st.IndexedAt = time.Now().UTC().Format(time.RFC3339)
 	src.Projects = []sourceProject{{ID: st.Project.ID, From: src.When}}
 	return indexed{root: root, state: st, source: src}, nil

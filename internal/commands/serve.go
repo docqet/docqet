@@ -81,7 +81,7 @@ func ServeCommand() *cli.Command {
 				return err
 			}
 
-			handler, err := router(logger, nil, db)
+			handler, err := router(logger, nil, db, nil)
 			if err != nil {
 				return err
 			}
@@ -94,8 +94,9 @@ func ServeCommand() *cli.Command {
 // docs under /docs, and the UI under everything else, which reads only the
 // API. With db, the server's database, the API takes and serves applied
 // states, and its resources are each project's latest. Without it, they're
-// the states source returns.
-func router(logger *slog.Logger, source services.StateSource, db *sql.DB) (http.Handler, error) {
+// the states source returns. With files, for `docqet ui` alone, the API also
+// hands the UI the files places are in, from the working tree.
+func router(logger *slog.Logger, source services.StateSource, db *sql.DB, files *httphandlers.SourceHandler) (http.Handler, error) {
 	uiHandler, err := httphandlers.NewUIHandler()
 	if err != nil {
 		return nil, err
@@ -128,6 +129,9 @@ func router(logger *slog.Logger, source services.StateSource, db *sql.DB) (http.
 			projects.RegisterRoutes(api)
 		}
 		products.RegisterRoutes(api)
+		if files != nil {
+			files.RegisterRoutes(api)
+		}
 	})
 	docsHandler.RegisterRoutes(r)
 	uiHandler.RegisterRoutes(r)

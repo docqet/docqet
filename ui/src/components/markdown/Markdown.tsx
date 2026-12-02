@@ -10,6 +10,7 @@ import remarkGfm from "remark-gfm";
 import remarkParse from "remark-parse";
 import { unified, type PluggableList } from "unified";
 import { capabilityTarget, featureTarget, type DocqetState, type Pick, type Target } from "../../state";
+import { hljsSx } from "../code/highlight";
 import { Enlarge } from "./Enlarge";
 import { Mermaid } from "./Mermaid";
 
@@ -174,12 +175,7 @@ const markdownSx: SystemStyleObject<Theme> = {
   "& a": { color: "concept.main" },
   /* Links that act inside the page, not MUI's own buttons, such as a diagram's. */
   "& button:not(.MuiButtonBase-root)": linkButtonSx,
-  "& :is(.hljs-comment, .hljs-quote)": { color: "text.disabled", fontStyle: "italic" },
-  "& :is(.hljs-keyword, .hljs-selector-tag, .hljs-built_in, .hljs-type)": { color: "primary.main" },
-  "& :is(.hljs-string, .hljs-regexp, .hljs-symbol)": { color: "concept.main" },
-  "& :is(.hljs-number, .hljs-literal)": { color: "warning.main" },
-  "& :is(.hljs-title, .hljs-attr, .hljs-property)": { color: "persona.main" },
-  "& .hljs-meta": { color: "text.secondary" },
+  ...hljsSx,
 };
 
 const tableBoxSx: SystemStyleObject<Theme> = { overflowX: "auto", border: 1, borderColor: "divider", borderRadius: "8px" };

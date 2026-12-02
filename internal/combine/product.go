@@ -49,6 +49,8 @@ type Project struct {
 	Name      string
 	Product   state.Ident // the product it declares, or else one of its own, named for it
 	Commit    string
+	Branch    string
+	Source    *state.Source // where its files can be read at Commit, if it says
 	IndexedAt string
 }
 
