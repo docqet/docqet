@@ -10,7 +10,6 @@ import { CapabilityTable } from "../../components/doc/CapabilityTable";
 import { Missing, throughInitiative } from "../../components/doc/Missing";
 import { DocBody, RelatedGroup, problemsOfCapabilities, relatedAreas, relatedFeatures, relatedPersonas, relatedProblems } from "../../components/doc/Related";
 import { DragFigure, EXPOSURE_TAB, ExposureTab, NextStepFigure, ReadinessFigure } from "../../components/doc/Standing";
-import { PersonaReadiness } from "./components/PersonaReadiness";
 import { Trail } from "../../components/doc/Trail";
 
 /*
@@ -31,13 +30,11 @@ export default function InitiativeView({ state, id, route }: { state: DocqetStat
  * An initiative, laid out as every doc page is: under Initiatives in the
  * nav, its name and sentence, and three cards: how ready it is, with how far
  * along its capabilities are in words, what drags it most, and the step that
- * would raise it most. Beside its tabs, who its work is for, each with how
- * ready it is for them, the problems it solves, and the areas and features
- * its capabilities are in. Its tabs are what it is; its steps, before its
- * capabilities, since what's left to do is what an initiative is read for;
- * its capabilities in one list, least ready first, each naming its feature;
- * its product gaps and decisions, each when it has any; and last its
- * exposure. Like a persona's page, everything on it counts only its
+ * would raise it most. Beside its tabs, who its work is for, the problems
+ * it solves, and the areas and features its capabilities are in. Its tabs
+ * are what it is; its capabilities in one list, least ready first, each
+ * naming its feature; its steps; its product gaps and decisions, each when
+ * it has any; and last its exposure. Like a persona's page, everything on it counts only its
  * capabilities.
  */
 export function InitiativePage({ initiative, route, ...go }: DocPageProps & { initiative: Initiative }) {
@@ -51,8 +48,8 @@ export function InitiativePage({ initiative, route, ...go }: DocPageProps & { in
   const name = initiative.name;
   const tabs: TabDef[] = [
     ABOUT_TAB,
-    { id: STEPS_TAB, label: "Steps", term: "step", count: stepCount(readiness) || undefined },
     { id: "capabilities", label: "Capabilities", term: "capability", count: capabilities.length },
+    { id: STEPS_TAB, label: "Steps", term: "step", count: stepCount(readiness) || undefined },
     ...openTabs(open),
     EXPOSURE_TAB,
   ];
@@ -77,17 +74,10 @@ export function InitiativePage({ initiative, route, ...go }: DocPageProps & { in
         here={{ state, kind: "initiative", id: initiative.id }}
         related={
           <>
-            <RelatedGroup
-              label="Serves"
-              term="persona"
-              items={relatedPersonas(personas).map((item) => ({
-                ...item,
-                after: <PersonaReadiness state={state} persona={item.key} initiative={initiative.id} of={`${name}'s readiness for ${item.name}`} />,
-              }))}
-            />
-            <RelatedGroup label="Solves" term="problem" items={relatedProblems(problemsOfCapabilities(state, capabilities))} />
-            <RelatedGroup label="Areas" term="area" items={relatedAreas(areas)} />
-            <RelatedGroup label="Features" term="feature" items={relatedFeatures(features)} />
+            <RelatedGroup label="Serves" term="persona" items={relatedPersonas(personas)} />
+            <RelatedGroup through label="Solves" term="problem" items={relatedProblems(problemsOfCapabilities(state, capabilities))} />
+            <RelatedGroup through label="Areas" term="area" items={relatedAreas(areas)} />
+            <RelatedGroup through label="Features" term="feature" items={relatedFeatures(features)} />
           </>
         }
       >

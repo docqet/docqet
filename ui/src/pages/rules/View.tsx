@@ -26,7 +26,7 @@ import {
 import { FollowedEvidence, Followers } from "../../components/doc/Followers";
 import { placesOf } from "../../components/doc/RuleList";
 import { KeptByStat, KnownGapsStat } from "../../components/doc/Kept";
-import { relatedGaps } from "../../components/left/LeftDoc";
+import { GAPS_TAB, GapsTab } from "../../components/doc/Open";
 import { Missing } from "../../components/doc/Missing";
 import { initiativesOf } from "../../components/Initiatives";
 import { Trail } from "../../components/doc/Trail";
@@ -45,9 +45,9 @@ export default function RulePage({ state, id, route }: { state: DocqetState; id:
  * many with evidence, and how many known gaps say it isn't held yet. Then,
  * beside its tabs, what it's related to: the concepts it's in the words
  * of, the constraints it respects, the features and areas of the
- * capabilities that follow it, their initiatives, and its known gaps. Its
- * first tab is what it is, its fields and body; the rest are the
- * capabilities that follow it and the evidence that it holds.
+ * capabilities that follow it, and their initiatives. Its first tab is
+ * what it is, its fields and body; the rest are the capabilities that
+ * follow it, the evidence that it holds, and its known gaps, when it has any.
  */
 function RuleView({ rule, route, ...go }: DocGo & { rule: Rule; route: Route }) {
   const { state, onConcept } = go;
@@ -64,8 +64,9 @@ function RuleView({ rule, route, ...go }: DocGo & { rule: Rule; route: Route }) 
 
   const tabs: TabDef[] = [
     ABOUT_TAB,
-    { id: "followers", label: "Followed by", term: "capability", count: following.length },
+    { id: "capabilities", label: "Capabilities", term: "capability", count: following.length },
     { id: "evidence", label: <Term id="evidence" />, count: places },
+    ...(gaps.length ? [{ id: GAPS_TAB, label: "Gaps", term: "gap" as const, count: gaps.length }] : []),
   ];
   const tab = currentTab(route, tabs);
 
@@ -82,9 +83,9 @@ function RuleView({ rule, route, ...go }: DocGo & { rule: Rule; route: Route }) 
               value={plural(following.length, "capability", "capabilities")}
               kept={following.length}
               evidenced={withEvidence}
-              href={tabHref("followers")}
+              href={tabHref("capabilities")}
             />
-            <KnownGapsStat gaps={gaps.length} notHeld={notHeld.length} href={tabHref("followers")} />
+            <KnownGapsStat gaps={gaps.length} notHeld={notHeld.length} href={tabHref(GAPS_TAB)} />
           </>
         }
       />
@@ -98,18 +99,19 @@ function RuleView({ rule, route, ...go }: DocGo & { rule: Rule; route: Route }) 
               </RelatedGroup>
             ) : null}
             <RelatedGroup label="Respects" term="constraint" items={relatedConstraints(respects)} />
-            <RelatedGroup label="Features" term="feature" items={relatedFeatures(features)} />
-            <RelatedGroup label="Areas" term="area" items={relatedAreas(areasOfFeatures(state, features))} />
-            <RelatedGroup label="Initiatives" term="initiative" items={relatedInitiatives(state, initiativesOf(state, following))} />
-            <RelatedGroup label="Gaps" term="gap" items={relatedGaps(gaps)} />
+            <RelatedGroup through label="Features" term="feature" items={relatedFeatures(features)} />
+            <RelatedGroup through label="Areas" term="area" items={relatedAreas(areasOfFeatures(state, features))} />
+            <RelatedGroup through label="Initiatives" term="initiative" items={relatedInitiatives(state, initiativesOf(state, following))} />
           </>
         }
       >
         <Tabs tabs={tabs} current={tab} />
         {tab === "about" ? (
           <About {...go} kind="rule" doc={rule} />
-        ) : tab === "followers" ? (
+        ) : tab === "capabilities" ? (
           <Followers state={state} followed={rule} capabilities={rule.capabilities} empty="No capability showing follows this rule yet." />
+        ) : tab === GAPS_TAB ? (
+          <GapsTab state={state} open={{ gaps: gaps.map((gap) => ({ gap })) }} />
         ) : (
           <FollowedEvidence state={state} followed={rule} kind="rule" />
         )}

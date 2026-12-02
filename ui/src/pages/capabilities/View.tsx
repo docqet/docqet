@@ -8,15 +8,7 @@ import { Term } from "../../components/term/Term";
 import { DRAFT, levelName } from "../../components/stability/stability";
 import { outcomesOf, builtOn, find, nextLevel, projectName, type Capability, type DocqetState } from "../../state";
 import { DragFigure, EXPOSURE_TAB, ExposureTab, ReadinessFigure } from "../../components/doc/Standing";
-import {
-  DocBody,
-  RelatedGroup,
-  relatedConstraints,
-  relatedInitiatives,
-  relatedPersonas,
-  relatedProblems,
-  relatedTechnical,
-} from "../../components/doc/Related";
+import { DocBody, RelatedGroup, relatedInitiatives, relatedPersonas, relatedProblems, relatedTechnical } from "../../components/doc/Related";
 import { type Route } from "../../routes";
 import { Section, Stat, Tabs, currentTab, type TabDef } from "../../components/shell/layout";
 import { type DocPageProps } from "../../components/doc/DocPage";
@@ -47,10 +39,10 @@ export default function CapabilityView({ state, id, route }: { state: DocqetStat
  * name, what it does in a sentence, and three cards: how ready it is, its
  * stability, with how many of its level's outcomes it meets, and what drags
  * it most. Then, beside its tabs, always in sight, what it's related to: who
- * it serves, what it solves, the constraints it keeps to through its rules
- * or what it's built on, the words it uses, what it's built on and the
+ * it serves, what it solves, the words it uses, what it's built on and the
  * initiatives it's in. Its tabs are what it is, its fields and body; then
- * what's under it: its rules and the constraints it follows, where it
+ * what's under it: its rules, the constraints it follows and those it keeps
+ * to through its rules or what it's built on, where it
  * stands against its level's outcomes in the rubric, its
  * evidence and its tradeoffs, each when it has any, with its level in each
  * project it's in, when it's in several, under Stability; its steps; its
@@ -82,7 +74,7 @@ export function CapabilityPage({ capability, route, ...go }: DocPageProps & { ca
   const tradeoffs = capability.tradeoffs.length;
   const notHeld =
     rules.filter((r) => capability.ruleStandings[r.id] === "gap").length + constraints.filter((c) => capability.constraintStandings[c.id] === "gap").length;
-  const follows = rules.length + constraints.length;
+  const follows = rules.length + constraints.length + through.length;
   const met = counts ? counts.count - counts.notMet - counts.byChoice - counts.open : 0;
 
   const tabs: TabDef[] = [
@@ -135,9 +127,8 @@ export function CapabilityPage({ capability, route, ...go }: DocPageProps & { ca
         here={{ state, kind: "capability", id: capability.id }}
         related={
           <>
-            <RelatedGroup label="Serves" term="persona" items={relatedPersonas(personas)} />
-            <RelatedGroup label="Solves" term="problem" items={relatedProblems(problems)} />
-            <RelatedGroup label="Keeps to through others" term="constraint" items={relatedConstraints(through)} />
+            <RelatedGroup through label="Serves" term="persona" items={relatedPersonas(personas)} />
+            <RelatedGroup through label="Solves" term="problem" items={relatedProblems(problems)} />
             {concepts.length ? (
               <RelatedGroup label="Words it uses" term="concept">
                 <ConceptChips concepts={concepts} onOpen={onConcept} />
@@ -166,9 +157,19 @@ export function CapabilityPage({ capability, route, ...go }: DocPageProps & { ca
               <Section
                 title={<Term id="constraint">Constraints</Term>}
                 count={constraints.length}
-                note="The rules from outside it follows, which nobody here can change by deciding to. Each holds as a rule does. Those it keeps to through others are beside this, under Related."
+                note="The rules from outside it follows, which nobody here can change by deciding to. Each holds as a rule does."
               >
                 <RuleList state={state} rules={[]} constraints={constraints} capability={capability} />
+              </Section>
+            ) : null}
+            {through.length ? (
+              <Section
+                title="Kept to through others"
+                term="constraint"
+                count={through.length}
+                note="Constraints it keeps to without following them itself: through a rule it follows that respects one, or what it's built on."
+              >
+                <RuleList state={state} rules={[]} constraints={through} capability={capability} />
               </Section>
             ) : null}
           </>

@@ -76,7 +76,7 @@ export function openTabs(open: OpenHere): TabDef[] {
 const GAPS_OF = { one: "gap", many: "gaps", eyebrow: "What's at stake in this gap" };
 
 /* A page's Gaps tab: its gaps, a table of each one's risk, scored where it scores highest, riskiest first. What each is on is the page's own, so it isn't repeated. */
-export function GapsTab({ state, open }: { state: DocqetState; open: OpenHere }) {
+export function GapsTab({ state, open }: { state: DocqetState; open: Pick<OpenHere, "gaps"> }) {
   return (
     <Section
       title={<Term id="gap">Gaps</Term>}

@@ -90,7 +90,7 @@ export function LeftHeader({
 
 /* The tabs the three share after About: how its risk is worked out, and where the code marks it. */
 export const RISK_TAB = { id: "risk", label: "Risk" } as const;
-export const CODE_TAB = { id: "code", label: "In the code" } as const;
+export const EVIDENCE_TAB = { id: "evidence", label: "Evidence" } as const;
 
 /* Where each verdict sits on the scale, so a score reads against it. */
 const VERDICT_RANGE: Record<Verdict, string> = {
@@ -184,7 +184,7 @@ export function RiskWhy({ risk, claims }: { risk: Risk; claims: Claim[] }) {
 /* Where the code marks it, or that nothing does yet. How many is on its tab. */
 export function InTheCode({ state, places }: { state: DocqetState; places: EvidencePlace[] }) {
   return (
-    <Section title="In the code" term="evidence">
+    <Section title="Evidence" term="evidence" note="Where the code marks it.">
       {places.length ? (
         <EvidenceList state={state} places={places} icon={<CodeRoundedIcon sx={{ fontSize: 15 }} />} open={false} />
       ) : (

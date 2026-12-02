@@ -106,8 +106,8 @@ function DecisionView({ state, decision: d, route }: { state: DocqetState; decis
             <RelatedGroup label="Holds up" term="gap" items={relatedGaps(waiting)} />
             <RelatedGroup label="Reopens" term="tradeoff" items={relatedTradeoffs(reopened)} />
             <OutcomeGroup label="Leaves open" affected={affected} />
-            {rated ? <RelatedGroup label="Scored on" term="capability" items={scoredOn(rated, d.on)} /> : null}
-            <RelatedGroup label="Initiatives" term="initiative" items={relatedInitiatives(state, initiativesOf(state, capabilities))} />
+            {rated ? <RelatedGroup through label="Scored on" term="capability" items={scoredOn(rated, d.on)} /> : null}
+            <RelatedGroup through label="Initiatives" term="initiative" items={relatedInitiatives(state, initiativesOf(state, capabilities))} />
           </>
         }
       >

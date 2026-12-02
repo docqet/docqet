@@ -50,7 +50,7 @@ export function ConceptPage({ concept, route, ...go }: DocPageProps & { concept:
   const others = related(state, concept);
   const tabs: TabDef[] = [
     ABOUT_TAB,
-    ...(capabilities.length ? [{ id: "used", label: "Used by", term: "capability" as const, count: capabilities.length }] : []),
+    ...(capabilities.length ? [{ id: "capabilities", label: "Capabilities", term: "capability" as const, count: capabilities.length }] : []),
     ...(rules.length ? [{ id: "rules", label: "Rules", term: "rule" as const, count: rules.length }] : []),
   ];
   const landing = landingTab(tabs, aboutIsEmpty("concept", concept, go));
@@ -62,9 +62,9 @@ export function ConceptPage({ concept, route, ...go }: DocPageProps & { concept:
         here={{ state, kind: "concept", id: concept.id }}
         related={
           <>
-            <RelatedGroup label="Areas" term="area" items={relatedAreas(areasOfFeatures(state, features))} />
+            <RelatedGroup through label="Areas" term="area" items={relatedAreas(areasOfFeatures(state, features))} />
             <RelatedGroup label="Related concepts" term="concept" items={relatedConcepts(others)} />
-            <RelatedGroup label="Initiatives" term="initiative" items={relatedInitiatives(state, initiativesOf(state, capabilities))} />
+            <RelatedGroup through label="Initiatives" term="initiative" items={relatedInitiatives(state, initiativesOf(state, capabilities))} />
           </>
         }
       >
@@ -78,8 +78,8 @@ export function ConceptPage({ concept, route, ...go }: DocPageProps & { concept:
               </Box>
             </Box>
           </About>
-        ) : tab === "used" ? (
-          <Section title="Capabilities that use it" term="capability" note="Least ready first, each with the feature it's in.">
+        ) : tab === "capabilities" ? (
+          <Section title="Capabilities" term="capability" note="Least ready first, each with the feature it's in.">
             <CapabilityTable state={state} capabilities={capabilities} features />
           </Section>
         ) : (

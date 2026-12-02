@@ -12,7 +12,7 @@ import { DocBody, RelatedGroup, relatedConstraints, relatedInitiatives } from ".
 import { Missing } from "../../components/doc/Missing";
 import type { Route } from "../../routes";
 import type { DocqetState, Tradeoff } from "../../state";
-import { CODE_TAB, InTheCode, LeftHeader, OutcomeGroup, constraintsOn, plainTitle, relatedDecisions, relatedOn } from "../../components/left/LeftDoc";
+import { EVIDENCE_TAB, InTheCode, LeftHeader, OutcomeGroup, constraintsOn, plainTitle, relatedDecisions, relatedOn } from "../../components/left/LeftDoc";
 import { Trail } from "../../components/doc/Trail";
 
 /* A tradeoff's page, or what shows when it isn't in the projects showing. */
@@ -38,7 +38,7 @@ function TradeoffView({ state, tradeoff: t, route }: { state: DocqetState; trade
   const reopened = t.decisions;
   const capabilities = capabilitiesOn(state, t.on);
 
-  const tabs: TabDef[] = [ABOUT_TAB, { ...CODE_TAB, count: t.places.length || undefined }];
+  const tabs: TabDef[] = [ABOUT_TAB, { ...EVIDENCE_TAB, count: t.places.length || undefined }];
   const tab = currentTab(route, tabs);
 
   return (
@@ -71,9 +71,9 @@ function TradeoffView({ state, tradeoff: t, route }: { state: DocqetState; trade
         related={
           <>
             <RelatedGroup label="On" items={relatedOn(state, t.on)} />
-            <RelatedGroup label="Keeps to" term="constraint" items={relatedConstraints(constraintsOn(state, t.on))} />
+            <RelatedGroup through label="Keeps to" term="constraint" items={relatedConstraints(constraintsOn(state, t.on))} />
             <OutcomeGroup label="Falls short of" affected={t.affected} />
-            <RelatedGroup label="Initiatives" term="initiative" items={relatedInitiatives(state, initiativesOf(state, capabilities))} />
+            <RelatedGroup through label="Initiatives" term="initiative" items={relatedInitiatives(state, initiativesOf(state, capabilities))} />
             <RelatedGroup label="Reopened by" term="open-decision" items={relatedDecisions(reopened)} />
           </>
         }
@@ -94,7 +94,7 @@ function TradeoffView({ state, tradeoff: t, route }: { state: DocqetState; trade
         </Box>
         <Tabs tabs={tabs} current={tab} />
         {tab === ABOUT_TAB.id ? <About {...go} kind="tradeoff" doc={t} /> : null}
-        {tab === CODE_TAB.id ? <InTheCode state={state} places={t.places} /> : null}
+        {tab === EVIDENCE_TAB.id ? <InTheCode state={state} places={t.places} /> : null}
       </DocBody>
     </DocView>
   );

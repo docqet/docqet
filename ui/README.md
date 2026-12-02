@@ -94,7 +94,17 @@ constraints), what (areas, features, capabilities, the words it uses), how
 (mechanisms, components), work (initiatives), then risks (gaps,
 decisions, tradeoffs). A group with nothing in it isn't shown, and a long
 one shows five, then "+N more". Where it sits is the trail's, so the rail
-doesn't repeat it. The rail is at least as tall as the tabs beside it, and
+doesn't repeat it. Each group folds open and shut from its heading. How
+strong a relation is decides how it starts and where its rows go, strongest
+first: one this doc declares, then one the other doc declares, then one
+through a single doc between them, such as a capability's personas, through
+its feature's problems, then one gathered from every capability under it,
+such as an area's personas. A group worked out through other docs (the last
+two) starts folded once it's longer than five, since it's the weakest and
+usually the longest; every other group starts open. Nothing remembers a
+fold: each page starts from this. Groups keep the nav's order whatever their
+strength, and within a group that mixes strengths, the weaker rows come
+after the stronger. The rail is at least as tall as the tabs beside it, and
 a long one stops at the bottom of the window and scrolls inside rather
 than making the page scroll, unless the tabs are taller still.
 Last, its tabs. The first is always About: what it is, its fields and body,
@@ -110,7 +120,7 @@ until it's reached or opened. Where there's no room beside it, Contents is
 folded above it. A page lands
 on About unless that's all it would say, and then on the tab after it.
 Then the tabs listing what's under it, its steps, its gaps and its open
-decisions, each a tab of its own. The gaps and decisions tabs are their
+decisions, each a tab of its own, in that order. The gaps and decisions tabs are their
 list pages pared down: each one's risk and what it is, riskiest first,
 filtered only by risk, claim and kind, since what they're on is the page's
 own. Then, on a
@@ -118,10 +128,33 @@ page with a readiness, last, Exposure: each gap and rated decision behind
 it, most exposure first, as its share of the most the capability it's on
 could be exposed to, those that drive it tagged. A gap's, an open decision's and a
 tradeoff's page has the same three layers: About, with its body, then its
-risk or the code it's marked in. Its trail is its list, such as Gaps,
+risk or its evidence, where the code marks it. Its trail is its list, such as Gaps,
 and the docs it's on, one or more, are the rail's first
-group, On. Whatever lists tradeoffs is called Tradeoffs.
+group, On. A tab is named for what it holds, as a noun: a kind's plural,
+such as Problems, Capabilities or Tradeoffs, or a facet, such as Risk or
+Stability, never a phrase for the relation, such as "Their problems" or
+"Followed by". The same kind has the same tab name on every page, and how
+it's related to this doc is the note under the tab's heading. A tab of
+where the code implements, verifies or marks a doc is Evidence, on every
+page, a gap's and a tradeoff's included.
 Nothing in the header is repeated in the rail or a tab.
+
+What goes on a tab and what goes in the rail follows one rule: a tab
+breaks the doc down, and the rail shows what's beside it. A tab is the
+doc's own content (About, its risk, its stability, its evidence, its steps)
+or what its header's figures are made of: the capabilities its readiness
+comes from, the gaps and decisions its exposure comes from, the gaps a
+rule's or constraint's known gaps count, a component's parts. So each card
+in the header opens the tab that says more. A doc with no readiness, such
+as a concept, rule, constraint, mechanism or component, also has its reach
+as a tab: what uses it, follows it, respects it or relies on it.
+Everything else it's linked to is in the rail, as names that link, each
+with at most a small mark of how it stands, such as a capability's level,
+and never a figure. A list whose rows need a figure to mean anything, such
+as readiness, risk or how each solves it, belongs on a tab, and a rail group
+that grows long is still a rail group, five then "+N more". Each kind of
+doc is in one place on a page, a tab or a rail group, never both and never
+split between them.
 Every tooltip is MUI's, never a native title.
 Every link opens in the same tab, so back returns, and the product, the
 projects and the initiative showing ride along in the address.

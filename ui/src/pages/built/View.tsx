@@ -4,24 +4,16 @@ import { STABILITY } from "../../components/stability/stability";
 import { initiativesOf } from "../../components/Initiatives";
 import { LeftLabel } from "../../components/left/LeftMark";
 import { TradeoffRows } from "../../components/TradeoffRows";
-import { GapRows } from "../../components/risk/GapRows";
 import { VERDICT_NAMES, verdictCounts } from "../../components/risk/RiskScore";
 import { decisionsById, expectedOutcome, gapsById, inRiskOrder, find, tradeoffsById, type Capability, type DocqetState, type TechnicalDoc } from "../../state";
 import { type Route } from "../../routes";
-import { Section, Stat, Tabs, currentTab, type TabDef } from "../../components/shell/layout";
-import { DocHeader, DocView, docGo, cardSx, tabHref, tagSx, type DocGo, type DocPageProps } from "../../components/doc/DocPage";
+import { Empty, Section, Stat, Tabs, currentTab, type TabDef } from "../../components/shell/layout";
+import { DocHeader, DocView, docGo, cardSx, tabHref, tagSx, type DocPageProps } from "../../components/doc/DocPage";
 import { ABOUT_TAB, About, aboutIsEmpty, landingTab } from "../../components/doc/About";
-import {
-  DocBody,
-  RelatedGroup,
-  levelSummary,
-  relatedCapabilities,
-  relatedConstraints,
-  relatedInitiatives,
-  relatedTechnical,
-} from "../../components/doc/Related";
-import { openTotal, type OpenHere } from "../../components/doc/Open";
-import { DecisionList } from "../../components/Fields";
+import { DocBody, RelatedGroup, relatedConstraints, relatedInitiatives } from "../../components/doc/Related";
+import { DECISIONS_TAB, DecisionsTab, GAPS_TAB, GapsTab, openTabs, openTotal, type OpenHere } from "../../components/doc/Open";
+import { CapabilityTable } from "../../components/doc/CapabilityTable";
+import { TechnicalRows } from "../../components/Technical";
 import { EvidencePair } from "../../components/doc/EvidencePair";
 import { Missing } from "../../components/doc/Missing";
 import { Trail } from "../../components/doc/Trail";
@@ -36,19 +28,17 @@ export default function TechnicalView({ state, kind, id, route }: { state: Docqe
 /*
  * A mechanism or component, laid out as every doc page is. First where it
  * sits, from Mechanisms or Components down through the bigger components a component
- * is within, and its name and sentence. Then three figures: how many
- * capabilities it applies to, or rely on it, by level; its open gaps, with
- * how risky they are in words; and its tradeoffs. Beside its tabs, what it's
- * related to: first the constraints it respects; then, for a mechanism,
- * the capabilities it applies to; for a component, the capabilities that
- * rely on it, the archetype it is, explained, the component it's within and
- * its parts; and for both, the initiatives of those capabilities. The docs don't link
- * mechanisms and components to each other, so neither names the other.
- * Its first tab is how it's built, its fields and body, unless that says
- * nothing more than the header; then the rubric's outcomes it meets, its
- * open decisions and technical gaps, every one shown, its tradeoffs, and
- * where it is in the code, from the annotations that implement or verify
- * it, each only when it has some.
+ * is within, and its name and sentence. Then two figures: its open gaps, with how risky they are in words, and its
+ * tradeoffs. Beside its tabs, what it's related to: the constraints it
+ * respects, for a component the archetype it is, and the initiatives of the
+ * capabilities it serves. The component it's within is the trail's. The
+ * docs don't link mechanisms and components to each other, so neither names
+ * the other. Its first tab is how it's built, its fields and body, unless
+ * that says nothing more than the header; then its reach, the capabilities
+ * it applies to or that rely on it; a component's parts; the rubric's
+ * outcomes it meets; its evidence, where the code implements or verifies
+ * it; its tradeoffs; and its gaps and its open decisions, each a tab of its
+ * own, each only when it has some.
  */
 export function TechnicalPage({ doc, route, ...go }: DocPageProps & { doc: TechnicalDoc }) {
   const { state } = go;
@@ -56,17 +46,17 @@ export function TechnicalPage({ doc, route, ...go }: DocPageProps & { doc: Techn
   const outcomes = doc.meets.flatMap((id) => expectedOutcome(state.rubric, id) ?? []);
   const respects = doc.respects.flatMap((id) => find(state.constraints, id) ?? []);
   const parts = doc.parts.flatMap((id) => find(state.components, id) ?? []);
-  const within = doc.within ? find(state.components, doc.within) : undefined;
   const places = doc.evidence.implements.length + doc.evidence.verifies.length;
   const open = openOnTechnical(state, doc);
   const tradeoffs = doc.tradeoffs.length;
-  const reach = doc.kind === "mechanism" ? "Applies to" : "Relied on by";
   const tabs: TabDef[] = [
     ABOUT_TAB,
-    ...(outcomes.length ? [{ id: "outcomes", label: "Outcomes it meets", term: "rubric" as const, count: outcomes.length }] : []),
-    ...(openTotal(open) ? [{ id: "open", label: "Gaps and decisions", term: "gap" as const, count: openTotal(open) }] : []),
+    ...(capabilities.length ? [{ id: "capabilities", label: "Capabilities", term: "capability" as const, count: capabilities.length }] : []),
+    ...(parts.length ? [{ id: "parts", label: "Parts", term: "component" as const, count: parts.length }] : []),
+    ...(outcomes.length ? [{ id: "outcomes", label: "Outcomes", term: "rubric" as const, count: outcomes.length }] : []),
+    ...(places ? [{ id: "evidence", label: "Evidence", term: "evidence" as const, count: places }] : []),
     ...(tradeoffs ? [{ id: "tradeoffs", label: "Tradeoffs", term: "tradeoff" as const, count: tradeoffs }] : []),
-    ...(places ? [{ id: "code", label: "In the code", term: "evidence" as const, count: places }] : []),
+    ...openTabs(open),
   ];
   const landing = landingTab(tabs, aboutIsEmpty(doc.kind, doc, go));
   const tab = currentTab(route, tabs, landing);
@@ -79,7 +69,7 @@ export function TechnicalPage({ doc, route, ...go }: DocPageProps & { doc: Techn
         trail={<Trail state={state} route={route} />}
         stats={
           <>
-            <OpenGapsStat open={open} capabilities={capabilities} href={openTotal(open) ? tabHref("open") : undefined} />
+            <OpenGapsStat open={open} capabilities={capabilities} href={openTotal(open) ? tabHref(open.gaps.length ? GAPS_TAB : DECISIONS_TAB) : undefined} />
             <Stat label="Tradeoffs" term="tradeoff" value={tradeoffs || "None"} href={tradeoffs ? tabHref("tradeoffs") : undefined} />
           </>
         }
@@ -87,36 +77,39 @@ export function TechnicalPage({ doc, route, ...go }: DocPageProps & { doc: Techn
       <DocBody
         here={{ state, kind: doc.kind, id: doc.id }}
         related={
-          doc.kind === "mechanism" ? (
-            <>
-              <RelatedGroup label="Respects" term="constraint" items={relatedConstraints(respects)} />
-              <RelatedGroup label={reach} term="capability" items={relatedCapabilities(capabilities)} summary={levelSummary(capabilities)} />
-              <RelatedGroup label="Initiatives" term="initiative" items={relatedInitiatives(state, initiativesOf(state, capabilities))} />
-            </>
-          ) : (
-            <>
-              <RelatedGroup label="Respects" term="constraint" items={relatedConstraints(respects)} />
-              <RelatedGroup label={reach} term="capability" items={relatedCapabilities(capabilities)} summary={levelSummary(capabilities)} />
-              {doc.archetype ? (
-                <RelatedGroup label="Archetype" term="archetype">
-                  <Box component="span" sx={{ fontSize: 13.5 }}>
-                    {doc.archetype}
-                  </Box>
-                </RelatedGroup>
-              ) : null}
-              <RelatedGroup label="Within" term="component" items={relatedTechnical(within ? [within] : [])} />
-              <RelatedGroup label="Parts" term="component" items={relatedTechnical(parts)} />
-              <RelatedGroup label="Initiatives" term="initiative" items={relatedInitiatives(state, initiativesOf(state, capabilities))} />
-            </>
-          )
+          <>
+            <RelatedGroup label="Respects" term="constraint" items={relatedConstraints(respects)} />
+            {doc.kind === "component" && doc.archetype ? (
+              <RelatedGroup label="Archetype" term="archetype">
+                <Box component="span" sx={{ fontSize: 13.5 }}>
+                  {doc.archetype}
+                </Box>
+              </RelatedGroup>
+            ) : null}
+            <RelatedGroup through label="Initiatives" term="initiative" items={relatedInitiatives(state, initiativesOf(state, capabilities))} />
+          </>
         }
       >
         <Tabs tabs={tabs} current={tab} landing={landing} />
         {tab === "about" ? (
           <About {...go} kind={doc.kind} doc={doc} />
+        ) : tab === "capabilities" ? (
+          <Section
+            title="Capabilities"
+            term="capability"
+            note={`${doc.kind === "mechanism" ? "Those it applies to" : "Those relying on it"}, least ready first, each with the feature it's in.`}
+          >
+            {capabilities.length ? <CapabilityTable state={state} capabilities={capabilities} features /> : <Empty>None of them is showing.</Empty>}
+          </Section>
+        ) : tab === "parts" ? (
+          <Section title="Parts" term="component" note="The smaller components within it.">
+            <Box sx={cardSx}>
+              <TechnicalRows state={state} docs={parts} />
+            </Box>
+          </Section>
         ) : tab === "outcomes" ? (
           <Section
-            title="Outcomes it meets"
+            title="Outcomes"
             note="For each capability it serves, these count as met on its rubric, with the places in the code as evidence, unless a gap names one."
           >
             <Box sx={cardSx}>
@@ -147,8 +140,10 @@ export function TechnicalPage({ doc, route, ...go }: DocPageProps & { doc: Techn
               </Box>
             </Box>
           </Section>
-        ) : tab === "open" ? (
-          <OpenOnTechnical {...go} doc={doc} open={open} />
+        ) : tab === GAPS_TAB ? (
+          <GapsTab state={state} open={open} />
+        ) : tab === DECISIONS_TAB ? (
+          <DecisionsTab state={state} open={open} />
         ) : tab === "tradeoffs" ? (
           <Section
             title={<LeftLabel kind="tradeoff" size={16} />}
@@ -157,7 +152,7 @@ export function TechnicalPage({ doc, route, ...go }: DocPageProps & { doc: Techn
             <TradeoffRows state={state} tradeoffs={tradeoffsById(state, doc.tradeoffs)} here={doc} />
           </Section>
         ) : (
-          <Section title="In the code" term="evidence" note="Where the code says it implements or verifies it, from its annotations.">
+          <Section title="Evidence" term="evidence" note="Where the code says it implements or verifies it, from its annotations.">
             <EvidencePair state={state} doc={doc} />
           </Section>
         )}
@@ -198,45 +193,6 @@ function gapVerdicts(open: OpenHere): string | null {
   if (!one) return verdictCounts(open.risk);
   const name = VERDICT_NAMES[open.risk.verdict].name;
   return n === 1 ? name : `All ${name.toLowerCase()}`;
-}
-
-/*
- * The Gaps and decisions tab: its open decisions, then its gaps, riskiest
- * first, every one shown rather than the acceptable folded, since a
- * mechanism or component has few. Each list's count shows only beside the
- * other's, since alone it's the tab's.
- */
-function OpenOnTechnical({ doc, open, ...go }: DocGo & { doc: TechnicalDoc; open: OpenHere }) {
-  const { state } = go;
-  const both = open.decisions.length > 0 && open.gaps.length > 0;
-  return (
-    <>
-      {open.decisions.length ? (
-        <Section
-          title={<LeftLabel kind="decision" size={16} />}
-          count={both ? open.decisions.length : undefined}
-          note="Questions not settled yet: each answer changes what's intended."
-        >
-          <Box sx={cardSx}>
-            <DecisionList decisions={open.decisions} here={doc} go={go} />
-          </Box>
-        </Section>
-      ) : null}
-      {open.gaps.length ? (
-        <Section
-          title={
-            <LeftLabel kind="technical-gap" term="gap" size={16}>
-              Gaps
-            </LeftLabel>
-          }
-          count={both ? open.gaps.length : undefined}
-          note="By risk, worst first; open a score to see how it's worked out."
-        >
-          <GapRows state={state} rows={open.gaps} here={doc} allOpen />
-        </Section>
-      ) : null}
-    </>
-  );
 }
 
 /* What's open about a mechanism or component: its own open decisions and technical gaps. */

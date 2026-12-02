@@ -73,15 +73,15 @@ export function FeaturePage({ feature, route, ...go }: DocPageProps & { feature:
         here={{ state, kind: "feature", id: feature.id }}
         related={
           <>
-            <RelatedGroup label="Serves" term="persona" items={relatedPersonas(personas)} />
+            <RelatedGroup through label="Serves" term="persona" items={relatedPersonas(personas)} />
             <RelatedGroup label="Solves" term="problem" items={relatedClaims(state, feature)} />
-            <RelatedGroup label="Keeps to" term="constraint" items={relatedConstraints(constraints)} />
+            <RelatedGroup through label="Keeps to" term="constraint" items={relatedConstraints(constraints)} />
             {concepts.length ? (
-              <RelatedGroup label="Words it uses" term="concept">
+              <RelatedGroup through label="Words it uses" term="concept">
                 <ConceptChips concepts={concepts} onOpen={onConcept} />
               </RelatedGroup>
             ) : null}
-            <RelatedGroup label="Initiatives" term="initiative" items={relatedInitiatives(state, initiativesOf(state, capabilities))} />
+            <RelatedGroup through label="Initiatives" term="initiative" items={relatedInitiatives(state, initiativesOf(state, capabilities))} />
           </>
         }
       >

@@ -15,7 +15,7 @@ import { Missing } from "../../components/doc/Missing";
 import { docHref, type Route } from "../../routes";
 import { appliesAt, find, type Capability, type CapabilityLevel, type Decision, type DocqetState, type Gap, type Level } from "../../state";
 import {
-  CODE_TAB,
+  EVIDENCE_TAB,
   InTheCode,
   LeftHeader,
   OutcomeGroup,
@@ -59,7 +59,7 @@ function GapView({ state, gap, route }: { state: DocqetState; gap: Gap; route: R
   const capabilities = risk.on.length ? risk.on.map((o) => o.capability) : capabilitiesOn(state, gap.on);
   const initiatives = initiativesOf(state, capabilities);
 
-  const tabs: TabDef[] = [ABOUT_TAB, RISK_TAB, { ...CODE_TAB, count: gap.places.length || undefined }];
+  const tabs: TabDef[] = [ABOUT_TAB, RISK_TAB, { ...EVIDENCE_TAB, count: gap.places.length || undefined }];
   const landing = landingTab(tabs, aboutIsEmpty("gap", gap, go));
   const tab = currentTab(route, tabs, landing);
 
@@ -86,11 +86,15 @@ function GapView({ state, gap, route }: { state: DocqetState; gap: Gap; route: R
         related={
           <>
             <RelatedGroup label="On" items={relatedOn(state, gap.on)} />
-            <RelatedGroup label="Threatens" items={[...relatedConstraints(constraintsOn(state, gap.on)), ...relatedPersonas(personasOn(state, gap.on))]} />
-            <RelatedGroup label="Scored on" term="capability" items={scoredOn(risk, gap.on)} />
+            <RelatedGroup
+              through
+              label="Threatens"
+              items={[...relatedConstraints(constraintsOn(state, gap.on)), ...relatedPersonas(personasOn(state, gap.on))]}
+            />
+            <RelatedGroup through label="Scored on" term="capability" items={scoredOn(risk, gap.on)} />
             <RelatedGroup label="Doesn't hold to" term="rule" items={relatedRules(rules)} />
             <OutcomeGroup label="Falls short of" affected={affected} />
-            <RelatedGroup label="Initiatives" term="initiative" items={relatedInitiatives(state, initiatives)} />
+            <RelatedGroup through label="Initiatives" term="initiative" items={relatedInitiatives(state, initiatives)} />
             <RelatedGroup label="Waits on" term="open-decision" items={relatedDecisions(gap.decisions)} />
           </>
         }
@@ -98,7 +102,7 @@ function GapView({ state, gap, route }: { state: DocqetState; gap: Gap; route: R
         <Tabs tabs={tabs} current={tab} landing={landing} />
         {tab === ABOUT_TAB.id ? <About {...go} kind="gap" doc={gap} /> : null}
         {tab === RISK_TAB.id ? <RiskWhy risk={risk} claims={gapClaims(affected, risk)} /> : null}
-        {tab === CODE_TAB.id ? <InTheCode state={state} places={gap.places} /> : null}
+        {tab === EVIDENCE_TAB.id ? <InTheCode state={state} places={gap.places} /> : null}
       </DocBody>
     </DocView>
   );

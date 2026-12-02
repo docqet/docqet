@@ -10,7 +10,7 @@ import { ABOUT_TAB, About, aboutIsEmpty, landingTab } from "../../components/doc
 import { CapabilityTable } from "../../components/doc/CapabilityTable";
 import { Missing } from "../../components/doc/Missing";
 import { initiativesOf } from "../../components/Initiatives";
-import { DocBody, RelatedGroup, areasOfFeatures, relatedAreas, relatedInitiatives, relatedPersonas, relatedSolutions } from "../../components/doc/Related";
+import { DocBody, RelatedGroup, areasOfFeatures, relatedAreas, relatedInitiatives, relatedPersonas } from "../../components/doc/Related";
 import { docHref } from "../../routes";
 import { DragFigure, EXPOSURE_TAB, ExposureTab, NextStepFigure, ReadinessFigure } from "../../components/doc/Standing";
 import { Trail } from "../../components/doc/Trail";
@@ -27,9 +27,9 @@ export default function ProblemView({ state, id, route }: { state: DocqetState; 
  * ready what solves it is, what drags that most, and the step that would
  * raise it most, or, with nothing started, the first thing to start. Beside
  * its tabs, always in sight, who has it, what any solution must keep to,
- * each marked with whether that's kept and shown to be, the areas and
- * features addressing it, each with how it says it does, and the
- * initiatives they're in. It says "addressed", not "solved", since what
+ * each marked with whether that's kept and shown to be, the areas
+ * addressing it, and the initiatives they're in. The features addressing
+ * it are its Features tab, so they aren't in the rail too. It says "addressed", not "solved", since what
  * addresses it may be far from ready. Its tabs: what it is; what solves
  * it, feature by feature, each with how and the capabilities it relies on,
  * least ready first; its steps; its gaps and decisions, each
@@ -53,7 +53,7 @@ export function ProblemPage({ problem, route, ...go }: DocPageProps & { problem:
   const of = `what solves “${name}”`;
   const tabs: TabDef[] = [
     ABOUT_TAB,
-    { id: "solves", label: "What solves it", term: "feature" as const, count: solutions.length },
+    { id: "features", label: "Features", term: "feature" as const, count: solutions.length },
     { id: STEPS_TAB, label: "Steps", term: "step" as const, count: stepCount(readiness) || undefined },
     ...openTabs(open),
     EXPOSURE_TAB,
@@ -81,16 +81,15 @@ export function ProblemPage({ problem, route, ...go }: DocPageProps & { problem:
           <>
             <RelatedGroup label="Who has it" term="persona" items={relatedPersonas(personas)} />
             <RelatedGroup label="Must keep to" term="constraint" items={relatedSubjectTo(state, problem)} />
-            <RelatedGroup label="Addressed in" term="area" items={relatedAreas(areas)} />
-            <RelatedGroup label="Addressed by" term="feature" items={relatedSolutions(state, problem)} />
-            <RelatedGroup label="Initiatives" term="initiative" items={relatedInitiatives(state, initiativesOf(state, capabilities))} />
+            <RelatedGroup through label="Addressed in" term="area" items={relatedAreas(areas)} />
+            <RelatedGroup through label="Initiatives" term="initiative" items={relatedInitiatives(state, initiativesOf(state, capabilities))} />
           </>
         }
       >
         <Tabs tabs={tabs} current={tab} landing={landing} />
         {tab === ABOUT_TAB.id ? (
           <About {...go} kind="problem" doc={problem} />
-        ) : tab === "solves" ? (
+        ) : tab === "features" ? (
           solutions.length ? (
             solutions.map((s) => (
               <Section key={s.feature.id} title={<a href={docHref("feature", s.feature.id)}>{s.feature.name}</a>} term="feature" note={s.how ?? undefined}>
@@ -98,7 +97,7 @@ export function ProblemPage({ problem, route, ...go }: DocPageProps & { problem:
               </Section>
             ))
           ) : (
-            <Section title="What solves it" term="feature">
+            <Section title="Features" term="feature">
               <Empty>Nothing solves it yet. It&rsquo;s a problem the software doesn&rsquo;t answer yet.</Empty>
             </Section>
           )

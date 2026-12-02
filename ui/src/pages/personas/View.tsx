@@ -66,8 +66,8 @@ export function PersonaPage({ persona, route, ...go }: DocPageProps & { persona:
   const notStarted = problems.filter((p) => p.readiness.percent === null).length;
   const tabs: TabDef[] = [
     ABOUT_TAB,
-    { id: "problems", label: "Their problems", term: "problem" as const, count: problems.length },
-    { id: "serves", label: "Capabilities serving them", term: "capability" as const, count: capabilities.length },
+    { id: "problems", label: "Problems", term: "problem" as const, count: problems.length },
+    { id: "capabilities", label: "Capabilities", term: "capability" as const, count: capabilities.length },
     { id: STEPS_TAB, label: "Steps", term: "step" as const, count: stepCount(readiness) || undefined },
     ...openTabs(open),
     EXPOSURE_TAB,
@@ -101,9 +101,9 @@ export function PersonaPage({ persona, route, ...go }: DocPageProps & { persona:
         here={{ state, kind: "persona", id: persona.id }}
         related={
           <>
-            <RelatedGroup label="Bound by" term="constraint" items={relatedConstraints(constraints)} />
-            <RelatedGroup label="Served in" term="area" items={relatedAreas(areas)} />
-            <RelatedGroup label="Served by" term="feature" items={relatedFeatures(features)} />
+            <RelatedGroup through label="Bound by" term="constraint" items={relatedConstraints(constraints)} />
+            <RelatedGroup through label="Served in" term="area" items={relatedAreas(areas)} />
+            <RelatedGroup through label="Served by" term="feature" items={relatedFeatures(features)} />
             <RelatedGroup label="Initiatives" term="initiative" items={relatedInitiatives(state, persona.initiatives)} />
           </>
         }
@@ -112,11 +112,11 @@ export function PersonaPage({ persona, route, ...go }: DocPageProps & { persona:
         {tab === ABOUT_TAB.id ? (
           <About {...go} kind="persona" doc={persona} />
         ) : tab === "problems" ? (
-          <Section title="Their problems" term="problem" note="What goes wrong for them today, least ready first, and how ready what solves each is.">
+          <Section title="Problems" term="problem" note="What goes wrong for them today, least ready first, and how ready what solves each is.">
             {problems.length ? <ProblemRows problems={problems} /> : <Empty>No problem names them yet.</Empty>}
           </Section>
-        ) : tab === "serves" ? (
-          <Section title="Capabilities serving them" term="capability" note="Every capability that serves them, in whichever feature, least ready first.">
+        ) : tab === "capabilities" ? (
+          <Section title="Capabilities" term="capability" note="Every capability that serves them, in whichever feature, least ready first.">
             {capabilities.length ? <CapabilityTable state={state} capabilities={capabilities} features /> : <Empty>Nothing serves them yet.</Empty>}
           </Section>
         ) : tab === STEPS_TAB ? (

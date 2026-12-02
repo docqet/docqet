@@ -104,15 +104,15 @@ export function AreaPage({ area, route, ...go }: DocPageProps & { area: Area }) 
         here={{ state, kind: "area", id: area.id }}
         related={
           <>
-            <RelatedGroup label="Serves" term="persona" items={relatedPersonas(personasOfCapabilities(state, capabilities))} />
-            <RelatedGroup label="Solves" term="problem" items={relatedProblems(problemsOfCapabilities(state, capabilities))} />
-            <RelatedGroup label="Keeps to" term="constraint" items={relatedConstraints(constraints)} />
+            <RelatedGroup through label="Serves" term="persona" items={relatedPersonas(personasOfCapabilities(state, capabilities))} />
+            <RelatedGroup through label="Solves" term="problem" items={relatedProblems(problemsOfCapabilities(state, capabilities))} />
+            <RelatedGroup through label="Keeps to" term="constraint" items={relatedConstraints(constraints)} />
             {concepts.length ? (
-              <RelatedGroup label="Words it uses" term="concept">
+              <RelatedGroup through label="Words it uses" term="concept">
                 <ConceptChips concepts={concepts} onOpen={onConcept} />
               </RelatedGroup>
             ) : null}
-            <RelatedGroup label="Initiatives" term="initiative" items={relatedInitiatives(state, initiativesOf(state, capabilities))} />
+            <RelatedGroup through label="Initiatives" term="initiative" items={relatedInitiatives(state, initiativesOf(state, capabilities))} />
           </>
         }
       >

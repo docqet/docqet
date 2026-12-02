@@ -1,7 +1,8 @@
-import { useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from "react";
+import { useId, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from "react";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import Tooltip from "@mui/material/Tooltip";
+import ExpandMoreRoundedIcon from "@mui/icons-material/ExpandMoreRounded";
 import HubOutlinedIcon from "@mui/icons-material/HubOutlined";
 import RuleRoundedIcon from "@mui/icons-material/RuleRounded";
 import type { Theme } from "@mui/material/styles";
@@ -11,7 +12,6 @@ import { PersonaAvatar, personaNameAndRole } from "../Personas";
 import { InitiativeIcon } from "../shell/Scope";
 import { CapabilityStability } from "../CapabilityLabel";
 import { Term } from "../term/Term";
-import { STABILITY, STABILITY_LEVEL_IDS } from "../stability/stability";
 import type { TermId } from "../term/terms";
 import { docHref } from "../../routes";
 import { DocMap, type DocMapAt } from "../../pages/map/components/DocMap";
@@ -129,43 +129,82 @@ export type RelatedItem = { key: string; href: string; icon: ReactNode; name: st
 export const RELATED_MAX = 5;
 
 /*
- * One kind of relation in the rail: its name, how many, and each as a link.
- * A relation with none isn't shown. Past `RELATED_MAX`, the rest are "+N
- * more", linking to `all`, the tab or list that holds every one, or else
- * opening them here. `summary` sums them up under the name, such as "all
- * Prototype". `children` is for what isn't a list of links.
+ * One kind of relation in the rail: its name, how many, and each as a link,
+ * folding open and shut from its heading. A relation with none isn't shown.
+ * Past `RELATED_MAX`, the rest are "+N more", linking to `all`, the tab or
+ * list that holds every one, or else opening them here. `children` is for
+ * what isn't a list of links. The rail holds names, each with at most a mark
+ * after it, never a figure: a list whose rows need one belongs on a tab.
+ *
+ * `through` marks a relation worked out through other docs, such as an
+ * area's personas, gathered from its capabilities, rather than one that
+ * this doc or the other declares. Such a group starts folded once it's
+ * longer than `RELATED_MAX`, since it's the weakest and usually the
+ * longest; every other group starts open. Nothing remembers a fold: each
+ * page starts from this.
  */
 export function RelatedGroup({
   label,
   term,
   items,
   all,
-  summary,
+  through = false,
   children,
 }: {
   label: string;
   term?: TermId;
   items?: RelatedItem[];
   all?: string;
-  summary?: string;
+  through?: boolean;
   children?: ReactNode;
 }) {
-  const [open, setOpen] = useState(false);
+  const id = useId();
   const count = items?.length ?? 0;
+  const [folded, setFolded] = useState(through && count > RELATED_MAX);
+  const [open, setOpen] = useState(false);
   if (!count && !children) return null;
   const more = count - RELATED_MAX;
   const shown = more > 0 && !open ? items!.slice(0, RELATED_MAX) : items;
   return (
     <Box component="section" sx={{ display: "flex", flexDirection: "column", gap: "2px" }}>
-      <Box component="h3" sx={{ display: "flex", alignItems: "center", gap: 0.75, mb: 0.25, typography: "overline", color: "text.disabled" }}>
-        {term ? <Term id={term}>{label}</Term> : label}
-        {count ? <Box component="span">{count}</Box> : null}
-      </Box>
-      {summary ? (
-        <Box component="p" sx={{ mt: -0.5, mb: 0.25, fontSize: 12, color: "text.secondary" }}>
-          {summary}
+      <Box component="h3" sx={{ m: 0, mb: folded ? 0 : 0.25 }}>
+        <Box component="button" type="button" aria-expanded={!folded} aria-controls={id} onClick={() => setFolded(!folded)} sx={foldSx}>
+          <ExpandMoreRoundedIcon sx={{ fontSize: 16, transition: "transform 150ms", transform: folded ? "rotate(-90deg)" : "none" }} />
+          {term ? (
+            <Term id={term} focusable={false} hoverOnly>
+              {label}
+            </Term>
+          ) : (
+            label
+          )}
+          {count ? <Box component="span">{count}</Box> : null}
         </Box>
-      ) : null}
+      </Box>
+      {folded ? null : (
+        <Box id={id} sx={{ display: "flex", flexDirection: "column", gap: "2px" }}>
+          <RelatedRows shown={shown} />
+          {more > 0 && !open ? (
+            all ? (
+              <Box component="a" href={all} sx={moreSx}>
+                +{more} more
+              </Box>
+            ) : (
+              <Box component="button" type="button" onClick={() => setOpen(true)} sx={moreSx}>
+                +{more} more
+              </Box>
+            )
+          ) : null}
+          {children}
+        </Box>
+      )}
+    </Box>
+  );
+}
+
+/* A group's rows, each a link to its page. */
+function RelatedRows({ shown }: { shown?: RelatedItem[] }) {
+  return (
+    <>
       {shown?.map((item) => (
         <Box key={item.key} component="a" href={item.href} sx={rowSx}>
           <Box component="span" sx={{ display: "inline-flex", flex: "none", "& svg": { fontSize: "15px !important" } }}>
@@ -179,19 +218,7 @@ export function RelatedGroup({
           {item.after}
         </Box>
       ))}
-      {more > 0 && !open ? (
-        all ? (
-          <Box component="a" href={all} sx={moreSx}>
-            +{more} more
-          </Box>
-        ) : (
-          <Box component="button" type="button" onClick={() => setOpen(true)} sx={moreSx}>
-            +{more} more
-          </Box>
-        )
-      ) : null}
-      {children}
-    </Box>
+    </>
   );
 }
 
@@ -204,16 +231,6 @@ function RelatedNote({ name, note }: { name: string; note: string }) {
       {note}
     </>
   );
-}
-
-/* How some capabilities' levels sum up in a rail group, such as "all Prototype" or "10 Prototype · 2 Alpha · 1 not started". */
-export function levelSummary(capabilities: Capability[]): string | undefined {
-  if (capabilities.length < 2) return undefined;
-  const counts = [
-    ...STABILITY_LEVEL_IDS.map((id) => ({ n: capabilities.filter((c) => c.stability === id).length, name: STABILITY[id].name })),
-    { n: capabilities.filter((c) => !c.stability).length, name: "not started" },
-  ].filter((c) => c.n);
-  return counts.length === 1 ? `All ${counts[0].name}` : counts.map((c) => `${c.n} ${c.name}`).join(" · ");
 }
 
 /* ——— Each kind as the rail lists it ——— */
@@ -229,13 +246,6 @@ export const relatedClaims = (state: DocqetState, feature: Feature): RelatedItem
   feature.solves.flatMap((c) => {
     const p = find(state.problems, c.problem);
     return p ? [{ ...relatedProblems([p])[0], note: c.how ?? undefined }] : [];
-  });
-
-/* The features that solve a problem, each with how it says it does, those showing only. */
-export const relatedSolutions = (state: DocqetState, problem: Problem): RelatedItem[] =>
-  problem.features.flatMap((s) => {
-    const f = find(state.features, s.feature);
-    return f ? [{ ...relatedFeatures([f])[0], note: s.how ?? undefined }] : [];
   });
 
 export const relatedConstraints = (constraints: Constraint[]): RelatedItem[] =>
@@ -314,6 +324,24 @@ const rowSx: SystemStyleObject<Theme> = {
   textDecoration: "none",
   borderRadius: "6px",
   "&:hover": { color: "primary.main", bgcolor: "surface.accentSoft" },
+};
+
+/* A group's heading, the button that folds it: small capitals, as the rail's headings are. */
+const foldSx: SystemStyleObject<Theme> = {
+  display: "flex",
+  alignItems: "center",
+  gap: 0.75,
+  width: "100%",
+  p: 0,
+  ml: "-2px",
+  typography: "overline",
+  color: "text.disabled",
+  bgcolor: "transparent",
+  border: 0,
+  cursor: "pointer",
+  textAlign: "left",
+  "&:hover": { color: "text.secondary" },
+  "&:focus-visible": { outline: 2, outlineColor: "primary.main", outlineOffset: 2, borderRadius: "4px" },
 };
 
 const moreSx: SystemStyleObject<Theme> = {
