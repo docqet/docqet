@@ -1,15 +1,12 @@
 // docqet:implements capability:view-gaps component:gaps-page
 import { LeftLabel } from "../../components/left/LeftMark";
-import { plainText } from "../../components/markdown/Markdown";
-import { RiskScore, VERDICT_NAMES } from "../../components/risk/RiskScore";
-import { GapInitiatives } from "../../components/risk/GapRows";
-import { RISK_FILTERS, byRisk, riskColumns, riskOrders, riskParts, type RiskRow } from "../../components/risk/RiskList";
+import { VERDICT_NAMES } from "../../components/risk/RiskScore";
+import { RISK_FILTERS, gapOrders, gapRows, riskColumns, riskParts } from "../../components/risk/RiskList";
 import { Listing } from "../../components/list/Listing";
 import { CountStat, FirstStat, ListPage, SpreadStat } from "../../components/list/ListPage";
 import { listHref } from "../../components/list/controls";
-import { summed } from "../../model";
-import { docHref, sectionHref } from "../../routes";
-import { docOf, onOf, type DocqetState, type Gap, type RiskAcross } from "../../state";
+import { sectionHref } from "../../routes";
+import { type DocqetState } from "../../state";
 
 /*
  * Every gap still open, through the scope: a table, read to compare their
@@ -18,7 +15,7 @@ import { docOf, onOf, type DocqetState, type Gap, type RiskAcross } from "../../
  * both here, told apart by the kind filter.
  */
 export default function GapsPage({ state }: { state: DocqetState }) {
-  const rows = rowsOf(state);
+  const rows = gapRows(state, state.gaps);
   const riskiest = rows.find((r) => r.risk) ?? null;
   const claims = rows.filter((r) => r.claim).length;
   const of = { one: "gap", many: "gaps", eyebrow: "What's at stake in this gap" };
@@ -73,54 +70,10 @@ export default function GapsPage({ state }: { state: DocqetState }) {
         of={of}
         search={(r) => r.text}
         filters={RISK_FILTERS}
-        orders={riskOrders(state, (rows) => (
-          <RiskScore risk={acrossRows(state, rows)} of="this group" />
-        ))}
+        orders={gapOrders(state)}
         columns={riskColumns(state, of)}
         empty="No gaps written down."
       />
     </ListPage>
-  );
-}
-
-/* Every gap showing as a row, riskiest first, scored where it scores highest. */
-function rowsOf(state: DocqetState): RiskRow[] {
-  return state.gaps
-    .map((gap): RiskRow => {
-      const on = gap.risk.on[0] ?? null;
-      return {
-        key: gap.id,
-        risk: gap.risk,
-        on,
-        score: gap.risk.score,
-        verdict: gap.risk.verdict,
-        impact: gap.impact,
-        likelihood: gap.risk.likelihood,
-        reach: gap.risk.reach,
-        level: on?.capability.stability ?? null,
-        claim: on?.claim ?? false,
-        kind: gap.kind,
-        subjects: gap.on,
-        name: gap.name,
-        href: docHref("gap", gap.id),
-        tip: plainText(gap.description),
-        text: `${gap.name} ${gap.id} ${plainText(gap.description)} ${onNames(state, gap)}`,
-        aside: <GapInitiatives state={state} gap={gap} />,
-      };
-    })
-    .sort(byRisk);
-}
-
-/* The names of what a gap is on, or their IDs where they aren't showing. */
-const onNames = (state: DocqetState, gap: Gap) =>
-  onOf(gap)
-    .map(({ type, id }) => docOf(state, type, id)?.name ?? id)
-    .join(" ");
-
-/* What's at stake across some rows' gaps, as a group's figure: their scores, riskiest first, the highest, and how many fall in each verdict. */
-function acrossRows(state: DocqetState, rows: RiskRow[]): RiskAcross<Gap> {
-  const byId = new Map(state.gaps.map((g) => [g.id, g]));
-  return summed(
-    rows.flatMap((r) => (r.risk && r.verdict !== "unrated" ? [{ item: byId.get(r.key)!, risk: r.risk, on: r.on, score: r.score, verdict: r.verdict }] : [])),
   );
 }

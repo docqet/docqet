@@ -4,28 +4,39 @@ import Tooltip from "@mui/material/Tooltip";
 import type { Theme } from "@mui/material/styles";
 import type { SystemStyleObject } from "@mui/system";
 import { CapabilityStability } from "../CapabilityLabel";
-import { Excerpt } from "../markdown/Markdown";
+import { Excerpt, plainText } from "../markdown/Markdown";
 import { IMPACT_NAMES, ImpactBadge, JudgementBadge, LIKELIHOOD_NAMES, PartTag, REACH_NAMES, RiskPartIcon } from "./ImpactBadge";
-import { GapRiskMark, RiskBars, VERDICT_NAMES } from "./RiskScore";
+import { GapRiskMark, RiskBars, RiskScore, VERDICT_NAMES } from "./RiskScore";
+import { summed } from "../../model";
 import { STABILITY, STABILITY_LEVEL_IDS } from "../stability/stability";
-import { OnLinks, SubjectLink } from "../SubjectLink";
+import { OnLinks, SubjectLink, onShown } from "../SubjectLink";
 import { STRUCTURE_KINDS, STRUCTURE_NAMES, StructureHead, byStructure, capabilitiesOfSubject } from "../structure";
-import type { ListColumn, ListFilter, ListGroup, ListOrder } from "../list/Listing";
+import type { ListColumn, ListFilter, ListGroup, ListItem, ListOrder, RowContext } from "../list/Listing";
 import type { SpreadPart } from "../list/ListPage";
 import { listHref } from "../list/controls";
+import { decisionHref } from "../Fields";
+import { GapInitiatives } from "./GapRows";
+import { docHref } from "../../routes";
 import {
   IMPACTS,
   LIKELIHOODS,
   REACHES,
   VERDICTS,
+  type Decision,
+  type Doc,
   type DocqetState,
+  type Gap,
   type Impact,
   type Level,
   type Likelihood,
   type Reach,
   type Risk,
+  type RiskAcross,
   type RiskOn,
   type Verdict,
+  docOf,
+  find,
+  onOf,
   refParts,
 } from "../../state";
 
@@ -289,7 +300,7 @@ export const ClaimTag = () => (
  * on, what it is with its kind under it, and what it's on, less its group's.
  * A phone keeps its risk and what it is.
  */
-export function riskColumns(state: DocqetState, of: RiskListOf): ListColumn<RiskRow>[] {
+export function riskColumns(state: DocqetState, of: RiskListOf, here?: Doc): ListColumn<RiskRow>[] {
   return [
     { id: "risk", head: "Risk", term: "risk", width: 58, cell: (r) => <RiskLead row={r} /> },
     {
@@ -354,10 +365,115 @@ export function riskColumns(state: DocqetState, of: RiskListOf): ListColumn<Risk
       width: 220,
       cell: (r, at) => (
         <Box component="span" sx={{ display: "block", maxWidth: 220, overflow: "hidden", whiteSpace: "nowrap", textOverflow: "ellipsis", fontSize: 12.5 }}>
-          <OnLinks state={state} on={r.subjects.filter((ref) => ref !== at.here)} quiet />
+          <OnLinks state={state} on={r.subjects.filter((ref) => ref !== at.here)} here={here} quiet />
           {r.aside}
         </Box>
       ),
     },
   ];
+}
+
+/* The names of what a gap or decision is on, or their IDs where they aren't showing. */
+const onNames = (state: DocqetState, doc: Gap | Decision) =>
+  onOf(doc)
+    .map(({ type, id }) => docOf(state, type, id)?.name ?? id)
+    .join(" ");
+
+/* Gaps as rows, riskiest first, each scored where it scores highest. */
+export function gapRows(state: DocqetState, gaps: Gap[]): RiskRow[] {
+  return gaps
+    .map((gap): RiskRow => {
+      const on = gap.risk.on[0] ?? null;
+      return {
+        key: gap.id,
+        risk: gap.risk,
+        on,
+        score: gap.risk.score,
+        verdict: gap.risk.verdict,
+        impact: gap.impact,
+        likelihood: gap.risk.likelihood,
+        reach: gap.risk.reach,
+        level: on?.capability.stability ?? null,
+        claim: on?.claim ?? false,
+        kind: gap.kind,
+        subjects: gap.on,
+        name: gap.name,
+        href: docHref("gap", gap.id),
+        tip: plainText(gap.description),
+        text: `${gap.name} ${gap.id} ${plainText(gap.description)} ${onNames(state, gap)}`,
+        aside: <GapInitiatives state={state} gap={gap} />,
+      };
+    })
+    .sort(byRisk);
+}
+
+/*
+ * Open decisions as rows, riskiest first: a rated one scored where it
+ * scores highest, as the server gave it, and one that isn't rated last, at
+ * the level of the first capability it's on, if any. Each links to its own
+ * page.
+ */
+export function decisionRows(state: DocqetState, decisions: Decision[]): RiskRow[] {
+  return decisions
+    .map((d): RiskRow => {
+      const rated = d.risk && d.impact && d.likelihood && d.reach ? d.risk : null;
+      const on = rated?.on[0] ?? null;
+      const capability = onOf(d).flatMap(({ type, id }) => (type === "capability" ? (find(state.capabilities, id) ?? []) : []))[0];
+      return {
+        key: d.id,
+        risk: rated,
+        on,
+        score: rated?.score ?? -1,
+        verdict: rated?.verdict ?? "unrated",
+        impact: (rated && d.impact) || "unrated",
+        likelihood: (rated && d.likelihood) || "unrated",
+        reach: (rated && d.reach) || "unrated",
+        level: on?.capability.stability ?? capability?.stability ?? null,
+        claim: on?.claim ?? false,
+        kind: d.kind,
+        subjects: d.on,
+        name: d.name,
+        detail: plainText(d.question),
+        href: decisionHref(d),
+        tip: plainText(d.question),
+        text: `${d.name} ${d.id} ${plainText(d.question)} ${onNames(state, d)}`,
+      };
+    })
+    .sort(byRisk);
+}
+
+/* An open decision as a list item: its risk, its name, whether it breaks a claim, its question, and its kind and what it's on, less its group's and `here`. */
+export function decisionItem(state: DocqetState, here?: Doc) {
+  return (r: RiskRow, at: RowContext): ListItem => {
+    const on = r.subjects.filter((ref) => ref !== at.here);
+    return {
+      lead: <RiskLead row={r} />,
+      title: r.name,
+      tip: r.tip,
+      tags: r.claim ? <ClaimTag /> : undefined,
+      body: r.detail,
+      meta: (
+        <>
+          {r.kind === "technical" ? "Technical" : "Product"}
+          {onShown(state, on, here).length ? (
+            <>
+              {" · on "}
+              <OnLinks state={state} on={on} here={here} quiet />
+            </>
+          ) : null}
+        </>
+      ),
+    };
+  };
+}
+
+/* How gaps can be ordered, as riskOrders, each group of more than one showing its gaps' risk. */
+export const gapOrders = (state: DocqetState) => riskOrders(state, (rows) => <RiskScore risk={acrossRows(state, rows)} of="this group" />);
+
+/* What's at stake across some rows' gaps, as a group's figure: their scores, riskiest first, the highest, and how many fall in each verdict. */
+function acrossRows(state: DocqetState, rows: RiskRow[]): RiskAcross<Gap> {
+  const byId = new Map(state.gaps.map((g) => [g.id, g]));
+  return summed(
+    rows.flatMap((r) => (r.risk && r.verdict !== "unrated" ? [{ item: byId.get(r.key)!, risk: r.risk, on: r.on, score: r.score, verdict: r.verdict }] : [])),
+  );
 }
