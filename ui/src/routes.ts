@@ -277,7 +277,7 @@ const NOT_THE_APP = /^\/(api|docs)(\/|$)/;
  * Anything else, such as a link to another site or to the API's docs, one
  * meant for a new tab or a modified click, is left to the browser. A link
  * inside `[data-navigate]`, such as the trail's, always moves; one inside
- * `[data-peek]`, the peek itself, peeks from it.
+ * `[data-peek]`, a peek, whose ID it holds, opens the next peek from it.
  */
 export function followLink(e: React.MouseEvent) {
   if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
@@ -289,7 +289,7 @@ export function followLink(e: React.MouseEvent) {
   if (url.origin !== window.location.origin || NOT_THE_APP.test(url.pathname)) return;
   e.preventDefault();
   if (a.closest("[data-navigate]")) navigate(url.pathname + url.search + url.hash);
-  else go(url.pathname + url.search + url.hash, a.closest("[data-peek]") !== null);
+  else go(url.pathname + url.search + url.hash, a.closest("[data-peek]")?.getAttribute("data-peek") ?? null);
 }
 
 /* ——— The peek ——— */
@@ -308,48 +308,121 @@ function peekOfRef(ref: unknown): PeekAt | null {
 }
 
 /*
- * What a doc page's peek shows, the one showing last: the address's `peek`,
- * as `?peek=gap:no-retries`, after those it was reached through from inside
- * the peek, which this entry of the tab's history keeps, so its back button
- * and a reload keep them. None with it closed.
+ * One peek over a doc's page: what it shows, the last of its path, after
+ * the peeks it was opened from, one from another, back to the page, so it
+ * can say how it was reached. `id` tells it apart from the others open,
+ * however they're ordered. `size` is whether it's minimized, folded into the
+ * tray, or maximized, filling the window, as a window is; neither when left
+ * out.
  */
-export function peeksOf(search: string): PeekAt[] {
-  const top = peekOfRef(new URLSearchParams(search).get("peek"));
-  if (!top) return [];
-  const kept = (window.history.state as { peeks?: unknown } | null)?.peeks;
-  const stack = Array.isArray(kept) ? kept.flatMap((ref) => peekOfRef(ref) ?? []) : [];
-  return samePeek(stack.at(-1), top) ? stack : [top];
+export type PeekSize = "min" | "max";
+export type PeekPanel = { id: string; path: PeekAt[]; size?: PeekSize };
+
+/* The most peeks a doc's page holds open at once: opening another closes the one longest unused. */
+export const MOST_PEEKS = 8;
+
+let panelCount = 0;
+const newPanelId = () => `p${Date.now().toString(36)}${(panelCount++).toString(36)}`;
+
+/*
+ * The peeks open over a doc's page, the one in front last: the address's
+ * `peek`s, as `?peek=gap:no-retries&peek=rule:one-booking`, each what one
+ * shows, with the path each was opened through and its size, which this
+ * entry of the tab's history keeps, so a reload keeps them. None with all
+ * of them closed.
+ */
+export function panelsOf(search: string): PeekPanel[] {
+  const tops = new URLSearchParams(search).getAll("peek").flatMap((ref) => peekOfRef(ref) ?? []);
+  const kept = (window.history.state as { panels?: unknown } | null)?.panels;
+  const keptPanels = Array.isArray(kept) ? kept : [];
+  return tops.map((top, i) => {
+    const k = keptPanels[i] as { id?: unknown; path?: unknown; size?: unknown } | undefined;
+    const path = Array.isArray(k?.path) ? k.path.flatMap((ref) => peekOfRef(ref) ?? []) : [];
+    const size = k?.size === "min" || k?.size === "max" ? k.size : undefined;
+    return typeof k?.id === "string" && samePeek(path.at(-1), top) ? { id: k.id, path, size } : { id: `p${i}:${peekRef(top)}`, path: [top] };
+  });
 }
 
 /*
- * Shows these in the peek, the last showing, or closes it with none. Opening
- * it is a step in the tab's history, so back closes it rather than leaving
- * the page; moving within it isn't. Closing it steps back where opening it
- * stepped forward, and otherwise, as when the page was opened peeking, takes
- * it out of the address.
+ * The peeks open over the page, kept current as they open, close, move to
+ * the front and change size, which changes only what the tab's history
+ * keeps, not always the address.
  */
-export function setPeeks(stack: PeekAt[]) {
+export function usePanels(): PeekPanel[] {
+  const { search } = useLocation();
+  const [, setChanges] = useState(0);
+  useEffect(() => {
+    const changed = () => setChanges((n) => n + 1);
+    window.addEventListener("popstate", changed);
+    window.addEventListener(NAVIGATED, changed);
+    return () => {
+      window.removeEventListener("popstate", changed);
+      window.removeEventListener(NAVIGATED, changed);
+    };
+  }, []);
+  return panelsOf(search);
+}
+
+/*
+ * Opens these peeks over the page, the last in front, closing any left out.
+ * Opening the first is a step in the tab's history, so back closes them
+ * rather than leaving the page; opening more, bringing one to the front,
+ * sizing one and closing one aren't. Closing the last steps back where
+ * opening the first stepped forward, and otherwise, as when the page was
+ * opened peeking, takes them out of the address.
+ */
+export function setPanels(panels: PeekPanel[]) {
   const params = new URLSearchParams(window.location.search);
   const kept = (window.history.state ?? {}) as { peeked?: boolean };
   const hash = window.location.hash.slice(1) || undefined;
-  if (!stack.length) {
+  const open = params.has("peek");
+  params.delete("peek");
+  if (!panels.length) {
     if (kept.peeked) return window.history.back();
-    params.delete("peek");
     window.history.replaceState(null, "", withParams(params, hash));
   } else {
-    const open = params.has("peek");
-    params.set("peek", peekRef(stack.at(-1)!));
-    const state = { peeks: stack.map(peekRef), peeked: open ? kept.peeked : true };
+    for (const p of panels) params.append("peek", peekRef(p.path.at(-1)!));
+    const state = { panels: panels.map((p) => ({ id: p.id, path: p.path.map(peekRef), size: p.size })), peeked: open ? kept.peeked : true };
     if (open) window.history.replaceState(state, "", withParams(params, hash));
     else window.history.pushState(state, "", withParams(params, hash));
   }
   window.dispatchEvent(new Event(NAVIGATED));
 }
 
+/* Brings a peek in front of the others, as clicking it does, and sized as given, restoring a minimized one unless told otherwise. */
+export function frontPanel(id: string, size?: PeekSize | null) {
+  const panels = panelsOf(window.location.search);
+  const panel = panels.find((p) => p.id === id);
+  if (!panel) return;
+  const next = size === undefined ? (panel.size === "min" ? undefined : panel.size) : (size ?? undefined);
+  if (panel === panels.at(-1) && next === panel.size) return;
+  setPanels([...panels.filter((p) => p !== panel), { ...panel, size: next }]);
+}
+
+/* Minimizes a peek into the tray, the others staying as they are. */
+export function minimizePanel(id: string) {
+  const panels = panelsOf(window.location.search);
+  const panel = panels.find((p) => p.id === id);
+  if (panel) setPanels([{ ...panel, size: "min" }, ...panels.filter((p) => p !== panel)]);
+}
+
+/*
+ * Opens a peek at the last of `path`, reached through the rest: in front of
+ * the others, or, when one already shows it, brings that one forward,
+ * restored if it was minimized.
+ */
+export function openPeek(path: PeekAt[]) {
+  const at = path.at(-1);
+  if (!at) return;
+  const panels = panelsOf(window.location.search);
+  const showing = panels.find((p) => samePeek(p.path.at(-1), at));
+  if (showing) return setPanels([...panels.filter((p) => p !== showing), { ...showing, size: showing.size === "min" ? undefined : showing.size }]);
+  setPanels([...panels, { id: newPanelId(), path }].slice(-MOST_PEEKS));
+}
+
 /*
  * The doc a link would peek at, or null where it would move: only on a doc's
- * page, and only to another doc, never this page's own, as one of its tabs,
- * nor what the peek already shows.
+ * page, and only to another doc, never this page's own, as one of its tabs.
  */
 function peekTarget(href: string): PeekAt | null {
   const here = routeOf(window.location.pathname, window.location.search);
@@ -357,23 +430,25 @@ function peekTarget(href: string): PeekAt | null {
   const url = new URL(href, window.location.href);
   const to = routeOf(url.pathname, url.search);
   if (to.kind !== "doc" || (to.doc === here.doc && to.id === here.id)) return null;
-  const at = { kind: to.doc, id: to.id };
-  return samePeek(peeksOf(window.location.search).at(-1), at) ? null : at;
+  return { kind: to.doc, id: to.id };
 }
 
 /*
  * Where a link to a doc goes. On a doc's page, it peeks at it, so the page
- * stays as the reader left it and leaving is their choice: from inside the
- * peek, on from what it shows, which its back button returns to, and from
- * anywhere else, afresh. A doc already among those it was reached through
- * cuts back to it. Anywhere else, and to anything that isn't a doc, it moves.
+ * stays as the reader left it and leaving is their choice: a peek of its
+ * own, beside any already open, which, opened from inside a peek, `from`,
+ * keeps the path from the page through that one, to say how it was reached.
+ * A link in a peek to the doc it shows goes to its page. Anywhere else, and
+ * to anything that isn't a doc, it moves.
  */
-export function go(href: string, fromPeek = false) {
+export function go(href: string, from: string | null = null) {
   const at = peekTarget(href);
   if (!at) return navigate(href);
-  const stack = fromPeek ? peeksOf(window.location.search) : [];
-  const back = stack.findIndex((p) => samePeek(p, at));
-  setPeeks(back >= 0 ? stack.slice(0, back + 1) : [...stack, at]);
+  const panel = from ? panelsOf(window.location.search).find((p) => p.id === from) : undefined;
+  if (!panel) return openPeek([at]);
+  if (samePeek(panel.path.at(-1), at)) return navigate(href);
+  const loop = panel.path.findIndex((p) => samePeek(p, at));
+  openPeek(loop >= 0 ? panel.path.slice(0, loop + 1) : [...panel.path, at]);
 }
 
 /* A param in the address, such as a filter. */

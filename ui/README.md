@@ -201,10 +201,18 @@ Decisions can be ordered by the area, feature, initiative or persona each
 is for, under "What it's for" in their Order by menu, so "every open gap,
 per persona" needs no scope at all.
 
-On the map, clicking something opens a small peek beside the canvas: what it
-is, where it stands (its readiness, maturity and exposure side by side),
-three figures, its biggest steps and a link to its page, the same whatever's
-showing. "Color by" chooses what the canvas is colored by, one at a time:
+On the map, clicking something opens a small peek beside the canvas, the
+same whatever's showing. Every peek, there or over a doc's page, reads the
+same way for every kind: who or what it is, and where it sits, such as a
+capability's feature and area, under its name, how it relates, its sentence,
+where it stands (readiness, maturity and exposure side by side, or what says
+most for its kind, such as a gap's risk, whose popover works it out), three
+figures for what it's most related to, each opening its section, then a
+section for each kind of thing it's related to, folding open and shut: the
+first five, what most wants attention first (riskiest gaps and decisions,
+least ready features and capabilities, what doesn't hold yet), then "See
+all" on its page. The first section is open to begin with, and the peek
+remembers which you open and close for each kind. "Color by" chooses what the canvas is colored by, one at a time:
 Readiness (each capability's, feature's and area's readiness, with rows
 tinted by its quarter), Maturity (each capability's level, and each
 feature's and area's maturity, with rows tinted by level) or Exposure (what
@@ -215,16 +223,26 @@ that. A persona's readiness always shows on their card. Where the cards sit
 is this browser's own, for each product.
 
 On a doc's page, the same peek opens for whatever another doc's link names,
-anywhere on the page: in Related, in a tab, in a step or in a popover. It
-floats over the page, at the top right until it's dragged by its header,
-and opens where it was last left. It heads with how what it shows relates
+anywhere on the page: in Related, in a tab, in a step or in a popover. Each
+is a window over the whole app, the bar and side nav included: a title bar
+with its kind, minimize, maximize and close, dragged by
+the bar (double-click maximizes), and a corner to size it from. Several can
+be open, up to eight, each new one a step down and left of the one in front; clicking one
+brings it to the front, and minimized ones wait as tabs along the bottom.
+Each grows out of the link that opened it, settles away as it closes, shrinks
+into the tray and glides to and from filling the window, and doesn't move at
+all for whoever asks their system for less motion.
+It heads with how what it shows relates
 to the page, such as "This capability follows it · not held yet", then
 where it stands: readiness, maturity and exposure for the kinds that have
 them, and what says most for the rest, such as a gap's risk or how many
-capabilities hold a rule. Links in it peek on, and its back button returns.
+capabilities hold a rule. A link on the page opens another; a link in one
+opens another beside it, headed with the path it was reached by, up to the one it came from, such
+as "Deposits › No double booking", and with how it relates to that one. Esc closes the one in front.
 Open page, Ctrl/⌘-click and middle-click go to the page, as does the
-trail. `?peek=<kind>:<id>` in the address keeps it open across a
-reload, and back closes it. On a phone it's a sheet across the bottom.
+trail. A `?peek=<kind>:<id>` for each in the address keeps them open across
+a reload, and back closes them. On a phone only the one in front shows, as
+a sheet across the bottom.
 
 ### Several projects
 

@@ -79,9 +79,7 @@ export default function Peek({
   return (
     <Box component="aside" ref={ref} sx={[panelSx, peekSx]} data-no-pan aria-label={`${s.title}`}>
       <PeekHead
-        state={state}
         at={at}
-        summary={s}
         after={
           <Box component="button" type="button" sx={[headButtonSx, { mr: -1 }]} onClick={onClose} aria-label="Close">
             <CloseRoundedIcon sx={{ fontSize: 18 }} />

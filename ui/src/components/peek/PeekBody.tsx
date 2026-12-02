@@ -1,9 +1,10 @@
 // docqet:implements capability:peek-at-a-related-doc capability:view-the-map
-import type { ReactNode } from "react";
+import { useId, useRef, useState, type ReactNode } from "react";
 import Box from "@mui/material/Box";
 import type { Theme } from "@mui/material/styles";
 import type { SystemStyleObject } from "@mui/system";
 import ArrowForwardRoundedIcon from "@mui/icons-material/ArrowForwardRounded";
+import ExpandMoreRoundedIcon from "@mui/icons-material/ExpandMoreRounded";
 import LinkRoundedIcon from "@mui/icons-material/LinkRounded";
 import { DocLink, KindIcon } from "../indexParts";
 import { InlineMarkdown, plainText } from "../markdown/Markdown";
@@ -15,30 +16,30 @@ import { StabilityTrack } from "../stability/StabilityTrack";
 import { DRAFT, STABILITY, levelColor, type StabilityMarkLevel } from "../stability/stability";
 import { DetailsPopover } from "../popovers/DetailsPopover";
 import { StabilityDetails } from "../popovers/StabilityDetails";
-import { STEPS_TAB, StepRows, stepCount } from "../steps/Steps";
+import { StepRows } from "../steps/Steps";
 import { Term } from "../term/Term";
 import { docHref, type PeekAt } from "../../routes";
 import { find, isExposed, type DocqetState } from "../../state";
 import { COLORINGS, type Coloring } from "../../pages/map/components/coloring";
-import { PEEK_KINDS, peekDoc, relationTo, type PeekCell, type PeekList, type Summary } from "./summary";
+import { PEEK_KINDS, peekDoc, relationTo, type PeekCell, type PeekSection, type Summary } from "./summary";
 
 /*
  * The peek's content, the same wherever it opens, on the map, a doc's map or
- * over a doc's page: a glance at what something is, how it relates to the
- * page, where it stands, and what's next, never all of it. Its header and
- * its way out are its frame's. Everything in it that leads to the doc's own
- * page, such as a figure, is marked `data-navigate`, so it goes there; any
- * other doc it names is a link the frame can peek at.
+ * over a doc's page: a glance at what something is, how it relates, and
+ * where it stands, then what it's related to, a section for each kind,
+ * never all of it. Its header and its way out are its frame's. What leads
+ * to the doc's own page, such as "See all", is marked `data-navigate`, so it
+ * goes there; any other doc it names is a link the frame can peek at.
  */
 
-/* How many of a persona's problems, of anything's steps or gaps, and of what it's related to, the peek lists before linking to the rest on its page. */
-const PEEK_PROBLEMS = 4;
-const PEEK_STEPS = 3;
-const PEEK_GAPS = 3;
-const PEEK_RELATED = 5;
+/* How many of a section the peek lists before linking to the rest on its page. */
+const PEEK_ROWS = 5;
 
-/* A doc's name as a list in the peek shows it: plain, and a persona's without their role. */
-function nameOf(state: DocqetState, at: PeekAt): string {
+/* Which sections are open for each kind, kept while the app is open, so the next peek at that kind opens the same. Before any's been opened or closed, the first is. */
+const opened = new Map<PeekAt["kind"], string[]>();
+
+/* A doc's name as the peek lists it: plain, and a persona's without their role. */
+export function nameOf(state: DocqetState, at: PeekAt): string {
   if (at.kind === "persona") {
     const p = find(state.personas, at.id);
     if (p) return personaNameAndRole(p).name;
@@ -48,28 +49,16 @@ function nameOf(state: DocqetState, at: PeekAt): string {
 }
 
 /*
- * The top of the peek: its kind, where it sits, as links, and whatever its
- * frame puts either side, such as a back button and its close button.
+ * The top of the peek: its kind, and whatever its frame puts either side,
+ * such as its window's controls. Where it sits is under its name, so the
+ * header is never mistaken for a trail.
  */
-export function PeekHead({ state, at, summary, before, after }: { state: DocqetState; at: PeekAt; summary: Summary; before?: ReactNode; after?: ReactNode }) {
+export function PeekHead({ at, before, after }: { at: PeekAt; before?: ReactNode; after?: ReactNode }) {
   return (
     <Box component="header" sx={{ display: "flex", alignItems: "center", gap: 0.75, minWidth: 0, fontSize: 12.5, fontWeight: 600, color: "text.secondary" }}>
       {before}
       <KindIcon kind={at.kind} size={15} />
       <Term id={PEEK_KINDS[at.kind].term}>{PEEK_KINDS[at.kind].one}</Term>
-      {summary.where?.length ? (
-        <Box component="span" sx={{ display: "inline-flex", alignItems: "center", gap: 0.5, minWidth: 0, color: "text.disabled", fontWeight: 500 }}>
-          in
-          {summary.where.map((w, i) => (
-            <Box component="span" key={`${w.kind}:${w.id}`} sx={{ display: "inline-flex", alignItems: "center", gap: 0.5, minWidth: 0 }}>
-              {i ? "›" : null}
-              <Box component="a" href={docHref(w.kind, w.id)} sx={whereSx}>
-                {nameOf(state, w)}
-              </Box>
-            </Box>
-          ))}
-        </Box>
-      ) : null}
       <Box sx={{ flex: 1 }} />
       {after}
     </Box>
@@ -77,34 +66,55 @@ export function PeekHead({ state, at, summary, before, after }: { state: DocqetS
 }
 
 /*
- * Everything under the header: its name; how it relates to `here`, the
- * page it's peeked from, if they're related directly; where it stands,
- * readiness, maturity and exposure for the kinds that have them, the map's
- * coloring picked out where `coloring` is given, and otherwise what says
- * most for its kind, such as a gap's risk; its sentence; its figures and
- * facts; what it's related to that says most about it; a persona's
- * problems; and its biggest steps, or the riskiest gaps for a kind
- * without steps.
+ * Everything under the header, in the same order for every kind: who or
+ * what it is; how it relates to `here`, the page or the peek it was opened
+ * from; its sentence, always, and anything short it says beside it; where
+ * it stands, readiness, maturity and exposure for the kinds that have them,
+ * the map's coloring picked out where `coloring` is given, and otherwise
+ * what says most for its kind, such as a gap's risk; three figures for what
+ * it's most related to, each opening its section; then a section for each
+ * kind of thing it's related to, folding open and shut, the first few of
+ * each, most wanting attention first, and the way to all of them on its
+ * page.
  */
 export function PeekBody({
   state,
   at,
   summary: s,
   here,
+  hereName,
   coloring,
 }: {
   state: DocqetState;
   at: PeekAt;
   summary: Summary;
+  /* What it relates to: the page it's peeked from, or the peek it was opened from, named by `hereName`. */
   here?: PeekAt;
+  hereName?: string;
   coloring?: { value: Coloring; onChange: (coloring: Coloring) => void };
 }) {
   const doc = peekDoc(state, at);
   const page = (tab?: string) => docHref(at.kind, at.id, tab);
-  const relation = here ? relationTo(state, here, at) : null;
+  const relation = here ? relationTo(state, here, at, hereName) : null;
   const readiness = s.readiness;
-  const problems = s.problems ?? [];
   const description = s.description ?? (doc?.description ? <InlineMarkdown text={doc.description} /> : null);
+  const sectionsBox = useRef<HTMLDivElement>(null);
+  const [open, setOpen] = useState<string[]>(() => opened.get(at.kind) ?? (s.sections[0] ? [s.sections[0].id] : []));
+  const remember = (next: string[]) => {
+    opened.set(at.kind, next);
+    setOpen(next);
+  };
+  const toggle = (id: string) => remember(open.includes(id) ? open.filter((x) => x !== id) : [...open, id]);
+  /* A figure opens its section and brings it into view. */
+  const reveal = (id: string) => {
+    if (!open.includes(id)) remember([...open, id]);
+    requestAnimationFrame(() =>
+      sectionsBox.current
+        ?.querySelector(`[data-section="${CSS.escape(id)}"]`)
+        ?.scrollIntoView({ block: "nearest", behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }),
+    );
+  };
+  const has = (id: string | undefined) => !!id && s.sections.some((x) => x.id === id);
 
   return (
     <>
@@ -115,6 +125,19 @@ export function PeekBody({
             {typeof s.name === "string" && (at.kind === "gap" || at.kind === "tradeoff" || at.kind === "decision") ? <InlineMarkdown text={s.name} /> : s.name}
           </Box>
           {s.role ? <Box sx={{ mt: "2px", fontSize: 13, color: "text.secondary" }}>{s.role}</Box> : null}
+          {s.where?.length ? (
+            <Box sx={{ mt: "2px", fontSize: 13, color: "text.secondary" }}>
+              {at.kind === "component" ? "Within " : "In "}
+              {[...s.where].reverse().map((w, i) => (
+                <Box component="span" key={`${w.kind}:${w.id}`}>
+                  {i ? " · " : null}
+                  <Box component="a" href={docHref(w.kind, w.id)} sx={whereSx}>
+                    {nameOf(state, w)}
+                  </Box>
+                </Box>
+              ))}
+            </Box>
+          ) : null}
         </div>
       </Box>
 
@@ -134,52 +157,9 @@ export function PeekBody({
         </Box>
       ) : null}
 
-      {readiness ? (
-        <Standing
-          coloring={coloring}
-          labels={at.kind === "capability" ? { stability: "Stability" } : undefined}
-          marks={{
-            readiness: <ReadinessMark readiness={readiness} of={`Readiness ${at.kind === "persona" ? "for" : "of"} ${s.title}`} inButton={!!coloring} />,
-            stability: at.kind === "capability" ? <LevelStanding level={find(state.capabilities, at.id)?.stability ?? DRAFT.id} of={s.title} /> : s.mark,
-            risk: isExposed(readiness.exposure, readiness.gaps, readiness.decisions) ? (
-              <ExposureMark exposure={readiness.exposure} risk={readiness.gaps} decisions={readiness.decisions} of={s.title} named inButton={!!coloring} />
-            ) : (
-              <Box component="span" sx={{ color: "text.disabled" }}>
-                {readiness.percent === null ? "Nothing started" : "Not exposed"}
-              </Box>
-            ),
-          }}
-        />
-      ) : s.standing ? (
-        <Cells cells={s.standing} />
-      ) : null}
-
-      {description ? (
-        <Box component="p" sx={{ color: "text.secondary", lineHeight: 1.5 }}>
-          {description}
-        </Box>
-      ) : null}
-
-      {s.figures.length ? (
-        <Box sx={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 0.75 }}>
-          {s.figures.map((f) => (
-            <Box
-              key={f.label}
-              component={f.tab ? "a" : "div"}
-              data-navigate={f.tab ? true : undefined}
-              href={f.tab ? page(f.tab) : undefined}
-              sx={[figureSx, f.tab ? figureLinkSx : null]}
-            >
-              <Box component="span" sx={{ fontSize: 18, fontWeight: 700, fontVariantNumeric: "tabular-nums", lineHeight: 1.2 }}>
-                {f.value}
-              </Box>
-              <Box component="span" sx={{ fontSize: 11.5, lineHeight: 1.3, color: "text.secondary" }}>
-                {f.label}
-              </Box>
-            </Box>
-          ))}
-        </Box>
-      ) : null}
+      <Box component="p" sx={{ color: description ? "text.secondary" : "text.disabled", lineHeight: 1.5 }}>
+        {description ?? "No description yet."}
+      </Box>
 
       {s.facts?.length ? (
         <Box component="dl" sx={{ display: "grid", gap: 0.75, m: 0 }}>
@@ -196,107 +176,228 @@ export function PeekBody({
         </Box>
       ) : null}
 
-      {s.lists?.map((l) => (l.items.length ? <Related key={l.label} state={state} list={l} page={page} /> : null))}
-
-      {problems.length ? (
-        <section>
-          <Box component="h3" sx={{ mb: 0.25, typography: "overline", color: "text.disabled" }}>
-            Their <Term id="problem">problems</Term>
-          </Box>
-          <Box sx={{ "& > ul": { mb: 0 } }}>
-            <ProblemRows problems={problems.slice(0, PEEK_PROBLEMS)} bare />
-          </Box>
-          {problems.length > PEEK_PROBLEMS ? (
-            <Box component="a" data-navigate sx={[linkSx, { display: "inline-block", mt: 0.75, fontSize: 12.5 }]} href={page("problems")}>
-              All {problems.length} problems
-            </Box>
-          ) : null}
-        </section>
-      ) : null}
-
       {readiness ? (
-        <section>
-          <Box component="h3" sx={{ mb: 0.25, typography: "overline", color: "text.disabled" }}>
-            Biggest <Term id="step">steps</Term>
-          </Box>
-          <StepRows state={state} readiness={readiness} forRef={`${at.kind}:${at.id}`} here={doc} limit={PEEK_STEPS} />
-          {stepCount(readiness) > PEEK_STEPS ? (
-            <Box component="a" data-navigate sx={[linkSx, { display: "inline-block", mt: 0.75, fontSize: 12.5 }]} href={page(STEPS_TAB)}>
-              See all steps
-            </Box>
-          ) : null}
-        </section>
+        <Standing
+          coloring={coloring}
+          labels={at.kind === "capability" ? { stability: "Stability" } : undefined}
+          marks={{
+            readiness: <ReadinessMark readiness={readiness} of={`Readiness ${at.kind === "persona" ? "for" : "of"} ${s.title}`} inButton={!!coloring} />,
+            stability: at.kind === "capability" ? <LevelStanding level={find(state.capabilities, at.id)?.stability ?? DRAFT.id} of={s.title} /> : s.mark,
+            risk: isExposed(readiness.exposure, readiness.gaps, readiness.decisions) ? (
+              <ExposureMark exposure={readiness.exposure} risk={readiness.gaps} decisions={readiness.decisions} of={s.title} named inButton={!!coloring} />
+            ) : (
+              <Box component="span" sx={{ color: "text.disabled" }}>
+                {readiness.percent === null ? "Nothing started" : "Not exposed"}
+              </Box>
+            ),
+          }}
+        />
+      ) : s.status?.length ? (
+        <Cells cells={s.status} />
       ) : null}
 
-      {s.risk ? <Riskiest risk={s.risk} of={s.title} page={page} /> : null}
+      {s.cards.length ? (
+        <Box sx={{ display: "grid", gridTemplateColumns: `repeat(${s.cards.length}, 1fr)`, gap: 0.75 }}>
+          {s.cards.map((c) => {
+            const opens = has(c.section);
+            const inside = (
+              <>
+                <Box component="span" sx={{ fontSize: 18, fontWeight: 700, fontVariantNumeric: "tabular-nums", lineHeight: 1.2 }}>
+                  {c.value}
+                </Box>
+                <Box component="span" sx={{ fontSize: 11.5, lineHeight: 1.3, color: "text.secondary" }}>
+                  {c.label}
+                </Box>
+              </>
+            );
+            return opens ? (
+              <Box
+                key={c.label}
+                component="button"
+                type="button"
+                sx={[figureSx, figureButtonSx]}
+                onClick={() => reveal(c.section!)}
+                aria-label={`${c.label}: ${c.value}, show them`}
+              >
+                {inside}
+              </Box>
+            ) : (
+              <Box key={c.label} sx={figureSx}>
+                {inside}
+              </Box>
+            );
+          })}
+        </Box>
+      ) : null}
+
+      {s.sections.length ? (
+        <Box ref={sectionsBox} sx={{ display: "flex", flexDirection: "column", borderTop: 1, borderColor: "divider" }}>
+          {s.sections.map((x) => (
+            <Fold key={x.id} section={x} open={open.includes(x.id)} onToggle={() => toggle(x.id)}>
+              <SectionList state={state} at={at} section={x} title={s.title} page={page} />
+            </Fold>
+          ))}
+        </Box>
+      ) : null}
     </>
   );
 }
 
-/* What it's related to, of one kind: how many, the first few as links, and the way to the rest on its page. */
-function Related({ state, list, page }: { state: DocqetState; list: PeekList; page: (tab?: string) => string }) {
-  const more = list.items.length - PEEK_RELATED;
+/* One section, folding open and shut from its heading, which says how many it holds. */
+function Fold({ section, open, onToggle, children }: { section: PeekSection; open: boolean; onToggle: () => void; children: ReactNode }) {
+  const id = useId();
   return (
-    <section>
-      <Box component="h3" sx={{ mb: 0.5, typography: "overline", color: "text.disabled" }}>
-        {list.term ? <Term id={list.term}>{list.label}</Term> : list.label} · {list.items.length}
-      </Box>
-      <Box component="ul" sx={{ display: "flex", flexDirection: "column", gap: 0.5 }}>
-        {list.items.slice(0, PEEK_RELATED).map((item) => (
-          <li key={`${item.kind}:${item.id}`}>
-            <DocLink kind={item.kind} id={item.id} name={nameOf(state, item)} sx={{ fontSize: 13, maxWidth: "100%" }} />
-          </li>
-        ))}
-      </Box>
-      {more > 0 ? (
-        list.tab ? (
-          <Box component="a" data-navigate href={page(list.tab)} sx={[linkSx, { display: "inline-block", mt: 0.5, fontSize: 12.5 }]}>
-            and {more} more on its page
+    <Box component="section" data-section={section.id} sx={{ borderBottom: 1, borderColor: "divider" }}>
+      <Box component="h3" sx={{ m: 0 }}>
+        <Box component="button" type="button" aria-expanded={open} aria-controls={id} onClick={onToggle} sx={foldButtonSx}>
+          <ExpandMoreRoundedIcon sx={{ fontSize: 18, color: "text.disabled", transition: "transform 150ms", transform: open ? "none" : "rotate(-90deg)" }} />
+          <Box component="span" sx={{ flex: 1, minWidth: 0, textAlign: "left" }}>
+            {section.label}
           </Box>
-        ) : (
-          <Box sx={{ mt: 0.5, fontSize: 12.5, color: "text.secondary" }}>and {more} more on its page</Box>
-        )
+          <Box component="span" sx={{ color: "text.disabled", fontVariantNumeric: "tabular-nums" }}>
+            {section.count}
+          </Box>
+        </Box>
+      </Box>
+      {open ? (
+        <Box id={id} sx={{ pb: 1.25 }}>
+          {children}
+        </Box>
       ) : null}
-    </section>
+    </Box>
   );
 }
 
-/* The riskiest few of the gaps that bear on it, each opening its own peek, with their spread, and the way to them all on its page. */
-function Riskiest({ risk, of, page }: { risk: NonNullable<Summary["risk"]>; of: string; page: (tab?: string) => string }) {
-  const riskiest = risk.across.items.slice(0, PEEK_GAPS);
-  if (!riskiest.length) return null;
-  return (
-    <section>
-      <Box component="h3" sx={{ display: "flex", alignItems: "center", gap: 0.75, mb: 0.75, typography: "overline", color: "text.disabled" }}>
-        Riskiest <Term id="gap">gaps</Term>
-        <Box component="span" sx={{ display: "inline-flex", letterSpacing: 0, textTransform: "none" }}>
-          <RiskScore risk={risk.across} of={of} />
+/* What a section lists, the first few, then the way to all of them on its page. */
+function SectionList({
+  state,
+  at,
+  section: x,
+  title,
+  page,
+}: {
+  state: DocqetState;
+  at: PeekAt;
+  section: PeekSection;
+  title: string;
+  page: (tab?: string) => string;
+}) {
+  const more = x.count - PEEK_ROWS;
+  const all =
+    more > 0 ? (
+      <Box component="a" data-navigate href={page(x.tab)} sx={[linkSx, { display: "inline-block", mt: 0.75, fontSize: 12.5 }]}>
+        See all {x.count}
+      </Box>
+    ) : null;
+
+  if (x.steps) return <StepRows state={state} readiness={x.steps} forRef={`${at.kind}:${at.id}`} here={peekDoc(state, at)} limit={PEEK_ROWS} />;
+  if (x.problems)
+    return (
+      <>
+        <Box sx={{ "& > ul": { mb: 0 } }}>
+          <ProblemRows problems={x.problems.slice(0, PEEK_ROWS)} bare />
         </Box>
-      </Box>
-      <Box component="ul" sx={{ display: "flex", flexDirection: "column" }}>
-        {riskiest.map(({ item: g, risk: r, on }) => (
-          <li key={g.id}>
-            <Box component="a" sx={gapSx} href={docHref("gap", g.id)}>
-              {/* Each gap's risk the same width, so the names line up. */}
-              <Box component="span" sx={{ flex: "none", display: "flex", alignItems: "center", minWidth: 46, height: 19 }}>
-                <GapRiskMark risk={r} on={on} inButton />
+        {all}
+      </>
+    );
+  if (x.gaps)
+    return (
+      <>
+        <Box sx={{ display: "flex", alignItems: "center", gap: 0.75, mb: 0.5, fontSize: 12, color: "text.secondary" }}>
+          Riskiest first
+          <RiskScore risk={x.gaps} of={title} />
+        </Box>
+        <Box component="ul" sx={{ display: "flex", flexDirection: "column" }}>
+          {x.gaps.items.slice(0, PEEK_ROWS).map(({ item: g, risk: r, on }) => (
+            <li key={g.id}>
+              <Box component="a" sx={riskRowSx} href={docHref("gap", g.id)}>
+                <Box component="span" sx={riskMarkSx}>
+                  <GapRiskMark risk={r} on={on} inButton />
+                </Box>
+                <Box component="span" sx={clampSx}>
+                  <InlineMarkdown text={g.name} />
+                </Box>
               </Box>
-              <Box
-                component="span"
-                sx={{ fontSize: 13, lineHeight: 1.45, display: "-webkit-box", WebkitBoxOrient: "vertical", WebkitLineClamp: 2, overflow: "hidden" }}
-              >
-                <InlineMarkdown text={g.name} />
+            </li>
+          ))}
+        </Box>
+        {all}
+      </>
+    );
+  if (x.decisions)
+    return (
+      <>
+        <Box component="ul" sx={{ display: "flex", flexDirection: "column" }}>
+          {x.decisions.slice(0, PEEK_ROWS).map((d) => (
+            <li key={d.id}>
+              <Box component="a" sx={riskRowSx} href={docHref("decision", d.id)}>
+                <Box component="span" sx={riskMarkSx}>
+                  {d.risk ? (
+                    <GapRiskMark risk={d.risk} on={d.risk.on[0] ?? null} inButton />
+                  ) : (
+                    <Box component="span" sx={{ fontSize: 12, color: "text.disabled" }}>
+                      Unrated
+                    </Box>
+                  )}
+                </Box>
+                <Box component="span" sx={clampSx}>
+                  <InlineMarkdown text={d.name} />
+                </Box>
               </Box>
+            </li>
+          ))}
+        </Box>
+        {all}
+      </>
+    );
+  if (x.places)
+    return (
+      <>
+        <Box component="ul" sx={{ display: "flex", flexDirection: "column", gap: 0.5 }}>
+          {x.places.slice(0, PEEK_ROWS).map((p) => (
+            <Box
+              component="li"
+              key={`${p.project ?? ""}:${p.file}:${p.line}`}
+              sx={{ fontFamily: "monospace", fontSize: 12, color: "text.secondary", overflowWrap: "anywhere" }}
+            >
+              {p.file}:{p.line}
             </Box>
-          </li>
-        ))}
-      </Box>
-      {risk.across.items.length > riskiest.length ? (
-        <Box component="a" data-navigate sx={[linkSx, { display: "inline-block", mt: 0.5, fontSize: 12.5 }]} href={page(risk.tab)}>
-          All {risk.across.items.length} gaps
+          ))}
+        </Box>
+        {all}
+      </>
+    );
+  return (
+    <>
+      {x.rows?.length ? (
+        <Box component="ul" sx={{ display: "flex", flexDirection: "column", gap: 0.75 }}>
+          {x.rows.slice(0, PEEK_ROWS).map((r) => (
+            <li key={`${r.at.kind}:${r.at.id}`}>
+              <Box sx={{ display: "flex", alignItems: "center", gap: 1, minWidth: 0 }}>
+                <DocLink kind={r.at.kind} id={r.at.id} name={nameOf(state, r.at)} sx={{ fontSize: 13, flex: "0 1 auto" }} />
+                <Box sx={{ flex: 1 }} />
+                {r.after}
+              </Box>
+              {r.note ? (
+                <Box sx={{ mt: "2px", pl: "22px", fontSize: 12, lineHeight: 1.4, color: "text.secondary" }}>
+                  <InlineMarkdown text={r.note} />
+                </Box>
+              ) : null}
+            </li>
+          ))}
         </Box>
       ) : null}
-    </section>
+      {x.lines?.length ? (
+        <Box component="ul" sx={{ display: "flex", flexDirection: "column", gap: 0.5, mt: x.rows?.length ? 0.75 : 0 }}>
+          {x.lines.slice(0, PEEK_ROWS).map((l) => (
+            <Box component="li" key={l} sx={{ fontSize: 13, lineHeight: 1.45 }}>
+              <InlineMarkdown text={l} />
+            </Box>
+          ))}
+        </Box>
+      ) : null}
+      {all}
+    </>
   );
 }
 
@@ -367,7 +468,7 @@ function Standing({
 /* Where it stands, for a kind without readiness, laid out as readiness is. */
 function Cells({ cells }: { cells: PeekCell[] }) {
   return (
-    <Box role="group" aria-label="Where it stands" sx={cellsSx}>
+    <Box role="group" aria-label="Where it stands" sx={[cellsSx, { gridTemplateColumns: `repeat(${cells.length}, minmax(min-content, 1fr))` }]}>
       {cells.map((c) => (
         <Box key={c.label} sx={cellSx}>
           <Box component="span" sx={cellLabelSx}>
@@ -487,16 +588,11 @@ export const linkSx: SystemStyleObject<Theme> = {
   "&:hover": { textDecorationColor: "currentColor" },
 };
 
-/* What it sits in, in the header: faint, lit on hover, cut short when long. */
+/* What it sits in, under its name: quiet, lit on hover. */
 const whereSx: SystemStyleObject<Theme> = {
-  minWidth: 0,
-  maxWidth: 140,
-  overflow: "hidden",
-  textOverflow: "ellipsis",
-  whiteSpace: "nowrap",
-  color: "text.secondary",
+  color: "inherit",
   textDecoration: "none",
-  "&:hover": { color: "primary.main" },
+  "&:hover": { color: "primary.main", textDecoration: "underline" },
 };
 
 /* One of the three figures. */
@@ -512,20 +608,55 @@ const figureSx: SystemStyleObject<Theme> = {
   textDecoration: "none",
 };
 
-/* A figure that links to where its page lists them. */
-const figureLinkSx: SystemStyleObject<Theme> = { "&:hover": { borderColor: "primary.main", bgcolor: "surface.accentSoft" } };
+/* A figure that opens its section. */
+const figureButtonSx: SystemStyleObject<Theme> = {
+  font: "inherit",
+  textAlign: "left",
+  bgcolor: "transparent",
+  cursor: "pointer",
+  "&:hover": { borderColor: "primary.main", bgcolor: "surface.accentSoft" },
+};
 
-/* A gap's row, lit while hovered, reaching into the panel's padding. */
-const gapSx: SystemStyleObject<Theme> = {
+/* A section's heading: the whole width opens and shuts it. */
+const foldButtonSx: SystemStyleObject<Theme> = {
+  display: "flex",
+  alignItems: "center",
+  gap: 0.75,
+  width: "100%",
+  py: 1,
+  px: 0,
+  font: "inherit",
+  typography: "overline",
+  color: "text.secondary",
+  bgcolor: "transparent",
+  border: 0,
+  cursor: "pointer",
+  "&:hover": { color: "text.primary" },
+};
+
+/* A gap's or decision's row, its risk first, lit while hovered, reaching into the panel's padding. */
+const riskRowSx: SystemStyleObject<Theme> = {
   display: "flex",
   alignItems: "flex-start",
   gap: 1.25,
-  p: "7px 8px",
+  p: "6px 8px",
   mx: -1,
   borderRadius: "6px",
   color: "inherit",
   textDecoration: "none",
   "&:hover": { bgcolor: (t) => `color-mix(in srgb, ${t.vars.palette.text.primary} 4%, transparent)` },
+};
+
+/* Each risk the same width, so the names line up. */
+const riskMarkSx: SystemStyleObject<Theme> = { flex: "none", display: "flex", alignItems: "center", minWidth: 52, height: 19 };
+
+const clampSx: SystemStyleObject<Theme> = {
+  fontSize: 13,
+  lineHeight: 1.45,
+  display: "-webkit-box",
+  WebkitBoxOrient: "vertical",
+  WebkitLineClamp: 2,
+  overflow: "hidden",
 };
 
 /* The way to its page, the panel's one filled button. */

@@ -76,7 +76,7 @@ export function rowLink(href: string) {
     if (hit && e.currentTarget.contains(hit)) return;
     if (window.getSelection()?.toString()) return;
     if (newTab) window.open(href, "_blank", "noopener");
-    else go(href, e.currentTarget.closest("[data-peek]") !== null);
+    else go(href, e.currentTarget.closest("[data-peek]")?.getAttribute("data-peek") ?? null);
   };
   return {
     onClick: (e: MouseEvent<HTMLElement>) => {

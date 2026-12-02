@@ -53,15 +53,21 @@ Every view works the same way, so these hold across all its parts:
   under `/api` with the UI's page, so the UI is served at the root of its
   server.
 - **A doc's page peeks before it moves.** On a doc's page, a link to any
-  other doc, wherever it is on the page, opens a peek at it, a panel
-  floating over the page that can be dragged anywhere in the view, rather
-  than leaving: `src/components/peek/`. The shell's one link handler,
-  `followLink`, and `go` in `src/routes.ts` decide it, so every link and
-  row does it with nothing of its own. The peek is `?peek=<kind>:<id>` in
-  the address, and opening it is a step in the tab's history, so back closes
-  it; what it was reached through from inside it is kept with that entry,
-  for its back button. Its Open page and the trail are marked
+  other doc, wherever it is on the page, opens a peek at it rather than
+  leaving: `src/components/peek/`. Each peek is a window fixed over the
+  whole app, bar and side nav included, with a title bar to drag it by,
+  minimize (to a tray along the bottom), maximize and close, and a corner
+  to size it from. Several can be open, eight at most, each opening clear of
+  the others: a link on the page opens another, and a link in one opens
+  another beside it, which shows the path it was reached by and how it
+  relates to the one it came from. The shell's one link
+  handler, `followLink`, and `go` in `src/routes.ts` decide it, so every
+  link and row does it with nothing of its own. Each open peek is a
+  `?peek=<kind>:<id>` in the address, in stacking order, and opening the
+  first is a step in the tab's history, so back closes them; the path each was
+  reached by, and whether it's minimized or maximized,
+  is kept with that entry. Its Open page and the trail are marked
   `data-navigate`, and always move. Lists, the map and every other view
-  still move.
+  still move, and the map's peek is docked, one at a time.
 - **Each view answers a question.** A view's parts are the components within
   this one, each saying the question it answers.
