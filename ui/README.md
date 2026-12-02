@@ -299,7 +299,8 @@ wrote. On its page both are its first tab, About, since they're the doc
 itself, and the tab is there even when it has neither, saying so.
 
 Each of Docqet's words, where it labels something, opens what it means on
-hover. Each stability level, maturity, readiness and impact opens a popover
+hover, with the mark of what it names, such as a problem's, before its
+name, wherever that has one. Each stability level, maturity, readiness and impact opens a popover
 saying what it means for that thing. In lists, a capability's stability is
 just its mark.
 
