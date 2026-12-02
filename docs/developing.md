@@ -54,8 +54,8 @@ curl localhost:8080/api/v1/products/docqet/status   # its figures, as the API se
 
 To see a change that spans the command, the server and the API, uncommitted
 and all, `make reload` rebuilds Docker's server from this checkout, sends it
-every commit of Docqet's again, indexed by this code, then sends the working
-tree in place of HEAD's state, and loads the examples as `make examples`
+HEAD's commit again, indexed by this code, then sends the working tree in
+place of HEAD's state, and loads the examples as `make examples`
 does. It never commits, and it's only for a local server: on a shared one,
 the working tree would read as if it were committed.
 

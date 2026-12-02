@@ -65,13 +65,11 @@ DOCKER_SERVER ?= http://localhost:8090
 # HEAD's parents and time. HEAD is read once for that, and apply
 # runs again first, so a commit made while the stack rebuilds is sent too.
 # The examples are loaded last, as make examples loads them. Needs jq.
-reload: ## Rebuild the Docker stack from this code, send it Docqet's history again, show the working tree as HEAD, and load the examples
+reload: ## Rebuild the Docker stack from this code, send it HEAD again, show the working tree as HEAD, and load the examples
 	docker compose up -d --build
 	@until curl -sf -o /dev/null $(DOCKER_SERVER)/api/v1/readyz; do sleep 1; done
-	DOCQET_SERVER=$(DOCKER_SERVER) go run ./cmd/docqet apply --replace \
-		--from $$(git log --diff-filter=A --format=%H --reverse -- docqet.yaml | head -1)
+	DOCQET_SERVER=$(DOCKER_SERVER) go run ./cmd/docqet apply --replace --from HEAD
 	@sha=$$(git rev-parse HEAD); url=$(DOCKER_SERVER)/api/v1/projects/docqet/commits/$$sha; \
-	DOCQET_SERVER=$(DOCKER_SERVER) go run ./cmd/docqet apply || exit 1; \
 	c=$$(curl -sf $$url) || { echo "Docker's server doesn't have HEAD, $$sha: make reload again" >&2; exit 1; }; \
 	go run ./cmd/docqet index --stdout | \
 		jq -c --argjson c "$$c" \
