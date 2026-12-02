@@ -7,7 +7,6 @@ description: >-
   for them, and keep what they own.
 stability: prototype
 within: feature:working-together
-solves: [problem:dependent-on-the-builder]
 included-in: [initiative:operations-and-ownership]
 ---
 

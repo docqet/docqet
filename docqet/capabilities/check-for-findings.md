@@ -8,7 +8,6 @@ description: >-
 stability: prototype
 within: feature:findings
 included-in: [initiative:mvp]
-solves: [problem:docs-drift-from-code]
 follows:
   - rule:docs-with-findings-still-index
   - rule:no-evidence-isnt-a-finding

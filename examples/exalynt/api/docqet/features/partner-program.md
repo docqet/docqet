@@ -6,6 +6,15 @@ description: >-
   Bringing Exalynt clients through partners, and paying partners for the
   clients they bring.
 within: area:partnerships
+solves:
+  - problem: problem:introductions-take-effort
+    through: [capability:client-invitations, capability:partner-home, capability:partnerships]
+  - problem: problem:engineering-starts-slowly
+    through: [capability:client-invitations, capability:partnerships]
+  - problem: problem:partner-earnings-opaque
+    through: [capability:partner-clients, capability:partner-earnings, capability:partner-home, capability:partner-payout-accounts, capability:partner-payouts, capability:partnerships]
+  - problem: problem:agreed-terms-applied-by-hand
+    through: [capability:partnerships]
 ---
 
 ## Enrolling a partner

@@ -13,7 +13,7 @@ uses: [concept:persona, concept:problem, concept:initiative]
 ---
 
 A capability stays when it solves a problem one of the personas chosen
-has. The problems that stay are only theirs, and the personas only those
+has, through a feature that solves it. The problems that stay are only theirs, and the personas only those
 chosen, even one nothing serves yet, unless an initiative, areas or
 features chosen with them leave them out. How it's built, what was chosen
 on purpose and what's wrong in the docs narrow as they do by area.

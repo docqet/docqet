@@ -886,17 +886,23 @@ components:
 
     Feature:
       description: >-
-        A feature, with the area it names, the capabilities that name it, by
-        name, and its figures.
+        A feature, with the area it names, the problems it solves, the
+        capabilities that name it, by name, and its figures.
       allOf:
         - $ref: "#/components/schemas/Doc"
         - type: object
-          required: [area, capabilities, tradeoffs, decisions, maturity, readiness, exposure]
+          required: [area, solves, capabilities, tradeoffs, decisions, maturity, readiness, exposure]
           properties:
             area:
               type: string
               nullable: true
               example: guest-stays
+            solves:
+              description: >-
+                The problems it solves, across every project that writes it.
+              type: array
+              items:
+                $ref: "#/components/schemas/Claim"
             capabilities:
               $ref: "#/components/schemas/StringList"
             tradeoffs:
@@ -909,6 +915,29 @@ components:
               $ref: "#/components/schemas/Readiness"
             exposure:
               $ref: "#/components/schemas/Exposure"
+
+    Claim:
+      type: object
+      description: >-
+        A problem a feature solves, with how, and the capabilities the answer
+        relies on, when it's not all of them.
+      required: [problem, how, through]
+      properties:
+        problem:
+          type: string
+          example: full-nights-turn-guests-away
+        how:
+          type: string
+          nullable: true
+          example: >-
+            Clerks waitlist a guest when every room is taken, and book them the
+            first room that frees up.
+        through:
+          description: >-
+            The capabilities in the feature the answer relies on, by ID. None
+            means all of them.
+          allOf:
+            - $ref: "#/components/schemas/StringList"
 
     Level:
       type: object
@@ -989,7 +1018,11 @@ components:
           required: [solves, personas, initiatives, stability, levels, feature, rules, constraints, concepts, gaps, tradeoffs, decisions, builtBy, archetypes, evidence, readiness, exposure, risk, open, ruleStandings, constraintStandings, outcomes]
           properties:
             solves:
-              $ref: "#/components/schemas/StringList"
+              description: >-
+                The problems it solves: those of its feature's claims that
+                rely on it.
+              allOf:
+                - $ref: "#/components/schemas/StringList"
             personas:
               description: Those of the problems it solves.
               allOf:
@@ -1131,14 +1164,29 @@ components:
               $ref: "#/components/schemas/Exposure"
 
     Problem:
-      description: A problem, with the figures of the capabilities that solve it.
+      description: >-
+        A problem, with the features that solve it, and the figures of the
+        capabilities they rely on.
       allOf:
         - $ref: "#/components/schemas/Doc"
         - type: object
-          required: [personas, capabilities, decisions, constraints, maturity, readiness, exposure]
+          required: [personas, features, capabilities, decisions, constraints, maturity, readiness, exposure]
           properties:
             personas:
               $ref: "#/components/schemas/StringList"
+            features:
+              description: The features that solve it, each with how it says it does.
+              type: array
+              items:
+                type: object
+                required: [feature, how]
+                properties:
+                  feature:
+                    type: string
+                    example: reservations
+                  how:
+                    type: string
+                    nullable: true
             capabilities:
               $ref: "#/components/schemas/StringList"
             decisions:
@@ -1724,7 +1772,8 @@ components:
       required: false
       description: >-
         Show only what serves these personas, by ID, comma-separated: the
-        capabilities that solve a problem one of them has, with those
+        capabilities that solve a problem one of them has, through the
+        features that solve it, with those
         personas and their problems. With any other narrowing, only what's
         in all of them.
       schema:

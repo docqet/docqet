@@ -43,8 +43,9 @@ func Index(project fs.FS) (*state.State, error)
 - **Reverse links.** A draft claims nothing, so it's left out of the
   capabilities that follow a rule or use a concept, though it still counts
   for its problems, personas and initiatives, and as following a rule for
-  `unlinked-rule`. A capability's personas are those of the problems it
-  solves. A mechanism's capabilities are every capability the project
+  `unlinked-rule`. A capability solves the problems of its feature's
+  claims that rely on it, worked out before anything else that needs them,
+  and its personas are those of the problems it solves. A mechanism's capabilities are every capability the project
   declares but drafts, then each its components list. Each doc's gaps,
   tradeoffs and decisions are those whose `on` names it.
 - **The summary**: how many of each there are.

@@ -225,7 +225,7 @@ examples show the ones each is most often used with.
 ### `docqet check`
 
 Reports every [finding](../../docqet/concepts/finding.md), with the file and line,
-and exits 1 if there are any but advisory ones, such as a capability that
+and exits 1 if there are any but advisory ones, such as a feature that
 solves no problem yet. Agents run it with `--changed` before they finish, as
 the kit tells them to.
 

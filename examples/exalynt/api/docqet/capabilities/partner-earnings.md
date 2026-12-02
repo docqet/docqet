@@ -8,7 +8,6 @@ description: >-
   has left, and what's waiting to be paid.
 stability: beta
 within: feature:partner-program
-solves: [problem:partner-earnings-opaque]
 included-in: [initiative:mvp]
 follows:
   - rule:shares-earned-at-fulfillment

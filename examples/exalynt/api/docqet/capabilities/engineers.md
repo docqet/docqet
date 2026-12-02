@@ -7,7 +7,6 @@ description: >-
   they're working on, and whether they're ready for client work.
 stability: alpha
 within: feature:clients-and-teams
-solves: [problem:exceptions-hide-in-routine]
 included-in: [initiative:mvp]
 follows:
   - rule:permissions-follow-where-someone-acts

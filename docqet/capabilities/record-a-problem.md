@@ -8,7 +8,6 @@ description: >-
 stability: prototype
 within: feature:problems
 included-in: [initiative:mvp]
-solves: [problem:intent-in-peoples-heads, problem:work-not-tied-to-a-need, problem:no-record-of-what-it-was-for]
 follows: [rule:problem-never-names-product]
 uses: [concept:problem]
 ---

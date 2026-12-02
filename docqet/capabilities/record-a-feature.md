@@ -4,11 +4,11 @@ id: record-a-feature
 name: Record a feature
 description: >-
   People record each feature, a part of what the product offers, named with a
-  noun, in the area it's in.
+  noun, in the area it's in, with the problems it solves, how, and the
+  capabilities each answer relies on when it's not all of them.
 stability: prototype
 within: feature:features
 included-in: [initiative:mvp]
-solves: [problem:intent-in-peoples-heads, problem:newcomers-cant-find-their-way]
 uses: [concept:feature]
 ---
 

@@ -8,7 +8,6 @@ description: >-
   or an admin assigns it.
 stability: alpha
 within: feature:block-delivery
-solves: [problem:exceptions-hide-in-routine]
 included-in: [initiative:mvp]
 follows:
   - rule:listing-an-engineers-blocks

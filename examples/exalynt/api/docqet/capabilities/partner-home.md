@@ -7,7 +7,6 @@ description: >-
   it has brought in, how to bring in more, and how it earns.
 stability: alpha
 within: feature:partner-program
-solves: [problem:introductions-take-effort, problem:partner-earnings-opaque]
 included-in: [initiative:mvp]
 follows:
   - rule:inviting-creates-the-partnership

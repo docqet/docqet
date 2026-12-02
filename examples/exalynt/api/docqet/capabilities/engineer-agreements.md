@@ -7,9 +7,6 @@ description: >-
   its Commercial Terms, before they work in the console.
 stability: beta
 within: feature:agreements
-solves:
-  - problem:new-engineer-unsure-ready-or-paid
-  - problem:taking-on-work-blind
 included-in: [initiative:mvp]
 follows:
   - rule:engineer-agreement-follows-the-invitations-terms

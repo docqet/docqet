@@ -7,7 +7,6 @@ description: >-
   its manager's, once an admin releases it, and its manager sees each payout.
 stability: beta
 within: feature:partner-program
-solves: [problem:partner-earnings-opaque]
 included-in: [initiative:mvp]
 follows:
   - rule:expected-pay-visible-from-assignment

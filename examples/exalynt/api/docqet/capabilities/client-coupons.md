@@ -7,7 +7,6 @@ description: >-
   amount off each block they buy, either forever or on their next purchase.
 stability: prototype
 within: feature:paying-for-capacity
-solves: [problem:agreed-terms-applied-by-hand]
 included-in: [initiative:mvp]
 uses: [concept:organization]
 ---

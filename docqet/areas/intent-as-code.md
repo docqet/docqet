@@ -87,10 +87,10 @@ stays or Billing, that groups **[features](../concepts/feature.md)**, each a
 part of what the product offers, such as Reservations. A feature's
 **[capabilities](../concepts/capability.md)** are each one result the product
 produces, such as room booking. Each names the one it's in: a capability its
-feature, and a feature its area. Each capability says which problems it
-solves, and serves the personas who have them, so Docqet can show, for
-each problem and each persona, what the software does about it and how ready
-that is. A feature can have capabilities from several projects, each
+feature, and a feature its area. Each feature says which problems it
+solves, how, and which of its capabilities the answer relies on, and serves
+the personas who have them, so Docqet can show, for each problem and each
+persona, what the software does about it and how ready that is. A feature can have capabilities from several projects, each
 contributing its part. Each capability has a
 **[stability level](../concepts/stability-level.md)** in each project that
 builds it, follows **[rules](../concepts/rule.md)**, the business rules,
@@ -187,7 +187,8 @@ flowchart TB
 
   feature -- "within" --> area
   capability -- "within" --> feature
-  capability -- "solves" --> problem
+  feature -- "solves" --> problem
+  feature -- "through" --> capability
   problem -- "felt by" --> persona
   capability -- "included in" --> initiative
   initiative -- "for" --> persona
@@ -261,7 +262,7 @@ using it can tell.
 - **Links only point toward why.** A link is written in the more concrete
   doc and names the more general one. Across the spaces, that's from code
   to technical docs, to product docs, to problem docs, though a link can skip
-  a space: technical docs link to the capabilities they serve, capabilities
+  a space: technical docs link to the capabilities they serve, features
   to the problems they solve, initiatives to the personas they're for, and
   whatever keeps to a constraint to the constraint it follows or respects.
   Within the problem space, a problem names the personas who feel it and the
@@ -269,14 +270,16 @@ using it can tell.
   link to technical docs, and problem docs never link to product docs, so a
   problem stays true whatever solves it, and a capability stays the same
   however it's built. Within a space, links point up: a capability names its
-  feature, and a feature its area. Docqet works out every reverse link.
+  feature, and a feature its area. A feature's claim that it solves a
+  problem can name the capabilities it holds through, as part of that
+  link. Docqet works out every reverse link.
 - **A problem never names the software.** It's the pain as the people who
   have it would say it, and would still be true if the software didn't
   exist.
 - **The spaces say what a doc describes, not who decides it.** A problem
   isn't product's alone, and a capability isn't something product hands
-  engineering: which capabilities solve a problem is a choice the team makes
-  together, reviewed like any other change.
+  engineering: which features solve a problem, and how, is a choice the team
+  makes together, reviewed like any other change.
 - **There are no language boundaries.** Rule and concept IDs are one across
   the product, and an [area](../concepts/area.md) is only a grouping of
   features. A word that means two things in two parts of the business is two

@@ -7,4 +7,9 @@ description: >-
   with what serves them. Narrowing everything to what serves some of them is
   in Scope.
 within: area:problem-space
+solves:
+  - problem:intent-in-peoples-heads
+  - problem:work-not-tied-to-a-need
+  - problem:unclear-what-to-rely-on
+  - problem:unclear-what-helps-most
 ---

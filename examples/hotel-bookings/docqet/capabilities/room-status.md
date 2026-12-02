@@ -7,7 +7,6 @@ description: >-
   ready.
 stability: prototype
 within: feature:housekeeping
-solves: [problem:arrivals-wait-for-rooms]
 included-in: [initiative:busy-season]
 uses: [concept:room]
 ---

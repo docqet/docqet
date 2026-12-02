@@ -4,15 +4,15 @@ id: capability
 name: Capability
 description: >-
   The software's ability to produce one particular result, either by itself or
-  by letting someone produce it, as part of a feature, solving part of one or
-  more problems.
+  by letting someone produce it, as part of a feature and of how it solves
+  its problems.
 confused-with:
   - concept: "concept:feature"
     summary: >-
       the part of the product a capability is in.
   - concept: "concept:problem"
     summary: >-
-      the pain a capability is there to solve, which never names the software.
+      the pain its feature is there to solve, which never names the software.
   - concept: "concept:rule"
     summary: >-
       a promise capabilities keep while they do their jobs, not a result.
@@ -58,16 +58,18 @@ these forms:
 It can add a condition that limits it, or to what end, when that
 helps: "Clerks move a guest's bill to their company's account at check-out, so
 the guest leaves without paying." It names the people it's about the way the
-business does. The capability links the [problems](problem.md) it solves,
-which is why it exists, and it serves the [personas](persona.md) who have
-them. So the sentence reads on its own, and the links carry the exact list.
-It also links any [initiatives](initiative.md) it's part of.
+business does. It links any [initiatives](initiative.md) it's part of.
 
-A capability that solves no problem yet is shown as one, so the reason it
-exists gets written down: `docqet check` reports it as an advisory
-[finding](finding.md), which doesn't fail the check, and it serves nobody
-until it does. A capability never lists personas: who it serves is whoever
-has the problems it solves, and a `personas` field on it is a mistake.
+Why it exists is its feature's: the [problems](problem.md) a feature solves
+are solved by its capabilities together, so the feature
+[says which it solves](feature.md#what-it-solves), and how. A capability
+solves the problems of the claims that rely on it, every claim its feature
+makes unless one names others in `through`, and it serves the
+[personas](persona.md) who have them. It lists neither: `solves` or
+`personas` on a capability is a mistake. One that solves nothing, because
+it's in no feature or every `through` leaves it out, is shown as one, so the
+reason it exists gets written down: `docqet check` reports it as an
+advisory [finding](finding.md), which doesn't fail the check.
 
 ### What it doesn't do
 
@@ -160,7 +162,7 @@ when someone decides to promote or demote it.
 
 A capability is a doc whose `docqet` is `capability`. Its frontmatter, in
 order, is `docqet`, `id`, `name`, `description`, `stability` (required),
-`within`, `solves`, `included-in`, `follows` and `uses`. `within`,
+`within`, `included-in`, `follows` and `uses`. `within`,
 optional, names the feature it's in, `follows` the [rules](rule.md) and
 [constraints](constraint.md) it keeps to, in one list, and `uses` the
 concepts it uses. Its body, which can be left out, is for anything
@@ -183,7 +185,6 @@ name: Book a room
 description: Clerks book a free room for a guest's stay.
 stability: beta
 within: feature:reservations
-solves: [problem:room-given-to-two-guests]
 follows:
   - rule:no-double-booking
   - rule:minimum-stay
@@ -203,7 +204,8 @@ uses: [concept:booking, concept:room]
 
 A draft is written the same way, with `stability: draft`.
 [`waitlist.md`](../../examples/hotel-bookings/docqet/capabilities/waitlist.md)
-has the problem it solves, its initiative and rules before any code exists,
+has its initiative and rules before any code exists, and Reservations names
+it in `through` for the problem it's there to solve,
 with the open decision
 [`who-goes-first`](../../examples/hotel-bookings/docqet/decisions/who-goes-first.md)
 on it:
@@ -218,7 +220,6 @@ description: >-
   the first room that frees up for their stay.
 stability: draft
 within: feature:reservations
-solves: [problem:full-nights-turn-guests-away]
 included-in: [initiative:busy-season]
 follows: [rule:no-double-booking]
 uses: [concept:booking, concept:room]

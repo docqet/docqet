@@ -7,7 +7,6 @@ description: >-
   that gives each endpoint's stability.
 stability: prototype
 within: feature:sharing
-solves: [problem:knowledge-stuck-in-the-repository]
 ---
 
 It's served at `/docs/api`.

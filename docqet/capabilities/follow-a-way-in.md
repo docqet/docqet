@@ -9,6 +9,5 @@ description: >-
 stability: draft
 within: feature:map
 included-in: [initiative:mvp]
-solves: [problem:newcomers-cant-find-their-way, problem:no-shared-picture-of-how-its-built]
 uses: [concept:problem, concept:feature, concept:capability, concept:component, concept:mechanism]
 ---

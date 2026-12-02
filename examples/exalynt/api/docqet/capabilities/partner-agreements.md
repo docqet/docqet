@@ -8,7 +8,6 @@ description: >-
   Partner Hub for that partnership.
 stability: beta
 within: feature:agreements
-solves: [problem:partner-earnings-opaque, problem:agreed-terms-applied-by-hand]
 included-in: [initiative:mvp]
 follows:
   - rule:engineer-agreement-follows-the-invitations-terms

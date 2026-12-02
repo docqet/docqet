@@ -8,11 +8,6 @@ description: >-
   email.
 stability: alpha
 within: feature:partner-program
-solves:
-  - problem:engineering-starts-slowly
-  - problem:introductions-take-effort
-  - problem:partner-earnings-opaque
-  - problem:agreed-terms-applied-by-hand
 included-in: [initiative:mvp]
 follows:
   - rule:inviting-creates-the-partnership

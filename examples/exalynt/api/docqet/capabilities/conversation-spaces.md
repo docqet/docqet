@@ -9,7 +9,6 @@ description: >-
   conversations they start there, each on a subject of its own.
 stability: prototype
 within: feature:working-together
-solves: [problem:requests-go-unheard, problem:working-without-client-context]
 included-in: [initiative:conversation-spaces]
 follows:
   - rule:every-organization-has-a-space

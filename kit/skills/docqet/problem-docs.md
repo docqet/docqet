@@ -49,8 +49,8 @@ subject-to: [constraint:one-stay-a-room-a-night]   # optional: what any solution
   Otherwise it's two problems.
 
 A problem is a person's call, like any intention: propose it, and write it
-once they confirm it. Its capabilities, those whose `solves` names it, are
-worked out.
+once they confirm it. The features solving it, those whose `solves` names
+it, and the capabilities they rely on, are worked out.
 
 ## Constraint: `docqet: constraint`
 

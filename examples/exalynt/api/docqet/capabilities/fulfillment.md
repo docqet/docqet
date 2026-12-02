@@ -7,13 +7,6 @@ description: >-
   when the work is done, with nobody reviewing it.
 stability: alpha
 within: feature:block-delivery
-solves:
-  - problem:spend-without-visible-progress
-  - problem:requests-go-unheard
-  - problem:working-without-client-context
-  - problem:reporting-eats-into-the-work
-  - problem:team-trouble-seen-one-by-one
-  - problem:exceptions-hide-in-routine
 included-in: [initiative:mvp]
 follows:
   - rule:engineers-start-their-blocks-from-the-start-of-the-week

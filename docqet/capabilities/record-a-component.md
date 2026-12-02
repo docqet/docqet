@@ -7,7 +7,6 @@ description: >-
   component it's within and the archetype it is.
 stability: prototype
 within: feature:components
-solves: [problem:no-shared-picture-of-how-its-built, problem:intent-in-peoples-heads]
 uses: [concept:component]
 ---
 

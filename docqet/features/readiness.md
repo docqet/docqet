@@ -7,6 +7,11 @@ description: >-
   decision, rolled up into exposure, against maturity from its levels, and
   the step that would raise it most.
 within: area:understanding-state
+solves:
+  - problem:unclear-what-helps-most
+  - problem:decisions-made-blind
+  - problem:unclear-what-to-rely-on
+  - problem:planned-and-built-drift-apart
 ---
 
 Its capabilities are one chain, each building on the one before it:

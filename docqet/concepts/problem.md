@@ -4,12 +4,12 @@ id: problem
 name: Problem
 description: >-
   A pain point one or more personas share, said in their words without naming
-  the software: why the software exists. Capabilities say which problems they
-  solve.
+  the software: why the software exists. Features say which problems they
+  solve, and how.
 confused-with:
-  - concept: "concept:capability"
+  - concept: "concept:feature"
     summary: >-
-      one result the software produces, part of the answer to a problem. A problem would still be true if the software didn't exist.
+      a part of the software, which answers problems, or part of one. A problem would still be true if the software didn't exist.
   - concept: "concept:gap"
     summary: >-
       something a capability doesn't do yet. A gap is in the software; a problem is in the world.
@@ -20,8 +20,9 @@ confused-with:
 
 A guest's room being given to someone else is a problem the front desk clerk
 has: "I take bookings at the desk and on the phone, interrupted all the time,
-and I can promise a room for a night it's already taken." Book a room and
-Check a guest in are capabilities that solve it.
+and I can promise a room for a night it's already taken." Reservations and
+Front desk are features that solve it: one through booking a room, the other
+through checking a guest in.
 
 - **It never names the software**, its screens or its capabilities. Ask
   whether it would still be true if the software didn't exist. "Can't book a
@@ -32,13 +33,14 @@ Check a guest in are capabilities that solve it.
 - **Personas share it only when it's the same pain.** Two personas who hit
   something in different situations have two problems. One problem, named by
   both, is the same situation for each.
-- **[Capabilities](capability.md) say which problems they solve**, with
-  `solves`. A problem lists none of them: they're worked out, drafts among
-  them, since a draft answers a problem nothing else does yet. One problem
-  often needs capabilities in several [features](feature.md), and one
-  capability can solve several problems.
-- **A capability serves the [personas](persona.md) of the problems it
-  solves.** Nobody lists a capability's personas once it solves a problem.
+- **[Features](feature.md) say which problems they solve**, with `solves`,
+  each with how, and the [capabilities](capability.md) the answer relies on
+  when it's not all of them. A problem lists none of them: the features and
+  capabilities solving it are worked out, drafts among them when an answer
+  waits on one. One problem often needs several features, and one feature
+  can solve several problems.
+- **The features solving it, and the capabilities they rely on, serve the
+  [personas](persona.md) who have it.** Nobody lists their personas.
 - **A problem nothing solves is a problem the software doesn't answer yet.**
   It's shown, so the work it's waiting on can be weighed.
 - **An [open decision](open-decision.md) can be on it**, such as what the
@@ -55,8 +57,8 @@ Check a guest in are capabilities that solve it.
 Problems and personas are the problem space, why the software exists, and
 everything else is the solution space, as
 [problem space and solution space](../areas/intent-as-code.md#problem-space-and-solution-space)
-sets out. Links only point toward why: a capability links to its problems,
-and a problem never links to the solution.
+sets out. Links only point toward why: a feature links to its problems, and
+a problem never links to the solution.
 
 ## How it's written
 
@@ -95,4 +97,4 @@ Telling a guest at the desk that their room was given away: the worst
 conversation the front desk has.
 ```
 
-A capability links it with `solves: [problem:room-given-to-two-guests]`.
+A feature links it in its `solves`, with `problem: problem:room-given-to-two-guests`.

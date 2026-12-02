@@ -7,9 +7,6 @@ description: >-
   keeps its state and checks it again.
 stability: prototype
 within: feature:sharing
-solves:
-  - problem:knowledge-stuck-in-the-repository
-  - problem:teams-accounts-disagree
 follows:
   - rule:one-client-per-server
   - rule:intention-only-from-repository

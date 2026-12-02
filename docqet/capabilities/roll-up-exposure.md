@@ -8,7 +8,6 @@ description: >-
   decision as a share of the most its level allows, weighted by level.
 stability: prototype
 within: feature:readiness
-solves: [problem:unclear-what-to-rely-on]
 included-in: [initiative:mvp]
 follows:
   - rule:drafts-claim-nothing

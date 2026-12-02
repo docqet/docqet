@@ -7,7 +7,6 @@ description: >-
   each came to it, since when, and how long the partnership earns on each.
 stability: beta
 within: feature:partner-program
-solves: [problem:partner-earnings-opaque]
 included-in: [initiative:mvp]
 follows:
   - rule:inviting-creates-the-partnership

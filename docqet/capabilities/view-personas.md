@@ -8,7 +8,6 @@ description: >-
 stability: prototype
 within: feature:personas
 included-in: [initiative:mvp]
-solves: [problem:unclear-what-to-rely-on, problem:unclear-what-helps-most]
 follows:
   - rule:drafts-claim-nothing
 uses: [concept:persona, concept:readiness, concept:maturity]

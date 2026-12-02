@@ -7,7 +7,6 @@ description: >-
   coming to the desk.
 stability: alpha
 within: feature:payments
-solves: [problem:settling-up-holds-guests-up, problem:guests-queue-at-the-desk]
 follows:
   - rule:card-numbers-are-never-kept
   - rule:closed-bills-dont-change

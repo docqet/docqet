@@ -8,7 +8,6 @@ description: >-
 stability: prototype
 within: feature:rules
 included-in: [initiative:mvp]
-solves: [problem:intent-in-peoples-heads, problem:agents-guess-intention]
 uses: [concept:rule]
 ---
 

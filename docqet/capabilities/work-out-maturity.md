@@ -8,7 +8,6 @@ description: >-
   that says what to expect from it.
 stability: prototype
 within: feature:readiness
-solves: [problem:unclear-what-to-rely-on, problem:planned-and-built-drift-apart]
 included-in: [initiative:mvp]
 follows:
   - rule:drafts-claim-nothing

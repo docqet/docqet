@@ -7,7 +7,6 @@ description: >-
   service or a job, named as the project names it.
 stability: prototype
 within: feature:archetypes
-solves: [problem:no-shared-picture-of-how-its-built]
 uses: [concept:archetype]
 ---
 

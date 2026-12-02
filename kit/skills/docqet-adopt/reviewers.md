@@ -74,8 +74,11 @@ low):
 
 **On the deep pass**, the same fields for each candidate, and:
 
+- **Features**: the problems each seems to solve, how it solves each in a
+  sentence, and the capabilities each answer relies on when it's not all of
+  them.
 - **Capabilities**: the description as one sentence saying who or what does
-  what, the feature it's in, the problems it seems to solve, a proposed level
+  what, the feature it's in, a proposed level
   (draft, prototype, alpha, beta or ga) and what that rests on, such as tests,
   flags, warnings in the README, or how much is unfinished.
 - **Rules**: the rule in a few words, its `why` if anything says it, the

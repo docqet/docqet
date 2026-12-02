@@ -96,6 +96,37 @@ func (c *checker) features() {
 		s := subject{ref: state.DocRef(state.TypeFeature, f.ID), file: f.File}
 		c.common(s, f.ID, f.Name, f.Description, true)
 		c.link(s, "within", f.Area, state.TypeArea)
+		c.claims(s, f)
+	}
+}
+
+// claims checks the problems a feature solves: each names a problem, and
+// its through names capabilities in the feature. A feature that solves none
+// is reported, advisory, so the reason it exists gets written down.
+func (c *checker) claims(s subject, f state.Feature) {
+	if len(f.Solves) == 0 {
+		s.capabilities = f.Capabilities
+		c.add(state.SolvesNoProblem, s, "It solves no problem yet: list the problems it solves with solves.")
+		return
+	}
+	for _, cl := range f.Solves {
+		if cl.Problem == "" {
+			c.add(state.InvalidFrontmatter, s, "Each solves names the problem it solves with problem.")
+			continue
+		}
+		c.links(s, "solves", []string{cl.Problem}, state.TypeProblem)
+		c.links(s, "through", cl.Through, state.TypeCapability)
+		for _, raw := range cl.Through {
+			ref, ok := state.ParseRef(raw)
+			if !ok || ref.Type != state.TypeCapability {
+				continue
+			}
+			for _, cp := range c.st.Capabilities {
+				if cp.ID == ref.ID && (cp.Feature == nil || !sameDoc(*cp.Feature, state.TypeFeature, f.ID)) {
+					c.add(state.InvalidFrontmatter, s, "through lists %s, which isn't in this feature: it lists the capabilities in it that the answer relies on.", raw)
+				}
+			}
+		}
 	}
 }
 
@@ -113,7 +144,6 @@ func (c *checker) capabilities() {
 			c.add(state.InvalidFrontmatter, s, "stability is %q: it's draft, prototype, alpha, beta or ga.", cp.Stability)
 		}
 		c.link(s, "within", cp.Feature, state.TypeFeature)
-		c.links(s, "solves", cp.Solves, state.TypeProblem)
 		c.links(s, "included-in", cp.Initiatives, state.TypeInitiative)
 		var rules []string
 		for _, raw := range cp.Rules {
@@ -128,15 +158,38 @@ func (c *checker) capabilities() {
 		c.links(s, "uses", cp.Concepts, state.TypeConcept)
 	}
 
-	// Why a capability exists is the problems it solves.
+	// Why a capability exists is the problems its feature solves through it.
+	// One in a feature that solves none is reported on the feature.
 	for _, cp := range c.st.Capabilities {
-		if len(cp.Solves) > 0 {
+		ref := state.DocRef(state.TypeCapability, cp.ID)
+		s := subject{ref: ref, file: cp.File, capabilities: []string{ref}}
+		if cp.Feature == nil {
+			c.add(state.SolvesNoProblem, s, "It's in no feature, so it solves no problem: put it in the feature whose problems it helps solve.")
 			continue
 		}
-		ref := state.DocRef(state.TypeCapability, cp.ID)
-		c.add(state.SolvesNoProblem, subject{ref: ref, file: cp.File, capabilities: []string{ref}},
-			"It solves no problem yet: link the problems it solves with solves.")
+		i := slices.IndexFunc(c.st.Features, func(f state.Feature) bool { return sameDoc(*cp.Feature, state.TypeFeature, f.ID) })
+		if i < 0 {
+			// A project's doc of a feature says what the project's
+			// capabilities in it solve, so another project's can't.
+			c.add(state.SolvesNoProblem, s, "This project has no doc of %s, so nothing says which problems it solves through it: write one, with solves.", *cp.Feature)
+			continue
+		}
+		f := c.st.Features[i]
+		relied := slices.ContainsFunc(f.Solves, func(cl state.Claim) bool {
+			return len(cl.Through) == 0 || slices.ContainsFunc(cl.Through, func(raw string) bool {
+				return sameDoc(raw, state.TypeCapability, cp.ID)
+			})
+		})
+		if len(f.Solves) > 0 && !relied {
+			c.add(state.SolvesNoProblem, s, "No problem %s solves relies on it: name it in the through of each problem it helps solve.", *cp.Feature)
+		}
 	}
+}
+
+// sameDoc reports whether raw is a reference to the doc of type typ with id.
+func sameDoc(raw, typ, id string) bool {
+	ref, ok := state.ParseRef(raw)
+	return ok && ref.Type == typ && ref.ID == id
 }
 
 // docqet:implements capability:record-a-rule

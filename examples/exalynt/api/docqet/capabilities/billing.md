@@ -7,10 +7,6 @@ description: >-
   each purchase issues an invoice.
 stability: beta
 within: feature:paying-for-capacity
-solves:
-  - problem:engineering-starts-slowly
-  - problem:vendor-bills-hard-to-keep-up-with
-  - problem:exceptions-hide-in-routine
 included-in: [initiative:mvp]
 follows:
   - rule:who-manages-billing

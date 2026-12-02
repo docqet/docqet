@@ -82,6 +82,30 @@
       "name": "End of day",
       "description": "Making each day's takings final, and handing them to the hotel's accounts.",
       "area": "area:finance",
+      "solves": [
+        {
+          "problem": "problem:takings-rekeyed-by-hand",
+          "how": null,
+          "through": [
+            "capability:accounting-export"
+          ]
+        },
+        {
+          "problem": "problem:takings-late-and-moving",
+          "how": null,
+          "through": [
+            "capability:daily-takings",
+            "capability:night-audit"
+          ]
+        },
+        {
+          "problem": "problem:closing-the-day-takes-the-night",
+          "how": null,
+          "through": [
+            "capability:night-audit"
+          ]
+        }
+      ],
       "capabilities": [
         "capability:accounting-export",
         "capability:daily-takings",
@@ -97,6 +121,27 @@
       "name": "Company accounts",
       "description": "Billing companies for their staff's stays, so the guests don't pay themselves.",
       "area": "area:finance",
+      "solves": [
+        {
+          "problem": "problem:company-debts-go-unwatched",
+          "how": null,
+          "through": []
+        },
+        {
+          "problem": "problem:settling-up-holds-guests-up",
+          "how": null,
+          "through": [
+            "capability:direct-billing"
+          ]
+        },
+        {
+          "problem": "problem:guests-queue-at-the-desk",
+          "how": null,
+          "through": [
+            "capability:direct-billing"
+          ]
+        }
+      ],
       "capabilities": [
         "capability:company-accounts",
         "capability:direct-billing",
@@ -112,6 +157,23 @@
       "name": "Front desk",
       "description": "Welcoming guests when they arrive and settling up when they leave.",
       "area": "area:guest-stays",
+      "solves": [
+        {
+          "problem": "problem:guests-queue-at-the-desk",
+          "how": null,
+          "through": []
+        },
+        {
+          "problem": "problem:guests-leave-owing",
+          "how": null,
+          "through": []
+        },
+        {
+          "problem": "problem:settling-up-holds-guests-up",
+          "how": null,
+          "through": []
+        }
+      ],
       "capabilities": [
         "capability:check-out"
       ],
@@ -125,6 +187,21 @@
       "name": "Guest bills",
       "description": "Keeping an accurate record of what each guest owes during their stay.",
       "area": "area:billing",
+      "solves": [
+        {
+          "problem": "problem:guests-leave-owing",
+          "how": null,
+          "through": [
+            "capability:city-tax",
+            "capability:extra-charges"
+          ]
+        },
+        {
+          "problem": "problem:guests-billed-more-than-they-owe",
+          "how": null,
+          "through": []
+        }
+      ],
       "capabilities": [
         "capability:city-tax",
         "capability:extra-charges",
@@ -140,6 +217,37 @@
       "name": "Payments",
       "description": "Getting paid for stays, before the guest arrives and while they're here.",
       "area": "area:billing",
+      "solves": [
+        {
+          "problem": "problem:late-cancellations-leave-rooms-empty",
+          "how": null,
+          "through": [
+            "capability:deposits"
+          ]
+        },
+        {
+          "problem": "problem:guests-billed-more-than-they-owe",
+          "how": null,
+          "through": [
+            "capability:deposits",
+            "capability:refunds"
+          ]
+        },
+        {
+          "problem": "problem:settling-up-holds-guests-up",
+          "how": null,
+          "through": [
+            "capability:pay-by-link"
+          ]
+        },
+        {
+          "problem": "problem:guests-queue-at-the-desk",
+          "how": null,
+          "through": [
+            "capability:pay-by-link"
+          ]
+        }
+      ],
       "capabilities": [
         "capability:deposits",
         "capability:pay-by-link",
@@ -193,7 +301,6 @@
       "capabilities": [
         "capability:check-out",
         "capability:city-tax",
-        "capability:deposits",
         "capability:direct-billing",
         "capability:extra-charges",
         "capability:pay-by-link",
@@ -225,7 +332,6 @@
       "capabilities": [
         "capability:check-out",
         "capability:city-tax",
-        "capability:deposits",
         "capability:direct-billing",
         "capability:extra-charges",
         "capability:pay-by-link",
@@ -342,7 +448,6 @@
       "subjectTo": [],
       "capabilities": [
         "capability:city-tax",
-        "capability:deposits",
         "capability:extra-charges",
         "capability:refunds",
         "capability:split-bills"
@@ -769,12 +874,9 @@
       "stability": "beta",
       "feature": "feature:payments",
       "solves": [
-        "problem:late-cancellations-leave-rooms-empty",
-        "problem:guests-billed-more-than-they-owe"
+        "problem:late-cancellations-leave-rooms-empty"
       ],
       "personas": [
-        "persona:front-desk-clerk",
-        "persona:guest",
         "persona:manager"
       ],
       "initiatives": [],

@@ -5,6 +5,12 @@ name: Onboarding
 description: >-
   Bringing clients, engineers and partners in, and getting each ready to work.
 within: area:accounts
+solves:
+  - problem:new-engineer-unsure-ready-or-paid
+  - problem: problem:engineering-starts-slowly
+    through: [capability:getting-set-up]
+  - problem: problem:partner-earnings-opaque
+    through: [capability:getting-set-up]
 ---
 
 ## Clients

@@ -7,7 +7,6 @@ description: >-
   closes.
 stability: draft
 within: feature:payments
-solves: [problem:guests-billed-more-than-they-owe]
 follows: [rule:overpayments-are-refunded]
 uses: [concept:payment, concept:bill]
 ---

@@ -7,7 +7,6 @@ description: >-
   each one who signs up as a new client is attributed to their partnership.
 stability: beta
 within: feature:partner-program
-solves: [problem:introductions-take-effort, problem:engineering-starts-slowly]
 included-in: [initiative:mvp]
 follows:
   - rule:inviting-creates-the-partnership

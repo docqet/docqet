@@ -7,7 +7,6 @@ description: >-
   what's waiting on them.
 stability: beta
 within: feature:buying-capacity
-solves: [problem:spend-without-visible-progress, problem:requests-go-unheard]
 included-in: [initiative:mvp]
 follows:
   - rule:exalynt-can-move-lapsed-blocks

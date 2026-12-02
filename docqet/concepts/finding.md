@@ -25,7 +25,7 @@ closed, for example, is an `unknown-id`.
 | Type                  | Raised when |
 | --------------------- | ----------- |
 | `unknown-id`          | A link, annotation or `affects` names a doc that doesn't exist. |
-| `invalid-frontmatter` | A required field is missing, a field its type doesn't have is written, or a value isn't allowed, such as a link of the wrong type for its field, a `docqet` that isn't a type, a gap, tradeoff or decision `on` a doc its `kind` doesn't allow, or a rule or concept reference written with `@<domain>`. A field a type used to have, such as `domain`, a feature's `capabilities`, a capability's `rules`, or a doc's `gaps`, `tradeoffs` or `decisions`, says where it went. |
+| `invalid-frontmatter` | A required field is missing, a field its type doesn't have is written, or a value isn't allowed, such as a link of the wrong type for its field, a `docqet` that isn't a type, a gap, tradeoff or decision `on` a doc its `kind` doesn't allow, or a rule or concept reference written with `@<domain>`. A field a type used to have, such as `domain`, a feature's `capabilities`, a capability's `rules` or `solves`, or a doc's `gaps`, `tradeoffs` or `decisions`, says where it went. |
 | `duplicate-id`        | A project has two docs of one type with the same ID. |
 | `broken-link`         | A relative link in a doc's body or a text value doesn't resolve. |
 | `unlinked-rule`       | No capability follows a rule. |
@@ -33,13 +33,13 @@ closed, for example, is an `unknown-id`.
 | `contradiction`       | Contributions that should agree don't, as [contradiction](contradiction.md) describes. |
 | `invalid-annotation`  | An annotation names something it can't, such as a gap where it should name a rule, a rule or concept reference written with `@<domain>`, or a gap or tradeoff named the old way, by its doc's reference and a key. |
 | `unknown-outcome`     | An outcome in a gap's, tradeoff's or decision's `affects`, or in `meets`, isn't an outcome in [the stability rubric](rubric.md). |
-| `solves-no-problem`   | A capability solves no [problem](problem.md) yet, in any project of the product. Advisory. |
+| `solves-no-problem`   | A [feature](feature.md) solves no [problem](problem.md) yet, in any project of the product, or a capability solves none because it's in no feature or every `through` of its feature leaves it out. Advisory. |
 | `kept-by-nothing`     | Nothing keeps to a [constraint](constraint.md) yet, in any project of the product: no capability follows it, and no rule, mechanism or component respects it. Advisory. |
 
 **Advisory findings** are shown and counted like any other, but never fail
 `docqet check`, so a project can adopt what they ask for one doc at a time.
-`solves-no-problem` and `kept-by-nothing` are the two: a capability nobody
-has said the reason for, or a constraint nothing keeps to, is worth seeing,
+`solves-no-problem` and `kept-by-nothing` are the two: a feature or
+capability nobody has said the reason for, or a constraint nothing keeps to, is worth seeing,
 but isn't a mistake in the docs.
 
 `in-two-features` is a contradiction too, and like one is found only when

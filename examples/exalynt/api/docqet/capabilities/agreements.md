@@ -8,7 +8,6 @@ description: >-
   the console, and a Partner Agreement for a partnership.
 stability: alpha
 within: feature:agreements
-solves: [problem:agreed-terms-applied-by-hand]
 included-in: [initiative:mvp]
 follows:
   - rule:engineer-agreement-follows-the-invitations-terms

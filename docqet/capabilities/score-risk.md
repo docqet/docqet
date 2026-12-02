@@ -9,7 +9,6 @@ description: >-
   made there, with the riskiest first.
 stability: prototype
 within: feature:readiness
-solves: [problem:decisions-made-blind, problem:unclear-what-helps-most]
 included-in: [initiative:mvp]
 uses: [concept:risk, concept:gap, concept:open-decision]
 ---

@@ -14,7 +14,6 @@ description: >-
 stability: prototype
 within: feature:constraints
 included-in: [initiative:mvp]
-solves: [problem:unclear-what-to-rely-on, problem:intent-in-peoples-heads, problem:decisions-made-blind]
 follows:
   - rule:drafts-claim-nothing
 uses: [concept:constraint]

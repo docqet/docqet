@@ -7,7 +7,6 @@ description: >-
   behalf, before anyone can use the portal for it.
 stability: beta
 within: feature:agreements
-solves: [problem:vendor-terms-hard-to-find]
 included-in: [initiative:mvp]
 follows:
   - rule:engineer-agreement-follows-the-invitations-terms

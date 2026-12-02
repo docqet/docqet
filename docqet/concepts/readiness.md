@@ -56,6 +56,7 @@ it.
 | A feature                                           | Its capabilities                       |
 | An area                                             | The capabilities in its features       |
 | A project, a product, or several projects shown     | Every capability showing               |
+| A problem                                           | Every capability that solves it: those the features solving it rely on |
 | A persona                                           | Every capability that serves them      |
 | A feature, for a persona                            | The capabilities in it that serve them |
 | An initiative                                       | Every capability that lists it         |

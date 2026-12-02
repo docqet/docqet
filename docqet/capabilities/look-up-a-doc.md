@@ -9,11 +9,6 @@ description: >-
 stability: prototype
 within: feature:docs
 included-in: [initiative:mvp]
-solves:
-  - problem:intent-in-peoples-heads
-  - problem:agents-guess-intention
-  - problem:docs-slow-every-change
-  - problem:thread-lost-switching-hats
 follows: [rule:nothing-only-an-agent-can-do]
 ---
 

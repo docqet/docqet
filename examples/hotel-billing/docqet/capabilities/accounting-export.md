@@ -7,7 +7,6 @@ description: >-
   software.
 stability: alpha
 within: feature:closing-the-day
-solves: [problem:takings-rekeyed-by-hand]
 follows: [rule:closed-days-dont-change]
 uses: [concept:business-day]
 ---

@@ -9,7 +9,6 @@ description: >-
 stability: prototype
 within: feature:readiness
 included-in: [initiative:mvp]
-solves: [problem:unclear-what-helps-most, problem:decisions-made-blind]
 follows:
   - rule:drafts-claim-nothing
 uses: [concept:readiness, concept:maturity, concept:exposure, concept:risk]

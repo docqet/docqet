@@ -8,7 +8,6 @@ description: >-
   organizations' members.
 stability: alpha
 within: feature:access
-solves: [problem:access-doesnt-match-the-job]
 included-in: [initiative:mvp]
 follows:
   - rule:permissions-follow-where-someone-acts

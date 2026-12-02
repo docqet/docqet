@@ -8,7 +8,6 @@ description: >-
 stability: prototype
 within: feature:products
 included-in: [initiative:mvp]
-solves: [problem:teams-accounts-disagree, problem:unclear-what-to-rely-on]
 follows:
   - rule:contradictions-shown
 uses: [concept:product, concept:contradiction]

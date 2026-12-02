@@ -7,10 +7,6 @@ description: >-
   which they add, change, fix, remove, and see whether it can be paid.
 stability: alpha
 within: feature:getting-paid
-solves:
-  - problem:pay-cant-be-checked
-  - problem:new-engineer-unsure-ready-or-paid
-  - problem:partner-earnings-opaque
 included-in: [initiative:mvp]
 follows:
   - rule:one-payout-account-per-person

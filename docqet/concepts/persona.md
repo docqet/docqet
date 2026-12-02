@@ -18,16 +18,16 @@ confused-with:
 A persona says who they are, what they know, the context they work in, what
 they expect, and what they care about. What they need is in the
 [problems](problem.md) they have, each its own doc, so more than one persona
-can share it and capabilities can link to it.
+can share it and features can link to it.
 
 - **[Problems](problem.md) name the personas who have them**, and a
-  [capability](capability.md) serves the personas of the problems it solves.
-  Arriving guests waiting for a room that isn't ready is a problem for the
-  clerk at the desk and the housekeeper on the floor, so room status, which
-  solves it, serves both.
+  [feature](feature.md) serves the personas of the problems it solves, as do
+  the capabilities its answers rely on. Arriving guests waiting for a room
+  that isn't ready is a problem for the clerk at the desk and the
+  housekeeper on the floor, so Housekeeping, which solves it, serves both.
 - **What it relates to is worked out from links to it**: its problems, the
-  capabilities solving them, the features they're in, the areas those are
-  in, the [initiatives](initiative.md) whose work is for them, the gaps and
+  features solving them and the capabilities they rely on, the areas those
+  features are in, the [initiatives](initiative.md) whose work is for them, the gaps and
   open decisions on those capabilities, and the open decisions on the persona
   itself. Nobody lists them on the persona, and technical gaps aren't shown
   for them.

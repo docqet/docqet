@@ -7,7 +7,6 @@ description: >-
   it applies to.
 stability: prototype
 within: feature:mechanisms
-solves: [problem:no-shared-picture-of-how-its-built, problem:intent-in-peoples-heads]
 uses: [concept:mechanism]
 ---
 

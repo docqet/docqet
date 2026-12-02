@@ -9,7 +9,6 @@ description: >-
 stability: prototype
 within: feature:search
 included-in: [initiative:mvp]
-solves: [problem:newcomers-cant-find-their-way, problem:intent-in-peoples-heads]
 uses: [concept:doc, concept:product]
 ---
 

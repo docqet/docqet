@@ -7,7 +7,6 @@ description: >-
   names one, since nobody signs up as an engineer on their own.
 stability: alpha
 within: feature:onboarding
-solves: [problem:new-engineer-unsure-ready-or-paid]
 included-in: [initiative:mvp]
 follows:
   - rule:engineers-join-by-invitation-only

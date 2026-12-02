@@ -9,7 +9,6 @@ description: >-
 stability: prototype
 within: feature:scope
 included-in: [initiative:mvp]
-solves: [problem:unclear-what-helps-most]
 uses: [concept:initiative]
 ---
 

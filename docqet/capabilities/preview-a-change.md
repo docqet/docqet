@@ -8,7 +8,6 @@ description: >-
 stability: prototype
 within: feature:changes
 included-in: [initiative:mvp]
-solves: [problem:docs-drift-from-code]
 ---
 
 Today `docqet ui` shows the working tree as the server will show it. What a

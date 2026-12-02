@@ -7,7 +7,6 @@ description: >-
   bill.
 stability: ga
 within: feature:guest-bills
-solves: [problem:guests-leave-owing, problem:guests-billed-more-than-they-owe]
 follows:
   - rule:charges-are-never-changed
   - rule:closed-bills-dont-change

@@ -8,9 +8,6 @@ description: >-
   later.
 stability: beta
 within: feature:buying-capacity
-solves:
-  - problem:engineering-starts-slowly
-  - problem:spend-without-visible-progress
 included-in: [initiative:mvp]
 follows:
   - rule:blocks-stay-within-their-organization

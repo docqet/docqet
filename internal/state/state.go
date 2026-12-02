@@ -95,23 +95,35 @@ type Area struct {
 	Body        string   `json:"body"`
 }
 
-// Feature is a feature doc. It names the area it's in, if any. Its
-// capabilities, those that name it, are worked out, not declared.
+// Feature is a feature doc. It names the area it's in, if any, and the
+// problems it solves. Its capabilities, those that name it, are worked out,
+// not declared.
 type Feature struct {
 	ID           string   `json:"id"`
 	File         string   `json:"file"`
 	Name         string   `json:"name"`
 	Description  string   `json:"description"`
 	Area         *string  `json:"area"`
+	Solves       []Claim  `json:"solves"`
 	Capabilities []string `json:"capabilities"`
 	Tradeoffs    []string `json:"tradeoffs"`
 	Decisions    []string `json:"decisions"`
 	Body         string   `json:"body"`
 }
 
-// Capability is a capability doc. It names the feature it's in, if any. Its
-// personas are worked out from the problems it solves, not declared. Rules
-// and Constraints are what it follows, split by type.
+// Claim is a problem a feature solves: how, if it says, and the capabilities
+// in the feature the answer relies on, Through, as written, empty when it's
+// all of them.
+type Claim struct {
+	Problem string   `json:"problem"`
+	How     *string  `json:"how"`
+	Through []string `json:"through"`
+}
+
+// Capability is a capability doc. It names the feature it's in, if any. The
+// problems it solves, those of its feature's claims that rely on it, and its
+// personas, those of the problems it solves, are worked out, not declared.
+// Rules and Constraints are what it follows, split by type.
 type Capability struct {
 	ID          string   `json:"id"`
 	File        string   `json:"file"`

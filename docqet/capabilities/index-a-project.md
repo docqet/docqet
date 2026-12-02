@@ -8,7 +8,6 @@ description: >-
 stability: prototype
 within: feature:indexing
 included-in: [initiative:mvp]
-solves: [problem:docs-drift-from-code]
 follows:
   - rule:location-means-nothing
   - rule:same-files-same-state

@@ -5,9 +5,6 @@ name: Take a deposit
 description: The software takes a deposit on the guest's card when a stay is booked.
 stability: beta
 within: feature:payments
-solves:
-  - problem:late-cancellations-leave-rooms-empty
-  - problem:guests-billed-more-than-they-owe
 follows:
   - rule:deposit-is-the-first-night
   - rule:deposit-counts-towards-the-bill

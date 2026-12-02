@@ -19,8 +19,8 @@ can skip a space. Within a space, it's up: a capability names its feature,
 and a feature its area.
 
 ```text
-feature                    → area
-capability                 → feature, problems (solves), initiatives, rules and constraints (follows), concepts
+feature                    → area, problems (solves), each through its own capabilities
+capability                 → feature, initiatives, rules and constraints (follows), concepts
 initiative                 → personas
 problem                    → personas, constraints     (subject-to)
 rule                       → concepts, constraints     (respects)

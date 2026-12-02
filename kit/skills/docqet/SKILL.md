@@ -68,7 +68,7 @@ initiatives are product docs: what it does, seen from outside, in the
 business's words. Mechanisms, components and archetypes are technical docs: how it's meant
 to be built, seen from inside, in the code's words. Gaps, tradeoffs and open
 decisions are each `product` or `technical`, and name the docs they're `on`.
-Links only point toward why: technical docs to capabilities, capabilities to the problems they
+Links only point toward why: technical docs to capabilities, features to the problems they
 solve, and whatever keeps to a constraint to the constraint. Within a space
 they point up: a capability names its feature, and a feature its area.
 
@@ -95,7 +95,7 @@ nothing reads. [docs.md](docs.md) says which file has each type's fields.
    product terms, find its capabilities with `docqet list capabilities`, and
    look for the code through the components that list them.
 2. **Read each capability it touches** with `docqet show`: its `stability`,
-   the problems it `solves` and the personas who have them, the rules and
+   the problems it solves, through its feature, and the personas who have them, the rules and
    constraints it `follows`, its gaps, tradeoffs and open decisions, worked
    out from those that name it in `on`, and the evidence for each. Show those
    rules and constraints too, for their `why`, each gap, tradeoff or decision whose detail matters, such as
@@ -123,8 +123,8 @@ changed, not docs to fill in the structure.
 
 | What happened                                                              | What to write                                                                                                                             |
 | -------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| The software can now do something new for someone                          | A capability, at the level the user gives, in the feature it's part of, linked to the problems it `solves`. A new part of the product is a new feature. Ask which when it isn't clear. |
-| Someone has a pain the software is meant to solve, and the user confirmed it | A problem, naming the personas who have it, linked from every capability that solves it                                                   |
+| The software can now do something new for someone                          | A capability, at the level the user gives, in the feature it's part of. A new part of the product is a new feature, with the problems it `solves` and how. Ask which when it isn't clear. |
+| Someone has a pain the software is meant to solve, and the user confirmed it | A problem, naming the personas who have it, in the `solves` of every feature that solves it                                               |
 | Something nobody deciding the product's rules can change binds it, such as a law, and the user confirmed it | A constraint, with its `source`, named by the problems it bounds with `subject-to`, followed by the capabilities that keep to it, and respected by a rule only when the rule promises something more specific |
 | A capability was asked for and not started                                 | A capability with `stability: draft`                                                                                                      |
 | Something must always or never happen, the business decided it, and the user said so | A rule, linked from every capability that follows it                                                                            |
@@ -190,7 +190,7 @@ person has stated or confirmed it.
    rubric. Leave findings that were there before your change alone, unless
    the task is to fix them. A link into another project is reported as
    `unknown-id` unless you add `--product`. An advisory finding, such as a
-   capability that solves no problem yet, doesn't fail the check: never invent
+   feature that solves no problem yet, doesn't fail the check: never invent
    a problem to clear one. Propose it to the user instead.
 2. **Check what it can't**, since it reads frontmatter and annotations, never
    meaning:

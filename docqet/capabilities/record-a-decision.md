@@ -9,7 +9,6 @@ description: >-
 stability: prototype
 within: feature:decisions
 included-in: [initiative:mvp]
-solves: [problem:decisions-made-blind, problem:agents-guess-intention]
 uses: [concept:open-decision]
 ---
 

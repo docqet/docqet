@@ -5,7 +5,6 @@ name: Book a room
 description: Clerks book a free room for a guest's stay.
 stability: beta
 within: feature:reservations
-solves: [problem:room-given-to-two-guests]
 follows:
   - rule:no-double-booking
   - rule:minimum-stay

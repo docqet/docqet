@@ -7,7 +7,6 @@ description: >-
   it's fulfilled.
 stability: alpha
 within: feature:getting-paid
-solves: [problem:pay-cant-be-checked, problem:taking-on-work-blind]
 included-in: [initiative:mvp]
 follows:
   - rule:shares-earned-at-fulfillment

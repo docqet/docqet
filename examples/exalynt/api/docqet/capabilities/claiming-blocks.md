@@ -8,7 +8,6 @@ description: >-
   availability, or unclaim one until its week starts.
 stability: beta
 within: feature:block-delivery
-solves: [problem:taking-on-work-blind]
 included-in: [initiative:mvp]
 follows:
   - rule:listing-an-engineers-blocks

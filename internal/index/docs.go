@@ -32,7 +32,7 @@ type frontmatter struct {
 	Title        *string     `yaml:"title"`
 	Image        *string     `yaml:"image"`
 	Serves       []string    `yaml:"serves"`
-	Solves       []string    `yaml:"solves"`
+	Solves       []claim     `yaml:"solves"`
 	SubjectTo    []string    `yaml:"subject-to"`
 	Respects     []string    `yaml:"respects"`
 	FeltBy       []string    `yaml:"felt-by"`
@@ -63,6 +63,35 @@ type frontmatter struct {
 type reference struct {
 	Name string  `yaml:"name"`
 	URL  *string `yaml:"url"`
+}
+
+// claim is a problem a feature solves: written as the problem's reference,
+// or as a mapping with how and through.
+type claim struct {
+	Problem string   `yaml:"problem"`
+	How     *string  `yaml:"how"`
+	Through []string `yaml:"through"`
+}
+
+// UnmarshalYAML reads a claim from either form. A key a claim doesn't have
+// is a type error, so the rest of the doc still reads.
+func (c *claim) UnmarshalYAML(node *yaml.Node) error {
+	if node.Kind == yaml.ScalarNode {
+		c.Problem = node.Value
+		return nil
+	}
+	if node.Kind != yaml.MappingNode {
+		return &yaml.TypeError{Errors: []string{fmt.Sprintf("line %d: each solves is a problem, or a mapping with problem, how and through", node.Line)}}
+	}
+	for i := 0; i+1 < len(node.Content); i += 2 {
+		switch key := node.Content[i]; key.Value {
+		case "problem", "how", "through":
+		default:
+			return &yaml.TypeError{Errors: []string{fmt.Sprintf("line %d: %s isn't something a solves has: it has problem, how and through", key.Line, key.Value)}}
+		}
+	}
+	type plain claim
+	return node.Decode((*plain)(c))
 }
 
 type confusion struct {
@@ -262,8 +291,8 @@ func fileFinding(typ, file string, line int, msg string) state.Finding {
 // capability is within a feature, solves a problem and follows a rule.
 var fieldsOf = map[string][]string{
 	state.TypeArea:       {"docqet", "id", "name", "description"},
-	state.TypeFeature:    {"docqet", "id", "name", "description", "within"},
-	state.TypeCapability: {"docqet", "id", "name", "description", "stability", "within", "solves", "included-in", "follows", "uses"},
+	state.TypeFeature:    {"docqet", "id", "name", "description", "within", "solves"},
+	state.TypeCapability: {"docqet", "id", "name", "description", "stability", "within", "included-in", "follows", "uses"},
 	state.TypeRule:       {"docqet", "id", "name", "uses", "respects", "why"},
 	state.TypeConcept:    {"docqet", "id", "name", "description", "confused-with"},
 	state.TypePersona:    {"docqet", "id", "name", "description", "role", "title", "image"},
@@ -293,7 +322,8 @@ var embedded = map[string][]string{
 // <type>.<field>: links are written in the more concrete doc, naming the more
 // general one, and read as a sentence from it.
 var movedFields = map[string]string{
-	"capability.personas":    "A capability's personas are those of the problems it solves: link the problems with solves, and remove personas.",
+	"capability.personas":    "A capability's personas are those of the problems it solves, worked out from its feature: remove personas.",
+	"capability.solves":      "A feature says which problems it solves now, with how and the capabilities it relies on: move solves to its feature.",
 	"capability.feature":     "A capability names its feature with within: now.",
 	"capability.initiatives": "A capability names its initiatives with included-in: now.",
 	"capability.rules":       "A capability names the rules it follows with follows: now.",

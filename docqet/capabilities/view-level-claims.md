@@ -9,7 +9,6 @@ description: >-
   would add.
 stability: prototype
 within: feature:stability
-solves: [problem:no-shared-sense-of-enough, problem:unclear-what-to-rely-on]
 included-in: [initiative:mvp]
 follows:
   - rule:drafts-claim-nothing

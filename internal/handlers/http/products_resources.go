@@ -350,6 +350,7 @@ func newFeatureResource(p *combine.Product, f *combine.Feature) FeatureResource 
 	return FeatureResource{
 		DocResource:  newDocResource(f.Doc),
 		Area:         f.Area,
+		Solves:       claimsOf(f.Solves),
 		Capabilities: list(f.Capabilities),
 		Tradeoffs:    list(f.Tradeoffs),
 		Decisions:    list(f.Decisions),
@@ -475,6 +476,7 @@ func newProblemResource(p *combine.Product, problem *combine.Problem) ProblemRes
 	return ProblemResource{
 		DocResource:  newDocResource(problem.Doc),
 		Personas:     list(problem.Personas),
+		Features:     solutions(problem.Features),
 		Capabilities: list(problem.Capabilities),
 		Decisions:    list(problem.Decisions),
 		Constraints:  constraintsOn(p, problem),
@@ -482,6 +484,22 @@ func newProblemResource(p *combine.Product, problem *combine.Problem) ProblemRes
 		Readiness:    newReadinessResource(p, readiness),
 		Exposure:     newExposureResource(p, readiness.Exposure),
 	}
+}
+
+func solutions(in []combine.Solution) []SolutionResource {
+	out := make([]SolutionResource, len(in))
+	for i, s := range in {
+		out[i] = SolutionResource{Feature: s.Feature, How: s.How}
+	}
+	return out
+}
+
+func claimsOf(in []combine.Claim) []ClaimResource {
+	out := make([]ClaimResource, len(in))
+	for i, c := range in {
+		out[i] = ClaimResource{Problem: c.Problem, How: c.How, Through: list(c.Through)}
+	}
+	return out
 }
 
 func constraintsOn(p *combine.Product, problem *combine.Problem) []ConstraintOnResource {

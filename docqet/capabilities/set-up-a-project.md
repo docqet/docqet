@@ -8,5 +8,4 @@ description: >-
 stability: prototype
 within: feature:docs
 included-in: [initiative:mvp]
-solves: [problem:no-record-of-what-it-was-for, problem:docs-slow-every-change]
 ---

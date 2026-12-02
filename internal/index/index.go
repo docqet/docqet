@@ -145,7 +145,7 @@ func addEntry(st *state.State, d *doc) {
 	case state.TypeFeature:
 		st.Features = append(st.Features, state.Feature{
 			ID: fm.ID, File: d.file, Name: name, Description: description, Area: textPtr(fm.Within),
-			Capabilities: []string{}, Tradeoffs: []string{}, Decisions: []string{}, Body: d.body,
+			Solves: claims(fm.Solves), Capabilities: []string{}, Tradeoffs: []string{}, Decisions: []string{}, Body: d.body,
 		})
 	// docqet:implements capability:record-a-capability
 	case state.TypeCapability:
@@ -157,7 +157,7 @@ func addEntry(st *state.State, d *doc) {
 		}
 		st.Capabilities = append(st.Capabilities, state.Capability{
 			ID: fm.ID, File: d.file, Name: name, Description: description,
-			Stability: fm.Stability, Feature: textPtr(fm.Within), Solves: list(fm.Solves), Personas: []string{}, Initiatives: list(fm.IncludedIn),
+			Stability: fm.Stability, Feature: textPtr(fm.Within), Solves: []string{}, Personas: []string{}, Initiatives: list(fm.IncludedIn),
 			Rules: rules, Constraints: constraints, Concepts: list(fm.Uses),
 			Gaps: []string{}, Tradeoffs: []string{}, Decisions: []string{}, Evidence: evidence(), Body: d.body,
 		})
@@ -501,9 +501,11 @@ func linkBack(st *state.State) {
 		}
 	}
 
-	// A problem's capabilities are those that solve it, drafts among them:
-	// a draft answers a problem nothing else does yet. A capability's
-	// personas are its problems'.
+	// A capability solves the problems of the claims that rely on it.
+	solvedThrough(st)
+
+	// A problem's capabilities are those that solve it, drafts among them
+	// when a claim waits on one. A capability's personas are its problems'.
 	for i := range st.Capabilities {
 		c := &st.Capabilities[i]
 		capRef := state.DocRef(state.TypeCapability, c.ID)
@@ -723,6 +725,50 @@ func componentStructure(st *state.State) {
 			}
 		}
 	}
+}
+
+// solvedThrough works out the problems each capability solves, from its
+// feature's claims, as the feature concept's What it solves section says. A
+// claim relies on the capabilities in the feature it names in through, or
+// on all of them. One that names a draft in through waits on its drafts, and
+// only they solve its problem until they start. Drafts are left out of
+// readiness, so the others don't count toward it.
+// docqet:implements capability:record-a-feature
+func solvedThrough(st *state.State) {
+	for _, f := range st.Features {
+		var in []int // the feature's capabilities, by index
+		for i, c := range st.Capabilities {
+			if c.Feature != nil && names([]string{*c.Feature}, state.TypeFeature, f.ID) {
+				in = append(in, i)
+			}
+		}
+		for _, cl := range f.Solves {
+			relied := in
+			if len(cl.Through) > 0 {
+				relied = slices.DeleteFunc(slices.Clone(in), func(i int) bool {
+					return !names(cl.Through, state.TypeCapability, st.Capabilities[i].ID)
+				})
+			}
+			if len(cl.Through) > 0 {
+				drafts := slices.DeleteFunc(slices.Clone(relied), func(i int) bool { return st.Capabilities[i].Stability != "draft" })
+				if len(drafts) > 0 {
+					relied = drafts
+				}
+			}
+			for _, i := range relied {
+				st.Capabilities[i].Solves = appendNew(st.Capabilities[i].Solves, cl.Problem)
+			}
+		}
+	}
+}
+
+// claims is the problems a feature solves, as state holds them.
+func claims(written []claim) []state.Claim {
+	out := make([]state.Claim, 0, len(written))
+	for _, c := range written {
+		out = append(out, state.Claim{Problem: text(c.Problem), How: textPtr(c.How), Through: list(c.Through)})
+	}
+	return out
 }
 
 // names reports whether refs links the doc of type typ with id.

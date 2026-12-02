@@ -7,12 +7,6 @@ description: >-
   assigned to, and a client's teams decide who at Exalynt it sees.
 stability: beta
 within: feature:clients-and-teams
-solves:
-  - problem:spend-without-visible-progress
-  - problem:requests-go-unheard
-  - problem:working-without-client-context
-  - problem:new-engineer-unsure-ready-or-paid
-  - problem:team-trouble-seen-one-by-one
 included-in: [initiative:mvp]
 follows:
   - rule:only-exalynt-makes-teams

@@ -8,10 +8,6 @@ description: >-
   it directly.
 stability: beta
 within: feature:clients-and-teams
-solves:
-  - problem:engineers-overbooked
-  - problem:team-trouble-seen-one-by-one
-  - problem:exceptions-hide-in-routine
 included-in: [initiative:mvp]
 follows:
   - rule:how-a-weeks-availability-is-decided

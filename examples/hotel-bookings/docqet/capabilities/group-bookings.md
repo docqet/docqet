@@ -7,7 +7,6 @@ description: >-
   name.
 stability: prototype
 within: feature:reservations
-solves: [problem:groups-hard-to-keep-together]
 included-in: [initiative:busy-season]
 follows:
   - rule:no-double-booking

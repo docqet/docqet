@@ -7,7 +7,6 @@ description: >-
   and how far the work has got, and assign the teams that serve it.
 stability: alpha
 within: feature:clients-and-teams
-solves: [problem:exceptions-hide-in-routine]
 included-in: [initiative:mvp]
 follows:
   - rule:logos-stay-within-their-organization

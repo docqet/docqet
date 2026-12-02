@@ -8,10 +8,6 @@ description: >-
 stability: prototype
 within: feature:changes
 included-in: [initiative:mvp]
-solves:
-  - problem:intent-in-peoples-heads
-  - problem:agents-guess-intention
-  - problem:deliberate-code-gets-fixed
 ---
 
 Today it's `docqet touches`.

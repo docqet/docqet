@@ -9,7 +9,6 @@ description: >-
 stability: prototype
 within: feature:gaps
 included-in: [initiative:mvp]
-solves: [problem:planned-and-built-drift-apart, problem:docs-drift-from-code]
 uses: [concept:annotation, concept:gap]
 ---
 

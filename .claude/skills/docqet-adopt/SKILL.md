@@ -143,8 +143,9 @@ Show one batch at a time, in this order, since each builds on the last:
 
 1. **Personas, problems and constraints**: who it's for, what they need
    solved, and what binds any solution.
-2. **Areas, features and capabilities**: each capability with the problems it
-   solves, a proposed level, and what that level rests on. Capabilities
+2. **Areas, features and capabilities**: each feature with the problems it
+   solves and how, each capability with a proposed level, and what that
+   level rests on. Capabilities
    wanted but not started are drafts.
 3. **Rules**, each with its `why`. A rule nobody can give a why for is worth
    asking about.
@@ -171,7 +172,7 @@ Keep batches small enough to read properly: a dozen items, not fifty.
    batch declared, as [annotations.md](../docqet/annotations.md) says. Only
    where they're true.
 3. Run `docqet check --changed` and fix what fails it. Advisory findings,
-   such as a capability that solves no problem yet, are fine until a later
+   such as a feature that solves no problem yet, are fine until a later
    batch answers them.
 4. Run `docqet status` to show the person what Docqet now says.
 5. Update the memory file, if there is one: each item's state, and

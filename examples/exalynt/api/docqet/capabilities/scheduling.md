@@ -8,10 +8,6 @@ description: >-
   week, or take it back out, until that week starts.
 stability: beta
 within: feature:block-delivery
-solves:
-  - problem:engineering-starts-slowly
-  - problem:work-ignores-the-business-calendar
-  - problem:exceptions-hide-in-routine
 included-in: [initiative:mvp]
 follows:
   - rule:scheduling-comes-before-work

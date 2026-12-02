@@ -8,7 +8,6 @@ description: >-
 stability: prototype
 within: feature:stability
 included-in: [initiative:mvp]
-solves: [problem:no-shared-sense-of-enough]
 uses: [concept:rubric, concept:stability-level]
 ---
 

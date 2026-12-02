@@ -7,7 +7,6 @@ description: >-
   still owed.
 stability: ga
 within: feature:front-desk
-solves: [problem:guests-queue-at-the-desk, problem:guests-leave-owing]
 uses: [concept:booking]
 ---
 

@@ -7,10 +7,6 @@ description: >-
   payee's payout account.
 stability: alpha
 within: feature:getting-paid
-solves:
-  - problem:money-moves-unchecked
-  - problem:pay-cant-be-checked
-  - problem:partner-earnings-opaque
 included-in: [initiative:mvp]
 follows:
   - rule:expected-pay-visible-from-assignment

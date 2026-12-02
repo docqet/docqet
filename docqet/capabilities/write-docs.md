@@ -9,7 +9,6 @@ description: >-
 stability: prototype
 within: feature:docs
 included-in: [initiative:mvp]
-solves: [problem:intent-in-peoples-heads, problem:docs-drift-from-code, problem:docs-slow-every-change]
 follows:
   - rule:links-read-as-sentences
   - rule:location-means-nothing

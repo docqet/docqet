@@ -8,10 +8,5 @@ description: >-
 stability: prototype
 within: feature:map
 included-in: [initiative:mvp]
-solves:
-  - problem:unclear-what-to-rely-on
-  - problem:intent-in-peoples-heads
-  - problem:newcomers-cant-find-their-way
-  - problem:no-shared-picture-of-how-its-built
 uses: [concept:area, concept:feature, concept:capability, concept:persona, concept:problem]
 ---

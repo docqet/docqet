@@ -8,7 +8,6 @@ description: >-
   take on every block type.
 stability: beta
 within: feature:buying-capacity
-solves: [problem:budgeting-blind, problem:quoting-takes-a-long-sitting]
 included-in: [initiative:mvp]
 follows:
   - rule:focus-sizes-and-block-prices

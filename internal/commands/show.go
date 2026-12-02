@@ -211,6 +211,17 @@ func showOf(p *combine.Product, ref string) (*shown, error) {
 		if f.Area != nil {
 			s.add("area", "area:"+*f.Area)
 		}
+		for _, cl := range f.Solves {
+			// One field each, since how can have commas.
+			v := "problem:" + cl.Problem
+			if cl.How != nil {
+				v += ": " + oneLine(*cl.How, 1000)
+			}
+			if len(cl.Through) > 0 {
+				v += " (through " + strings.Join(prefixed("capability:", cl.Through), ", ") + ")"
+			}
+			s.add("solves", v)
+		}
 		var caps []string
 		for _, id := range f.Capabilities {
 			if c := p.Capability(id); c != nil {
@@ -279,6 +290,13 @@ func showOf(p *combine.Product, ref string) (*shown, error) {
 		}
 		s := docShown(pr.Doc, r.Type, ref)
 		s.add("personas", prefixed("persona:", pr.Personas)...)
+		for _, sol := range pr.Features {
+			v := "feature:" + sol.Feature
+			if sol.How != nil {
+				v += ": " + oneLine(*sol.How, 1000)
+			}
+			s.add("solved by", v)
+		}
 		s.add("capabilities", prefixed("capability:", pr.Capabilities)...)
 		var constraints []string
 		for _, on := range derive.ProblemConstraints(p, pr) {

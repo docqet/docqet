@@ -59,13 +59,13 @@ area. Docqet works out every reverse link, so each page shows both
 directions.
 
 Every link field reads as a sentence from the doc that writes it, in plain
-words anyone can follow: a capability is *within* a feature and *follows* a
-rule.
+words anyone can follow: a feature *solves* a problem, and a capability is
+*within* a feature and *follows* a rule.
 
 ```text
 feature    within       an area
+           solves       problems, each with how and through capabilities
 capability within       a feature
-           solves       problems
            included-in  initiatives
            follows      rules and constraints
            uses         concepts

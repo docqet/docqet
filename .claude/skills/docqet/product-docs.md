@@ -41,20 +41,35 @@ id: reservations
 name: Reservations
 description: Taking bookings and handling changes to them, before the guest arrives.
 within: area:guest-stays   # optional: the area it's in
+solves:                    # why it exists; its personas are its problems'
+  - problem: problem:room-given-to-two-guests
+    how: Clerks see every night of a stay at once before they book a room.   # optional
+    through: [capability:room-booking]   # optional: when the answer doesn't rely on all its capabilities
+  - problem:late-cancellations-leave-rooms-empty   # just the problem, when there's nothing more to say
 ---
 ```
 
-A feature has no level, rules, gaps or problems. Its maturity and readiness
-come from its capabilities, its rules and problems are theirs, and a
-capability it lacks is a draft capability. A capability we've decided not to
+**It says which problems it solves**, because a problem is solved by a
+feature's capabilities together, not by one of them. Each is the problem,
+with `how`, a sentence on how the feature solves it, and `through`, the
+capabilities in it the answer relies on, when it's not all of them: the one
+that answers the problem and those it needs. Without `through`, every
+capability in the feature solves the problem. A draft named in `through`
+holds the claim back: only the drafts solve it until they start. A feature
+that solves no problem yet is an advisory finding: shown, but never failing
+`docqet check`, and it serves nobody until it solves one.
+
+A feature has no level, rules or gaps. Its maturity and readiness come from
+its capabilities, its rules are theirs, and a capability it lacks is a draft
+capability. A capability we've decided not to
 build is a tradeoff on it, and a question about it is a decision on it, each a
 doc of its own: see [gaps-and-decisions.md](gaps-and-decisions.md). Its capabilities name it; it lists
 none, and readers show them by name.
 
 ## Capability: `docqet: capability`
 
-One result the product produces, solving part of one or more problems, and
-the only doc with a stability level.
+One result the product produces, part of how its feature solves its
+problems, and the only doc with a stability level.
 
 - **Name it with a verb phrase**, an imperative saying what someone can do in
   its feature, or what the software does there: Book a room, Cancel a
@@ -75,7 +90,6 @@ name: Book a room
 description: Clerks book a free room for a guest's stay.
 stability: beta      # required: draft, prototype, alpha, beta or ga
 within: feature:reservations   # optional: the feature it's in, at most one
-solves: [problem:room-given-to-two-guests]   # why it exists; its personas are its problems'
 included-in: []
 follows: [rule:no-double-booking, rule:minimum-stay]   # the rules and constraints it keeps to
 uses: [concept:booking]
@@ -93,11 +107,14 @@ a draft. Gaps, tradeoffs and decisions are docs of their own that name the
 capability in `on`, and it never lists them. Following a rule or constraint
 claims the capability holds to it, unless one of its gaps affects it.
 
-A capability that solves no problem yet is an advisory finding: shown, but
-never failing `docqet check`, and it serves nobody until it solves one. A
-capability never lists `personas`: they're its problems', and the field fails
-the check. Moving an older project over, write the problems its `personas`
-stood for, link them with `solves`, and remove `personas`.
+A capability never lists `solves` or `personas`: the problems it solves are
+those of its feature's claims that rely on it, and its personas are theirs,
+so either field fails the check. One in no feature, or left out of every
+`through` in its feature, solves nothing, an advisory finding. Moving an
+older project over, move each capability's `solves` to its feature, as one
+claim per problem, with `through` naming the capabilities that solved it
+when they aren't all of the feature's, and write the problems any
+`personas` stood for.
 
 ## Rule: `docqet: rule`
 

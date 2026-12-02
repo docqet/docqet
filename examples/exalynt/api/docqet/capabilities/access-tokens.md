@@ -8,7 +8,6 @@ description: >-
   choose.
 stability: beta
 within: feature:access
-solves: [problem:others-can-act-as-you, problem:access-doesnt-match-the-job]
 included-in: [initiative:mvp]
 follows:
   - rule:tokens-carry-their-creators-access

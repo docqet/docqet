@@ -8,7 +8,6 @@ description: >-
 stability: prototype
 within: feature:personas
 included-in: [initiative:mvp]
-solves: [problem:intent-in-peoples-heads, problem:work-not-tied-to-a-need]
 uses: [concept:persona]
 ---
 

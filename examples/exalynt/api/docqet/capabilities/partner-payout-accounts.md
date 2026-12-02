@@ -7,7 +7,6 @@ description: >-
   manage is paid to, its own apart from theirs and any other partnership's.
 stability: beta
 within: feature:partner-program
-solves: [problem:partner-earnings-opaque]
 included-in: [initiative:mvp]
 follows:
   - rule:one-payout-account-per-person

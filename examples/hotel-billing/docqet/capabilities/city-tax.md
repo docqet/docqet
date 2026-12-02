@@ -7,7 +7,6 @@ description: >-
   night.
 stability: alpha
 within: feature:guest-bills
-solves: [problem:guests-leave-owing, problem:guests-billed-more-than-they-owe]
 follows:
   - rule:city-tax-per-guest-night
   - rule:children-pay-no-city-tax

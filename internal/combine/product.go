@@ -108,14 +108,31 @@ type Area struct {
 }
 
 // Feature is a part of what the product offers. Area is the area it names,
-// the first project's where projects differ. Its capabilities are those that
-// name it, by name.
+// the first project's where projects differ. Solves is the problems it
+// solves, across every project that writes it. Its capabilities are those
+// that name it, by name.
 type Feature struct {
 	Doc
 	Area         *string
+	Solves       []Claim
 	Capabilities []string
 	Tradeoffs    []string
 	Decisions    []string
+}
+
+// Claim is a problem a feature solves, by ID: how, the first project's that
+// says, and the capabilities it's through, by ID, every project's, none when
+// it's all of them.
+type Claim struct {
+	Problem string
+	How     *string
+	Through []string
+}
+
+// Solution is a feature solving a problem, by ID, and how it says it does.
+type Solution struct {
+	Feature string
+	How     *string
 }
 
 // LevelIn is a capability's level in one project that writes it. Level is a
@@ -186,8 +203,9 @@ type Persona struct {
 type Problem struct {
 	Doc
 	Personas     []string
-	SubjectTo    []string // the constraints it names as bounding it
-	Capabilities []string // every capability that solves it
+	SubjectTo    []string   // the constraints it names as bounding it
+	Features     []Solution // every feature that solves it
+	Capabilities []string   // every capability that solves it
 	Decisions    []string
 }
 

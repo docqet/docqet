@@ -8,6 +8,5 @@ description: >-
 stability: prototype
 within: feature:concepts
 included-in: [initiative:mvp]
-solves: [problem:words-mean-different-things, problem:newcomers-cant-find-their-way]
 uses: [concept:concept]
 ---

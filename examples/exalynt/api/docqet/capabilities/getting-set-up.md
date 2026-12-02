@@ -8,10 +8,6 @@ description: >-
   can be paid.
 stability: alpha
 within: feature:onboarding
-solves:
-  - problem:engineering-starts-slowly
-  - problem:new-engineer-unsure-ready-or-paid
-  - problem:partner-earnings-opaque
 included-in: [initiative:mvp]
 follows:
   - rule:engineers-join-by-invitation-only

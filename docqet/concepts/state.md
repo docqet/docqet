@@ -69,13 +69,16 @@ with each list cut down to its keys:
   view.
 - **`areas`**: each of the project's area docs, with its `features`, those
   that name it, worked out, and the `tradeoffs` and `decisions` on it.
-- **`features`**: each with its `area`, as a reference, or `null`, its
-  `capabilities`, those that name it, worked out, and the `tradeoffs` and
-  `decisions` on it.
+- **`features`**: each with its `area`, as a reference, or `null`, the
+  problems it `solves`, each a `problem` reference with its `how`, or
+  `null`, and its `through`, the capability references written, empty when
+  none are, its `capabilities`, those that name it, worked out, and the
+  `tradeoffs` and `decisions` on it.
 - **`capabilities`**: each names its `feature`, as a reference, or `null`,
   and lists the `gaps`, `tradeoffs` and `decisions` on it. Its `stability` can be
-  `"draft"`. It lists the problems it `solves`, and its `personas`, those of
-  the problems it solves, worked out.
+  `"draft"`. The problems it `solves`, those of its feature's claims that
+  rely on it, and its `personas`, those of the problems it solves, are
+  worked out.
 - **`personas`**: each with its `name`, `role` and `title`, `role` and
   `title` as `null` where it has none, the problems that name them, the
   capabilities that serve them, the features those are in, the

@@ -7,7 +7,6 @@ description: >-
   credit limit.
 stability: beta
 within: feature:company-accounts
-solves: [problem:company-debts-go-unwatched]
 follows: [rule:credit-limit]
 uses: [concept:company-account]
 ---

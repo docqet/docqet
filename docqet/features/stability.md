@@ -6,6 +6,9 @@ description: >-
   How much each capability can be relied on, as declared: what each level
   expects, and whether each capability lives up to its own.
 within: area:understanding-state
+solves:
+  - problem:no-shared-sense-of-enough
+  - problem:unclear-what-to-rely-on
 ---
 
 A capability's [stability level](../concepts/stability-level.md) is declared

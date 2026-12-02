@@ -7,10 +7,6 @@ description: >-
   guest leaves without paying.
 stability: alpha
 within: feature:company-accounts
-solves:
-  - problem:settling-up-holds-guests-up
-  - problem:guests-queue-at-the-desk
-  - problem:company-debts-go-unwatched
 follows:
   - rule:credit-limit
   - rule:only-named-guests

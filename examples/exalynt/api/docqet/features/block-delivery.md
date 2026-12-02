@@ -6,6 +6,25 @@ description: >-
   Getting each block a client buys scheduled into a week, staffed by an
   engineer, and worked until it's fulfilled.
 within: area:capacity
+solves:
+  - problem: problem:taking-on-work-blind
+    through: [capability:claiming-blocks]
+  - problem: problem:spend-without-visible-progress
+    through: [capability:fulfillment]
+  - problem: problem:requests-go-unheard
+    through: [capability:fulfillment]
+  - problem: problem:working-without-client-context
+    through: [capability:fulfillment]
+  - problem: problem:reporting-eats-into-the-work
+    through: [capability:fulfillment]
+  - problem: problem:team-trouble-seen-one-by-one
+    through: [capability:fulfillment]
+  - problem: problem:exceptions-hide-in-routine
+    through: [capability:fulfillment, capability:scheduling, capability:staffing]
+  - problem: problem:engineering-starts-slowly
+    through: [capability:scheduling]
+  - problem: problem:work-ignores-the-business-calendar
+    through: [capability:scheduling]
 ---
 
 ## How it goes

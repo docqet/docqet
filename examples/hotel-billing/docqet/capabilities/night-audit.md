@@ -7,9 +7,6 @@ description: >-
   hotel for that night's room.
 stability: ga
 within: feature:closing-the-day
-solves:
-  - problem:closing-the-day-takes-the-night
-  - problem:takings-late-and-moving
 follows:
   - rule:one-room-charge-per-night
   - rule:closed-days-dont-change

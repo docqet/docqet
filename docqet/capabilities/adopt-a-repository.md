@@ -9,7 +9,6 @@ description: >-
 stability: prototype
 within: feature:agents
 included-in: [initiative:mvp]
-solves: [problem:no-record-of-what-it-was-for, problem:agents-guess-intention]
 follows: [rule:inferred-intent-needs-a-person]
 ---
 

@@ -32,17 +32,18 @@ Book a room's declared part is its doc:
 ```yaml
 stability: beta
 within: feature:reservations
-solves: [problem:room-given-to-two-guests]
 follows: [rule:no-double-booking, rule:minimum-stay, rule:same-day-turnover]
 ```
 
 Its derived part is in [state](state.md), worked out from that doc and
-everything else in the repository: the personas of the problem it solves,
-and the evidence that names it:
+everything else in the repository: the problems it solves, from the claims
+of Reservations that rely on it, their personas, and the evidence that names
+it:
 
 ```json
 {
   "id": "room-booking",
+  "solves": ["problem:room-given-to-two-guests", "problem:full-nights-turn-guests-away"],
   "personas": ["persona:front-desk-clerk"],
   "evidence": {
     "implements": [{ "file": "src/booking/repository.ts", "line": 6, "text": "..." }]

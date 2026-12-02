@@ -8,7 +8,6 @@ description: >-
 stability: prototype
 within: feature:tradeoffs
 included-in: [initiative:mvp]
-solves: [problem:bug-or-choice, problem:deliberate-code-gets-fixed]
 uses: [concept:tradeoff]
 ---
 

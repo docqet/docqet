@@ -7,7 +7,6 @@ description: >-
   refunded what the cancellation policy allows.
 stability: alpha
 within: feature:reservations
-solves: [problem:late-cancellations-leave-rooms-empty]
 follows:
   - rule:free-cancellation-window
   - rule:late-cancellation-fee

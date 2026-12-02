@@ -42,9 +42,13 @@ next guest".
   from online travel agencies.
 - **What it should do but doesn't yet is a draft capability**, never a gap on
   the feature. The waitlist is a draft in Reservations.
-- **Its problems are its capabilities'.** It solves no
-  [problem](problem.md) of its own: one problem often needs capabilities in
-  several features, so a feature's problems are those its capabilities solve.
+- **It says which [problems](problem.md) it solves**, and how. A problem
+  is solved by a feature as a whole: recording gaps, marking them in code
+  and viewing them answer a problem together, and none of them does on its
+  own. One problem often needs several features, each solving part of it.
+  [What it solves](#what-it-solves) says more.
+- **It serves the [personas](persona.md) who have the problems it solves.**
+  Nobody lists a feature's personas.
 - **It's in at most one [area](area.md)**, which it names. One in none is
   allowed, and shows on its own. Reservations and Front desk are in Guest
   stays.
@@ -57,6 +61,47 @@ next guest".
   a [readiness](readiness.md), how ready people can
   rely on it being, both worked out from its capabilities. Nobody writes them
   down.
+
+## What it solves
+
+Each problem a feature solves is a claim: the problem, and optionally how
+the feature solves it and which of its capabilities the answer relies on.
+
+- **`how`** is a sentence saying how the feature solves the problem: "Clerks
+  see every night of a stay at once before they book a room." It's what a
+  reader of the problem sees beside the feature, so several features
+  solving one problem read as one answer, each doing its part.
+- **`through`** names the capabilities the answer relies on, when it's not
+  all of them: the one that answers the problem, and those it needs.
+  Reservations solves full nights turning guests away through Waitlist a
+  guest and Book a room, since a waitlisted guest is offered a room by
+  booking it. Cancelling a booking and booking for a group play no part.
+
+Which capabilities a claim relies on decides which capabilities solve the
+problem, and so whose [readiness](readiness.md) it counts:
+
+- **Without `through`, every capability in the feature.** A feature's
+  capabilities are parts of one answer, so the problem is only as solved as
+  all of them are. Drafts are left out of readiness, as always, so planning
+  more for a feature doesn't make what it already solves look less ready.
+- **With `through`, the capabilities it names.** While any of them is a
+  draft, the claim waits on its drafts, and only they solve the problem: an
+  answer that needs something not started yet isn't an answer. The waitlist
+  is a draft, so full nights shows as waiting on it, not as solved by Book a
+  room.
+
+A capability solves the problems of the claims that rely on it, and serves
+their personas. It's in every claim its feature makes without `through`, so
+a capability that no claim relies on, in a feature that solves something,
+was left out of every `through`. A capability in no feature solves nothing.
+A feature that solves no problem yet, in any project, is shown as one, so
+the reason it exists gets written down: `docqet check` reports it as an
+advisory [finding](finding.md), and it serves nobody until it does.
+
+Each project's doc of a feature says what it solves with the capabilities
+that project builds in it. Front desk in Hotel Bookings solves guests
+queueing at the desk through checking in and out; in Hotel Billing, it
+solves guests leaving owing through settling the bill.
 
 ## Feature or capability
 
@@ -72,11 +117,17 @@ what they can do there, such as Book a room or Cancel a booking. The full test i
 ## How it's written
 
 A feature is a doc whose `docqet` is `feature`. Its frontmatter, in order, is
-`docqet`, `id`, `name`, `description` and `within`. `within`, optional,
-names the area it's in. Its body, if it has one, is anything more about what
-it offers. Its [tradeoffs](tradeoff.md) and
-[open decisions](open-decision.md) are docs of their own that name it in
-`on`.
+`docqet`, `id`, `name`, `description`, `within` and `solves`:
+
+- **`within`**, optional, names the area it's in.
+- **`solves`**, optional, lists the problems it solves. Each is a
+  mapping with `problem`, the problem it solves, and optionally `how` and
+  `through`, or just the problem's reference when there's nothing more to
+  say. `through` names capabilities in this feature.
+
+Its body, if it has one, is anything more about what it offers. Its
+[tradeoffs](tradeoff.md) and [open decisions](open-decision.md) are docs of
+their own that name it in `on`.
 [`reservations.md`](../../examples/hotel-bookings/docqet/features/reservations.md),
 with the tradeoff
 [`front-desk-bookings-only`](../../examples/hotel-bookings/docqet/tradeoffs/front-desk-bookings-only.md)
@@ -89,6 +140,23 @@ id: reservations
 name: Reservations
 description: Taking bookings and handling changes to them, before the guest arrives.
 within: area:guest-stays
+solves:
+  - problem: problem:room-given-to-two-guests
+    how: Clerks see every night of a stay at once before they book a room.
+    through: [capability:room-booking]
+  - problem: problem:late-cancellations-leave-rooms-empty
+    how: >-
+      A late cancellation is charged what the policy allows, and its room can
+      be booked again at once.
+    through: [capability:cancellations, capability:room-booking]
+  - problem: problem:groups-hard-to-keep-together
+    how: A group's rooms are booked, and changed, together under one name.
+    through: [capability:group-bookings, capability:room-booking]
+  - problem: problem:full-nights-turn-guests-away
+    how: >-
+      Clerks waitlist a guest when every room is taken, and book them the
+      first room that frees up.
+    through: [capability:waitlist, capability:room-booking]
 ---
 ```
 

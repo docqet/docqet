@@ -22,7 +22,7 @@ func CheckCommand() *cli.Command {
 		Usage:    "Report what's wrong in the docs and annotations",
 		Description: `Indexes the working tree, and reports every finding,
 with its file and line where it has one. It exits 1 when there are any but
-advisory ones, such as a capability that solves no problem yet. The
+advisory ones, such as a feature that solves no problem yet. The
 server checks every state it's sent with the same check.`,
 		ArgValidator: maxArgs(0),
 		Flags: withSourceFlags(

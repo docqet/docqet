@@ -7,9 +7,6 @@ description: >-
   to it, and give each member a role.
 stability: ga
 within: feature:client-organizations
-solves:
-  - problem:engineering-starts-slowly
-  - problem:vendor-relationship-has-one-door
 included-in: [initiative:mvp]
 follows:
   - rule:logos-stay-within-their-organization

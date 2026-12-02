@@ -7,10 +7,6 @@ description: >-
   they've gone.
 stability: alpha
 within: feature:front-desk
-solves:
-  - problem:guests-queue-at-the-desk
-  - problem:guests-leave-owing
-  - problem:settling-up-holds-guests-up
 follows: [rule:closed-bills-dont-change]
 uses: [concept:bill, concept:billed-stay]
 ---

@@ -9,7 +9,6 @@ description: >-
 stability: prototype
 within: feature:decisions
 included-in: [initiative:mvp]
-solves: [problem:decisions-made-blind, problem:thread-lost-switching-hats]
 uses: [concept:open-decision, concept:risk]
 ---
 

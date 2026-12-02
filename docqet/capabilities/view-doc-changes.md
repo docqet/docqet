@@ -7,7 +7,6 @@ description: >-
   the history of any doc.
 stability: draft
 within: feature:changes
-solves: [problem:docs-drift-from-code, problem:why-it-changed-is-lost, problem:thread-lost-switching-hats]
 uses: [concept:trailer]
 ---
 

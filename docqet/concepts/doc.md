@@ -91,7 +91,6 @@ description: >-
   refunded what the cancellation policy allows.
 stability: alpha
 within: feature:reservations
-solves: [problem:late-cancellations-leave-rooms-empty]
 follows:
   - rule:free-cancellation-window
   - rule:late-cancellation-fee
@@ -224,8 +223,8 @@ What has no name, such as what a concept is confused with, is said in its
 | Type | Frontmatter, in order | Its body, if it has one | Example |
 | --- | --- | --- | --- |
 | area | `docqet`, `id`, `name`, `description` | Anything more about the part of the business | [guest-stays](../../examples/hotel-bookings/docqet/areas/guest-stays.md) |
-| feature | `docqet`, `id`, `name`, `description`, `within` | Anything more about what it offers | [reservations](../../examples/hotel-bookings/docqet/features/reservations.md) |
-| capability | `docqet`, `id`, `name`, `description`, `stability` (required), `within`, `solves`, `included-in`, `follows`, `uses` | Anything more about what it does, such as what else it includes, or how we'll know it's working | [room-booking](../../examples/hotel-bookings/docqet/capabilities/room-booking.md) |
+| feature | `docqet`, `id`, `name`, `description`, `within`, `solves` | Anything more about what it offers | [reservations](../../examples/hotel-bookings/docqet/features/reservations.md) |
+| capability | `docqet`, `id`, `name`, `description`, `stability` (required), `within`, `included-in`, `follows`, `uses` | Anything more about what it does, such as what else it includes, or how we'll know it's working | [room-booking](../../examples/hotel-bookings/docqet/capabilities/room-booking.md) |
 | rule | `docqet`, `id`, `name`, `uses`, `respects`, `why` | The rule in full, where its name doesn't say it all, and examples or how it plays out | [same-day-turnover](../../examples/hotel-bookings/docqet/rules/booking/same-day-turnover.md) |
 | concept | `docqet`, `id`, `name`, `description`, `confused-with` | Its details: what it's made of, how it relates to other concepts, and the states it moves through | [booking](../../examples/hotel-bookings/docqet/concepts/booking.md) |
 | persona | `docqet`, `id`, `name`, `description`, `role`, `title`, `image` | Anything more about who they are, such as what they know, their context, what they expect, and what they care about | [front-desk-clerk](../../examples/hotel-bookings/docqet/personas/front-desk-clerk.md) |
@@ -243,15 +242,17 @@ The body column is a suggestion of what's worth writing, not a structure.
 Each field is defined by the concept it's about:
 
 - **Every link field reads as a sentence from the doc that writes it**, in
-  plain words: a capability is *within* a feature, *solves* a problem,
-  *follows* a rule and *uses* a concept.
+  plain words: a feature *solves* a problem, and a capability is *within* a
+  feature, *follows* a rule and *uses* a concept.
 - **`within`** names the one thing a doc is part of: the [area](area.md) a
   feature is in, or the [feature](feature.md) a capability is in. It's
   optional, and names one.
 - **`stability`** is a capability's
   [stability level](stability-level.md), and only capabilities have one.
-- **`solves`** lists the [problems](problem.md) a capability solves, and so
-  the personas it serves.
+- **`solves`** lists the [problems](problem.md) a feature solves, and so
+  the personas it serves, each with `how` it solves it and the capabilities
+  the answer relies on, `through`, when it's not all of them, as
+  [what it solves](feature.md#what-it-solves) says.
 - **`felt-by`** lists the [personas](persona.md) who have a problem, and
   **`for`** those an initiative's work is for.
 - **`cost`** says what a problem costs the people who have it.

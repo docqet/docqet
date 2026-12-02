@@ -8,7 +8,6 @@ description: >-
 stability: prototype
 within: feature:constraints
 included-in: [initiative:mvp]
-solves: [problem:intent-in-peoples-heads, problem:unclear-what-to-rely-on]
 uses: [concept:constraint]
 ---
 

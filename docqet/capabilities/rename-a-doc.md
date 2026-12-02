@@ -7,7 +7,6 @@ description: >-
   trailer to commit it with.
 stability: draft
 within: feature:docs
-solves: [problem:docs-drift-from-code, problem:docs-slow-every-change]
 ---
 
 Nothing builds it yet. `docqet rename` once did, and was taken out with

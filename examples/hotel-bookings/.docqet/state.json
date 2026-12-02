@@ -69,6 +69,27 @@
       "name": "Front desk",
       "description": "Welcoming guests when they arrive and settling up when they leave.",
       "area": "area:guest-stays",
+      "solves": [
+        {
+          "problem": "problem:guests-queue-at-the-desk",
+          "how": "Clerks find a stay at once, and check its guests in or out in a few steps.",
+          "through": []
+        },
+        {
+          "problem": "problem:room-given-to-two-guests",
+          "how": "Clerks are shown the booking for a room before they give a guest its key.",
+          "through": [
+            "capability:check-in"
+          ]
+        },
+        {
+          "problem": "problem:guests-leave-owing",
+          "how": "Clerks take payment for anything still owed as they check a guest out.",
+          "through": [
+            "capability:check-out"
+          ]
+        }
+      ],
       "capabilities": [
         "capability:check-in",
         "capability:check-out"
@@ -83,6 +104,13 @@
       "name": "Housekeeping",
       "description": "Keeping rooms ready for the next guest.",
       "area": "area:property",
+      "solves": [
+        {
+          "problem": "problem:arrivals-wait-for-rooms",
+          "how": "Housekeepers clean rooms in the order guests arrive, and the desk sees each room as soon as it's ready.",
+          "through": []
+        }
+      ],
       "capabilities": [
         "capability:cleaning-schedule",
         "capability:room-status"
@@ -97,6 +125,39 @@
       "name": "Reservations",
       "description": "Taking bookings and handling changes to them, before the guest arrives.",
       "area": "area:guest-stays",
+      "solves": [
+        {
+          "problem": "problem:room-given-to-two-guests",
+          "how": "Clerks see every night of a stay at once before they book a room.",
+          "through": [
+            "capability:room-booking"
+          ]
+        },
+        {
+          "problem": "problem:late-cancellations-leave-rooms-empty",
+          "how": "A late cancellation is charged what the policy allows, and its room can be booked again at once.",
+          "through": [
+            "capability:cancellations",
+            "capability:room-booking"
+          ]
+        },
+        {
+          "problem": "problem:groups-hard-to-keep-together",
+          "how": "A group's rooms are booked, and changed, together under one name.",
+          "through": [
+            "capability:group-bookings",
+            "capability:room-booking"
+          ]
+        },
+        {
+          "problem": "problem:full-nights-turn-guests-away",
+          "how": "Clerks waitlist a guest when every room is taken, and book them the first room that frees up.",
+          "through": [
+            "capability:waitlist",
+            "capability:room-booking"
+          ]
+        }
+      ],
       "capabilities": [
         "capability:cancellations",
         "capability:group-bookings",
@@ -187,7 +248,7 @@
       "capabilities": [
         "capability:cancellations",
         "capability:check-out",
-        "capability:rate-calendar"
+        "capability:room-booking"
       ],
       "features": [
         "feature:reservations",
@@ -243,7 +304,8 @@
       ],
       "subjectTo": [],
       "capabilities": [
-        "capability:group-bookings"
+        "capability:group-bookings",
+        "capability:room-booking"
       ],
       "decisions": [],
       "body": "Slow to book. When the group changes, a room gets missed or left held\n(assumed). On a busy night a group can get some of its rooms and not the rest\n(assumed)."
@@ -290,7 +352,8 @@
       ],
       "subjectTo": [],
       "capabilities": [
-        "capability:cancellations"
+        "capability:cancellations",
+        "capability:room-booking"
       ],
       "decisions": [],
       "body": "That night's takings for the room are lost."
@@ -304,9 +367,7 @@
         "persona:manager"
       ],
       "subjectTo": [],
-      "capabilities": [
-        "capability:rate-calendar"
-      ],
+      "capabilities": [],
       "decisions": [],
       "body": "Busy dates earn no more than quiet ones."
     },
@@ -579,12 +640,8 @@
       "description": "Managers set each room type's nightly rate, date by date.",
       "stability": "prototype",
       "feature": null,
-      "solves": [
-        "problem:rates-lag-demand"
-      ],
-      "personas": [
-        "persona:manager"
-      ],
+      "solves": [],
+      "personas": [],
       "initiatives": [],
       "rules": [],
       "constraints": [],
@@ -608,10 +665,13 @@
       "stability": "beta",
       "feature": "feature:reservations",
       "solves": [
-        "problem:room-given-to-two-guests"
+        "problem:room-given-to-two-guests",
+        "problem:late-cancellations-leave-rooms-empty",
+        "problem:groups-hard-to-keep-together"
       ],
       "personas": [
-        "persona:front-desk-clerk"
+        "persona:front-desk-clerk",
+        "persona:manager"
       ],
       "initiatives": [],
       "rules": [

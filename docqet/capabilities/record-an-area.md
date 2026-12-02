@@ -8,7 +8,6 @@ description: >-
 stability: prototype
 within: feature:areas
 included-in: [initiative:mvp]
-solves: [problem:intent-in-peoples-heads, problem:newcomers-cant-find-their-way]
 uses: [concept:area]
 ---
 

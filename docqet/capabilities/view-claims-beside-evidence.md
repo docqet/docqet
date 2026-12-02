@@ -9,7 +9,6 @@ description: >-
 stability: draft
 within: feature:evidence
 included-in: [initiative:mvp]
-solves: [problem:planned-and-built-drift-apart, problem:unclear-what-to-rely-on]
 uses: [concept:evidence, concept:gap, concept:rubric, concept:declared-and-derived]
 ---
 

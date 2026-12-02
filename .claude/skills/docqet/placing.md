@@ -22,7 +22,7 @@ problem that names the software, or a capability that names the code.
   the running one only once it's healthy" is broad, and still technical:
   nobody using it can tell.
 - **Links only point toward why**: technical docs link to capabilities,
-  capabilities to the problems they solve, and whatever keeps to a constraint
+  features to the problems they solve, and whatever keeps to a constraint
   to the constraint it follows or respects, never the other way. See [links](docs.md#links).
 - **The spaces say what a doc describes, not who decides it.** Engineers
   write problems, and product people write capabilities.

@@ -335,12 +335,28 @@ type AreaResource struct {
 type FeatureResource struct {
 	DocResource
 	Area         *string           `json:"area"`
+	Solves       []ClaimResource   `json:"solves"`
 	Capabilities []string          `json:"capabilities"`
 	Tradeoffs    []string          `json:"tradeoffs"`
 	Decisions    []string          `json:"decisions"`
 	Maturity     *MaturityResource `json:"maturity"`
 	Readiness    ReadinessResource `json:"readiness"`
 	Exposure     ExposureResource  `json:"exposure"`
+}
+
+// ClaimResource is a problem a feature solves, by ID, with how, if it says,
+// and the capabilities it's through, by ID, none when it's all of them.
+type ClaimResource struct {
+	Problem string   `json:"problem"`
+	How     *string  `json:"how"`
+	Through []string `json:"through"`
+}
+
+// SolutionResource is a feature solving a problem, by ID, with how, if it
+// says.
+type SolutionResource struct {
+	Feature string  `json:"feature"`
+	How     *string `json:"how"`
 }
 
 // LevelResource is a capability's level in one project that writes it.
@@ -380,7 +396,7 @@ type OutcomeStandingResource struct {
 // and how it stands on each rule it follows and each expected outcome.
 type CapabilityResource struct {
 	DocResource
-	Solves      []string         `json:"solves"`
+	Solves      []string         `json:"solves"`   // those of its feature's claims that rely on it
 	Personas    []string         `json:"personas"` // those of the problems it solves
 	Initiatives []string         `json:"initiatives"`
 	Stability   string           `json:"stability"` // its level in short, or draft
@@ -448,9 +464,10 @@ type PersonaResource struct {
 // solve it.
 type ProblemResource struct {
 	DocResource
-	Personas     []string `json:"personas"`
-	Capabilities []string `json:"capabilities"`
-	Decisions    []string `json:"decisions"`
+	Personas     []string           `json:"personas"`
+	Features     []SolutionResource `json:"features"`
+	Capabilities []string           `json:"capabilities"`
+	Decisions    []string           `json:"decisions"`
 	// Constraints are those it's subject to, each with what, solving it,
 	// keeps to it: none means no part of its solution says it does.
 	Constraints []ConstraintOnResource `json:"constraints"`

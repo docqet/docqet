@@ -168,9 +168,10 @@ func (c *combiner) add(st *state.State) {
 
 	for _, f := range st.Features {
 		from := contribution(project, f.File, f.Name, f.Description, f.Body)
-		contribute(&c.p.Features, c.features, f.ID, from, func(base Doc) *Feature {
-			return &Feature{Doc: base, Capabilities: []string{}, Tradeoffs: []string{}, Decisions: []string{}}
+		feature := contribute(&c.p.Features, c.features, f.ID, from, func(base Doc) *Feature {
+			return &Feature{Doc: base, Solves: []Claim{}, Capabilities: []string{}, Tradeoffs: []string{}, Decisions: []string{}}
 		})
+		feature.Solves = addClaims(feature.Solves, f.Solves)
 		if f.Area != nil {
 			c.areaOf[f.ID] = append(c.areaOf[f.ID], placed{general: idOf(*f.Area), project: project})
 		}
@@ -248,7 +249,7 @@ func (c *combiner) add(st *state.State) {
 	for _, pr := range st.Problems {
 		from := contribution(project, pr.File, pr.Name, pr.Description, pr.Body)
 		problem := contribute(&c.p.Problems, c.problems, pr.ID, from, func(base Doc) *Problem {
-			return &Problem{Doc: base, Personas: []string{}, SubjectTo: []string{}, Capabilities: []string{}, Decisions: []string{}}
+			return &Problem{Doc: base, Personas: []string{}, SubjectTo: []string{}, Features: []Solution{}, Capabilities: []string{}, Decisions: []string{}}
 		})
 		problem.Personas = union(problem.Personas, ids(pr.Personas)...)
 		problem.SubjectTo = union(problem.SubjectTo, ids(pr.SubjectTo)...)
@@ -606,11 +607,42 @@ func (c *combiner) byName(list []string, name func(string) string) {
 	slices.SortStableFunc(list, func(a, b string) int { return strings.Compare(name(a), name(b)) })
 }
 
-// solvedProblems works out each problem's capabilities, and each persona's
-// problems. A capability has the personas of the problems it solves, across
-// every project, and isn't reported as solving none by a project that leaves
-// its problems to another.
+// addClaims adds one project's claims to a feature's, by problem.
+func addClaims(to []Claim, from []state.Claim) []Claim {
+	for _, cl := range from {
+		if cl.Problem == "" {
+			continue
+		}
+		problem := idOf(cl.Problem)
+		i := slices.IndexFunc(to, func(c Claim) bool { return c.Problem == problem })
+		if i < 0 {
+			to = append(to, Claim{Problem: problem, Through: []string{}})
+			i = len(to) - 1
+		}
+		if to[i].How == nil {
+			to[i].How = cl.How
+		}
+		to[i].Through = union(to[i].Through, ids(cl.Through)...)
+	}
+	return to
+}
+
+// solvedProblems works out each problem's features and capabilities, and
+// each persona's problems. A capability has the personas of the problems it
+// solves, across every project. Neither a feature nor a capability is
+// reported as solving none by a project that leaves its problems to another.
 func (c *combiner) solvedProblems() {
+	solved := map[string]bool{} // features that solve a problem, by reference
+	for _, f := range c.p.Features {
+		if len(f.Solves) > 0 {
+			solved[state.DocRef(state.TypeFeature, f.ID)] = true
+		}
+		for _, cl := range f.Solves {
+			if pr := c.problems[cl.Problem]; pr != nil {
+				pr.Features = append(pr.Features, Solution{Feature: f.ID, How: cl.How})
+			}
+		}
+	}
 	for _, pr := range c.p.Problems {
 		for _, id := range pr.Personas {
 			if p := c.personas[id]; p != nil {
@@ -634,7 +666,13 @@ func (c *combiner) solvedProblems() {
 		cp.Personas = personas
 	}
 	c.p.Findings = slices.DeleteFunc(c.p.Findings, func(f state.Finding) bool {
-		return f.Type == state.SolvesNoProblem && solves[idOf(f.Subject)]
+		if f.Type != state.SolvesNoProblem {
+			return false
+		}
+		if strings.HasPrefix(f.Subject, state.TypeFeature+":") {
+			return solved[f.Subject]
+		}
+		return solves[idOf(f.Subject)]
 	})
 }
 

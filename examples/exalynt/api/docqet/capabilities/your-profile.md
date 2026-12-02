@@ -8,7 +8,6 @@ description: >-
   devices they're signed in on.
 stability: beta
 within: feature:your-account
-solves: [problem:others-can-act-as-you]
 included-in: [initiative:mvp]
 follows:
   - rule:everyone-sees-the-name-given

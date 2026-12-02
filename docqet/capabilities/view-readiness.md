@@ -9,7 +9,6 @@ description: >-
   the gaps and rated open decisions on them.
 stability: prototype
 within: feature:readiness
-solves: [problem:unclear-what-to-rely-on, problem:unclear-what-helps-most, problem:planned-and-built-drift-apart, problem:decisions-made-blind]
 included-in: [initiative:mvp]
 follows:
   - rule:drafts-claim-nothing

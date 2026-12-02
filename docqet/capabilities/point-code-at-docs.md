@@ -9,6 +9,5 @@ description: >-
 stability: prototype
 within: feature:annotations
 included-in: [initiative:mvp]
-solves: [problem:docs-drift-from-code, problem:planned-and-built-drift-apart]
 uses: [concept:annotation, concept:evidence]
 ---

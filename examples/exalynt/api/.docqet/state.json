@@ -120,6 +120,20 @@
       "name": "Access",
       "description": "Deciding what each person, and the tools acting for them, may do.",
       "area": "area:accounts",
+      "solves": [
+        {
+          "problem": "problem:others-can-act-as-you",
+          "how": null,
+          "through": [
+            "capability:access-tokens"
+          ]
+        },
+        {
+          "problem": "problem:access-doesnt-match-the-job",
+          "how": null,
+          "through": []
+        }
+      ],
       "capabilities": [
         "capability:access-tokens",
         "capability:roles"
@@ -134,6 +148,44 @@
       "name": "Agreements",
       "description": "Putting every client, engineer and partnership under terms they've read and accepted before they work with Exalynt.",
       "area": "area:agreements",
+      "solves": [
+        {
+          "problem": "problem:agreed-terms-applied-by-hand",
+          "how": null,
+          "through": [
+            "capability:agreements",
+            "capability:partner-agreements"
+          ]
+        },
+        {
+          "problem": "problem:vendor-terms-hard-to-find",
+          "how": null,
+          "through": [
+            "capability:client-agreements"
+          ]
+        },
+        {
+          "problem": "problem:new-engineer-unsure-ready-or-paid",
+          "how": null,
+          "through": [
+            "capability:engineer-agreements"
+          ]
+        },
+        {
+          "problem": "problem:taking-on-work-blind",
+          "how": null,
+          "through": [
+            "capability:engineer-agreements"
+          ]
+        },
+        {
+          "problem": "problem:partner-earnings-opaque",
+          "how": null,
+          "through": [
+            "capability:partner-agreements"
+          ]
+        }
+      ],
       "capabilities": [
         "capability:agreements",
         "capability:client-agreements",
@@ -150,6 +202,73 @@
       "name": "Block delivery",
       "description": "Getting each block a client buys scheduled into a week, staffed by an engineer, and worked until it's fulfilled.",
       "area": "area:capacity",
+      "solves": [
+        {
+          "problem": "problem:taking-on-work-blind",
+          "how": null,
+          "through": [
+            "capability:claiming-blocks"
+          ]
+        },
+        {
+          "problem": "problem:spend-without-visible-progress",
+          "how": null,
+          "through": [
+            "capability:fulfillment"
+          ]
+        },
+        {
+          "problem": "problem:requests-go-unheard",
+          "how": null,
+          "through": [
+            "capability:fulfillment"
+          ]
+        },
+        {
+          "problem": "problem:working-without-client-context",
+          "how": null,
+          "through": [
+            "capability:fulfillment"
+          ]
+        },
+        {
+          "problem": "problem:reporting-eats-into-the-work",
+          "how": null,
+          "through": [
+            "capability:fulfillment"
+          ]
+        },
+        {
+          "problem": "problem:team-trouble-seen-one-by-one",
+          "how": null,
+          "through": [
+            "capability:fulfillment"
+          ]
+        },
+        {
+          "problem": "problem:exceptions-hide-in-routine",
+          "how": null,
+          "through": [
+            "capability:fulfillment",
+            "capability:scheduling",
+            "capability:staffing"
+          ]
+        },
+        {
+          "problem": "problem:engineering-starts-slowly",
+          "how": null,
+          "through": [
+            "capability:scheduling"
+          ]
+        },
+        {
+          "problem": "problem:work-ignores-the-business-calendar",
+          "how": null,
+          "through": [
+            "capability:scheduling"
+          ]
+        }
+      ],
       "capabilities": [
         "capability:claiming-blocks",
         "capability:fulfillment",
@@ -166,6 +285,44 @@
       "name": "Buying capacity",
       "description": "Helping clients see what a project might take, buy the capacity for it, and follow where it stands.",
       "area": "area:capacity",
+      "solves": [
+        {
+          "problem": "problem:engineering-starts-slowly",
+          "how": null,
+          "through": [
+            "capability:capacity-purchasing"
+          ]
+        },
+        {
+          "problem": "problem:spend-without-visible-progress",
+          "how": null,
+          "through": [
+            "capability:capacity-purchasing",
+            "capability:client-home"
+          ]
+        },
+        {
+          "problem": "problem:requests-go-unheard",
+          "how": null,
+          "through": [
+            "capability:client-home"
+          ]
+        },
+        {
+          "problem": "problem:budgeting-blind",
+          "how": null,
+          "through": [
+            "capability:estimates"
+          ]
+        },
+        {
+          "problem": "problem:quoting-takes-a-long-sitting",
+          "how": null,
+          "through": [
+            "capability:estimates"
+          ]
+        }
+      ],
       "capabilities": [
         "capability:capacity-purchasing",
         "capability:client-home",
@@ -181,6 +338,18 @@
       "name": "Client organizations",
       "description": "Giving each client business an account its people share, kept apart from every other client's.",
       "area": "area:accounts",
+      "solves": [
+        {
+          "problem": "problem:engineering-starts-slowly",
+          "how": null,
+          "through": []
+        },
+        {
+          "problem": "problem:vendor-relationship-has-one-door",
+          "how": null,
+          "through": []
+        }
+      ],
       "capabilities": [
         "capability:organizations-and-members"
       ],
@@ -194,6 +363,60 @@
       "name": "Clients and teams",
       "description": "Organizing Exalynt's engineers into teams, knowing what each offers, and matching teams with the clients they serve.",
       "area": "area:capacity",
+      "solves": [
+        {
+          "problem": "problem:engineers-overbooked",
+          "how": null,
+          "through": [
+            "capability:availability"
+          ]
+        },
+        {
+          "problem": "problem:team-trouble-seen-one-by-one",
+          "how": null,
+          "through": [
+            "capability:availability",
+            "capability:teams"
+          ]
+        },
+        {
+          "problem": "problem:exceptions-hide-in-routine",
+          "how": null,
+          "through": [
+            "capability:availability",
+            "capability:client-directory",
+            "capability:engineers"
+          ]
+        },
+        {
+          "problem": "problem:spend-without-visible-progress",
+          "how": null,
+          "through": [
+            "capability:teams"
+          ]
+        },
+        {
+          "problem": "problem:requests-go-unheard",
+          "how": null,
+          "through": [
+            "capability:teams"
+          ]
+        },
+        {
+          "problem": "problem:working-without-client-context",
+          "how": null,
+          "through": [
+            "capability:teams"
+          ]
+        },
+        {
+          "problem": "problem:new-engineer-unsure-ready-or-paid",
+          "how": null,
+          "through": [
+            "capability:teams"
+          ]
+        }
+      ],
       "capabilities": [
         "capability:availability",
         "capability:client-directory",
@@ -210,6 +433,42 @@
       "name": "Getting paid",
       "description": "Paying the people who earned from each block: the engineer on it, their team lead and their teammates, each by their own Engineer Agreement.",
       "area": "area:pay",
+      "solves": [
+        {
+          "problem": "problem:pay-cant-be-checked",
+          "how": null,
+          "through": []
+        },
+        {
+          "problem": "problem:taking-on-work-blind",
+          "how": null,
+          "through": [
+            "capability:earnings"
+          ]
+        },
+        {
+          "problem": "problem:new-engineer-unsure-ready-or-paid",
+          "how": null,
+          "through": [
+            "capability:payout-accounts"
+          ]
+        },
+        {
+          "problem": "problem:partner-earnings-opaque",
+          "how": null,
+          "through": [
+            "capability:payout-accounts",
+            "capability:payouts"
+          ]
+        },
+        {
+          "problem": "problem:money-moves-unchecked",
+          "how": null,
+          "through": [
+            "capability:payouts"
+          ]
+        }
+      ],
       "capabilities": [
         "capability:earnings",
         "capability:payout-accounts",
@@ -225,6 +484,27 @@
       "name": "Onboarding",
       "description": "Bringing clients, engineers and partners in, and getting each ready to work.",
       "area": "area:accounts",
+      "solves": [
+        {
+          "problem": "problem:new-engineer-unsure-ready-or-paid",
+          "how": null,
+          "through": []
+        },
+        {
+          "problem": "problem:engineering-starts-slowly",
+          "how": null,
+          "through": [
+            "capability:getting-set-up"
+          ]
+        },
+        {
+          "problem": "problem:partner-earnings-opaque",
+          "how": null,
+          "through": [
+            "capability:getting-set-up"
+          ]
+        }
+      ],
       "capabilities": [
         "capability:engineer-onboarding",
         "capability:getting-set-up"
@@ -239,6 +519,44 @@
       "name": "Partner program",
       "description": "Bringing Exalynt clients through partners, and paying partners for the clients they bring.",
       "area": "area:partnerships",
+      "solves": [
+        {
+          "problem": "problem:introductions-take-effort",
+          "how": null,
+          "through": [
+            "capability:client-invitations",
+            "capability:partner-home",
+            "capability:partnerships"
+          ]
+        },
+        {
+          "problem": "problem:engineering-starts-slowly",
+          "how": null,
+          "through": [
+            "capability:client-invitations",
+            "capability:partnerships"
+          ]
+        },
+        {
+          "problem": "problem:partner-earnings-opaque",
+          "how": null,
+          "through": [
+            "capability:partner-clients",
+            "capability:partner-earnings",
+            "capability:partner-home",
+            "capability:partner-payout-accounts",
+            "capability:partner-payouts",
+            "capability:partnerships"
+          ]
+        },
+        {
+          "problem": "problem:agreed-terms-applied-by-hand",
+          "how": null,
+          "through": [
+            "capability:partnerships"
+          ]
+        }
+      ],
       "capabilities": [
         "capability:client-invitations",
         "capability:partner-clients",
@@ -258,6 +576,36 @@
       "name": "Paying for capacity",
       "description": "Charging clients for the capacity they buy, with the right tax and any discount they've been given.",
       "area": "area:billing",
+      "solves": [
+        {
+          "problem": "problem:engineering-starts-slowly",
+          "how": null,
+          "through": [
+            "capability:billing"
+          ]
+        },
+        {
+          "problem": "problem:vendor-bills-hard-to-keep-up-with",
+          "how": null,
+          "through": [
+            "capability:billing"
+          ]
+        },
+        {
+          "problem": "problem:exceptions-hide-in-routine",
+          "how": null,
+          "through": [
+            "capability:billing"
+          ]
+        },
+        {
+          "problem": "problem:agreed-terms-applied-by-hand",
+          "how": null,
+          "through": [
+            "capability:client-coupons"
+          ]
+        }
+      ],
       "capabilities": [
         "capability:billing",
         "capability:client-coupons"
@@ -272,6 +620,29 @@
       "name": "Working together",
       "description": "Keeping a client and the engineers who work with them in touch about the work, and clear about who runs and owns what's built.",
       "area": "area:capacity",
+      "solves": [
+        {
+          "problem": "problem:requests-go-unheard",
+          "how": null,
+          "through": [
+            "capability:conversation-spaces"
+          ]
+        },
+        {
+          "problem": "problem:working-without-client-context",
+          "how": null,
+          "through": [
+            "capability:conversation-spaces"
+          ]
+        },
+        {
+          "problem": "problem:dependent-on-the-builder",
+          "how": null,
+          "through": [
+            "capability:operations-and-ownership"
+          ]
+        }
+      ],
       "capabilities": [
         "capability:conversation-spaces",
         "capability:operations-and-ownership"
@@ -286,6 +657,57 @@
       "name": "Your account",
       "description": "Looking after your own account, in every app: who you are, how you sign in, and what you're told about.",
       "area": "area:accounts",
+      "solves": [
+        {
+          "problem": "problem:requests-go-unheard",
+          "how": null,
+          "through": [
+            "capability:notifications"
+          ]
+        },
+        {
+          "problem": "problem:vendor-bills-hard-to-keep-up-with",
+          "how": null,
+          "through": [
+            "capability:notifications"
+          ]
+        },
+        {
+          "problem": "problem:exceptions-hide-in-routine",
+          "how": null,
+          "through": [
+            "capability:notifications"
+          ]
+        },
+        {
+          "problem": "problem:team-trouble-seen-one-by-one",
+          "how": null,
+          "through": [
+            "capability:notifications"
+          ]
+        },
+        {
+          "problem": "problem:pay-cant-be-checked",
+          "how": null,
+          "through": [
+            "capability:notifications"
+          ]
+        },
+        {
+          "problem": "problem:partner-earnings-opaque",
+          "how": null,
+          "through": [
+            "capability:notifications"
+          ]
+        },
+        {
+          "problem": "problem:others-can-act-as-you",
+          "how": null,
+          "through": [
+            "capability:your-profile"
+          ]
+        }
+      ],
       "capabilities": [
         "capability:notifications",
         "capability:your-profile"

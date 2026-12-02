@@ -5,13 +5,6 @@ name: Notifications
 description: People choose which notifications they get and where they go.
 stability: prototype
 within: feature:your-account
-solves:
-  - problem:requests-go-unheard
-  - problem:vendor-bills-hard-to-keep-up-with
-  - problem:exceptions-hide-in-routine
-  - problem:team-trouble-seen-one-by-one
-  - problem:pay-cant-be-checked
-  - problem:partner-earnings-opaque
 included-in: [initiative:notifications]
 follows:
   - rule:each-app-offers-its-own-notifications
