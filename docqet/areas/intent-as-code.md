@@ -374,7 +374,8 @@ Ask what value the work adds:
 
 A rough check: why someone needs the software at all is a problem. The part
 of the software they come to is a feature. What they get done while they're
-there is a capability.
+there is a capability. Their names show it: a feature is a noun, such as
+Reservations, and a capability is a verb phrase, such as Book a room.
 
 Some things are never features or capabilities:
 

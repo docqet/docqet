@@ -1,7 +1,7 @@
 ---
 docqet: capability
 id: deposits
-name: Deposits
+name: Take a deposit
 description: The software takes a deposit on the guest's card when a stay is booked.
 stability: beta
 within: feature:payments

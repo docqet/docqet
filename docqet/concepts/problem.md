@@ -20,8 +20,8 @@ confused-with:
 
 A guest's room being given to someone else is a problem the front desk clerk
 has: "I take bookings at the desk and on the phone, interrupted all the time,
-and I can promise a room for a night it's already taken." Room booking and
-check-in are capabilities that solve it.
+and I can promise a room for a night it's already taken." Book a room and
+Check a guest in are capabilities that solve it.
 
 - **It never names the software**, its screens or its capabilities. Ask
   whether it would still be true if the software didn't exist. "Can't book a

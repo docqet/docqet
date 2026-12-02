@@ -1,7 +1,7 @@
 ---
 docqet: capability
 id: room-status
-name: Room status
+name: Mark rooms clean
 description: >-
   Housekeepers mark rooms clean or dirty, so the front desk knows which are
   ready.

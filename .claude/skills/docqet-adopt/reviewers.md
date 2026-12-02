@@ -45,6 +45,10 @@ Everything you return has to pass it. Then read this brief's rules below.
 - **Problem candidates never name the software.** They'd still be true if it
   didn't exist. If you can't say one without naming the software, it's a
   capability, or a question for the person.
+- **Features are nouns and capabilities verb phrases.** Name a feature
+  candidate for the part of the product it is, such as Reservations, and a
+  capability candidate for what's done there, as an imperative, such as Book
+  a room, with a description of how it's used.
 - **Personas and problems come only from what people wrote**: the README,
   docs, issues, or comments quoting users. Never invent one from code.
 - **Most code needs no technical doc.** Propose a component or mechanism only

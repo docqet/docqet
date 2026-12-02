@@ -43,7 +43,11 @@ Ask them in order, about whatever you're about to write:
    concept. Otherwise it's a mechanism or a component, or nothing, since most
    code needs no doc.
 4. **Feature or capability?** Would someone using it name it as a part of the
-   product they come to? Then it's a feature. One result, with a level, is a
+   product they come to? Then it's a feature, named with a noun, such as
+   Reservations. One result, with a level, is a capability, named with a verb
+   phrase for what's done there, such as Book a room. If the best name you
+   can find is a noun for a result, such as "Room booking", turn it into the
+   verb phrase; if it's only a verb with no result, it's a step of another
    capability.
 
 ## Feature, capability or neither

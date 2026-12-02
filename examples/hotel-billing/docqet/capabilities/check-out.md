@@ -1,7 +1,7 @@
 ---
 docqet: capability
 id: check-out
-name: Check-out
+name: Check a guest out
 description: >-
   Guests settle their bill as they leave, so nothing is left owing once
   they've gone.

@@ -85,7 +85,7 @@ shortened, is complete without its body:
 ---
 docqet: capability
 id: cancellations
-name: Cancellations
+name: Cancel a booking
 description: >-
   Clerks cancel a booking when a guest's plans change, and the guest is
   refunded what the cancellation policy allows.
@@ -121,7 +121,7 @@ moving or regrouping it breaks nothing.
 ---
 docqet: capability
 id: room-booking
-name: Room booking
+name: Book a room
 ---
 ```
 
@@ -204,7 +204,9 @@ Everything else names a doc by its **reference**, its type and ID.
 Every doc has its `docqet` type and an `id`, then a `name` and, but for a
 rule, a constraint or a decision, a `description`, all required:
 
-- **`name`** is what it's called, such as `Room booking`. A persona's is the
+- **`name`** is what it's called, such as `Book a room`. Areas and features
+  are named with nouns, such as `Reservations`, and capabilities with verb
+  phrases, as [feature](feature.md) and [capability](capability.md) say. A persona's is the
   invented person's, such as `Maria`, and a rule's or constraint's is the
   rule in a few words.
 - **`description`** says what it is: for most docs a sentence, and for a

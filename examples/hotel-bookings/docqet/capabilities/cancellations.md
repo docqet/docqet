@@ -1,7 +1,7 @@
 ---
 docqet: capability
 id: cancellations
-name: Cancellations
+name: Cancel a booking
 description: >-
   Clerks cancel a booking when a guest's plans change, and the guest is
   refunded what the cancellation policy allows.

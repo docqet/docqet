@@ -1,7 +1,7 @@
 ---
 docqet: capability
 id: city-tax
-name: City tax
+name: Charge city tax
 description: >-
   The software adds the city's tourist tax to each guest's bill, night by
   night.

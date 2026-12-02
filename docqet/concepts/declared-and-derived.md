@@ -27,7 +27,7 @@ code. Servers and other tools read it and show it, but never change it.
 
 ## How it's written
 
-Room booking's declared part is its doc:
+Book a room's declared part is its doc:
 
 ```yaml
 stability: beta

@@ -1,7 +1,7 @@
 ---
 docqet: capability
 id: check-out
-name: Check-out
+name: Check a guest out
 description: >-
   Clerks check guests out on their departure day and take payment for anything
   still owed.

@@ -21,21 +21,41 @@ confused-with:
       see [feature, capability or neither?](../areas/intent-as-code.md#feature-capability-or-neither)
 ---
 
-Room booking is a capability of Reservations. Its result is a guest with a
-room held for their stay. Cancellations is another, and its result is a
+Book a room is a capability of Reservations. Its result is a guest with a
+room held for their stay. Cancel a booking is another, and its result is a
 booking ended and the guest refunded what the policy allows.
 
 ## What it says
 
-A capability is its name and its description. The description is one
-sentence, in one of two forms:
+A capability is its name and its description.
 
-- **Who does what**: "Clerks book a free room for a guest's stay."
+**Its name is a verb phrase**: what someone can do in its feature, or what
+the software does there, said as an imperative. Book a room, Cancel a
+booking, Run the night audit. Its feature is the noun, the part of the
+product it's in, and the capability is what's done there, so the two read
+together: Reservations: Book a room.
+
+| Not                    | But                                   | Because                                        |
+| ---------------------- | ------------------------------------- | ---------------------------------------------- |
+| Room booking           | Book a room                           | A noun names a thing; a capability is something done |
+| Reservations           | Book a room, Cancel a booking         | Reservations is the feature they're in         |
+| The booking screen     | Book a room                           | A screen is how it's delivered                 |
+| Pick dates             | Book a room                           | Picking dates is a step toward the result      |
+| Fast booking           | Book a room, with a gap if it's slow  | Being fast is a quality, not a result          |
+
+**Its description says in more detail how it's used**: who does it, what
+they can do with it, and what they get. It's a sentence or two, in one of
+these forms:
+
+- **Who does what**: "Clerks book a free room for a guest's stay, picking
+  the dates and seeing which rooms are free."
+- **What can be done with it**: "Gaps can be viewed together, searched, and
+  sorted by the risk they carry."
 - **What the software does**: "The software reminds each guest of their stay
   the day before they arrive", or "The software closes each business day
   overnight."
 
-The sentence can add a condition that limits it, or to what end, when that
+It can add a condition that limits it, or to what end, when that
 helps: "Clerks move a guest's bill to their company's account at check-out, so
 the guest leaves without paying." It names the people it's about the way the
 business does. The capability links the [problems](problem.md) it solves,
@@ -159,7 +179,7 @@ on it:
 ---
 docqet: capability
 id: room-booking
-name: Room booking
+name: Book a room
 description: Clerks book a free room for a guest's stay.
 stability: beta
 within: feature:reservations
@@ -192,7 +212,7 @@ on it:
 ---
 docqet: capability
 id: waitlist
-name: Waitlist
+name: Waitlist a guest
 description: >-
   Clerks put a guest on a waitlist when every room is taken, and offer them
   the first room that frees up for their stay.

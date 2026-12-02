@@ -275,7 +275,7 @@ The docs it's on don't list it, as no general doc lists what names it: the
 deleted first, and closing a gap deletes one file, with nothing left behind
 on the docs it was on.
 
-Room booking's calendar falls short of an outcome Beta expects. It's
+Book a room's calendar falls short of an outcome Beta expects. It's
 `certain`, since it's true today, and reaches `all`, since it's an
 accessibility duty the hotel has.
 [`calendar-needs-a-mouse.md`](../../examples/hotel-bookings/docqet/gaps/calendar-needs-a-mouse.md):

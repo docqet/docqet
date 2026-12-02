@@ -22,8 +22,11 @@ Reservations is a feature: "taking bookings and handling changes to them,
 before the guest arrives". So is Housekeeping: "keeping rooms ready for the
 next guest".
 
-- **It's named for what it offers**, not for how it's delivered:
-  Reservations, not "the booking screen" or "the bookings service".
+- **It's named with a noun**: the part of the product it is, the concept or
+  job people know it by. Reservations, Housekeeping, Payments. Not a verb
+  phrase, such as "Take bookings", which is one of its
+  [capabilities](capability.md), and not how it's delivered, such as "the
+  booking screen" or "the bookings service".
 - **It provides value only through its [capabilities](capability.md).** The
   feature is the part of the product, and its capabilities are what the
   software can do in it, such as cancelling a booking. Each capability names
@@ -61,7 +64,9 @@ To tell them apart, ask whether the work produces a new result in a part of
 the product that's already there, or gives the product a part it didn't
 have. The first is a capability of that feature, and the second is a new
 feature. Work that only changes how something is built is
-neither. The full test is in
+neither. Their names show the difference: a feature is a noun, the part
+someone comes to, such as Reservations, and a capability is a verb phrase,
+what they can do there, such as Book a room or Cancel a booking. The full test is in
 [feature, capability or neither?](../areas/intent-as-code.md#feature-capability-or-neither)
 
 ## How it's written
@@ -87,7 +92,7 @@ within: area:guest-stays
 ---
 ```
 
-Room booking, cancellations, group bookings and the waitlist each name it
+Book a room, Cancel a booking, Book rooms for a group and Waitlist a guest each name it
 with `within: feature:reservations`. A feature lists no capabilities, no
 rules, and no tradeoffs or decisions: its rules are the ones its
 capabilities follow. Its maturity and

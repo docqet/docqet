@@ -100,8 +100,8 @@ const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one :
 
 /*
  * Where a rule applies, grouped by feature, since one rule can apply to
- * capabilities in several: "Reservations: Room booking, Group bookings ·
- * Front desk: Check-in". Capabilities in no feature are named on their own.
+ * capabilities in several: "Reservations: Book a room, Book rooms for a group ·
+ * Front desk: Check a guest in". Capabilities in no feature are named on their own.
  */
 function appliesTo(state: DocqetState, rule: Rule): string {
   const groups = new Map<string | null, string[]>();

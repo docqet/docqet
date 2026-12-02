@@ -1,7 +1,7 @@
 ---
 docqet: capability
 id: accounting-export
-name: Accounting export
+name: Export takings to accounting
 description: >-
   Bookkeepers export each closed day's takings to the hotel's accounting
   software.

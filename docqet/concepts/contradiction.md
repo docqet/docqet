@@ -45,7 +45,7 @@ What isn't a contradiction:
 Hotel Bookings writes check-out:
 
 ```yaml
-name: Check-out
+name: Check a guest out
 description: >-
   Clerks check guests out on their departure day and take payment for anything
   still owed.
@@ -54,7 +54,7 @@ description: >-
 Hotel Billing writes it with a description of its own:
 
 ```yaml
-name: Check-out
+name: Check a guest out
 description: >-
   Guests settle their bill as they leave, so nothing is left owing once
   they've gone.
@@ -68,11 +68,11 @@ contradiction appears when they're combined, as a finding naming both:
   "type": "contradiction",
   "subject": "capability:check-out",
   "capabilities": ["capability:check-out"],
-  "message": "Hotel Bookings and Hotel Billing describe Check-out differently."
+  "message": "Hotel Bookings and Hotel Billing describe Check a guest out differently."
 }
 ```
 
 Both put check-out in Front desk, so that part agrees: Front desk is one
-feature, with capabilities from both projects. Check-out is GA in Hotel
+feature, with capabilities from both projects. Check a guest out is GA in Hotel
 Bookings and Alpha in Hotel Billing, each project's own and no
 contradiction, so it's Alpha in short.

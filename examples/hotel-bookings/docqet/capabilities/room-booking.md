@@ -1,7 +1,7 @@
 ---
 docqet: capability
 id: room-booking
-name: Room booking
+name: Book a room
 description: Clerks book a free room for a guest's stay.
 stability: beta
 within: feature:reservations

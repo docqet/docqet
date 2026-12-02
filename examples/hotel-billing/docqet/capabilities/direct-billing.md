@@ -1,7 +1,7 @@
 ---
 docqet: capability
 id: direct-billing
-name: Direct billing
+name: "Bill a guest's company"
 description: >-
   Clerks move a guest's bill to their company's account at check-out, so the
   guest leaves without paying.

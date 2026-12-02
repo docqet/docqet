@@ -79,7 +79,7 @@
     {
       "id": "closing-the-day",
       "file": "docqet/features/closing-the-day.md",
-      "name": "Closing the day",
+      "name": "End of day",
       "description": "Making each day's takings final, and handing them to the hotel's accounts.",
       "area": "area:finance",
       "capabilities": [
@@ -596,7 +596,7 @@
     {
       "id": "accounting-export",
       "file": "docqet/capabilities/accounting-export.md",
-      "name": "Accounting export",
+      "name": "Export takings to accounting",
       "description": "Bookkeepers export each closed day's takings to the hotel's accounting software.",
       "stability": "alpha",
       "feature": "feature:closing-the-day",
@@ -628,7 +628,7 @@
     {
       "id": "check-out",
       "file": "docqet/capabilities/check-out.md",
-      "name": "Check-out",
+      "name": "Check a guest out",
       "description": "Guests settle their bill as they leave, so nothing is left owing once they've gone.",
       "stability": "alpha",
       "feature": "feature:front-desk",
@@ -665,7 +665,7 @@
     {
       "id": "city-tax",
       "file": "docqet/capabilities/city-tax.md",
-      "name": "City tax",
+      "name": "Charge city tax",
       "description": "The software adds the city's tourist tax to each guest's bill, night by night.",
       "stability": "alpha",
       "feature": "feature:guest-bills",
@@ -703,7 +703,7 @@
     {
       "id": "company-accounts",
       "file": "docqet/capabilities/company-accounts.md",
-      "name": "Company accounts",
+      "name": "Set up a company account",
       "description": "Bookkeepers set up companies that pay for their staff's stays, each with a credit limit.",
       "stability": "beta",
       "feature": "feature:company-accounts",
@@ -733,7 +733,7 @@
     {
       "id": "daily-takings",
       "file": "docqet/capabilities/daily-takings.md",
-      "name": "Daily takings",
+      "name": "See the day's takings",
       "description": "Managers see each closed day's takings, for rooms, food and drink, and tax.",
       "stability": "beta",
       "feature": "feature:closing-the-day",
@@ -764,7 +764,7 @@
     {
       "id": "deposits",
       "file": "docqet/capabilities/deposits.md",
-      "name": "Deposits",
+      "name": "Take a deposit",
       "description": "The software takes a deposit on the guest's card when a stay is booked.",
       "stability": "beta",
       "feature": "feature:payments",
@@ -814,7 +814,7 @@
     {
       "id": "direct-billing",
       "file": "docqet/capabilities/direct-billing.md",
-      "name": "Direct billing",
+      "name": "Bill a guest's company",
       "description": "Clerks move a guest's bill to their company's account at check-out, so the guest leaves without paying.",
       "stability": "alpha",
       "feature": "feature:company-accounts",
@@ -852,7 +852,7 @@
     {
       "id": "extra-charges",
       "file": "docqet/capabilities/extra-charges.md",
-      "name": "Extra charges",
+      "name": "Add extras to a bill",
       "description": "Staff add extras such as breakfast, parking or the minibar to a guest's bill.",
       "stability": "ga",
       "feature": "feature:guest-bills",
@@ -887,7 +887,7 @@
     {
       "id": "invoices",
       "file": "docqet/capabilities/invoices.md",
-      "name": "Invoices",
+      "name": "Invoice a company",
       "description": "Bookkeepers invoice each company once a month for its staff's stays.",
       "stability": "alpha",
       "feature": "feature:company-accounts",
@@ -919,7 +919,7 @@
     {
       "id": "night-audit",
       "file": "docqet/capabilities/night-audit.md",
-      "name": "Night audit",
+      "name": "Run the night audit",
       "description": "The software closes each business day overnight, charging every guest in the hotel for that night's room.",
       "stability": "ga",
       "feature": "feature:closing-the-day",
@@ -999,7 +999,7 @@
     {
       "id": "refunds",
       "file": "docqet/capabilities/refunds.md",
-      "name": "Refunds",
+      "name": "Refund a guest",
       "description": "Clerks refund a guest what they've paid over their bill, before the bill closes.",
       "stability": "draft",
       "feature": "feature:payments",
@@ -1033,7 +1033,7 @@
     {
       "id": "split-bills",
       "file": "docqet/capabilities/split-bills.md",
-      "name": "Split bills",
+      "name": "Split a bill",
       "description": "Clerks split a bill between guests sharing a room, or move charges onto another guest's bill.",
       "stability": "prototype",
       "feature": "feature:guest-bills",

@@ -1,7 +1,7 @@
 ---
 docqet: capability
 id: invoices
-name: Invoices
+name: Invoice a company
 description: Bookkeepers invoice each company once a month for its staff's stays.
 stability: alpha
 within: feature:company-accounts

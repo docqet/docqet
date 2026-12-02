@@ -1,7 +1,7 @@
 ---
 docqet: capability
 id: daily-takings
-name: Daily takings
+name: "See the day's takings"
 description: >-
   Managers see each closed day's takings, for rooms, food and drink, and tax.
 stability: beta

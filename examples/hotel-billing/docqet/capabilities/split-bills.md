@@ -1,7 +1,7 @@
 ---
 docqet: capability
 id: split-bills
-name: Split bills
+name: Split a bill
 description: >-
   Clerks split a bill between guests sharing a room, or move charges onto
   another guest's bill.

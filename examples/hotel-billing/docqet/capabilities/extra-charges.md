@@ -1,7 +1,7 @@
 ---
 docqet: capability
 id: extra-charges
-name: Extra charges
+name: Add extras to a bill
 description: >-
   Staff add extras such as breakfast, parking or the minibar to a guest's
   bill.

@@ -21,8 +21,9 @@ confused-with:
 ---
 
 Busy season is an initiative in Hotel Bookings: "handling full nights:
-groups, a waitlist, and turning rooms over faster". Group bookings and the
-waitlist, in Reservations, and room status, in Housekeeping, are part of it,
+groups, a waitlist, and turning rooms over faster". Book rooms for a group
+and Waitlist a guest, in Reservations, and Mark rooms clean, in
+Housekeeping, are part of it,
 and it's for the front desk clerk and the housekeeper.
 
 - **It's work, not a part of the product.** A [feature](feature.md) is a part

@@ -1,7 +1,7 @@
 ---
 docqet: capability
 id: company-accounts
-name: Company accounts
+name: Set up a company account
 description: >-
   Bookkeepers set up companies that pay for their staff's stays, each with a
   credit limit.

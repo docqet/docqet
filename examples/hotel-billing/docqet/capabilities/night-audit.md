@@ -1,7 +1,7 @@
 ---
 docqet: capability
 id: night-audit
-name: Night audit
+name: Run the night audit
 description: >-
   The software closes each business day overnight, charging every guest in the
   hotel for that night's room.

@@ -1,7 +1,7 @@
 ---
 docqet: capability
 id: refunds
-name: Refunds
+name: Refund a guest
 description: >-
   Clerks refund a guest what they've paid over their bill, before the bill
   closes.

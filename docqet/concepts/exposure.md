@@ -119,11 +119,11 @@ it's not OK to leave open.
 
 ## Example
 
-In Hotel Bookings, Reservations' room booking at Beta could be exposed to
+In Hotel Bookings, Reservations' Book a room, at Beta, could be exposed to
 4 × 4 × 1.25 = 20, and its riskiest gap, its calendar needing a mouse, is 15
-of that, 75%. Cancellations, at Alpha, could be exposed to 4 × 3 × 1.125 =
+of that, 75%. Cancel a booking, at Alpha, could be exposed to 4 × 3 × 1.125 =
 13.5, and is at 100%, since late cancellations refunded in full is the most
-it could be exposed to. Group bookings, at Prototype, is 4 of 8 from
+it could be exposed to. Book rooms for a group, at Prototype, is 4 of 8 from
 deployment's migrations, 50%. Weighted as in maturity:
 
 ```text

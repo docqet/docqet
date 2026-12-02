@@ -1,7 +1,7 @@
 ---
 docqet: capability
 id: group-bookings
-name: Group bookings
+name: Book rooms for a group
 description: >-
   Clerks hold several rooms at once for a group travelling together, under one
   name.

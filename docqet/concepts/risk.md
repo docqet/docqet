@@ -242,9 +242,9 @@ before its level. On extra charges at GA, where it breaks a claim, that's
 6.75, or 42, `tolerable`. On split bills at Prototype it's 1.5, below the
 least there is, so 0.
 
-City tax's children corrected by hand are `inconvenient` and happening now,
-so `certain`, reach every clerk, affect a rule city tax follows, and show
-only on city tax, at Alpha: 2 × 3 × 1.125 = 6.75, or 42, `tolerable`. That's
+Children's city tax corrected by hand is `inconvenient` and happening now,
+so `certain`, reaches every clerk, affects a rule Charge city tax follows,
+and shows only on Charge city tax, at Alpha: 2 × 3 × 1.125 = 6.75, or 42, `tolerable`. That's
 the ledger's risk too, and the ledger's gap comes first, since it spreads
 further: `42 on 1 · 14 on 1 · 4 on 2 · 0 on 1`, to city tax's `42 on 1`.
 

@@ -412,7 +412,7 @@
     {
       "id": "cancellations",
       "file": "docqet/capabilities/cancellations.md",
-      "name": "Cancellations",
+      "name": "Cancel a booking",
       "description": "Clerks cancel a booking when a guest's plans change, and the guest is refunded what the cancellation policy allows.",
       "stability": "alpha",
       "feature": "feature:reservations",
@@ -447,7 +447,7 @@
     {
       "id": "check-in",
       "file": "docqet/capabilities/check-in.md",
-      "name": "Check-in",
+      "name": "Check a guest in",
       "description": "Clerks check guests in when they arrive and give them their room.",
       "stability": "beta",
       "feature": "feature:front-desk",
@@ -479,7 +479,7 @@
     {
       "id": "check-out",
       "file": "docqet/capabilities/check-out.md",
-      "name": "Check-out",
+      "name": "Check a guest out",
       "description": "Clerks check guests out on their departure day and take payment for anything still owed.",
       "stability": "ga",
       "feature": "feature:front-desk",
@@ -509,7 +509,7 @@
     {
       "id": "cleaning-schedule",
       "file": "docqet/capabilities/cleaning-schedule.md",
-      "name": "Cleaning schedule",
+      "name": "See which rooms to clean",
       "description": "Housekeepers see which rooms to clean today, with early arrivals first.",
       "stability": "prototype",
       "feature": "feature:housekeeping",
@@ -540,7 +540,7 @@
     {
       "id": "group-bookings",
       "file": "docqet/capabilities/group-bookings.md",
-      "name": "Group bookings",
+      "name": "Book rooms for a group",
       "description": "Clerks hold several rooms at once for a group travelling together, under one name.",
       "stability": "prototype",
       "feature": "feature:reservations",
@@ -575,7 +575,7 @@
     {
       "id": "rate-calendar",
       "file": "docqet/capabilities/rate-calendar.md",
-      "name": "Rate calendar",
+      "name": "Set nightly rates",
       "description": "Managers set each room type's nightly rate, date by date.",
       "stability": "prototype",
       "feature": null,
@@ -603,7 +603,7 @@
     {
       "id": "room-booking",
       "file": "docqet/capabilities/room-booking.md",
-      "name": "Room booking",
+      "name": "Book a room",
       "description": "Clerks book a free room for a guest's stay.",
       "stability": "beta",
       "feature": "feature:reservations",
@@ -652,7 +652,7 @@
     {
       "id": "room-status",
       "file": "docqet/capabilities/room-status.md",
-      "name": "Room status",
+      "name": "Mark rooms clean",
       "description": "Housekeepers mark rooms clean or dirty, so the front desk knows which are ready.",
       "stability": "prototype",
       "feature": "feature:housekeeping",
@@ -685,7 +685,7 @@
     {
       "id": "waitlist",
       "file": "docqet/capabilities/waitlist.md",
-      "name": "Waitlist",
+      "name": "Waitlist a guest",
       "description": "Clerks put a guest on a waitlist when every room is taken, and offer them the first room that frees up for their stay.",
       "stability": "draft",
       "feature": "feature:reservations",

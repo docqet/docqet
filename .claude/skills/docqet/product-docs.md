@@ -29,6 +29,11 @@ come and go. If work produces a new result in a part the product already has,
 it's a capability of that feature. If it gives the product a new part, it's a
 new feature. Work that only changes how something is built is neither.
 
+Name it with a noun: the part of the product it is, the concept or job
+people know it by, such as Reservations, Housekeeping or Payments. A verb
+phrase, such as "Take bookings", is one of its capabilities, and "the booking
+screen" is how something's delivered.
+
 ```yaml
 ---
 docqet: feature
@@ -49,15 +54,24 @@ none, and readers show them by name.
 ## Capability: `docqet: capability`
 
 One result the product produces, solving part of one or more problems, and
-the only doc with a stability level. Its description is one sentence saying
-who or what does what: "Clerks book a free room for a guest's stay", or "The
-software closes each business day overnight".
+the only doc with a stability level.
+
+- **Name it with a verb phrase**, an imperative saying what someone can do in
+  its feature, or what the software does there: Book a room, Cancel a
+  booking, Run the night audit. Its feature is the noun, so the two read
+  together: Reservations: Book a room. Not a noun ("Room booking"), a step
+  ("Pick dates"), a screen ("Booking page") or a quality ("Fast booking").
+- **Its description says in more detail how it's used**, in a sentence or
+  two: who does what ("Clerks book a free room for a guest's stay, picking the
+  dates and seeing which rooms are free"), what can be done with it ("Gaps can
+  be viewed together, searched, and sorted by their risk"), or what the
+  software does ("The software closes each business day overnight").
 
 ```yaml
 ---
 docqet: capability
 id: room-booking
-name: Room booking
+name: Book a room
 description: Clerks book a free room for a guest's stay.
 stability: beta      # required: draft, prototype, alpha, beta or ga
 within: feature:reservations   # optional: the feature it's in, at most one

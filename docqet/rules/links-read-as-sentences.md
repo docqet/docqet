@@ -13,7 +13,7 @@ Each link field is named for the relationship, from the doc that writes it:
 a capability is *within* a feature, *solves* a problem, *follows* a rule and
 *uses* a concept; a problem is *felt by* personas; a component *serves*
 capabilities. Read aloud with the two docs' names, a link is a sentence
-anyone could follow: "Room booking follows no double-booking."
+anyone could follow: "Book a room follows no double-booking."
 
 A new link field is named the same way: one plain word, or a short phrase,
 never a technical term.

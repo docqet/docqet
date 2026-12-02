@@ -73,13 +73,13 @@ export const TERMS: Record<TermId, TermEntry> = {
     name: "Feature",
     means:
       "A part of what the product offers its users or the business, with an identity that lasts: the part of the software someone comes to, and would name. Capabilities name it, and its maturity comes from theirs. It can be in an area.",
-    more: "Reservations is a feature: taking bookings and handling changes to them, before the guest arrives.",
+    more: "Reservations is a feature: taking bookings and handling changes to them, before the guest arrives. A feature is named with a noun; its capabilities, with verb phrases.",
   },
   capability: {
     name: "Capability",
     means:
       "The software's ability to produce one particular result of value, by itself or by letting someone produce it, as part of a feature, solving part of one or more problems. Each has its own stability level.",
-    more: "Room booking is a capability of Reservations: its result is a guest with a room held for their stay. It serves the personas of the problems it solves.",
+    more: "Book a room is a capability of Reservations: its result is a guest with a room held for their stay. A capability is named with a verb phrase, for what can be done in its feature. It serves the personas of the problems it solves.",
   },
   rule: {
     name: "Rule",

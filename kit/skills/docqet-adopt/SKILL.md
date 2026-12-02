@@ -128,6 +128,8 @@ showing anything:
    space or type: a "problem" that names the software is a capability or
    nothing, a "capability" that's a screen is part of another capability, a
    "rule" that's how something is enforced is an annotation on the rule.
+   Name each feature with a noun and each capability with a verb phrase, as
+   [product-docs.md](../docqet/product-docs.md) says.
 3. **Rewrite leaks.** Problem docs never name the software. Product docs
    never name screens, endpoints, services, tables or anything else in the
    code. Rewrite the wording, and leave the code's names for annotations and
