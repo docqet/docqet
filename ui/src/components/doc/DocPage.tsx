@@ -8,7 +8,6 @@ import { ConceptIcon } from "../Concepts";
 import { InlineMarkdown } from "../markdown/Markdown";
 import { DRAFT } from "../stability/stability";
 import { StabilityMark } from "../stability/StabilityMark";
-import { Term } from "../term/Term";
 import { CapabilityStability } from "../CapabilityLabel";
 import { TECHNICAL_NAMES, NAMES, type ExploreKind } from "../names";
 import { ConstraintIcon, ProblemIcon } from "../names";
@@ -30,7 +29,7 @@ import {
 } from "../../state";
 import Tooltip from "@mui/material/Tooltip";
 import { docHref, go, withParam, type Route } from "../../routes";
-import { PageHeader, View } from "../shell/layout";
+import { KindMark, KindNote, PageHeader, View } from "../shell/layout";
 
 export type DocGo = {
   state: DocqetState;
@@ -151,8 +150,9 @@ export function DocView({ title, route, children }: { title: string; route: Rout
 }
 
 /*
- * The top of a doc's page: where it is, as a trail of links, its kind, name
- * and the mark beside it, what it is in a sentence, its figures, and any
+ * The top of a doc's page: where it is, as a trail of links, its name with
+ * its kind's icon before it, saying what the kind means on hover, the marks
+ * beside it, what it is in a sentence, its figures, and any
  * contradictions. An area, feature, persona or initiative offers to scope
  * every page to it. Where several sources say what it is, each says so on its
  * first tab, so there's no one sentence here.
@@ -162,6 +162,7 @@ export function DocHeader({
   kind,
   doc,
   title = doc.name,
+  icon,
   kindNote,
   trail,
   marks,
@@ -172,6 +173,8 @@ export function DocHeader({
   kind: Pick["kind"] | TechnicalKind | "problem" | "constraint" | "initiative";
   doc: Doc;
   title?: ReactNode;
+  /* What stands for its kind before its name, in place of the kind's icon, such as a persona's avatar. */
+  icon?: ReactNode;
   kindNote?: ReactNode;
   trail?: ReactNode;
   marks?: ReactNode;
@@ -198,19 +201,20 @@ export function DocHeader({
             </>
           ) : undefined
         }
-        kind={
-          <>
-            {KIND_NAMES[kind].icon}
-            <Term id={kind}>{KIND_NAMES[kind].one}</Term>
-            {kindNote ? (
-              <Box component="span" sx={{ fontWeight: 500, color: "text.disabled" }}>
-                · {kindNote}
-              </Box>
-            ) : null}
-          </>
+        icon={
+          <KindMark term={kind} label={KIND_NAMES[kind].one}>
+            {icon ?? KIND_NAMES[kind].icon}
+          </KindMark>
         }
         title={title}
-        marks={marks}
+        marks={
+          marks || kindNote ? (
+            <>
+              {marks}
+              {kindNote ? <KindNote>{kindNote}</KindNote> : null}
+            </>
+          ) : undefined
+        }
         lede={lede ?? (single && doc.description ? <InlineMarkdown text={doc.description} /> : undefined)}
         stats={stats}
         actions={kind === "area" || kind === "feature" || kind === "persona" || kind === "initiative" ? <ScopeTo kind={kind} id={doc.id} /> : undefined}

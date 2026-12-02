@@ -2,7 +2,8 @@ import { useEffect, type ReactNode } from "react";
 import Box from "@mui/material/Box";
 import type { SxProps, Theme } from "@mui/material/styles";
 import { Term } from "../term/Term";
-import { NoPopovers } from "../popovers/DetailsPopover";
+import { DetailsPopover, NoPopovers } from "../popovers/DetailsPopover";
+import { TermDetails } from "../popovers/TermDetails";
 import type { TermId } from "../term/terms";
 import { withParams, type Route } from "../../routes";
 
@@ -47,15 +48,18 @@ export function View({ title, wide = false, children }: { title: string; wide?: 
 }
 
 /*
- * The top of a page. `kind` is the small label over the name, such as a
- * capability's icon and "Capability"; `trail` the breadcrumb above it, such
- * as its area and feature, as links; `lede` its one sentence; `marks` what
- * sits beside the name, such as its stability level; `stats` a row of Stat
- * tiles under it; `actions` anything at the far right. The name is the
- * page's one h1.
+ * The top of a page. `icon` sits before the name, such as a doc's KindMark,
+ * so a doc's kind reads as part of its name and not as one more step of the
+ * trail; `kind` is a small label over the name, for a page that isn't one
+ * doc, such as "Across Docqet"; `trail` the breadcrumb above it, such as its
+ * area and feature, as links; `lede` its one sentence; `marks` what sits
+ * beside the name, such as its stability level; `stats` a row of Stat tiles
+ * under it; `actions` anything at the far right. The name is the page's one
+ * h1.
  */
 
 export function PageHeader({
+  icon,
   kind,
   trail,
   title,
@@ -64,6 +68,7 @@ export function PageHeader({
   stats,
   actions,
 }: {
+  icon?: ReactNode;
   kind?: ReactNode;
   trail?: ReactNode;
   title: ReactNode;
@@ -95,11 +100,18 @@ export function PageHeader({
           {kind ? (
             <Box sx={{ display: "inline-flex", alignItems: "center", gap: 0.75, mb: 0.5, fontSize: 12, fontWeight: 600, color: "text.secondary" }}>{kind}</Box>
           ) : null}
-          <Box sx={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "8px 14px" }}>
-            <Box component="h1" sx={{ fontSize: { xs: 24, sm: 28 }, fontWeight: "bold", lineHeight: 1.2, letterSpacing: "-0.025em", overflowWrap: "anywhere" }}>
-              {title}
+          <Box sx={{ display: "flex", alignItems: "flex-start", gap: 1.25 }}>
+            {/* As tall as the name's first line, so the icon stays beside it when the name wraps. */}
+            {icon ? <Box sx={{ display: "flex", alignItems: "center", flex: "none", height: "1.2em", fontSize: { xs: 24, sm: 28 } }}>{icon}</Box> : null}
+            <Box sx={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "8px 14px", minWidth: 0 }}>
+              <Box
+                component="h1"
+                sx={{ fontSize: { xs: 24, sm: 28 }, fontWeight: "bold", lineHeight: 1.2, letterSpacing: "-0.025em", overflowWrap: "anywhere" }}
+              >
+                {title}
+              </Box>
+              {marks ? <Box sx={{ display: "flex", alignItems: "center", gap: 1.25 }}>{marks}</Box> : null}
             </Box>
-            {marks ? <Box sx={{ display: "flex", alignItems: "center", gap: 1.25 }}>{marks}</Box> : null}
           </Box>
           {lede ? (
             <Box component="p" sx={{ maxWidth: 760, mt: 1, fontSize: { xs: 15, sm: 16 }, lineHeight: 1.5, color: "text.secondary" }}>
@@ -110,6 +122,44 @@ export function PageHeader({
         {actions ? <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>{actions}</Box> : null}
       </Box>
       {stats ? <Box sx={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: 1.5, mt: 1.25 }}>{stats}</Box> : null}
+    </Box>
+  );
+}
+
+/*
+ * A doc's kind, as its icon before its name, opening what the kind means on
+ * hover, focus or tap. `label` names the kind for a screen reader, such as
+ * "Problem". An svg icon is drawn at the name's size; anything else, such as
+ * a persona's avatar, at its own.
+ */
+export function KindMark({ term, label, children }: { term: TermId; label: string; children: ReactNode }) {
+  return (
+    <DetailsPopover title={<TermDetails id={term} />}>
+      <Box
+        component="span"
+        role="img"
+        aria-label={label}
+        tabIndex={0}
+        sx={{
+          display: "inline-flex",
+          cursor: "help",
+          color: "text.secondary",
+          borderRadius: "4px",
+          "& > svg": { width: 24, height: 24, fontSize: 24 },
+          "&:focus-visible": { outline: 2, outlineColor: "primary.main", outlineOffset: 2 },
+        }}
+      >
+        {children}
+      </Box>
+    </DetailsPopover>
+  );
+}
+
+/* A note beside a doc's name, saying which of its kind it is, such as "Product gap", or a persona's title and role. */
+export function KindNote({ children }: { children: ReactNode }) {
+  return (
+    <Box component="span" sx={{ fontSize: 13, fontWeight: 600, color: "text.secondary" }}>
+      {children}
     </Box>
   );
 }

@@ -76,7 +76,9 @@ tab or page that says more.
 Every doc page is laid out the same way, in three layers. First the thing
 itself: a trail that starts at its section in the nav and goes down through
 where it sits, such as Features › an area › a feature for a capability; its
-kind, name and sentence, its Markdown rendered; and at most three cards,
+name, with its kind's icon before it rather than a label over it, so the kind
+isn't read as one more step of the trail, the icon saying what the kind means
+on hover; and at most three cards,
 chosen for its kind. A page with a readiness leads with it, saying how far
 along its capabilities are in words ("8 capabilities: 6 Prototype, 2 not
 started"), and most add what drags it most, by name, and the step that

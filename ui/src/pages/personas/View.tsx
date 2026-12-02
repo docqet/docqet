@@ -1,5 +1,4 @@
 // docqet:implements capability:view-personas
-import Box from "@mui/material/Box";
 import { PersonaAvatar } from "../../components/Personas";
 import { ProblemRows } from "../../components/Problems";
 import { find, type DocqetState, type Persona, type Problem } from "../../state";
@@ -82,12 +81,7 @@ export function PersonaPage({ persona, route, ...go }: DocPageProps & { persona:
         kind="persona"
         doc={persona}
         kindNote={kindNoteOf(persona)}
-        title={
-          <Box component="span" sx={{ display: "inline-flex", alignItems: "center", gap: 1.75 }}>
-            <PersonaAvatar persona={persona} size={44} />
-            {name}
-          </Box>
-        }
+        icon={<PersonaAvatar persona={persona} size={44} />}
         trail={<Trail state={state} route={route} />}
         stats={
           <>

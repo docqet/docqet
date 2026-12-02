@@ -9,7 +9,7 @@ import { Excerpt, InlineMarkdown } from "../../components/markdown/Markdown";
 import { Term } from "../../components/term/Term";
 import { ProjectIcon } from "../../components/shell/ProductPicker";
 import { type Route } from "../../routes";
-import { PageHeader, Tabs, currentTab, type TabDef } from "../../components/shell/layout";
+import { KindMark, PageHeader, Tabs, currentTab, type TabDef } from "../../components/shell/layout";
 import { contradictionsOf, find, gapsById, projectName, type DocqetState, type Rule } from "../../state";
 import { Crumb, DocView, docGo, faintSx, tabHref, type DocGo } from "../../components/doc/DocPage";
 import { ABOUT_TAB, About } from "../../components/doc/About";
@@ -144,11 +144,10 @@ function RuleHeader({ state, route, rule, lede, stats }: { state: DocqetState; r
             ) : null}
           </>
         }
-        kind={
-          <>
-            <RuleRoundedIcon sx={{ fontSize: 18, color: "text.secondary" }} />
-            <Term id="rule" />
-          </>
+        icon={
+          <KindMark term="rule" label="Rule">
+            <RuleRoundedIcon />
+          </KindMark>
         }
         title={rule.name}
         lede={lede}

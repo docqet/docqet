@@ -10,13 +10,12 @@ import { RiskWorkings } from "../popovers/RiskWorkings";
 import { VERDICT_COLOR, profileBoxSx, type Claim } from "../risk/RiskProfile";
 import { STABILITY } from "../stability/stability";
 import { capabilitiesOn } from "../structure";
-import { Term } from "../term/Term";
 import type { TermId } from "../term/terms";
 import { EvidenceList } from "../doc/EvidenceList";
 import { RelatedGroup, personasOfCapabilities, relatedCapabilities, relatedPersonas, type RelatedItem } from "../doc/Related";
 import { KIND_NAMES, tabHref } from "../doc/DocPage";
 import { decisionHref, tradeoffHref } from "../Fields";
-import { PageHeader, Section, Stat } from "../shell/layout";
+import { KindMark, KindNote, PageHeader, Section, Stat } from "../shell/layout";
 import { rubricHref } from "../rubric/RubricParts";
 import { docHref, type DocKind } from "../../routes";
 import {
@@ -48,9 +47,9 @@ import {
  */
 
 /*
- * The top of the page, as a doc's: its trail, its kind with its mark, saying
- * what it is first, "Gap", then which, "Product gap", as the note, its name,
- * and its figures. What it says in full is on its About tab, so it isn't
+ * The top of the page, as a doc's: its trail, its name with its kind's mark
+ * before it, saying what the kind means on hover, "Gap", and which,
+ * "Product gap", as the note beside it, and its figures. What it says in full is on its About tab, so it isn't
  * repeated here.
  */
 export function LeftHeader({
@@ -76,18 +75,13 @@ export function LeftHeader({
   return (
     <PageHeader
       trail={trail}
-      kind={
-        <>
-          <LeftMark kind={kind} size={18} decorative />
-          <Term id={term}>{name}</Term>
-          {note ? (
-            <Box component="span" sx={{ fontWeight: 500, color: "text.disabled" }}>
-              · {note}
-            </Box>
-          ) : null}
-        </>
+      icon={
+        <KindMark term={term} label={name}>
+          <LeftMark kind={kind} size={24} decorative />
+        </KindMark>
       }
       title={title}
+      marks={note ? <KindNote>{note}</KindNote> : undefined}
       lede={lede?.trim() ? <InlineMarkdown text={lede} /> : undefined}
       stats={stats}
     />
