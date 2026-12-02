@@ -28,6 +28,7 @@ export type TermId =
   | "tradeoff"
   | "open-decision"
   | "risk"
+  | "risks"
   | "spread"
   | "exposure"
   | "evidence"
@@ -187,6 +188,12 @@ export const TERMS: Record<TermId, TermEntry> = {
     means:
       "What's at stake in leaving a gap, or a rated open decision, open, from 0 to 100: what it could do, its impact times how likely it is and how many it reaches, weighed by how much people rely on each capability it's on, from its stability, and higher where it breaks a claim that level makes, the more so the higher the level. Its verdict says whether that's acceptable (under 33), tolerable (33 to 66) or unacceptable (67 and up).",
     more: "A certain damaging gap reaching everyone that breaks a claim on a GA capability is 100. Only possible, it's 76, still unacceptable; on a Beta capability, where it breaks no claim, 48, tolerable.",
+  },
+  risks: {
+    name: "Risks",
+    means:
+      "What's missing, undecided or given up on purpose, anywhere in the software: its gaps, open decisions and tradeoffs. Each is product or technical, as its kind says, and can be on docs on either side, so they're kept together rather than under one.",
+    more: "A gap, or an open decision once it's rated, has a risk: what's at stake in leaving it open. A tradeoff has none, since nothing's left to do, but says what was given up in exchange. Each list filters by kind.",
   },
   spread: {
     name: "Spread",

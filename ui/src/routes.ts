@@ -81,25 +81,12 @@ export const sectionOf = (route: Route): Section => (route.kind === "section" ? 
 /*
  * The two sides of the solution space: what it does, in the business's words,
  * and how it's built, in the code's. Gaps, decisions and tradeoffs are each
- * on one side, as their kind says, and their pages show one side at a time
+ * on one side, as their kind says. Their pages show both, and filter by it
  * as `&kind=product` or `&kind=technical`.
  */
 export const SIDES = ["product", "technical"] as const;
 export type Side = (typeof SIDES)[number];
 export const SIDE_NAMES: Record<Side, string> = { product: "Product", technical: "Technical" };
-
-/* The sections that show one side at a time. */
-const SIDED: Section[] = ["gaps", "decisions", "tradeoffs"];
-
-/* The side a sided section is showing, if any. A gap's, decision's or tradeoff's page is on its own kind's side, which only the product showing knows. */
-export function sideOf(route: Route, search = window.location.search): Side | null {
-  if (route.kind === "doc" || !SIDED.includes(route.section)) return null;
-  const kind = new URLSearchParams(search).get("kind");
-  return (SIDES as readonly string[]).includes(kind ?? "") ? (kind as Side) : null;
-}
-
-/* A sided section's name, for the side showing: "Product gaps", or "Gaps" for both. */
-export const sidedTitle = (side: Side | null, many: string) => (side ? `${SIDE_NAMES[side]} ${many}` : many.charAt(0).toUpperCase() + many.slice(1));
 
 export function routeOf(search: string): Route {
   const params = new URLSearchParams(search);

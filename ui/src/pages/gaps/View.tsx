@@ -66,7 +66,7 @@ function GapView({ state, gap, route }: { state: DocqetState; gap: Gap; route: R
   return (
     <DocView title={plainTitle(gap.name)} route={route}>
       <LeftHeader
-        trail={<LeftTrail section="gaps" many="gaps" side={gap.kind} />}
+        trail={<LeftTrail section="gaps" title="Gaps" />}
         kind={kind}
         term="gap"
         name="Gap"

@@ -317,11 +317,11 @@ function content(state: DocqetState, route: Route, layoutKey: string): ReactNode
     case "steps":
       return <StepsPage state={state} route={route} />;
     case "gaps":
-      return <GapsPage state={state} route={route} />;
+      return <GapsPage state={state} />;
     case "decisions":
-      return <DecisionsPage state={state} route={route} />;
+      return <DecisionsPage state={state} />;
     case "tradeoffs":
-      return <TradeoffsPage state={state} route={route} />;
+      return <TradeoffsPage state={state} />;
     case "findings":
       return <FindingsPage state={state} route={route} />;
     case "rubric":

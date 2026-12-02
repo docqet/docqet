@@ -62,7 +62,7 @@ function DecisionView({ state, decision: d, route }: { state: DocqetState; decis
   return (
     <DocView title={plainTitle(plainText(d.name))} route={route}>
       <LeftHeader
-        trail={<LeftTrail section="decisions" many="decisions" side={d.kind} />}
+        trail={<LeftTrail section="decisions" title="Decisions" />}
         kind="decision"
         term="open-decision"
         name="Open decision"

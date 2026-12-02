@@ -53,7 +53,7 @@ function TradeoffView({ state, tradeoff: t, route }: { state: DocqetState; trade
   return (
     <DocView title={plainTitle(t.name)} route={route}>
       <LeftHeader
-        trail={<LeftTrail section="tradeoffs" many="tradeoffs" side={t.kind} />}
+        trail={<LeftTrail section="tradeoffs" title="Tradeoffs" />}
         kind="tradeoff"
         term="tradeoff"
         name="Tradeoff"

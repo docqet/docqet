@@ -10,7 +10,7 @@ import { OnLinks, SubjectLink } from "../../components/SubjectLink";
 import { Listing, type ListGroup, type ListOrder } from "../../components/list/Listing";
 import { CountStat, FirstStat, ListPage, SpreadStat } from "../../components/list/ListPage";
 import { listHref } from "../../components/list/controls";
-import { SIDES, SIDE_NAMES, docHref, sectionHref, sideOf, sidedTitle, type DocKind, type Route, type Side } from "../../routes";
+import { SIDES, SIDE_NAMES, docHref, sectionHref, type DocKind, type Side } from "../../routes";
 import { byOn, docOf, type DocqetState, type Tradeoff } from "../../state";
 
 /*
@@ -20,25 +20,22 @@ import { byOn, docOf, type DocqetState, type Tradeoff } from "../../state";
  * is on, to search, narrow by kind, by whether an open decision has
  * reopened it and by whether its benefit is written down, and group by kind
  * or by the area, feature, initiative or persona it's for. All of it is in
- * the address. The side nav opens it on one side, as its kind filter, and
- * the title and cards follow that side.
+ * the address. Product and technical tradeoffs are both here, told apart
+ * by the kind filter.
  */
-export default function TradeoffsPage({ state, route }: { state: DocqetState; route: Route }) {
-  const side = sideOf(route);
-  const all = side ? state.tradeoffs.filter((t) => t.kind === side) : state.tradeoffs;
+export default function TradeoffsPage({ state }: { state: DocqetState }) {
+  const all = state.tradeoffs;
   const reopened = all.filter((t) => t.decisions.length).length;
   const noBenefit = all.filter((t) => !t.benefit).length;
   const most = [...byOn(all)].sort((a, b) => b.items.length - a.items.length)[0];
   const mostDoc = most ? docOf(state, most.type, most.id) : undefined;
-  const title = sidedTitle(side, "tradeoffs");
   return (
     <ListPage
-      title={title}
+      title="Tradeoffs"
       lede={
         <>
-          What was chosen on purpose, and what each gave up for it: none of it left to do, so none of it carries risk. What&rsquo;s missing is under{" "}
-          <a href={sectionHref("gaps", { kind: side })}>{sidedTitle(side, "gaps")}</a>; what&rsquo;s still to decide, under{" "}
-          <a href={sectionHref("decisions", { kind: side })}>{sidedTitle(side, "decisions")}</a>.
+          What was chosen on purpose, product or technical, and what each gave up for it: none of it left to do, so none of it carries risk. What&rsquo;s
+          missing is under <a href={sectionHref("gaps")}>Gaps</a>; what&rsquo;s still to decide, under <a href={sectionHref("decisions")}>Decisions</a>.
         </>
       }
       cards={[
@@ -46,7 +43,7 @@ export default function TradeoffsPage({ state, route }: { state: DocqetState; ro
           key="spread"
           label={
             <LeftLabel kind="tradeoff" size={13} hoverOnly>
-              {title}
+              Tradeoffs
             </LeftLabel>
           }
           value={all.length}

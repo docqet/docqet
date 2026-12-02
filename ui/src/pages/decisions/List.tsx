@@ -9,7 +9,7 @@ import { OnLinks } from "../../components/SubjectLink";
 import { Listing } from "../../components/list/Listing";
 import { CountStat, FirstStat, ListPage, SpreadStat } from "../../components/list/ListPage";
 import { listHref } from "../../components/list/controls";
-import { navigate, param, sectionHref, sideOf, sidedTitle, type Route } from "../../routes";
+import { navigate, param, sectionHref } from "../../routes";
 import { docOf, find, onOf, type DocqetState } from "../../state";
 
 /*
@@ -18,11 +18,10 @@ import { docOf, find, onOf, type DocqetState } from "../../state";
  * and filtered by the risk each carries while it's open, as gaps are on the
  * Gaps page. An answered decision is deleted, written as whatever it
  * became, so it isn't here. Each opens its own page. Tradeoffs, chosen
- * rather than open, are on the Tradeoffs page. The side nav opens it on one
- * side, product or technical, as its kind filter, and the title and cards
- * follow that side.
+ * rather than open, are on the Tradeoffs page. Product and technical
+ * decisions are both here, told apart by the kind filter.
  */
-export default function DecisionsPage({ state, route }: { state: DocqetState; route: Route }) {
+export default function DecisionsPage({ state }: { state: DocqetState }) {
   /* An older address, Decided's, becomes this page's in place, so its filters link here. Its tabs are gone. */
   useEffect(() => {
     if (param("view") !== "decided") return;
@@ -32,18 +31,16 @@ export default function DecisionsPage({ state, route }: { state: DocqetState; ro
     navigate(`?${params}`, true);
   }, []);
   const open = decisionRows(state);
-  const side = sideOf(route);
-  const showing = side ? open.filter((r) => r.kind === side) : open;
-  const title = sidedTitle(side, "decisions");
-  const riskiest = showing.find((r) => r.risk) ?? null;
-  const unrated = showing.filter((r) => r.verdict === "unrated").length;
+  const riskiest = open.find((r) => r.risk) ?? null;
+  const unrated = open.filter((r) => r.verdict === "unrated").length;
   return (
     <ListPage
-      title={title}
+      title="Decisions"
       lede={
         <>
-          What&rsquo;s still to decide, riskiest first: questions about what&rsquo;s intended that nobody has answered yet, and what each answer could change.
-          What would make it more ready is under <a href={sectionHref("steps")}>Steps</a>.
+          What&rsquo;s still to decide, product or technical, riskiest first: questions about what&rsquo;s intended that nobody has answered yet, and what each
+          answer could change. What would make it more ready is under <a href={sectionHref("steps")}>Steps</a>; what&rsquo;s missing, under{" "}
+          <a href={sectionHref("gaps")}>Gaps</a>.
         </>
       }
       cards={[
@@ -51,11 +48,11 @@ export default function DecisionsPage({ state, route }: { state: DocqetState; ro
           key="spread"
           label={
             <LeftLabel kind="decision" size={13} hoverOnly>
-              {title}
+              Decisions
             </LeftLabel>
           }
-          value={showing.length}
-          parts={riskParts(showing)}
+          value={open.length}
+          parts={riskParts(open)}
           none="Nothing waiting on an answer"
         />,
         <FirstStat

@@ -1,6 +1,5 @@
 import { cloneElement, useState, type MouseEvent, type ReactElement, type ReactNode } from "react";
 import BalanceRoundedIcon from "@mui/icons-material/BalanceRounded";
-import ExpandMoreRoundedIcon from "@mui/icons-material/ExpandMoreRounded";
 import ExtensionOutlinedIcon from "@mui/icons-material/ExtensionOutlined";
 import HelpOutlineRoundedIcon from "@mui/icons-material/HelpOutlineRounded";
 import HubOutlinedIcon from "@mui/icons-material/HubOutlined";
@@ -8,7 +7,6 @@ import InsightsOutlinedIcon from "@mui/icons-material/InsightsOutlined";
 import MenuRoundedIcon from "@mui/icons-material/MenuRounded";
 import RuleRoundedIcon from "@mui/icons-material/RuleRounded";
 import StairsRoundedIcon from "@mui/icons-material/StairsRounded";
-import SignalCellularAltRoundedIcon from "@mui/icons-material/SignalCellularAltRounded";
 import TrendingUpRoundedIcon from "@mui/icons-material/TrendingUpRounded";
 import WarningAmberRoundedIcon from "@mui/icons-material/WarningAmberRounded";
 import WidgetsOutlinedIcon from "@mui/icons-material/WidgetsOutlined";
@@ -28,9 +26,9 @@ import { ConstraintIcon, ProblemIcon } from "../names";
 import ProductPicker, { type ProductChoice } from "./ProductPicker";
 import { InitiativeIcon, ScopeButton, ScopeDrawer, type ScopePart } from "./Scope";
 import { scopeRelation, type Scope, type ScopeChoices } from "../../scope";
-import { followLink, navigate, sectionHref, sectionOf, sideOf, docHref, type Route, type Section, type Side } from "../../routes";
+import { followLink, navigate, sectionHref, sectionOf, docHref, type Route, type Section } from "../../routes";
 import Search, { type Selection } from "./Search";
-import { find, pageHref, type DocqetState, type Product } from "../../state";
+import { pageHref, type DocqetState, type Product } from "../../state";
 import { GapIcon } from "../left/LeftMark";
 import { Term } from "../term/Term";
 import type { TermId } from "../term/terms";
@@ -80,7 +78,7 @@ export default function Shell({
     else if ("href" in s) navigate(s.href);
     else onProjects([s.project]);
   };
-  const nav = <SideNav state={state} at={sectionOf(route)} side={sideShowing(state, route)} onGo={() => setDrawer(false)} />;
+  const nav = <SideNav state={state} at={sectionOf(route)} onGo={() => setDrawer(false)} />;
   return (
     <Box
       onClick={followLink}
@@ -180,22 +178,17 @@ export default function Shell({
   );
 }
 
-/* The side the reader is on, if any: the one a sided section is showing, or the kind of the gap, decision or tradeoff whose page is open. */
-function sideShowing(state: DocqetState, route: Route): Side | null {
-  if (route.kind !== "doc") return sideOf(route);
-  const list = route.doc === "gap" ? state.gaps : route.doc === "decision" ? state.decisions : route.doc === "tradeoff" ? state.tradeoffs : [];
-  return find<{ id: string; kind: Side }>(list, route.id)?.kind ?? null;
-}
-
-type NavItem = { section: Section; side?: Side; label: string; icon: ReactNode; question: string };
-/* A row that folds links under it, such as a side's risks: closed until it's chosen, or until one of its links is the page. */
-type NavFold = { key: string; label: string; icon: ReactNode; question: string; items: NavItem[] };
+type NavItem = { section: Section; label: string; icon: ReactNode; question: string };
 /* Which question a heading answers, such as "why", and the word that says what that means. */
 type NavTagged = { tag: string; term: TermId };
-/* A run of links, under a sub-heading if it has one, such as "Product · what", and ending in a fold if it has one. */
-type NavPart = { label?: string; tag?: NavTagged; items: NavItem[]; fold?: NavFold };
-/* A group of the side nav: its heading, if any, with the question it answers, such as "Problem · why", and its parts. */
-type NavGroup = { label?: string; tag?: NavTagged; parts: NavPart[] };
+/* A run of links, under a sub-heading if it has one, such as "Product · what". */
+type NavPart = { label?: string; tag?: NavTagged; items: NavItem[] };
+/*
+ * A group of the side nav: its heading, if any, with the question it answers,
+ * such as "Problem · why", or, for one that answers none, the word its heading
+ * opens, such as Risks, and its parts.
+ */
+type NavGroup = { label?: string; tag?: NavTagged; term?: TermId; parts: NavPart[] };
 
 /*
  * Which question the reader is asking: a link per section, with no counts,
@@ -205,44 +198,14 @@ type NavGroup = { label?: string; tag?: NavTagged; parts: NavPart[] };
  * does seen from outside, and the technical side, how it's built seen from
  * inside. Reading down goes from why to what to how, and each heading says
  * which, its "why", "what" or "how" opening what that space holds and how
- * it links to the others. Each part of the solution ends with its risks, a row that folds
- * its gaps, decisions and tradeoffs, since each is scored as a risk: the
- * same three pages, showing one side. `at` and `side` say which link is
- * lit. `onGo` runs when one is chosen, to close the drawer.
+ * it links to the others. Last come the risks: gaps, decisions and
+ * tradeoffs, which can be on docs anywhere, product or technical, so they're
+ * under neither side. Their heading answers no one question, so the word
+ * itself opens what they are. Each page shows every kind, filtered by it.
+ * `at` says which link is lit. `onGo` runs when one is chosen, to close the
+ * drawer.
  */
-function SideNav({ state, at, side, onGo }: { state: DocqetState; at: Section; side: Side | null; onGo: () => void }) {
-  /* Which folds someone opened or closed. One nobody has is open while one of its links is the page. */
-  const [folded, setFolded] = useState<Record<string, boolean>>({});
-  /* A side's risks: its gaps, decisions and tradeoffs, each a link to its page showing only that side. */
-  const risks = (on: Side): NavFold => ({
-    key: on,
-    label: "Risks",
-    icon: <SignalCellularAltRoundedIcon />,
-    question: `What's missing, undecided or given up on purpose on the ${on} side, each scored as a risk`,
-    items: [
-      {
-        section: "gaps",
-        side: on,
-        label: "Gaps",
-        icon: <GapIcon />,
-        question: `Everything written down as missing on the ${on} side, and what's at stake in each`,
-      },
-      {
-        section: "decisions",
-        side: on,
-        label: "Decisions",
-        icon: <HelpOutlineRoundedIcon />,
-        question: `What's still to decide on the ${on} side, and what each answer could change`,
-      },
-      {
-        section: "tradeoffs",
-        side: on,
-        label: "Tradeoffs",
-        icon: <BalanceRoundedIcon />,
-        question: `What was chosen on purpose on the ${on} side, with what it gave up for what`,
-      },
-    ],
-  });
+function SideNav({ state, at, onGo }: { state: DocqetState; at: Section; onGo: () => void }) {
   const groups: NavGroup[] = [
     {
       parts: [
@@ -330,7 +293,6 @@ function SideNav({ state, at, side, onGo }: { state: DocqetState; at: Section; s
               question: "The product's words: what each concept means",
             },
           ],
-          fold: risks("product"),
         },
         {
           label: "Technical",
@@ -349,13 +311,39 @@ function SideNav({ state, at, side, onGo }: { state: DocqetState; at: Section; s
               question: "The parts of the code, and what relies on each",
             },
           ],
-          fold: risks("technical"),
+        },
+      ],
+    },
+    {
+      label: "Risks",
+      term: "risks",
+      parts: [
+        {
+          items: [
+            {
+              section: "gaps",
+              label: "Gaps",
+              icon: <GapIcon />,
+              question: "Everything written down as missing, product or technical, and what's at stake in each",
+            },
+            {
+              section: "decisions",
+              label: "Decisions",
+              icon: <HelpOutlineRoundedIcon />,
+              question: "What's still to decide, product or technical, and what each answer could change",
+            },
+            {
+              section: "tradeoffs",
+              label: "Tradeoffs",
+              icon: <BalanceRoundedIcon />,
+              question: "What was chosen on purpose, product or technical, with what it gave up for what",
+            },
+          ],
         },
       ],
     },
   ];
-  const lit = (item: NavItem) => at === item.section && (!item.side || item.side === side);
-  const row = (icon: ReactNode, label: string, after?: ReactNode) => (
+  const row = (icon: ReactNode, label: string) => (
     <>
       <Box
         component="span"
@@ -367,62 +355,15 @@ function SideNav({ state, at, side, onGo }: { state: DocqetState; at: Section; s
       <Box component="span" sx={{ flex: 1, minWidth: 0, overflow: "hidden", whiteSpace: "nowrap", textOverflow: "ellipsis" }}>
         {label}
       </Box>
-      {after}
     </>
   );
   const link = (item: NavItem) => (
-    <NavTip key={`${item.section}:${item.side ?? ""}`} title={item.question}>
-      <Box component="a" href={sectionHref(item.section, { kind: item.side })} onClick={onGo} aria-current={lit(item) ? "page" : undefined} sx={rowSx}>
+    <NavTip key={item.section} title={item.question}>
+      <Box component="a" href={sectionHref(item.section)} onClick={onGo} aria-current={at === item.section ? "page" : undefined} sx={rowSx}>
         {row(item.icon, item.label)}
       </Box>
     </NavTip>
   );
-  const fold = (f: NavFold) => {
-    const here = f.items.some(lit);
-    const open = folded[f.key] ?? here;
-    const list = `nav-fold-${f.key}`;
-    return (
-      <Box key={f.key} sx={{ display: "flex", flexDirection: "column", gap: "1px" }}>
-        <NavTip title={f.question}>
-          <Box
-            component="button"
-            type="button"
-            aria-expanded={open}
-            aria-controls={list}
-            onClick={() => setFolded((was) => ({ ...was, [f.key]: !open }))}
-            sx={[
-              rowSx,
-              { width: "100%", font: "inherit", textAlign: "left", border: 0, bgcolor: "transparent", cursor: "pointer" },
-              here && !open && { color: "primary.main" },
-            ]}
-          >
-            {row(
-              f.icon,
-              f.label,
-              <ExpandMoreRoundedIcon
-                aria-hidden
-                sx={{
-                  fontSize: "18px !important",
-                  mr: -0.5,
-                  color: "text.disabled",
-                  transform: open ? "none" : "rotate(-90deg)",
-                  transition: "transform 150ms",
-                }}
-              />,
-            )}
-          </Box>
-        </NavTip>
-        {/* Folded links: indented to the middle of the icons above, with a line down the side. */}
-        <Box
-          id={list}
-          hidden={!open}
-          sx={{ flexDirection: "column", gap: "1px", ml: "19px", pl: 0.5, borderLeft: 1, borderColor: "divider", "&:not([hidden])": { display: "flex" } }}
-        >
-          {f.items.map(link)}
-        </Box>
-      </Box>
-    );
-  };
   return (
     <Box component="nav" aria-label="Sections" sx={{ display: "flex", flexDirection: "column", px: 1.25, py: 1.75 }}>
       {groups.map((g, i) => (
@@ -432,11 +373,11 @@ function SideNav({ state, at, side, onGo }: { state: DocqetState; at: Section; s
           aria-label={g.label}
           sx={[{ display: "flex", flexDirection: "column", gap: 1 }, i > 0 && { mt: 2.25, pt: 2.25, borderTop: 1, borderColor: "divider" }]}
         >
-          {/* A group's heading: small capitals, with its tag after it. */}
+          {/* A group's heading: small capitals, with its tag after it, or opening its word. */}
           {g.label ? (
             <Box sx={{ display: "flex", alignItems: "center", gap: 0.75, px: 1.25, pb: 0.25 }}>
               <Box component="span" sx={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.09em", textTransform: "uppercase", color: "text.primary" }}>
-                {g.label}
+                {g.term ? <Term id={g.term}>{g.label}</Term> : g.label}
               </Box>
               {g.tag ? <NavTag {...g.tag} /> : null}
             </Box>
@@ -458,7 +399,6 @@ function SideNav({ state, at, side, onGo }: { state: DocqetState; at: Section; s
                 </Box>
               ) : null}
               {p.items.map(link)}
-              {p.fold ? fold(p.fold) : null}
             </Box>
           ))}
         </Box>

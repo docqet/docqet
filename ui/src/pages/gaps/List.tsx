@@ -8,44 +8,39 @@ import { Listing } from "../../components/list/Listing";
 import { CountStat, FirstStat, ListPage, SpreadStat } from "../../components/list/ListPage";
 import { listHref } from "../../components/list/controls";
 import { summed } from "../../model";
-import { docHref, sectionHref, sideOf, sidedTitle, type Route } from "../../routes";
+import { docHref, sectionHref } from "../../routes";
 import { docOf, onOf, type DocqetState, type Gap, type RiskAcross } from "../../state";
 
 /*
  * Every gap still open, through the scope: a table, read to compare their
  * risk, each scored where it scores highest, to search, filter and order.
- * Which to close first is what Steps says. The side nav opens it on one
- * side, product or technical, as its kind filter, and the title and cards
- * follow that side.
+ * Which to close first is what Steps says. Product and technical gaps are
+ * both here, told apart by the kind filter.
  */
-export default function GapsPage({ state, route }: { state: DocqetState; route: Route }) {
+export default function GapsPage({ state }: { state: DocqetState }) {
   const rows = rowsOf(state);
-  const side = sideOf(route);
-  const showing = side ? rows.filter((r) => r.kind === side) : rows;
-  const title = sidedTitle(side, "gaps");
-  const riskiest = showing.find((r) => r.risk) ?? null;
-  const claims = showing.filter((r) => r.claim).length;
+  const riskiest = rows.find((r) => r.risk) ?? null;
+  const claims = rows.filter((r) => r.claim).length;
   const of = { one: "gap", many: "gaps", eyebrow: "What's at stake in this gap" };
   return (
     <ListPage
-      title={title}
+      title="Gaps"
       lede={
         <>
-          Everything written down as missing, riskiest first: what&rsquo;s at stake in leaving each open, and what it&rsquo;s on. Which to close first is under{" "}
-          <a href={sectionHref("steps")}>Steps</a>; what&rsquo;s still to decide is under{" "}
-          <a href={sectionHref("decisions", { kind: side })}>{sidedTitle(side, "decisions")}</a>.
+          Everything written down as missing, product or technical, riskiest first: what&rsquo;s at stake in leaving each open, and what it&rsquo;s on. Which to
+          close first is under <a href={sectionHref("steps")}>Steps</a>; what&rsquo;s still to decide is under <a href={sectionHref("decisions")}>Decisions</a>.
         </>
       }
       cards={[
         <SpreadStat
           key="spread"
           label={
-            <LeftLabel kind={side === "technical" ? "technical-gap" : "product-gap"} term="gap" size={13} hoverOnly>
-              {title}
+            <LeftLabel kind="product-gap" term="gap" size={13} hoverOnly>
+              Gaps
             </LeftLabel>
           }
-          value={showing.length}
-          parts={riskParts(showing)}
+          value={rows.length}
+          parts={riskParts(rows)}
           none="Nothing written down to close"
         />,
         <FirstStat

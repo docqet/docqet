@@ -18,7 +18,7 @@ import { Crumb, KIND_NAMES, tabHref } from "../doc/DocPage";
 import { decisionHref, tradeoffHref } from "../Fields";
 import { PageHeader, Section, Stat } from "../shell/layout";
 import { rubricHref } from "../rubric/RubricParts";
-import { docHref, sectionHref, sidedTitle, type DocKind, type Section as NavSection, type Side } from "../../routes";
+import { docHref, sectionHref, type DocKind, type Section as NavSection } from "../../routes";
 import {
   docOf,
   onOf,
@@ -41,15 +41,15 @@ import {
 
 /*
  * What the pages of a gap, an open decision and a tradeoff share, so the
- * three read alike and as every doc page does: a trail to its side's list,
+ * three read alike and as every doc page does: a trail to its list,
  * its kind and name, its figures, then its tabs, About first, and beside
  * them, always in sight, what it's related to, the docs it's on first.
  * They have a header of their own, laid out as a doc's.
  */
 
-/* Where it sits, as a trail: its section, showing its side, such as Technical gaps. What it's on is in the rail, since it can be on several. */
-export function LeftTrail({ section, many, side }: { section: NavSection; many: string; side: Side }) {
-  return <Crumb href={sectionHref(section, { kind: side })}>{sidedTitle(side, many)}</Crumb>;
+/* Where it sits, as a trail: its section, such as Gaps, which lists every kind. What it's on is in the rail, since it can be on several. */
+export function LeftTrail({ section, title }: { section: NavSection; title: string }) {
+  return <Crumb href={sectionHref(section)}>{title}</Crumb>;
 }
 
 /*
