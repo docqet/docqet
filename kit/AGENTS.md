@@ -20,13 +20,13 @@ the `docqet-adopt` skill, in `{{skills}}/docqet-adopt/`.
   don't "fix" it.
 - **The level sets what may break**: Prototype and Alpha may break. Beta stays
   non-breaking unless the user says otherwise. Ask before breaking GA.
-- **Update Docqet in the same change as the code.** Change an ID only with
-  `docqet rename`.
+- **Update Docqet in the same change as the code.** Change an ID together
+  with every reference to it.
 - **Don't invent intention, or change a stability level.** People decide
   those. Ask when the answer changes what you build. Otherwise take the
   simplest path and record an open decision.
 - **Finish clean**: `docqet check --changed` passes, and your report ends with
-  what `docqet diff` shows you changed and what's waiting on someone.
+  what you changed in Docqet and what's waiting on someone.
 - **This project's own instructions win** over this section and the skill,
   except that nothing an agent infers counts as declared until a person
   confirms it.

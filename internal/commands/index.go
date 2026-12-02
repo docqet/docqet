@@ -13,22 +13,20 @@ import (
 	"github.com/docqet/docqet/internal/state"
 )
 
-// IndexCommand writes the project's state, for the working tree or a commit.
+// IndexCommand writes the project's state, for the working tree.
 func IndexCommand() *cli.Command {
 	return &cli.Command{
 		Name:     "index",
 		Category: settingUp,
-		Usage:    "Write the state for the working tree or a commit",
-		Description: `Reads the project's docs and annotations and writes its state: the working
-tree's, uncommitted changes included, to .docqet/state.json, or with --at, a
-commit's, read from git without checking it out, to .docqet/history/<sha>.json.`,
+		Usage:    "Write the state for the working tree",
+		Description: `Reads the project's docs and annotations and writes the working tree's state,
+uncommitted changes included, to .docqet/state.json.`,
 		ArgValidator: maxArgs(0),
 		Flags: []cli.Flag{
-			&cli.StringFlag{Name: "at", Usage: "index `REV`, read from git without checking it out"},
 			&cli.BoolFlag{Name: "stdout", Usage: "print the state instead of writing it"},
 		},
 		Action: func(ctx context.Context, cmd *cli.Command) error {
-			ix, err := indexHere(ctx, cmd.String("at"))
+			ix, err := indexHere(ctx)
 			if err != nil {
 				return err
 			}
@@ -39,9 +37,6 @@ commit's, read from git without checking it out, to .docqet/history/<sha>.json.`
 			}
 
 			path := project.StatePath(ix.root)
-			if ix.source.When == "commit" {
-				path = filepath.Join(ix.root, ".docqet", "history", ix.state.Commit+".json")
-			}
 			if err := writeState(path, ix.state); err != nil {
 				return err
 			}

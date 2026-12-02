@@ -81,8 +81,6 @@ paths:
     $ref: "./paths/projects/state.yml"
   /projects/{project}/commits/{sha}:
     $ref: "./paths/projects/commit.yml"
-  /projects/{project}/commits/{sha}/state:
-    $ref: "./paths/projects/commit-state.yml"
   /products:
     $ref: "./paths/products/products.yml"
   /products/{product}:

@@ -1,6 +1,6 @@
 // Package git reads what docqet needs from git, by running git: the files of
 // the working tree or of any commit, as an fs.FS, a branch's first-parent
-// line, and each commit's parents, time and Docqet trailers.
+// line, and each commit's parents and time.
 package git
 
 import (
@@ -79,33 +79,6 @@ func Show(ctx context.Context, dir, sha string) (Commit, error) {
 		return Commit{}, err
 	}
 	return Commit{SHA: parts[0], Parents: strings.Fields(parts[1]), CommittedAt: at}, nil
-}
-
-// Trailers returns the values of every trailer with key, read as git reads
-// trailers, from sha and every commit it brought in: for a merge, the commits
-// of the branch it merged.
-func Trailers(ctx context.Context, dir, sha, key string) ([]string, error) {
-	c, err := Show(ctx, dir, sha)
-	if err != nil {
-		return nil, err
-	}
-	args := []string{"log", "--format=%(trailers:key=" + key + ",valueonly,separator=%x1f)%x1e", sha}
-	if len(c.Parents) > 0 {
-		args = append(args, "--not", c.Parents[0])
-	}
-	out, err := run(ctx, dir, args...)
-	if err != nil {
-		return nil, err
-	}
-	var values []string
-	for record := range strings.SplitSeq(string(out), "\x1e") {
-		for v := range strings.SplitSeq(strings.TrimSpace(record), "\x1f") {
-			if v = strings.TrimSpace(v); v != "" {
-				values = append(values, v)
-			}
-		}
-	}
-	return values, nil
 }
 
 // FirstParents returns the commits on to's first-parent line after from,
@@ -241,18 +214,6 @@ func Staged(ctx context.Context, dir string) ([]string, error) {
 	return names(out), nil
 }
 
-// StagedTree returns the files of dir as they're staged, read from git's
-// index. It writes the index's tree to the object database, as git commit
-// would, and changes no ref.
-func StagedTree(ctx context.Context, dir string) (fs.FS, error) {
-	out, err := run(ctx, dir, "write-tree")
-	if err != nil {
-		return nil, err
-	}
-	// Run in dir, as Tree runs git archive, it holds only that folder.
-	return Tree(ctx, dir, strings.TrimSpace(string(out)))
-}
-
 // DefaultBase is the main branch to compare a change with: origin/HEAD, as
 // git clone sets it.
 func DefaultBase(ctx context.Context, dir string) (string, error) {
@@ -261,34 +222,6 @@ func DefaultBase(ctx context.Context, dir string) (string, error) {
 		return "", errors.New("there's no origin/HEAD to compare with: give --base, such as --base main")
 	}
 	return strings.TrimSpace(string(out)), nil
-}
-
-// Commits returns the commits in a range, such as origin/main..HEAD, oldest
-// first.
-func Commits(ctx context.Context, dir, rng string) ([]string, error) {
-	out, err := run(ctx, dir, "rev-list", "--reverse", rng)
-	if err != nil {
-		return nil, err
-	}
-	return strings.Fields(string(out)), nil
-}
-
-// Message returns a commit's message, and the values of its own trailers
-// with key, read as git reads them.
-func Message(ctx context.Context, dir, sha, key string) (message string, trailers []string, err error) {
-	out, err := run(ctx, dir, "log", "-1", "--format=%B%x00%(trailers:key="+key+",valueonly,separator=%x1f)", sha)
-	if err != nil {
-		return "", nil, err
-	}
-	parts := strings.SplitN(string(out), "\x00", 2)
-	if len(parts) == 2 {
-		for v := range strings.SplitSeq(strings.TrimSpace(parts[1]), "\x1f") {
-			if v = strings.TrimSpace(v); v != "" {
-				trailers = append(trailers, v)
-			}
-		}
-	}
-	return parts[0], trailers, nil
 }
 
 // names splits git's -z output into names.

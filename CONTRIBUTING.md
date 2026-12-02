@@ -55,7 +55,9 @@ Docqet, keep those docs true in the same pull request:
   lacks changes, update its docs and `docqet:` annotations in the same
   change. A change to the format changes its concept docs, in
   `docqet/concepts/`.
-- **Rename IDs with `docqet rename`**, never by hand.
+- **Change an ID everywhere at once.** `go run ./cmd/docqet show <ref>` lists
+  what names it, and `go run ./cmd/docqet check` reports anything left
+  dangling.
 - **Leave stability levels alone.** Maintainers decide them.
 - **Finish with `go run ./cmd/docqet check --changed`**, which must report no
   findings.
@@ -85,7 +87,7 @@ running the code you're changing.
 
 - **Keep each one focused** on one problem, and link its issue.
 - **Say what changed and why**, how you tested it, and what it changed in
-  `docqet/`. `go run ./cmd/docqet diff` shows that.
+  `docqet/`.
 - **Include tests** for bug fixes and new behavior where practical.
 - **Write commit messages** as one plain sentence saying what the change
   does, such as "Show every read's loading and failure". No prefixes needed.

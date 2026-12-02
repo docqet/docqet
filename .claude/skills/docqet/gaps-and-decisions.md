@@ -144,9 +144,7 @@ tradeoffs and decisions.
 - **Closing a gap** deletes its file and its `docqet:gap` annotations, which
   `docqet show gap:<id>` lists.
 - **A gap we decide never to close** becomes a tradeoff, with its drawback.
-  That's a person's decision. A tradeoff is a different reference from the
-  gap, even with the same ID, so the commit says what the gap became with a
-  `Docqet-Became` trailer (see [SKILL.md](SKILL.md#committing)).
+  That's a person's decision.
 
 ### Rating impact, likelihood and reach
 
@@ -281,8 +279,7 @@ three or none: see below.
   answer it, and put any options in it.
 - **Answer one** only with a person's answer: delete its file, and write the
   answer where it belongs, as a rule, concept, capability, gap, tradeoff or
-  whatever it became, in the same change, and say what it became in the
-  commit's `Docqet-Became` trailer, by its reference. A decision answered with
+  whatever it became, in the same change. A decision answered with
   nothing to write down, such as "no", is just deleted.
 - **Stay on the decision's side.** A product decision becomes product docs,
   or product gaps or tradeoffs. A technical one becomes mechanisms,

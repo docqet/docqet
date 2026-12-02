@@ -9,8 +9,7 @@ open decision when it doesn't.
 It needs the [`docqet` command](../cmd/docqet/). Agents use it for everything
 the skill asks of them: `docqet touches` before a change, to see what it's
 about and what its level allows, `docqet show` and `docqet list` to read docs,
-`docqet rename` to change an ID, `docqet check --changed` before finishing,
-and `docqet diff` for what to report. The kit doesn't describe how to do any
+and `docqet check --changed` before finishing. The kit doesn't describe how to do any
 of that by hand, so an agent without `docqet` asks for it to be installed.
 
 It isn't written for one agent. It's plain Markdown, in the two forms most

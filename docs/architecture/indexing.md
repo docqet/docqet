@@ -20,8 +20,8 @@ func Index(project fs.FS) (*state.State, error)
   --cached --others --exclude-standard`, so what `.gitignore` leaves out, such
   as `node_modules`, is never read. Outside a repository, it's every file.
 - **A commit is its files from `git archive`**, read in the project's folder,
-  so `index --at` and `apply` index commits without checking them out, with
-  the same code.
+  so `apply` and `check --changed`, which indexes the merge base, index
+  commits without checking them out, with the same code.
 - **YAML is read with `go.yaml.in/yaml/v3`.** The standard library has no
   YAML, and this is the YAML organization's maintained continuation of
   `gopkg.in/yaml.v3`. Its nodes carry line numbers, which findings need to
@@ -68,7 +68,7 @@ way the CLI does:
   doc with no ID, an annotation naming nothing, a rule or concept
   written with a domain, and broken relative links. These have no `subject`,
   and say where they are with `file` and `line`.
-- **Old forms are still read**, so `diff` and `apply` can index old commits.
+- **Old forms are still read**, so `apply` can index old commits.
   A gap, tradeoff or decision embedded in a doc's `gaps`, `tradeoffs` or
   `decisions`, as docs once had, is read as the doc it becomes:
   `capability:x#key` as `gap:key`, its `kind` from the doc's type and `on`

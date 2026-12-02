@@ -18,10 +18,6 @@ import (
 	"github.com/docqet/docqet/internal/state"
 )
 
-// becameTrailer is the trailer that says what something a commit removed
-// became.
-const becameTrailer = "Docqet-Became"
-
 // ApplyCommand sends the main branch's new commits to the server.
 func ApplyCommand() *cli.Command {
 	return &cli.Command{
@@ -30,7 +26,7 @@ func ApplyCommand() *cli.Command {
 		Usage:    "Send the main branch's new commits to the server",
 		Description: `Asks the server for the last commit it has for this project, then indexes
 each commit after it on HEAD's first-parent line, oldest first, read from git,
-and sends each one's state with its parents, commit time and Docqet trailers.
+and sends each one's state with its parents and commit time.
 Sending a commit twice changes nothing, so a retried job is harmless. Run it on
 the main branch: CI decides when.
 
@@ -203,14 +199,6 @@ func applyCommit(ctx context.Context, cmd *cli.Command, srv *client.Client, root
 	}
 	result.Findings = len(st.Findings)
 
-	values, err := git.Trailers(ctx, root, sha, becameTrailer)
-	if err != nil {
-		return sent{}, err
-	}
-	trailers := make([]state.Trailer, 0, len(values))
-	for _, v := range values {
-		trailers = append(trailers, state.Trailer{Key: becameTrailer, Value: v})
-	}
 	parents := info.Parents
 	if parents == nil {
 		parents = []string{}
@@ -223,7 +211,6 @@ func applyCommit(ctx context.Context, cmd *cli.Command, srv *client.Client, root
 	created, err := srv.ApplyCommit(ctx, id, sha, state.Applied{
 		Parents:     parents,
 		CommittedAt: info.CommittedAt.UTC().Format(time.RFC3339),
-		Trailers:    trailers,
 		State:       *st,
 	})
 	if err != nil {

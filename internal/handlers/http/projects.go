@@ -39,27 +39,24 @@ func (h *ProjectsHandler) RegisterRoutes(r chi.Router) {
 	r.Get("/projects/{project}/state", h.GetLatestState)
 	r.Put("/projects/{project}/commits/{sha}", h.ApplyCommit)
 	r.Get("/projects/{project}/commits/{sha}", h.GetCommit)
-	r.Get("/projects/{project}/commits/{sha}/state", h.GetCommitState)
 }
 
 // ApplyCommitRequest is a project's state at a commit on its main branch,
 // with where the commit is in history.
 type ApplyCommitRequest struct {
-	Parents     []string        `json:"parents"`
-	CommittedAt string          `json:"committedAt"`
-	Trailers    []state.Trailer `json:"trailers"`
-	State       state.State     `json:"state"`
+	Parents     []string    `json:"parents"`
+	CommittedAt string      `json:"committedAt"`
+	State       state.State `json:"state"`
 }
 
 // CommitResource is a commit applied for a project.
 type CommitResource struct {
-	Project     string          `json:"project"`
-	Commit      string          `json:"commit"`
-	Product     *string         `json:"product"`
-	Parents     []string        `json:"parents"`
-	CommittedAt time.Time       `json:"committedAt"`
-	AppliedAt   time.Time       `json:"appliedAt"`
-	Trailers    []state.Trailer `json:"trailers"`
+	Project     string    `json:"project"`
+	Commit      string    `json:"commit"`
+	Product     *string   `json:"product"`
+	Parents     []string  `json:"parents"`
+	CommittedAt time.Time `json:"committedAt"`
+	AppliedAt   time.Time `json:"appliedAt"`
 }
 
 // NewCommitResource returns c as a resource.
@@ -70,16 +67,12 @@ func NewCommitResource(c repositories.AppliedCommit) CommitResource {
 		Parents:     c.Parents,
 		CommittedAt: c.CommittedAt.UTC(),
 		AppliedAt:   c.AppliedAt.UTC(),
-		Trailers:    c.Trailers,
 	}
 	if c.Product != "" {
 		r.Product = &c.Product
 	}
 	if r.Parents == nil {
 		r.Parents = []string{}
-	}
-	if r.Trailers == nil {
-		r.Trailers = []state.Trailer{}
 	}
 	return r
 }
@@ -107,7 +100,6 @@ func (h *ProjectsHandler) ApplyCommit(w http.ResponseWriter, r *http.Request) {
 	applied, created, err := h.states.Apply(r.Context(), chi.URLParam(r, "project"), chi.URLParam(r, "sha"), state.Applied{
 		Parents:     req.Parents,
 		CommittedAt: req.CommittedAt,
-		Trailers:    req.Trailers,
 		State:       req.State,
 	})
 	if err != nil {
@@ -150,16 +142,6 @@ func (h *ProjectsHandler) GetCommit(w http.ResponseWriter, r *http.Request) {
 // GetLatestState returns a project's latest applied state, whole.
 func (h *ProjectsHandler) GetLatestState(w http.ResponseWriter, r *http.Request) {
 	applied, err := h.states.GetLatest(r.Context(), chi.URLParam(r, "project"))
-	if err != nil {
-		h.writeStateError(w, r, err)
-		return
-	}
-	render.JSON(w, r, applied.State)
-}
-
-// GetCommitState returns a project's state at a commit, whole.
-func (h *ProjectsHandler) GetCommitState(w http.ResponseWriter, r *http.Request) {
-	applied, err := h.states.Get(r.Context(), chi.URLParam(r, "project"), chi.URLParam(r, "sha"))
 	if err != nil {
 		h.writeStateError(w, r, err)
 		return

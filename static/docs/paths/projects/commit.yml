@@ -46,8 +46,8 @@ get:
   x-stability: prototype
   summary: Get an applied commit
   description: >-
-    One of a project's applied commits, without its state: where it is in
-    history, and its Docqet trailers.
+    One of a project's applied commits, without its state: its parents and
+    when it was committed and applied.
   tags:
     - Projects
   # No sign-in yet: a server is only reachable by its client's people.

@@ -8,15 +8,11 @@ import (
 )
 
 // sourceFlags are the flags every read takes to say which states it reads:
-// the working tree's by default, a commit's, or the server's, and this
-// project's alone or the whole product's. Outside a repository, --product=ID
-// or --project=ID says which.
+// the working tree's by default, or the server's, and this project's alone or
+// the whole product's. Outside a repository, --product=ID or --project=ID says
+// which.
 func sourceFlags() []cli.Flag {
 	return []cli.Flag{
-		&cli.StringFlag{
-			Name:  "at",
-			Usage: "read `REV`, any commit, branch or tag, instead of the working tree",
-		},
 		&cli.BoolFlag{
 			Name:  "remote",
 			Usage: "read what the server has applied, instead of the repository",

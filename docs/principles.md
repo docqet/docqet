@@ -125,10 +125,10 @@ one probably belongs in another tool, which Docqet can link to:
 
 | Idea                                                                                    | Belongs?   | Why                                                                                         |
 | --------------------------------------------------------------------------------------- | ---------- | ------------------------------------------------------------------------------------------- |
-| A pull request comment previewing what the change does to the state                     | Yes        | Makes intention and evidence easier to see, in the review itself                            |
+| A pull request comment previewing what the change does to the state                     | Yes, later | Makes intention and evidence easier to see, in the review itself                            |
 | An API agents query for a capability's rules and level before changing its code         | Yes        | Keeps agents' work tied to the declared intention                                           |
-| A history of each capability's level, and of maturity, over time                        | Yes        | Shows where the software is going, all derived from the repository                          |
-| Release notes for stakeholders, written from what changed in the state                  | Yes        | Makes the state easy to take in for people who don't read code                              |
+| A history of each capability's level, and of maturity, over time                        | Yes, later | Shows where the software is going, all derived from the repository                          |
+| Release notes for stakeholders, written from what changed in the state                  | Yes, later | Makes the state easy to take in for people who don't read code                              |
 | An editor that lets people who don't use git propose a change, as a pull request        | Yes, later | Opens intention to more people, and the change still lands in the repository                |
 | A CI check that fails when the Docqet docs are broken, such as a link to a missing rule | Yes, later | Keeps the docs correct. It checks the docs, never the software                              |
 | Notifying people when a capability they depend on is demoted or its rules change        | Yes, later | Tells people when what they rely on changes                                                 |

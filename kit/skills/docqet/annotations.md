@@ -59,7 +59,6 @@ code that's no longer about what it names. So whenever you:
 - **write code that enforces a rule, or a test that checks one**, annotate it;
 - **move or delete annotated code**, move or delete its annotation with it;
 - **change what annotated code does**, check the annotation is still true;
-- **change a doc's ID**, use `docqet rename`, which updates every annotation
-  naming its old ID;
+- **change a doc's ID**, change every annotation naming its old ID with it;
 - **close a gap**, delete its file and its `docqet:gap` annotations, which
   `docqet show gap:<id>` lists, and the same for a tradeoff you reverse.

@@ -248,9 +248,9 @@ func addEntry(st *state.State, d *doc) {
 
 // addLegacy adds the gaps, tradeoffs and decisions a doc holds in the old
 // embedded form, each as the doc it became: capability:x#key is gap:key, of
-// the kind its doc's type is, on that doc. That keeps old commits' history,
-// and a Docqet-Became trailer naming the old reference finds it. Each is a
-// finding, saying to write it as a doc of its own.
+// the kind its doc's type is, on that doc. That keeps old commits readable
+// when apply sends them. Each is a finding, saying to write it as a doc of
+// its own.
 // docqet:implements capability:docs-format
 // docqet:tradeoff tradeoff:embedded-form-still-read
 func addLegacy(st *state.State, d *doc) []state.Finding {

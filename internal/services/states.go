@@ -91,7 +91,6 @@ func (s *StateService) Apply(ctx context.Context, project, sha string, a state.A
 		Parents:     a.Parents,
 		CommittedAt: committedAt,
 		AppliedAt:   s.now(),
-		Trailers:    a.Trailers,
 		StateHash:   hash,
 		IndexedAt:   st.IndexedAt,
 	}
@@ -133,15 +132,6 @@ func (s *StateService) GetCommit(ctx context.Context, project, sha string) (repo
 		return c, ErrCommitNotFound
 	}
 	return c, err
-}
-
-// Get returns a project's state at a commit, or ErrCommitNotFound.
-func (s *StateService) Get(ctx context.Context, project, sha string) (Applied, error) {
-	c, err := s.GetCommit(ctx, project, sha)
-	if err != nil {
-		return Applied{}, err
-	}
-	return s.withState(ctx, c)
 }
 
 // GetLatest returns a project's latest applied state, by commit time, or

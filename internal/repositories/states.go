@@ -3,8 +3,6 @@ package repositories
 import (
 	"context"
 	"time"
-
-	"github.com/docqet/docqet/internal/state"
 )
 
 // AppliedCommit is a project's state at a commit on its main branch, as
@@ -16,7 +14,6 @@ type AppliedCommit struct {
 	Parents     []string
 	CommittedAt time.Time
 	AppliedAt   time.Time
-	Trailers    []state.Trailer
 	StateHash   string
 	IndexedAt   string
 }

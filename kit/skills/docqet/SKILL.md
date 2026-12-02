@@ -26,8 +26,8 @@ Every command takes `--json`.
 | Reading one doc                  | `docqet show <reference>`                                                     |
 | Finding docs of a type           | `docqet list <kind>`, such as `docqet list capabilities --area guest-stays`   |
 | What a level expects             | `docqet rubric`                                                            |
-| Changing an ID                   | `docqet rename <old> <new>`                                                   |
-| Before finishing                 | `docqet check --changed`, then `docqet diff`                                  |
+| Changing an ID                   | `docqet show <old>` for what names it, then change them all                   |
+| Before finishing                 | `docqet check --changed`                                                      |
 
 Reads of the rest of the product (`--product`) and of the server
 (`--remote`) aren't built yet. In a repository with several projects, read
@@ -79,8 +79,9 @@ Everything else names it by reference, `<type>:<id>`, such as
 `docqet show` lists everything that names it. A file's name and the folders
 it's in mean nothing, so rename or move files freely. Put a new doc where the
 project keeps others of its type, named after its ID. Changing an ID is a
-breaking change: do it with `docqet rename`, which changes every
-reference to it.
+breaking change: change the ID and every reference to it in the same change.
+`docqet show` lists what names it, and `docqet check` reports any reference
+left behind.
 
 Each doc's structure is its YAML frontmatter. Its body is free Markdown that
 nothing reads. [docs.md](docs.md) says which file has each type's fields.
@@ -139,7 +140,7 @@ changed, not docs to fill in the structure.
 | How something already documented works has changed                         | Its body, so it no longer says something untrue                                                                                           |
 | A business word is used in a new sense, or a new one appears               | A concept, or a change to it                                                                                                              |
 | Work was grouped into an initiative, or taken out of one                   | The capability's `included-in`, or the initiative's `for`, added or removed, and a doc for a new initiative, deleted once nothing links it         |
-| A doc's ID needs to change                                                 | `docqet rename`, which changes every link and annotation here. With `--product`, it lists other projects' references to change there      |
+| A doc's ID needs to change                                                 | The new ID, and every link and annotation `docqet show` lists naming the old one, changed in the same change                              |
 | Code that an annotation names was deleted or moved                         | Move or remove the annotation with it                                                                                                     |
 
 Before writing a new doc, place it: [placing.md](placing.md) says which
@@ -197,8 +198,6 @@ person has stated or confirmed it.
      enforces it.
    - Nothing is in both the frontmatter and the body.
    - No doc holds a secret, a real person's details, or real client data.
-3. **Run `docqet diff`** to see what your change does to Docqet, in Docqet's
-   words, for your report.
 
 Then tell the user, in a short **Docqet** section at the end of your report:
 
@@ -209,27 +208,7 @@ Then tell the user, in a short **Docqet** section at the end of your report:
 
 ## Committing
 
-Don't commit unless you're asked to. When you do, the commit says what
-anything it removed became, so history can follow it. That's a
-`Docqet-Became` trailer, one of git's own trailers, for each pair:
-
-```sh
-git commit --trailer "Docqet-Became: gap:slow-balances -> tradeoff:balance-worked-out-on-read"
-```
-
-- **`docqet diff` lists what the change removed with no trailer yet.** For
-  each, say what it became, if it became anything: a gap accepted as a
-  tradeoff, even under the same ID, or a capability split in two. Something
-  closed, dropped or answered with nothing to show needs none. Ask when you aren't
-  sure.
-- **`docqet rename` prints the trailer for its rename.** Pass it to
-  `git commit` as it is.
-- **Trailers go in the trailer block**, the message's last paragraph, beside
-  any others such as `Co-authored-by`. When the work will be squash-merged,
-  put them in the pull request's description too, since a squash keeps only
-  the merged message's own trailers.
-- **`docqet check --commits origin/main..HEAD`** checks the trailers in your
-  commits.
+Don't commit unless you're asked to.
 
 ## More
 

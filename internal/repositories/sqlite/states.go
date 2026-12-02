@@ -52,23 +52,19 @@ func (r *StateRepository) UpsertCommit(ctx context.Context, c repositories.Appli
 	if err != nil {
 		return false, err
 	}
-	trailers, err := json.Marshal(nonNil(c.Trailers))
-	if err != nil {
-		return false, err
-	}
 	_, err = q.ExecContext(ctx, `
-		INSERT INTO commits (project, sha, product, parents, committed_at, applied_at, trailers, state_hash, indexed_at)
-		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+		INSERT INTO commits (project, sha, product, parents, committed_at, applied_at, state_hash, indexed_at)
+		VALUES (?, ?, ?, ?, ?, ?, ?, ?)
 		ON CONFLICT (project, sha) DO UPDATE SET
 			product = excluded.product, parents = excluded.parents, committed_at = excluded.committed_at,
-			applied_at = excluded.applied_at, trailers = excluded.trailers, state_hash = excluded.state_hash,
+			applied_at = excluded.applied_at, state_hash = excluded.state_hash,
 			indexed_at = excluded.indexed_at`,
 		c.Project, c.SHA, c.Product, string(parents), formatTime(c.CommittedAt), formatTime(c.AppliedAt),
-		string(trailers), c.StateHash, c.IndexedAt)
+		c.StateHash, c.IndexedAt)
 	return exists == 0, err
 }
 
-const commitColumns = `project, sha, product, parents, committed_at, applied_at, trailers, state_hash, indexed_at`
+const commitColumns = `project, sha, product, parents, committed_at, applied_at, state_hash, indexed_at`
 
 // GetCommit returns a project's commit, or repositories.ErrNotFound.
 func (r *StateRepository) GetCommit(ctx context.Context, project, sha string) (repositories.AppliedCommit, error) {
@@ -106,10 +102,10 @@ func (r *StateRepository) ListProjects(ctx context.Context) ([]string, error) {
 func scanCommit(row *sql.Row) (repositories.AppliedCommit, error) {
 	var (
 		c                      repositories.AppliedCommit
-		parents, trailers      string
+		parents                string
 		committedAt, appliedAt string
 	)
-	err := row.Scan(&c.Project, &c.SHA, &c.Product, &parents, &committedAt, &appliedAt, &trailers, &c.StateHash, &c.IndexedAt)
+	err := row.Scan(&c.Project, &c.SHA, &c.Product, &parents, &committedAt, &appliedAt, &c.StateHash, &c.IndexedAt)
 	if errors.Is(err, sql.ErrNoRows) {
 		return c, repositories.ErrNotFound
 	}
@@ -117,9 +113,6 @@ func scanCommit(row *sql.Row) (repositories.AppliedCommit, error) {
 		return c, err
 	}
 	if err := json.Unmarshal([]byte(parents), &c.Parents); err != nil {
-		return c, err
-	}
-	if err := json.Unmarshal([]byte(trailers), &c.Trailers); err != nil {
 		return c, err
 	}
 	if c.CommittedAt, err = time.Parse(time.RFC3339Nano, committedAt); err != nil {

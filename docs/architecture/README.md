@@ -21,7 +21,7 @@ internal/commands, internal/handlers/http     thin: parse input, call a service,
 internal/services                             orchestration: where states come from, what to do with them
         │
 internal/state, index, check, combine,        the format in Go: pure functions, no I/O
-derive, diff
+derive
         │
 fs.FS, internal/git, repositories/sqlite,     I/O, behind interfaces, each added when a command needs it
 a client for the server
@@ -38,7 +38,7 @@ a client for the server
 - **The core is the format in Go.** It never touches the filesystem, git, the
   network or a database, so what it works out depends only on what it's
   given. That's what lets the CLI, the server and the UI never disagree, and
-  lets the server's history be rebuilt from git.
+  lets everything the server holds be rebuilt from git.
 - **Boundaries** are interfaces with an implementation package each:
   `repositories` and `repositories/sqlite`, for example. Each is
   added with the first command that needs it, never ahead of it.
@@ -52,7 +52,6 @@ The core's packages:
 | `check`   | Makes the findings a state shows on its own, for the CLI and the server alike                           | `docqet check`, `apply`, the server |
 | `combine` | Puts several projects of one product together, as [Combining](../../docqet/concepts/product.md) describes | `--product`, the server's reads     |
 | `derive`  | Works out maturity, readiness, risk and exposure                                                        | `docqet status`, the API            |
-| `diff`    | Compares two states, with the trailers between them                                                     | `docqet diff`, `log`, `preview`     |
 
 Each is created when the command that needs it is built, not before, but
 for `combine` and `derive`: they were ported from the UI first, so the read
@@ -65,7 +64,7 @@ service could serve the figures the UI shows, and their callers come with it.
 | [The model](model.md)          | Why `state` is the model and there's no `models` package, and where the other types live            |
 | [Indexing](indexing.md)        | `Index(fs.FS)`, reading YAML, and checking the indexer against the examples                         |
 | [Reads](reads.md)              | The read service and its sources of states, so every reader shows the same thing                    |
-| [The server's API](api.md)     | Whole states for the CLI, REST resources for the UI, reading at a point and how things changed      |
+| [The server's API](api.md)     | Whole states for the CLI, REST resources for the UI, and the plan for reading the past              |
 | [API docs](api-docs.md)        | The reference at `/docs/api`: the OpenAPI spec, rendered by Scalar with each endpoint's stability   |
 | [Storage](storage.md)          | Repositories, SQLite and migrations, and keeping states small                                       |
 | [The UI](ui.md)                | Moving the UI to read only from the server's API                                                    |
@@ -75,8 +74,7 @@ service could serve the figures the UI shows, and their callers come with it.
 Each step builds only what its commands need:
 
 1. **Built: `state`, `index` and `check`**, with `docqet index` and
-   `docqet check` over the working tree or a commit, checked against the
-   examples.
+   `docqet check` over the working tree, checked against the examples.
 2. **Built: `combine` and `derive`**, ported from the UI's TypeScript and
    checked against it figure by figure, for every example product and for
    Docqet. Built too: the read service, over the server's store or the
@@ -91,8 +89,8 @@ Each step builds only what its commands need:
 5. **Built: the resources**, every one in [the API](api.md#resources-for-the-ui),
    with its spec, the UI reading only them, and `make examples`, which loads
    the examples into the local server.
-6. **History**: git as an `fs.FS`, `diff`, `log`, `history` and `preview`,
-   then `?at=`, changes worked out as states are applied, and the change and
+6. **History, after the MVP**: planned, with nothing built. Comparing states,
+   `?at=`, changes worked out as states are applied, and the change and
    comparison resources.
 
 ## Open decisions
@@ -105,8 +103,10 @@ on the [Understanding](../../docqet/areas/understanding.md) area.
 
 What's left out for now is in Docqet's own docs, as gaps, tradeoffs and draft
 capabilities: signing in on
-[Applying states](../../docqet/capabilities/applying.md),
-[Trends](../../docqet/capabilities/trends.md),
-`?at=` on [Seeing a change before it's shared](../../docqet/capabilities/preview.md),
-and how the server is configured on the [Server](../../docqet/components/server.md)
-component.
+[Applying states](../../docqet/capabilities/applying.md), and how the server
+is configured on the [Server](../../docqet/components/server.md) component.
+History is planned for after the [MVP](../../docqet/initiatives/mvp.md), with
+nothing built, on the draft capabilities
+[Changes](../../docqet/capabilities/changes.md),
+[Looking back](../../docqet/capabilities/looking-back.md) and
+[Trends](../../docqet/capabilities/trends.md).

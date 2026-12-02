@@ -14,13 +14,13 @@ import (
 	"github.com/docqet/docqet/internal/state"
 )
 
-// CheckCommand reports what's wrong in the docs, annotations and commit trailers.
+// CheckCommand reports what's wrong in the docs and annotations.
 func CheckCommand() *cli.Command {
 	return &cli.Command{
 		Name:     "check",
 		Category: reading,
-		Usage:    "Report what's wrong in the docs, annotations and commit trailers",
-		Description: `Indexes the working tree, or with --at a commit, and reports every finding,
+		Usage:    "Report what's wrong in the docs and annotations",
+		Description: `Indexes the working tree, and reports every finding,
 with its file and line where it has one. It exits 1 when there are any but
 advisory ones, such as a capability that solves no problem yet. The
 server checks every state it's sent with the same check.`,
@@ -28,7 +28,6 @@ server checks every state it's sent with the same check.`,
 		Flags: withSourceFlags(
 			&cli.BoolFlag{Name: "changed", Usage: "only findings in files changed since the main branch"},
 			&cli.StringFlag{Name: "base", Usage: "with --changed, changed since `REV` instead of origin/HEAD"},
-			&cli.StringFlag{Name: "commits", Usage: "also check the Docqet trailers in `RANGE`, such as origin/main..HEAD"},
 		),
 		Action: func(ctx context.Context, cmd *cli.Command) error {
 			if err := notBuiltFlags(cmd.IsSet, "remote", "product", "project"); err != nil {
@@ -37,7 +36,7 @@ server checks every state it's sent with the same check.`,
 			if cmd.IsSet("base") && !cmd.Bool("changed") {
 				return errors.New("--base goes with --changed")
 			}
-			ix, err := indexHere(ctx, cmd.String("at"))
+			ix, err := indexHere(ctx)
 			if err != nil {
 				return err
 			}
@@ -46,13 +45,6 @@ server checks every state it's sent with the same check.`,
 				if findings, err = onlyChanged(ctx, ix.root, cmd.String("base"), findings); err != nil {
 					return err
 				}
-			}
-			if rng := cmd.String("commits"); rng != "" {
-				found, err := checkTrailers(ctx, ix.root, rng)
-				if err != nil {
-					return err
-				}
-				findings = append(findings, found...)
 			}
 			out := cmd.Root().Writer
 			if cmd.Bool("json") {

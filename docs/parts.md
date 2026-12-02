@@ -16,7 +16,7 @@ flowchart LR
   people(["People<br/>and agents"])
 
   subgraph image["docqet: one Go binary, one image"]
-    cli["CLI<br/>index, check, read, diff"]
+    cli["CLI<br/>index, check, read"]
     server["Server<br/>docqet serve"]
     ui["UI<br/>embedded"]
   end
@@ -68,14 +68,12 @@ and a single container image. The same binary is the CLI, the server, and
 what serves the UI.
 
 - **Go owns everything Docqet works out.** Indexing, checking, combining
-  projects, maturity, readiness, risk and exposure, and how things changed
-  between commits are each written once. The CLI, the server and the UI can
-  never disagree.
+  projects, maturity, readiness, risk and exposure are each written once. The
+  CLI, the server and the UI can never disagree.
 - **As a CLI**, engineers, agents and CI use it to index and check a
-  repository's docs, ask what a change touches, list gaps, see how something
-  has changed, and send states and test and QA results to the server. It
-  works on any repository host and in any CI. Every read can come from the
-  working tree, a commit or the server. Its commands are drafted in
+  repository's docs, ask what a change touches, list gaps, and send states
+  and test and QA results to the server. It works on any repository host and
+  in any CI. Every read can come from the working tree or the server. Its commands are drafted in
   [`cmd/docqet/`](../cmd/docqet/).
 - **As the server**, with `docqet serve`, it's where projects come together.
   It holds each project's applied state at every commit on its main branch,
@@ -94,16 +92,11 @@ what serves the UI.
   `docqet apply` in CI. The binary is also released on its own.
 
 The CLI reconciles each project with the server, much as infrastructure as
-code does:
-
-- **Preview** shows what merging a branch would change on the server:
-  capabilities added or promoted, gaps closed, decisions answered, rules with
-  new evidence, new findings.
-- **Apply** sends each new commit on the main branch, so the server reflects
-  the repository.
+code does: `docqet apply` sends each new commit on the main branch, so the
+server reflects the repository.
 
 The repository owns intention, and the server owns what was observed. The
-server is never edited directly, and its history can always be rebuilt from
+server is never edited directly, and what it holds can always be rebuilt from
 git.
 
 [How `docqet` is built](architecture/) plans its code: where its logic
@@ -114,9 +107,9 @@ lives, how the CLI and the server share it, and the API the UI reads.
 | Part                  | Today                                                                                                                                                                                                                                                                                                                                                                       |
 | --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Format                | A draft for review, defined by Docqet's concept docs, starting from the [Authoring](../docqet/areas/authoring.md) area, with example projects in [`examples/`](../examples/).                                                                                                                                                                                     |
-| `docqet`              | Sets up a project and installs the kit, indexes and checks it, answers what a change touches, shows and lists its docs, the rubric and what's changed, renames IDs, and applies its states to the server, which keeps them in SQLite. The rest of the commands drafted in [`cmd/docqet/`](../cmd/docqet/) exist with their flags, and say they aren't built yet. The examples' `state.json` files are written by hand. |
+| `docqet`              | Sets up a project and installs the kit, indexes and checks it, answers what a change touches, shows and lists its docs and the rubric, and applies its states to the server, which keeps them in SQLite. The rest of the commands drafted in [`cmd/docqet/`](../cmd/docqet/) exist with their flags, and say they aren't built yet. The examples' `state.json` files are written by hand. |
 | UI                    | An early UI in TypeScript that reads only the server's API. See [`ui/`](../ui/).                                                                                                                                                                                                                                                                                            |
-| Agent development kit | For any agent: an `AGENTS.md` block and a `docqet` skill, installed with `docqet kit`, and used to build Docqet itself. Every command it names is built, over the working tree or a commit, but none reads the rest of the product or the server yet. See [`kit/`](../kit/).                                                                                                 |
+| Agent development kit | For any agent: an `AGENTS.md` block and a `docqet` skill, installed with `docqet kit`, and used to build Docqet itself. Every command it names is built, over the working tree, but none reads the rest of the product or the server yet. See [`kit/`](../kit/).                                                                                                 |
 
 ## Open questions
 

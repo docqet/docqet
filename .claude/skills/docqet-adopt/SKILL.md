@@ -50,7 +50,7 @@ since it was last worked on. Before anything else:
    `git log -1 --format=%H -- docqet-adopt.md`, or, if it was never
    committed, the `reviewed-at` commit in its header.
 3. See what changed since: `git log --oneline <commit>..HEAD`,
-   `git diff --stat <commit>`, `docqet diff <commit>`, and
+   `git diff --stat <commit>`, `git diff <commit> -- docqet/`, and
    `git diff <commit> -- docqet-adopt.md` for what a person changed in the
    file itself.
 4. Bring the file up to date with it:

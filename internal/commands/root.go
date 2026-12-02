@@ -21,8 +21,6 @@ import (
 const (
 	settingUp = "Setting up"
 	reading   = "Reading"
-	changing  = "Changing"
-	history   = "History"
 	onServer  = "Acting on the server"
 	serving   = "Serving"
 )
@@ -105,11 +103,6 @@ func Root(name, version string) *cli.Command {
 			ListCommand(),
 			StatusCommand(),
 			RubricCommand(),
-			RenameCommand(),
-			DiffCommand(),
-			LogCommand(),
-			HistoryCommand(),
-			PreviewCommand(),
 			ApplyCommand(),
 			ResultsCommand(),
 			UICommand(),

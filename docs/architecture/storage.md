@@ -5,7 +5,7 @@ small. Part of [how `docqet` is built](README.md)._
 
 The server keeps what it's sent in SQLite, behind repositories. The state
 repository is built, storing each distinct state once by its hash. The results
-and changes repositories are still to come.
+repository is still to come.
 
 **Code:** `internal/repositories` (each repository's interface in a file of
 its own, and what they share in `shared.go`), `internal/repositories/sqlite`
@@ -29,19 +29,20 @@ The repositories follow these rules:
 - **SQL is written by hand**, with no ORM, and the schema is goose
   migrations embedded in the binary.
 
-The server stores three things, each with its own lifecycle, so it has three
-repositories:
+The server stores two things, each with its own lifecycle, so it has two
+repositories, and a third is planned:
 
 - **`StateRepository`** holds each state applied: its project and product,
-  commit, parents, commit time, when it was applied, its trailers, and the
-  state. A state is never changed once it's written. Roughly: `Upsert`, `Get` a
-  project's state at a commit, `GetLatest`, `List` the states of a product at a
-  point, `ListCommits` for the timeline without the states, `ListProducts` and
-  `ListProjects`.
+  commit, parents, commit time, when it was applied, and the state. A state is
+  never changed once it's written. Roughly: `Upsert`, `Get` a project's state
+  at a commit, `GetLatest`, `List` a product's latest states, `ListProducts`
+  and `ListProjects`.
 - **A repository for test and QA results**, kept as they were sent, for a
   project's commit, including one not applied yet.
 - **A repository for the changes** worked out as each state is applied,
-  paginated in SQL.
+  paginated in SQL. It's planned for after the
+  [MVP](../../docqet/initiatives/mvp.md), with history, and nothing of it is
+  built.
 
 How results and changes are modelled is still in flux, so these two are
 placeholders, named for now by what they hold (see
@@ -58,14 +59,12 @@ placeholders, named for now by what they hold (see
   between commits, so each state's row carries it. A repository of their own
   comes when projects have something of their own on the server, such as the
   project tokens that come with signing in.
-- **Applying a state is one transaction**: the state, then the changes worked
-  out from it.
+- **Applying a state is one transaction**: the state, then its commit.
 - **Types live with what makes them.** An applied state, the state with its
-  commit, parents, time and trailers, is what `apply` sends and what the
-  server stores, so it's in `state`. A change is what `diff` works out, so
-  it's in `diff`.
+  commit, parents and time, is what `apply` sends and what the server stores,
+  so it's in `state`.
 - **The read service doesn't depend on `StateRepository`.** It declares the
-  small interface it needs, the states of a product at a point, which the
+  small interface it needs, the latest states of a product, which the
   state repository satisfies on the server and the working tree satisfies on a
   laptop. The CLI has no repositories: the working tree and `.docqet/` are
   files.

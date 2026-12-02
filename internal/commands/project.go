@@ -2,9 +2,7 @@ package commands
 
 import (
 	"context"
-	"errors"
 	"fmt"
-	"io/fs"
 	"os"
 	"time"
 
@@ -37,8 +35,6 @@ func (s source) line() string {
 	}
 	commit := short(s.Commit)
 	switch {
-	case s.When == "commit":
-		return fmt.Sprintf("%s · %s", id, commit)
 	case commit == "":
 		return fmt.Sprintf("%s · working tree", id)
 	case s.Uncommitted:
@@ -62,9 +58,8 @@ type indexed struct {
 	source source
 }
 
-// indexHere indexes the project the command is run in: its working tree, or
-// with at, a commit, read from git.
-func indexHere(ctx context.Context, at string) (indexed, error) {
+// indexHere indexes the project the command is run in, from its working tree.
+func indexHere(ctx context.Context) (indexed, error) {
 	wd, err := os.Getwd()
 	if err != nil {
 		return indexed{}, err
@@ -74,38 +69,21 @@ func indexHere(ctx context.Context, at string) (indexed, error) {
 		return indexed{}, err
 	}
 
-	var (
-		fsys fs.FS
-		src  source
-	)
-	if at != "" {
-		sha, err := git.Resolve(ctx, root, at)
-		if err != nil {
-			return indexed{}, err
+	fsys, err := git.WorkingTree(ctx, root)
+	if err != nil {
+		return indexed{}, err
+	}
+	src := source{When: "working-tree"}
+	if git.IsRepository(ctx, root) {
+		if sha, err := git.Resolve(ctx, root, "HEAD"); err == nil {
+			src.Commit = sha
 		}
-		if fsys, err = git.Tree(ctx, root, sha); err != nil {
+		if src.Uncommitted, err = git.IsDirty(ctx, root); err != nil {
 			return indexed{}, err
-		}
-		src = source{When: "commit", Commit: sha}
-	} else {
-		if fsys, err = git.WorkingTree(ctx, root); err != nil {
-			return indexed{}, err
-		}
-		src = source{When: "working-tree"}
-		if git.IsRepository(ctx, root) {
-			if sha, err := git.Resolve(ctx, root, "HEAD"); err == nil {
-				src.Commit = sha
-			}
-			if src.Uncommitted, err = git.IsDirty(ctx, root); err != nil {
-				return indexed{}, err
-			}
 		}
 	}
 
 	st, err := index.Index(fsys)
-	if errors.Is(err, fs.ErrNotExist) && at != "" {
-		return indexed{}, fmt.Errorf("the project has no docqet.yaml at %s", short(src.Commit))
-	}
 	if err != nil {
 		return indexed{}, err
 	}

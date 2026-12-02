@@ -25,15 +25,15 @@ type local struct {
 	view *services.View
 }
 
-// readHere indexes the project the command is run in, with --at if it was
-// given, and puts it together within initiative, when it isn't "". The reads
+// readHere indexes the project the command is run in, from its working tree,
+// and puts it together within initiative, when it isn't "". The reads
 // built so far read this project's files only, so --remote, --product and
 // --project are refused.
 func readHere(ctx context.Context, cmd *cli.Command, initiative string) (local, error) {
 	if err := notBuiltFlags(cmd.IsSet, "remote", "product", "project"); err != nil {
 		return local{}, err
 	}
-	ix, err := indexHere(ctx, cmd.String("at"))
+	ix, err := indexHere(ctx)
 	if err != nil {
 		return local{}, err
 	}

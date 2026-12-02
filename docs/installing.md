@@ -65,6 +65,6 @@ in Claude Code.
 and has no `git`, which the commands that compare with a branch need. On every pull request:
 
 ```sh
-docqet check --changed --base "origin/$BASE_BRANCH" --commits "origin/$BASE_BRANCH..HEAD"
+docqet check --changed --base "origin/$BASE_BRANCH"
 docqet kit check     # the kit committed is the one this docqet carries
 ```

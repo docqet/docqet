@@ -52,21 +52,10 @@ components:
           description: Why the check is down. The cause itself is logged, not returned.
           example: unhealthy
 
-    Trailer:
-      type: object
-      required: [key, value]
-      properties:
-        key:
-          type: string
-          example: Docqet-Became
-        value:
-          type: string
-          example: capability:early-arrival -> capability:early-check-in
-
     ApplyCommitRequest:
       type: object
       additionalProperties: false
-      required: [parents, committedAt, trailers, state]
+      required: [parents, committedAt, state]
       properties:
         parents:
           type: array
@@ -77,21 +66,14 @@ components:
         committedAt:
           type: string
           format: date-time
-          description: When it was committed, which places it in history.
+          description: When it was committed, which places it on its branch.
           example: "2026-11-26T00:25:56Z"
-        trailers:
-          type: array
-          description: >-
-            The `Docqet-Became` trailers of the commit and of every commit it
-            brought in, as git reads them.
-          items:
-            $ref: "#/components/schemas/Trailer"
         state:
           $ref: "#/components/schemas/State"
 
     Commit:
       type: object
-      required: [project, commit, product, parents, committedAt, appliedAt, trailers]
+      required: [project, commit, product, parents, committedAt, appliedAt]
       properties:
         project:
           type: string
@@ -115,10 +97,6 @@ components:
           type: string
           format: date-time
           description: When the server was last sent it.
-        trailers:
-          type: array
-          items:
-            $ref: "#/components/schemas/Trailer"
 
     Project:
       type: object

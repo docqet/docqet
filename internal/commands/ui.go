@@ -34,8 +34,8 @@ func UICommand() *cli.Command {
 		Usage:        "Show the UI over the working tree, on this machine",
 		Flags:        sourceFlags(),
 		Action: func(ctx context.Context, cmd *cli.Command) error {
-			if cmd.IsSet("at") || cmd.Bool("remote") || cmd.IsSet("product") || cmd.IsSet("project") {
-				return errors.New("ui's --at, --remote, --product and --project aren't built yet: it shows the working tree only")
+			if cmd.Bool("remote") || cmd.IsSet("product") || cmd.IsSet("project") {
+				return errors.New("ui's --remote, --product and --project aren't built yet: it shows the working tree only")
 			}
 
 			wd, err := os.Getwd()
