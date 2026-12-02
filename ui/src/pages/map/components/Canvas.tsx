@@ -40,9 +40,20 @@ export type CanvasItem = { id: string; node: ReactNode };
  * features. It wraps wherever its cards are, so it stretches to follow one
  * dragged away, and can be resized larger than that. Dragging its grip moves
  * it with its cards. `label` sits in the room above them, and clicking the
- * region calls `onOpen`.
+ * region calls `onOpen`. `parts` are the groups inside it, such as the
+ * components within a bigger one: it wraps them too, with room above for
+ * their labels, so they come after it in `groups`, and its `items` include
+ * theirs, so they move with it.
  */
-export type CanvasGroup = { id: string; items: string[]; label: ReactNode; onOpen?: () => void };
+export type CanvasGroup = { id: string; items: string[]; label: ReactNode; onOpen?: () => void; parts?: string[] };
+/*
+ * Where a line ends: a card or a group, by its ID, or with `row`, the row in
+ * a card whose `data-capability` is that, such as one capability on a
+ * feature's card.
+ */
+export type Anchor = { item: string; row?: string };
+/* Lines from one card or row to others: solid for what's selected, dashed for what's hovered. */
+export type CanvasLink = { from: Anchor; to: Anchor[]; tone: "selected" | "hover" };
 /* The room a group leaves around its cards, and above them for its label. */
 export const GROUP_PAD = 18;
 export const GROUP_HEAD = 44;
@@ -116,8 +127,9 @@ const clamp = (zoom: number) => Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, zoom));
  * puts it. Fitting keeps the content below `clearOf`, the header floating
  * over the top of it. Through `ref`, the page can bring a card into view.
  * `groups` are regions behind cards, each wrapping its own, and `show` can
- * bring one of them into view too. `links` draws a line from one card to each
- * of some others, under the cards, such as from a persona to what serves them.
+ * bring one of them into view too. `links` draws lines from a card or a row in
+ * one to each of some others, under the cards, such as from a persona to what
+ * serves them, and `onHover` says which card or row the pointer is over.
  * `sx` is the page's styles for what's on the canvas, such as which marks a
  * coloring shows or what's lit, so they change without the cards rebuilding.
  */
@@ -128,7 +140,8 @@ export default function Canvas({
   storageKey,
   clearOf,
   fitKey,
-  links,
+  links = NO_LINKS,
+  onHover,
   clearRight = 0,
   clearUnder,
   sx,
@@ -141,8 +154,10 @@ export default function Canvas({
   clearOf: RefObject<HTMLElement | null>;
   /* When this changes, such as when a filter does, everything left is fitted into view. */
   fitKey?: string;
-  /* Lines from one card to others, or null for none. Those not on the map are left out. */
-  links?: { from: string; to: string[] } | null;
+  /* Lines from cards or rows to others. Those not on the map are left out. */
+  links?: CanvasLink[];
+  /* Called with the card or row the pointer moves onto, or null as it leaves them. */
+  onHover?: (at: Anchor | null) => void;
   /* How much of the frame's right edge a panel floating over it covers, so what's shown is centered in the rest. */
   clearRight?: number;
   /* A panel floating over the frame's bottom, such as a sheet on a phone, so what's shown is centered above it. */
@@ -175,7 +190,7 @@ export default function Canvas({
   const tidied = sizes ? tidy(sizes) : null;
   const place = (id: string): Pos => moved[id] ?? tidied?.[id] ?? { x: 0, y: 0 };
 
-  /* A group's box: around those of its cards that are drawn, and at least as large as it was resized to, or null with none drawn. */
+  /* A group's box: around those of its cards and parts that are drawn, and at least as large as it was resized to, or null with none drawn. */
   const groupBox = useCallback(
     (group: CanvasGroup, positions: (id: string) => Pos, own: Record<string, Box> = resized): Box | null => {
       let minX = Infinity,
@@ -196,6 +211,15 @@ export default function Canvas({
       minY -= GROUP_HEAD;
       maxX += GROUP_PAD;
       maxY += GROUP_PAD;
+      for (const id of group.parts ?? []) {
+        const part = groups.find((g) => g.id === id);
+        const b = part ? groupBox(part, positions, own) : null;
+        if (!b) continue;
+        minX = Math.min(minX, b.x - GROUP_PAD);
+        minY = Math.min(minY, b.y - GROUP_HEAD);
+        maxX = Math.max(maxX, b.x + b.w + GROUP_PAD);
+        maxY = Math.max(maxY, b.y + b.h + GROUP_PAD);
+      }
       const r = own[group.id];
       if (r) {
         minX = Math.min(minX, r.x);
@@ -205,7 +229,7 @@ export default function Canvas({
       }
       return { x: minX, y: minY, w: maxX - minX, h: maxY - minY };
     },
-    [sizes, resized],
+    [sizes, resized, groups],
   );
 
   /* The box around every card and group, in canvas coordinates. */
@@ -270,6 +294,26 @@ export default function Canvas({
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setSizes(next);
   }, [items]);
+
+  /*
+   * Where each row a line ends at is in its card, measured once it's drawn,
+   * keyed by `rowKey`. Offsets are in the canvas's units, as the cards' sizes are.
+   */
+  const [rowBoxes, setRowBoxes] = useState<Record<string, { y: number; h: number }>>({});
+  useLayoutEffect(() => {
+    const next: Record<string, { y: number; h: number }> = {};
+    for (const a of links.flatMap((l) => [l.from, ...l.to])) {
+      const card = a.row ? nodes.current.get(a.item) : undefined;
+      const row = card?.querySelector<HTMLElement>(`li[data-capability="${CSS.escape(a.row!)}"]`);
+      if (!card || !row) continue;
+      let y = 0;
+      for (let el: HTMLElement | null = row; el && el !== card; el = el.offsetParent as HTMLElement | null) y += el.offsetTop;
+      next[rowKey(a)] = { y, h: row.offsetHeight };
+    }
+    // Measuring what was just drawn, then drawing the lines by it, is what a layout effect is for.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setRowBoxes(next);
+  }, [links, sizes]);
 
   /* The first view, once the cards are measured: the saved one, or everything fitted. */
   const placed = useRef(false);
@@ -434,6 +478,29 @@ export default function Canvas({
     return () => window.removeEventListener("keydown", onKey);
   });
 
+  /* Which card or row the pointer is over, as `onHover` was last told, so it's told only of a change. */
+  const hovered = useRef("");
+  const hoverTo = (at: Anchor | null) => {
+    const key = at ? rowKey(at) : "";
+    if (key === hovered.current) return;
+    hovered.current = key;
+    onHover?.(at);
+  };
+  /*
+   * While a card or group is dragged, it stays what's hovered, as the press
+   * set it, so its lines follow it; and while the canvas pans, what was. Not
+   * over a popover a card opened, which React bubbles here though it's
+   * drawn elsewhere.
+   */
+  const held = () => !!gesture.current && (gesture.current.kind !== "pan" || gesture.current.moved);
+  const hover = (e: ReactPointerEvent<HTMLDivElement>) => {
+    const target = e.target as HTMLElement;
+    if (!onHover || held() || !e.currentTarget.contains(target)) return;
+    const item = target.closest<HTMLElement>(".item, .group")?.dataset.id;
+    const row = target.closest<HTMLElement>("li[data-capability]")?.dataset.capability;
+    hoverTo(item ? { item, row } : null);
+  };
+
   /*
    * Every press on the canvas: on a resize handle it resizes that group, on a
    * grip it moves that card or group, and anywhere else it pans once it moves,
@@ -460,6 +527,8 @@ export default function Canvas({
     } else gesture.current = { ...at, kind: "pan", from: view };
     /* Dragging something holds the press at once, so it follows the pointer even past the canvas's edge. A pan waits until it moves. */
     if (gesture.current.kind !== "pan") e.currentTarget.setPointerCapture(e.pointerId);
+    /* What's picked up is what's hovered while it's dragged, so its lines show and follow it. */
+    if (gesture.current.kind === "card" || gesture.current.kind === "group") hoverTo({ item: gesture.current.id });
   };
 
   const move = (e: ReactPointerEvent<HTMLDivElement>) => {
@@ -514,23 +583,35 @@ export default function Canvas({
 
   const cursor = !active ? undefined : active.kind === "resize" ? RESIZE_CURSORS[active.edge!] : "grabbing";
 
-  /* Each line, from the bottom of `links.from` to the top of a card it links to, curving between them. */
-  const linkFrom = tidied && links ? boxOf(links.from) : null;
-  const linkPaths = linkFrom
-    ? links!.to.flatMap((id) => {
-        const b = boxOf(id);
-        if (!b) return [];
-        const x1 = linkFrom.x + linkFrom.w / 2;
-        const y1 = linkFrom.y + linkFrom.h;
-        const x2 = b.x + b.w / 2;
-        const y2 = b.y;
-        const bend = Math.max(48, Math.abs(y2 - y1) / 2);
-        return [{ id, d: `M${x1},${y1} C${x1},${y1 + bend} ${x2},${y2 - bend} ${x2},${y2}`, x2, y2 }];
+  /* A line's end: its card's box, or its row's across its card, or null if it isn't drawn. */
+  const anchorBox = (a: Anchor): (Box & { row: boolean }) | null => {
+    const b = boxOf(a.item);
+    if (!b) return null;
+    if (!a.row) return { ...b, row: false };
+    const r = rowBoxes[rowKey(a)];
+    return r ? { x: b.x, y: b.y + r.y, w: b.w, h: r.h, row: true } : null;
+  };
+  /* Each line, curving between its ends. */
+  const linkPaths = tidied
+    ? links.flatMap((l, n) => {
+        const from = anchorBox(l.from);
+        if (!from) return [];
+        return l.to.flatMap((a) => {
+          const to = anchorBox(a);
+          return to ? [{ id: `${n}|${l.tone}|${rowKey(a)}`, tone: l.tone, ...curve(from, to) }] : [];
+        });
       })
     : [];
 
   /* The cards of the group moved last, which sit over the other groups with it. */
   const inTopGroup = new Set(groups.find((g) => g.id === topGroup)?.items ?? []);
+  /* The group moved last and the groups inside it, which stay over it. */
+  const lifted = new Set<string>();
+  const lift = (id: string) => {
+    lifted.add(id);
+    for (const part of groups.find((g) => g.id === id)?.parts ?? []) lift(part);
+  };
+  if (topGroup) lift(topGroup);
 
   return (
     <Box
@@ -542,6 +623,10 @@ export default function Canvas({
         cursor,
       }}
       onPointerDown={press}
+      onPointerOver={hover}
+      onPointerLeave={() => {
+        if (!held()) hoverTo(null);
+      }}
       onPointerMove={move}
       onPointerUp={release}
       onPointerCancel={release}
@@ -575,7 +660,7 @@ export default function Canvas({
                       top: b.y,
                       width: b.w,
                       height: b.h,
-                      zIndex: topGroup === group.id ? 2 : 0,
+                      zIndex: lifted.has(group.id) ? 2 : 0,
                     }}
                     onClick={(e) => {
                       const target = e.target as HTMLElement;
@@ -597,7 +682,7 @@ export default function Canvas({
           {linkPaths.length ? (
             <Box component="svg" aria-hidden sx={linksSx}>
               {linkPaths.map((l) => (
-                <g key={l.id}>
+                <g key={l.id} className={l.tone}>
                   <path d={l.d} />
                   <circle cx={l.x2} cy={l.y2} r={4} />
                 </g>
@@ -817,7 +902,7 @@ const RESIZE_SX: Record<string, SystemStyleObject<Theme>> = {
   },
 };
 
-/* Lines from one card to others, under the cards, in the persona's color. */
+/* Lines from one card to others, under the cards: solid from what's selected, dashed from what's hovered. */
 const linksSx: SystemStyleObject<Theme> = {
   position: "absolute",
   top: 0,
@@ -826,9 +911,50 @@ const linksSx: SystemStyleObject<Theme> = {
   height: "1px",
   overflow: "visible",
   pointerEvents: "none",
-  "& path": { fill: "none", stroke: (t) => t.vars.palette.persona.main, strokeWidth: 2, strokeDasharray: "6 5", opacity: 0.7 },
-  "& circle": { fill: (t) => t.vars.palette.persona.main },
+  "& path": { fill: "none", stroke: (t) => t.vars.palette.primary.main, strokeWidth: 2, opacity: 0.75 },
+  "& .hover path": { strokeDasharray: "6 5", opacity: 0.6 },
+  "& circle": { fill: (t) => t.vars.palette.primary.main },
 };
+
+/* No lines: one array, so the canvas doesn't measure rows again on every render. */
+const NO_LINKS: CanvasLink[] = [];
+
+/* An anchor as a key: its card, and its row, if any. */
+const rowKey = (a: Anchor) => `${a.item}\n${a.row ?? ""}`;
+
+/*
+ * A line between two boxes, as an SVG path, and where it ends. One in a lane
+ * above or below the other is joined bottom to top. Side by side, or from or
+ * to a row, which has a card's edges only at its sides, they're joined side
+ * to side, the sides facing each other, or both right sides when one is
+ * above the other.
+ */
+function curve(f: Box & { row: boolean }, t: Box & { row: boolean }): { d: string; x2: number; y2: number } {
+  const overlapY = t.y < f.y + f.h && t.y + t.h > f.y;
+  if (!f.row && !t.row && !overlapY) {
+    const down = t.y >= f.y + f.h;
+    const x1 = f.x + f.w / 2;
+    const y1 = down ? f.y + f.h : f.y;
+    const x2 = t.x + t.w / 2;
+    const y2 = down ? t.y : t.y + t.h;
+    const bend = Math.max(48, Math.abs(y2 - y1) / 2) * (down ? 1 : -1);
+    return { d: `M${x1},${y1} C${x1},${y1 + bend} ${x2},${y2 - bend} ${x2},${y2}`, x2, y2 };
+  }
+  const y1 = f.y + f.h / 2;
+  const y2 = t.y + t.h / 2;
+  const overlapX = t.x < f.x + f.w && t.x + t.w > f.x;
+  if (overlapX) {
+    const x1 = f.x + f.w;
+    const x2 = t.x + t.w;
+    const bend = Math.max(48, Math.abs(y2 - y1) / 4);
+    return { d: `M${x1},${y1} C${Math.max(x1, x2) + bend},${y1} ${Math.max(x1, x2) + bend},${y2} ${x2},${y2}`, x2, y2 };
+  }
+  const right = t.x > f.x;
+  const x1 = right ? f.x + f.w : f.x;
+  const x2 = right ? t.x : t.x + t.w;
+  const bend = Math.max(48, Math.abs(x2 - x1) / 2) * (right ? 1 : -1);
+  return { d: `M${x1},${y1} C${x1 + bend},${y1} ${x2 - bend},${y2} ${x2},${y2}`, x2, y2 };
+}
 
 /* The zoom controls, at the canvas's bottom right. */
 const zoomSx: SystemStyleObject<Theme> = {

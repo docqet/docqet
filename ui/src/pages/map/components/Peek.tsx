@@ -22,20 +22,11 @@ import { DetailsPopover } from "../../../components/popovers/DetailsPopover";
 import { StabilityDetails } from "../../../components/popovers/StabilityDetails";
 import { STEPS_TAB, StepRows, stepCount } from "../../../components/steps/Steps";
 import { Term } from "../../../components/term/Term";
-import {
-  areaCapabilities,
-  find,
-  pickList,
-  type DocqetState,
-  type Gap,
-  type Pick,
-  type Problem,
-  type Readiness,
-  type RiskAcross,
-  isExposed,
-} from "../../../state";
+import { areaCapabilities, find, type DocqetState, type Gap, type Pick, type Problem, type Readiness, type RiskAcross, isExposed } from "../../../state";
 import { gapsAcross } from "../../../model";
 import { panelSx } from "./Canvas";
+import { DocLink, KindIcon } from "../../../components/indexParts";
+import { KINDS, docOf, endsOf, filterable, type MapKind, type MapPick } from "../kinds";
 import { COLORINGS, type Coloring } from "./coloring";
 
 /* Each kind's icon and name, as the peek and the map's filter bar say them. */
@@ -72,7 +63,24 @@ type Summary = {
   risk?: RiskAcross<Gap>;
   /* A persona's problems: why what serves them is built. */
   problems?: Problem[];
+  /* For a kind the peek has nothing more on, such as a rule: what's at the other end of each of its relationships, by ID. */
+  relations?: { label: string; kind: MapKind; ids: string[] }[];
 };
+
+/* How many of what's at the other end of a relationship the peek lists before saying how many more. */
+const PEEK_RELATED = 5;
+
+/* What the peek says about a kind it has nothing more on: its name, and what it relates to on the map. */
+function summarizeOther(state: DocqetState, at: MapPick): Summary | null {
+  const d = docOf(state, at);
+  if (!d) return null;
+  return {
+    name: d.name,
+    mark: null,
+    figures: [],
+    relations: KINDS[at.kind].relationships.map((r) => ({ label: r.label, kind: r.target, ids: endsOf(state, at, r) })),
+  };
+}
 
 const capabilitiesOf = (state: DocqetState, ids: string[]) => ids.flatMap((id) => find(state.capabilities, id) ?? []);
 
@@ -193,7 +201,7 @@ export default function Peek({
   ref,
 }: {
   state: DocqetState;
-  at: Pick;
+  at: MapPick;
   onClose: () => void;
   /* Whether the map is filtered to it, and filtering to it or not. */
   filtering: boolean;
@@ -214,10 +222,10 @@ export default function Peek({
     return () => window.removeEventListener("keydown", onKey);
   }, [onClose]);
 
-  const s = summarize(state, at);
+  const s = filterable(at) ? summarize(state, at) : summarizeOther(state, at);
   if (!s) return null;
-  const doc = find(pickList(state, at.kind), at.id);
-  const kind = PICK_KINDS[at.kind];
+  const doc = docOf(state, at);
+  const kind = filterable(at) ? PICK_KINDS[at.kind] : { one: KINDS[at.kind].one, icon: (size: number) => <KindIcon kind={at.kind} size={size} /> };
   const page = (tab?: string) => docHref(at.kind as DocKind, at.id, tab);
   const risk = s.risk;
   const riskiest = risk?.items.slice(0, 3) ?? [];
@@ -273,18 +281,42 @@ export default function Peek({
         </Box>
       ) : null}
 
-      <Box sx={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 0.75 }}>
-        {s.figures.map((f) => (
-          <Box key={f.label} component="a" sx={figureSx} href={page(f.tab)}>
-            <Box component="span" sx={{ fontSize: 18, fontWeight: 700, fontVariantNumeric: "tabular-nums", lineHeight: 1.2 }}>
-              {f.value}
+      {s.figures.length ? (
+        <Box sx={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 0.75 }}>
+          {s.figures.map((f) => (
+            <Box key={f.label} component="a" sx={figureSx} href={page(f.tab)}>
+              <Box component="span" sx={{ fontSize: 18, fontWeight: 700, fontVariantNumeric: "tabular-nums", lineHeight: 1.2 }}>
+                {f.value}
+              </Box>
+              <Box component="span" sx={{ fontSize: 11.5, lineHeight: 1.3, color: "text.secondary" }}>
+                {f.label}
+              </Box>
             </Box>
-            <Box component="span" sx={{ fontSize: 11.5, lineHeight: 1.3, color: "text.secondary" }}>
-              {f.label}
-            </Box>
+          ))}
+        </Box>
+      ) : null}
+
+      {s.relations?.map((r) => (
+        <section key={r.label}>
+          <Box component="h3" sx={{ mb: 0.5, typography: "overline", color: "text.disabled" }}>
+            {r.label} · {r.ids.length}
           </Box>
-        ))}
-      </Box>
+          {r.ids.length ? (
+            <Box component="ul" sx={{ display: "flex", flexDirection: "column", gap: 0.5 }}>
+              {r.ids.slice(0, PEEK_RELATED).map((id) => (
+                <li key={id}>
+                  <DocLink kind={r.kind} id={id} name={docOf(state, { kind: r.kind, id })?.name ?? id} sx={{ fontSize: 13 }} />
+                </li>
+              ))}
+            </Box>
+          ) : (
+            <Box sx={{ fontSize: 13, color: "text.disabled" }}>None</Box>
+          )}
+          {r.ids.length > PEEK_RELATED ? (
+            <Box sx={{ mt: 0.5, fontSize: 12.5, color: "text.secondary" }}>and {r.ids.length - PEEK_RELATED} more on its page</Box>
+          ) : null}
+        </section>
+      ))}
 
       {someProblems.length ? (
         <section>
@@ -355,10 +387,12 @@ export default function Peek({
           Open page
           <ArrowForwardRoundedIcon sx={{ fontSize: 17 }} />
         </Box>
-        <Box component="button" type="button" sx={filterButtonSx} aria-pressed={filtering} onClick={onFilter}>
-          <FilterListRoundedIcon sx={{ fontSize: 15 }} />
-          {filtering ? "Stop filtering to this" : "Filter the map to this"}
-        </Box>
+        {filterable(at) ? (
+          <Box component="button" type="button" sx={filterButtonSx} aria-pressed={filtering} onClick={onFilter}>
+            <FilterListRoundedIcon sx={{ fontSize: 15 }} />
+            {filtering ? "Stop filtering to this" : "Filter the map to this"}
+          </Box>
+        ) : null}
       </Box>
     </Box>
   );

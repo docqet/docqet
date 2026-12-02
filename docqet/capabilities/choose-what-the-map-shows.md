@@ -1,0 +1,64 @@
+---
+docqet: capability
+id: choose-what-the-map-shows
+name: Choose what the map shows
+description: >-
+  Everyone picks which kinds of doc the map shows, and for each one the
+  relationship it draws lines for, or picks a common question, such as who
+  has which problems, and has the map set both to answer it.
+stability: prototype
+within: feature:map
+follows:
+  - rule:map-draws-one-relationship-per-kind
+  - rule:map-draws-lines-only-on-demand
+  - rule:map-fades-what-has-none
+  - rule:map-puts-each-thing-in-one-region
+uses:
+  - concept:persona
+  - concept:problem
+  - concept:constraint
+  - concept:initiative
+  - concept:area
+  - concept:project
+  - concept:feature
+  - concept:capability
+  - concept:rule
+  - concept:concept
+  - concept:component
+  - concept:mechanism
+  - concept:link
+---
+
+Any kind can be shown: personas, problems, constraints, initiatives,
+features, capabilities, rules, concepts, components and mechanisms.
+Capabilities sit in their features, so being within one is shown by where
+it sits, never by a line. Each other kind is a row of its own, the problem
+space above the product and the technical layer below it.
+
+Features and capabilities are grouped by area, by the project that defines
+them, by the initiative they're part of, or not at all. What several
+projects define, or what's part of several initiatives or none, has a region
+of its own. By project is offered only while several projects are showing,
+and by initiative only while there are any. A feature is part of the
+initiatives its capabilities are. A component
+with parts holds them, and those with parts of their own hold theirs.
+
+Each kind lists its relationships as they read from its side, such as a
+persona's problems they have, or the capabilities that serve them, and
+draws lines for the one picked. What a mechanism applies to isn't one of
+them: it's every capability.
+
+The questions it answers ready-made are:
+
+- How does it all fit together? What it shows with nothing picked.
+- Who has which problems?
+- Which features solve which problems?
+- What serves each persona?
+- What constrains us?
+- Which rules does each capability follow?
+- What words does the domain use?
+- What's in each initiative?
+- How is it built?
+
+What it shows is part of its address, so a question can be shared.
+Changing it keeps the map where the reader left it.

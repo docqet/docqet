@@ -48,6 +48,8 @@ export type FeatureCardProps = {
   footer?: ReactNode;
   /** Something small after its name, such as how many open decisions it has. */
   hint?: ReactNode;
+  /** Whether it lists its Capabilities: false leaves them out, and says nothing about having none. */
+  rows?: boolean;
 };
 
 /*
@@ -60,7 +62,18 @@ export type FeatureCardProps = {
  * Editing and dragging are the app's: each `grip` is the handle it's
  * picked up by, and `actions` hold their menus.
  */
-export function FeatureCard({ name, description, capabilities, maturity, grip = false, actions, onAddCapability, footer, hint }: FeatureCardProps) {
+export function FeatureCard({
+  name,
+  description,
+  capabilities,
+  maturity,
+  grip = false,
+  actions,
+  onAddCapability,
+  footer,
+  hint,
+  rows = true,
+}: FeatureCardProps) {
   const progress = maturity !== undefined ? maturity : featureMaturity(capabilities.map((capability) => capability.level));
   return (
     <Card
@@ -119,7 +132,7 @@ export function FeatureCard({ name, description, capabilities, maturity, grip = 
         </Box>
       </Box>
 
-      {capabilities.length ? (
+      {!rows ? null : capabilities.length ? (
         <Box component="ul" aria-label="Capabilities" sx={{ listStyle: "none", m: 0, p: 0 }}>
           {capabilities.map((capability) => (
             <Box
