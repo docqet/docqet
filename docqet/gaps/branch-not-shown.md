@@ -8,7 +8,9 @@ impact: inconvenient
 likelihood: certain
 reach: some
 description: >-
-  Only the working tree can be seen. What a branch would change on the server,
-  such as capabilities added or promoted, gaps closed, decisions answered and
-  new findings, isn't shown: nothing that shows change is built yet.
+  Only the working tree can be seen. What a branch would change on the server
+  isn't shown: nothing that shows change is built yet.
 ---
+
+That includes capabilities added or promoted, gaps closed, decisions answered
+and new findings.

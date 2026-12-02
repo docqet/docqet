@@ -14,6 +14,7 @@ follows:
   - rule:location-means-nothing
   - rule:links-point-toward-why
   - rule:docs-hold-nothing-private
+  - rule:description-at-most-200-characters
 uses: [concept:doc, concept:link, concept:project]
 ---
 

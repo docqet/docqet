@@ -4,14 +4,7 @@ id: exposure
 name: Exposure
 description: >-
   How much is at stake in the gaps and rated open decisions still open on a
-  feature, an area, a project, an initiative, or what serves a persona: how
-  close its capabilities are to the worst their levels allow. It's a
-  percentage, derived from each gap's and decision's [risk](risk.md) and each
-  capability's [stability level](stability-level.md),
-  and nobody writes it down. It's to [risk](risk.md) what
-  [maturity](maturity.md) is to stability: one capability's level, or one
-  gap's or decision's risk, is about a part, and maturity and exposure are
-  about the whole.
+  feature, an area, a project, an initiative, or what serves a persona.
 confused-with:
   - concept: "concept:risk"
     summary: >-
@@ -29,6 +22,13 @@ confused-with:
     summary: >-
       how much you can depend on one capability, as declared. Exposure never changes it.
 ---
+
+It says how close the capabilities are to the worst their levels allow,
+derived from each gap's and decision's [risk](risk.md) and each capability's
+[stability level](stability-level.md), and nobody writes it down. It's to
+[risk](risk.md) what [maturity](maturity.md) is to stability: one
+capability's level, or one gap's or decision's risk, is about a part, and
+maturity and exposure are about the whole.
 
 Exposure is what the gaps still open on some capabilities, and the open
 decisions rated on them, put at stake together, from 0 to 100%. It isn't

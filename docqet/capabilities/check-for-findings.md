@@ -10,5 +10,6 @@ within: feature:findings
 included-in: [initiative:mvp]
 follows:
   - rule:docs-with-findings-still-index
+  - rule:description-at-most-200-characters
 uses: [concept:finding]
 ---

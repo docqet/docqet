@@ -5,8 +5,10 @@ name: "Solution space: product (what)"
 description: >-
   What does the software do, in the business's words? Every feature and
   capability and how each relates to the rest, the words the product uses,
-  the rules that must always hold, and a way in for someone new.
+  and the rules that must always hold.
 ---
+
+It includes a way in for someone new.
 
 The product side of the
 [solution space](intent-as-code.md#problem-space-and-solution-space) is

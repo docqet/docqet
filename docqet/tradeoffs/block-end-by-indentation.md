@@ -6,9 +6,7 @@ kind: technical
 on: [component:index]
 description: >-
   The indexer works out the last line of what an annotation is on from
-  indentation alone: the lines indented further, a line back at its
-  indentation that only closes it, and attributes over what they're on,
-  instead of parsing each language.
+  indentation alone, instead of parsing each language.
 benefit: >-
   It's the same in every language and kind of file, with nothing to install
   or keep up for each, as the indexer already reads annotations without
@@ -20,5 +18,8 @@ drawback: >-
   few lines. Only how much is shown and linked to is wrong: what the
   annotation names, and the line it's on, are always right.
 ---
+
+It takes the lines indented further, a line back at its indentation that only
+closes it, and attributes over what they're on.
 
 `blockEnd` in `internal/index/annotations.go` is where it's worked out.

@@ -3,12 +3,8 @@ docqet: concept
 id: readiness
 name: Readiness
 description: >-
-  Our view of how ready the software is to serve people in production, based on
-  the engineering judgement written down beside it: each capability's
-  [stability level](stability-level.md), and its [gaps](gap.md), rated
-  [open decisions](open-decision.md) and their [risk](risk.md). It's a percentage, with its
-  steps, what would raise it, and a recommendation: people judge.
-  Nobody writes it down.
+  Our view of how ready the software is to serve people in production, based
+  on the engineering judgement written down beside it.
 confused-with:
   - concept: "concept:maturity"
     summary: >-
@@ -20,6 +16,10 @@ confused-with:
     summary: >-
       what the open gaps and rated decisions put at stake. Readiness takes it off maturity.
 ---
+
+That judgement is each capability's [stability level](stability-level.md),
+and its [gaps](gap.md), rated [open decisions](open-decision.md) and their
+[risk](risk.md). Nobody writes it down.
 
 Readiness is the [maturity](maturity.md) of some capabilities less their
 [exposure](exposure.md): how far along the work is, less what the gaps and

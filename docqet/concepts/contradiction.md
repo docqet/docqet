@@ -4,14 +4,16 @@ id: contradiction
 name: Contradiction
 description: >-
   Two contributions that should agree and don't, such as two
-  [projects](project.md) describing check-out differently, or putting the
-  same feature in different areas. Docqet shows a contradiction as a
-  [finding](finding.md), naming the projects involved, instead of choosing one.
+  [projects](project.md) describing check-out differently, or putting the same
+  feature in different areas.
 confused-with:
   - concept: "concept:finding"
     summary: >-
       anything wrong in the docs. A contradiction is one kind, found only when projects are put together.
 ---
+
+Docqet shows a contradiction as a [finding](finding.md), naming the projects
+involved, instead of choosing one.
 
 Duplicates will happen as several projects describe one product. Visible, they
 can be fixed.

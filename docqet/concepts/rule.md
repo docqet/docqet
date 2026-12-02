@@ -3,11 +3,8 @@ docqet: concept
 id: rule
 name: Rule
 description: >-
-  A business rule: a promise about the business that the software keeps,
-  whatever it looks like and however it's built, which the business decided
-  and could decide differently. It's something that must always be true, or
-  must never happen, in the business's words, such as "a room can't be
-  double-booked" or "cancelling 48 hours ahead is free".
+  A business rule: a promise about the business that the software keeps, which
+  the business decided and could decide differently.
 confused-with:
   - concept: "concept:open-decision"
     summary: >-
@@ -25,6 +22,9 @@ confused-with:
     summary: >-
       what one capability does for the people using it, including how it goes about it. A rule holds across the business, whichever capabilities keep it.
 ---
+
+It's something that must always be true, or must never happen, in the
+business's words.
 
 Each rule says what it is and why, in the business's words. It says nothing
 about how the software looks or how the code enforces it.

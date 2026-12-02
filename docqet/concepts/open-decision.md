@@ -4,8 +4,7 @@ id: open-decision
 name: Open decision
 description: >-
   A question about what's intended that hasn't been settled, recorded so it
-  isn't lost or quietly decided in code, and rated, when its answer could
-  change what people rely on, by how much that could cost them.
+  isn't lost or quietly decided in code.
 confused-with:
   - concept: "concept:gap"
     summary: >-
@@ -182,10 +181,11 @@ An open decision is a doc whose `docqet` is `decision`, recommended in
 - **`on`**: the docs its answer would change, one or more.
 - **Optionally, `affects`**: what's waiting on its answer.
 - **Optionally, `impact`, `likelihood` and `reach`**: all three or none.
-- **`question`**: the question itself, in a sentence or two.
+- **`question`**: the question itself, in a sentence or two of at most 200
+  characters, like a description. A longer one is `invalid-frontmatter`.
 
-Its body, if it has one, is anything more, such as the options and what each
-would mean. A question written in another doc's body isn't counted as one.
+Its body, if it has one, is anything more, such as the background, the
+questions within it, and the options and what each would mean. A question written in another doc's body isn't counted as one.
 On the [Guest stays area](../../examples/hotel-bookings/docqet/areas/guest-stays.md),
 [`early-arrivals.md`](../../examples/hotel-bookings/docqet/decisions/early-arrivals.md):
 

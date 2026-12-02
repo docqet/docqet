@@ -6,7 +6,8 @@ kind: product
 on: [area:understanding-state]
 question: >-
   What are the test and QA results a server is sent, and the changes it works
-  out as states are applied: what each holds, and what each is called? "Runs"
-  or "reports" for results, since each send is one JUnit or QA run, and
-  "timeline" or "events" for changes, have been considered.
+  out as states are applied: what each holds, and what each is called?
 ---
+
+"Runs" or "reports" for results, since each send is one JUnit or QA run, and
+"timeline" or "events" for changes, have been considered.

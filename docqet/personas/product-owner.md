@@ -3,13 +3,15 @@ docqet: persona
 id: product-owner
 name: Tomás
 description: >-
-  Owns what a product is meant to do and decides how to proceed: what to
-  build next, what to promise and what risks to take. Needs to know what it
-  does today and what would make it more ready, without reading code.
+  Owns what a product is meant to do and decides how to proceed. Needs to
+  know what it does today and what would make it more ready, without
+  reading code.
 role: Stakeholder
 title: Product owner
 image: https://randomuser.me/api/portraits/men/32.jpg
 ---
+
+Tomás decides what to build next, what to promise and what risks to take.
 
 ## Knows
 

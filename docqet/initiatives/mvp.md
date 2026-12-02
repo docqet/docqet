@@ -3,10 +3,9 @@ docqet: initiative
 id: mvp
 name: MVP
 description: >-
-  The first version of Docqet worth relying on: writing intention beside the
-  code and keeping it true, reading the problem space and the product, and
-  seeing where what's built differs from what was meant, how ready it is and
-  what to do next.
+  The first version of Docqet worth relying on: writing intention beside
+  the code and keeping it true, and reading the problem space and the
+  product.
 for:
   - persona:product-owner
   - persona:product-engineer
@@ -15,6 +14,9 @@ for:
   - persona:newcomer
   - persona:support
 ---
+
+It includes seeing where what's built differs from what was meant, how ready
+it is and what to do next.
 
 The MVP is every capability in four of Docqet's five areas: the
 [problem space](../areas/problem-space.md), the

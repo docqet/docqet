@@ -144,7 +144,8 @@ A tradeoff is a doc whose `docqet` is `tradeoff`, recommended in
 - **`benefit`**: what we hope to get by choosing it.
 - **`drawback`**: what we give up or risk in return.
 
-The description, benefit and drawback are each a sentence or two. Its body,
+The description, benefit and drawback are each a sentence or two, and the
+description is at most 200 characters, as every doc's is. Its body,
 if it has one, is anything more, such as the alternatives weighed. On the
 [ledger](../../examples/hotel-billing/docqet/components/ledger.md),
 [`balance-worked-out-on-read.md`](../../examples/hotel-billing/docqet/tradeoffs/balance-worked-out-on-read.md):

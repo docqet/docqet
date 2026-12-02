@@ -4,8 +4,8 @@ id: choose-what-the-map-shows
 name: Choose what the map shows
 description: >-
   Everyone picks which kinds of doc the map shows, and for each one the
-  relationship it draws lines for, or picks a common question, such as who
-  has which problems, and has the map set both to answer it.
+  relationship it draws lines for, or picks a common question and has the
+  map set both to answer it.
 stability: prototype
 within: feature:map
 uses:

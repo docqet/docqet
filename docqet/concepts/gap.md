@@ -3,11 +3,9 @@ docqet: concept
 id: gap
 name: Gap
 description: >-
-  A known shortfall in what the software does, or in how it's built, that needs
-  work nobody has done yet: building, deciding, designing or testing. It's
-  written down rather than hidden, so people see it before they depend on what
-  it's in. We intend to close it, and when and how is up to us: Docqet lists it
-  so we know about it.
+  A known shortfall in what the software does, or in how it's built, that
+  needs work nobody has done yet: building, deciding, designing or testing. We
+  intend to close it.
 confused-with:
   - concept: "concept:tradeoff"
     summary: >-
@@ -25,6 +23,10 @@ confused-with:
     summary: >-
       Docqet doesn't say when or how a gap is closed. Planning that is a task tracker's job. [Risk](risk.md) says what's at stake, not what to do first.
 ---
+
+It's written down rather than hidden, so people see it before they depend on
+what it's in. When and how we close it is up to us: Docqet lists it so we
+know about it.
 
 A gap is a doc of its own, with its own file, ID and body. It names the
 docs it's on, and they never list it.
@@ -266,7 +268,7 @@ frontmatter, in order, is:
 - **`on`**: the docs it's on, one or more, all of types its kind allows.
 - **Optionally, `affects`**: the outcomes, rules and constraints it affects.
 - **`impact`**, **`likelihood`** and **`reach`**: what's at stake, as above.
-- **`description`**: a sentence or two.
+- **`description`**: a sentence or two, of at most 200 characters.
 
 Its body, if it has one, is anything more, such as the conditions it bites
 in or what closing it would take.

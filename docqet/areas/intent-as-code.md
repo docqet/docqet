@@ -3,9 +3,9 @@ docqet: area
 id: intent-as-code
 name: Intent as code
 description: >-
-  How is what the software is meant to do written down beside its code? The
-  format its intention is written in, the code and tests pointing at it, and
-  keeping both true in the same change as the software.
+  How is what the software is meant to do written down beside its code?
+  The format its intention is written in, the code and tests pointing at
+  it, and keeping both true.
 ---
 
 Docqet is in five areas. Three record and read the spaces its docs are in:

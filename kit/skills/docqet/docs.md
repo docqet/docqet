@@ -30,8 +30,9 @@ type it belongs in, and what words keep out of each.
   `constraints/`, `initiatives/`, `mechanisms/`, `components/`, `archetypes/`,
   `gaps/`, `tradeoffs/` and `decisions/`. Subfolders
   inside any of them are yours to use, and mean nothing to tools. The name is what it's called.
-  The description says what it is, usually in a sentence, and for a concept a
-  definition in as many sentences as that takes.
+  The description says what it is, in a sentence or two of at most 200
+  characters, and for a concept its definition. A decision's question is held
+  to the same. Anything more goes in the body.
 - **Fields go in the order below.** Leave out any that aren't required and
   have nothing to say. `docqet check` reports a missing required field, an
   unknown one, or a value the format doesn't allow.

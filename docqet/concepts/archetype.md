@@ -4,8 +4,7 @@ id: archetype
 name: Archetype
 description: >-
   A kind of thing components are, such as a CLI, a service, a web app or a
-  job, as the project names its own kinds. Each component says which it is,
-  so anyone can see what kinds of thing build each capability.
+  job, as the project names its own kinds.
 confused-with:
   - concept: "concept:component"
     summary: >-
@@ -17,6 +16,9 @@ confused-with:
     summary: >-
       words Docqet already uses for doc types, the rubric's kinds of software and finding kinds. An archetype is only ever a kind of component.
 ---
+
+Each component says which it is, so anyone can see what kinds of thing build
+each capability.
 
 Docqet's own components are a [CLI](../archetypes/cli.md), a
 [service](../archetypes/service.md), a [web app](../archetypes/web-app.md)

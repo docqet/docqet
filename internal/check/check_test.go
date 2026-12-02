@@ -61,3 +61,39 @@ func TestConstraintReferences(t *testing.T) {
 		})
 	}
 }
+
+// docqet:verifies capability:check-for-findings rule:description-at-most-200-characters
+func TestShortDescriptionsAndQuestions(t *testing.T) {
+	long := func(n int, r string) string { return strings.Repeat(r, n) }
+	tests := []struct {
+		name string
+		text string
+		want bool // whether it's a finding
+	}{
+		{name: "a sentence", text: "Take a deposit when a guest books."},
+		{name: "exactly the most", text: long(MaxShort, "a")},
+		{name: "one over", text: long(MaxShort+1, "a"), want: true},
+		{name: "counted in characters, not bytes", text: long(MaxShort, "é")},
+		{name: "space around it isn't counted", text: "  \n" + long(MaxShort, "a") + "\n\n"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			st := &state.State{
+				Areas:     []state.Area{{ID: "guest-stays", File: "area.md", Name: "Guest stays", Description: tt.text}},
+				Decisions: []state.Decision{{ID: "who-goes-first", File: "decision.md", Name: "Who goes first", Question: tt.text, Kind: state.KindProduct}},
+			}
+			found := map[string]string{}
+			for _, f := range Check(st) {
+				if f.Type == state.InvalidFrontmatter && strings.Contains(f.Message, "characters") {
+					found[f.Subject] = f.Message
+				}
+			}
+			for _, subject := range []string{"area:guest-stays", "decision:who-goes-first"} {
+				msg, got := found[subject]
+				if got != tt.want {
+					t.Errorf("%s: finding = %v (%q), want %v", subject, got, msg, tt.want)
+				}
+			}
+		})
+	}
+}

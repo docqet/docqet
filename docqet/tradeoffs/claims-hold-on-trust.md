@@ -6,10 +6,7 @@ kind: product
 on: [capability:view-readiness, capability:view-the-rubric, capability:check-for-findings]
 description: >-
   A rule, constraint or outcome a capability claims holds on trust unless an
-  open gap says it doesn't, and readiness is lowered only by the gaps and
-  rated decisions people write. It isn't a checklist ticked off with
-  evidence, nothing has to be shown met before something is called a
-  level, and having no evidence is never a finding.
+  open gap says it doesn't. It isn't a checklist ticked off with evidence.
 benefit: >-
   It supports engineering judgment rather than gating it: calling something a
   level takes no paperwork, and the one thing anyone writes is what falls
@@ -19,6 +16,10 @@ drawback: >-
   in full, nothing shows which claims anyone looked at, and evidence, where
   there is some, never raises readiness.
 ---
+
+Readiness is lowered only by the gaps and rated decisions people write,
+nothing has to be shown met before something is called a level, and having no
+evidence is never a finding.
 
 ## What we weighed
 

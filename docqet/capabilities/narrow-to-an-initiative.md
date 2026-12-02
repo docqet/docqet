@@ -4,13 +4,15 @@ id: narrow-to-an-initiative
 name: Narrow to an initiative
 description: >-
   Everyone sees one initiative on its own, everything that's part of any
-  initiative, or everything that's part of none, with every figure, from
-  maturity and readiness to steps, counting only what's showing.
+  initiative, or everything that's part of none.
 stability: prototype
 within: feature:scope
 included-in: [initiative:mvp]
 uses: [concept:initiative]
 ---
+
+Every figure, from maturity and readiness to steps, counts only what's
+showing.
 
 Everything narrows with it, not only the figures: the personas, problems
 and constraints, the mechanisms and components something left in relies

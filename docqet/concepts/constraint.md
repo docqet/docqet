@@ -4,9 +4,7 @@ id: constraint
 name: Constraint
 description: >-
   A rule that comes from outside: one whoever decides the product's rules
-  couldn't change just by deciding to, such as a law, a contract, a policy
-  set elsewhere, or a fact of the world. Capabilities follow it as they do a
-  rule, and problems name the constraints they're subject to.
+  couldn't change just by deciding to, such as a law or a contract.
 confused-with:
   - concept: "concept:rule"
     summary: >-
@@ -21,6 +19,9 @@ confused-with:
     summary: >-
       a limit on the project, or a choice the team made. None is a constraint: a technical limit is a tradeoff or a gap.
 ---
+
+It can also be a policy set elsewhere, or a fact of the world. Capabilities
+follow it as they do a rule.
 
 The tax office requires invoice numbers to run in sequence, with none
 missing. The hotel can't change that by deciding to, so it's a constraint,

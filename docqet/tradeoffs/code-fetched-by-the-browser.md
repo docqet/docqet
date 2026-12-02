@@ -6,10 +6,8 @@ kind: technical
 on: [component:ui]
 description: >-
   The UI a server serves shows a place's code by fetching the file in the
-  reader's browser, straight from the repository's host, through the `raw`
-  template in `docqet.yaml`, without credentials, and keeps it in the
-  browser's cache by its URL, which names the commit. The server never
-  fetches, passes on or keeps it, and holds no credentials for any host.
+  reader's browser, straight from the repository's host. The server never
+  fetches, passes on or keeps it.
 benefit: >-
   The server holds no client code and no access to any repository, and it
   works with any host the same way, with nothing built for each.
@@ -19,6 +17,10 @@ drawback: >-
   repository's code is seen only by following a place's link to its host.
   Up to 200 files a reader has looked at stay in their browser's cache.
 ---
+
+The browser fetches it through the `raw` template in `docqet.yaml`, without
+credentials, and keeps it in the browser's cache by its URL, which names the
+commit. The server holds no credentials for any host.
 
 `docqet ui` doesn't need it: it hands the UI the working tree's files
 itself, on that machine, from `/api/v1/source`, which `docqet serve` never

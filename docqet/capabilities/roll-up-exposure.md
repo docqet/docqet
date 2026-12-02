@@ -4,8 +4,7 @@ id: roll-up-exposure
 name: Roll up exposure
 description: >-
   Everyone sees the exposure of each capability, feature, area, persona,
-  initiative and the whole product: each capability's riskiest gap or rated
-  decision as a share of the most its level allows, weighted by level.
+  initiative and the whole product.
 stability: prototype
 within: feature:readiness
 included-in: [initiative:mvp]
@@ -13,6 +12,9 @@ follows:
   - rule:drafts-claim-nothing
 uses: [concept:exposure, concept:risk]
 ---
+
+Exposure is each capability's riskiest gap or rated decision as a share of
+the most its level allows, weighted by level.
 
 Exposure is what [readiness](view-readiness.md) takes off
 [maturity](work-out-maturity.md). It comes from [risk](score-risk.md).

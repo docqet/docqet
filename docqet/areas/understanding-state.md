@@ -5,9 +5,7 @@ name: Understanding state
 description: >-
   Where does what the software does differ from what was meant? What's
   worked out from its docs and evidence: each claim beside what backs it,
-  how far each capability lives up to its level, what's open and what's at
-  stake, how far along and how ready each part is, and what would improve
-  it most.
+  and how ready each part is.
 ---
 
 [Intent as code](intent-as-code.md) is what people write down and keep true.

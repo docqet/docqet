@@ -5,8 +5,7 @@ name: Features solve problems, not capabilities
 kind: product
 on: [capability:record-a-feature, capability:record-a-capability]
 description: >-
-  A feature says which problems it solves, with how it solves each and,
-  when it's not all of them, the capabilities the answer relies on. A
+  A feature says which problems it solves, with how it solves each. A
   capability no longer says which problems it solves: that's worked out from
   its feature's claims.
 benefit: >-
@@ -22,6 +21,9 @@ drawback: >-
   through says otherwise. And through names capabilities from
   their feature, which is the one link written downward.
 ---
+
+When an answer doesn't rely on all of the feature's capabilities, it also
+names the ones it relies on.
 
 ## Why
 

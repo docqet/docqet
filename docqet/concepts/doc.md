@@ -208,9 +208,11 @@ rule, a constraint or a decision, a `description`, all required:
   phrases, as [feature](feature.md) and [capability](capability.md) say. A persona's is the
   invented person's, such as `Maria`, and a rule's or constraint's is the
   rule in a few words.
-- **`description`** says what it is: for most docs a sentence, and for a
-  concept a definition in the business's words, in as many sentences as that
-  takes. Readers show the name and description wherever the doc appears. A
+- **`description`** says what it is, in a sentence or two of at most 200
+  characters: for a concept, its definition in the business's words. Readers
+  show the name and description wherever the doc appears, so it has to fit
+  under the name; anything more is said in the body. A longer one is
+  `invalid-frontmatter`. A
   rule or constraint has none: its body says anything its name leaves out. An
   [open decision](open-decision.md) has none either: its `question` says
   what it is.

@@ -268,7 +268,7 @@
       "id": "arrivals-wait-for-rooms",
       "file": "docqet/problems/arrivals-wait-for-rooms.md",
       "name": "Arriving guests wait for a room that isn't ready",
-      "description": "A guest arrives and the desk doesn't know whether their room is ready, so the clerk phones housekeeping. Housekeeping didn't know that room was urgent, and gets rushed for it. When a room is ready, the housekeeper walks back down to say so.",
+      "description": "A guest arrives and the desk doesn't know whether their room is ready, so the clerk phones housekeeping. Housekeeping didn't know that room was urgent, and gets rushed for it.",
       "personas": [
         "persona:front-desk-clerk",
         "persona:housekeeper"
@@ -281,7 +281,7 @@
         "capability:room-status"
       ],
       "decisions": [],
-      "body": "Guests wait at the desk for their room, clerks lose time on the phone, and\nhousekeepers are rushed and walk the building twice."
+      "body": "When a room is ready, the housekeeper walks back down to say so.\n\nGuests wait at the desk for their room, clerks lose time on the phone, and\nhousekeepers are rushed and walk the building twice."
     },
     {
       "id": "full-nights-turn-guests-away",
@@ -302,7 +302,7 @@
       "id": "groups-hard-to-keep-together",
       "file": "docqet/problems/groups-hard-to-keep-together.md",
       "name": "A group's rooms are hard to keep together",
-      "description": "A group travelling together wants several rooms for the same nights, under one name. I book each room on its own, keep track of which ones belong to the group, and change each one when the group's plans change. A family that needs two rooms is two bookings.",
+      "description": "A group travelling together wants several rooms for the same nights, under one name. I book each room on its own, and change each one when the group's plans change.",
       "personas": [
         "persona:front-desk-clerk"
       ],
@@ -312,7 +312,7 @@
         "capability:room-booking"
       ],
       "decisions": [],
-      "body": "Slow to book. When the group changes, a room gets missed or left held\n(assumed). On a busy night a group can get some of its rooms and not the rest\n(assumed)."
+      "body": "I keep track of which rooms belong to the group. A family that needs two rooms\nis two bookings.\n\nSlow to book. When the group changes, a room gets missed or left held\n(assumed). On a busy night a group can get some of its rooms and not the rest\n(assumed)."
     },
     {
       "id": "guests-leave-owing",
@@ -334,7 +334,7 @@
       "id": "guests-queue-at-the-desk",
       "file": "docqet/problems/guests-queue-at-the-desk.md",
       "name": "Guests queue at the desk",
-      "description": "At arrivals, and on check-out mornings, the busiest part of my day, I have a guest in front of me, a queue behind them and the phone ringing. Every arrival and every departure takes as long as it takes me to find the stay, the room and what's owed, and anything I start may be finished minutes later.",
+      "description": "At arrivals, and on check-out mornings, the busiest part of my day, I have a guest in front of me, a queue behind them and the phone ringing.",
       "personas": [
         "persona:front-desk-clerk"
       ],
@@ -344,7 +344,7 @@
         "capability:check-out"
       ],
       "decisions": [],
-      "body": "Guests spend their first and last minutes at the hotel waiting. A rushed clerk\nmakes mistakes (assumed)."
+      "body": "Every arrival and every departure takes as long as it takes me to find the\nstay, the room and what's owed, and anything I start may be finished minutes\nlater.\n\nGuests spend their first and last minutes at the hotel waiting. A rushed clerk\nmakes mistakes (assumed)."
     },
     {
       "id": "late-cancellations-leave-rooms-empty",
@@ -379,7 +379,7 @@
       "id": "room-given-to-two-guests",
       "file": "docqet/problems/room-given-to-two-guests.md",
       "name": "A guest's room is given to someone else",
-      "description": "I take bookings at the desk and on the phone, interrupted all the time. To tell a guest whether a room is free I have to check every night of their stay, and I can promise a room for a night it's already taken. I find out when the second guest is standing in front of me.",
+      "description": "To tell a guest whether a room is free I have to check every night of their stay, and I can promise a room for a night it's already taken.",
       "personas": [
         "persona:front-desk-clerk"
       ],
@@ -391,7 +391,7 @@
         "capability:room-booking"
       ],
       "decisions": [],
-      "body": "Telling a guest at the desk that their room was given away: the worst\nconversation the front desk has. The guest's trust in the hotel is lost, and\nso is the clerk's trust in whatever they use to keep track of rooms."
+      "body": "I take bookings at the desk and on the phone, interrupted all the time. I find\nout when the second guest is standing in front of me.\n\nTelling a guest at the desk that their room was given away: the worst\nconversation the front desk has. The guest's trust in the hotel is lost, and\nso is the clerk's trust in whatever they use to keep track of rooms."
     }
   ],
   "constraints": [
@@ -1117,7 +1117,7 @@
       "id": "clashes-logged-as-unknown",
       "file": "docqet/gaps/clashes-logged-as-unknown.md",
       "name": "Booking clashes logged as unknown errors",
-      "description": "`saveBooking` passes every database error up as it is, so a clash that only the exclusion constraint caught is logged as an unknown failure, not as a double booking that was refused. That happens when two bookings for the same room arrive at once.",
+      "description": "`saveBooking` passes every database error up as it is, so a clash only the exclusion constraint caught is logged as an unknown failure, not as a double booking that was refused.",
       "kind": "technical",
       "on": [
         "component:bookings"
@@ -1135,7 +1135,7 @@
           "end": 13
         }
       ],
-      "body": ""
+      "body": "That kind of clash happens when two bookings for the same room arrive at once."
     },
     {
       "id": "late-cancellations-refunded-in-full",

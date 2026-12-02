@@ -4,10 +4,8 @@ id: product
 name: Software product
 description: >-
   The end result of one or more pieces of software working together to
-  accomplish a high-level goal: a web app, a mobile app and the API behind them,
-  or the services behind one app. Each piece is a [project](project.md), which
-  says which product it's part of in its `docqet.yaml`, and Docqet shows a
-  product's projects together, as one picture. "Product", for short.
+  accomplish a high-level goal: a web app, a mobile app and the API behind
+  them, or the services behind one app.
 confused-with:
   - concept: "concept:project"
     summary: >-
@@ -22,6 +20,10 @@ confused-with:
     summary: >-
       how something works across a whole project, as a technical doc says. A product is a set of projects, not a design.
 ---
+
+Each piece is a [project](project.md), which says which product it's part of
+in its `docqet.yaml`, and Docqet shows a product's projects together, as one
+picture. It's called "product", for short.
 
 The hotel's booking app and its billing service are two projects in one
 product, Hotel. Shown together, Front desk is one feature, with check-in

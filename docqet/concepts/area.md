@@ -5,7 +5,7 @@ name: Area
 description: >-
   A part of the product that groups the features belonging together, such as
   Guest stays or Billing. It's a plain grouping: it has no language of its
-  own, and nothing in it is named apart from the rest of the product.
+  own.
 confused-with:
   - concept: "concept:feature"
     summary: >-

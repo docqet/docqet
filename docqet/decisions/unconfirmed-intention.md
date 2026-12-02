@@ -6,6 +6,8 @@ kind: product
 on: [capability:adopt-a-repository]
 question: >-
   How is intention an agent worked out from existing code marked, so it isn't
-  counted as declared until a person confirms it? It isn't a draft capability,
-  which a person has declared and nobody has started.
+  counted as declared until a person confirms it?
 ---
+
+It isn't a draft capability, which a person has declared and nobody has
+started.

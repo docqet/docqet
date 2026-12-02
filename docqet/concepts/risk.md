@@ -4,14 +4,8 @@ id: risk
 name: Risk
 description: >-
   What's at stake in leaving a [gap](gap.md), or a rated
-  [open decision](open-decision.md), open: a score from 0 to 100,
-  worked out from what it could do (its impact, how likely it is and how
-  many it reaches) and from how much people rely on each capability it shows
-  on (its [stability level](stability-level.md), and whether it breaks a
-  claim made there), with a verdict on whether that's acceptable. Gaps and
-  decisions are ordered by it, riskiest first. Nobody writes it down. Across
-  some capabilities, what their gaps and decisions put at stake is their
-  [exposure](exposure.md).
+  [open decision](open-decision.md), open: a score from 0 to 100, with a
+  verdict on whether that's acceptable.
 confused-with:
   - concept: "concept:exposure"
     summary: >-
@@ -26,6 +20,9 @@ confused-with:
     summary: >-
       Docqet doesn't say when a gap is closed. Risk says what's at stake; deciding what to do first is up to the people doing it.
 ---
+
+Nobody writes it down. Across some capabilities, what their gaps and
+decisions put at stake is their [exposure](exposure.md).
 
 A long list of gaps says nothing about which ones to care about. Docqet can't
 know how a running system is used, but it can tell what's at stake from the

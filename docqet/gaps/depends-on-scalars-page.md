@@ -8,8 +8,10 @@ impact: inconvenient
 likelihood: possible
 reach: all
 description: >-
-  The script that adds stability marks depends on Scalar's page structure, and
-  the page loads `@scalar/api-reference` from jsdelivr without a version. A
+  The script that adds stability marks depends on Scalar's page structure. A
   Scalar release can stop the marks, rings and overview from appearing, with
-  no error, and nothing tests the rendered page.
+  no error.
 ---
+
+The page loads `@scalar/api-reference` from jsdelivr without a version, and
+nothing tests the rendered page.

@@ -4,10 +4,11 @@ id: problem-space
 name: "Problem space: why"
 description: >-
   Why does the software exist, for whom, and what must it keep to? The
-  problems it's there to solve, the people who have them, and the rules from
-  outside any solution must keep to, with how close each is to being solved
-  dependably.
+  problems it's there to solve, the people who have them, and the rules
+  from outside any solution must keep to.
 ---
+
+Each problem comes with how close it is to being solved dependably.
 
 The [problem space](intent-as-code.md#problem-space-and-solution-space) is
 written in [personas](../concepts/persona.md),

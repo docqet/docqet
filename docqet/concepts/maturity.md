@@ -4,10 +4,7 @@ id: maturity
 name: Maturity
 description: >-
   How far along a feature, an area, a project, an initiative, or what serves a
-  persona is: how much of the work under way is stable and supported. It's a percentage, derived from capabilities'
-  [stability levels](stability-level.md), and nobody writes it down. It's for
-  seeing where the work is heading. How ready people can rely on it being,
-  with gaps taken into account, is [readiness](readiness.md).
+  persona is: how much of the work under way is stable and supported.
 confused-with:
   - concept: "concept:stability-level"
     summary: >-
@@ -19,6 +16,11 @@ confused-with:
     summary: >-
       maturity less the same capabilities' exposure, with its steps.
 ---
+
+It's a percentage, derived from capabilities'
+[stability levels](stability-level.md), and nobody writes it down. It's for
+seeing where the work is heading. How ready people can rely on it being,
+with gaps taken into account, is [readiness](readiness.md).
 
 Maturity says how close the work under way is to being stable and supported.
 Higher means more of it is stable and supported: 75% or more, Established, is

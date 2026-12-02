@@ -32,8 +32,9 @@ so billing's is the billed stay, `concept:billed-stay`.
 A concept is a doc whose `docqet` is `concept`. Its frontmatter, in order, is
 `docqet`, `id`, `name`, `description` and `confused-with`:
 
-- **`description`** defines it, in the business's words, in as many
-  sentences as that takes.
+- **`description`** defines it, in the business's words, in at most 200
+  characters. What more the definition needs, such as how it's worked out,
+  is said in the body.
 - **`confused-with`** lists what it's easily mistaken for.
 
 Everything else is its body, in whatever shape suits it: what it's made of,

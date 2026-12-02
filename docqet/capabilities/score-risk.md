@@ -4,14 +4,16 @@ id: score-risk
 name: Score risk
 description: >-
   Everyone sees each gap's and rated open decision's risk, from 0 to 100
-  with a verdict, and what it comes from: its impact, likelihood and reach,
-  the level of each capability it shows on, and whether it breaks a claim
-  made there, with the riskiest first.
+  with a verdict, and what it comes from, with the riskiest first.
 stability: prototype
 within: feature:readiness
 included-in: [initiative:mvp]
 uses: [concept:risk, concept:gap, concept:open-decision]
 ---
+
+What a risk comes from is the gap's or decision's impact, likelihood and
+reach, the level of each capability it shows on, and whether it breaks a
+claim made there.
 
 Risk is the first step of [readiness](view-readiness.md): it adds up, per
 capability, into [exposure](roll-up-exposure.md).

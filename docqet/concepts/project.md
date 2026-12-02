@@ -4,12 +4,8 @@ id: project
 name: Project
 description: >-
   One piece of software that describes itself to Docqet, as part of a
-  [software product](product.md): a folder marked by a `docqet.yaml` that gives
-  the project's ID and name, with everything in it. It's where software is
-  defined, and usually implemented. Its docs say what the software can do and
-  the rules it follows, and its code and tests, when it has them, do it and
-  prove it. To Docqet, it's a source of [state](state.md): each project is
-  indexed on its own.
+  [software product](product.md): a folder marked by a `docqet.yaml`, with
+  everything in it.
 confused-with:
   - concept: "concept:product"
     summary: >-
@@ -21,6 +17,12 @@ confused-with:
     summary: >-
       a part of the product that groups features. A project can have features in several areas, and several projects in the same one.
 ---
+
+The `docqet.yaml` gives the project's ID and name. It's where software is
+defined, and usually implemented. Its docs say what the software can do and
+the rules it follows, and its code and tests, when it has them, do it and
+prove it. To Docqet, it's a source of [state](state.md): each project is
+indexed on its own.
 
 Hotel Bookings is a project: the hotel's booking app, where guests' stays are
 booked, changed and checked in. Hotel Billing is another: the same hotel's

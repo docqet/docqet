@@ -4,10 +4,7 @@ id: initiative
 name: Initiative
 description: >-
   A named body of work the product is taking on, so it can be seen on its own,
-  such as the MVP, or what comes after it. Capabilities say which initiatives
-  they're part of, and an initiative names the personas its work is for, so
-  Docqet can show the whole product, one initiative alone, or what's part of
-  any initiative or of none.
+  such as the MVP, or what comes after it.
 confused-with:
   - term: "Feature"
     summary: >-

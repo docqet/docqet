@@ -9,8 +9,9 @@ impact: inconvenient
 likelihood: possible
 reach: all
 description: >-
-  `saveBooking` passes every database error up as it is, so a clash that only
-  the exclusion constraint caught is logged as an unknown failure, not as a
-  double booking that was refused. That happens when two bookings for the same
-  room arrive at once.
+  `saveBooking` passes every database error up as it is, so a clash only the
+  exclusion constraint caught is logged as an unknown failure, not as a double
+  booking that was refused.
 ---
+
+That kind of clash happens when two bookings for the same room arrive at once.

@@ -13,6 +13,7 @@ import (
 	"fmt"
 	"slices"
 	"strings"
+	"unicode/utf8"
 
 	"github.com/docqet/docqet/internal/state"
 )
@@ -428,6 +429,7 @@ func (c *checker) decisions() {
 		if d.Question == "" {
 			c.add(state.InvalidFrontmatter, s, "A decision has a question.")
 		}
+		c.short(s, "question", d.Question)
 		c.decisionRatings(s, d)
 		for _, raw := range d.Affects {
 			if state.IsOutcomeRef(raw) {
@@ -609,7 +611,8 @@ func (c *checker) decisionRatings(s subject, d state.Decision) {
 }
 
 // common checks what every doc has: a kebab-case ID, a name and, but for a
-// rule, a description.
+// rule, a constraint or a decision, a description short enough to show
+// under its name.
 func (c *checker) common(s subject, id, name, description string, wantsDescription bool) {
 	if !state.IsKebab(id) {
 		c.add(state.InvalidFrontmatter, s, "id is %q: IDs are kebab case, lowercase words joined by hyphens.", id)
@@ -619,6 +622,20 @@ func (c *checker) common(s subject, id, name, description string, wantsDescripti
 	}
 	if wantsDescription && description == "" {
 		c.add(state.InvalidFrontmatter, s, "A doc has a description.")
+	}
+	c.short(s, "description", description)
+}
+
+// MaxShort is the most characters a description or a decision's question
+// has, so it reads at a glance wherever its doc is named.
+const MaxShort = 200
+
+// short checks that a description or question is short enough to read at
+// a glance. Anything more belongs in the body.
+// docqet:implements rule:description-at-most-200-characters
+func (c *checker) short(s subject, field, text string) {
+	if n := utf8.RuneCountInString(strings.TrimSpace(text)); n > MaxShort {
+		c.add(state.InvalidFrontmatter, s, "%s is %d characters: it's at most %d, so it reads under the name. Say the rest in the body.", field, n, MaxShort)
 	}
 }
 

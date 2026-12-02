@@ -4,14 +4,16 @@ id: view-gaps
 name: View gaps
 description: >-
   Everyone sees every gap still open together, each with what it's on and
-  the risk it carries, and can search them, narrow them by its verdict,
-  impact, likelihood or reach, order them by any of those, and group them by
-  what they're on or the area, feature, initiative or persona they're for.
+  the risk it carries, and can search, narrow, order and group them.
 stability: prototype
 within: feature:gaps
 included-in: [initiative:mvp]
 uses: [concept:gap, concept:risk]
 ---
+
+Gaps can be narrowed by their verdict, impact, likelihood or reach, ordered
+by any of those, and grouped by what they're on or the area, feature,
+initiative or persona they're for.
 
 It answers "what do we know is missing, and how much does each matter?"
 across everything showing, rather than one doc at a time. Grouped by what

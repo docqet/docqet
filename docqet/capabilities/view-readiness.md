@@ -5,8 +5,7 @@ name: View readiness
 description: >-
   Everyone sees how ready each capability, feature, area, persona,
   initiative and the whole product is to rely on, as its maturity less its
-  exposure, with what pulls it down most: capabilities at lower levels, and
-  the gaps and rated open decisions on them.
+  exposure, with what pulls it down most.
 stability: prototype
 within: feature:readiness
 included-in: [initiative:mvp]
@@ -14,6 +13,9 @@ follows:
   - rule:drafts-claim-nothing
 uses: [concept:readiness, concept:maturity, concept:exposure]
 ---
+
+What pulls each down most is capabilities at lower levels, and the gaps and
+rated open decisions on them.
 
 ## Includes
 
