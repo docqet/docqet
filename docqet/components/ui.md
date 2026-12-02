@@ -35,5 +35,12 @@ Every view works the same way, so these hold across all its parts:
   the scope. Back and forward work, any view can be linked to, and an older
   address, all in the query, such as `?capability=deposits`, is replaced
   with its path.
+- **Where it sits and how you got there are apart.** A page's trail is
+  where it sits, the same for everyone. How the reader got there is the
+  journey, kept with each entry of the browser tab's history rather than in
+  the address, so it never leaks into a link. Going back to a page on it
+  cuts it there, so it never comes full circle. The server answers every path that isn't a
+  file or under `/api` with the UI's page, so the UI is served at the root
+  of its server.
 - **Each view answers a question.** A view's parts are the components within
   this one, each saying the question it answers.

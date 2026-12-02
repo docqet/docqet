@@ -12,6 +12,10 @@ import type { PageAt } from "./state";
  * `?product=<id>&project=<id>,<id>&scope=<initiative id>&areas=<id>,<id>`.
  * `/` is the overview.
  *
+ * Where a page sits is the address's, the same for everyone. How the reader
+ * got there is theirs alone, so it isn't in the address: it's the journey,
+ * kept with each entry of the tab's history (see `navigate`).
+ *
  * Every link in the app is a plain `<a href="/…">`. The shell catches clicks
  * on them and moves here without reloading, so a link opens in the same tab,
  * and a middle-click or Ctrl/⌘-click still opens a new one.
@@ -239,10 +243,47 @@ export function withParam(key: string, value: string | null): string {
 
 const NAVIGATED = "docqet:navigate";
 
-/* Go somewhere in the app without reloading. `replace` swaps the current history entry, for changes back shouldn't step through. */
+/* A page the reader came through: its address as they left it, with its tab and filters, and its title. */
+export type Visit = { href: string; title: string };
+
+/* The most visits a journey keeps. */
+const JOURNEY_MAX = 20;
+
+/* The journey to the page showing, as this entry of the tab's history keeps it. */
+export function journey(): Visit[] {
+  const kept = (window.history.state as { journey?: unknown } | null)?.journey;
+  return Array.isArray(kept) ? (kept as Visit[]) : [];
+}
+
+const pathnameOf = (href: string) => new URL(href, window.location.href).pathname;
+
+/*
+ * Go somewhere in the app without reloading. `replace` swaps the current
+ * history entry, for changes back shouldn't step through.
+ *
+ * Each entry keeps the journey to its page: the pages the reader came
+ * through, oldest first. Moving to another page adds the one being left,
+ * as it was left, so going back to it returns to the same tab. Going to a
+ * page already on the journey cuts it back to there, as a stack does, so it
+ * never comes full circle. A change within the page, such as its tab or a
+ * filter, isn't a step. Back and forward bring each entry's journey with
+ * it, and a reload keeps it. A page opened in a new tab, or from a link,
+ * starts with none.
+ */
 export function navigate(href: string, replace = false) {
-  if (replace) window.history.replaceState(null, "", href);
-  else window.history.pushState(null, "", href);
+  const before = journey();
+  const to = pathnameOf(href);
+  let next = before;
+  if (!replace && to !== window.location.pathname) {
+    const back = before.findIndex((v) => pathnameOf(v.href) === to);
+    const leaving: Visit = {
+      href: `${window.location.pathname}${window.location.search}`,
+      title: document.title.replace(/ · Docqet$/, ""),
+    };
+    next = back >= 0 ? before.slice(0, back) : [...before, leaving].slice(-JOURNEY_MAX);
+  }
+  if (replace) window.history.replaceState({ journey: next }, "", href);
+  else window.history.pushState({ journey: next }, "", href);
   window.dispatchEvent(new Event(NAVIGATED));
 }
 

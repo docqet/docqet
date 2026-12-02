@@ -110,6 +110,12 @@ Nothing in the header is repeated in the rail or a tab.
 Every tooltip is MUI's, never a native title.
 Every link opens in the same tab, so back returns, and the product, the
 projects and the initiative showing ride along in the address.
+How the reader got to a page is theirs, not the address's: every page's
+header ends its trail's line with the journey, the last pages they came
+through, each a link back to it as they left it, with its tab. Going back
+to one cuts the journey there, so it never comes full circle. A change
+within a page, such as its tab or a filter, isn't a step, and a page opened
+afresh, in a new tab or from a link, has none.
 
 Every list page is laid out the same way too, as is every list or table
 on a doc page's tab. First its title, a sentence saying what it answers
