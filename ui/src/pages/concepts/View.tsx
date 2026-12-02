@@ -57,8 +57,8 @@ export function ConceptPage({ concept, route, ...go }: DocPageProps & { concept:
   const tab = currentTab(route, tabs, landing);
   return (
     <DocView title={concept.name} route={route}>
-      <DocHeader state={state} kind="concept" doc={concept} trail={<Trail state={state} route={route} />} stats={null} />
       <DocBody
+        header={<DocHeader state={state} kind="concept" doc={concept} trail={<Trail state={state} route={route} />} />}
         related={
           <>
             <RelatedGroup label="Areas" term="area" items={relatedAreas(areasOfFeatures(state, features))} />

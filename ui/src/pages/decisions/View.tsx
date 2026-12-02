@@ -61,14 +61,18 @@ function DecisionView({ state, decision: d, route }: { state: DocqetState; decis
 
   return (
     <DocView title={plainTitle(plainText(d.name))} route={route}>
-      <LeftHeader
-        trail={<Trail state={state} route={route} />}
-        kind="decision"
-        term="open-decision"
-        name="Open decision"
-        title={d.name}
-        lede={d.question}
-        stats={
+      <DocBody
+        header={
+          <LeftHeader
+            trail={<Trail state={state} route={route} />}
+            kind="decision"
+            term="open-decision"
+            name="Open decision"
+            title={d.name}
+            lede={d.question}
+          />
+        }
+        figures={
           <>
             {rated ? (
               <RiskFigure risk={rated} />
@@ -97,8 +101,6 @@ function DecisionView({ state, decision: d, route }: { state: DocqetState; decis
             />
           </>
         }
-      />
-      <DocBody
         related={
           <>
             <RelatedGroup label="On" items={relatedOn(state, d.on)} />

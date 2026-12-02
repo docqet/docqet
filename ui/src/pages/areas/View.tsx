@@ -87,20 +87,15 @@ export function AreaPage({ area, route, ...go }: DocPageProps & { area: Area }) 
   const tab = currentTab(route, tabs, landing);
   return (
     <DocView title={area.name} route={route}>
-      <DocHeader
-        state={state}
-        kind="area"
-        doc={area}
-        trail={<Trail state={state} route={route} />}
-        stats={
+      <DocBody
+        header={<DocHeader state={state} kind="area" doc={area} trail={<Trail state={state} route={route} />} />}
+        figures={
           <>
             <ReadinessFigure readiness={readiness} of={`Readiness of ${area.name}`} href={tabHref(STEPS_TAB)} />
             <DragFigure readiness={readiness} exposure={area.exposure} href={tabHref(EXPOSURE_TAB.id)} />
             <NextStepFigure readiness={readiness} start={capabilities.find((c) => !c.stability)?.name} />
           </>
         }
-      />
-      <DocBody
         related={
           <>
             <RelatedGroup label="Serves" term="persona" items={relatedPersonas(personasOfCapabilities(state, capabilities))} />

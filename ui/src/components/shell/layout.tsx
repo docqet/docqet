@@ -51,7 +51,7 @@ export function View({ title, wide = false, children }: { title: string; wide?: 
  * The top of a page. `kind` is the small label over the name, such as a
  * capability's icon and "Capability"; `trail` the breadcrumb above it, such
  * as its area and feature, as links, with the journey here at the far end
- * of its line; `lede` its one sentence; `marks` what
+ * of its line; `lede` what it is, in a sentence or a few; `marks` what
  * sits beside the name, such as its stability level; `stats` a row of Stat
  * tiles under it; `actions` anything at the far right. The name is the
  * page's one h1.
@@ -104,7 +104,20 @@ export function PageHeader({
             {marks ? <Box sx={{ display: "flex", alignItems: "center", gap: 1.25 }}>{marks}</Box> : null}
           </Box>
           {lede ? (
-            <Box component="p" sx={{ maxWidth: 760, mt: 1, fontSize: { xs: 15, sm: 16 }, lineHeight: 1.5, color: "text.secondary" }}>
+            <Box
+              sx={{
+                maxWidth: 720,
+                mt: 1.25,
+                fontSize: 15.5,
+                lineHeight: 1.6,
+                color: "text.primary",
+                "& p + p, & p + ul, & p + ol, & ul + p, & ol + p": { mt: 1 },
+                "& ul, & ol": { pl: 2.75 },
+                "& ul": { listStyle: "disc" },
+                "& ol": { listStyle: "decimal" },
+                "& li + li": { mt: 0.5 },
+              }}
+            >
               {lede}
             </Box>
           ) : null}

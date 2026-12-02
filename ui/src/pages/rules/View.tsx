@@ -71,12 +71,16 @@ function RuleView({ rule, route, ...go }: DocGo & { rule: Rule; route: Route }) 
 
   return (
     <DocView title={rule.name} route={route}>
-      <RuleHeader
-        state={state}
-        route={route}
-        rule={rule}
-        lede={description ? <InlineMarkdown text={description} /> : written.length ? <Excerpt text={written[0].body} lines={3} /> : undefined}
-        stats={
+      <DocBody
+        header={
+          <RuleHeader
+            state={state}
+            route={route}
+            rule={rule}
+            lede={description ? <InlineMarkdown text={description} /> : written.length ? <Excerpt text={written[0].body} lines={3} /> : undefined}
+          />
+        }
+        figures={
           <>
             <KeptByStat
               value={plural(following.length, "capability", "capabilities")}
@@ -87,8 +91,6 @@ function RuleView({ rule, route, ...go }: DocGo & { rule: Rule; route: Route }) 
             <KnownGapsStat gaps={gaps.length} notHeld={notHeld.length} href={tabHref("followers")} />
           </>
         }
-      />
-      <DocBody
         related={
           <>
             {concepts.length ? (
@@ -121,10 +123,10 @@ function RuleView({ rule, route, ...go }: DocGo & { rule: Rule; route: Route }) 
  * The top of a rule's page, as DocHeader lays out every other doc's: a
  * rule isn't one of DocHeader's kinds, so it's laid out here the same way.
  * Its trail, Rules, and its project where only one defines
- * it; its kind, name and sentence; its figures; and any contradictions, as
- * a callout under it.
+ * it; its kind, name and sentence; and any contradictions, as a callout
+ * under it. Its figures are beside it, in DocBody.
  */
-function RuleHeader({ state, route, rule, lede, stats }: { state: DocqetState; route: Route; rule: Rule; lede: ReactNode; stats: ReactNode }) {
+function RuleHeader({ state, route, rule, lede }: { state: DocqetState; route: Route; rule: Rule; lede: ReactNode }) {
   const findings = contradictionsOf(state, "rule", rule.id);
   const project = rule.from.length === 1 && state.projects.length > 1 ? projectName(state, rule.from[0].project) : null;
   return (
@@ -151,7 +153,6 @@ function RuleHeader({ state, route, rule, lede, stats }: { state: DocqetState; r
         }
         title={rule.name}
         lede={lede}
-        stats={stats}
       />
       {findings.map((p) => (
         <Box

@@ -56,20 +56,15 @@ export function FeaturePage({ feature, route, ...go }: DocPageProps & { feature:
   const tab = currentTab(route, tabs, landing);
   return (
     <DocView title={feature.name} route={route}>
-      <DocHeader
-        state={state}
-        kind="feature"
-        doc={feature}
-        trail={<Trail state={state} route={route} />}
-        stats={
+      <DocBody
+        header={<DocHeader state={state} kind="feature" doc={feature} trail={<Trail state={state} route={route} />} />}
+        figures={
           <>
             <ReadinessFigure readiness={readiness} of={`Readiness of ${feature.name}`} href={tabHref(STEPS_TAB)} />
             <DragFigure readiness={readiness} exposure={feature.exposure} href={tabHref(EXPOSURE_TAB.id)} />
             <NextStepFigure readiness={readiness} start={capabilities.find((c) => !c.stability)?.name} />
           </>
         }
-      />
-      <DocBody
         related={
           <>
             <RelatedGroup label="Serves" term="persona" items={relatedPersonas(personas)} />

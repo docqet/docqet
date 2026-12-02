@@ -60,20 +60,15 @@ export function InitiativePage({ initiative, route, ...go }: DocPageProps & { in
   const tab = currentTab(route, tabs, landing);
   return (
     <DocView title={name} route={route}>
-      <DocHeader
-        state={state}
-        kind="initiative"
-        doc={initiative}
-        trail={<Trail state={state} route={route} />}
-        stats={
+      <DocBody
+        header={<DocHeader state={state} kind="initiative" doc={initiative} trail={<Trail state={state} route={route} />} />}
+        figures={
           <>
             <ReadinessFigure readiness={readiness} of={`Readiness of ${name}`} href={tabHref(STEPS_TAB)} />
             <DragFigure readiness={readiness} exposure={initiative.exposure} href={tabHref(EXPOSURE_TAB.id)} />
             <NextStepFigure readiness={readiness} start={capabilities.find((c) => !c.stability)?.name} />
           </>
         }
-      />
-      <DocBody
         related={
           <>
             <RelatedGroup

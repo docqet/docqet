@@ -152,8 +152,8 @@ export function DocView({ title, route, children }: { title: string; route: Rout
 
 /*
  * The top of a doc's page: where it is, as a trail of links, its kind, name
- * and the mark beside it, what it is in a sentence, its figures, and any
- * contradictions. An area, feature, persona or initiative offers to scope
+ * and the mark beside it, what it is in a sentence, and any contradictions.
+ * Its figures are beside it, in DocBody. An area, feature, persona or initiative offers to scope
  * every page to it. Where several sources say what it is, each says so on its
  * first tab, so there's no one sentence here.
  */
@@ -166,7 +166,6 @@ export function DocHeader({
   trail,
   marks,
   lede,
-  stats,
 }: {
   state: DocqetState;
   kind: Pick["kind"] | TechnicalKind | "problem" | "constraint" | "initiative";
@@ -177,7 +176,6 @@ export function DocHeader({
   marks?: ReactNode;
   /* What it is in a sentence, for a doc with no description of its own, such as a constraint: the start of its body. */
   lede?: ReactNode;
-  stats: ReactNode;
 }) {
   const findings = contradictionsOf(state, kind, doc.id);
   const single = doc.from.length === 1;
@@ -212,7 +210,6 @@ export function DocHeader({
         title={title}
         marks={marks}
         lede={lede ?? (single && doc.description ? <InlineMarkdown text={doc.description} /> : undefined)}
-        stats={stats}
         actions={kind === "area" || kind === "feature" || kind === "persona" || kind === "initiative" ? <ScopeTo kind={kind} id={doc.id} /> : undefined}
       />
       {/* A contradiction, as a callout of its own, under the header and over the tabs. */}

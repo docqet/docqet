@@ -72,19 +72,14 @@ export function TechnicalPage({ doc, route, ...go }: DocPageProps & { doc: Techn
   const tab = currentTab(route, tabs, landing);
   return (
     <DocView title={doc.name} route={route}>
-      <DocHeader
-        state={state}
-        kind={doc.kind}
-        doc={doc}
-        trail={<Trail state={state} route={route} />}
-        stats={
+      <DocBody
+        header={<DocHeader state={state} kind={doc.kind} doc={doc} trail={<Trail state={state} route={route} />} />}
+        figures={
           <>
             <OpenGapsStat open={open} capabilities={capabilities} href={openTotal(open) ? tabHref("open") : undefined} />
             <Stat label="Tradeoffs" term="tradeoff" value={tradeoffs || "None"} href={tradeoffs ? tabHref("tradeoffs") : undefined} />
           </>
         }
-      />
-      <DocBody
         related={
           doc.kind === "mechanism" ? (
             <>

@@ -107,12 +107,9 @@ export function CapabilityPage({ capability, route, ...go }: DocPageProps & { ca
 
   return (
     <DocView title={capability.name} route={route}>
-      <DocHeader
-        state={state}
-        kind="capability"
-        doc={capability}
-        trail={<Trail state={state} route={route} />}
-        stats={
+      <DocBody
+        header={<DocHeader state={state} kind="capability" doc={capability} trail={<Trail state={state} route={route} />} />}
+        figures={
           <>
             <ReadinessFigure readiness={readiness} of={`Readiness of ${capability.name}`} href={tabHref(STEPS_TAB)} levels={false} />
             <Stat
@@ -130,8 +127,6 @@ export function CapabilityPage({ capability, route, ...go }: DocPageProps & { ca
             <DragFigure readiness={readiness} exposure={capability.exposure} href={tabHref(EXPOSURE_TAB.id)} own />
           </>
         }
-      />
-      <DocBody
         related={
           <>
             <RelatedGroup label="Serves" term="persona" items={relatedPersonas(personas)} />

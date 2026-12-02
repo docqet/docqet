@@ -73,11 +73,15 @@ tabs, each answering one question about it, kept in the address as
 as any doc's is, such as `/decisions/who-goes-first`. Each page has one
 address, the same however it's reached. A card in a header links to the
 tab or page that says more.
-Every doc page is laid out the same way, in three layers. First the thing
-itself: a trail that starts at its section in the nav and goes down through
-where it sits, such as Features › an area › a feature for a capability; its
-kind, name and sentence, its Markdown rendered; and at most three cards,
-chosen for its kind. A page with a readiness leads with it, saying how far
+Every doc page is laid out the same way, in three layers, in two columns:
+on the left the thing itself and then its tabs, so what it says reads on
+into its About, and on the right its cards and then its rail. First the
+thing itself: a trail that starts at its section in the nav and goes down
+through where it sits, such as Features › an area › a feature for a
+capability; its kind, name and sentence, its Markdown rendered, in the
+body's colour, lists and all, as a decision's question has; and beside it,
+heading the right column, at most three cards, one under another, chosen
+for its kind. A page with a readiness leads with it, saying how far
 along its capabilities are in words ("8 capabilities: 6 Prototype, 2 not
 started"), and most add what drags it most, by name, and the step that
 would raise it most. A persona adds their problems, a gap what closing it
@@ -86,16 +90,17 @@ it shows how many things keep to it and how many known gaps say it isn't
 held yet, and a constraint says where it comes from, with the documents it
 cites, under its sentence.
 Nothing not started is ever shown as fine.
-Then, beside its tabs and always in sight, a rail of what it's related to
+Then, under the cards and always in sight, a rail of what it's related to
 across the hierarchy, as links, its groups always in the side nav's order,
 so where one sits says which space it's in: why (personas, problems,
 constraints), what (areas, features, capabilities, the words it uses), how
 (mechanisms, components), work (initiatives), then risks (gaps,
 decisions, tradeoffs). A group with nothing in it isn't shown, and a long
 one shows five, then "+N more". Where it sits is the trail's, so the rail
-doesn't repeat it. The rail is at least as tall as the tabs beside it, and
+doesn't repeat it. The rail reaches at least as far down as the tabs, and
 a long one stops at the bottom of the window and scrolls inside rather
-than making the page scroll, unless the tabs are taller still.
+than making the page scroll, unless the tabs are taller still. On a phone
+it's one column: the thing itself, its cards, its tabs, then its rail.
 Last, its tabs. The first is always About: what it is, its fields and body,
 or that nothing more is written than its name and sentence. A body is
 Markdown as GitHub shows it, a ```mermaid block drawn as its diagram. An

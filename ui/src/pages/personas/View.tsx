@@ -77,19 +77,23 @@ export function PersonaPage({ persona, route, ...go }: DocPageProps & { persona:
   const tab = currentTab(route, tabs, landing);
   return (
     <DocView title={name} route={route}>
-      <DocHeader
-        state={state}
-        kind="persona"
-        doc={persona}
-        kindNote={kindNoteOf(persona)}
-        title={
-          <Box component="span" sx={{ display: "inline-flex", alignItems: "center", gap: 1.75 }}>
-            <PersonaAvatar persona={persona} size={44} />
-            {name}
-          </Box>
+      <DocBody
+        header={
+          <DocHeader
+            state={state}
+            kind="persona"
+            doc={persona}
+            kindNote={kindNoteOf(persona)}
+            title={
+              <Box component="span" sx={{ display: "inline-flex", alignItems: "center", gap: 1.75 }}>
+                <PersonaAvatar persona={persona} size={44} />
+                {name}
+              </Box>
+            }
+            trail={<Trail state={state} route={route} />}
+          />
         }
-        trail={<Trail state={state} route={route} />}
-        stats={
+        figures={
           <>
             <ReadinessFigure readiness={readiness} of={`Readiness for ${name}`} href={tabHref(STEPS_TAB)} />
             <Stat
@@ -102,8 +106,6 @@ export function PersonaPage({ persona, route, ...go }: DocPageProps & { persona:
             <DragFigure readiness={readiness} exposure={persona.exposure} href={tabHref(EXPOSURE_TAB.id)} />
           </>
         }
-      />
-      <DocBody
         related={
           <>
             <RelatedGroup label="Bound by" term="constraint" items={relatedConstraints(constraints)} />
