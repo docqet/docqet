@@ -3,10 +3,13 @@ import Box from "@mui/material/Box";
 import type { Theme } from "@mui/material/styles";
 import type { SystemStyleObject } from "@mui/system";
 import { PageHeader, Stat, View } from "../shell/layout";
+import { SECTION_ICONS } from "../shell/sectionIcons";
+import { routeOf, sectionOf } from "../../routes";
 import type { TermId } from "../term/terms";
 
 /*
- * Every list page's top, the same way: its title, a sentence saying what it
+ * Every list page's top, the same way: its title, after its section's icon
+ * as the side nav shows it, a sentence saying what it
  * answers and in what order, and three cards, each with the same job on
  * every page. The first says how the whole set stands, as a spread whose
  * parts each open that filter; the second names the one to look at first;
@@ -31,7 +34,24 @@ export function ListPage({
     <View title={title} wide>
       <PageHeader
         kind={kind}
-        title={title}
+        title={
+          /* The section's icon, as the side nav shows it, so the heading says at a glance which page this is. */
+          <Box component="span" sx={{ display: "inline-flex", alignItems: "center", gap: 1.25 }}>
+            <Box
+              component="span"
+              aria-hidden
+              sx={{
+                display: "inline-flex",
+                flex: "none",
+                color: "primary.main",
+                "& svg": { fontSize: 26, width: 26, height: 26, color: "inherit !important" },
+              }}
+            >
+              {SECTION_ICONS[sectionOf(routeOf(window.location.search))]}
+            </Box>
+            {title}
+          </Box>
+        }
         lede={lede}
         stats={
           <>
