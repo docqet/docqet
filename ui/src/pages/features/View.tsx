@@ -108,9 +108,9 @@ export function FeaturePage({ feature, route, ...go }: DocPageProps & { feature:
         ) : tab === STEPS_TAB ? (
           <StepsTab state={state} readiness={readiness} forRef={`feature:${feature.id}`} here={feature} />
         ) : tab === GAPS_TAB ? (
-          <GapsTab state={state} open={open} here={feature} />
+          <GapsTab state={state} open={open} />
         ) : tab === DECISIONS_TAB ? (
-          <DecisionsTab state={state} open={open} here={feature} />
+          <DecisionsTab state={state} open={open} />
         ) : (
           <ExposureTab state={state} readiness={readiness} exposure={feature.exposure} here={feature} />
         )}

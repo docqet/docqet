@@ -109,7 +109,10 @@ until it's reached or opened. Where there's no room beside it, Contents is
 folded above it. A page lands
 on About unless that's all it would say, and then on the tab after it.
 Then the tabs listing what's under it, its steps, its gaps and its open
-decisions, each a tab of its own laid out as its list page is, and, on a
+decisions, each a tab of its own. The gaps and decisions tabs are their
+list pages pared down: each one's risk and what it is, riskiest first,
+filtered only by risk, claim and kind, since what they're on is the page's
+own. Then, on a
 page with a readiness, last, Exposure: each gap and rated decision behind
 it, most exposure first, as its share of the most the capability it's on
 could be exposed to, those that drive it tagged. A gap's, an open decision's and a
@@ -296,8 +299,7 @@ decisions and tradeoffs.
   open decisions, each with what it affects and, when it's rated, its own
   risk. Gaps are a table showing
   each one's risk, which opens how it's worked out, its impact, likelihood,
-  reach, the stability of the capability it scores highest on, its kind, and
-  whether it breaks a claim. Impact, likelihood and reach are tags, each
+  reach, its kind, and whether it breaks a claim. Impact, likelihood and reach are tags, each
   value in its color, the same in the table, the filters and their popovers. Each of those is a filter, with counts given
   the others, and the gaps can be ordered by risk or grouped by any of them,
   or by what they're on, riskiest first within each, one on several docs

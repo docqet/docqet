@@ -3,12 +3,10 @@ import Box from "@mui/material/Box";
 import Tooltip from "@mui/material/Tooltip";
 import type { Theme } from "@mui/material/styles";
 import type { SystemStyleObject } from "@mui/system";
-import { CapabilityStability } from "../CapabilityLabel";
 import { Excerpt, plainText } from "../markdown/Markdown";
 import { IMPACT_NAMES, ImpactBadge, JudgementBadge, LIKELIHOOD_NAMES, PartTag, REACH_NAMES, RiskPartIcon } from "./ImpactBadge";
 import { GapRiskMark, RiskBars, RiskScore, VERDICT_NAMES } from "./RiskScore";
 import { summed } from "../../model";
-import { STABILITY, STABILITY_LEVEL_IDS } from "../stability/stability";
 import { OnLinks, SubjectLink, onShown } from "../SubjectLink";
 import { STRUCTURE_KINDS, STRUCTURE_NAMES, StructureHead, byStructure, capabilitiesOfSubject } from "../structure";
 import type { ListColumn, ListFilter, ListGroup, ListItem, ListOrder, RowContext } from "../list/Listing";
@@ -23,11 +21,9 @@ import {
   REACHES,
   VERDICTS,
   type Decision,
-  type Doc,
   type DocqetState,
   type Gap,
   type Impact,
-  type Level,
   type Likelihood,
   type Reach,
   type Risk,
@@ -35,7 +31,6 @@ import {
   type RiskOn,
   type Verdict,
   docOf,
-  find,
   onOf,
   refParts,
 } from "../../state";
@@ -43,12 +38,14 @@ import {
 /*
  * What lists of things that carry risk, gaps and open decisions, share: a
  * row for each with every part of its risk where it scores highest, filters
- * by each part of the risk model, its verdict, impact, likelihood, reach,
- * stability and whether it breaks a claim, and by kind, and orders by any of
- * them, riskiest first within each, or by what each is on or for. Gaps are
- * a table, read to compare their risk; open decisions a list, read for
- * their questions. An open decision that isn't rated has no risk, so it's
- * "not rated" in each part, and comes last.
+ * by each part of the risk model, its verdict, impact, likelihood and reach,
+ * whether it breaks a claim, and by kind, and orders by any of them,
+ * riskiest first within each, or by what each is on or for. Gaps are a
+ * table, read to compare their risk; open decisions a list, read for their
+ * questions. An open decision that isn't rated has no risk, so it's "not
+ * rated" in each part, and comes last. A tab on a doc's page lists only
+ * what's under that doc, so it keeps the risk and what each is, riskiest
+ * first, and filters only by verdict, claim and kind.
  */
 
 const UNRATED = "unrated";
@@ -67,7 +64,6 @@ export type RiskRow = {
   impact: Impact | Unrated;
   likelihood: Likelihood | Unrated;
   reach: Reach | Unrated;
-  level: Level | null;
   claim: boolean;
   kind: "product" | "technical";
   /* The docs it's on, as references, such as `capability:room-booking`. */
@@ -92,7 +88,6 @@ const PARTS = {
   impact: { label: "Impact", values: [...IMPACTS, UNRATED] as string[], of: (r: RiskRow) => r.impact },
   likelihood: { label: "Likelihood", values: [...LIKELIHOODS, UNRATED] as string[], of: (r: RiskRow) => r.likelihood },
   reach: { label: "Reach", values: [...REACHES, UNRATED] as string[], of: (r: RiskRow) => r.reach },
-  stability: { label: "Stability", values: [...[...STABILITY_LEVEL_IDS].reverse(), "none"] as string[], of: (r: RiskRow) => r.level ?? "none" },
   claim: { label: "Claim", values: ["breaks", "keeps"], of: (r: RiskRow) => (r.claim ? "breaks" : "keeps") },
   kind: { label: "Kind", values: ["product", "technical"], of: (r: RiskRow) => r.kind },
 } as const;
@@ -103,7 +98,6 @@ const PART_IDS = Object.keys(PARTS) as PartId[];
 /* What each value of a part is called. */
 function valueName(part: PartId, value: string): string {
   if (value === UNRATED) return "Not rated";
-  if (part === "stability" && value === "none") return "No level";
   switch (part) {
     case "verdict":
       return VERDICT_NAMES[value as Verdict].name;
@@ -113,8 +107,6 @@ function valueName(part: PartId, value: string): string {
       return LIKELIHOOD_NAMES[value as keyof typeof LIKELIHOOD_NAMES].name;
     case "reach":
       return REACH_NAMES[value as keyof typeof REACH_NAMES].name;
-    case "stability":
-      return STABILITY[value as Level].name;
     case "claim":
       return value === "breaks" ? "Breaks a claim" : "Keeps its claims";
     case "kind":
@@ -155,26 +147,25 @@ function PartValue({ part, value }: { part: PartId; value: string }) {
         {valueName(part, value)}
       </Box>
     );
-  if (part === "stability" && value !== "none")
-    return (
-      <Box component="span" sx={{ display: "inline-flex", alignItems: "center", gap: 1 }}>
-        <CapabilityStability level={value as Level} name={valueName(part, value)} focusable={false} />
-        {valueName(part, value)}
-      </Box>
-    );
   return <span>{valueName(part, value)}</span>;
 }
 
-/* The filters, one for each part of the risk model, its kind and whether it breaks a claim. Not rated and no level are offered only where a row has them. */
-export const RISK_FILTERS: ListFilter<RiskRow>[] = PART_IDS.map((id) => ({
+/* A filter by one part. Not rated is offered only where a row has it. */
+const partFilter = (id: PartId): ListFilter<RiskRow> => ({
   id,
   label: PARTS[id].label,
   icon: id === "impact" || id === "likelihood" || id === "reach" ? <RiskPartIcon part={id} size={14} /> : undefined,
   values: PARTS[id].values,
-  optional: ["none", UNRATED],
+  optional: [UNRATED],
   name: (v) => <PartValue part={id} value={v} />,
   of: PARTS[id].of,
-}));
+});
+
+/* The filters, one for each part of the risk model, its kind and whether it breaks a claim. */
+export const RISK_FILTERS: ListFilter<RiskRow>[] = PART_IDS.map(partFilter);
+
+/* A tab's filters: its verdict, whether it breaks a claim, and its kind. */
+export const TAB_RISK_FILTERS: ListFilter<RiskRow>[] = (["verdict", "claim", "kind"] as const).map(partFilter);
 
 /* Rows riskiest first: by score, then by how much weight where they score highest. Unrated ones, at -1, come last. */
 export const byRisk = (a: RiskRow, b: RiskRow) => b.score - a.score || (b.on?.weight ?? 0) - (a.on?.weight ?? 0);
@@ -222,7 +213,6 @@ export function riskOrders(state: DocqetState, figure?: (rows: RiskRow[]) => Rea
     byPart("impact"),
     byPart("likelihood"),
     byPart("reach"),
-    byPart("stability"),
     {
       id: "subject",
       name: "What it's on",
@@ -245,6 +235,9 @@ export function riskOrders(state: DocqetState, figure?: (rows: RiskRow[]) => Rea
     })),
   ];
 }
+
+/* A tab's only order: riskiest first. */
+export const TAB_RISK_ORDERS: ListOrder<RiskRow, ListGroup<RiskRow>>[] = [{ id: "risk", name: "Riskiest first", note: "Riskiest first.", sort: byRisk }];
 
 /* How some rows' risk spreads, for a list page's first card: how many of each verdict, worst first, then those not rated, each opening its filter. */
 export function riskParts(rows: RiskRow[]): SpreadPart[] {
@@ -296,13 +289,12 @@ export const ClaimTag = () => (
 
 /*
  * A table's columns: its risk, opening how it's worked out, its impact,
- * likelihood and reach, the stability of the capability it scores highest
- * on, what it is with its kind under it, and what it's on, less its group's.
- * A phone keeps its risk and what it is.
+ * likelihood and reach, what it is with its kind under it, and what it's
+ * on, less its group's. A phone keeps its risk and what it is.
  */
-export function riskColumns(state: DocqetState, of: RiskListOf, here?: Doc): ListColumn<RiskRow>[] {
+export function riskColumns(state: DocqetState, of: RiskListOf): ListColumn<RiskRow>[] {
   return [
-    { id: "risk", head: "Risk", term: "risk", width: 58, cell: (r) => <RiskLead row={r} /> },
+    riskColumn,
     {
       id: "impact",
       head: (
@@ -336,28 +328,7 @@ export function riskColumns(state: DocqetState, of: RiskListOf, here?: Doc): Lis
       wide: true,
       cell: (r) => (r.reach === UNRATED ? <Dash title="Not rated" /> : <JudgementBadge part="reach" value={r.reach} inButton />),
     },
-    {
-      id: "stability",
-      head: "Stability",
-      term: "stability",
-      wide: true,
-      cell: (r) =>
-        r.level ? <CapabilityStability level={r.level} name={r.on?.capability.name ?? STABILITY[r.level].name} focusable={false} /> : <Dash title="No level" />,
-    },
-    {
-      id: "name",
-      head: of.one[0].toUpperCase() + of.one.slice(1),
-      cell: (r) => (
-        <Box component="span" sx={{ display: "flex", flexDirection: "column", minWidth: 0 }}>
-          <Tooltip title={r.tip}>
-            <Box component="a" href={r.href} sx={{ minWidth: 0 }}>
-              <Excerpt text={r.name} lines={1} />
-            </Box>
-          </Tooltip>
-          <KindLine row={r} />
-        </Box>
-      ),
-    },
+    nameColumn(of),
     {
       id: "on",
       head: "On",
@@ -365,13 +336,35 @@ export function riskColumns(state: DocqetState, of: RiskListOf, here?: Doc): Lis
       width: 220,
       cell: (r, at) => (
         <Box component="span" sx={{ display: "block", maxWidth: 220, overflow: "hidden", whiteSpace: "nowrap", textOverflow: "ellipsis", fontSize: 12.5 }}>
-          <OnLinks state={state} on={r.subjects.filter((ref) => ref !== at.here)} here={here} quiet />
+          <OnLinks state={state} on={r.subjects.filter((ref) => ref !== at.here)} quiet />
           {r.aside}
         </Box>
       ),
     },
   ];
 }
+
+/* A tab's columns: its risk and what it is, since the tab is already for what it's on. */
+export const tabRiskColumns = (of: RiskListOf): ListColumn<RiskRow>[] => [riskColumn, nameColumn(of)];
+
+/* Its risk, opening how it's worked out. */
+const riskColumn: ListColumn<RiskRow> = { id: "risk", head: "Risk", term: "risk", width: 58, cell: (r) => <RiskLead row={r} /> };
+
+/* What it is, linked to its page, with its kind under it. */
+const nameColumn = (of: RiskListOf): ListColumn<RiskRow> => ({
+  id: "name",
+  head: of.one[0].toUpperCase() + of.one.slice(1),
+  cell: (r) => (
+    <Box component="span" sx={{ display: "flex", flexDirection: "column", minWidth: 0 }}>
+      <Tooltip title={r.tip}>
+        <Box component="a" href={r.href} sx={{ minWidth: 0 }}>
+          <Excerpt text={r.name} lines={1} />
+        </Box>
+      </Tooltip>
+      <KindLine row={r} />
+    </Box>
+  ),
+});
 
 /* The names of what a gap or decision is on, or their IDs where they aren't showing. */
 const onNames = (state: DocqetState, doc: Gap | Decision) =>
@@ -393,7 +386,6 @@ export function gapRows(state: DocqetState, gaps: Gap[]): RiskRow[] {
         impact: gap.impact,
         likelihood: gap.risk.likelihood,
         reach: gap.risk.reach,
-        level: on?.capability.stability ?? null,
         claim: on?.claim ?? false,
         kind: gap.kind,
         subjects: gap.on,
@@ -409,16 +401,14 @@ export function gapRows(state: DocqetState, gaps: Gap[]): RiskRow[] {
 
 /*
  * Open decisions as rows, riskiest first: a rated one scored where it
- * scores highest, as the server gave it, and one that isn't rated last, at
- * the level of the first capability it's on, if any. Each links to its own
- * page.
+ * scores highest, as the server gave it, and one that isn't rated last.
+ * Each links to its own page.
  */
 export function decisionRows(state: DocqetState, decisions: Decision[]): RiskRow[] {
   return decisions
     .map((d): RiskRow => {
       const rated = d.risk && d.impact && d.likelihood && d.reach ? d.risk : null;
       const on = rated?.on[0] ?? null;
-      const capability = onOf(d).flatMap(({ type, id }) => (type === "capability" ? (find(state.capabilities, id) ?? []) : []))[0];
       return {
         key: d.id,
         risk: rated,
@@ -428,7 +418,6 @@ export function decisionRows(state: DocqetState, decisions: Decision[]): RiskRow
         impact: (rated && d.impact) || "unrated",
         likelihood: (rated && d.likelihood) || "unrated",
         reach: (rated && d.reach) || "unrated",
-        level: on?.capability.stability ?? capability?.stability ?? null,
         claim: on?.claim ?? false,
         kind: d.kind,
         subjects: d.on,
@@ -442,8 +431,8 @@ export function decisionRows(state: DocqetState, decisions: Decision[]): RiskRow
     .sort(byRisk);
 }
 
-/* An open decision as a list item: its risk, its name, whether it breaks a claim, its question, and its kind and what it's on, less its group's and `here`. */
-export function decisionItem(state: DocqetState, here?: Doc) {
+/* An open decision as a list item: its risk, its name, whether it breaks a claim, its question, and its kind and, with `on`, what it's on, less its group's. */
+export function decisionItem(state: DocqetState, withOn = true) {
   return (r: RiskRow, at: RowContext): ListItem => {
     const on = r.subjects.filter((ref) => ref !== at.here);
     return {
@@ -455,10 +444,10 @@ export function decisionItem(state: DocqetState, here?: Doc) {
       meta: (
         <>
           {r.kind === "technical" ? "Technical" : "Product"}
-          {onShown(state, on, here).length ? (
+          {withOn && onShown(state, on).length ? (
             <>
               {" · on "}
-              <OnLinks state={state} on={on} here={here} quiet />
+              <OnLinks state={state} on={on} quiet />
             </>
           ) : null}
         </>

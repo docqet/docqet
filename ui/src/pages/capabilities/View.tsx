@@ -192,9 +192,9 @@ export function CapabilityPage({ capability, route, ...go }: DocPageProps & { ca
         ) : tab === STEPS_TAB ? (
           <StepsTab state={state} readiness={readiness} forRef={`capability:${capability.id}`} here={capability} />
         ) : tab === GAPS_TAB ? (
-          <GapsTab state={state} open={open} here={capability} />
+          <GapsTab state={state} open={open} />
         ) : tab === DECISIONS_TAB ? (
-          <DecisionsTab state={state} open={open} here={capability} />
+          <DecisionsTab state={state} open={open} />
         ) : (
           <ExposureTab state={state} readiness={readiness} exposure={capability.exposure} here={capability} own />
         )}

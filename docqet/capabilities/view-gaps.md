@@ -4,9 +4,9 @@ id: view-gaps
 name: View gaps
 description: >-
   Everyone sees every gap still open together, each with what it's on and
-  the risk it carries, and can search them, narrow them by any part of
-  that risk, order them by any of it, and group them by the area, feature,
-  initiative or persona they're for.
+  the risk it carries, and can search them, narrow them by its verdict,
+  impact, likelihood or reach, order them by any of those, and group them by
+  what they're on or the area, feature, initiative or persona they're for.
 stability: prototype
 within: feature:gaps
 included-in: [initiative:mvp]

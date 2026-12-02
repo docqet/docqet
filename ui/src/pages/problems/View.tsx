@@ -94,9 +94,9 @@ export function ProblemPage({ problem, route, ...go }: DocPageProps & { problem:
         ) : tab === STEPS_TAB ? (
           <StepsTab state={state} readiness={readiness} forRef={`problem:${problem.id}`} here={problem} />
         ) : tab === GAPS_TAB ? (
-          <GapsTab state={state} open={open} here={problem} />
+          <GapsTab state={state} open={open} />
         ) : tab === DECISIONS_TAB ? (
-          <DecisionsTab state={state} open={open} here={problem} />
+          <DecisionsTab state={state} open={open} />
         ) : (
           <ExposureTab state={state} readiness={readiness} exposure={problem.exposure} here={problem} />
         )}

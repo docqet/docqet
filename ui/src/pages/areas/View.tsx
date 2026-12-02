@@ -166,9 +166,9 @@ export function AreaPage({ area, route, ...go }: DocPageProps & { area: Area }) 
         ) : tab === STEPS_TAB ? (
           <StepsTab state={state} readiness={readiness} forRef={`area:${area.id}`} here={area} />
         ) : tab === GAPS_TAB ? (
-          <GapsTab state={state} open={open} here={area} />
+          <GapsTab state={state} open={open} />
         ) : tab === DECISIONS_TAB ? (
-          <DecisionsTab state={state} open={open} here={area} />
+          <DecisionsTab state={state} open={open} />
         ) : (
           <ExposureTab state={state} readiness={readiness} exposure={area.exposure} here={area} />
         )}

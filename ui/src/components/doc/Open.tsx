@@ -12,7 +12,7 @@ import {
 } from "../../state";
 import { someOf } from "../../model";
 import { LeftFigure } from "../risk/GapRows";
-import { RISK_FILTERS, decisionItem, decisionRows, gapOrders, gapRows, riskColumns, riskOrders } from "../risk/RiskList";
+import { TAB_RISK_FILTERS, TAB_RISK_ORDERS, decisionItem, decisionRows, gapRows, tabRiskColumns } from "../risk/RiskList";
 import { Listing } from "../list/Listing";
 import { Section, Stat, type TabDef } from "../shell/layout";
 import { Term } from "../term/Term";
@@ -75,12 +75,12 @@ export function openTabs(open: OpenHere): TabDef[] {
 
 const GAPS_OF = { one: "gap", many: "gaps", eyebrow: "What's at stake in this gap" };
 
-/* A page's Gaps tab: its gaps as the Gaps page shows them, a table to compare their risk, each scored where it scores highest. */
-export function GapsTab({ state, open, here }: { state: DocqetState; open: OpenHere; here?: Doc }) {
+/* A page's Gaps tab: its gaps, a table of each one's risk, scored where it scores highest, riskiest first. What each is on is the page's own, so it isn't repeated. */
+export function GapsTab({ state, open }: { state: DocqetState; open: OpenHere }) {
   return (
     <Section
       title={<Term id="gap">Gaps</Term>}
-      note="What's written down as missing, product or technical, riskiest first: what's at stake in leaving each open, and what it's on. Open a score to see how it's worked out."
+      note="What's written down as missing, product or technical, riskiest first. Open a score to see how it's worked out."
     >
       <Listing
         rows={gapRows(
@@ -92,17 +92,17 @@ export function GapsTab({ state, open, here }: { state: DocqetState; open: OpenH
         of={GAPS_OF}
         title={null}
         search={(r) => r.text}
-        filters={RISK_FILTERS}
-        orders={gapOrders(state)}
-        columns={riskColumns(state, GAPS_OF, here)}
+        filters={TAB_RISK_FILTERS}
+        orders={TAB_RISK_ORDERS}
+        columns={tabRiskColumns(GAPS_OF)}
         empty="No gaps written down."
       />
     </Section>
   );
 }
 
-/* A page's Decisions tab: its open decisions as the Decisions page shows them, a list to read each question, riskiest first. */
-export function DecisionsTab({ state, open, here }: { state: DocqetState; open: OpenHere; here?: Doc }) {
+/* A page's Decisions tab: its open decisions, a list to read each question, riskiest first, without what each is on. */
+export function DecisionsTab({ state, open }: { state: DocqetState; open: OpenHere }) {
   return (
     <Section
       title={<Term id="open-decision">Decisions</Term>}
@@ -115,9 +115,9 @@ export function DecisionsTab({ state, open, here }: { state: DocqetState; open: 
         of={{ one: "open decision", many: "open decisions" }}
         title={null}
         search={(r) => r.text}
-        filters={RISK_FILTERS}
-        orders={riskOrders(state)}
-        item={decisionItem(state, here)}
+        filters={TAB_RISK_FILTERS}
+        orders={TAB_RISK_ORDERS}
+        item={decisionItem(state, false)}
         leadWidth={58}
         empty="No open decisions written down."
       />

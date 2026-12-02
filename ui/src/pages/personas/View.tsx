@@ -127,9 +127,9 @@ export function PersonaPage({ persona, route, ...go }: DocPageProps & { persona:
         ) : tab === STEPS_TAB ? (
           <StepsTab state={state} readiness={readiness} forRef={`persona:${persona.id}`} here={persona} />
         ) : tab === GAPS_TAB ? (
-          <GapsTab state={state} open={open} here={persona} />
+          <GapsTab state={state} open={open} />
         ) : tab === DECISIONS_TAB ? (
-          <DecisionsTab state={state} open={open} here={persona} />
+          <DecisionsTab state={state} open={open} />
         ) : (
           <ExposureTab state={state} readiness={readiness} exposure={persona.exposure} here={persona} />
         )}

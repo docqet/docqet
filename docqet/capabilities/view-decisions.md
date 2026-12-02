@@ -15,5 +15,6 @@ uses: [concept:open-decision, concept:risk]
 
 They're the record of what's undecided, beside the choices already made,
 not something to do beside the gaps. Each can be searched for, narrowed by
-any part of the risk it carries, ordered by any of it, and grouped by the
-area, feature, initiative or persona it's for, as gaps can.
+the verdict, impact, likelihood or reach of the risk it carries, ordered by
+any of those, and grouped by what it's on or the area, feature, initiative
+or persona it's for, as gaps can.
