@@ -217,19 +217,18 @@ on: [capability:waitlist]
 question: Whoever asked first, or whoever's stay fits the free nights best?
 ```
 
-One question can be on several docs. In Exalynt's API,
-[`changing-shared-definitions.md`](../../examples/exalynt/api/docqet/decisions/changing-shared-definitions.md)
-is on all three capabilities that hold agreements:
+One question can be on several docs, such as one that both group bookings and
+cancellations wait on:
 
 ```yaml
 docqet: decision
-id: changing-shared-definitions
-name: Changing shared definitions
+id: cancelling-part-of-a-group
+name: Cancelling part of a group
 kind: product
-on: [capability:agreements, capability:client-agreements, capability:engineer-agreements]
+on: [capability:group-bookings, capability:cancellations]
 question: >-
-  When a shared definition changes, how does that reach agreement versions
-  that were already accepted?
+  When some of a group's rooms are cancelled, are the rest still held at the
+  group's rate?
 ```
 
 On [deployment](../../examples/hotel-bookings/docqet/mechanisms/deployment.md),

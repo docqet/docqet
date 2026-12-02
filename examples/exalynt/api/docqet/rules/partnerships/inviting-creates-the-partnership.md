@@ -1,8 +1,0 @@
----
-docqet: rule
-id: inviting-creates-the-partnership
-name: Inviting creates the partnership
----
-
-Exalynt enrolls partners by inviting them, and inviting creates the partnership
-at once.

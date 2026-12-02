@@ -1,9 +1,0 @@
----
-docqet: constraint
-id: agreements-set-pay
-name: What people earn is set by their agreements
-source: The Engineer and Partner Agreements
----
-
-Engineers and partners are paid under the Commercial Terms of the agreement
-each accepted, and nothing outside those terms earns anything.

@@ -97,10 +97,8 @@ Every finding also carries its doc's `file`, beyond what the format lists, so
 Each example's `state.json` is written by hand to show what indexing should
 produce. `docqet index --stdout` in an example, compared with that file field
 by field, checks the indexer by hand, as a Prototype is checked. Hotel
-Bookings matches exactly. The others differ only where the hand-written file
-is out of date, such as Hotel Billing's, written before initiatives, or where
-Exalynt UI's flags a mechanism's worked-out capabilities as unknown rather
-than the component that lists them.
+Bookings matches exactly. Hotel Billing differs only where its hand-written
+file is out of date, written before initiatives.
 
 `docqet index` without `--stdout` writes over an example's hand-written
 `state.json`, so compare with `--stdout`.

@@ -22,8 +22,8 @@ Hotel Bookings'
 [deployment](../../examples/hotel-bookings/docqet/mechanisms/deployment.md)
 is a mechanism: how a change gets from the main branch to the hotel's server,
 and back off it again. Every capability Hotel Bookings has built is shipped by
-it, so its gaps and the outcomes it meets are every one of theirs. Exalynt's
-authentication is another. Expect a handful per repository.
+it, so its gaps and the outcomes it meets are every one of theirs. Expect a
+handful per repository.
 
 It says how something works, not a convention or standard to follow. A
 mechanism is one thing in the code, built once and relied on everywhere.
@@ -52,9 +52,7 @@ says of them all:
   serves**, with `applies: product`: what every project in the product
   serves, worked out the same way. It's for something one project runs for
   all of them, such as authentication in an API gateway that every service
-  sits behind. Exalynt's
-  [authentication](../../examples/exalynt/api/docqet/mechanisms/authentication.md)
-  applies to its product, since every app's requests go through it.
+  sits behind.
 
 What it applies to is worked out, by the indexer for a project, and when
 projects are combined for a product, since no one repository can see the

@@ -28,7 +28,7 @@ is what we intend, and the other one is wrong. Start here, read the big picture,
 
 Examples come from [`examples/`](../../examples/), each laid out as its
 own repository root: a hotel's booking app and its billing service, two
-projects in one product, and Exalynt, a real product at full size. The
+projects in one product. The
 format's open decisions are decision docs on Docqet's own capabilities and
 areas, such as those on [intention docs](../capabilities/write-docs.md).
 

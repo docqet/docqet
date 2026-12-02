@@ -39,8 +39,7 @@ Hotel Billing.
 - **A project without one is its own.** A project whose `docqet.yaml` names
   no product is a product of one project, named after it.
 - **It isn't a repository either.** Its projects can be in one repository or
-  many: [Exalynt](../../examples/exalynt/)'s API and UI are two
-  projects in one repository, and Hotel's are in two.
+  many, as Hotel's are in two.
 - **It's declared by its projects, not on its own.** There's no product file:
   the product is every project that names its ID. Adding a project to a
   product, or moving one to another, changes only that project's

@@ -18,13 +18,11 @@ confused-with:
       words Docqet already uses for doc types, the rubric's kinds of software and finding kinds. An archetype is only ever a kind of component.
 ---
 
-Exalynt's API project says its components are an
-[HTTP API](../../examples/exalynt/api/docqet/archetypes/http-api.md), and
-its UI project that its components are a
-[web app](../../examples/exalynt/ui/docqet/archetypes/web-app.md). A
-capability served by components of both is built by an HTTP API and a web
-app; one served only by the web app has nothing behind it that other software,
-or an agent, can call.
+Docqet's own components are a [CLI](../archetypes/cli.md), a
+[service](../archetypes/service.md), a [web app](../archetypes/web-app.md)
+and a [library](../archetypes/library.md). A capability served by the server
+and the UI is built by a service and a web app; one served only by a web app
+has nothing behind it that other software, or an agent, can call.
 
 - **The project names its archetypes.** Docqet defines none, and expects
   nothing of any one: what a job or a library is, and what's expected of
@@ -45,18 +43,18 @@ or an agent, can call.
 An archetype is a doc whose `docqet` is `archetype`. Its frontmatter, in
 order, is `docqet`, `id`, `name` and `description`. Its body, optional, says
 what being one means here, such as what every one is expected to do.
-[`http-api.md`](../../examples/exalynt/api/docqet/archetypes/http-api.md):
+[`web-app.md`](../archetypes/web-app.md):
 
 ```markdown
 ---
 docqet: archetype
-id: http-api
-name: HTTP API
+id: web-app
+name: Web app
 description: >-
-  A service the apps and partners' software call over HTTPS, answering in
-  JSON, and holding the data behind every app.
+  Pages people use in a browser, served by the server and reading everything
+  through its API.
 ---
 
-What it serves can be relied on by software no person is watching, so a
-change to what it answers is a change to a contract.
+What it shows has to make sense to people who don't read code, in light and
+dark, on a phone as well as a desk.
 ```
