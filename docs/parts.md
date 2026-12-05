@@ -80,7 +80,7 @@ what serves the UI.
   with the results sent for each, and combines projects into one view of the
   product, showing contradictions between them. It offers an API for the UI,
   agents and other tools, and serves the UI. Each client gets a server of
-  their own, kept in SQLite. It has no sign-in yet, so a server holding a
+  their own, kept in SQLite or Turso. It has no sign-in yet, so a server holding a
   client's real projects must only be reachable by that client's people.
 - **As a local viewer**, with `docqet ui`, it serves the same UI over a
   repository's working tree, so anyone can see their branch the way the
@@ -107,7 +107,7 @@ lives, how the CLI and the server share it, and the API the UI reads.
 | Part                  | Today                                                                                                                                                                                                                                                                                                                                                                       |
 | --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Format                | A draft for review, defined by Docqet's concept docs, starting from the [Intent as code](../docqet/areas/intent-as-code.md) area, with example projects in [`examples/`](../examples/).                                                                                                                                                                                     |
-| `docqet`              | Sets up a project and installs the kit, indexes and checks it, answers what a change touches, shows and lists its docs and the rubric, and applies its states to the server, which keeps them in SQLite. The rest of the commands drafted in [`cmd/docqet/`](../cmd/docqet/) exist with their flags, and say they aren't built yet. The examples' `state.json` files are written by hand. |
+| `docqet`              | Sets up a project and installs the kit, indexes and checks it, answers what a change touches, shows and lists its docs and the rubric, and applies its states to the server, which keeps them in SQLite or Turso. The rest of the commands drafted in [`cmd/docqet/`](../cmd/docqet/) exist with their flags, and say they aren't built yet. The examples' `state.json` files are written by hand. |
 | UI                    | An early UI in TypeScript that reads only the server's API, and the code places are on straight from the repository. See [`ui/`](../ui/).                                                                                                                                                                                                                                                                                            |
 | Agent development kit | For any agent: an `AGENTS.md` block and a `docqet` skill, installed with `docqet kit`, and used to build Docqet itself. Every command it names is built, over the working tree, but none reads the rest of the product or the server yet. See [`kit/`](../kit/).                                                                                                 |
 

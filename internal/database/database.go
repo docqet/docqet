@@ -1,10 +1,11 @@
 // Package database opens the server's database and keeps its schema up to
-// date. Its migrations are in migrations/, a folder for each provider.
+// date. Its migrations are in migrations/, a folder for each dialect.
 package database
 
 import (
 	"context"
 	"database/sql"
+	"errors"
 	"fmt"
 	"net/url"
 	"os"
@@ -13,16 +14,53 @@ import (
 	_ "modernc.org/sqlite" // registers the "sqlite" driver
 )
 
-// SQLite is the provider the server keeps its data in by default, and the
-// only one so far: one file, so a server runs with nothing beside it.
-const SQLite = "sqlite"
+const (
+	// SQLite is the provider the server keeps its data in by default: one
+	// file, so a server runs with nothing beside it.
+	SQLite = "sqlite"
+	// Turso keeps the data in a Turso database instead, over the network, so
+	// the server keeps nothing on its own disk.
+	Turso = "turso"
+)
 
-// Open opens the database provider keeps at path. For SQLite, the only
-// provider so far, path is a file, created with its folder if it's missing.
-func Open(ctx context.Context, provider, path string) (*sql.DB, error) {
-	if provider != SQLite {
-		return nil, fmt.Errorf("database provider %q isn't supported: the only one is %s", provider, SQLite)
+// Config is the database to open: its provider, and where it is.
+type Config struct {
+	Provider string
+	// Path is SQLite's file, created with its folder if it's missing.
+	Path string
+	// URL is Turso's database, libsql://<host>, and AuthToken a token for it.
+	URL       string
+	AuthToken string
+}
+
+// Name is the database for logs and output: SQLite's path, or Turso's host.
+// It never holds the token.
+func (c Config) Name() string {
+	if c.Provider != Turso {
+		return c.Path
 	}
+	if u, err := url.Parse(c.URL); err == nil && u.Host != "" {
+		return u.Host
+	}
+	return "turso"
+}
+
+// Open opens the database c names.
+func Open(ctx context.Context, c Config) (*sql.DB, error) {
+	switch c.Provider {
+	case SQLite:
+		return openSQLite(ctx, c.Path)
+	case Turso:
+		if c.URL == "" || c.AuthToken == "" {
+			return nil, errors.New("the turso provider needs a database URL and an auth token: set DATABASE_URL and DATABASE_AUTH_TOKEN")
+		}
+		return openTurso(ctx, c.URL, c.AuthToken)
+	default:
+		return nil, fmt.Errorf("database provider %q isn't supported: use %s or %s", c.Provider, SQLite, Turso)
+	}
+}
+
+func openSQLite(ctx context.Context, path string) (*sql.DB, error) {
 	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
 		return nil, err
 	}

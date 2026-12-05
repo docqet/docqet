@@ -18,19 +18,25 @@ var migrations embed.FS
 // serve` needs --migrate.
 var ErrNotMigrated = errors.New("the database isn't migrated: run docqet migrate, or serve with --migrate")
 
-// provider is goose over SQLite's migrations, the only provider so far.
-func provider(db *sql.DB) (*goose.Provider, error) {
+// provider is goose over SQLite's migrations, in the dialect of the database
+// provider names. Turso's libSQL is SQLite's, so it runs the same files.
+func provider(db *sql.DB, name string) (*goose.Provider, error) {
 	sub, err := fs.Sub(migrations, "migrations/"+SQLite)
 	if err != nil {
 		return nil, err
 	}
-	return goose.NewProvider(goose.DialectSQLite3, db, sub)
+	dialect := goose.DialectSQLite3
+	if name == Turso {
+		dialect = goose.DialectTurso
+	}
+	return goose.NewProvider(dialect, db, sub)
 }
 
-// Migrate applies every migration not yet applied, and returns how many it
-// applied and the version the database is at after.
-func Migrate(ctx context.Context, db *sql.DB) (applied int, version int64, err error) {
-	p, err := provider(db)
+// Migrate applies every migration not yet applied to db, of the database
+// provider names, and returns how many it applied and the version the
+// database is at after.
+func Migrate(ctx context.Context, db *sql.DB, name string) (applied int, version int64, err error) {
+	p, err := provider(db, name)
 	if err != nil {
 		return 0, 0, err
 	}
@@ -42,9 +48,10 @@ func Migrate(ctx context.Context, db *sql.DB) (applied int, version int64, err e
 	return len(results), version, err
 }
 
-// CheckMigrated returns ErrNotMigrated when a migration hasn't been applied.
-func CheckMigrated(ctx context.Context, db *sql.DB) error {
-	p, err := provider(db)
+// CheckMigrated returns ErrNotMigrated when a migration hasn't been applied
+// to db, of the database provider names.
+func CheckMigrated(ctx context.Context, db *sql.DB, name string) error {
+	p, err := provider(db, name)
 	if err != nil {
 		return err
 	}

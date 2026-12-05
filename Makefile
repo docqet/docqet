@@ -1,4 +1,4 @@
-.PHONY: help install build up down nuke logs migrate run apply examples reload ui ui-build ui-lint fix fmt lint vet docs-lint check test
+.PHONY: help install build up down nuke logs migrate run apply examples reload ui ui-build ui-lint fix fmt lint vet docs-lint check test test-integration
 
 help: ## Show this help
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-20s\033[0m %s\n", $$1, $$2}'
@@ -113,3 +113,7 @@ check: fix fmt vet lint docs-lint ui-lint ## Everything to check before committi
 
 test: ## Run tests
 	go test ./...
+
+test-integration: ## Run integration tests, against compose.yml's libsql service
+	docker compose up -d --wait libsql
+	TEST_TURSO_URL=http://127.0.0.1:8091 go test -count=1 -tags integration ./...

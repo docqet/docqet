@@ -34,5 +34,24 @@ services:
       start_period: 30s
       start_interval: 2s
 
+  # A libSQL server, Turso's, for the turso provider's integration test
+  # (`make test-integration`). Its profile keeps `docker compose up` from
+  # starting it; naming it, as `docker compose up -d --wait libsql` does,
+  # starts it anyway. It checks no token and keeps nothing between runs.
+  libsql:
+    image: ghcr.io/tursodatabase/libsql-server:v0.24.33
+    profiles: [test]
+    # 8091, beside the app's 8090 in compose.override.example.yml.
+    ports:
+      - "127.0.0.1:8091:8080"
+    healthcheck:
+      # The image has no curl or wget, so bash's /dev/tcp checks it listens.
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/8080"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+      start_interval: 1s
+
 volumes:
   docqet-data:

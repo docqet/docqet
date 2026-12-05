@@ -4,7 +4,7 @@ id: server
 name: Server
 description: >-
   `docqet serve`: the API that takes and hands back applied states, kept in
-  SQLite.
+  SQLite or Turso.
 is: archetype:service
 serves:
   - capability:apply-states

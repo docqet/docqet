@@ -19,7 +19,7 @@ func databaseFlags() []cli.Flag {
 	return []cli.Flag{
 		&cli.StringFlag{
 			Name:    "database-provider",
-			Usage:   "the `PROVIDER` the server keeps its database in: sqlite, the only one so far",
+			Usage:   "the `PROVIDER` the server keeps its database in: sqlite or turso",
 			Value:   database.SQLite,
 			Sources: cli.EnvVars("DATABASE_PROVIDER"),
 		},
@@ -29,6 +29,26 @@ func databaseFlags() []cli.Flag {
 			Value:   defaultDatabase,
 			Sources: cli.EnvVars("DATABASE_PATH"),
 		},
+		&cli.StringFlag{
+			Name:    "database-url",
+			Usage:   "the `URL` of the server's Turso database, libsql://<host>",
+			Sources: cli.EnvVars("DATABASE_URL"),
+		},
+		&cli.StringFlag{
+			Name:    "database-auth-token",
+			Usage:   "a `TOKEN` for the server's Turso database: set DATABASE_AUTH_TOKEN rather than pass it here",
+			Sources: cli.EnvVars("DATABASE_AUTH_TOKEN"),
+		},
+	}
+}
+
+// databaseConfig is the database databaseFlags name.
+func databaseConfig(cmd *cli.Command) database.Config {
+	return database.Config{
+		Provider:  cmd.String("database-provider"),
+		Path:      cmd.String("database"),
+		URL:       cmd.String("database-url"),
+		AuthToken: cmd.String("database-auth-token"),
 	}
 }
 
@@ -43,21 +63,21 @@ func MigrateCommand() *cli.Command {
 		ArgValidator: maxArgs(0),
 		Flags:        databaseFlags(),
 		Action: func(ctx context.Context, cmd *cli.Command) error {
-			path := cmd.String("database")
-			db, err := database.Open(ctx, cmd.String("database-provider"), path)
+			c := databaseConfig(cmd)
+			db, err := database.Open(ctx, c)
 			if err != nil {
 				return err
 			}
 			defer func() { _ = db.Close() }()
-			applied, version, err := database.Migrate(ctx, db)
+			applied, version, err := database.Migrate(ctx, db, c.Provider)
 			if err != nil {
 				return err
 			}
 			if cmd.Bool("json") {
-				writeJSON(cmd.Root().Writer, map[string]any{"database": path, "applied": applied, "version": version})
+				writeJSON(cmd.Root().Writer, map[string]any{"database": c.Name(), "applied": applied, "version": version})
 				return nil
 			}
-			_, _ = fmt.Fprintf(cmd.Root().Writer, "%s is at version %d (%d migrations applied now).\n", path, version, applied)
+			_, _ = fmt.Fprintf(cmd.Root().Writer, "%s is at version %d (%d migrations applied now).\n", c.Name(), version, applied)
 			return nil
 		},
 	}

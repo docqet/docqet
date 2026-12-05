@@ -1,9 +1,10 @@
 # Storage
 
-_How the server keeps what it's sent: repositories, SQLite, and keeping states
-small. Part of [how `docqet` is built](README.md)._
+_How the server keeps what it's sent: repositories, SQLite and Turso, and
+keeping states small. Part of [how `docqet` is built](README.md)._
 
-The server keeps what it's sent in SQLite, behind repositories. The state
+The server keeps what it's sent in SQLite, or in Turso, which is SQLite over
+the network, behind repositories. The state
 repository is built, storing each distinct state once by its hash. The results
 repository is still to come.
 
@@ -71,9 +72,10 @@ placeholders, named for now by what they hold (see
 
 ## SQLite
 
-- **SQLite is the default provider, and the only one so far.**
-  `DATABASE_PROVIDER` (`--database-provider`) names it, defaulting to
-  `sqlite`, and `serve` and `migrate` refuse any other value.
+- **SQLite is the default provider.** `DATABASE_PROVIDER`
+  (`--database-provider`) names it, defaulting to `sqlite`. The other is
+  `turso` (see [Turso](#turso)), and `serve` and `migrate` refuse any other
+  value.
 - **The driver is `modernc.org/sqlite`**, which is pure Go, so the image still
   builds with `CGO_ENABLED=0`.
 - **`internal/database` opens it and keeps its schema up to date.** Its goose
@@ -90,6 +92,26 @@ placeholders, named for now by what they hold (see
 - **Paginating in SQL uses `turn`'s store adapter.** It has no SQLite dialect,
   so if neither of its dialects renders SQLite's keyset queries correctly, we
   write one, as its `Dialect` interface allows.
+
+## Turso
+
+- **Turso is SQLite over the network**, so the server keeps nothing on its
+  own disk and needs no volume. `DATABASE_PROVIDER=turso`, with the database
+  in `DATABASE_URL` (`libsql://<host>`) and a token for it in
+  `DATABASE_AUTH_TOKEN`. Logs and `migrate` name its host, never the token.
+- **The driver is `libsql-client-go`**, Turso's pure-Go one, over HTTP, so the
+  image still builds with `CGO_ENABLED=0`. Turso marks it deprecated in favour
+  of `go-libsql`, which needs cgo and whose bundled libraries current Go
+  refuses to link until
+  [tursodatabase/go-libsql#93](https://github.com/tursodatabase/go-libsql/issues/93)
+  is fixed. Moving to it then is
+  [a gap](../../docqet/gaps/turso-deprecated-driver.md).
+- **It runs SQLite's migrations and repositories.** libSQL is SQLite's
+  dialect, so goose runs `migrations/sqlite/` in its `turso` dialect, and
+  the server uses `repositories/sqlite` unchanged. libSQL's server enforces
+  foreign keys itself, so it needs no pragma.
+- **Its integration test** runs against `compose.yml`'s `libsql` service,
+  with `make test-integration`.
 
 ## Keeping states small
 

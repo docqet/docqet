@@ -61,9 +61,10 @@ func ServeCommand() *cli.Command {
 		}, databaseFlags()...),
 		Action: func(ctx context.Context, cmd *cli.Command) error {
 			logger := logs.New(os.Stderr, cmd.String("log-level"), cmd.String("log-format"))
-			logger.InfoContext(ctx, "starting docqet server", "version", cmd.Root().Version, "database_provider", cmd.String("database-provider"), "database", cmd.String("database"))
+			c := databaseConfig(cmd)
+			logger.InfoContext(ctx, "starting docqet server", "version", cmd.Root().Version, "database_provider", c.Provider, "database", c.Name())
 
-			db, err := database.Open(ctx, cmd.String("database-provider"), cmd.String("database"))
+			db, err := database.Open(ctx, c)
 			if err != nil {
 				return err
 			}
@@ -72,16 +73,16 @@ func ServeCommand() *cli.Command {
 			// them here, for a local run. Otherwise a database behind this
 			// version refuses to serve.
 			if cmd.Bool("migrate") {
-				applied, version, err := database.Migrate(ctx, db)
+				applied, version, err := database.Migrate(ctx, db, c.Provider)
 				if err != nil {
 					return err
 				}
 				logger.InfoContext(ctx, "migrated database", "applied", applied, "version", version)
-			} else if err := database.CheckMigrated(ctx, db); err != nil {
+			} else if err := database.CheckMigrated(ctx, db, c.Provider); err != nil {
 				return err
 			}
 
-			handler, err := router(logger, nil, db, nil)
+			handler, err := router(logger, nil, db, c.Provider, nil)
 			if err != nil {
 				return err
 			}
@@ -92,11 +93,11 @@ func ServeCommand() *cli.Command {
 
 // router builds the handler `serve` and `ui` serve: the API under /api/v1, its
 // docs under /docs, and the UI under everything else, which reads only the
-// API. With db, the server's database, the API takes and serves applied
-// states, and its resources are each project's latest. Without it, they're
-// the states source returns. With files, for `docqet ui` alone, the API also
+// API. With db, the server's database of the database provider names, the
+// API takes and serves applied states, and its resources are each project's
+// latest. Without it, they're the states source returns. With files, for `docqet ui` alone, the API also
 // hands the UI the files places are in, from the working tree.
-func router(logger *slog.Logger, source services.StateSource, db *sql.DB, files *httphandlers.SourceHandler) (http.Handler, error) {
+func router(logger *slog.Logger, source services.StateSource, db *sql.DB, provider string, files *httphandlers.SourceHandler) (http.Handler, error) {
 	uiHandler, err := httphandlers.NewUIHandler()
 	if err != nil {
 		return nil, err
@@ -112,7 +113,7 @@ func router(logger *slog.Logger, source services.StateSource, db *sql.DB, files 
 	health.AddServer("http", func(context.Context) error { return nil })
 	var projects *httphandlers.ProjectsHandler
 	if db != nil {
-		health.AddDependency("database", "sqlite", db.PingContext)
+		health.AddDependency("database", provider, db.PingContext)
 		stateService := services.NewStateService(sqlite.NewStateRepository(db), sqlite.NewUnitOfWork(db))
 		projects = httphandlers.NewProjectsHandler(logger, stateService)
 		source = latestStates(stateService)

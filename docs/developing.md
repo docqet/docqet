@@ -67,17 +67,23 @@ make reload     # then open http://localhost:8090, and run it again after each c
 
 `docqet serve` and `docqet migrate` read these, each also a flag:
 
-| Variable            | Flag                  | Default          | What it does                                                   |
-| ------------------- | --------------------- | ---------------- | -------------------------------------------------------------- |
-| `PORT`              | `--port`              | `8080`           | The port `serve` listens on                                    |
-| `LOG_LEVEL`         | `--log-level`         | `info`           | The lowest level logged: debug, info, warn, error              |
-| `LOG_FORMAT`        | `--log-format`        | `json`           | `json` for log pipelines, `text` for reading                   |
-| `DATABASE_PROVIDER` | `--database-provider` | `sqlite`         | Where the server keeps its data: `sqlite`, the only one so far |
-| `DATABASE_PATH`     | `--database`          | `data/docqet.db` | The server's SQLite database                                   |
-| `MIGRATE`           | `--migrate`           | `false`          | `serve` migrates the database before it starts                 |
+| Variable              | Flag                    | Default          | What it does                                                |
+| --------------------- | ----------------------- | ---------------- | ----------------------------------------------------------- |
+| `PORT`                | `--port`                | `8080`           | The port `serve` listens on                                 |
+| `LOG_LEVEL`           | `--log-level`           | `info`           | The lowest level logged: debug, info, warn, error           |
+| `LOG_FORMAT`          | `--log-format`          | `json`           | `json` for log pipelines, `text` for reading                |
+| `DATABASE_PROVIDER`   | `--database-provider`   | `sqlite`         | Where the server keeps its data: `sqlite` or `turso`        |
+| `DATABASE_PATH`       | `--database`            | `data/docqet.db` | The server's SQLite database                                |
+| `DATABASE_URL`        | `--database-url`        |                  | The server's Turso database, `libsql://<host>`              |
+| `DATABASE_AUTH_TOKEN` | `--database-auth-token` |                  | A token for the Turso database                              |
+| `MIGRATE`             | `--migrate`             | `false`          | `serve` migrates the database before it starts              |
 
 `docqet apply` sends to the server in the project's `docqet.yaml`, as
 `server:`, or in `DOCQET_SERVER`, which wins.
 
 `go build` embeds the UI from `ui/dist`, so run `make ui-build` first to
 serve the real UI. Docker always builds it.
+
+`make test-integration` runs the integration tests: it starts
+`compose.yml`'s `libsql` service, a local Turso server, and runs
+`go test -tags integration ./...` against it.

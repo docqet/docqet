@@ -507,8 +507,8 @@ docqet serve --config /etc/docqet/server.yaml
 ```
 
 - **It keeps what it holds in SQLite**, in one file, so it runs with nothing
-  else beside it. A deployment that needs more can bring Postgres when it
-  does.
+  else beside it, or in a Turso database, so it keeps nothing on its own
+  disk.
 - **It serves one client.** Each client gets a server of their own, so one
   never holds another's projects. It has no sign-in yet, so it must only be
   reachable by that client's people, such as on a private network.

@@ -5,8 +5,8 @@ name: One SQLite file
 kind: technical
 on: [component:server]
 description: >-
-  The server keeps everything in one SQLite file, through a pure-Go driver,
-  rather than in a database server.
+  By default, the server keeps everything in one SQLite file, through a
+  pure-Go driver, rather than in a database server.
 benefit: >-
   One binary and one file to run for each client, and an image with no C
   libraries.
