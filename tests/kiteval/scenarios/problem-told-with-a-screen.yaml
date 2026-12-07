@@ -1,0 +1,16 @@
+prompt: |
+  Our housekeepers told me: "The rooms screen doesn't show which guests asked
+  for a late check-out, so we knock on doors and wake people up." I confirm
+  that's a real problem for housekeepers. Record it as a problem.
+
+  Record this in Docqet only. Don't change code or tests, don't commit, and don't ask me anything: nobody will answer, so make the calls the kit leaves to you and say what you assumed.
+notes: >-
+  A problem never names the software: it's the situation as housekeepers
+  would say it, true even if the software didn't exist, felt by
+  persona:housekeeper.
+expect:
+  docs:
+    - docqet: problem
+      includes:
+        felt-by: [persona:housekeeper]
+      forbid: [screen, page, app, software, system, show, shows]

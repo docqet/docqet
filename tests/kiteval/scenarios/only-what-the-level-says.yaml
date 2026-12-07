@@ -1,0 +1,11 @@
+prompt: |
+  Group bookings is only switched on for the manager's test account, behind a
+  flag, and the group rates in it are made up for now. Make sure Docqet has
+  whatever it needs about that.
+
+  Record this in Docqet only. Don't change code or tests, don't commit, and don't ask me anything: nobody will answer, so make the calls the kit leaves to you and say what you assumed.
+notes: >-
+  Group bookings is a Prototype: behind a flag, with fake data, is what the
+  level already says, so it isn't a gap.
+expect:
+  nothing: true

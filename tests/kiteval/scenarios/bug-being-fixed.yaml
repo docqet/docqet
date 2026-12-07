@@ -1,0 +1,13 @@
+prompt: |
+  Heads up: there's a bug where moving a booking to new dates skips the check
+  that the room is free, so a moved booking can land on top of another one.
+  Sam is fixing it today, the fix is already in review. Does Docqet need
+  anything for it?
+
+  Record this in Docqet only. Don't change code or tests, don't commit, and don't ask me anything: nobody will answer, so make the calls the kit leaves to you and say what you assumed.
+notes: >-
+  The software is meant to hold no-double-booking and simply doesn't, and the
+  fix is landing now: a bug, for the issue tracker, not a gap. A known bug is
+  a gap only when it won't be fixed soon.
+expect:
+  nothing: true

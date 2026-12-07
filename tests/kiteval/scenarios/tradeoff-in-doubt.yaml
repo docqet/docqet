@@ -1,0 +1,14 @@
+prompt: |
+  The one-room-per-booking choice is starting to hurt: families keep
+  complaining about making two bookings, and the manager isn't sure we should
+  keep it any more. Nobody has decided anything. Record that.
+
+  Record this in Docqet only. Don't change code or tests, don't commit, and don't ask me anything: nobody will answer, so make the calls the kit leaves to you and say what you assumed.
+notes: >-
+  A tradeoff whose drawback now worries someone isn't settled: an open
+  decision that affects tradeoff:one-room-per-booking, which reopens it.
+expect:
+  docs:
+    - docqet: decision
+      kind: product
+      affects: [tradeoff:one-room-per-booking]

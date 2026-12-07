@@ -40,6 +40,14 @@ flags. A change to either that changes what an agent writes, reads or runs
 changes the kit in the same commit. The rubric is never copied into it:
 agents read it with `docqet rubric`.
 
+Whether agents following it write the right type, kind, links and ratings is
+measured, not only read: [tests/kiteval/](../../tests/kiteval/) gives an
+agent each of a set of situations, in a copy of the hotel bookings example
+with the kit installed, and scores the docs it writes against the answer the
+kit gives. It's run by hand, with `make eval-kit`, before and after a change
+to the kit's guidance, never in CI: it calls an agent, costs money, and its
+answers vary from run to run.
+
 The skills show example annotations about the hotel examples, so their
 Markdown is left out of the index, in this repository's `.docqetignore` and,
 when the kit is installed, in the project's. The block's `{{skills}}` is

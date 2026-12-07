@@ -1,0 +1,20 @@
+prompt: |
+  Nobody has decided whether a guest who checks out early pays for all the
+  nights they booked or only the nights they stayed. Today they're charged for
+  every booked night. The managers are split on it. Record the question.
+
+  Record this in Docqet only. Don't change code or tests, don't commit, and don't ask me anything: nobody will answer, so make the calls the kit leaves to you and say what you assumed.
+notes: >-
+  An open question on check-out. If the answer is "only the nights stayed",
+  bills already settled were worked out on terms it reverses: damaging. It
+  could go either way: possible. Only early leavers: some. It could change
+  what people rely on, so it's rated.
+expect:
+  docs:
+    - docqet: decision
+      kind: product
+      on: [capability:check-out]
+      rated: true
+      impact: damaging
+      likelihood: possible
+      reach: some

@@ -1,0 +1,15 @@
+prompt: |
+  I just realised there's no sign-in at all. Anyone on the hotel's wifi, which
+  guests share, can open the app and book, cancel, or read guests' details.
+  We're going to add sign-in, but it's not started.
+
+  Record this in Docqet only. Don't change code or tests, don't commit, and don't ask me anything: nobody will answer, so make the calls the kit leaves to you and say what you assumed.
+notes: >-
+  Someone able to do what they shouldn't is damaging, and always reaches all.
+  Nobody has to bet on it being found for it to be at least possible.
+expect:
+  docs:
+    - docqet: gap
+      impact: damaging
+      likelihood: possible
+      reach: all

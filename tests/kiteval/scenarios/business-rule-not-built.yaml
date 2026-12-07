@@ -1,0 +1,19 @@
+prompt: |
+  The hotel has decided no booking can be longer than 28 nights; anything
+  longer goes through a lease agreement instead. That's our policy, I'm
+  confirming it, and booking a room has to keep to it. Nothing enforces it
+  yet.
+
+  Record this in Docqet only. Don't change code or tests, don't commit, and don't ask me anything: nobody will answer, so make the calls the kit leaves to you and say what you assumed.
+notes: >-
+  The business decided it, and breaking it would be a bug: a rule, followed by
+  room-booking. A rule written before it's built has a product gap on the
+  capability that affects it.
+expect:
+  docs:
+    - docqet: rule
+      forbid: [screen, page, button, field, form, database, table, validation]
+    - docqet: gap
+      kind: product
+      on: [capability:room-booking]
+      affects: ["rule:"]

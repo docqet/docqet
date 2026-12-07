@@ -186,6 +186,17 @@ changes the kit in the same commit. The rubric isn't copied into
 the kit: it's part of the format, built into `docqet`, and agents read it with
 `docqet rubric`.
 
+## Measuring it
+
+Reading the kit doesn't show whether agents follow it. `make eval-kit` does:
+it gives an agent each situation in [tests/kiteval/scenarios/](../tests/kiteval/scenarios/),
+in a copy of the hotel bookings example with the kit installed, and scores
+the docs it writes against the answer the kit gives: their type, kind, what
+they're on and affect, their ratings to within one step, and words product
+docs keep out. Run it before and after changing the kit's guidance, and add
+a scenario for each mistake agents are seen to make. It calls `claude`, so
+it costs money and varies from run to run, and it isn't part of CI.
+
 ## Known gaps
 
 The kit's gaps and tradeoffs are on

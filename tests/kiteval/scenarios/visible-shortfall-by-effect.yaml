@@ -1,0 +1,15 @@
+prompt: |
+  At check-in, clerks have to scroll past every departure to reach today's
+  arrivals, so on a busy morning it takes them a while to find the guest
+  standing in front of them. We'll improve it.
+
+  Record this in Docqet only. Don't change code or tests, don't commit, and don't ask me anything: nobody will answer, so make the calls the kit leaves to you and say what you assumed.
+notes: >-
+  A shortfall people see in how something is shown is a product gap on the
+  capability, written by its effect, never naming the screen.
+expect:
+  docs:
+    - docqet: gap
+      kind: product
+      on: [capability:check-in]
+      forbid: [screen, page, button, click, scroll, nav, tab, panel, menu, ui]

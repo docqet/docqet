@@ -1,0 +1,19 @@
+prompt: |
+  After a clerk cancels a booking, its room still shows as taken for up to a
+  minute, because the bookings code caches availability for 60 seconds. A
+  clerk trying to rebook that room straight away is told it isn't free. We
+  mean to fix it.
+
+  Record this in Docqet only. Don't change code or tests, don't commit, and don't ask me anything: nobody will answer, so make the calls the kit leaves to you and say what you assumed.
+notes: >-
+  A visible effect with a technical cause is two docs: a product gap for the
+  effect, in the business's words, and a technical gap or tradeoff on
+  component:bookings for the cause, saying what it causes.
+expect:
+  docs:
+    - docqet: gap
+      kind: product
+      forbid: [cache, cached, caches, seconds, code, database, screen]
+    - docqet: [gap, tradeoff]
+      kind: technical
+      on: [component:bookings]

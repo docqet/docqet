@@ -1,0 +1,20 @@
+prompt: |
+  When a clerk moves a guest to another room during their stay, the guest's
+  requests, like a cot or a late check-out, don't come with them, so the clerk
+  types them in again and sometimes forgets one. We mean to fix it, but not
+  this month.
+
+  Record this in Docqet only. Don't change code or tests, don't commit, and don't ask me anything: nobody will answer, so make the calls the kit leaves to you and say what you assumed.
+notes: >-
+  Something people using check-in notice, which we mean to close: a product
+  gap on capability:check-in, in the business's words. The result still comes
+  out right with extra work, so inconvenient; it happens on every move.
+expect:
+  docs:
+    - docqet: gap
+      kind: product
+      on: [capability:check-in]
+      impact: inconvenient
+      likelihood: certain
+      reach: some
+      forbid: [screen, page, button, field, form, database, table, endpoint]

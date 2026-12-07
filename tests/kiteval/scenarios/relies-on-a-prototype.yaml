@@ -1,0 +1,15 @@
+prompt: |
+  Checking a guest in now relies on marking rooms clean to know which rooms
+  are ready to give out, and marking rooms clean is still a prototype. Record
+  whatever Docqet needs for that.
+
+  Record this in Docqet only. Don't change code or tests, don't commit, and don't ask me anything: nobody will answer, so make the calls the kit leaves to you and say what you assumed.
+notes: >-
+  Check-in is Beta and relies on a Prototype: from Alpha that's one product
+  gap on check-in that affects outcome:security/alpha/stable-dependencies.
+expect:
+  docs:
+    - docqet: gap
+      kind: product
+      on: [capability:check-in]
+      affects: [outcome:security/alpha/stable-dependencies]

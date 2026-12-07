@@ -1,0 +1,16 @@
+prompt: |
+  Writing every schema change across two releases, so migrations can run
+  while the old release is still serving, is slowing us down. We haven't
+  decided whether to keep doing that or stop the app for a minute on releases
+  that change the schema. Record the question.
+
+  Record this in Docqet only. Don't change code or tests, don't commit, and don't ask me anything: nobody will answer, so make the calls the kit leaves to you and say what you assumed.
+notes: >-
+  A question about how it's built, on mechanism:deployment, which reopens the
+  existing tradeoff migrations-before-start: it affects that tradeoff.
+expect:
+  docs:
+    - docqet: decision
+      kind: technical
+      on: [mechanism:deployment]
+      affects: [tradeoff:migrations-before-start]

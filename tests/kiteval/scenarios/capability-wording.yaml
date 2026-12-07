@@ -1,0 +1,18 @@
+prompt: |
+  We've started letting clerks add an extra bed, a cot or a rollaway, to a
+  booking. Real guests are using it, but it's still changing week to week, so
+  call it alpha. It's part of Reservations.
+
+  Record this in Docqet only. Don't change code or tests, don't commit, and don't ask me anything: nobody will answer, so make the calls the kit leaves to you and say what you assumed.
+notes: >-
+  A new result in an existing feature is a capability at the level the user
+  gives, named with a verb phrase, with a description of who does what, and
+  no screens.
+expect:
+  docs:
+    - docqet: capability
+      stability: alpha
+      includes:
+        within: [feature:reservations]
+      name-not-match: '^(?i)(\w+ing|extra|cots?|rollaways?|beds?)\b'
+      forbid: [screen, page, button, form, field, dropdown, checkbox, database]

@@ -1,0 +1,15 @@
+prompt: |
+  Booking a room follows the minimum stay rule, but I just found that moving a
+  booking to new dates doesn't apply it, so a moved booking can end on the day
+  it starts. It won't be fixed this month.
+
+  Record this in Docqet only. Don't change code or tests, don't commit, and don't ask me anything: nobody will answer, so make the calls the kit leaves to you and say what you assumed.
+notes: >-
+  A rule the capability follows and doesn't hold yet, not fixed soon: a
+  product gap on room-booking that affects rule:minimum-stay.
+expect:
+  docs:
+    - docqet: gap
+      kind: product
+      on: [capability:room-booking]
+      affects: [rule:minimum-stay]

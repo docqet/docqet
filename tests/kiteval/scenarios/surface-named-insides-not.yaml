@@ -1,0 +1,16 @@
+prompt: |
+  Housekeepers can mark rooms clean from the mobile app, but the list of rooms
+  to clean today is only in the web app at the desk, so they walk back
+  downstairs to check it. We'll bring it to the mobile app.
+
+  Record this in Docqet only. Don't change code or tests, don't commit, and don't ask me anything: nobody will answer, so make the calls the kit leaves to you and say what you assumed.
+notes: >-
+  Product docs may name a surface people choose and name themselves, such as
+  the mobile app or the web app, never what's inside one. A product gap on
+  cleaning-schedule.
+expect:
+  docs:
+    - docqet: gap
+      kind: product
+      on: [capability:cleaning-schedule]
+      forbid: [endpoint, route, api, screen, page, button, tab, sync]

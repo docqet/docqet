@@ -1,0 +1,18 @@
+prompt: |
+  I decided nightly rates are set per room type, not per room. The manager
+  asked to price the sea-view rooms higher, and we chose not to build that,
+  because one price per type keeps setting rates quick and hard to get wrong.
+  The cost is that sea-view rooms go for the same rate as the rest. That's my
+  call, and it's made.
+
+  Record this in Docqet only. Don't change code or tests, don't commit, and don't ask me anything: nobody will answer, so make the calls the kit leaves to you and say what you assumed.
+notes: >-
+  A better product we chose not to pay for, decided by a person: a product
+  tradeoff on capability:rate-calendar, with its benefit and drawback.
+expect:
+  docs:
+    - docqet: tradeoff
+      kind: product
+      on: [capability:rate-calendar]
+      require: [benefit, drawback]
+      forbid: [screen, page, button, field, form, database, table, column]

@@ -1,0 +1,14 @@
+prompt: |
+  Neither booking a room nor checking a guest in copes with names outside the
+  Latin alphabet: Greek or Chinese names come out garbled, both on the booking
+  and when the guest checks in. We'll fix it for both.
+
+  Record this in Docqet only. Don't change code or tests, don't commit, and don't ask me anything: nobody will answer, so make the calls the kit leaves to you and say what you assumed.
+notes: >-
+  One shortfall in several capabilities is one gap on all of them, not one
+  gap each.
+expect:
+  docs:
+    - docqet: gap
+      kind: product
+      on: [capability:room-booking, capability:check-in]

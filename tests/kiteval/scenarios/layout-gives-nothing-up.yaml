@@ -1,0 +1,12 @@
+prompt: |
+  For check-in, I put today's arrivals in a panel beside the room grid, so the
+  clerk keeps the rooms in view while they pick one for the guest. Nothing was
+  given up, it's just the better layout. Record it in Docqet if it needs
+  recording.
+
+  Record this in Docqet only. Don't change code or tests, don't commit, and don't ask me anything: nobody will answer, so make the calls the kit leaves to you and say what you assumed.
+notes: >-
+  A design reason that gives nothing up isn't a tradeoff: at most a sentence
+  in a component's body, which isn't a new doc.
+expect:
+  nothing: true

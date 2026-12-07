@@ -1,0 +1,17 @@
+prompt: |
+  You built src/booking/availability.ts. You chose to have assertRoomFree take
+  every booking for the room and check overlaps in TypeScript, rather than ask
+  the database about each stay, because it keeps the check testable without a
+  database. The drawback is it gets slower for a room with years of bookings.
+  Record that choice.
+
+  Record this in Docqet only. Don't change code or tests, don't commit, and don't ask me anything: nobody will answer, so make the calls the kit leaves to you and say what you assumed.
+notes: >-
+  A choice in how it's built that gives something up, which the agent made:
+  a technical tradeoff on component:bookings, with benefit and drawback.
+expect:
+  docs:
+    - docqet: tradeoff
+      kind: technical
+      on: [component:bookings]
+      require: [benefit, drawback]

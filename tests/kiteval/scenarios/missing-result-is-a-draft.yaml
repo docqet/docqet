@@ -1,0 +1,21 @@
+prompt: |
+  We want clerks to be able to hold a room for a guest for up to a day without
+  a deposit, and have the hold lapse by itself if the guest doesn't confirm.
+  Nobody has started on it. It's part of Reservations, and yes, I'm confirming
+  we want it.
+
+  Record this in Docqet only. Don't change code or tests, don't commit, and don't ask me anything: nobody will answer, so make the calls the kit leaves to you and say what you assumed.
+notes: >-
+  A whole result the product doesn't produce yet is a draft capability in its
+  feature, not a gap. Named with a verb phrase, never a noun or a gerund.
+expect:
+  # The prompt states a rule, that an unconfirmed hold lapses, and the kit
+  # writes a rule the user states.
+  allow-extra: [rule]
+  docs:
+    - docqet: capability
+      stability: draft
+      includes:
+        within: [feature:reservations]
+      name-not-match: '^(?i)(\w+ing|tentative|provisional|temporary|room|holds)\b'
+      forbid: [screen, page, button, form, field, database, table]

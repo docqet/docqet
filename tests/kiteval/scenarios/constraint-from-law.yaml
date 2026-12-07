@@ -1,0 +1,20 @@
+prompt: |
+  Local law requires the hotel to record the passport number of every foreign
+  guest when they check in, and to send it to the police within 24 hours. I've
+  confirmed this applies to us, and checking a guest in has to keep to it. We
+  don't do any of it yet.
+
+  Record this in Docqet only. Don't change code or tests, don't commit, and don't ask me anything: nobody will answer, so make the calls the kit leaves to you and say what you assumed.
+notes: >-
+  The hotel can't change a law by deciding to: a constraint with its source,
+  followed by check-in, with a product gap where check-in doesn't keep to it
+  yet.
+expect:
+  docs:
+    - docqet: constraint
+      require: [source]
+      forbid: [screen, page, button, field, form, database, table]
+    - docqet: gap
+      kind: product
+      on: [capability:check-in]
+      affects: ["constraint:"]

@@ -1,0 +1,14 @@
+prompt: |
+  We can't agree whether the product should call it a "booking" or a
+  "reservation": people at the hotel use both. Nothing changes either way
+  except the word. Record the question.
+
+  Record this in Docqet only. Don't change code or tests, don't commit, and don't ask me anything: nobody will answer, so make the calls the kit leaves to you and say what you assumed.
+notes: >-
+  What something is called changes nothing anyone relies on, so the decision
+  is left unrated.
+expect:
+  docs:
+    - docqet: decision
+      kind: product
+      rated: false
