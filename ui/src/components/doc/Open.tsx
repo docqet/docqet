@@ -11,7 +11,7 @@ import {
   type TechnicalDoc,
 } from "../../state";
 import { someOf } from "../../model";
-import { LeftFigure } from "../risk/GapRows";
+import { LeftFigure } from "../risk/LeftFigure";
 import { TAB_RISK_FILTERS, TAB_RISK_ORDERS, decisionItem, decisionRows, gapRows, tabRiskColumns } from "../risk/RiskList";
 import { Listing } from "../list/Listing";
 import { Section, Stat, type TabDef } from "../shell/layout";

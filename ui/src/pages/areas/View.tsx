@@ -1,16 +1,11 @@
 // docqet:implements capability:view-problems-at-a-glance
-import Box from "@mui/material/Box";
-import type { Theme } from "@mui/material/styles";
-import type { SystemStyleObject } from "@mui/system";
-import { ReadinessMark } from "../../components/Readiness";
 import { Term } from "../../components/term/Term";
-import { CapabilityStability } from "../../components/CapabilityLabel";
 import { ConceptChips } from "../../components/Concepts";
-import { NAMES } from "../../components/names";
 import { initiativesOf } from "../../components/Initiatives";
-import { InlineMarkdown } from "../../components/markdown/Markdown";
+import { Excerpt } from "../../components/markdown/Markdown";
+import { CapabilityList } from "../../components/doc/CapabilityList";
 import { areaCapabilities, conceptsOf, find, type Area, type DocqetState } from "../../state";
-import { docHref, type Route } from "../../routes";
+import { type Route } from "../../routes";
 import { Empty, Section, Tabs, currentTab, type TabDef } from "../../components/shell/layout";
 import { DocHeader, DocView, docGo, tabHref, type DocPageProps } from "../../components/doc/DocPage";
 import { DECISIONS_TAB, DecisionsTab, GAPS_TAB, GapsTab, openAcross, openTabs, StepsTab } from "../../components/doc/Open";
@@ -31,22 +26,6 @@ import {
 import { DragFigure, EXPOSURE_TAB, ExposureTab, NextStepFigure, ReadinessFigure } from "../../components/doc/Standing";
 import { Trail } from "../../components/doc/Trail";
 
-/* A feature in an area, as a card that's a link to its page, lit in the accent on hover. */
-const featureCardSx: SystemStyleObject<Theme> = {
-  display: "flex",
-  flexDirection: "column",
-  gap: 1,
-  px: 2,
-  py: 1.75,
-  color: "inherit",
-  textDecoration: "none",
-  bgcolor: (t) => `color-mix(in srgb, ${t.vars.palette.text.primary} 2%, transparent)`,
-  border: 1,
-  borderColor: "divider",
-  borderRadius: "10px",
-  "&:hover": { bgcolor: "surface.accentSoft", borderColor: "primary.main" },
-};
-
 /* An area's page, or what shows when it isn't in the projects showing. */
 export default function AreaView({ state, id, route }: { state: DocqetState; id: string; route: Route }) {
   const area = find(state.areas, id);
@@ -62,7 +41,8 @@ export default function AreaView({ state, id, route }: { state: DocqetState; id:
  * they serve, what they solve, the constraints they keep to, the words they
  * use and the initiatives they're in. Its features aren't there: they're its
  * parts, on a tab of their own. Its tabs are what it is, its features, each
- * with its capabilities, the tradeoffs it's made, its steps, its gaps and
+ * with its capabilities, as capabilities are listed everywhere, the
+ * tradeoffs it's made, its steps, its gaps and
  * decisions, each when it has any, and last its exposure.
  */
 export function AreaPage({ area, route, ...go }: DocPageProps & { area: Area }) {
@@ -120,37 +100,14 @@ export function AreaPage({ area, route, ...go }: DocPageProps & { area: Area }) 
         {tab === "about" ? (
           <About {...go} kind="area" doc={area} />
         ) : tab === "features" ? (
-          <Section title={<Term id="feature">Features</Term>}>
+          <Section title={<Term id="feature">Features</Term>} note="Its features, each with its readiness, and their capabilities.">
             {features.length ? (
-              <Box sx={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(min(260px, 100%), 1fr))", gap: 1.5 }}>
-                {features.map((f) => {
-                  const caps = f.capabilities.flatMap((id) => find(state.capabilities, id) ?? []);
-                  return (
-                    <Box component="a" key={f.id} href={docHref("feature", f.id)} sx={featureCardSx}>
-                      <Box component="span" sx={{ display: "flex", alignItems: "center", gap: 1, fontSize: 14.5 }}>
-                        {NAMES.feature.icon}
-                        <Box component="strong" sx={{ flex: 1 }}>
-                          {f.name}
-                        </Box>
-                        {f.readiness.percent !== null ? <ReadinessMark readiness={f.readiness} of={`Readiness of ${f.name}`} inButton /> : null}
-                      </Box>
-                      {f.description ? (
-                        <Box component="span" sx={{ fontSize: 13, color: "text.secondary" }}>
-                          <InlineMarkdown text={f.description} />
-                        </Box>
-                      ) : null}
-                      <Box component="ul" sx={{ display: "flex", flexDirection: "column", gap: 0.5, fontSize: 13 }}>
-                        {caps.map((c) => (
-                          <Box component="li" key={c.id} sx={{ display: "flex", alignItems: "center", gap: 1 }}>
-                            <CapabilityStability level={c.stability} name={c.name} focusable={false} />
-                            {c.name}
-                          </Box>
-                        ))}
-                      </Box>
-                    </Box>
-                  );
-                })}
-              </Box>
+              <CapabilityList
+                state={state}
+                capabilities={capabilities}
+                features={features.map((f) => ({ feature: f, note: f.description ? <Excerpt text={f.description} lines={1} /> : undefined, whole: true }))}
+                empty="None of their capabilities are showing."
+              />
             ) : (
               <Empty>No feature names it yet.</Empty>
             )}

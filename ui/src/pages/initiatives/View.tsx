@@ -1,12 +1,12 @@
 // docqet:implements capability:narrow-to-an-initiative
 import { areasOf, find, initiativesShowing, type DocqetState, type Initiative, capabilitiesById } from "../../state";
 import { type Route } from "../../routes";
-import { Empty, Tabs, currentTab, type TabDef } from "../../components/shell/layout";
+import { Section, Tabs, currentTab, type TabDef } from "../../components/shell/layout";
 import { DocHeader, DocView, docGo, tabHref, type DocPageProps } from "../../components/doc/DocPage";
 import { DECISIONS_TAB, DecisionsTab, GAPS_TAB, GapsTab, openAcross, openTabs, StepsTab } from "../../components/doc/Open";
 import { STEPS_TAB, stepCount } from "../../components/steps/Steps";
 import { ABOUT_TAB, About, aboutIsEmpty, landingTab } from "../../components/doc/About";
-import { CapabilityTable } from "../../components/doc/CapabilityTable";
+import { CapabilityList } from "../../components/doc/CapabilityList";
 import { Missing, throughInitiative } from "../../components/doc/Missing";
 import { DocBody, RelatedGroup, problemsOfCapabilities, relatedAreas, relatedFeatures, relatedPersonas, relatedProblems } from "../../components/doc/Related";
 import { DragFigure, EXPOSURE_TAB, ExposureTab, NextStepFigure, ReadinessFigure } from "../../components/doc/Standing";
@@ -87,11 +87,9 @@ export function InitiativePage({ initiative, route, ...go }: DocPageProps & { in
         ) : tab === STEPS_TAB ? (
           <StepsTab state={state} readiness={readiness} forRef={`initiative:${initiative.id}`} />
         ) : tab === "capabilities" ? (
-          capabilities.length ? (
-            <CapabilityTable state={state} capabilities={capabilities} features />
-          ) : (
-            <Empty>None of its capabilities is in the scope showing.</Empty>
-          )
+          <Section title="Capabilities" term="capability" note="The work it's made of, in whichever feature.">
+            <CapabilityList state={state} capabilities={capabilities} empty="None of its capabilities is in the scope showing." />
+          </Section>
         ) : tab === GAPS_TAB ? (
           <GapsTab state={state} open={open} />
         ) : tab === DECISIONS_TAB ? (

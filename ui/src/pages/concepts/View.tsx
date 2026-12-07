@@ -17,7 +17,7 @@ import {
   relatedInitiatives,
   type RelatedItem,
 } from "../../components/doc/Related";
-import { CapabilityTable } from "../../components/doc/CapabilityTable";
+import { CapabilityList } from "../../components/doc/CapabilityList";
 import { RuleList } from "../../components/doc/RuleList";
 import { Missing } from "../../components/doc/Missing";
 import { Trail } from "../../components/doc/Trail";
@@ -79,8 +79,8 @@ export function ConceptPage({ concept, route, ...go }: DocPageProps & { concept:
             </Box>
           </About>
         ) : tab === "capabilities" ? (
-          <Section title="Capabilities" term="capability" note="Least ready first, each with the feature it's in.">
-            <CapabilityTable state={state} capabilities={capabilities} features />
+          <Section title="Capabilities" term="capability" note="Those that use the word, in whichever feature.">
+            <CapabilityList state={state} capabilities={capabilities} />
           </Section>
         ) : (
           <Section

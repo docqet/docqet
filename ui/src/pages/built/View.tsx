@@ -2,18 +2,19 @@
 import Box from "@mui/material/Box";
 import { STABILITY } from "../../components/stability/stability";
 import { initiativesOf } from "../../components/Initiatives";
-import { LeftLabel } from "../../components/left/LeftMark";
-import { TradeoffRows } from "../../components/TradeoffRows";
 import { VERDICT_NAMES, verdictCounts } from "../../components/risk/RiskScore";
-import { decisionsById, expectedOutcome, gapsById, inRiskOrder, find, tradeoffsById, type Capability, type DocqetState, type TechnicalDoc } from "../../state";
+import { decisionsById, expectedOutcome, gapsById, inRiskOrder, find, type Capability, type DocqetState, type TechnicalDoc } from "../../state";
 import { type Route } from "../../routes";
-import { Empty, Section, Stat, Tabs, currentTab, type TabDef } from "../../components/shell/layout";
-import { DocHeader, DocView, docGo, cardSx, tabHref, tagSx, type DocPageProps } from "../../components/doc/DocPage";
+import { Section, Stat, Tabs, currentTab, type TabDef } from "../../components/shell/layout";
+import { DocHeader, DocView, docGo, tabHref, tagSx, type DocPageProps } from "../../components/doc/DocPage";
+import { Listing } from "../../components/list/Listing";
+import { LevelMark } from "../../components/indexParts";
 import { ABOUT_TAB, About, aboutIsEmpty, landingTab } from "../../components/doc/About";
 import { DocBody, RelatedGroup, relatedConstraints, relatedInitiatives } from "../../components/doc/Related";
 import { DECISIONS_TAB, DecisionsTab, GAPS_TAB, GapsTab, openTabs, openTotal, type OpenHere } from "../../components/doc/Open";
-import { CapabilityTable } from "../../components/doc/CapabilityTable";
-import { TechnicalRows } from "../../components/Technical";
+import { CapabilityList } from "../../components/doc/CapabilityList";
+import { TradeoffsTab } from "../../components/doc/TradeoffsTab";
+import { TechnicalList } from "../../components/Technical";
 import { EvidencePair } from "../../components/doc/EvidencePair";
 import { Missing } from "../../components/doc/Missing";
 import { Trail } from "../../components/doc/Trail";
@@ -97,60 +98,49 @@ export function TechnicalPage({ doc, route, ...go }: DocPageProps & { doc: Techn
           <Section
             title="Capabilities"
             term="capability"
-            note={`${doc.kind === "mechanism" ? "Those it applies to" : "Those relying on it"}, least ready first, each with the feature it's in.`}
+            note={`${doc.kind === "mechanism" ? "Those it applies to" : "Those relying on it"}, in whichever feature.`}
           >
-            {capabilities.length ? <CapabilityTable state={state} capabilities={capabilities} features /> : <Empty>None of them is showing.</Empty>}
+            <CapabilityList state={state} capabilities={capabilities} empty="None of them is showing." />
           </Section>
         ) : tab === "parts" ? (
           <Section title="Parts" term="component" note="The smaller components within it.">
-            <Box sx={cardSx}>
-              <TechnicalRows state={state} docs={parts} />
-            </Box>
+            <TechnicalList kind="component" docs={parts} empty="No component is within it." />
           </Section>
         ) : tab === "outcomes" ? (
           <Section
             title="Outcomes"
             note="For each capability it serves, these count as met on its rubric, with the places in the code as evidence, unless a gap names one."
           >
-            <Box sx={cardSx}>
-              <Box component="ul" sx={{ pl: 2.5, listStyle: "disc", fontSize: 13.5, "& > li": { py: "2px" }, "& > li::marker": { color: "text.disabled" } }}>
-                {outcomes.map(({ outcome, quality }) => (
-                  <li key={outcome.id}>
-                    {outcome.text}
-                    {/* Its quality and level, as a tag under it. */}
-                    <Box
-                      component="span"
-                      sx={{
-                        display: "flex",
-                        flexWrap: "wrap",
-                        alignItems: "center",
-                        gap: "4px 10px",
-                        mt: "3px",
-                        mb: "2px",
-                        fontSize: 12,
-                        color: "text.disabled",
-                      }}
-                    >
-                      <Box component="span" sx={tagSx}>
-                        {quality.name} · {STABILITY[outcome.level].name}
-                      </Box>
-                    </Box>
-                  </li>
-                ))}
-              </Box>
-            </Box>
+            <Listing
+              rows={outcomes}
+              rowKey={({ outcome }) => outcome.id}
+              href={() => undefined}
+              of={{ one: "outcome", many: "outcomes" }}
+              title={null}
+              search={({ outcome, quality }) => `${outcome.text} ${quality.name}`}
+              item={({ outcome, quality }) => ({
+                lead: <LevelMark name={outcome.text} level={outcome.level} />,
+                title: outcome.text,
+                tags: (
+                  <Box component="span" sx={tagSx}>
+                    {quality.name} · {STABILITY[outcome.level].name}
+                  </Box>
+                ),
+              })}
+              leadWidth={40}
+            />
           </Section>
         ) : tab === GAPS_TAB ? (
           <GapsTab state={state} open={open} />
         ) : tab === DECISIONS_TAB ? (
           <DecisionsTab state={state} open={open} />
         ) : tab === "tradeoffs" ? (
-          <Section
-            title={<LeftLabel kind="tradeoff" size={16} />}
+          <TradeoffsTab
+            {...go}
+            doc={doc}
+            tradeoffs={doc.tradeoffs}
             note="Technical choices made on purpose, each with the benefit and drawback that came with it."
-          >
-            <TradeoffRows state={state} tradeoffs={tradeoffsById(state, doc.tradeoffs)} here={doc} />
-          </Section>
+          />
         ) : (
           <Section title="Evidence" term="evidence" note="Where the code says it implements or verifies it, from its annotations.">
             <EvidencePair state={state} doc={doc} />

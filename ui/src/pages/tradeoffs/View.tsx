@@ -2,7 +2,7 @@
 import type { ReactNode } from "react";
 import Box from "@mui/material/Box";
 import { InlineMarkdown } from "../../components/markdown/Markdown";
-import { tradeoffKind } from "../../components/TradeoffRows";
+import { tradeoffKind } from "../../components/Tradeoffs";
 import { initiativesOf } from "../../components/Initiatives";
 import { capabilitiesOn } from "../../components/structure";
 import { Stat, Tabs, currentTab, type TabDef } from "../../components/shell/layout";

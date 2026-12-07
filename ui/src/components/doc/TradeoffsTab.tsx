@@ -1,6 +1,6 @@
 import { LeftLabel } from "../left/LeftMark";
 import { tradeoffsById, type Doc } from "../../state";
-import { TradeoffRows } from "../TradeoffRows";
+import { TradeoffList } from "../Tradeoffs";
 import { Section } from "../shell/layout";
 import { type DocGo } from "./DocPage";
 
@@ -16,7 +16,7 @@ export function TradeoffsTab({ doc, tradeoffs, note, ...go }: DocGo & { doc: Doc
       }
       note={note}
     >
-      <TradeoffRows state={state} tradeoffs={tradeoffsById(state, tradeoffs)} here={doc} />
+      <TradeoffList state={state} tradeoffs={tradeoffsById(state, tradeoffs)} here={doc} />
     </Section>
   );
 }

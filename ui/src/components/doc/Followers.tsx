@@ -8,7 +8,7 @@ import { docHref } from "../../routes";
 import { Empty, Section } from "../shell/layout";
 import { capabilitiesById, gapsById, type Capability, type DocqetState, type Evidence, type RuleStanding } from "../../state";
 import { EvidenceList } from "./EvidenceList";
-import { CapabilityTable } from "./CapabilityTable";
+import { CapabilityList } from "./CapabilityList";
 
 /*
  * What capabilities follow, a rule or a constraint, as its page lists it:
@@ -18,16 +18,14 @@ import { CapabilityTable } from "./CapabilityTable";
  */
 export type Followed = { standings: Record<string, RuleStanding>; gaps: string[]; evidence: Evidence };
 
-/* Each capability that follows a rule or constraint, as other pages list capabilities across features, with whether it holds to it, and where it doesn't, the gap that says so. */
+/* Each capability that follows a rule or constraint, as other pages list capabilities, with whether it holds to it, and where it doesn't, the gap that says so. */
 export function Followers({ state, followed, capabilities, empty }: { state: DocqetState; followed: Followed; capabilities: string[]; empty: string }) {
-  const following = capabilitiesById(state, capabilities);
-  if (!following.length) return <Empty>{empty}</Empty>;
   return (
-    <CapabilityTable
+    <CapabilityList
       state={state}
-      capabilities={following}
-      features
-      column={{ title: "Holds", cell: (c) => <Holds state={state} followed={followed} capability={c} /> }}
+      capabilities={capabilitiesById(state, capabilities)}
+      extra={[{ id: "holds", head: "Holds", width: 150, cell: (c) => <Holds state={state} followed={followed} capability={c} /> }]}
+      empty={empty}
     />
   );
 }

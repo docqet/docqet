@@ -1,16 +1,13 @@
 // docqet:implements capability:view-tradeoffs component:tradeoffs-page
-import Box from "@mui/material/Box";
 import { LeftLabel } from "../../components/left/LeftMark";
-import { Excerpt, plainText } from "../../components/markdown/Markdown";
-import { kindSx } from "../../components/risk/GapRows";
 import { STRUCTURE_KINDS, STRUCTURE_NAMES, StructureHead, byStructure, capabilitiesOn } from "../../components/structure";
-import { tradeoffKind } from "../../components/TradeoffRows";
+import { TRADEOFF_FILTERS, TRADEOFF_LEAD, tradeoffItem, tradeoffText } from "../../components/Tradeoffs";
 import { tradeoffHref } from "../../components/Fields";
-import { OnLinks, SubjectLink } from "../../components/SubjectLink";
+import { SubjectLink } from "../../components/SubjectLink";
 import { Listing, type ListGroup, type ListOrder } from "../../components/list/Listing";
 import { CountStat, FirstStat, ListPage, SpreadStat } from "../../components/list/ListPage";
 import { listHref } from "../../components/list/controls";
-import { SIDES, SIDE_NAMES, docHref, sectionHref, type DocKind, type Side } from "../../routes";
+import { SIDES, SIDE_NAMES, docHref, sectionHref, type DocKind } from "../../routes";
 import { byOn, docOf, type DocqetState, type Tradeoff } from "../../state";
 
 /*
@@ -79,58 +76,16 @@ export default function TradeoffsPage({ state }: { state: DocqetState }) {
         href={tradeoffHref}
         of={{ one: "tradeoff", many: "tradeoffs" }}
         term="tradeoff"
-        search={(t) => textOf(state, t)}
-        filters={[
-          { id: "kind", label: "Kind", values: SIDES, name: (v) => SIDE_NAMES[v as Side], of: (t: Tradeoff) => t.kind },
-          {
-            id: "standing",
-            label: "Standing",
-            values: ["reopened", "settled"],
-            name: (v) => (v === "reopened" ? "Reopened" : "Settled"),
-            of: (t: Tradeoff) => (t.decisions.length ? "reopened" : "settled"),
-          },
-          {
-            id: "benefit",
-            label: "Benefit",
-            values: ["written", "missing"],
-            name: (v) => (v === "written" ? "Written down" : "Not written down"),
-            of: (t: Tradeoff) => (t.benefit ? "written" : "missing"),
-          },
-        ]}
+        search={tradeoffText(state)}
+        filters={TRADEOFF_FILTERS}
         orders={orders(state)}
-        item={(t, at) => ({
-          lead: (
-            <Box component="span" sx={kindSx}>
-              {tradeoffKind(t)}
-            </Box>
-          ),
-          title: <Excerpt text={t.name} lines={{ xs: 3, sm: 1 }} />,
-          tip: plainText(t.description),
-          tags: t.decisions.length ? (
-            <Box component="span" sx={{ fontSize: 11, fontWeight: 600, color: "primary.main" }}>
-              Reopened
-            </Box>
-          ) : undefined,
-          body: <Excerpt text={t.drawback} lines={2} />,
-          meta: t.on.some((ref) => ref !== at.here) ? (
-            <>
-              {"On "}
-              <OnLinks state={state} on={t.on.filter((ref) => ref !== at.here)} quiet />
-            </>
-          ) : undefined,
-        })}
-        leadWidth={84}
+        item={tradeoffItem(state)}
+        leadWidth={TRADEOFF_LEAD}
         empty="No tradeoffs written down."
       />
     </ListPage>
   );
 }
-
-/* What a search matches: what was chosen, what it says, its drawback and benefit, and what it's on. */
-const textOf = (state: DocqetState, t: Tradeoff) => {
-  const on = capabilitiesOn(state, t.on).map((c) => c.name);
-  return [t.name, t.id, t.description, t.drawback, t.benefit ?? "", ...on].map(plainText).join(" ");
-};
 
 /* How rows can be ordered: by what they're on, the usual way, by kind, or by the area, feature, initiative or persona they're for. */
 function orders(state: DocqetState): ListOrder<Tradeoff, ListGroup<Tradeoff>>[] {

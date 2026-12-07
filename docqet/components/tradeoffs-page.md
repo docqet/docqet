@@ -23,5 +23,5 @@ decision's are, with `ui/src/components/left/LeftDoc.tsx`: above its tabs,
 its benefit beside its drawback; on About, what was chosen; where the code
 marks it, on a tab of its own; and, in the rail, the docs it's on, under On, with what else
 it's related to. It has no figures unless an open decision has reopened it. The pages
-of what tradeoffs are on still list them in place, with `TradeoffRows`, each
-opening to its own page.
+of what tradeoffs are on list them on a tab in the same list, its items
+drawn by `ui/src/components/Tradeoffs.tsx`, less the doc whose page it is.

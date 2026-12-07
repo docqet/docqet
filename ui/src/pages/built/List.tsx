@@ -1,16 +1,13 @@
 // docqet:implements capability:view-mechanisms capability:view-components component:built-page
-import Box from "@mui/material/Box";
 import { plural } from "../../components/names";
-import { Excerpt } from "../../components/markdown/Markdown";
 import { VERDICT_NAMES } from "../../components/risk/RiskScore";
 import { VERDICT_COLOR } from "../../components/risk/RiskList";
+import { TECHNICAL_ORDERS, byGaps, technicalColumns, technicalFilters, technicalText, unusedLabel } from "../../components/Technical";
 import { docHref } from "../../routes";
-import { VERDICTS, type DocqetState, type TechnicalDoc, type TechnicalKind, type Verdict } from "../../state";
-import { KindIcon, NameLink, Num, byName, whereSx } from "../../components/indexParts";
-import { Listing, type ListColumn } from "../../components/list/Listing";
+import { VERDICTS, type DocqetState, type TechnicalKind } from "../../state";
+import { Listing } from "../../components/list/Listing";
 import { CountStat, FirstStat, ListPage, SpreadStat } from "../../components/list/ListPage";
 import { listHref } from "../../components/list/controls";
-import { OpenCell, RiskCell } from "../../components/list/cells";
 
 /*
  * How the software is meant to be built, a page for each kind: its
@@ -27,7 +24,6 @@ export default function TechnicalListPage({ state, kind }: { state: DocqetState;
   const one = kind === "component" ? "component" : "mechanism";
   const riskiest = [...docs].filter((d) => d.risk.score !== null).sort(byGaps)[0] ?? null;
   const unused = docs.filter((d) => !d.capabilities.length).length;
-  const unusedLabel = kind === "component" ? "Relied on by nothing" : "Applies to nothing";
   return (
     <ListPage
       title={title}
@@ -75,7 +71,7 @@ export default function TechnicalListPage({ state, kind }: { state: DocqetState;
         />,
         <CountStat
           key="count"
-          label={unusedLabel}
+          label={unusedLabel(kind)}
           n={unused}
           note={kind === "component" ? "Components no capability relies on" : "Mechanisms whose project or product has no capability showing"}
           none={kind === "component" ? "A capability relies on every component" : "Every mechanism applies to something"}
@@ -89,83 +85,12 @@ export default function TechnicalListPage({ state, kind }: { state: DocqetState;
         href={(d) => docHref(kind, d.id)}
         of={{ one, many: `${one}s` }}
         term={kind}
-        search={(d) => `${d.name} ${d.id} ${d.description}`}
-        filters={[
-          {
-            id: "risk",
-            label: "Worst gap",
-            values: [...VERDICTS, "none"],
-            name: (v) => (v === "none" ? "No rated gaps" : VERDICT_NAMES[v as Verdict].name),
-            of: (d: TechnicalDoc) => d.risk.verdict ?? "none",
-          },
-          {
-            id: "used",
-            label: kind === "component" ? "Relied on" : "Applies",
-            values: ["yes", "no"],
-            name: (v) => (v === "yes" ? (kind === "component" ? "By something" : "To something") : unusedLabel),
-            of: (d: TechnicalDoc) => (d.capabilities.length ? "yes" : "no"),
-          },
-          ...(kind === "mechanism"
-            ? [
-                {
-                  id: "applies",
-                  label: "Across",
-                  values: ["product", "project"],
-                  name: (v: string) => (v === "product" ? "Its product" : "Its project"),
-                  of: (d: TechnicalDoc) => d.applies,
-                },
-              ]
-            : []),
-        ]}
-        orders={[
-          { id: "risk", name: "Worst gap", note: "Worst gap first.", sort: byGaps },
-          { id: "name", name: "Name", note: "By name.", sort: byName },
-        ]}
-        columns={columns(kind)}
+        search={technicalText}
+        filters={technicalFilters(kind)}
+        orders={TECHNICAL_ORDERS}
+        columns={technicalColumns(kind)}
         empty={`No ${one}s are written down yet.`}
       />
     </ListPage>
   );
-}
-
-/* Worst gap first, then most gaps, then by name. */
-const risk = (d: TechnicalDoc) => d.risk.score ?? -1;
-const byGaps = (a: TechnicalDoc, b: TechnicalDoc) => risk(b) - risk(a) || b.gaps.length - a.gaps.length || a.name.localeCompare(b.name);
-
-/* A phone leaves out the counts of tradeoffs and outcomes. */
-function columns(kind: TechnicalKind): ListColumn<TechnicalDoc>[] {
-  return [
-    {
-      id: "name",
-      head: kind === "component" ? "Component" : "Mechanism",
-      term: kind,
-      width: "40%",
-      cell: (d) => (
-        <NameLink href={docHref(kind, d.id)} mark={<KindIcon kind={kind} size={20} />} name={d.name} note={<Excerpt text={d.description} lines={1} />} />
-      ),
-    },
-    {
-      id: "relied",
-      head: kind === "component" ? "Relied on by" : "Applies to",
-      cell: (d) => (
-        <Box component="span" sx={{ whiteSpace: "nowrap" }}>
-          {plural(d.capabilities.length, "capability", "capabilities")}
-          {kind === "mechanism" ? (
-            <Box component="span" sx={{ ...whereSx, display: "block" }}>
-              {d.applies === "product" ? "Across its product" : "Across its project"}
-            </Box>
-          ) : null}
-        </Box>
-      ),
-    },
-    { id: "risk", head: "Risk", term: "risk", cell: (d) => <RiskCell risk={d.risk} of={d.name} /> },
-    {
-      id: "gaps",
-      head: "Technical gaps",
-      term: "technical-gap",
-      cell: (d) => <OpenCell gaps={d.gaps.length} decisions={d.decisions.length} kind="technical-gap" />,
-    },
-    { id: "tradeoffs", head: "Tradeoffs", term: "tradeoff", align: "right", wide: true, cell: (d) => <Num n={d.tradeoffs.length} /> },
-    { id: "outcomes", head: "Outcomes met", align: "right", wide: true, cell: (d) => <Num n={d.meets.length} /> },
-  ];
 }

@@ -4,13 +4,13 @@ import OpenInNewRoundedIcon from "@mui/icons-material/OpenInNewRounded";
 import { Excerpt, InlineMarkdown } from "../../components/markdown/Markdown";
 import { Term } from "../../components/term/Term";
 import { plural } from "../../components/names";
-import { TechnicalRows } from "../../components/Technical";
+import { TechnicalList } from "../../components/Technical";
 import { byFeature, capabilitiesById, find, gapsById, type Constraint, type DocqetState, type Evidence, type Reference } from "../../state";
 import { type Route } from "../../routes";
 import { Section, Tabs, currentTab, type TabDef } from "../../components/shell/layout";
-import { cardSx, DocHeader, DocView, docGo, tabHref, type DocPageProps } from "../../components/doc/DocPage";
+import { DocHeader, DocView, docGo, tabHref, type DocPageProps } from "../../components/doc/DocPage";
 import { ABOUT_TAB, About, aboutIsEmpty, landingTab } from "../../components/doc/About";
-import { CapabilityTable } from "../../components/doc/CapabilityTable";
+import { CapabilityList } from "../../components/doc/CapabilityList";
 import { RuleList } from "../../components/doc/RuleList";
 import { KeptByStat, KnownGapsStat } from "../../components/doc/Kept";
 import { FollowedEvidence, Followers } from "../../components/doc/Followers";
@@ -151,7 +151,7 @@ export function ConstraintPage({ constraint, route, ...go }: DocPageProps & { co
                 count={through.length}
                 note="Capabilities that keep to it without following it themselves: through a rule they follow that respects it, or what they're built on."
               >
-                <CapabilityTable state={state} capabilities={through} features />
+                <CapabilityList state={state} capabilities={through} name="through" />
               </Section>
             ) : null}
           </>
@@ -161,15 +161,11 @@ export function ConstraintPage({ constraint, route, ...go }: DocPageProps & { co
           </Section>
         ) : tab === "mechanisms" ? (
           <Section title={<Term id="mechanism">Mechanisms</Term>} note="How it's built to keep to it.">
-            <Box sx={cardSx}>
-              <TechnicalRows state={state} docs={mechanisms} />
-            </Box>
+            <TechnicalList kind="mechanism" docs={mechanisms} empty="No mechanism respects it yet." />
           </Section>
         ) : tab === "components" ? (
           <Section title={<Term id="component">Components</Term>} note="Parts of the code built to keep to it.">
-            <Box sx={cardSx}>
-              <TechnicalRows state={state} docs={components} />
-            </Box>
+            <TechnicalList kind="component" docs={components} empty="No component respects it yet." />
           </Section>
         ) : tab === GAPS_TAB ? (
           <GapsTab state={state} open={{ gaps: gaps.map((gap) => ({ gap })) }} />

@@ -1,14 +1,15 @@
 // docqet:implements capability:view-personas
 import { PersonaAvatar } from "../../components/Personas";
-import { ProblemRows } from "../../components/Problems";
-import { find, type DocqetState, type Persona, type Problem } from "../../state";
-import { type Route } from "../../routes";
-import { Empty, Section, Tabs, currentTab, type TabDef } from "../../components/shell/layout";
+import { PROBLEM_FILTERS, PROBLEM_ORDERS, problemColumns, problemText } from "../../components/Problems";
+import { find, type DocqetState, type Persona } from "../../state";
+import { docHref, type Route } from "../../routes";
+import { Section, Tabs, currentTab, type TabDef } from "../../components/shell/layout";
 import { DocHeader, DocView, docGo, tabHref, type DocPageProps } from "../../components/doc/DocPage";
 import { DECISIONS_TAB, DecisionsTab, GAPS_TAB, GapsTab, openAcross, openTabs, StepsTab } from "../../components/doc/Open";
 import { STEPS_TAB, stepCount } from "../../components/steps/Steps";
 import { ABOUT_TAB, About, aboutIsEmpty, landingTab } from "../../components/doc/About";
-import { CapabilityTable } from "../../components/doc/CapabilityTable";
+import { CapabilityList } from "../../components/doc/CapabilityList";
+import { Listing } from "../../components/list/Listing";
 import { Missing } from "../../components/doc/Missing";
 import { DocBody, RelatedGroup, areasOfFeatures, relatedAreas, relatedConstraints, relatedFeatures, relatedInitiatives } from "../../components/doc/Related";
 import { DragFigure, EXPOSURE_TAB, ExposureTab, NextStepFigure, ReadinessFigure } from "../../components/doc/Standing";
@@ -35,10 +36,6 @@ function kindNoteOf(persona: Persona): string | null {
   return title || role || null;
 }
 
-/* Problems least ready first: those with nothing started, then by readiness, lowest first, then by name. */
-const leastReady = (problems: Problem[]) =>
-  [...problems].sort((a, b) => (a.readiness.percent ?? -1) - (b.readiness.percent ?? -1) || a.name.localeCompare(b.name));
-
 /*
  * A persona, laid out as every doc page is: under Personas, who they are
  * and the role they hold, how ready what serves them is, what drags that
@@ -46,8 +43,9 @@ const leastReady = (problems: Problem[]) =>
  * readiness. Beside its tabs, always in sight, the constraints their problems
  * must keep to, the areas and features that serve them, and the
  * initiatives whose work is for them. Its tabs: who they are; their
- * problems, least ready first; the capabilities serving them, in one list
- * across features, least ready first; its steps; its gaps and decisions,
+ * problems, as on the Problems page; the capabilities serving them, as on
+ * the Features page, least ready first or under each feature; its steps;
+ * its gaps and decisions,
  * each when it has any (only what someone using it would notice); and last
  * its exposure. Everything on it counts only the capabilities that serve
  * them.
@@ -55,7 +53,7 @@ const leastReady = (problems: Problem[]) =>
 export function PersonaPage({ persona, route, ...go }: DocPageProps & { persona: Persona }) {
   const { state } = go;
   const capabilities = persona.capabilities.flatMap((id) => find(state.capabilities, id) ?? []);
-  const problems = leastReady(persona.problems.flatMap((id) => find(state.problems, id) ?? []));
+  const problems = persona.problems.flatMap((id) => find(state.problems, id) ?? []);
   const features = persona.features.flatMap((id) => find(state.features, id) ?? []);
   const areas = areasOfFeatures(state, features);
   const bound = new Set(problems.flatMap((p) => p.constraints.map((c) => c.constraint)));
@@ -105,12 +103,23 @@ export function PersonaPage({ persona, route, ...go }: DocPageProps & { persona:
         {tab === ABOUT_TAB.id ? (
           <About {...go} kind="persona" doc={persona} />
         ) : tab === "problems" ? (
-          <Section title="Problems" term="problem" note="What goes wrong for them today, least ready first, and how ready what solves each is.">
-            {problems.length ? <ProblemRows problems={problems} /> : <Empty>No problem names them yet.</Empty>}
+          <Section title="Problems" term="problem" note="What goes wrong for them today, and how ready the answer to each is.">
+            <Listing
+              rows={problems}
+              rowKey={(p) => p.id}
+              href={(p) => docHref("problem", p.id)}
+              of={{ one: "problem", many: "problems" }}
+              title={null}
+              search={problemText}
+              filters={PROBLEM_FILTERS}
+              orders={PROBLEM_ORDERS}
+              columns={problemColumns(state)}
+              empty="No problem names them yet."
+            />
           </Section>
         ) : tab === "capabilities" ? (
-          <Section title="Capabilities" term="capability" note="Every capability that serves them, in whichever feature, least ready first.">
-            {capabilities.length ? <CapabilityTable state={state} capabilities={capabilities} features /> : <Empty>Nothing serves them yet.</Empty>}
+          <Section title="Capabilities" term="capability" note="Every capability that serves them, in whichever feature.">
+            <CapabilityList state={state} capabilities={capabilities} empty="Nothing serves them yet." />
           </Section>
         ) : tab === STEPS_TAB ? (
           <StepsTab state={state} readiness={readiness} forRef={`persona:${persona.id}`} here={persona} />

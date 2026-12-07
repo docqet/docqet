@@ -1,16 +1,16 @@
 // docqet:implements capability:view-problems-at-a-glance
-import Box from "@mui/material/Box";
 import type { Theme } from "@mui/material/styles";
 import { MaturityRing } from "../../components/maturity/MaturityRing";
 import { ExposureMark } from "../../components/risk/RiskScore";
 import { STABILITY, STABILITY_LEVEL_IDS } from "../../components/stability/stability";
 import { Term } from "../../components/term/Term";
 import { DragFigure } from "../../components/doc/Standing";
+import { capabilityColumns, capabilityText, exposureOrder, stabilityFilter, stabilityOrder } from "../../components/doc/CapabilityList";
 import { docHref, sectionHref, type Route } from "../../routes";
-import { areaName, find, isExposed, RISK_BANDS, type Area, type Capability, type CapabilityLevel, type DocqetState, type Feature } from "../../state";
+import { find, type Area, type Capability, type CapabilityLevel, type DocqetState, type Feature } from "../../state";
 import { STEPS_TAB } from "../../components/steps/Steps";
-import { DocLink, LevelMark, PersonaFaces, byName, ellipsisSx, whereSx } from "../../components/indexParts";
-import { Listing, type ListColumn, type ListGroup, type ListOrder } from "../../components/list/Listing";
+import { DocLink, byName } from "../../components/indexParts";
+import { Listing, type ListGroup, type ListOrder } from "../../components/list/Listing";
 import { CountStat, ListPage, SpreadStat } from "../../components/list/ListPage";
 import { listHref } from "../../components/list/controls";
 import { StepsCell } from "../../components/list/cells";
@@ -68,74 +68,14 @@ export default function FeaturesPage({ state }: { state: DocqetState; route: Rou
         href={(c) => docHref("capability", c.id)}
         of={{ one: "capability", many: "capabilities" }}
         title="Areas, features and capabilities"
-        search={(c) => `${c.name} ${c.id} ${c.description} ${whereIs(state, c)}`}
-        filters={[
-          {
-            id: "stability",
-            label: "Stability",
-            values: ["draft", ...STABILITY_LEVEL_IDS],
-            name: (v) => (v === "draft" ? "Draft" : STABILITY[v as keyof typeof STABILITY].name),
-            of: (c: Capability) => c.stability ?? "draft",
-          },
-        ]}
+        search={capabilityText(state)}
+        filters={[stabilityFilter]}
         orders={orders(state)}
-        columns={columns(state)}
+        columns={capabilityColumns(state)}
         empty="No areas, features or capabilities are written down yet."
       />
     </ListPage>
   );
-}
-
-/* Where a capability is: its feature, in its area, if any. */
-function whereIs(state: DocqetState, c: Capability): string {
-  const feature = c.feature ? find(state.features, c.feature) : undefined;
-  if (!feature) return "Not in a feature";
-  return feature.area ? `${feature.name} · ${areaName(state, feature.area)}` : feature.name;
-}
-
-/*
- * The columns: a capability's name, with where it is when its group doesn't
- * say; its level; its exposure; its steps, what would make it more ready;
- * and the personas it serves, which a phone leaves out.
- */
-function columns(state: DocqetState): ListColumn<Capability>[] {
-  return [
-    {
-      id: "name",
-      head: "Name",
-      cell: (c, at) => (
-        <Box component="span" sx={{ display: "flex", alignItems: "baseline", gap: 1.25, minWidth: 0, overflow: "hidden" }}>
-          <DocLink kind="capability" id={c.id} name={c.name} sx={{ alignSelf: "center" }} />
-          {at.here ? null : (
-            <Box component="span" sx={{ ...whereSx, ...ellipsisSx }}>
-              {whereIs(state, c)}
-            </Box>
-          )}
-        </Box>
-      ),
-    },
-    { id: "stability", head: "Stability", term: "stability", width: 110, cell: (c) => <LevelMark name={c.name} level={c.stability} /> },
-    {
-      id: "exposure",
-      head: "Exposure",
-      term: "exposure",
-      width: 90,
-      cell: (c) => <ExposureMark exposure={c.exposure} risk={c.risk} decisions={c.readiness.decisions} of={c.name} />,
-    },
-    {
-      id: "steps",
-      head: <Term id="step">Steps</Term>,
-      width: 230,
-      cell: (c) => <StepsCell readiness={c.readiness} href={docHref("capability", c.id, STEPS_TAB)} />,
-    },
-    {
-      id: "serves",
-      head: "Serves",
-      wide: true,
-      width: 130,
-      cell: (c) => <PersonaFaces personas={c.personas.flatMap((id) => find(state.personas, id) ?? [])} />,
-    },
-  ];
 }
 
 /* An area's or feature's own cells in its band: its maturity, exposure and steps under the capabilities' Stability, Exposure and Steps. */
@@ -216,33 +156,7 @@ function orders(state: DocqetState): ListOrder<Capability, ListGroup<Capability>
         ];
       },
     },
-    {
-      id: "stability",
-      name: "Stability",
-      note: "Under each level, least stable first.",
-      groups: (rows) =>
-        ([null, ...STABILITY_LEVEL_IDS] as CapabilityLevel[]).flatMap((level) => {
-          const these = rows.filter((c) => c.stability === level).sort(byName);
-          return these.length ? [{ key: level ?? "draft", head: level ? STABILITY[level].name : "Draft", rows: these }] : [];
-        }),
-    },
-    {
-      id: "exposure",
-      name: "Exposure",
-      note: "Under each band of exposure, most exposed first; then those exposed to nothing, then drafts, which aren't exposed to anything.",
-      groups: (rows) => {
-        const exposed = (c: Capability) => isExposed(c.exposure, c.risk, c.readiness.decisions);
-        const groups = [
-          ...[...RISK_BANDS].reverse().map((band) => ({
-            key: band.id,
-            head: band.name,
-            rows: rows.filter((c) => exposed(c) && c.exposure.band?.id === band.id).sort((a, b) => (b.exposure.percent ?? 0) - (a.exposure.percent ?? 0)),
-          })),
-          { key: "none", head: "Not exposed", rows: rows.filter((c) => !exposed(c) && c.stability).sort(byName) },
-          { key: "draft", head: "Draft", rows: rows.filter((c) => !c.stability).sort(byName) },
-        ];
-        return groups.filter((g) => g.rows.length);
-      },
-    },
+    stabilityOrder,
+    exposureOrder,
   ];
 }

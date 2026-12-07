@@ -194,7 +194,15 @@ read each row's words, each row in the same slots: a mark at the left
 that matches the order, its name with any tags, its own words in two
 lines at most, a quiet line saying what it's on, and at most one figure
 at the right. Open decisions, tradeoffs, findings, concepts, rules,
-constraints and steps are lists. A click anywhere on a row opens its page, or
+constraints and steps are lists. A kind's list on a doc page's tab has
+the same columns, filters and orders as its own list page, less what the
+page already says. Capabilities are one table wherever they're listed,
+the Features page's: on a tab, least ready first, or under the feature
+each is in (not on a feature's own page, where they're all in it), under
+each level, or under each band of exposure. A feature's band there counts
+only the rows under it, since they're often only some of its
+capabilities; on an area's page, where they're all of them, it shows the
+feature's readiness too. A click anywhere on a row opens its page, or
 on a doc's page peeks at it, unless it's
 on something of its own in the row, such as a link or a mark that opens
 a popover. `src/components/list/` draws all of it.

@@ -10,7 +10,7 @@ import { DECISIONS_TAB, DecisionsTab, GAPS_TAB, GapsTab, openAcross, openTabs, S
 import { STEPS_TAB, stepCount } from "../../components/steps/Steps";
 import { ABOUT_TAB, About, aboutIsEmpty, landingTab } from "../../components/doc/About";
 import { TradeoffsTab } from "../../components/doc/TradeoffsTab";
-import { CapabilityTable } from "../../components/doc/CapabilityTable";
+import { CapabilityList } from "../../components/doc/CapabilityList";
 import { Missing } from "../../components/doc/Missing";
 import { DocBody, RelatedGroup, relatedClaims, relatedConstraints, relatedInitiatives, relatedPersonas } from "../../components/doc/Related";
 import { DragFigure, EXPOSURE_TAB, ExposureTab, NextStepFigure, ReadinessFigure } from "../../components/doc/Standing";
@@ -91,7 +91,7 @@ export function FeaturePage({ feature, route, ...go }: DocPageProps & { feature:
         ) : tab === "capabilities" ? (
           capabilities.length ? (
             <Section title={<Term id="capability">Capabilities</Term>}>
-              <CapabilityTable state={state} capabilities={capabilities} />
+              <CapabilityList state={state} capabilities={capabilities} inFeature />
             </Section>
           ) : (
             <Empty>A part the software doesn&rsquo;t have yet.</Empty>
