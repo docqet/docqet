@@ -127,10 +127,13 @@ tradeoffs and decisions.
 - **A rule written before it's built** is followed by its capabilities, with
   a gap on those that don't hold to it yet that affects it, since following a
   rule otherwise claims it holds.
-- **Relying on something less stable isn't a gap.** When a capability, or
-  part of one, depends on a capability at a lower level, that capability's
-  level already says how much can be counted on, so don't write a gap saying
-  so. A gap is what falls short in the thing itself.
+- **Relying on something less stable is a gap from Alpha.** From Alpha, a
+  capability claims it depends on nothing less stable than itself. When it,
+  or part of it, relies on a capability at a lower level, write one gap on it
+  that affects `outcome:security/alpha/stable-dependencies` and says in its
+  body what it relies on, closed once those reach its level. Nothing else
+  shows the reliance. At Prototype it isn't a gap: the level claims nothing
+  about it.
 - **A gap is never just what its own level already says.** Being behind a
   flag, opt-in, not yet in production, or still changing is what Prototype
   and Alpha mean, so don't write it as a gap. It's a gap only once the level
