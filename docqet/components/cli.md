@@ -39,8 +39,8 @@ Each capability it serves is a command, or a few:
 
 `docqet results` will send test results, and says it isn't built yet.
 
-`docqet kit` installs the kit from [kit/](../../kit/) where each agent
-reads it: its two skills, `docqet` and `docqet-adopt`, in `.agents/skills/`
+`docqet kit` installs the [agent kit](agent-kit.md) where each agent
+reads it: its skills in `.agents/skills/`
 and its block in `AGENTS.md` for most agents, and the skills in
 `.claude/skills/` and the block in `CLAUDE.md` for Claude Code. It adds the
 skills' folders to the project's `.docqetignore`, since their example

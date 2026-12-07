@@ -1,0 +1,39 @@
+---
+docqet: component
+id: agent-kit
+name: Agent Kit
+description: >-
+  The instructions that teach a coding agent to work in a Docqet repository:
+  a block for AGENTS.md or CLAUDE.md, and the docqet, docqet-adopt and
+  docqet-decide skills.
+serves:
+  - capability:guide-an-agent
+  - capability:adopt-a-repository
+  - capability:answer-a-decision
+---
+
+Its source is [kit/](../../kit/), plain Markdown that agents read, embedded
+into `docqet` by `kit/kit.go`, so each release carries the kit written for its
+own commands. The [CLI](cli.md)'s `docqet kit` writes it where each agent
+reads it, and the kit's [README](../../kit/README.md) says where that is.
+
+Each skill serves one capability:
+
+| Skill | Capability |
+| --- | --- |
+| `docqet` | Guide an agent's change, with the always-on block |
+| `docqet-adopt` | Adopt a repository |
+| `docqet-decide` | Answer a decision |
+
+A new skill is a folder in `kit/skills/` and an entry in `kitSkills`, in
+`internal/commands/kit.go`, which installs only the folders it names.
+
+The kit restates the format for agents, and names `docqet`'s commands and
+flags. A change to either that changes what an agent writes, reads or runs
+changes the kit in the same commit. The rubric is never copied into it:
+agents read it with `docqet rubric`.
+
+The skills show example annotations about the hotel examples, so their
+Markdown is left out of the index, in this repository's `.docqetignore` and,
+when the kit is installed, in the project's. The block's `{{skills}}` is
+replaced by the folder the skills were installed in.
