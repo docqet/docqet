@@ -6,6 +6,14 @@ to keep the docs and annotations current in the same change, and to leave
 decisions about intention with people, asking when it matters and recording an
 open decision when it doesn't.
 
+It's about working with Docqet, not about how the work is done. Docqet
+informs work: it says what the software is meant to do, at what level, and
+what falls short. How to plan, build, test, review or promote is up to each
+organization, its engineers and its agents, in their own instructions and
+skills, which can read and write Docqet through the kit. So the kit has no
+workflows of its own, such as implementing a change or promoting a
+capability: where it touches one, it says only what Docqet needs recorded.
+
 It needs the [`docqet` command](../cmd/docqet/). Agents use it for everything
 the skill asks of them: `docqet touches` before a change, to see what it's
 about and what its level allows, `docqet show` and `docqet list` to read docs,
@@ -164,8 +172,9 @@ Some things a project might say:
 - Agents can add and close decisions on technical docs without asking.
 ```
 
-The kit leaves conventions and standards, such as how a project handles
-errors or writes its tests, to the project's own rules. How the project meets
+The kit leaves conventions, standards and workflows, such as how a project
+handles errors, writes its tests or promotes a capability, to the project's
+own rules. How the project meets
 an expected outcome is a mechanism or component that `meets` it, in
 the project's technical docs.
 

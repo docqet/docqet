@@ -12,6 +12,10 @@ maturity, readiness and findings. Your job in a Docqet repository is to read the
 intention before you change anything, keep it true as you change things, and
 leave decisions about intention with people.
 
+Docqet informs the work and doesn't direct it. How to plan, build, test,
+review or promote is the project's own way of working, in its instructions
+and skills. This skill says only what Docqet needs along the way.
+
 ## The `docqet` command
 
 Everything here goes through `docqet`. It reads the docs and annotations in

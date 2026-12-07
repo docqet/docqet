@@ -25,6 +25,13 @@ Each skill serves one capability:
 | `docqet-adopt` | Adopt a repository |
 | `docqet-decide` | Answer a decision |
 
+Its scope is working with Docqet: reading the intention, keeping the docs
+and annotations true, and leaving intention with people. How the work is
+done, such as implementing a change or promoting a capability, is left to
+each organization's own instructions and skills, as the tradeoff
+[The kit informs work and doesn't direct it](../tradeoffs/kit-informs-not-directs.md)
+records. A skill belongs in the kit only when it's about Docqet itself.
+
 A new skill is a folder in `kit/skills/` and an entry in `kitSkills`, in
 `internal/commands/kit.go`, which installs only the folders it names.
 

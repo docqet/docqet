@@ -70,21 +70,23 @@ the last level it applies to. Each outcome is referred to as
 
 ## Promoting a capability
 
-Only when a person tells you to. Then:
+Only when a person tells you to. How the work toward the new level is
+planned, reviewed and approved is the project's own way of working. What
+Docqet needs:
 
-1. Confirm the capability, its current level and the target. A skip, such as
-   Prototype to Beta, covers each level in between.
-2. Run `docqet rubric --for capability:<id> --to <level>`. It lists what
-   the target expects that the current level doesn't, and for each outcome
-   the gaps, tradeoffs and decisions that affect it and the mechanisms and
-   components that meet it, on the capability and on what it relies on. Go
-   through each outcome nothing affects against the code, since declaring the
-   level claims it. A gap affecting one the target expects will score higher
-   once it's promoted.
-3. Before changing anything, present the delta: what has to change and which
-   outcome each meets, what you propose to record as gaps instead, and what
-   you're deliberately not doing yet because it belongs to a later level.
-4. Do the agreed work, record the agreed gaps, and change `stability` last.
+1. **The capability, its current level and the target, confirmed.** A skip,
+   such as Prototype to Beta, covers each level in between.
+2. **What the target claims.** `docqet rubric --for capability:<id> --to
+   <level>` lists what the target expects that the current level doesn't,
+   and for each outcome the gaps, tradeoffs and decisions that affect it and
+   the mechanisms and components that meet it, on the capability and on what
+   it relies on. Each outcome nothing affects is claimed once the level
+   changes, so check it against the code. A gap affecting one the target
+   expects will score higher once it's promoted.
+3. **What's left unmet, written down.** Each outcome the target expects that
+   the work doesn't meet is a gap, a tradeoff if it's unmet on purpose, or a
+   decision. Which, and whether to meet it instead, is the person's call.
+4. **`stability` changed last**, once the docs say what's true at the target.
 
 Moving down is fine before GA. A level never changes as a side effect of
 other work.
