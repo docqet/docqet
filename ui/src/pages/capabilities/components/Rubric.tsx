@@ -261,9 +261,9 @@ function OutcomeNote({ label, decision = false, children }: { label: ReactNode; 
         py: 0.75,
         fontSize: 12.5,
         color: "text.primary",
-        bgcolor: (t) => `color-mix(in srgb, ${decision ? t.vars.palette.primary.main : t.vars.palette.warning.main} ${decision ? 7 : 9}%, transparent)`,
+        bgcolor: (t) => `color-mix(in srgb, ${decision ? t.vars.palette.decision.main : t.vars.palette.warning.main} ${decision ? 7 : 9}%, transparent)`,
         borderLeft: 2,
-        borderColor: decision ? "primary.main" : "warning.main",
+        borderColor: decision ? "decision.main" : "warning.main",
         borderRadius: "0 6px 6px 0",
         "& a": { color: "inherit", textDecorationColor: (t) => t.vars.palette.surface.borderStrong, "&:hover": { color: "primary.main" } },
       }}

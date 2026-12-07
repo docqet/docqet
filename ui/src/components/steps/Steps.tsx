@@ -243,8 +243,8 @@ function GroupMark({ group, size = 16 }: { group: StepGroup; size?: number }) {
   return <KeyboardDoubleArrowUpRoundedIcon aria-hidden sx={{ fontSize: size + 2, color: "text.primary" }} />;
 }
 
-/* Each kind's color, for its tag: gaps amber and decisions violet, as they're marked everywhere, and promotions in the text's color, their levels carrying color. */
-const TAG_COLOR: Record<StepGroup, "warning" | "primary" | "text"> = { gap: "warning", decision: "primary", promotion: "text" };
+/* Each kind's color, for its tag: gaps amber and decisions cyan, as they're marked everywhere, and promotions in the text's color, their levels carrying color. */
+const TAG_COLOR: Record<StepGroup, "warning" | "decision" | "text"> = { gap: "warning", decision: "decision", promotion: "text" };
 
 /* A step's kind as a tag, for a row among other kinds: its mark and name, "Gap", on a tint of its color; "3 Gaps" for several rolled into one. */
 function KindTag({ group, count }: { group: StepGroup; count: number }) {

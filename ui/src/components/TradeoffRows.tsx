@@ -32,7 +32,7 @@ export function TradeoffRows({ state, tradeoffs, here }: { state: DocqetState; t
 export const tradeoffKind = (t: Tradeoff) => SIDE_NAMES[t.kind];
 
 /* Each side's label: the drawback in the warning's color, the benefit in success's, and what reopened it in a decision's. */
-const SIDE_COLORS = { drawback: "warning.main", benefit: "success.main", reopened: "primary.main" } as const;
+const SIDE_COLORS = { drawback: "warning.main", benefit: "success.main", reopened: "decision.main" } as const;
 
 function Side({ side, children }: { side?: keyof typeof SIDE_COLORS; children: ReactNode }) {
   return (

@@ -19,6 +19,12 @@ type DocqetPalette = {
   problem: { main: string; soft: string };
   /* Constraints: a bronze of their own, apart from problems, for what comes from outside. */
   constraint: { main: string; soft: string };
+  /*
+   * Open decisions: a cyan of their own, so they stand out from capabilities'
+   * violet in a list of names, and calm, since a decision is waiting on
+   * someone, not broken.
+   */
+  decision: { main: string };
   /* Readiness: from a quiet grey, unready, to green, ready. */
   ready: { low: string; high: string };
   /* Areas: a faint violet wash behind their features, darker than the canvas, lighter than a card. */
@@ -104,6 +110,7 @@ const theme = createTheme({
         persona: { main: "#1d4ed8", soft: "rgb(29 78 216 / 0.08)" },
         problem: { main: "#0369a1", soft: "rgb(3 105 161 / 0.08)" },
         constraint: { main: "#8a5a2b", soft: "rgb(138 90 43 / 0.08)" },
+        decision: { main: "#0e7490" },
         ready: { low: "#6f6982", high: "#047857" },
         area: { bg: "rgb(124 58 237 / 0.045)", border: "rgb(124 58 237 / 0.16)" },
         lit: {
@@ -137,6 +144,7 @@ const theme = createTheme({
         persona: { main: "#60a5fa", soft: "rgb(96 165 250 / 0.12)" },
         problem: { main: "#38bdf8", soft: "rgb(56 189 248 / 0.12)" },
         constraint: { main: "#d6a46c", soft: "rgb(214 164 108 / 0.12)" },
+        decision: { main: "#22d3ee" },
         ready: { low: "#aaa4ba", high: "#34d399" },
         area: { bg: "rgb(167 139 250 / 0.055)", border: "rgb(167 139 250 / 0.2)" },
         lit: {

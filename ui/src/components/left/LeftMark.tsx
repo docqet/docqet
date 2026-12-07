@@ -26,11 +26,11 @@ export const GapIcon = createSvgIcon(
 );
 export type LeftKind = "product-gap" | "technical-gap" | "decision" | "tradeoff";
 
-/* Each kind's mark, name and color: gaps amber, open decisions violet, and tradeoffs muted, since they're decided. */
+/* Each kind's mark, name and color: gaps amber, open decisions cyan, and tradeoffs muted, since they're decided. */
 export const LEFT_KINDS: Record<LeftKind, { one: string; many: string; Icon: typeof GapIcon; color: string }> = {
   "product-gap": { one: "Product gap", many: "Product gaps", Icon: GapIcon, color: "warning.main" },
   "technical-gap": { one: "Technical gap", many: "Technical gaps", Icon: GapIcon, color: "warning.main" },
-  decision: { one: "Open decision", many: "Open decisions", Icon: HelpOutlineRoundedIcon, color: "primary.main" },
+  decision: { one: "Open decision", many: "Open decisions", Icon: HelpOutlineRoundedIcon, color: "decision.main" },
   tradeoff: { one: "Tradeoff", many: "Tradeoffs", Icon: BalanceRoundedIcon, color: "text.secondary" },
 };
 

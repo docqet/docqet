@@ -35,7 +35,7 @@ export function ListPage({
       <PageHeader
         kind={kind}
         title={
-          /* The section's icon, as the side nav shows it, so the heading says at a glance which page this is. */
+          /* The section's icon, as the side nav shows it, so the heading says at a glance which page this is: in its kind's color, or violet. */
           <Box component="span" sx={{ display: "inline-flex", alignItems: "center", gap: 1.25 }}>
             <Box
               component="span"
@@ -44,7 +44,7 @@ export function ListPage({
                 display: "inline-flex",
                 flex: "none",
                 color: "primary.main",
-                "& svg": { fontSize: 26, width: 26, height: 26, color: "inherit !important" },
+                "& svg": { fontSize: 26, width: 26, height: 26 },
               }}
             >
               {SECTION_ICONS[sectionOf(routeOf(window.location.pathname, window.location.search))]}

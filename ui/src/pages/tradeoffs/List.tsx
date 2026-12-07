@@ -49,7 +49,7 @@ export default function TradeoffsPage({ state }: { state: DocqetState }) {
           value={all.length}
           parts={[
             { key: "settled", name: "settled", n: all.length - reopened, color: "text.disabled", href: listHref(undefined, { standing: "settled" }) },
-            { key: "reopened", name: "reopened by an open decision", n: reopened, color: "primary.main", href: listHref(undefined, { standing: "reopened" }) },
+            { key: "reopened", name: "reopened by an open decision", n: reopened, color: "decision.main", href: listHref(undefined, { standing: "reopened" }) },
           ]}
           none="Nothing chosen on purpose written down"
         />,

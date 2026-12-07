@@ -24,7 +24,7 @@ const DecisionIcon = LEFT_KINDS.decision.Icon;
  * Each standing's color: held, in the success color; held on trust, a
  * lighter check, between it and faint; not held, a gap's amber; not met by
  * choice, a tradeoff's muted, since it's decided, not left to do; open, a
- * decision's violet, since whether to meet it isn't settled; and not
+ * decision's cyan, since whether to meet it isn't settled; and not
  * expected, faint.
  */
 export const STANDING_COLORS: Record<Standing, string | ((theme: Theme) => string)> = {
@@ -32,7 +32,7 @@ export const STANDING_COLORS: Record<Standing, string | ((theme: Theme) => strin
   trust: (t) => `color-mix(in srgb, ${t.vars.palette.success.main} 50%, ${t.vars.palette.text.disabled})`,
   gap: "warning.main",
   tradeoff: "text.secondary",
-  open: "primary.main",
+  open: "decision.main",
   "not-expected": "text.disabled",
 };
 
