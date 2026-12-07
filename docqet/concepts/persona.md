@@ -57,9 +57,9 @@ A persona is a doc whose `docqet` is `persona`. Its frontmatter, in order, is
   `Controller`.
 - **Either `role` or `title` can be left out**, or `null`, when there's none:
   a hotel guest has no title.
-- **`image`**, optional, is the URL of their picture. Any image a browser can
-  show works. The examples use randomuser.me's free placeholder portraits.
-  Readers show their initials without one.
+- **`image`**, optional, is an http or https URL of their picture. Any image
+  a browser can show works. The examples use randomuser.me's free placeholder
+  portraits. Readers show their initials without one.
 
 Its body, which can be left out, is where to say more about who they are, such
 as their knowledge of the business and technical skill, their device and how often and

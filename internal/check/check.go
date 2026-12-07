@@ -263,6 +263,9 @@ func (c *checker) personas() {
 	for _, p := range c.st.Personas {
 		s := subject{ref: state.DocRef(state.TypePersona, p.ID), file: p.File}
 		c.common(s, p.ID, p.Name, p.Description, true)
+		if p.Image != nil && !state.IsWebURL(*p.Image) {
+			c.add(state.InvalidFrontmatter, s, "image is %q: it's an http or https link to their picture, or left out to show their initials.", *p.Image)
+		}
 	}
 }
 
