@@ -8,8 +8,9 @@ description: >-
   --product reads the product's other projects as the server last applied
   them, from their main branches, and this project from its working tree.
 benefit: >-
-  Nobody needs access to the other repositories, or a checkout of each, to
-  check against the rest of the product.
+  Works for someone who can read only their own repository, as
+  constraint:not-every-repository-readable requires, with no checkout of the
+  others.
 drawback: >-
   A change in another project shows only once it's merged and applied, and
   without a server there's no --product.

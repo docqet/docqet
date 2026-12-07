@@ -43,6 +43,7 @@ func keptDir(root string) string {
 // be reached, it reads those instead, and the source says how old they are.
 // This project always comes from ix, its working tree.
 // docqet:implements capability:contribute-to-a-shared-doc capability:see-each-projects-part
+// docqet:implements constraint:not-every-repository-readable
 // docqet:tradeoff tradeoff:product-read-from-the-server
 func productStates(ctx context.Context, cmd *cli.Command, ix *indexed) ([]*state.State, error) {
 	_, id := product(cmd)

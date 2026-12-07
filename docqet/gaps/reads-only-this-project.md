@@ -15,4 +15,5 @@ description: >-
 
 `--remote` and `--project` aren't built: reading this project as the server
 applied it, or another project of the product on its own, means checking out
-its repository.
+its repository. Someone who can't read that repository can see it only
+through `--product`.

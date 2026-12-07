@@ -7,6 +7,7 @@ description: >-
   describes, I have to copy who it's for, what it solves and what it's called
   into mine, or work without it.
 felt-by: [persona:engineer, persona:coding-agent, persona:product-engineer]
+subject-to: [constraint:not-every-repository-readable]
 ---
 
 The copies drift, and whoever works in my repository, person or agent, can't

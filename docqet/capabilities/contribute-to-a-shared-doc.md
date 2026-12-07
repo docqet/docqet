@@ -9,7 +9,7 @@ description: >-
 stability: prototype
 within: feature:products
 included-in: [initiative:mvp]
-follows: [rule:declared-once]
+follows: [rule:declared-once, constraint:not-every-repository-readable]
 uses: [concept:product, concept:project, concept:contribution]
 ---
 
