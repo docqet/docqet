@@ -39,3 +39,4 @@ what's an example, so this says which is which._
 | [`cmd/docqet/`](../cmd/docqet/) | `docqet`, the Go program that's the CLI and the server, with the draft of its commands                       |
 | `internal/`                     | `docqet`'s code, and the [stability rubric](../internal/rubric/rubric.yml) it's built with                   |
 | [`ui/`](../ui/)                 | The UI `docqet` serves, built into the binary                                                                |
+| [`tests/`](../tests/)           | The suites that test `docqet` from outside: `acceptance/`, the Gherkin of its rules, and `e2e/`, end to end on the examples |

@@ -87,3 +87,14 @@ serve the real UI. Docker always builds it.
 `make test-integration` runs the integration tests: it starts
 `compose.yml`'s `libsql` service, a local Turso server, and runs
 `go test -tags integration ./...` against it.
+
+`make test-acceptance` runs the acceptance tests, the Gherkin in
+`tests/acceptance/features/`, with godog: each `Rule:` is marked with the rule
+doc it verifies.
+
+`make test-e2e` runs the end-to-end tests in `tests/e2e/`: the built `docqet`
+command on the examples, then Playwright through `docqet ui` on the
+hotel-bookings example, its API and its pages. It builds the UI first, since
+the pages are the UI embedded in the command, and installs Playwright's
+Chromium. Neither indexes the examples, whose `.docqet/state.json` files are
+written by hand.

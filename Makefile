@@ -1,4 +1,4 @@
-.PHONY: help install build up down nuke logs migrate run apply examples reload ui ui-build ui-lint fix fmt lint vet docs-lint check test test-integration
+.PHONY: help install build up down nuke logs migrate run apply examples reload ui ui-build ui-lint fix fmt lint vet docs-lint check test test-integration test-acceptance test-e2e
 
 help: ## Show this help
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-20s\033[0m %s\n", $$1, $$2}'
@@ -117,3 +117,10 @@ test: ## Run tests
 test-integration: ## Run integration tests, against compose.yml's libsql service
 	docker compose up -d --wait libsql
 	TEST_TURSO_URL=http://127.0.0.1:8091 go test -count=1 -tags integration ./...
+
+test-acceptance: ## Run the acceptance tests, tests/acceptance's Gherkin
+	go test -count=1 -tags acceptance -run '^TestAcceptance$$' ./...
+
+test-e2e: ui-build ## Run the end-to-end tests: the built command on the examples, then docqet ui's API and pages with Playwright
+	go test -count=1 -tags e2e ./tests/e2e/...
+	npm ci && npx playwright install chromium && npx playwright test

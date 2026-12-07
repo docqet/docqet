@@ -76,6 +76,42 @@ jobs:
         env:
           TEST_TURSO_URL: http://127.0.0.1:8091
 
+  acceptance-test:
+    name: Acceptance tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      # tests/acceptance's Gherkin, each Rule marked with the rule it verifies.
+      - run: go test -tags acceptance -run '^TestAcceptance$' ./...
+
+  e2e-test:
+    name: End-to-end tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            ui/package-lock.json
+      # The built command, on the examples.
+      - run: go test -tags e2e ./tests/e2e/...
+      # The pages are the UI embedded when docqet is built, so it's built first.
+      - run: npm ci && npm run build
+        working-directory: ui
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      # docqet ui on the hotel-bookings example, through its API and pages.
+      - run: npx playwright test
+
   ui-lint:
     name: UI lint
     runs-on: ubuntu-latest

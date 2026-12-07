@@ -6,6 +6,7 @@
     "lint:docs": "redocly lint"
   },
   "devDependencies": {
+    "@playwright/test": "^1.65.2",
     "@redocly/cli": "^2.71.0"
   }
 }
