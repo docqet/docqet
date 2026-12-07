@@ -56,7 +56,9 @@ them with the same three ratings a [gap](gap.md#whats-at-stake) has,
 
 The ratings are optional, but all or none. A decision with none has no
 risk: answering it changes nothing anyone relies on, such as what the
-format is called. A decision with only one or two is
+format is called. That's the only reason to leave one unrated: never that
+what it's on is early, or that it reaches few, since risk weighs the level
+and reach weighs the people. A decision with only one or two is
 `invalid-frontmatter`.
 
 ### Read about the change, not the question

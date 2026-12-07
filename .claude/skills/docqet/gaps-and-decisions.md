@@ -7,6 +7,10 @@ docs never list it: `docqet show` works out a doc's gaps, tradeoffs and
 decisions from what names it. Closing a gap, reversing a tradeoff or
 answering a decision deletes one file, and its links go with it.
 
+Whether something is a gap, a tradeoff, a decision, or a rule or constraint
+instead, is decided once, by the steps in
+[placing.md](placing.md#said-once). This file says how to write each.
+
 Their fields, in order:
 
 | `docqet`   | Frontmatter                                                                                         |
@@ -322,10 +326,12 @@ and has a risk worked out from them the same way, which counts in exposure
 and so lowers readiness. Answering it is then one of the steps that
 would raise readiness. The ratings are optional, but all three or none:
 
-- **Rate it when its answer could change what people rely on now.** Leave
-  it unrated when it couldn't, such as what something is called, or a
-  question about something nobody relies on yet. An unrated decision has
-  no risk. Never leave one unrated to keep it out of exposure.
+- **Rate it unless its answer couldn't change anything people would rely
+  on**, such as what something is called. Ask that as if people relied on
+  what it's on: a question on a Prototype is rated as it would be on GA,
+  and its level keeps its risk low. Only a decision on drafts alone, which
+  nobody can rely on, scores nothing whether rated or not. An unrated
+  decision has no risk. Never leave one unrated to keep it out of exposure.
 - **What it `affects` never gives it risk.** It shows what's waiting on the
   answer, and a gap it affects keeps its own risk. A gap that's really an
   unsettled question is still written as both, each rated for itself: the
@@ -366,6 +372,23 @@ its level: risk weighs a decision by the level of each capability it counts
 on, as [What each can be on](#what-each-can-be-on) lists, so the same
 question costs little on a Prototype and a lot on GA. Say in your report how
 you rated each decision you add, so a person can correct it.
+
+## Ratings, worked
+
+For a hotel's front-desk software, whose clerks book rooms and take
+payments, at one hotel or several of a group's. Each answer is the first
+question in the list that says yes, and the reasons say which one.
+
+| Item | Impact, likelihood, reach | Why |
+| --- | --- | --- |
+| Gap: a clerk at one hotel can open and cancel another hotel's bookings | `damaging`, `possible`, `all` | Someone can do what they shouldn't, which is `damaging` and always reaches `all`. Nobody has yet, and you wouldn't bet on it: `possible`. |
+| Gap: a booking saved as the server restarts can be lost, and nothing tests it | `damaging`, `unlikely`, `few` | Data lost, and the clerk may not know. Restarts mid-save are rare, and reach only the guest being booked. Rare and few lower likelihood and reach, never impact. |
+| Gap: the room calendar can't be used from the keyboard | `blocking`, `possible`, `few` | A clerk who can't use a mouse can't pick dates by any route. None needs to today, though one could: `possible`. At a public booking site, or with an accessibility duty the business has, reach would be higher, `all` with the duty. |
+| Gap: bookings can't be found by the guest's name, so clerks scroll the day's list | `inconvenient`, `certain`, `most` | The booking is still found, with extra time. It's happening every day, to the usual clerk. |
+| Gap: cancelled bookings are never cleared out, though nobody sees them | `negligible`, `certain`, `all` | Nothing anyone relies on changes yet, however untidy. It's true today, of every guest's records. |
+| Decision, on a Prototype: may a clerk see the guests of the group's other hotels? Today they can | `damaging`, `possible`, `all` | If the answer is no, guests' details were seen by people who shouldn't have, which can't be undone. Its level lowers its risk, never its ratings. |
+| Decision, on a Beta: does a cancelled room in a group go back to the group, or to everyone? | `inconvenient`, `possible`, `some` | Clerks would work a new way, with nothing left wrong. It could go either way, and reaches only group stays. |
+| Decision: is a guest's time with the hotel called a stay or a visit? | none | Its answer changes nothing anyone relies on, so it's left unrated. |
 
 ## What `affects` says
 

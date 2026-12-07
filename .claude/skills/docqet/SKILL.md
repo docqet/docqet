@@ -133,9 +133,9 @@ changed, not docs to fill in the structure.
 | Someone has a pain the software is meant to solve, and the user confirmed it | A problem, naming the personas who have it, in the `solves` of every feature that solves it                                               |
 | Something nobody deciding the product's rules can change binds it, such as a law, and the user confirmed it | A constraint, with its `source`, named by the problems it bounds with `subject-to`, followed by the capabilities that keep to it, and respected by a rule only when the rule promises something more specific |
 | A capability was asked for and not started                                 | A capability with `stability: draft`                                                                                                      |
-| Something about the business must always or never happen, breaking it would be a bug, the business decided it, and the user said so | A rule, linked from every capability that follows it                                                                            |
+| Something about the business must always or never happen, and the user said so | A rule, linked from every capability that follows it                                                                            |
 | A rule or constraint is followed but not held yet                          | A product gap `on` the capabilities that don't hold it, with it in its `affects` |
-| Something is missing that you or the user mean to fix                      | A gap, a doc of its own with its `kind` and the docs it's `on`: product, on the capabilities, if people using them would notice; technical, on the component or mechanism, if only someone working on the code would |
+| Something is missing that you or the user mean to fix                      | A gap, a doc of its own with its `kind` and the docs it's `on`: product, on the capabilities, if people using them would notice, however it's shown; technical, on the component or mechanism, if only someone working on the code would |
 | Something was chosen that gives up a better product                       | A tradeoff, a doc of its own with its `kind`, the docs it's `on`, its `benefit` and `drawback`, and `docqet:tradeoff` on the code where it shows |
 | A question about intention came up that nobody has answered                | An open decision, a doc of its own with its `kind` and the docs it's `on`. Ask first if the answer changes what you build |
 | A decision was made                                                        | Delete its file, and write the answer as whatever it became |
@@ -150,10 +150,13 @@ changed, not docs to fill in the structure.
 | Code that an annotation names was deleted or moved                         | Move or remove the annotation with it                                                                                                     |
 
 Before writing a new doc, place it: [placing.md](placing.md) says which
-space and type it belongs in, and what words keep out of each. Each thing is
-said once: a choice is a tradeoff or a rule, never both, and nothing
-restates a constraint, gap, tradeoff or decision as another kind. Check what's
-already on the same docs before adding one.
+space and type it belongs in, and what words keep out of each. Whether
+something is a rule, constraint, gap, tradeoff or decision, or none of
+them, is settled by its [said once](placing.md#said-once) steps, in their
+order, not by the table above. Each thing is said once: a choice is a
+tradeoff or a rule, never both, and nothing restates a constraint, gap,
+tradeoff or decision as another kind. Check what's already on the same docs
+before adding one.
 [gaps-and-decisions.md](gaps-and-decisions.md) covers gaps, tradeoffs and
 decisions, including how to rate a gap's or decision's impact, likelihood and
 reach. [docs.md](docs.md) covers what every doc keeps to, and which file has
@@ -214,6 +217,21 @@ person has stated or confirmed it.
      enforces it.
    - Nothing is in both the frontmatter and the body.
    - No doc holds a secret, a real person's details, or real client data.
+3. **Look again at each doc you added**, as someone who didn't write it:
+   - Take it through the [said once](placing.md#said-once) steps again,
+     from the first. A gap that's only what its level says, or a bug you'll
+     fix, comes out. A rule where doing otherwise would be a better product
+     is a tradeoff.
+   - Read a product doc, or a product gap, tradeoff or decision, for the
+     [words that don't belong](placing.md#words-that-dont-belong): no
+     screen, page, button, endpoint, table or function.
+   - Ask each rating's questions again, in order, for every gap and
+     decision, and compare it with the
+     [worked ratings](gaps-and-decisions.md#ratings-worked). Nothing is
+     lowered because what it's on is early, and a decision is unrated only
+     if its answer couldn't change anything people would rely on.
+   - Check a feature's name is a noun, a capability's a verb phrase, and a
+     problem says nothing about the software.
 
 Then tell the user, in a short **Docqet** section at the end of your report:
 
