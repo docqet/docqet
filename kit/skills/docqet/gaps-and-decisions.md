@@ -296,7 +296,9 @@ three or none: see below.
 - **Answer one** only with a person's answer: delete its file, and write the
   answer where it belongs, as a rule, concept, capability, gap, tradeoff or
   whatever it became, in the same change. A decision answered with
-  nothing to write down, such as "no", is just deleted.
+  nothing to write down, such as "no", is just deleted. To help a person
+  get to an answer, follow the
+  [`docqet-decide` skill](../docqet-decide/SKILL.md).
 - **Stay on the decision's side.** A product decision becomes product docs,
   or product gaps or tradeoffs. A technical one becomes mechanisms,
   components, or technical gaps or tradeoffs. A question whose answer is a

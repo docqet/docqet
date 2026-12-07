@@ -71,7 +71,8 @@ running the code you're changing.
   `.docqet/state.json` files are written by hand, so never run `docqet index`
   in them without `--stdout`.
 - **The agent kit's source is [`kit/`](kit/).** The copies in
-  `.claude/skills/docqet/` and `.claude/skills/docqet-adopt/`, and the Docqet
+  `.claude/skills/docqet/`, `.claude/skills/docqet-adopt/` and
+  `.claude/skills/docqet-decide/`, and the Docqet
   block in `CLAUDE.md`, are
   generated. Edit `kit/`, then run `go run ./cmd/docqet kit update`. CI fails
   if they differ. A change to a command's flags or output that the kit names

@@ -13,8 +13,8 @@ explains it, and `docs/architecture/` says how it's built.
   used as fixtures. Their `.docqet/state.json` files are written by hand, so
   never run `docqet index` in them without `--stdout`.
 - **The kit's source is `kit/`.** It's installed here for Claude Code: the
-  copies in `.claude/skills/docqet/` and `.claude/skills/docqet-adopt/`, and
-  the block below, are written by
+  copies in `.claude/skills/docqet/`, `.claude/skills/docqet-adopt/` and
+  `.claude/skills/docqet-decide/`, and the block below, are written by
   `go run ./cmd/docqet kit update`: edit `kit/`, then run it. CI fails when they
   differ. A change to a command's flags or output that the kit names changes
   the kit in the same commit.
@@ -42,7 +42,9 @@ anything here.
 Read the `docqet` skill's `SKILL.md`, in `.claude/skills/docqet/`, before your
 first change to code, tests or docs here, whether or not your agent loads
 skills from that folder. To bring Docqet to code that has no docs yet, follow
-the `docqet-adopt` skill, in `.claude/skills/docqet-adopt/`.
+the `docqet-adopt` skill, in `.claude/skills/docqet-adopt/`. To help someone answer
+an open decision, follow the `docqet-decide` skill, in
+`.claude/skills/docqet-decide/`.
 
 - **Read before you change**: `docqet touches <paths>`, then the technical
   docs for the code. A `docqet:tradeoff` comment marks deliberate code, so
