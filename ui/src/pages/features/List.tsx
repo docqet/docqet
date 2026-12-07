@@ -7,23 +7,13 @@ import { STABILITY, STABILITY_LEVEL_IDS } from "../../components/stability/stabi
 import { Term } from "../../components/term/Term";
 import { DragFigure } from "../../components/doc/Standing";
 import { docHref, sectionHref, type Route } from "../../routes";
-import {
-  areaName,
-  find,
-  isExposed,
-  RISK_BANDS,
-  type Area,
-  type Capability,
-  type CapabilityLevel,
-  type DocqetState,
-  type Feature,
-  type Readiness,
-} from "../../state";
-import { StepsFigure, STEPS_TAB, bestStep } from "../../components/steps/Steps";
+import { areaName, find, isExposed, RISK_BANDS, type Area, type Capability, type CapabilityLevel, type DocqetState, type Feature } from "../../state";
+import { STEPS_TAB } from "../../components/steps/Steps";
 import { DocLink, LevelMark, PersonaFaces, byName, ellipsisSx, whereSx } from "../../components/indexParts";
 import { Listing, type ListColumn, type ListGroup, type ListOrder } from "../../components/list/Listing";
 import { CountStat, ListPage, SpreadStat } from "../../components/list/ListPage";
 import { listHref } from "../../components/list/controls";
+import { StepsCell } from "../../components/list/cells";
 
 /*
  * Every area, feature and capability, and how far along each is: a table,
@@ -103,16 +93,6 @@ function whereIs(state: DocqetState, c: Capability): string {
   return feature.area ? `${feature.name} · ${areaName(state, feature.area)}` : feature.name;
 }
 
-/* Steps in a row: the most one would add, linking to the tab that lists them. */
-function StepsLink({ readiness, href }: { readiness: Readiness; href: string }) {
-  if (!bestStep(readiness)) return <StepsFigure readiness={readiness} />;
-  return (
-    <Box component="a" href={href} sx={{ textDecoration: "none", "&&": { color: "inherit", fontWeight: "inherit", "&:hover": { color: "primary.main" } } }}>
-      <StepsFigure readiness={readiness} />
-    </Box>
-  );
-}
-
 /*
  * The columns: a capability's name, with where it is when its group doesn't
  * say; its level; its exposure; its steps, what would make it more ready;
@@ -146,7 +126,7 @@ function columns(state: DocqetState): ListColumn<Capability>[] {
       id: "steps",
       head: <Term id="step">Steps</Term>,
       width: 230,
-      cell: (c) => <StepsLink readiness={c.readiness} href={docHref("capability", c.id, STEPS_TAB)} />,
+      cell: (c) => <StepsCell readiness={c.readiness} href={docHref("capability", c.id, STEPS_TAB)} />,
     },
     {
       id: "serves",
@@ -166,7 +146,7 @@ function bandCells(doc: Area | Feature, kind: "area" | "feature", maturityCount:
         <MaturityRing progress={doc.maturity} subject={kind} count={maturityCount} label={`${doc.name} maturity`} size={22} spread={spread} />
       ),
     exposure: <ExposureMark exposure={doc.exposure} risk={doc.readiness.gaps} decisions={doc.readiness.decisions} of={doc.name} />,
-    steps: <StepsLink readiness={doc.readiness} href={docHref(kind, doc.id, STEPS_TAB)} />,
+    steps: <StepsCell readiness={doc.readiness} href={docHref(kind, doc.id, STEPS_TAB)} />,
   };
 }
 

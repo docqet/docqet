@@ -2,21 +2,22 @@
 import { PersonaAvatar, personaNameAndRole } from "../../components/Personas";
 import { ReadinessMark, readinessLabel } from "../../components/Readiness";
 import { docHref, type Route } from "../../routes";
-import { find, gapsById, type DocqetState, type Persona } from "../../state";
+import { find, type DocqetState, type Persona } from "../../state";
 import { NameLink, Num } from "../../components/indexParts";
 import { Listing, type ListColumn } from "../../components/list/Listing";
 import { CountStat, FirstStat, ListPage, SpreadStat } from "../../components/list/ListPage";
 import { listHref } from "../../components/list/controls";
-import { ExposureCell, OpenCell, byReadiness, leastReady, readinessFilter, readinessParts } from "../../components/list/cells";
+import { StepsCell, byReadiness, leastReady, readinessFilter, readinessParts } from "../../components/list/cells";
+import { STEPS_TAB } from "../../components/steps/Steps";
 import { byName } from "../../components/indexParts";
 
 /*
  * Who the software serves, and how ready it is for each of them: a table,
  * since it's read to compare them, least ready first, those with nothing
- * started before all. Each row has their readiness, the exposure of what
- * serves them, the product gaps in it and how many capabilities serve them.
- * Technical gaps are left out: they're what only someone working on the
- * code would notice. A phone leaves out how many capabilities serve them.
+ * started before all. Each row has their readiness, the step that would
+ * raise it most and how many capabilities serve them. What readiness is
+ * made of, maturity and exposure, is in its popover and on their page, not
+ * in columns beside it. A phone leaves out how many capabilities serve them.
  */
 export default function PersonasPage({ state }: { state: DocqetState; route: Route }) {
   const personas = state.personas;
@@ -92,20 +93,7 @@ function columns(state: DocqetState): ListColumn<Persona>[] {
       term: "readiness",
       cell: (p) => <ReadinessMark readiness={p.readiness} of={`Readiness for ${personaNameAndRole(p).name}`} />,
     },
-    {
-      id: "exposure",
-      head: "Exposure",
-      term: "exposure",
-      cell: (p) => (
-        <ExposureCell exposure={p.exposure} risk={p.readiness.gaps} decisions={p.readiness.decisions} of={`what serves ${personaNameAndRole(p).name}`} />
-      ),
-    },
-    {
-      id: "gaps",
-      head: "Product gaps",
-      term: "product-gap",
-      cell: (p) => <OpenCell gaps={gapsById(state, [...new Set(capabilitiesOf(p).flatMap((c) => c.gaps))]).length} kind="product-gap" />,
-    },
+    { id: "step", head: "Next step", term: "step", cell: (p) => <StepsCell readiness={p.readiness} href={docHref("persona", p.id, STEPS_TAB)} words /> },
     { id: "capabilities", head: "Capabilities", term: "capability", align: "right", wide: true, cell: (p) => <Num n={capabilitiesOf(p).length} /> },
   ];
 }

@@ -3,7 +3,7 @@ import { PersonaAvatar } from "../../components/Personas";
 import { ProblemRows } from "../../components/Problems";
 import { find, type DocqetState, type Persona, type Problem } from "../../state";
 import { type Route } from "../../routes";
-import { Empty, Section, Stat, Tabs, currentTab, type TabDef } from "../../components/shell/layout";
+import { Empty, Section, Tabs, currentTab, type TabDef } from "../../components/shell/layout";
 import { DocHeader, DocView, docGo, tabHref, type DocPageProps } from "../../components/doc/DocPage";
 import { DECISIONS_TAB, DecisionsTab, GAPS_TAB, GapsTab, openAcross, openTabs, StepsTab } from "../../components/doc/Open";
 import { STEPS_TAB, stepCount } from "../../components/steps/Steps";
@@ -11,7 +11,7 @@ import { ABOUT_TAB, About, aboutIsEmpty, landingTab } from "../../components/doc
 import { CapabilityTable } from "../../components/doc/CapabilityTable";
 import { Missing } from "../../components/doc/Missing";
 import { DocBody, RelatedGroup, areasOfFeatures, relatedAreas, relatedConstraints, relatedFeatures, relatedInitiatives } from "../../components/doc/Related";
-import { DragFigure, EXPOSURE_TAB, ExposureTab, ReadinessFigure } from "../../components/doc/Standing";
+import { DragFigure, EXPOSURE_TAB, ExposureTab, NextStepFigure, ReadinessFigure } from "../../components/doc/Standing";
 import { Trail } from "../../components/doc/Trail";
 
 /* A persona's page, or what shows when it isn't in the projects showing. */
@@ -41,9 +41,9 @@ const leastReady = (problems: Problem[]) =>
 
 /*
  * A persona, laid out as every doc page is: under Personas, who they are
- * and the role they hold, how ready what serves them is, how many problems
- * they have and how many have nothing started, and what drags readiness
- * most. Beside its tabs, always in sight, the constraints their problems
+ * and the role they hold, how ready what serves them is, what drags that
+ * most, and the step that would raise it most, as on every page with a
+ * readiness. Beside its tabs, always in sight, the constraints their problems
  * must keep to, the areas and features that serve them, and the
  * initiatives whose work is for them. Its tabs: who they are; their
  * problems, least ready first; the capabilities serving them, in one list
@@ -63,7 +63,6 @@ export function PersonaPage({ persona, route, ...go }: DocPageProps & { persona:
   const readiness = persona.readiness;
   const open = openAcross(state, capabilities, readiness, persona, false);
   const name = persona.name;
-  const notStarted = problems.filter((p) => p.readiness.percent === null).length;
   const tabs: TabDef[] = [
     ABOUT_TAB,
     { id: "problems", label: "Problems", term: "problem" as const, count: problems.length },
@@ -86,14 +85,8 @@ export function PersonaPage({ persona, route, ...go }: DocPageProps & { persona:
         stats={
           <>
             <ReadinessFigure readiness={readiness} of={`Readiness for ${name}`} href={tabHref(STEPS_TAB)} />
-            <Stat
-              label="Their problems"
-              term="problem"
-              value={problems.length}
-              note={!problems.length ? "No problem names them yet" : notStarted ? `${notStarted} not started` : "Something started on each"}
-              href={tabHref("problems")}
-            />
             <DragFigure readiness={readiness} exposure={persona.exposure} href={tabHref(EXPOSURE_TAB.id)} />
+            <NextStepFigure readiness={readiness} start={readiness.notStarted[0]?.name} />
           </>
         }
       />

@@ -3,15 +3,14 @@ import Box from "@mui/material/Box";
 import type { Theme } from "@mui/material/styles";
 import type { SystemStyleObject } from "@mui/system";
 import { useEffect, useMemo } from "react";
-import { Maturity } from "../../components/maturity/Maturity";
 import { plural } from "../../components/names";
 import { KIND_NAMES } from "../../components/doc/DocPage";
 import { StabilitySpread } from "../../components/stability/StabilitySpread";
 import { ExposureStat, MaturityStat } from "../../components/indexParts";
-import { ExposureMark } from "../../components/risk/RiskScore";
 import { PersonaAvatar } from "../../components/Personas";
 import { ReadinessMark } from "../../components/Readiness";
-import { StepSections, StepsFigure, bestStep, stepWords } from "../../components/steps/Steps";
+import { STEPS_TAB, StepSections, StepsFigure, bestStep, stepWords } from "../../components/steps/Steps";
+import { StepsCell, byReadiness } from "../../components/list/cells";
 import { InlineMarkdown } from "../../components/markdown/Markdown";
 import { MaturityRing } from "../../components/maturity/MaturityRing";
 import { MATURITY_BANDS } from "../../components/maturity/maturity";
@@ -23,7 +22,6 @@ import { Empty, PageHeader, Section, Stat, View } from "../../components/shell/l
 import {
   areaCapabilities,
   failingFindings,
-  find,
   isReady,
   readyShare,
   startedOf,
@@ -59,13 +57,14 @@ const rowSx: SystemStyleObject<Theme> = { py: 1, fontSize: 13.5, borderBottom: 1
 const nameRowSx: SystemStyleObject<Theme> = { ...rowSx, display: "flex", alignItems: "center", gap: 1.25, "& > a": { flex: 1 } };
 
 /*
- * How the product is doing, at a glance, with no panning: its maturity, how
- * far along the work is, its readiness, whether people can use it, who it's
- * least ready for, its steps and what's wrong in the docs, as tiles
- * that each link to where they're explained; then what would make it more
- * ready, how stable each area is, how ready it is for each persona, and
- * the few riskiest gaps. Summary only: every count links on rather than
- * listing.
+ * How the product is doing, at a glance, with no panning: its readiness,
+ * whether people can rely on it, then the two parts it's worked out from,
+ * its maturity, how far along the work is, and its exposure, what's at
+ * stake in what's open; who it's least ready for, its steps and what's wrong
+ * in the docs, as tiles that each link to where they're explained; then
+ * what would make it more ready, how ready each area is, how ready it is
+ * for each persona, and the few riskiest gaps. Summary only: every count
+ * links on rather than listing.
  */
 export default function OverviewPage({ state }: { state: DocqetState; route: Route }) {
   const several = state.projects.length > 1;
@@ -99,20 +98,6 @@ export default function OverviewPage({ state }: { state: DocqetState; route: Rou
         lede={<Lede state={state} />}
         stats={
           <>
-            <MaturityStat
-              maturity={maturity}
-              band={state.status.band}
-              subject="project"
-              count={state.features.filter((f) => f.maturity !== null).length}
-              spread={state.features.map((f) => f.band)}
-              of={several ? "every project showing" : "this project"}
-            />
-            <ExposureStat
-              exposure={state.status.exposure}
-              risk={state.status.risk}
-              decisions={state.status.readiness.decisions}
-              of={several ? "every project showing" : "this project"}
-            />
             <Stat
               label="Readiness"
               term="readiness"
@@ -128,9 +113,23 @@ export default function OverviewPage({ state }: { state: DocqetState; route: Rou
               }
               note={
                 startedOf(readiness)
-                  ? `A recommendation, from ${plural(startedOf(readiness), "started capability", "started capabilities")}${readiness.notStarted.length ? `, ${readiness.notStarted.length} not started` : ""}`
+                  ? `Its maturity less its exposure, from ${plural(startedOf(readiness), "started capability", "started capabilities")}${readiness.notStarted.length ? `, ${readiness.notStarted.length} not started` : ""}`
                   : "Drafts don't count"
               }
+            />
+            <MaturityStat
+              maturity={maturity}
+              band={state.status.band}
+              subject="project"
+              count={state.features.filter((f) => f.maturity !== null).length}
+              spread={state.features.map((f) => f.band)}
+              of={several ? "every project showing" : "this project"}
+            />
+            <ExposureStat
+              exposure={state.status.exposure}
+              risk={state.status.risk}
+              decisions={state.status.readiness.decisions}
+              of={several ? "every project showing" : "this project"}
             />
             {leastReady ? (
               <Stat
@@ -190,7 +189,7 @@ export default function OverviewPage({ state }: { state: DocqetState; route: Rou
             </>
           }
           count={state.areas.length}
-          note="Its maturity and its capabilities' stability, beside their exposure and its steps, least mature first."
+          note="Its readiness, its capabilities' stability, and the step that would raise it most, least ready first."
         >
           <AreaStability state={state} />
         </Section>
@@ -295,20 +294,21 @@ const BAR_ORDER: CapabilityLevel[] = [null, ...STABILITY_LEVEL_IDS];
 const levelLabel = (level: CapabilityLevel) => (level ? STABILITY[level].name : "Draft");
 
 /*
- * Where each area stands, a line each: its maturity, its capabilities as a
- * bar split by stability level, and its exposure and steps. One key
- * under the list says which color is which level. Least mature first. Below
- * md, the name and maturity share a line, and the bar and the figures each
- * take one of their own.
+ * Where each area stands, a line each: its readiness, its capabilities as a
+ * bar split by stability level, how far along they are, and its steps. What
+ * its readiness is made of is in its popover. One key under the list says
+ * which color is which level. Least ready first. Below md, the name and
+ * readiness share a line, and the bar and the steps each take one of their
+ * own.
  */
 function AreaStability({ state }: { state: DocqetState }) {
   const rows = [...state.areas]
-    .map((area) => ({ area, levels: areaCapabilities(state, area).map((c) => c.stability), features: featuresOf(state, area) }))
-    .sort((a, b) => (a.area.maturity ?? -1) - (b.area.maturity ?? -1));
+    .map((area) => ({ area, levels: areaCapabilities(state, area).map((c) => c.stability) }))
+    .sort((a, b) => byReadiness((a: Area) => a.readiness)(a.area, b.area));
   return (
     <>
       <ul>
-        {rows.map(({ area, levels, features }) => {
+        {rows.map(({ area, levels }) => {
           return (
             <Box
               component="li"
@@ -316,7 +316,7 @@ function AreaStability({ state }: { state: DocqetState }) {
               sx={{
                 ...rowSx,
                 display: "grid",
-                gridTemplateColumns: { xs: "minmax(0, 1fr) auto", md: "minmax(120px, 220px) 150px minmax(120px, 1fr) 210px" },
+                gridTemplateColumns: { xs: "minmax(0, 1fr) auto", md: "minmax(120px, 220px) 150px minmax(120px, 1fr) 260px" },
                 alignItems: "center",
                 gap: 2,
               }}
@@ -324,13 +324,13 @@ function AreaStability({ state }: { state: DocqetState }) {
               <Box component="a" href={docHref("area", area.id)} sx={nameLinkSx}>
                 {area.name}
               </Box>
-              <Maturity
-                value={area.maturity}
-                subject="area"
-                count={features.length}
-                of="none of its capabilities has a level yet"
-                spread={features.map((f) => f.band)}
-              />
+              {area.readiness.percent === null ? (
+                <Box component="span" sx={faintSx}>
+                  Nothing started
+                </Box>
+              ) : (
+                <ReadinessMark readiness={area.readiness} of={`Readiness of ${area.name}`} />
+              )}
               {/* Its capabilities as a bar split by level, with how many there are. */}
               <Box
                 component="span"
@@ -354,21 +354,12 @@ function AreaStability({ state }: { state: DocqetState }) {
                   {levels.length}
                 </Box>
               </Box>
-              {/* Its exposure and steps, linking to its Steps tab. */}
+              {/* Its steps, linking to its Steps tab. */}
               <Box
                 component="span"
                 sx={{ display: "flex", justifyContent: { xs: "flex-start", md: "flex-end" }, gridColumn: { xs: "1 / -1", md: "auto" }, whiteSpace: "nowrap" }}
               >
-                <Box component="span" sx={{ display: "inline-flex", alignItems: "center", gap: 1.5 }}>
-                  <ExposureMark exposure={area.exposure} risk={area.readiness.gaps} decisions={area.readiness.decisions} of={area.name} />
-                  <Box
-                    component="a"
-                    href={docHref("area", area.id, "steps")}
-                    sx={{ textDecoration: "none", color: "inherit", "&:hover": { color: "primary.main" } }}
-                  >
-                    <StepsFigure readiness={area.readiness} />
-                  </Box>
-                </Box>
+                <StepsCell readiness={area.readiness} href={docHref("area", area.id, STEPS_TAB)} words />
               </Box>
             </Box>
           );
@@ -385,9 +376,6 @@ function AreaStability({ state }: { state: DocqetState }) {
     </>
   );
 }
-
-/* An area's features, as it lists them. */
-const featuresOf = (state: DocqetState, area: Area) => area.features.flatMap((id) => find(state.features, id) ?? []);
 
 /* What a gap is on, quieter than the gap itself, its icon kept whole as the name cuts off. */
 const onSx: SystemStyleObject<Theme> = {

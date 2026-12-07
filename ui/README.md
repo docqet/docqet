@@ -48,14 +48,14 @@ opens what they are. Each page shows every kind, and filters by it as
 
 | Group     | Section     | Answers                                                                                                                                                                                                          | Address        |
 | --------- | ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------- |
-|           | Overview    | How is it doing? Maturity, readiness and every step that would raise it, who it's least ready for, where each area stands, the riskiest gaps                                                                     | `/`            |
+|           | Overview    | How is it doing? Readiness, then the maturity and exposure it's worked out from, every step that would raise it, who it's least ready for, how ready each area is, the riskiest gaps                             | `/`            |
 |           | Map         | How does it fit together? Areas, features and capabilities on a canvas, with their personas                                                                                                                      | `/map`         |
 |           | Findings    | Mistakes in the docs, such as a doc declared twice, then advice that never fails a check                                                                                                                         | `/findings`    |
-| Problem   | Personas    | Who it serves, and how ready it is for each                                                                                                                                                                      | `/personas`    |
-| Problem   | Problems    | Why it exists: the problems it solves, who has each, and how ready what solves it is, with those nothing solves yet shown as such                                                                                | `/problems`    |
+| Problem   | Personas    | Who it serves, how ready it is for each, and the step that would raise that most                                                                                                                                 | `/personas`    |
+| Problem   | Problems    | Why it exists: the problems it answers, who has each, how ready the answer is and its next step, with those nothing addresses yet shown as unaddressed                                                           | `/problems`    |
 | Problem   | Constraints | The rules from outside it must keep to, which nobody on the team can change by deciding to, such as laws and contracts, laid out as Rules: how many keep to each, its known gaps, and those nothing keeps to yet | `/constraints` |
 | Product   | Features    | What can it do? Areas, features and capabilities as a tree                                                                                                                                                       | `/features`    |
-| Product   | Initiatives | Bodies of work, such as the MVP, and how ready each is                                                                                                                                                           | `/initiatives` |
+| Product   | Initiatives | Bodies of work, such as the MVP, how ready each is, and the step that would raise that most                                                                                                                      | `/initiatives` |
 | Product   | Rules       | The business rules: the promises it keeps, which the business decided, how many capabilities keep to each, and its known gaps                                                                                    | `/rules`       |
 | Product   | Language    | The product's words: its concepts, and what each means                                                                                                                                                           | `/language`    |
 | Technical | Mechanisms  | How it works across a whole project or product, worst gap first                                                                                                                                                  | `/mechanisms`  |
@@ -85,8 +85,8 @@ on hover; and at most three cards,
 chosen for its kind. A page with a readiness leads with it, saying how far
 along its capabilities are in words ("8 capabilities: 6 Prototype, 2 not
 started"), and most add what drags it most, by name, and the step that
-would raise it most. A persona adds their problems, a gap what closing it
-moves, a decision what it holds up. A rule or constraint has no readiness:
+would raise it most. A gap adds what closing it moves, a decision what it
+holds up. A rule or constraint has no readiness:
 it shows how many things keep to it and how many known gaps say it isn't
 held yet, and a constraint says where it comes from, with the documents it
 cites, under its sentence.
@@ -175,7 +175,7 @@ and in what order, and three cards, each with the same job on every page:
 how the whole set stands, as a spread across its standing (readiness,
 risk, stability, or whatever the page is about) whose parts each open
 that filter; the one to look at first, by name; and a count of what needs
-attention, such as what nothing solves yet, opening its filter. Then a
+attention, such as what nothing addresses yet, opening its filter. Then a
 toolbar: a search, an Order by menu, whose groupings sit under a heading,
 and filters whose menus say how many each choice leaves, with Clear all;
 the search, the order, each filter and the page are in the address. Then
@@ -183,9 +183,12 @@ the rows, in one card, grouped under shaded bands when the order groups
 them, 25 to a page; a group carried over from the page before says it
 continues. A page is a table where people compare rows on the same
 figures, its columns in the side nav's order: the name, then where or
-whose it is, then its standing, then its exposure, or a technical doc's
-risk, in a column of its own, then counts of its gaps and decisions, then
-plain counts. Personas, problems, initiatives, features,
+whose it is, then its standing, then, for what has a readiness, the step
+that would raise it most; exposure has a column only on a capability's
+row, beside its level, and a technical doc's risk one of its own; then
+counts of its gaps and decisions, then plain counts. A list of what has a
+readiness shows no maturity or exposure beside it: they're the parts its
+popover explains. Personas, problems, initiatives, features,
 mechanisms, components and gaps are tables. It's a list where people
 read each row's words, each row in the same slots: a mark at the left
 that matches the order, its name with any tags, its own words in two
@@ -240,7 +243,9 @@ On the map, clicking something opens a small peek beside the canvas, the
 same whatever's showing. Every peek, there or over a doc's page, reads the
 same way for every kind: who or what it is, and where it sits, such as a
 capability's feature and area, under its name, how it relates, its sentence,
-where it stands (readiness, maturity and exposure side by side, or what says
+where it stands (for what has a readiness, as its page's header says it: its
+readiness, the step that would raise it most and what drags it most; for a
+capability, its readiness, level and exposure side by side; or what says
 most for its kind, such as a gap's risk, whose popover works it out), three
 figures for what it's most related to, each opening its section, then a
 section for each kind of thing it's related to, folding open and shut: the
@@ -252,9 +257,9 @@ Readiness (each capability's, feature's and area's readiness, with rows
 tinted by its quarter), Maturity (each capability's level, and each
 feature's and area's maturity, with rows tinted by level) or Exposure (what
 the open gaps on each put at stake, with rows tinted by its band). Each
-shows only its own marks, at the right of each card and row, and the peek
-picks out the one showing; clicking another of its three colors the map by
-that. A persona's readiness always shows on their card. Where the cards sit
+shows only its own marks, at the right of each card and row, and a
+capability's peek picks out the one showing; clicking another of its three
+colors the map by that. A persona's readiness always shows on their card. Where the cards sit
 is this browser's own, for each product.
 
 On a doc's page, the same peek opens for whatever another doc's link names,
@@ -269,9 +274,10 @@ into the tray and glides to and from filling the window, and doesn't move at
 all for whoever asks their system for less motion.
 It heads with how what it shows relates
 to the page, such as "This capability follows it · not held yet", then
-where it stands: readiness, maturity and exposure for the kinds that have
-them, and what says most for the rest, such as a gap's risk or how many
-capabilities hold a rule. A link on the page opens another; a link in one
+where it stands, as on the map: readiness, the next step and the biggest
+drag for what has a readiness, a capability's level and exposure beside its
+readiness, and what says most for the rest, such as a gap's risk or how
+many capabilities hold a rule or a constraint. A link on the page opens another; a link in one
 opens another beside it, headed with the path it was reached by, up to the one it came from, such
 as "Deposits › No double booking", and with how it relates to that one. Esc closes the one in front.
 Open page, Ctrl/⌘-click and middle-click go to the page, as does the
@@ -283,8 +289,8 @@ a sheet across the bottom.
 
 - **Products**: the UI shows one product at a time, the projects whose
   `docqet.yaml` names the same product. The product's name in the top bar
-  opens a list of every product to switch to, each with its maturity, then
-  the product's projects to tick, some or all of them. Everything then covers
+  opens a list of every product to switch to, then the product's projects to
+  tick, some or all of them. Everything then covers
   only those, and `?product=<id>&project=<id>,<id>` in the address says which
   are showing. With no product named, it's the first, and with no projects
   named, all of its projects are.
@@ -302,29 +308,37 @@ a sheet across the bottom.
 - **Maturity**: the server works it out, for one project or several, the
   same way. With several showing, its popover lists each project's.
 
-### Maturity and readiness
+### Readiness, maturity and exposure
 
-Two different questions, worked out by the server from each capability's
-level, neither from the other:
+Three questions about the same capabilities, each worked out by the server.
+Readiness is the headline wherever something is made of capabilities.
+Maturity and exposure are the two parts it's worked out from, and its two
+levers: promoting raises maturity, and closing a gap or answering a decision
+lowers exposure. Each shows in its own right only where the question is its
+own: maturity where the work is planned, exposure where risk is triaged.
+Everywhere else they're in readiness's popover. A single capability has no
+maturity: it shows its declared level beside its own exposure.
 
 - **Maturity** is how far along the work is, for planning: a weighted average
   of capabilities' level scores, drafts left out, in one of four bands. Each
   capability counts once, at the level its declaration gives it, whichever
   projects contribute to it: a feature from its capabilities, and an area, a
-  project, or everything showing, from its features. It
-  shows on features, areas, projects and the map, and on a persona's page
-  as the maturity of what serves them.
+  project, or everything showing, from its features. It shows in its own
+  right on the map's Maturity coloring, on the Features list's area and
+  feature bands, and in the overview's header and projects.
 - **Readiness** is how ready people can rely on it being, as a
-  recommendation: the same weighted average as maturity, each capability at
-  its level, except that one with a gap that's unacceptable on it
-  scores as the level below its own until that's closed. It's a percentage in
-  one of four quarters, Not ready, Partly ready, Mostly ready and Ready, drawn
-  as a short straight bar from grey to green, never a ring, which is
-  maturity's. Drafts are listed apart, as not
-  started, and never count. It shows on personas, on a feature for a persona,
-  on the overview, and on capability, feature and area pages, each with
-  what it still needs: each capability below Beta, or with an unacceptable
-  gap, and what to do about it, linking to each.
+  recommendation: its maturity less its exposure, maturity × (1 − exposure).
+  It's a percentage in one of four quarters, Unready, Partial, Viable and
+  Ready, drawn as a pie, never a ring, which is maturity's. Drafts are listed
+  apart, as not started, and never count. It leads wherever something is
+  made of capabilities, on its page, in its list, in its peek and on the
+  overview, each time with the step that would raise it most. A problem's is
+  the readiness of its answer: a problem is addressed or unaddressed, never
+  "solved", since what addresses it may be far from ready.
+- **Exposure** is what the gaps and rated decisions still open put at
+  stake. It shows in its own right beside a capability's level, on the
+  map's Exposure coloring, in the overview's header, and on every page's
+  Exposure tab, last.
 - **Stability spread** is how many capabilities are at each level, as a
   short bar split by how many there are of each, in each level's color, with
   no number. It goes wherever maturity does, since maturity is worked out

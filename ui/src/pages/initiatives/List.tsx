@@ -2,17 +2,19 @@
 import { ReadinessMark, readinessLabel } from "../../components/Readiness";
 import { docHref, type Route } from "../../routes";
 import { InitiativeIcon } from "../../components/shell/Scope";
-import { capabilitiesById, find, gapsById, initiativesShowing, type DocqetState, type Initiative } from "../../state";
+import { capabilitiesById, find, initiativesShowing, type DocqetState, type Initiative } from "../../state";
 import { NameLink, Num, byName } from "../../components/indexParts";
 import { Listing, type ListColumn } from "../../components/list/Listing";
 import { CountStat, FirstStat, ListPage, SpreadStat } from "../../components/list/ListPage";
 import { listHref } from "../../components/list/controls";
-import { ExposureCell, OpenCell, byReadiness, leastReady, readinessFilter, readinessParts } from "../../components/list/cells";
+import { StepsCell, byReadiness, leastReady, readinessFilter, readinessParts } from "../../components/list/cells";
+import { STEPS_TAB } from "../../components/steps/Steps";
 
 /*
  * The bodies of work, such as the MVP, and how ready each is: a table, read
- * to compare them, least ready first, with the exposure and product gaps of
- * its capabilities, and how many capabilities and personas are in it. Like
+ * to compare them, least ready first, with the step that would raise each
+ * most, and how many capabilities and personas are in it. What readiness is
+ * made of is in its popover and on the initiative's page. Like
  * every page, it shows only what the scope leaves: through an initiative or
  * area, the initiatives with something in it. A phone leaves out the counts.
  */
@@ -82,18 +84,7 @@ function columns(state: DocqetState): ListColumn<Initiative>[] {
       cell: (i) => <NameLink href={docHref("initiative", i.id)} mark={<InitiativeIcon size={20} />} name={i.name} note={i.description} />,
     },
     { id: "readiness", head: "Readiness", term: "readiness", cell: (i) => <ReadinessMark readiness={i.readiness} of={`Readiness of ${i.name}`} /> },
-    {
-      id: "exposure",
-      head: "Exposure",
-      term: "exposure",
-      cell: (i) => <ExposureCell exposure={i.exposure} risk={i.readiness.gaps} decisions={i.readiness.decisions} of={i.name} />,
-    },
-    {
-      id: "gaps",
-      head: "Product gaps",
-      term: "product-gap",
-      cell: (i) => <OpenCell gaps={gapsById(state, [...new Set(capabilitiesById(state, i.capabilities).flatMap((c) => c.gaps))]).length} kind="product-gap" />,
-    },
+    { id: "step", head: "Next step", term: "step", cell: (i) => <StepsCell readiness={i.readiness} href={docHref("initiative", i.id, STEPS_TAB)} words /> },
     {
       id: "capabilities",
       head: "Capabilities",

@@ -16,10 +16,11 @@ import { StabilityTrack } from "../stability/StabilityTrack";
 import { DRAFT, STABILITY, levelColor, type StabilityMarkLevel } from "../stability/stability";
 import { DetailsPopover } from "../popovers/DetailsPopover";
 import { StabilityDetails } from "../popovers/StabilityDetails";
-import { StepRows } from "../steps/Steps";
+import { StepRows, StepsFigure, bestStep } from "../steps/Steps";
+import { causeHref, causeName, exposureCause } from "../doc/Standing";
 import { Term } from "../term/Term";
 import { docHref, type PeekAt } from "../../routes";
-import { find, isExposed, type DocqetState } from "../../state";
+import { find, isExposed, type DocqetState, type Readiness } from "../../state";
 import { COLORINGS, type Coloring } from "../../pages/map/components/coloring";
 import { PEEK_KINDS, peekDoc, relationTo, type PeekCell, type PeekSection, type Summary } from "./summary";
 
@@ -69,9 +70,11 @@ export function PeekHead({ at, before, after }: { at: PeekAt; before?: ReactNode
  * Everything under the header, in the same order for every kind: who or
  * what it is; how it relates to `here`, the page or the peek it was opened
  * from; its sentence, always, and anything short it says beside it; where
- * it stands, readiness, maturity and exposure for the kinds that have them,
- * the map's coloring picked out where `coloring` is given, and otherwise
- * what says most for its kind, such as a gap's risk; three figures for what
+ * it stands: for what has a readiness, as its page's header says it, its
+ * readiness, the step that would raise it most and what drags it most; for
+ * a capability, its readiness, level and exposure, the map's coloring
+ * picked out where `coloring` is given; and otherwise what says most for
+ * its kind, such as a gap's risk; three figures for what
  * it's most related to, each opening its section; then a section for each
  * kind of thing it's related to, folding open and shut, the first few of
  * each, most wanting attention first, and the way to all of them on its
@@ -176,13 +179,13 @@ export function PeekBody({
         </Box>
       ) : null}
 
-      {readiness ? (
+      {readiness && at.kind === "capability" ? (
         <Standing
           coloring={coloring}
-          labels={at.kind === "capability" ? { stability: "Stability" } : undefined}
+          labels={{ stability: "Stability" }}
           marks={{
-            readiness: <ReadinessMark readiness={readiness} of={`Readiness ${at.kind === "persona" ? "for" : "of"} ${s.title}`} inButton={!!coloring} />,
-            stability: at.kind === "capability" ? <LevelStanding level={find(state.capabilities, at.id)?.stability ?? DRAFT.id} of={s.title} /> : s.mark,
+            readiness: <ReadinessMark readiness={readiness} of={`Readiness of ${s.title}`} inButton={!!coloring} />,
+            stability: <LevelStanding level={find(state.capabilities, at.id)?.stability ?? DRAFT.id} of={s.title} />,
             risk: isExposed(readiness.exposure, readiness.gaps, readiness.decisions) ? (
               <ExposureMark exposure={readiness.exposure} risk={readiness.gaps} decisions={readiness.decisions} of={s.title} named inButton={!!coloring} />
             ) : (
@@ -192,6 +195,8 @@ export function PeekBody({
             ),
           }}
         />
+      ) : readiness ? (
+        <Cells cells={rollUpCells(readiness, `Readiness ${at.kind === "persona" ? "for" : "of"} ${s.title}`)} />
       ) : s.status?.length ? (
         <Cells cells={s.status} />
       ) : null}
@@ -412,9 +417,9 @@ export function OpenPage({ at }: { at: PeekAt }) {
 }
 
 /*
- * Where it stands: its readiness, and the maturity and exposure it's worked
- * out from, side by side, so whether it's early or at risk reads at a
- * glance. On the map, what the cards are colored by is picked out, so the
+ * Where a capability stands: its readiness, and the level and exposure it's
+ * worked out from, side by side, so whether it's early or at risk reads at
+ * a glance. On the map, what the cards are colored by is picked out, so the
  * peek reads with the canvas, and each of the others colors them by itself;
  * elsewhere they're only figures.
  */
@@ -464,6 +469,51 @@ function Standing({
     </Box>
   );
 }
+
+/*
+ * Where something made of capabilities stands, as its page's header says it:
+ * its readiness, the step that would raise it most, and the gap or decision
+ * that drags it most, linking to it. What its readiness is made of,
+ * maturity and exposure, is in the readiness's popover.
+ */
+function rollUpCells(readiness: Readiness, of: string): PeekCell[] {
+  const quiet = (text: string) => (
+    <Box component="span" sx={{ color: "text.disabled", fontWeight: 500 }}>
+      {text}
+    </Box>
+  );
+  const started = readiness.percent !== null;
+  const cause = exposureCause(readiness.exposure);
+  const exposed = isExposed(readiness.exposure, readiness.gaps, readiness.decisions);
+  return [
+    { label: "Readiness", value: <ReadinessMark readiness={readiness} of={of} /> },
+    { label: "Next step", value: !started ? quiet("Not started") : bestStep(readiness) ? <StepsFigure readiness={readiness} /> : quiet("None") },
+    {
+      label: "Biggest drag",
+      value: !started ? (
+        quiet("Not started")
+      ) : exposed && cause ? (
+        <Box component="a" href={causeHref(cause)} sx={dragSx}>
+          {plainText(causeName(cause))}
+        </Box>
+      ) : (
+        quiet("Nothing open")
+      ),
+    },
+  ];
+}
+
+/* What drags it most, by name, in two lines at most, as the peek's other links are. */
+const dragSx: SystemStyleObject<Theme> = {
+  display: "-webkit-box",
+  WebkitLineClamp: 2,
+  WebkitBoxOrient: "vertical",
+  overflow: "hidden",
+  overflowWrap: "anywhere",
+  color: "inherit",
+  textDecoration: "none",
+  "&:hover": { color: "primary.main" },
+};
 
 /* Where it stands, for a kind without readiness, laid out as readiness is. */
 function Cells({ cells }: { cells: PeekCell[] }) {

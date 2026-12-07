@@ -3,7 +3,6 @@ import type { ReactNode } from "react";
 import Box from "@mui/material/Box";
 import Tooltip from "@mui/material/Tooltip";
 import { CapabilityStability } from "../CapabilityLabel";
-import { Maturity } from "../maturity/Maturity";
 import { PersonaAvatar, personaNameAndRole } from "../Personas";
 import { InlineMarkdown, plainText } from "../markdown/Markdown";
 import { GapRiskMark, VERDICT_NAMES } from "../risk/RiskScore";
@@ -90,9 +89,8 @@ export type Summary = {
   description?: ReactNode;
   /* Short things it says beside its sentence, such as a tradeoff's benefit and drawback. */
   facts?: PeekCell[];
-  /* Readiness, and the maturity, as `mark` draws it, and exposure beside it, for the kinds that have them; or where it stands otherwise. */
+  /* Readiness, for the kinds that have one, which the peek shows as a doc's header does; or where it stands otherwise. */
   readiness?: Readiness;
-  mark?: ReactNode;
   status?: PeekCell[];
   cards: PeekCard[];
   sections: PeekSection[];
@@ -334,7 +332,6 @@ function summary(state: DocqetState, at: PeekAt): Summary | null {
         role,
         picture: <PersonaAvatar persona={p} size={40} />,
         readiness: p.readiness,
-        mark: <Maturity value={p.maturity} subject="persona" of="nothing that serves them has a level" spread={capabilities.map((c) => c.stability)} />,
         cards: [
           { label: "Problems", value: problems.length, section: "problems" },
           { label: "Features", value: ats(state, "feature", p.features).length, section: "features" },
@@ -353,13 +350,11 @@ function summary(state: DocqetState, at: PeekAt): Summary | null {
     }
     case "problem": {
       const p = find(state.problems, at.id)!;
-      const capabilities = p.capabilities.flatMap((id) => find(state.capabilities, id) ?? []);
       const features = p.features.map((f) => f.feature);
       const constraints = [...p.constraints].sort((a, b) => Number(b.unaddressed) - Number(a.unaddressed));
       return {
         ...base,
         readiness: p.readiness,
-        mark: <Maturity value={p.maturity} subject="problem" of="nothing that solves it has a level" spread={capabilities.map((c) => c.stability)} />,
         cards: [
           { label: "Personas who have it", value: ats(state, "persona", p.personas).length, section: "personas" },
           { label: "Features solving it", value: ats(state, "feature", features).length, section: "features" },
@@ -401,18 +396,20 @@ function summary(state: DocqetState, at: PeekAt): Summary | null {
     }
     case "constraint": {
       const c = find(state.constraints, at.id)!;
-      const capabilities = c.capabilities.flatMap((id) => find(state.capabilities, id) ?? []);
       const followers = c.followers.filter((id) => find(state.capabilities, id));
       const respected = refsOf(state, c.respectedBy);
       return {
         ...base,
         description: c.description ? undefined : c.why ? <InlineMarkdown text={c.why} /> : undefined,
         facts: c.source ? [{ label: "Comes from", value: <InlineMarkdown text={c.source} /> }] : undefined,
-        readiness: c.readiness,
-        mark: <Maturity value={c.maturity} subject="constraint" of="nothing it bears on has a level" spread={capabilities.map((x) => x.stability)} />,
+        status: [
+          { label: "Held by", value: held(c.standings, followers) },
+          { label: "With evidence", value: followers.filter((id) => c.standings[id] === "evidence").length },
+          { label: "In the code", value: placesText(c.evidence.implements.length + c.evidence.verifies.length) },
+        ],
         cards: [
           { label: "Problems subject to it", value: ats(state, "problem", c.problems).length, section: "problems" },
-          { label: "Held by", value: held(c.standings, followers), section: "followers" },
+          { label: "Gaps", value: c.gaps.filter((id) => find(state.gaps, id)).length, section: "gaps" },
           { label: "Respected by", value: respected.length, section: "respects" },
         ],
         sections: [
@@ -432,7 +429,6 @@ function summary(state: DocqetState, at: PeekAt): Summary | null {
           rowsSection("respects", "Respected by", undefined, rows(respected), "respects"),
           rowsSection("problems", "Problems subject to it", "problem", rows(ats(state, "problem", c.problems))),
           decisionsSection(decisionsById(state, c.decisions)),
-          stepsSection(c.readiness),
         ],
       };
     }
@@ -442,7 +438,6 @@ function summary(state: DocqetState, at: PeekAt): Summary | null {
       return {
         ...base,
         readiness: i.readiness,
-        mark: <Maturity value={i.maturity} subject="initiative" of="none of its capabilities has a level" spread={capabilities.map((c) => c.stability)} />,
         cards: [
           { label: "Personas it's for", value: ats(state, "persona", i.personas).length, section: "personas" },
           { label: "Features", value: ats(state, "feature", i.features).length, section: "features" },
@@ -464,15 +459,6 @@ function summary(state: DocqetState, at: PeekAt): Summary | null {
       return {
         ...base,
         readiness: a.readiness,
-        mark: (
-          <Maturity
-            value={a.maturity}
-            subject="area"
-            of="none of its features has a level"
-            count={a.features.length}
-            spread={a.features.map((id) => find(state.features, id)?.band ?? null)}
-          />
-        ),
         cards: [
           { label: "Features", value: ats(state, "feature", a.features).length, section: "features" },
           { label: "Capabilities", value: capabilities.length, section: "capabilities" },
@@ -507,7 +493,6 @@ function summary(state: DocqetState, at: PeekAt): Summary | null {
         ...base,
         where: ats(state, "area", [f.area]),
         readiness: f.readiness,
-        mark: <Maturity value={f.maturity} of="none of its capabilities has a level" spread={capabilities.map((c) => c.stability)} />,
         cards: [
           { label: "Capabilities", value: capabilities.length, section: "capabilities" },
           { label: "Problems solved", value: ats(state, "problem", problems).length, section: "problems" },

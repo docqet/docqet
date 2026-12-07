@@ -1,27 +1,58 @@
 import Box from "@mui/material/Box";
-import { MiniCount, faintSx } from "../indexParts";
+import { MiniCount, ellipsisSx, faintSx } from "../indexParts";
 import { readinessColor } from "../Readiness";
-import { ExposureMark, RiskScore } from "../risk/RiskScore";
-import { READINESS_BANDS, isExposed, readyShare, type DecisionSpread, type Exposure, type Gap, type Readiness, type RiskAcross } from "../../state";
+import { RiskScore } from "../risk/RiskScore";
+import { StepsFigure, bestStep, gainText, stepWords } from "../steps/Steps";
+import { READINESS_BANDS, readyShare, type Gap, type Readiness, type RiskAcross } from "../../state";
 import type { ListFilter } from "./controls";
 import type { SpreadPart } from "./ListPage";
 import { listHref } from "./controls";
 
 /*
- * Cells and figures more than one list shares. Exposure, or a technical
- * doc's risk, has a column of its own, apart from the counts of what's
- * open, so each reads down its own column.
+ * Cells and figures more than one list shares. A list of what has a
+ * readiness leads with it and its next step: its maturity and exposure are
+ * the parts its popover explains, not columns beside it. Exposure has a
+ * column only on a capability's row, beside its level, and a technical
+ * doc's risk on a risk list, apart from the counts of what's open, so each
+ * reads down its own column.
  */
 
-/* Exposure in its own column: its ring, opening how it's worked out; "None" with nothing exposed, faint. */
-export function ExposureCell({ of, exposure, risk, decisions }: { of: string; exposure: Exposure; risk: RiskAcross<Gap>; decisions: DecisionSpread }) {
-  if (!isExposed(exposure, risk, decisions) || !exposure.band)
-    return (
-      <Box component="span" sx={faintSx}>
-        None
-      </Box>
-    );
-  return <ExposureMark exposure={exposure} risk={risk} decisions={decisions} of={of} />;
+/*
+ * Steps in a row: what the step that would add most adds, linking to the tab
+ * that lists them; a quiet dash with none. `words` says what that step is
+ * too, cut short to fit, for a list read for what to do next.
+ */
+export function StepsCell({ readiness, href, words = false }: { readiness: Readiness; href: string; words?: boolean }) {
+  const top = bestStep(readiness);
+  if (!top) return <StepsFigure readiness={readiness} />;
+  return (
+    <Box
+      component="a"
+      href={href}
+      sx={{
+        display: "inline-flex",
+        alignItems: "baseline",
+        gap: 1,
+        maxWidth: "100%",
+        minWidth: 0,
+        textDecoration: "none",
+        "&&": { color: "inherit", fontWeight: "inherit", "&:hover": { color: "primary.main" } },
+      }}
+    >
+      {words ? (
+        <>
+          <Box component="strong" sx={{ fontWeight: 700, fontVariantNumeric: "tabular-nums", whiteSpace: "nowrap" }}>
+            {gainText(top.gain)}
+          </Box>
+          <Box component="span" sx={[ellipsisSx, { color: "text.secondary" }]}>
+            {stepWords(top)}
+          </Box>
+        </>
+      ) : (
+        <StepsFigure readiness={readiness} />
+      )}
+    </Box>
+  );
 }
 
 /* The risk across some gaps in its own column, for what has no capabilities of its own to be exposed, such as a component: the highest, opening how they spread; "None" with none rated. */

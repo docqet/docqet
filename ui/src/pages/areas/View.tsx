@@ -2,7 +2,7 @@
 import Box from "@mui/material/Box";
 import type { Theme } from "@mui/material/styles";
 import type { SystemStyleObject } from "@mui/system";
-import { MaturityRing } from "../../components/maturity/MaturityRing";
+import { ReadinessMark } from "../../components/Readiness";
 import { Term } from "../../components/term/Term";
 import { CapabilityStability } from "../../components/CapabilityLabel";
 import { ConceptChips } from "../../components/Concepts";
@@ -132,9 +132,7 @@ export function AreaPage({ area, route, ...go }: DocPageProps & { area: Area }) 
                         <Box component="strong" sx={{ flex: 1 }}>
                           {f.name}
                         </Box>
-                        {f.maturity !== null ? (
-                          <MaturityRing progress={f.maturity} subject="feature" size={22} focusable={false} spread={caps.map((c) => c.stability)} />
-                        ) : null}
+                        {f.readiness.percent !== null ? <ReadinessMark readiness={f.readiness} of={`Readiness of ${f.name}`} inButton /> : null}
                       </Box>
                       {f.description ? (
                         <Box component="span" sx={{ fontSize: 13, color: "text.secondary" }}>
