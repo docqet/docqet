@@ -2,13 +2,13 @@
 docqet: gap
 id: leads-with-capabilities
 name: It leads with capabilities, not problems
-kind: technical
-on: [component:overview-page]
+kind: product
+on: [capability:view-problems-at-a-glance]
 impact: inconvenient
 likelihood: certain
 reach: most
 description: >-
-  The page opens on what the software can do and its figures, so the problems
-  it solves, who has them and how ready their solution is are a click away
-  instead of first.
+  Opening a product shows first what the software can do and its figures, so
+  the problems it solves, who has them and how ready their solution is take
+  another step.
 ---

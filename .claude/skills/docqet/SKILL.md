@@ -161,8 +161,11 @@ the fields for its type.
 
 Product docs, and the product gaps, tradeoffs and decisions on them, never
 name pages, buttons, endpoints, tables or functions, so a redesign doesn't
-make them wrong. How it's built and shown, and why, goes in mechanisms' and
-components' bodies. Technical docs use the code's names. A shortfall
+make them wrong. They may name a surface the people served choose and would
+name, such as the API or the command line of a tool for engineers. A
+shortfall people see in how something is shown is still a product gap,
+written by its effect on them. How it's built and shown, and why, goes in
+mechanisms' and components' bodies. Technical docs use the code's names. A shortfall
 with a visible effect and a technical cause is two docs: a product gap for the
 effect, and a technical gap or tradeoff for the cause. Nothing links them yet,
 so the technical one says in words what it causes.

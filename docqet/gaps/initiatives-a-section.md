@@ -1,14 +1,13 @@
 ---
 docqet: gap
 id: initiatives-a-section
-name: Initiatives are a section, not a scope
-kind: technical
-on: [component:ui]
+name: An initiative is chosen again in each view
+kind: product
+on: [capability:narrow-to-an-initiative]
 impact: inconvenient
 likelihood: certain
 reach: some
 description: >-
-  An initiative is a page of its own and a header filter, rather than a scope
-  every view takes, so seeing one initiative across views means choosing it
-  again.
+  Seeing one initiative's work in different views means choosing it again in
+  each, rather than once for everything.
 ---

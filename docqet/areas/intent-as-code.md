@@ -345,6 +345,12 @@ framework or vendor is behind it.
   functions, technologies or vendors. "Clerks book a room for a guest's
   stay", not "clerks submit the booking form" or "the bookings API creates a
   reservation".
+- **A surface people choose is a word of theirs.** Where the people served
+  pick how they reach the software, and would name it themselves, such as
+  the command line, the API or the web app of a tool for engineers, product
+  docs can name it: "travel agents can't cancel through the API". They
+  never name what's inside one: its endpoints, commands' flags, pages,
+  buttons or tables.
 - **Changing the implementation doesn't change them.** A rewrite, a new
   framework, splitting or merging services, or moving to another vendor
   never creates, removes, renames or splits an area, feature or capability.

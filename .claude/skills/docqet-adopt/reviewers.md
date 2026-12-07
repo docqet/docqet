@@ -41,7 +41,11 @@ Everything you return has to pass it. Then read this brief's rules below.
   into a rule or a capability.
 - **Product candidates name no code**: no screens, pages, buttons, endpoints,
   commands, services, tables, jobs, functions, files or vendors. Write them
-  in the business's words, and put the code's names in the evidence.
+  in the business's words, and put the code's names in the evidence. A
+  surface the people served choose and would name themselves, such as the
+  API or the command line of a tool for engineers, can be named; what's
+  inside it can't. A shortfall people see in how something is shown is a
+  product gap, written by its effect on them, not by the screen.
 - **Problem candidates never name the software.** They'd still be true if it
   didn't exist. If you can't say one without naming the software, it's a
   capability, or a question for the person.

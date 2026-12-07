@@ -31,6 +31,14 @@ and `on` names docs of that kind only:
 - **A technical one** is written in the code's words, for engineers. It's on
   mechanisms and components.
 
+**What people see is product, however it's shown.** A gap anyone using the
+software would notice is product, even when it's in how things are shown:
+what they need is a step further than it should be, one thing is said in
+two places, or a choice made in one view has to be made again in another.
+Write it by its effect, "clerks hunt for today's arrivals every morning",
+never by the screen, page or control. A technical gap on the component goes
+beside it only when the code has a cause of its own to fix.
+
 The kind is declared, not worked out from `on`, so the audience is stated up
 front, and `docqet check` can say what's wrong when `on` names the wrong side.
 Mixing kinds in one `on` list is a finding.

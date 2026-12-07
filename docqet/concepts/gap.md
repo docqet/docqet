@@ -68,6 +68,15 @@ than only that its docs disagree, and the kind is still known when `on`
 names another project's doc that isn't indexed. A doc in `on` that its kind
 doesn't allow, or an `on` that mixes kinds, is `invalid-frontmatter`.
 
+**What people see is product, however it's shown.** A shortfall anyone
+using the software would notice is a product gap on the capability, even
+when it's in how something is shown rather than what's there: what people
+need is a step further than it should be, the same thing is said in two
+places, or one view has to be chosen again in another. It's written by its
+effect, such as "clerks hunt for today's arrivals every morning", never by
+the screen, page or control it's on. How the screen is laid out, and why,
+is the component's.
+
 **Product and technical stay separate.** A shortfall with a visible effect
 and a technical cause is two docs: a product gap on the capability for the
 effect, and a technical gap or tradeoff on the component or mechanism for the

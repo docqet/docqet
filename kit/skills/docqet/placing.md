@@ -115,7 +115,14 @@ Some things are never features or capabilities:
   buttons, forms, fields, endpoints, APIs, commands, services, databases,
   tables, columns, queues, jobs, functions, classes, files, languages,
   frameworks, libraries and vendors. Say what people get, in the business's
-  words, the way they'd say it.
+  words, the way they'd say it. The one exception is a surface the people
+  served choose between and would name themselves, such as the command
+  line, the API or the web app of a tool for engineers: "travel agents can't
+  cancel through the API" is product. What's inside a surface, its
+  endpoints, flags, pages, buttons and tables, never is.
+- **In a product gap about how something is shown**: the screen. Write the
+  effect on the people using it, such as "clerks hunt for today's arrivals
+  every morning", and leave the layout to the component.
 - **In mechanisms and components**: nothing is out of bounds. Use the code's
   own names, so whoever opens the code recognizes them.
 

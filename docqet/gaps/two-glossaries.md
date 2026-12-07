@@ -1,13 +1,13 @@
 ---
 docqet: gap
 id: two-glossaries
-name: The product's words are in two places
-kind: technical
-on: [component:ui]
+name: What a word means is answered in two places
+kind: product
+on: [capability:view-concepts]
 impact: negligible
 likelihood: certain
 reach: some
 description: >-
-  The glossary in the top nav and the language section both list what words
-  mean, so a newcomer finds two answers to one question.
+  Someone new looking up what one of the product's words means finds it
+  explained in two places, so one question has two answers.
 ---
