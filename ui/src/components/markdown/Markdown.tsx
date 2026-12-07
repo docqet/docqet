@@ -169,7 +169,14 @@ const markdownSx: SystemStyleObject<Theme> = {
   "& blockquote": { m: "0 0 8px", py: "2px", pr: 0, pl: 1.75, color: "text.secondary", borderLeft: 3, borderColor: "surface.borderStrong" },
   "& hr": { my: 2, mx: 0, border: 0, borderTop: 1, borderColor: "divider" },
   "& table": { width: "100%", borderCollapse: "collapse", fontSize: "0.93em" },
-  "& :is(th, td)": { px: 1.5, py: "7px", textAlign: "left", verticalAlign: "top", borderBottom: 1, borderColor: "divider" },
+  /*
+   * A cell wraps only between words, and code in it not at all, so a column is
+   * never narrower than its longest word or code: a table too wide for that
+   * scrolls in its box (tableBoxSx) rather than breaking `unknown-id` a letter
+   * a line.
+   */
+  "& :is(th, td)": { px: 1.5, py: "7px", textAlign: "left", verticalAlign: "top", overflowWrap: "break-word", borderBottom: 1, borderColor: "divider" },
+  "& :is(th, td) code": { whiteSpace: "nowrap" },
   "& th": { fontWeight: 650, bgcolor: faintFill(3) },
   "& tr:last-child td": { borderBottom: 0 },
   "& a": { color: "concept.main" },

@@ -15,11 +15,13 @@ import { goToHeading } from "./Markdown";
  * disagree.
  *
  * Where there's room (WIDE, a container query on what holds both), it sits
- * beside the body and stays in sight as the page scrolls. Where there isn't,
- * it's folded above the body, under "Contents".
+ * beside the body and stays in sight as the page scrolls. Room means the body
+ * keeps its full 72ch measure with Contents beside it: Contents doesn't take
+ * a body's width from it. Where there isn't, it's folded above the body,
+ * under "Contents".
  */
 
-export const WIDE = "@container (min-width: 760px)";
+export const WIDE = "@container (min-width: 880px)";
 
 type Entry = { id: string; text: string; children: Entry[]; parent: Entry | null };
 
