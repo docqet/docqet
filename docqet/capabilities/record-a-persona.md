@@ -5,7 +5,7 @@ name: Record a persona
 description: >-
   Engineers and product people record each type of person the software serves,
   with their role, so every problem and capability can say who it's for.
-stability: prototype
+stability: alpha
 within: feature:personas
 included-in: [initiative:mvp]
 uses: [concept:persona]

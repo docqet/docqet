@@ -5,7 +5,7 @@ name: View personas
 description: >-
   Everyone sees, for each persona, the capabilities that serve them, how far
   along and how ready those are, and what would make them more ready.
-stability: prototype
+stability: alpha
 within: feature:personas
 included-in: [initiative:mvp]
 follows:
