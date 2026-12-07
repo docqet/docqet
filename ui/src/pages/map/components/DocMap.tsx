@@ -1,11 +1,8 @@
 // docqet:implements capability:see-one-thing-on-a-map component:map-page
 import { useMemo, useRef, useState, type MouseEvent, type ReactNode } from "react";
-import CloseRoundedIcon from "@mui/icons-material/CloseRounded";
 import HubOutlinedIcon from "@mui/icons-material/HubOutlined";
 import Box from "@mui/material/Box";
 import Dialog from "@mui/material/Dialog";
-import IconButton from "@mui/material/IconButton";
-import Tooltip from "@mui/material/Tooltip";
 import useMediaQuery from "@mui/material/useMediaQuery";
 import type { Theme } from "@mui/material/styles";
 import type { SystemStyleObject } from "@mui/system";
@@ -17,6 +14,7 @@ import { slotSx } from "./FeatureMap";
 import Peek, { PEEK_ROOM } from "./Peek";
 import type { Coloring } from "./coloring";
 import { KINDS, type MapKind } from "../kinds";
+import { DialogBar } from "../../../components/DialogBar";
 import { PersonaCard } from "../../../components/Personas";
 import { KindIcon } from "../../../components/indexParts";
 import { plainText } from "../../../components/markdown/Markdown";
@@ -57,28 +55,7 @@ export function DocMap({ at, open, onClose }: { at: DocMapAt; open: boolean; onC
       aria-label={`Map of ${name}`}
       slotProps={{ paper: { sx: { height: phone ? "100%" : "calc(100% - 64px)", display: "flex", flexDirection: "column", overflow: "hidden" } } }}
     >
-      <Box sx={{ display: "flex", alignItems: "center", gap: 1, pl: 2.5, pr: 1, py: 1, borderBottom: 1, borderColor: "divider" }}>
-        <HubOutlinedIcon sx={{ fontSize: 17, color: "text.secondary" }} />
-        <Box
-          sx={{
-            flex: 1,
-            minWidth: 0,
-            fontSize: 13,
-            fontWeight: 600,
-            color: "text.secondary",
-            overflow: "hidden",
-            textOverflow: "ellipsis",
-            whiteSpace: "nowrap",
-          }}
-        >
-          Map of {name}
-        </Box>
-        <Tooltip title="Close">
-          <IconButton aria-label="Close" onClick={onClose}>
-            <CloseRoundedIcon />
-          </IconButton>
-        </Tooltip>
-      </Box>
+      <DialogBar icon={<HubOutlinedIcon />} title={`Map of ${name}`} onClose={onClose} />
       <Box sx={{ position: "relative", flex: 1, minHeight: 0 }}>{open ? <Spread at={at} onGo={onClose} /> : null}</Box>
     </Dialog>
   );

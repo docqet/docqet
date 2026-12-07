@@ -206,6 +206,27 @@ const theme = createTheme({
       },
     },
     /*
+     * Dialogs, such as a doc's map: a card like a menu's, without the grey
+     * MUI lays over raised paper in dark mode, over the page dimmed well
+     * down. Full screen, on a phone, it has no edge.
+     */
+    MuiDialog: {
+      styleOverrides: {
+        paper: ({ theme }) => ({
+          backgroundColor: theme.vars.palette.background.paper,
+          backgroundImage: "none",
+          border: `1px solid ${theme.vars.palette.divider}`,
+          borderRadius: 12,
+          boxShadow: theme.shadows[24],
+        }),
+        paperFullScreen: { border: 0, borderRadius: 0 },
+        backdrop: ({ theme }) => ({
+          backgroundColor: "rgb(22 18 31 / 0.5)",
+          ...theme.applyStyles("dark", { backgroundColor: "rgb(3 2 6 / 0.78)" }),
+        }),
+      },
+    },
+    /*
      * Tables: a row per thing, its name first, ruled off, with small
      * uppercase headings. A row lights faintly under the pointer, and links
      * in it read as its text until hovered. Wrap a table in a

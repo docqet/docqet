@@ -1,5 +1,4 @@
 import { useState, type MouseEvent, type ReactNode } from "react";
-import CloseRoundedIcon from "@mui/icons-material/CloseRounded";
 import FitScreenRoundedIcon from "@mui/icons-material/FitScreenRounded";
 import OpenInFullRoundedIcon from "@mui/icons-material/OpenInFullRounded";
 import ZoomInRoundedIcon from "@mui/icons-material/ZoomInRounded";
@@ -9,6 +8,8 @@ import IconButton from "@mui/material/IconButton";
 import Tooltip from "@mui/material/Tooltip";
 import useMediaQuery from "@mui/material/useMediaQuery";
 import type { Theme } from "@mui/material/styles";
+import { DialogBar } from "../DialogBar";
+import { barIconSx } from "../shell/barIcon";
 
 /*
  * Something in a doc's Markdown that's worth seeing large, such as an image,
@@ -110,21 +111,19 @@ export function Enlarge({
         aria-label={label}
         slotProps={{ paper: { sx: { height: phone ? "100%" : "calc(100% - 64px)", display: "flex", flexDirection: "column" } } }}
       >
-        <Box sx={{ display: "flex", alignItems: "center", gap: 0.5, pl: 2.5, pr: 1, py: 1, borderBottom: 1, borderColor: "divider" }}>
-          <Box sx={{ flex: 1, minWidth: 0, fontSize: 13, fontWeight: 600, color: "text.secondary", overflowWrap: "anywhere" }}>{label}</Box>
-          {picture ? (
-            <Tooltip title={actual ? "Fit to window" : "Actual size"}>
-              <IconButton aria-label={actual ? "Fit to window" : "Actual size"} onClick={() => setActual(!actual)}>
-                {actual ? <FitScreenRoundedIcon /> : <ZoomInRoundedIcon />}
-              </IconButton>
-            </Tooltip>
-          ) : null}
-          <Tooltip title="Close">
-            <IconButton aria-label="Close" onClick={() => setOpen(false)}>
-              <CloseRoundedIcon />
-            </IconButton>
-          </Tooltip>
-        </Box>
+        <DialogBar
+          title={label}
+          onClose={() => setOpen(false)}
+          actions={
+            picture ? (
+              <Tooltip title={actual ? "Fit to window" : "Actual size"}>
+                <IconButton aria-label={actual ? "Fit to window" : "Actual size"} onClick={() => setActual(!actual)} sx={barIconSx}>
+                  {actual ? <FitScreenRoundedIcon sx={{ fontSize: 20 }} /> : <ZoomInRoundedIcon sx={{ fontSize: 20 }} />}
+                </IconButton>
+              </Tooltip>
+            ) : null
+          }
+        />
         <Box sx={{ flex: 1, minHeight: 0, overflow: "auto", display: "flex", p: { xs: 2, sm: 3 } }}>
           {picture ? (
             <Box className={actual ? "actual" : "fit"} onClick={() => setActual(!actual)} sx={pictureSx}>

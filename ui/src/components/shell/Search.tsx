@@ -624,22 +624,16 @@ export default function Search({ state, all, onSelect }: { state: DocqetState; a
   );
 }
 
-/* Open search's card, from sm up; on a phone, Dialog's fullScreen fills the screen instead. */
+/* Open search's card, edged and rounded as every dialog is, from sm up; on a phone, Dialog's fullScreen fills the screen instead. */
 const paperSx = (t: Theme): SystemStyleObject<Theme> => ({
   display: "flex",
   flexDirection: "column",
   overflow: "hidden",
-  bgcolor: "background.paper",
-  backgroundImage: "none",
   [t.breakpoints.up("sm")]: {
     m: 0,
     mt: "max(12vh, 16px)",
     width: "min(640px, calc(100vw - 32px))",
     maxHeight: "calc(100vh - max(12vh, 16px) - 16px)",
-    border: 1,
-    borderColor: "divider",
-    borderRadius: "12px",
-    boxShadow: 24,
   },
 });
 
