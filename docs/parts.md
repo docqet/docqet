@@ -78,7 +78,8 @@ what serves the UI.
 - **As the server**, with `docqet serve`, it's where projects come together.
   It holds each project's applied state at every commit on its main branch,
   with the results sent for each, and combines projects into one view of the
-  product, showing contradictions between them. It offers an API for the UI,
+  product, each doc as the project that declares it wrote it, with what the
+  others contribute. It offers an API for the UI,
   agents and other tools, and serves the UI. Each client gets a server of
   their own, kept in SQLite or Turso. It has no sign-in yet, so a server holding a
   client's real projects must only be reachable by that client's people.

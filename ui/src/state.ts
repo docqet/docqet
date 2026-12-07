@@ -56,7 +56,7 @@ export type Confusion = { concept: string | null; term: string | null; summary: 
 
 /*
  * The frontmatter fields that say something rather than link, so each is its
- * contribution's own, as its body is: a rule's or constraint's why, where a
+ * declaration's own, as its body is: a rule's or constraint's why, where a
  * constraint comes from, and what a concept is confused with. The other
  * types have none. Text values are Markdown.
  */
@@ -68,7 +68,7 @@ export type Fields = {
 
 const FIELD_KEYS = ["source", "why", "confusedWith"] as const;
 
-/* Every text a contribution's fields hold, for search. */
+/* Every text a declaration's fields hold, for search. */
 export function fieldsText(f: Fields): string {
   const parts: string[] = [];
   for (const key of FIELD_KEYS) {
@@ -87,14 +87,18 @@ export function fieldsText(f: Fields): string {
   return parts.join(" ");
 }
 
-/* What one project says about a doc: each doc has one from every project that declares it. */
-export type Contribution = Fields & {
-  /* Where it's defined, and its file, from that project's folder. */
+/*
+ * What one project writes about a doc: its declaration, in the one project
+ * that declares it, or another project's contribution to a capability, which
+ * has only a body, its name and description empty.
+ */
+export type Written = Fields & {
+  /* The project that writes it, and its file, from that project's folder. */
   project: string;
   file: string;
   name: string;
   description?: string;
-  /* A persona's role and title, which contributions should agree on as they do on its name. */
+  /* A persona's role and title. */
   role?: string | null;
   title?: string | null;
   /* Its body: free Markdown, exactly as written, with no structure to rely on. */
@@ -102,19 +106,20 @@ export type Contribution = Fields & {
 };
 
 /*
- * A doc, put together from every contribution to it (see combine). Its ID is
- * one across the product. Its name, description, body and file are its first
- * contribution's.
+ * A doc, declared once, in one project, with what other projects contribute
+ * to it (see combine). Its name, description, body and file are its
+ * declaration's.
  */
 export type Doc = Fields & {
   id: string;
-  /* The project its first contribution is from. */
+  /* The project that declares it. */
   project: string;
   file: string;
   name: string;
   description?: string;
   body: string;
-  from: Contribution[];
+  /* What's written about it: its declaration first, then each contribution. */
+  from: Written[];
 };
 
 /* A group of features, so a large product can be seen a part at a time. It has no language of its own. */
@@ -142,7 +147,7 @@ export type Feature = Doc & {
   solves: Claim[];
   /* The capabilities that name it, by name. */
   capabilities: string[];
-  /* 0 to 100, from its capabilities, each once at its level in short, or null with none. */
+  /* 0 to 100, from its capabilities, each once at its level, or null with none. */
   maturity: number | null;
   band: Level | null;
   /* Its tradeoffs, such as capabilities we've decided never to build, and the open decisions on it, by ID. */
@@ -162,10 +167,8 @@ export type Capability = Doc & {
   personas: string[];
   /* The initiatives it's part of. In none, it shows only when everything does. */
   initiatives: string[];
-  /* Its level in short: the lowest of `levels`, a draft lowest of all. */
+  /* Its declared level, null for a draft. */
   stability: CapabilityLevel;
-  /* Its level in each project that writes it. */
-  levels: { project: string; level: CapabilityLevel }[];
   /* The feature it's in, or null. */
   feature: string | null;
   /* What it follows: the rules, and the constraints, the rules that come from outside. */
@@ -490,8 +493,12 @@ export type RubricQuality = { id: string; name: string; question: string; why: s
 export type RubricKind = { id: string; name: string };
 export type Rubric = { kinds: RubricKind[]; qualities: RubricQuality[] };
 
-/* What the indexer found wrong. An advisory one is shown, but never fails a check. */
-export type Finding = { type: string; subject: string; capabilities: string[]; message: string; advisory: boolean };
+/*
+ * What the indexer found wrong. An advisory one is shown, but never fails a
+ * check. `target` is the ref it's about, for defined-elsewhere: a product
+ * doc a project links to but doesn't declare.
+ */
+export type Finding = { type: string; subject: string; capabilities: string[]; message: string; advisory: boolean; target?: string };
 
 /* The findings that fail a check: those that aren't advisory. */
 export const failingFindings = (state: DocqetState) => state.findings.filter((f) => !f.advisory);
@@ -586,9 +593,9 @@ export function areasOf(state: DocqetState, capabilities: Capability[]): string[
 /* Every capability in an area's features. */
 export const areaCapabilities = (state: DocqetState, area: Area): Capability[] => capabilitiesById(state, area.capabilities);
 
-/* The contradictions a doc has, and gap or tradeoff IDs its projects both declare, as combining found them. */
-export const contradictionsOf = (state: DocqetState, type: string, id: string) =>
-  state.findings.filter((p) => (p.type === "contradiction" || p.type === "duplicate-id" || p.type === "in-two-features") && p.subject === `${type}:${id}`);
+/* Whether a doc is declared more than once, as combining found it: in two projects, or twice in one. */
+export const duplicatesOf = (state: DocqetState, type: string, id: string) =>
+  state.findings.filter((p) => p.type === "duplicate-id" && p.subject === `${type}:${id}`);
 
 export function find<T extends { id: string }>(list: T[], id: string): T | undefined {
   return list.find((item) => item.id === id);
@@ -937,7 +944,7 @@ export const gapsOn = (state: DocqetState, capability: Capability) => [
 /*
  * The readiness of some capabilities, as of a feature, area, persona or
  * project: a recommendation, 0 to 100, for people to judge by. It's their
- * maturity, each at its level in short, less their exposure:
+ * maturity, each at its level, less their exposure:
  * maturity × (1 − exposure). With it, the two it's worked out from, how
  * many are started, the drafts, not started, which never count, and its
  * steps, what would raise it, most first. Nothing started, it's null.

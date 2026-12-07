@@ -25,7 +25,6 @@ import { getRubric } from "./services/docqet/rubric";
 import { listRules } from "./services/docqet/rules";
 import type {
   AffectedResource,
-  ContributionResource,
   DecisionResource,
   DocResource,
   EvidenceResource,
@@ -36,6 +35,7 @@ import type {
   ReadinessResource,
   RiskSummaryResource,
   TechnicalResource,
+  WrittenResource,
 } from "./services/docqet/shared";
 import { getStatus } from "./services/docqet/status";
 import { listTradeoffs } from "./services/docqet/tradeoffs";
@@ -47,7 +47,6 @@ import {
   type Capability,
   type CapabilityLevel,
   type Concept,
-  type Contribution,
   type Decision,
   type Doc,
   type DocqetState,
@@ -79,6 +78,7 @@ import {
   type TechnicalDoc,
   type Tradeoff,
   type Verdict,
+  type Written,
   refParts,
 } from "./state";
 
@@ -86,7 +86,7 @@ const level = (l: string): CapabilityLevel => (l === "draft" ? null : (l as Leve
 const percent = (m: MaturityResource) => m?.percent ?? null;
 const band = (m: MaturityResource) => (m ? (m.band as Level) : null);
 
-const contribution = (c: ContributionResource): Contribution => ({
+const written = (c: WrittenResource): Written => ({
   project: c.project,
   file: c.file,
   name: c.name,
@@ -97,9 +97,9 @@ const contribution = (c: ContributionResource): Contribution => ({
   ...(c.confusedWith ? { confusedWith: c.confusedWith } : {}),
 });
 
-/* What every doc has, with its first contribution's fields on it, as the pages read them. */
+/* What every doc has, with its declaration's fields on it, as the pages read them. */
 function doc(r: DocResource): Doc {
-  const from = r.from.map(contribution);
+  const from = r.from.map(written);
   const first = from[0];
   return {
     id: r.id,
@@ -115,9 +115,8 @@ function doc(r: DocResource): Doc {
 }
 
 /*
- * A constraint's doc, with where it comes from as a field of its first
- * contribution, as its why is: the server says where only the first project
- * that declares it says it comes from.
+ * A constraint's doc, with where it comes from as a field of its
+ * declaration, as its why is.
  */
 function withSource(d: Doc, source: string | null): Doc {
   if (!source || !d.from.length) return d;
@@ -264,7 +263,6 @@ function modelOf(r: Awaited<ReturnType<typeof readProduct>>, showing: Showing): 
       personas: c.personas,
       initiatives: c.initiatives,
       stability: level(c.stability),
-      levels: c.levels.map((l) => ({ project: l.project, level: level(l.level) })),
       feature: c.feature,
       rules: c.rules,
       constraints: c.constraints,
@@ -395,6 +393,7 @@ function modelOf(r: Awaited<ReturnType<typeof readProduct>>, showing: Showing): 
       capabilities: p.capabilities,
       message: p.message,
       advisory: p.advisory,
+      ...(p.target ? { target: p.target } : {}),
     })),
     rubric: r.rubric.qualities.length ? (r.rubric as Rubric) : null,
     status: { maturity: percent(r.status.maturity), band: band(r.status.maturity), readiness: noReadiness(), exposure: noExposure, risk: noAcross() },

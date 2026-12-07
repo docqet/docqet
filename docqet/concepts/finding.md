@@ -3,9 +3,8 @@ docqet: concept
 id: finding
 name: Finding
 description: >-
-  Something the indexer, or combining, found wrong in the docs, such as a link
-  to a doc that doesn't exist, a capability in two features, or a
-  [contradiction](contradiction.md) between projects.
+  Something the indexer, or settling a product, found wrong in the docs, such
+  as a link to a doc that doesn't exist, or a doc declared in two projects.
 confused-with:
   - concept: "concept:gap"
     summary: >-
@@ -26,11 +25,10 @@ closed, for example, is an `unknown-id`.
 | --------------------- | ----------- |
 | `unknown-id`          | A link, annotation or `affects` names a doc that doesn't exist. |
 | `invalid-frontmatter` | A required field is missing, a field its type doesn't have is written, or a value isn't allowed, such as a description or question over 200 characters, a link of the wrong type for its field, a `docqet` that isn't a type, a gap, tradeoff or decision `on` a doc its `kind` doesn't allow, or a rule or concept reference written with `@<domain>`. A field a type used to have, such as `domain`, a feature's `capabilities`, a capability's `rules` or `solves`, or a doc's `gaps`, `tradeoffs` or `decisions`, says where it went. |
-| `duplicate-id`        | A project has two docs of one type with the same ID. |
+| `duplicate-id`        | A project has two docs of one type with the same ID, two projects of a product declare the same product doc, or a project contributes to a capability twice. |
+| `defined-elsewhere`   | In a project that's part of a [product](product.md), a link or annotation names a product doc this project doesn't declare, for another project to. Advisory. |
 | `broken-link`         | A relative link in a doc's body or a text value doesn't resolve. |
 | `unlinked-rule`       | No capability follows a rule. |
-| `in-two-features`     | Projects name different features for the same capability. |
-| `contradiction`       | Contributions that should agree don't, as [contradiction](contradiction.md) describes. |
 | `invalid-annotation`  | An annotation names something it can't, such as a gap where it should name a rule, a rule or concept reference written with `@<domain>`, or a gap or tradeoff named the old way, by its doc's reference and a key. |
 | `unknown-outcome`     | An outcome in a gap's, tradeoff's or decision's `affects`, or in `meets`, isn't an outcome in [the stability rubric](rubric.md). |
 | `solves-no-problem`   | A [feature](feature.md) solves no [problem](problem.md) yet, in any project of the product, or a capability solves none because it's in no feature or every `through` of its feature leaves it out. Advisory. |
@@ -38,18 +36,24 @@ closed, for example, is an `unknown-id`.
 
 **Advisory findings** are shown and counted like any other, but never fail
 `docqet check`, so a project can adopt what they ask for one doc at a time.
-`solves-no-problem` and `kept-by-nothing` are the two: a feature or
+`solves-no-problem` and `kept-by-nothing` are two: a feature or
 capability nobody has said the reason for, or a constraint nothing keeps to, is worth seeing,
-but isn't a mistake in the docs.
+but isn't a mistake in the docs. `defined-elsewhere` is the third: it's a
+link this project can't check on its own.
 
-`in-two-features` is a contradiction too, and like one is found only when
-projects are put together. [Combining](product.md#combining) raises
-`contradiction` and `in-two-features`.
+**Settling a product** decides what only the product can.
+`docqet check --product`, and the server for every project it combines, drop
+each `defined-elsewhere` whose doc another project declares, and turn the rest
+into `unknown-id`. They add a `duplicate-id` for a doc declared in two
+projects, in each, and drop an `unlinked-rule`, `kept-by-nothing` or
+`solves-no-problem` another project's docs settle, as
+[product](product.md#settling-findings) says.
 
 ## How it's written
 
 Each is in the project's [state](state.md), with its type, what it's about,
-the capabilities it affects, and a message. Hotel Billing had this one until
+the capabilities it affects, and a message. A `defined-elsewhere` adds the
+doc it names, as `target`. Hotel Billing had this one until
 the refunds draft started following the rule:
 
 ```json

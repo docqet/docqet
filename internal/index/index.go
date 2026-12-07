@@ -35,25 +35,27 @@ func Index(fsys fs.FS) (*state.State, error) {
 	}
 
 	st := &state.State{
-		Docqet:       state.Version,
-		Project:      state.Ident{ID: cfg.Project.ID, Name: cfg.Project.Name},
-		Areas:        []state.Area{},
-		Features:     []state.Feature{},
-		Personas:     []state.Persona{},
-		Problems:     []state.Problem{},
-		Constraints:  []state.Constraint{},
-		Initiatives:  []state.Initiative{},
-		Capabilities: []state.Capability{},
-		Rules:        []state.Rule{},
-		Concepts:     []state.Concept{},
-		Mechanisms:   []state.Mechanism{},
-		Components:   []state.Component{},
-		Archetypes:   []state.Archetype{},
-		Gaps:         []state.Gap{},
-		Tradeoffs:    []state.Tradeoff{},
-		Decisions:    []state.Decision{},
-		Findings:     []state.Finding{},
-		Rubric:       rubric,
+		Docqet:        state.Version,
+		Project:       state.Ident{ID: cfg.Project.ID, Name: cfg.Project.Name},
+		Areas:         []state.Area{},
+		Features:      []state.Feature{},
+		Personas:      []state.Persona{},
+		Problems:      []state.Problem{},
+		Constraints:   []state.Constraint{},
+		Initiatives:   []state.Initiative{},
+		Capabilities:  []state.Capability{},
+		Rules:         []state.Rule{},
+		Concepts:      []state.Concept{},
+		Mechanisms:    []state.Mechanism{},
+		Components:    []state.Component{},
+		Archetypes:    []state.Archetype{},
+		Gaps:          []state.Gap{},
+		Tradeoffs:     []state.Tradeoff{},
+		Decisions:     []state.Decision{},
+		Contributions: []state.Contribution{},
+		Elsewhere:     []state.Elsewhere{},
+		Findings:      []state.Finding{},
+		Rubric:        rubric,
 	}
 	if cfg.Product != nil {
 		st.Product = &state.Ident{ID: cfg.Product.ID, Name: cfg.Product.Name}
@@ -261,6 +263,9 @@ func addEntry(st *state.State, d *doc) {
 			Question: text(fm.Question), Affects: list(fm.Affects),
 			Impact: fm.Impact, Likelihood: fm.Likelihood, Reach: fm.Reach, Body: d.body,
 		})
+	// docqet:implements capability:contribute-to-a-shared-doc
+	case state.TypeContribution:
+		st.Contributions = append(st.Contributions, state.Contribution{File: d.file, To: fm.To, Body: d.body})
 	}
 }
 
@@ -360,6 +365,10 @@ func attachAnnotations(st *state.State, annotations []annotation) []state.Findin
 				switch {
 				case err != nil:
 					bad(state.InvalidAnnotation, fmt.Sprintf("docqet:%s names %s: %s", a.verb, raw, err))
+				case !found && st.Product != nil && declaredAnywhere(ref.Type):
+					// Another project of the product may declare it: the
+					// evidence is kept for when the product is put together.
+					addElsewhere(st, state.DocRef(ref.Type, ref.ID), a.verb, a.place)
 				case !found:
 					bad(state.UnknownID, fmt.Sprintf("docqet:%s names %s, which doesn't exist.", a.verb, raw))
 				}
@@ -433,6 +442,31 @@ func addEvidence(st *state.State, ref state.Ref, verb string, place state.Place)
 		return false, fmt.Errorf("it names a rule, capability, mechanism, component or constraint, not a %s", ref.Type)
 	}
 	return found, nil
+}
+
+// declaredAnywhere reports whether an annotation can name a doc of type typ
+// that another project of the product declares: a capability, rule or
+// constraint, whose IDs are one across the product. A component's or
+// mechanism's is its own project's.
+func declaredAnywhere(typ string) bool {
+	return typ == state.TypeCapability || typ == state.TypeRule || typ == state.TypeConstraint
+}
+
+// addElsewhere adds place to the evidence this project gives for ref, a doc
+// it doesn't declare.
+// docqet:implements capability:contribute-to-a-shared-doc
+func addElsewhere(st *state.State, ref, verb string, place state.Place) {
+	i := slices.IndexFunc(st.Elsewhere, func(e state.Elsewhere) bool { return e.Ref == ref })
+	if i < 0 {
+		st.Elsewhere = append(st.Elsewhere, state.Elsewhere{Ref: ref, Evidence: evidence()})
+		i = len(st.Elsewhere) - 1
+	}
+	e := &st.Elsewhere[i].Evidence
+	if verb == verbVerifies {
+		e.Verifies = append(e.Verifies, place)
+	} else {
+		e.Implements = append(e.Implements, place)
+	}
 }
 
 func addPlace(st *state.State, verb, id string, place state.Place) bool {

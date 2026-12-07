@@ -14,10 +14,11 @@ confused-with:
 Everything Docqet shows is worked out from states, never from the repository
 directly. `docqet` works it out, as the CLI or as the server, and the UI only
 shows what `docqet` gives it. To show several projects together, `docqet`
-reads each one's state and **combines** them: it puts each doc's
-contributions together, works out reverse links again across them, and finds
-the [contradictions](contradiction.md) between them. Showing only some
-projects combines just what they define.
+reads each one's state and **combines** them: it takes each doc from the
+project that declares it, adds what the others contribute, works out reverse
+links again across them, and settles the findings only the whole product can,
+as [product](product.md#combining) says. Showing only some projects combines
+just what they declare and contribute to.
 
 Some things are worked out only when the state is shown, since they depend on
 other projects: which outcomes a capability meets with evidence,
@@ -38,8 +39,9 @@ with each list cut down to its keys:
 
 ```json
 {
-  "docqet": "0.10",
+  "docqet": "0.11",
   "project": { "id": "hotel-bookings", "name": "Hotel Bookings" },
+  "product": { "id": "hotel", "name": "Hotel" },
   "commit": "4f2c9e1",
   "branch": "main",
   "source": {
@@ -52,11 +54,12 @@ with each list cut down to its keys:
     "gaps": 4,
     "tradeoffs": 4,
     "decisions": 9,
-    "findings": 0
+    "findings": 6
   },
   "areas": [], "features": [], "personas": [], "problems": [], "constraints": [], "initiatives": [],
   "capabilities": [], "rules": [], "concepts": [], "mechanisms": [],
-  "components": [], "gaps": [], "tradeoffs": [], "decisions": [], "findings": [],
+  "components": [], "gaps": [], "tradeoffs": [], "decisions": [],
+  "contributions": [], "elsewhere": [], "findings": [],
   "rubric": {}
 }
 ```
@@ -143,8 +146,16 @@ with each list cut down to its keys:
 - **`decisions`**: each decision doc, with its ID, file, `name`, `kind`,
   `on`, `question`, `affects`, its `impact`, `likelihood` and `reach`, each
   `null` when it isn't rated, and its body.
+- **`contributions`**: each [contribution](contribution.md) the project
+  writes, with its `file`, the capability it's `to`, as a reference, and its
+  `body`.
+- **`elsewhere`**: the evidence for product docs another project declares,
+  from this project's annotations, when it's part of a product: each a
+  capability, rule or constraint `ref` and its `evidence`. Combining adds it
+  to the doc, labelled with this project.
 - **`findings`**: everything the indexer found wrong (see
-  [finding](finding.md)).
+  [finding](finding.md)), each with its `type`, `subject`, `file`,
+  `capabilities` and `message`, and the `target` a `defined-elsewhere` names.
 - **`rubric`**: [the stability rubric](rubric.md) the project was
   indexed against, so the UI can show it beside each capability. It's the
   YAML's `kinds`, and its `qualities`, each with its `levels` as a list in

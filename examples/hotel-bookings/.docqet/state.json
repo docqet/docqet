@@ -1,5 +1,5 @@
 {
-  "docqet": "0.10",
+  "docqet": "0.11",
   "project": {
     "id": "hotel-bookings",
     "name": "Hotel Bookings"
@@ -30,7 +30,7 @@
     },
     "rules": 5,
     "gaps": 4,
-    "findings": 0,
+    "findings": 6,
     "tradeoffs": 4,
     "decisions": 9,
     "mechanisms": 1,
@@ -89,6 +89,13 @@
         {
           "problem": "problem:guests-leave-owing",
           "how": "Clerks take payment for anything still owed as they check a guest out.",
+          "through": [
+            "capability:check-out"
+          ]
+        },
+        {
+          "problem": "problem:settling-up-holds-guests-up",
+          "how": "Clerks settle the whole bill in one payment, and company guests leave without paying.",
           "through": [
             "capability:check-out"
           ]
@@ -210,7 +217,7 @@
         "initiative:busy-season"
       ],
       "decisions": [],
-      "body": "## Needs\n\n- To tell a guest at once whether a room is free for their dates, and hold it\n  for them, without ever giving the same room to two guests.\n- To check guests in and out quickly, so nobody waits at the desk.\n- To know which rooms are ready before a guest arrives, without phoning\n  housekeeping.\n\n## Knows\n\nEvery room in the hotel, the regulars, and the cancellation policy by heart.\nComfortable with a computer, but has learned the system on the job, not from a\nmanual.\n\n## Context\n\nAt the desk all shift, on a shared desktop, with a guest or the phone waiting\nmost of the time. Interrupted constantly, so anything they start may be finished\nminutes later.\n\n## Expects\n\nThe paper diary's view of the hotel: rooms down the side, nights across the top.\nTalks about stays, rooms and arrivals, not reservations or inventory.\n\n## Cares about\n\nNever having to tell a guest standing in front of them that their room was given\naway. They'll go back to the paper diary the first time the app gets that wrong."
+      "body": "## Needs\n\n- To tell a guest at once whether a room is free for their dates, and hold it\n  for them, without ever giving the same room to two guests.\n- To check guests in and out quickly, so nobody waits at the desk.\n- To know which rooms are ready before a guest arrives, without phoning\n  housekeeping.\n- To see everything a guest owes on one bill, so check-out is a single payment.\n- To put extras on a bill the moment they happen, so nothing is forgotten.\n- To let company guests leave without paying, knowing their company will be\n  invoiced.\n\n## Knows\n\nEvery room in the hotel, the regulars, and the cancellation policy by heart.\nComfortable with a computer, but has learned the system on the job, not from a\nmanual. Knows what every extra costs, and which guests' companies pay for their\nstays. Not an accountant: they think in bills, not ledgers.\n\n## Context\n\nAt the desk all shift, on a shared desktop, with a guest or the phone waiting\nmost of the time. Interrupted constantly, so anything they start may be finished\nminutes later. Check-out mornings are the busiest part of their day.\n\n## Expects\n\nThe paper diary's view of the hotel: rooms down the side, nights across the top.\nTalks about stays, rooms and arrivals, not reservations or inventory. A bill\nthat reads like a receipt: each night, each extra, then the total. Payments by\ncard at the desk.\n\n## Cares about\n\nNever having to tell a guest standing in front of them that their room was given\naway. They'll go back to the paper diary the first time the app gets that wrong.\n\nA bill the guest doesn't argue with. A charge they can't explain, or one they\ncan't take off when it was a mistake, makes for a hard conversation."
     },
     {
       "id": "housekeeper",
@@ -260,7 +267,7 @@
       ],
       "initiatives": [],
       "decisions": [],
-      "body": "## Needs\n\n- To set what each room costs, night by night, so busy dates earn more.\n\n## Knows\n\nThe local market and the hotel's busy seasons. Reads a spreadsheet well, and\nexpects software to do the arithmetic for them.\n\n## Context\n\nAt a desk in the back office, a few times a week, in between everything else\nrunning a hotel brings.\n\n## Expects\n\nA calendar of rates, like the one they keep in a spreadsheet today.\n\n## Cares about\n\nRates they can change in a minute when a big event is announced, and being sure\nthe front desk is quoting them."
+      "body": "## Needs\n\n- To set what each room costs, night by night, so busy dates earn more.\n- To see each day's takings, final and broken down, without waiting for the\n  bookkeeper.\n- To be sure every night, every extra and the city's tax are charged, so the\n  hotel isn't out of pocket.\n- To be covered when a guest who booked never arrives.\n\n## Knows\n\nThe local market and the hotel's busy seasons. Reads a spreadsheet well, and\nexpects software to do the arithmetic for them. Knows the hotel's numbers:\noccupancy, the average rate, last year's takings. Not the details of how the\nbooks are kept.\n\n## Context\n\nAt a desk in the back office, a few times a week, in between everything else\nrunning a hotel brings. Looks at the takings first thing each morning, on a\nlaptop or their phone.\n\n## Expects\n\nA calendar of rates, like the one they keep in a spreadsheet today. Totals for\nrooms, food and drink, and tax, the way the owners ask for them.\n\n## Cares about\n\nRates they can change in a minute when a big event is announced, and being sure\nthe front desk is quoting them.\n\nNumbers that don't change once a day is closed. If yesterday's takings move,\nthey stop trusting all of them."
     }
   ],
   "problems": [
@@ -323,7 +330,9 @@
         "persona:front-desk-clerk",
         "persona:manager"
       ],
-      "subjectTo": [],
+      "subjectTo": [
+        "constraint:card-scheme-security-rules"
+      ],
       "capabilities": [
         "capability:check-out"
       ],
@@ -550,17 +559,22 @@
       "feature": "feature:front-desk",
       "solves": [
         "problem:guests-queue-at-the-desk",
-        "problem:guests-leave-owing"
+        "problem:guests-leave-owing",
+        "problem:settling-up-holds-guests-up"
       ],
       "personas": [
         "persona:front-desk-clerk",
         "persona:manager"
       ],
       "initiatives": [],
-      "rules": [],
+      "rules": [
+        "rule:closed-bills-dont-change"
+      ],
       "constraints": [],
       "concepts": [
-        "concept:booking"
+        "concept:booking",
+        "concept:bill",
+        "concept:billed-stay"
       ],
       "gaps": [],
       "tradeoffs": [],
@@ -1382,7 +1396,65 @@
       "body": ""
     }
   ],
-  "findings": [],
+  "contributions": [],
+  "elsewhere": [],
+  "findings": [
+    {
+      "type": "defined-elsewhere",
+      "subject": "feature:front-desk",
+      "capabilities": [],
+      "message": "solves lists problem:settling-up-holds-guests-up, which this project doesn't declare: check --product finds it in another project of the product.",
+      "target": "problem:settling-up-holds-guests-up",
+      "file": "docqet/features/front-desk.md"
+    },
+    {
+      "type": "defined-elsewhere",
+      "subject": "capability:check-out",
+      "capabilities": [
+        "capability:check-out"
+      ],
+      "message": "follows lists rule:closed-bills-dont-change, which this project doesn't declare: check --product finds it in another project of the product.",
+      "target": "rule:closed-bills-dont-change",
+      "file": "docqet/capabilities/check-out.md"
+    },
+    {
+      "type": "defined-elsewhere",
+      "subject": "capability:check-out",
+      "capabilities": [
+        "capability:check-out"
+      ],
+      "message": "uses lists concept:bill, which this project doesn't declare: check --product finds it in another project of the product.",
+      "target": "concept:bill",
+      "file": "docqet/capabilities/check-out.md"
+    },
+    {
+      "type": "defined-elsewhere",
+      "subject": "capability:check-out",
+      "capabilities": [
+        "capability:check-out"
+      ],
+      "message": "uses lists concept:billed-stay, which this project doesn't declare: check --product finds it in another project of the product.",
+      "target": "concept:billed-stay",
+      "file": "docqet/capabilities/check-out.md"
+    },
+    {
+      "type": "solves-no-problem",
+      "subject": "capability:rate-calendar",
+      "capabilities": [
+        "capability:rate-calendar"
+      ],
+      "message": "It's in no feature, so it solves no problem: put it in the feature whose problems it helps solve.",
+      "file": "docqet/capabilities/rate-calendar.md"
+    },
+    {
+      "type": "defined-elsewhere",
+      "subject": "problem:guests-leave-owing",
+      "capabilities": [],
+      "message": "subject-to lists constraint:card-scheme-security-rules, which this project doesn't declare: check --product finds it in another project of the product.",
+      "target": "constraint:card-scheme-security-rules",
+      "file": "docqet/problems/guests-leave-owing.md"
+    }
+  ],
   "rubric": {
     "kinds": [
       {

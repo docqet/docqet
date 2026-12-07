@@ -98,10 +98,11 @@ A feature that solves no problem yet, in any project, is shown as one, so
 the reason it exists gets written down: `docqet check` reports it as an
 advisory [finding](finding.md), and it serves nobody until it does.
 
-Each project's doc of a feature says what it solves with the capabilities
-that project builds in it. Front desk in Hotel Bookings solves guests
-queueing at the desk through checking in and out; in Hotel Billing, it
-solves guests leaving owing through settling the bill.
+A feature is declared in one project, and says what it solves with any
+project's capabilities. Front desk, which Hotel Bookings declares, solves
+guests leaving owing through check-out, and settling up holding guests up,
+a problem Hotel Billing declares, through check-out too, with Hotel
+Billing's part of it.
 
 ## Feature or capability
 

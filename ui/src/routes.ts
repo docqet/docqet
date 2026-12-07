@@ -61,6 +61,13 @@ export const DOC_KINDS: DocKind[] = [
 /* A section, or a doc's page. */
 export type Route = { kind: "section"; section: Section; tab: string | null } | { kind: "doc"; doc: DocKind; id: string; tab: string | null };
 
+/*
+ * The kinds whose IDs are each project's own: in a product, the server keys
+ * them `<project>/<id>`, as `component:hotel-billing/ledger`, and their pages
+ * are at `/components/hotel-billing/ledger`. A standalone project's are bare.
+ */
+export const SCOPED_KINDS: DocKind[] = ["component", "mechanism", "gap", "tradeoff"];
+
 /* Which side-nav section a doc's page is under, so it stays lit there. */
 export const SECTION_OF_DOC: Record<DocKind, Section> = {
   area: "features",
@@ -114,8 +121,10 @@ const OVERVIEW: Route = { kind: "section", section: "overview", tab: null };
 
 /*
  * The view an address names. `/` is the overview, `/<section>` a section, and
- * `/<kind>/<id>` a doc's page. A kind's name alone, such as `/capabilities`,
- * is the section it's under. Anything else is the overview.
+ * `/<kind>/<id>` a doc's page, or `/<kind>/<project>/<id>` for a scoped
+ * kind's, whose ID in a product is `<project>/<id>`. A kind's name alone,
+ * such as `/capabilities`, is the section it's under. Anything else is the
+ * overview.
  */
 export function routeOf(pathname: string, search: string): Route {
   const params = new URLSearchParams(search);
@@ -134,8 +143,10 @@ export function routeOf(pathname: string, search: string): Route {
     const kind = KIND_OF_SEGMENT[name];
     return kind ? { kind: "section", section: SECTION_OF_DOC[kind], tab } : OVERVIEW;
   }
-  const doc = parts.length === 2 ? KIND_OF_SEGMENT[parts[0]] : undefined;
-  return doc ? { kind: "doc", doc, id: parts[1], tab } : OVERVIEW;
+  const doc = KIND_OF_SEGMENT[parts[0]];
+  if (doc && parts.length === 2) return { kind: "doc", doc, id: parts[1], tab };
+  if (doc && parts.length === 3 && SCOPED_KINDS.includes(doc)) return { kind: "doc", doc, id: `${parts[1]}/${parts[2]}`, tab };
+  return OVERVIEW;
 }
 
 /* The params older addresses named their view with, all in the query: `?view=features`, `?capability=deposits`. */
@@ -191,8 +202,13 @@ export function upgradedHref(pathname: string, search: string, hash: string): st
   return `${route.kind === "doc" ? docPath(route.doc, route.id) : sectionPath(route.section)}${rest.size ? `?${rest}` : ""}${hash}`;
 }
 
-/* A doc's address, such as `/capabilities/deposits`. */
-const docPath = (doc: DocKind, id: string) => `/${SEGMENT[doc]}/${encodeURIComponent(id)}`;
+/*
+ * A doc's address, such as `/capabilities/deposits`, or, for a scoped kind's
+ * ID in a product, such as `hotel-billing/ledger`, `/components/hotel-billing/ledger`:
+ * each segment encoded on its own.
+ */
+const docPath = (doc: DocKind, id: string) =>
+  `/${SEGMENT[doc]}/${SCOPED_KINDS.includes(doc) ? id.split("/").map(encodeURIComponent).join("/") : encodeURIComponent(id)}`;
 
 /* A section's address, such as `/gaps`. The overview's is `/`. */
 const sectionPath = (section: Section) => (section === "overview" ? "/" : `/${section}`);

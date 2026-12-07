@@ -1,17 +1,18 @@
 ---
 docqet: gap
 id: reads-only-this-project
-name: Reads only this project's files
+name: Reads only this project's files, or its product's last applied
 kind: product
 on: [capability:look-up-a-doc, capability:guide-an-agent]
 impact: inconvenient
 likelihood: certain
 reach: some
 description: >-
-  Docs are looked up from the working tree or a commit, but not from what the
-  server has applied, or across the rest of the product.
+  Docs are looked up from the working tree or a commit. --product adds the
+  rest of the product as the server last applied it, but nothing reads this
+  project as the server has it.
 ---
 
-In a product of several projects, people and agents read another project's
-docs from its own folder, and can't reuse its IDs or see where projects
-contradict each other.
+`--remote` and `--project` aren't built: reading this project as the server
+applied it, or another project of the product on its own, means checking out
+its repository.

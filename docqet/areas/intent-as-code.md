@@ -68,10 +68,9 @@ piece is a **[project](../concepts/project.md)**: a folder marked by a
 `docqet.yaml`, where software is defined in **[docs](../concepts/doc.md)**, and
 usually implemented. A project is often a whole repository, and can be one
 package of several in one. Docqet shows one product at a time. Every project
-contributes what it knows to one picture of the whole product: the same ID
-in two projects is one doc, and where they say different things, Docqet
-shows the **[contradiction](../concepts/contradiction.md)** rather than
-picking one.
+contributes what it knows to one picture of the whole product: each doc is
+declared in one project, and the others link to it by ID, and add their part
+of a capability with a **[contribution](../concepts/contribution.md)**.
 
 Why the software exists comes first. A **[persona](../concepts/persona.md)** is a
 type of person the software serves, such as a front desk clerk. A
@@ -437,8 +436,8 @@ In the order to read them.
   goal.
 - [Project](../concepts/project.md): one piece of a product, a folder with a
   `docqet.yaml`, where software is defined.
-- [Contradiction](../concepts/contradiction.md): two projects
-  saying different things that should agree.
+- [Contribution](../concepts/contribution.md): one project's part of a
+  capability another project declares.
 
 **The problem space**
 

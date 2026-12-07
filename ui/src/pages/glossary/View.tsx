@@ -53,7 +53,7 @@ export default function GlossaryPage({ route }: { route: Route }) {
 
 /* The terms in groups, the spaces in the side nav's order: why it exists, then what it does, then how it's built. Any not named here go last. */
 const GROUPS: { title: string; ids: TermId[] }[] = [
-  { title: "Products and projects", ids: ["product", "project", "contradiction"] },
+  { title: "Products and projects", ids: ["product", "project", "contribution"] },
   { title: "The problem space", ids: ["problem-space", "persona", "problem", "constraint"] },
   { title: "The solution space: product", ids: ["solution-product", "area", "feature", "capability", "rule", "concept", "initiative"] },
   { title: "The solution space: technical", ids: ["solution-technical", "mechanism", "component", "archetype"] },
@@ -160,9 +160,9 @@ function Levels() {
         note="How far along the work on a feature, area or project is, for planning: how much of the work under way is stable and supported. It's an indication about the whole, not a verdict on each part, and it doesn't say whether people can use it: that's readiness."
       >
         <Box component="p" sx={noteSx}>
-          A feature's maturity is the average of its capabilities' scores, each weighted by its level, drafts left out. A capability written in several projects
-          counts once, at the lowest of its levels there. An area's and a project's come from their features, each weighted as a capability in its band would
-          be. Starting new work lowers it without anything getting worse, and 100% isn't the goal.
+          A feature's maturity is the average of its capabilities' scores, each weighted by its level, drafts left out. A capability counts once, at its
+          declared level, whichever projects contribute to it. An area's and a project's come from their features, each weighted as a capability in its band
+          would be. Starting new work lowers it without anything getting worse, and 100% isn't the goal.
         </Box>
         <TableContainer sx={narrowTableSx}>
           <Table aria-label="Each level's score and weight">

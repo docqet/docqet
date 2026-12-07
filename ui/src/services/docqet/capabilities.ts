@@ -16,7 +16,6 @@ export type CapabilityResource = DocResource & {
   personas: string[];
   initiatives: string[];
   stability: string;
-  levels: { project: string; level: string }[];
   feature: string | null;
   /* The rules it follows, and the constraints it follows. */
   rules: string[];

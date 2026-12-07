@@ -57,10 +57,10 @@ exposure                = Σ (level weight × each capability's exposure) ÷ Σ 
 A capability with no gaps and no rated decisions has none. A decision with
 no ratings never counts. Drafts don't count.
 
-- **A feature's** comes from its capabilities, each counted once, at its level
-  in short: the lowest across the projects that build it.
+- **A feature's** comes from its capabilities, each counted once, at its
+  level.
 - **An area's** comes from the capabilities in its features, each at its
-  level in short too.
+  level too.
 - **A project's**, or a product's, comes from every capability showing.
 - **What serves a persona** comes from the capabilities that serve them.
 - **An [initiative's](initiative.md)** comes from the

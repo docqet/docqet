@@ -1,28 +1,38 @@
 package combine
 
 import (
-	"fmt"
 	"slices"
 	"strings"
 
 	"github.com/docqet/docqet/internal/state"
 )
 
-// Combine puts the states of a product's projects together, in the order
-// they're given, as the product concept's Combining section says:
+// Combine puts the states of a product's projects together, as the product
+// concept's Combining section says:
 //
-//   - Every doc is one across everything, gaps, tradeoffs and decisions too,
-//     so contributions with the same ID are put together, their links
-//     combined. A capability keeps its level in each project that writes it.
+//   - A product doc is declared in one project: the first, by project ID,
+//     where more than one declares it, which is a duplicate-id that Settle
+//     finds. Its name, level and links are that declaration's.
+//   - Each other project's contribution to a capability, and the evidence its
+//     annotations give for a capability, rule or constraint it doesn't
+//     declare, are added to the declared doc, labelled with the project.
+//   - A component's, mechanism's, gap's or tradeoff's ID is its project's: in
+//     a product, its key is <project>/<id>, and links to one resolve in the
+//     project that wrote them.
 //
-// Then reverse links are worked out again across everything, and
-// contradictions between contributions become findings. It never changes the
-// states it's given.
-// docqet:implements capability:view-a-product component:engine rule:contradictions-shown
+// Then reverse links are worked out again across everything. It never changes
+// the states it's given, and it leaves their findings as they are: Settle
+// settles those across a product.
+// docqet:implements capability:view-a-product component:engine
+// docqet:implements capability:see-each-projects-part
 func Combine(states []*state.State) *Product {
+	states = byProject(states)
 	c := newCombiner()
 	for _, st := range states {
 		c.add(st)
+	}
+	for _, st := range states {
+		c.addParts(st)
 	}
 	c.resolveLinks()
 	c.reverseLinks()
@@ -30,11 +40,11 @@ func Combine(states []*state.State) *Product {
 	c.openOn()
 	c.featuresOfCapabilities()
 	c.areasOfFeatures()
+	c.solvesThrough()
 	c.solvedProblems()
 	c.respectedConstraints()
 	c.componentStructure()
 	c.personasAndInitiatives()
-	c.contradictions()
 
 	p := c.p
 	if len(states) > 0 {
@@ -55,10 +65,12 @@ func Combine(states []*state.State) *Product {
 	return p
 }
 
-// placed is a doc naming a more general one, such as a capability its
-// feature, in one project.
-type placed struct {
-	general, project string
+// byProject is states in the order of their projects' IDs, which decides
+// whose declaration is shown where several projects declare one doc.
+func byProject(states []*state.State) []*state.State {
+	sorted := slices.Clone(states)
+	slices.SortStableFunc(sorted, func(a, b *state.State) int { return strings.Compare(a.Project.ID, b.Project.ID) })
+	return sorted
 }
 
 // acrossProduct is a mechanism that applies across a product.
@@ -86,8 +98,6 @@ type combiner struct {
 	tradeoffs    map[string]*Tradeoff
 	decisions    map[string]*Decision
 
-	featureOf map[string][]placed // a capability's feature, by capability
-	areaOf    map[string][]placed // a feature's area, by feature
 	// serves is what each product's projects serve, by product, as a
 	// mechanism's capabilities are worked out: what they declare, other than
 	// drafts, and what their components list.
@@ -131,13 +141,12 @@ func newCombiner() *combiner {
 		gaps:         map[string]*Gap{},
 		tradeoffs:    map[string]*Tradeoff{},
 		decisions:    map[string]*Decision{},
-		featureOf:    map[string][]placed{},
-		areaOf:       map[string][]placed{},
 		serves:       map[string][]string{},
 	}
 }
 
-// add puts one project's state in.
+// add puts one project's state in: each doc it declares, unless an earlier
+// project declares it too.
 func (c *combiner) add(st *state.State) {
 	project := st.Project.ID
 	product := st.Project
@@ -147,6 +156,7 @@ func (c *combiner) add(st *state.State) {
 	c.p.Projects = append(c.p.Projects, Project{
 		ID: st.Project.ID, Name: st.Project.Name, Product: product, Commit: st.Commit, Branch: st.Branch, Source: st.Source, IndexedAt: st.IndexedAt,
 	})
+	key := keysOf(st)
 
 	serves := c.serves[product.ID]
 	for _, cp := range st.Capabilities {
@@ -160,36 +170,29 @@ func (c *combiner) add(st *state.State) {
 	c.serves[product.ID] = serves
 
 	for _, a := range st.Areas {
-		from := contribution(project, a.File, a.Name, a.Description, a.Body)
-		contribute(&c.p.Areas, c.areas, a.ID, from, func(base Doc) *Area {
+		declare(&c.p.Areas, c.areas, a.ID, written(project, a.File, a.Name, a.Description, a.Body), func(base Doc) *Area {
 			return &Area{Doc: base, Features: []string{}, Tradeoffs: []string{}, Decisions: []string{}}
 		})
 	}
 
 	for _, f := range st.Features {
-		from := contribution(project, f.File, f.Name, f.Description, f.Body)
-		feature := contribute(&c.p.Features, c.features, f.ID, from, func(base Doc) *Feature {
-			return &Feature{Doc: base, Solves: []Claim{}, Capabilities: []string{}, Tradeoffs: []string{}, Decisions: []string{}}
+		declare(&c.p.Features, c.features, f.ID, written(project, f.File, f.Name, f.Description, f.Body), func(base Doc) *Feature {
+			return &Feature{Doc: base, Area: idPtr(f.Area), Solves: claims(f.Solves), Capabilities: []string{}, Tradeoffs: []string{}, Decisions: []string{}}
 		})
-		feature.Solves = addClaims(feature.Solves, f.Solves)
-		if f.Area != nil {
-			c.areaOf[f.ID] = append(c.areaOf[f.ID], placed{general: idOf(*f.Area), project: project})
-		}
 	}
 
 	for _, cp := range st.Capabilities {
-		from := contribution(project, cp.File, cp.Name, cp.Description, cp.Body)
-		capability := contribute(&c.p.Capabilities, c.capabilities, cp.ID, from, func(base Doc) *Capability {
+		capability, ok := declare(&c.p.Capabilities, c.capabilities, cp.ID, written(project, cp.File, cp.Name, cp.Description, cp.Body), func(base Doc) *Capability {
 			return &Capability{
 				Doc:         base,
 				Solves:      []string{},
 				Personas:    []string{},
-				Initiatives: []string{},
+				Initiatives: ids(cp.Initiatives),
 				Stability:   cp.Stability,
-				Levels:      []LevelIn{},
-				Rules:       []string{},
-				Constraints: []string{},
-				Concepts:    []string{},
+				Feature:     idPtr(cp.Feature),
+				Rules:       ids(cp.Rules),
+				Constraints: ids(cp.Constraints),
+				Concepts:    ids(cp.Concepts),
 				Gaps:        []string{},
 				Tradeoffs:   []string{},
 				Decisions:   []string{},
@@ -197,31 +200,24 @@ func (c *combiner) add(st *state.State) {
 				Evidence: newEvidence(),
 			}
 		})
-		addEvidence(&capability.Evidence, cp.Evidence, project)
-		capability.Levels = append(capability.Levels, LevelIn{Project: project, Level: cp.Stability})
-		if cp.Feature != nil {
-			c.featureOf[cp.ID] = append(c.featureOf[cp.ID], placed{general: idOf(*cp.Feature), project: project})
+		if ok {
+			addEvidence(&capability.Evidence, cp.Evidence, project)
 		}
-		capability.Solves = union(capability.Solves, ids(cp.Solves)...)
-		capability.Initiatives = union(capability.Initiatives, ids(cp.Initiatives)...)
-		capability.Rules = union(capability.Rules, ids(cp.Rules)...)
-		capability.Constraints = union(capability.Constraints, ids(cp.Constraints)...)
-		capability.Concepts = union(capability.Concepts, ids(cp.Concepts)...)
 	}
 
 	for _, r := range st.Rules {
-		from := contribution(project, r.File, r.Name, "", r.Body)
+		from := written(project, r.File, r.Name, "", r.Body)
 		from.Why = r.Why
-		rule := contribute(&c.p.Rules, c.rules, r.ID, from, func(base Doc) *Rule {
-			return &Rule{Doc: base, Capabilities: []string{}, Concepts: []string{}, Respects: []string{}, Gaps: []string{}, Evidence: newEvidence()}
+		rule, ok := declare(&c.p.Rules, c.rules, r.ID, from, func(base Doc) *Rule {
+			return &Rule{Doc: base, Capabilities: []string{}, Concepts: ids(r.Concepts), Respects: ids(r.Respects), Gaps: []string{}, Evidence: newEvidence()}
 		})
-		rule.Respects = union(rule.Respects, ids(r.Respects)...)
-		rule.Concepts = union(rule.Concepts, ids(r.Concepts)...)
-		addEvidence(&rule.Evidence, r.Evidence, project)
+		if ok {
+			addEvidence(&rule.Evidence, r.Evidence, project)
+		}
 	}
 
 	for _, cn := range st.Concepts {
-		from := contribution(project, cn.File, cn.Name, cn.Description, cn.Body)
+		from := written(project, cn.File, cn.Name, cn.Description, cn.Body)
 		from.ConfusedWith = make([]state.Confusion, 0, len(cn.ConfusedWith))
 		for _, w := range cn.ConfusedWith {
 			if w.Concept != nil {
@@ -230,15 +226,15 @@ func (c *combiner) add(st *state.State) {
 			}
 			from.ConfusedWith = append(from.ConfusedWith, w)
 		}
-		contribute(&c.p.Concepts, c.concepts, cn.ID, from, func(base Doc) *Concept {
+		declare(&c.p.Concepts, c.concepts, cn.ID, from, func(base Doc) *Concept {
 			return &Concept{Doc: base, Capabilities: []string{}, Rules: []string{}}
 		})
 	}
 
 	for _, pr := range st.Personas {
-		from := contribution(project, pr.File, pr.Name, pr.Description, pr.Body)
+		from := written(project, pr.File, pr.Name, pr.Description, pr.Body)
 		from.Role, from.Title = pr.Role, pr.Title
-		contribute(&c.p.Personas, c.personas, pr.ID, from, func(base Doc) *Persona {
+		declare(&c.p.Personas, c.personas, pr.ID, from, func(base Doc) *Persona {
 			return &Persona{
 				Doc: base, Role: pr.Role, Title: pr.Title, Image: pr.Image,
 				Problems: []string{}, Capabilities: []string{}, Features: []string{}, Initiatives: []string{}, Decisions: []string{},
@@ -247,62 +243,60 @@ func (c *combiner) add(st *state.State) {
 	}
 
 	for _, pr := range st.Problems {
-		from := contribution(project, pr.File, pr.Name, pr.Description, pr.Body)
-		problem := contribute(&c.p.Problems, c.problems, pr.ID, from, func(base Doc) *Problem {
-			return &Problem{Doc: base, Personas: []string{}, SubjectTo: []string{}, Features: []Solution{}, Capabilities: []string{}, Decisions: []string{}}
+		declare(&c.p.Problems, c.problems, pr.ID, written(project, pr.File, pr.Name, pr.Description, pr.Body), func(base Doc) *Problem {
+			return &Problem{Doc: base, Personas: ids(pr.Personas), SubjectTo: ids(pr.SubjectTo), Features: []Solution{}, Capabilities: []string{}, Decisions: []string{}}
 		})
-		problem.Personas = union(problem.Personas, ids(pr.Personas)...)
-		problem.SubjectTo = union(problem.SubjectTo, ids(pr.SubjectTo)...)
 	}
 
 	for _, cn := range st.Constraints {
-		from := contribution(project, cn.File, cn.Name, "", cn.Body)
-		from.Source, from.Why = cn.Source, cn.Why
-		references := make([]string, 0, len(cn.References))
-		for _, r := range cn.References {
-			references = append(references, r.Name+" "+deref(r.URL))
-		}
-		from.Rest = strings.Join(references, "\n")
-		constraint := contribute(&c.p.Constraints, c.constraints, cn.ID, from, func(base Doc) *Constraint {
+		from := written(project, cn.File, cn.Name, "", cn.Body)
+		from.Why = cn.Why
+		constraint, ok := declare(&c.p.Constraints, c.constraints, cn.ID, from, func(base Doc) *Constraint {
 			return &Constraint{
 				Doc: base, Source: cn.Source, References: cn.References, Problems: []string{}, Capabilities: []string{},
 				Rules: []string{}, Mechanisms: []string{}, Components: []string{},
 				Gaps: []string{}, Decisions: []string{}, Evidence: newEvidence(),
 			}
 		})
-		addEvidence(&constraint.Evidence, cn.Evidence, project)
+		if ok {
+			addEvidence(&constraint.Evidence, cn.Evidence, project)
+		}
 	}
 
 	for _, i := range st.Initiatives {
-		from := contribution(project, i.File, i.Name, i.Description, i.Body)
-		initiative := contribute(&c.p.Initiatives, c.initiatives, i.ID, from, func(base Doc) *Initiative {
-			return &Initiative{Doc: base, Capabilities: []string{}, Features: []string{}, Personas: []string{}}
+		declare(&c.p.Initiatives, c.initiatives, i.ID, written(project, i.File, i.Name, i.Description, i.Body), func(base Doc) *Initiative {
+			return &Initiative{Doc: base, Capabilities: []string{}, Features: []string{}, Personas: ids(i.Personas)}
 		})
-		initiative.Personas = union(initiative.Personas, ids(i.Personas)...)
 	}
 
 	for _, m := range st.Mechanisms {
-		doc := c.technical(&c.p.Mechanisms, c.mechanisms, KindMechanism, project, m.ID, m.File, m.Name, m.Description, m.Body,
+		doc, ok := c.technical(&c.p.Mechanisms, c.mechanisms, KindMechanism, project, key.id(m.ID), m.File, m.Name, m.Description, m.Body,
 			m.Capabilities, m.Meets, m.Evidence)
-		doc.Respects = union(doc.Respects, ids(m.Respects)...)
+		if !ok {
+			continue
+		}
+		doc.Respects = ids(m.Respects)
 		if m.Applies == "product" {
 			doc.Applies = "product"
 			c.across = append(c.across, acrossProduct{doc: doc, product: product.ID})
 		}
 	}
 	for _, m := range st.Components {
-		doc := c.technical(&c.p.Components, c.components, KindComponent, project, m.ID, m.File, m.Name, m.Description, m.Body,
+		doc, ok := c.technical(&c.p.Components, c.components, KindComponent, project, key.id(m.ID), m.File, m.Name, m.Description, m.Body,
 			m.Capabilities, m.Meets, m.Evidence)
-		doc.Respects = union(doc.Respects, ids(m.Respects)...)
-		if doc.Within == "" && m.Within != nil {
-			doc.Within = idOf(*m.Within)
+		if !ok {
+			continue
 		}
-		if doc.Is == "" && m.Is != nil {
+		doc.Respects = ids(m.Respects)
+		if m.Within != nil {
+			doc.Within = key.id(idOf(*m.Within))
+		}
+		if m.Is != nil {
 			doc.Is = idOf(*m.Is)
 		}
 	}
 	for _, a := range st.Archetypes {
-		contribute(&c.p.Archetypes, c.archetypes, a.ID, contribution(project, a.File, a.Name, a.Description, a.Body), func(base Doc) *Archetype {
+		declare(&c.p.Archetypes, c.archetypes, a.ID, written(project, a.File, a.Name, a.Description, a.Body), func(base Doc) *Archetype {
 			return &Archetype{Doc: base, Components: []string{}, Capabilities: []string{}}
 		})
 	}
@@ -317,58 +311,133 @@ func (c *combiner) add(st *state.State) {
 		return out
 	}
 	for _, g := range st.Gaps {
-		from := contribution(project, g.File, g.Name, g.Description, g.Body)
-		from.Kind, from.Rest = g.Kind, strings.Join([]string{g.Impact, g.Likelihood, g.Reach}, " ")
-		gap := contribute(&c.p.Gaps, c.gaps, g.ID, from, func(base Doc) *Gap {
-			return &Gap{Doc: base, Kind: g.Kind, On: []string{}, Affects: []string{}, Impact: g.Impact, Likelihood: g.Likelihood, Reach: g.Reach, Places: []Place{}}
+		declare(&c.p.Gaps, c.gaps, key.id(g.ID), written(project, g.File, g.Name, g.Description, g.Body), func(base Doc) *Gap {
+			return &Gap{
+				Doc: base, Kind: g.Kind, On: key.refs(g.On), Affects: key.refs(g.Affects),
+				Impact: g.Impact, Likelihood: g.Likelihood, Reach: g.Reach, Places: placed(g.Places),
+			}
 		})
-		gap.On = union(gap.On, refs(g.On)...)
-		gap.Affects = union(gap.Affects, g.Affects...)
-		gap.Places = append(gap.Places, placed(g.Places)...)
 	}
 	for _, t := range st.Tradeoffs {
-		from := contribution(project, t.File, t.Name, t.Description, t.Body)
-		from.Kind, from.Rest = t.Kind, deref(t.Benefit)+"\n"+t.Drawback
-		tradeoff := contribute(&c.p.Tradeoffs, c.tradeoffs, t.ID, from, func(base Doc) *Tradeoff {
-			return &Tradeoff{Doc: base, Kind: t.Kind, On: []string{}, Affects: []string{}, Benefit: t.Benefit, Drawback: t.Drawback, Places: []Place{}}
+		declare(&c.p.Tradeoffs, c.tradeoffs, key.id(t.ID), written(project, t.File, t.Name, t.Description, t.Body), func(base Doc) *Tradeoff {
+			return &Tradeoff{
+				Doc: base, Kind: t.Kind, On: key.refs(t.On), Affects: key.refs(t.Affects),
+				Benefit: t.Benefit, Drawback: t.Drawback, Places: placed(t.Places),
+			}
 		})
-		tradeoff.On = union(tradeoff.On, refs(t.On)...)
-		tradeoff.Affects = union(tradeoff.Affects, t.Affects...)
-		tradeoff.Places = append(tradeoff.Places, placed(t.Places)...)
 	}
 	for _, d := range st.Decisions {
-		from := contribution(project, d.File, d.Name, "", d.Body)
-		from.Kind, from.Question = d.Kind, d.Question
-		from.Rest = strings.Join([]string{deref(d.Impact), deref(d.Likelihood), deref(d.Reach)}, " ")
-		decision := contribute(&c.p.Decisions, c.decisions, d.ID, from, func(base Doc) *Decision {
-			return &Decision{Doc: base, Kind: d.Kind, On: []string{}, Question: d.Question, Affects: []string{}, Impact: d.Impact, Likelihood: d.Likelihood, Reach: d.Reach}
+		declare(&c.p.Decisions, c.decisions, d.ID, written(project, d.File, d.Name, "", d.Body), func(base Doc) *Decision {
+			return &Decision{
+				Doc: base, Kind: d.Kind, On: key.refs(d.On), Question: d.Question, Affects: key.refs(d.Affects),
+				Impact: d.Impact, Likelihood: d.Likelihood, Reach: d.Reach,
+			}
 		})
-		decision.On = union(decision.On, refs(d.On)...)
-		decision.Affects = union(decision.Affects, d.Affects...)
 	}
 
-	for _, pr := range st.Findings {
-		pr.Capabilities = ids(pr.Capabilities)
-		c.p.Findings = append(c.p.Findings, pr)
+	for _, f := range st.Findings {
+		f.Capabilities = ids(f.Capabilities)
+		f.Subject = key.ref(f.Subject)
+		c.p.Findings = append(c.p.Findings, f)
 	}
 }
 
-// technical adds one project's contribution to a mechanism or component.
+// addParts adds what one project says about docs another project declares:
+// its contributions to capabilities, and the evidence its annotations give
+// for capabilities, rules and constraints. What no project being shown
+// declares is left out.
+func (c *combiner) addParts(st *state.State) {
+	project := st.Project.ID
+	for _, ct := range st.Contributions {
+		r, ok := state.ParseRef(ct.To)
+		if !ok {
+			continue
+		}
+		if cp := c.capabilities[r.ID]; cp != nil && cp.Project != project {
+			cp.From = append(cp.From, Written{Project: project, File: ct.File, Body: ct.Body})
+		}
+	}
+	for _, e := range st.Elsewhere {
+		r, ok := state.ParseRef(e.Ref)
+		if !ok {
+			continue
+		}
+		switch r.Type {
+		case state.TypeCapability:
+			if cp := c.capabilities[r.ID]; cp != nil {
+				addEvidence(&cp.Evidence, e.Evidence, project)
+			}
+		case state.TypeRule:
+			if rule := c.rules[r.ID]; rule != nil {
+				addEvidence(&rule.Evidence, e.Evidence, project)
+			}
+		case state.TypeConstraint:
+			if cn := c.constraints[r.ID]; cn != nil {
+				addEvidence(&cn.Evidence, e.Evidence, project)
+			}
+		}
+	}
+}
+
+// keys turns one project's IDs of components, mechanisms, gaps and tradeoffs
+// into their keys across what's combined: <project>/<id> in a product, where
+// another project's doc can have the same ID, or the ID itself in a project
+// that names no product.
+type keys struct{ project string }
+
+func keysOf(st *state.State) keys {
+	if st.Product == nil {
+		return keys{}
+	}
+	return keys{project: st.Project.ID}
+}
+
+// id is the key of one of the project's scoped docs.
+func (k keys) id(id string) string {
+	if k.project == "" {
+		return id
+	}
+	return k.project + "/" + id
+}
+
+// ref is a reference as written in the project, without a domain or key,
+// naming a scoped doc by its key.
+func (k keys) ref(raw string) string {
+	r, ok := state.ParseRef(raw)
+	if !ok {
+		return raw
+	}
+	if state.Scoped(r.Type) {
+		return state.DocRef(r.Type, k.id(r.ID))
+	}
+	return state.DocRef(r.Type, r.ID)
+}
+
+// refs is each reference, as ref has it, never nil.
+func (k keys) refs(list []string) []string {
+	out := make([]string, 0, len(list))
+	for _, raw := range list {
+		out = append(out, k.ref(raw))
+	}
+	return out
+}
+
+// technical adds one project's mechanism or component, with id its key, unless
+// it's there already.
 func (c *combiner) technical(list *[]*Technical, index map[string]*Technical, kind, project, id, file, name, description, body string,
 	capabilities, meets []string, ev state.Evidence,
-) *Technical {
-	from := contribution(project, file, name, description, body)
-	doc := contribute(list, index, id, from, func(base Doc) *Technical {
+) (*Technical, bool) {
+	doc, ok := declare(list, index, id, written(project, file, name, description, body), func(base Doc) *Technical {
 		return &Technical{
 			Doc: base, Kind: kind, Applies: "project", Respects: []string{}, Parts: []string{},
-			Capabilities: []string{}, Meets: []string{}, Gaps: []string{}, Tradeoffs: []string{}, Decisions: []string{},
+			Capabilities: ids(capabilities), Meets: append([]string{}, meets...), Gaps: []string{}, Tradeoffs: []string{}, Decisions: []string{},
 			Evidence: newEvidence(),
 		}
 	})
-	doc.Capabilities = union(doc.Capabilities, ids(capabilities)...)
-	doc.Meets = union(doc.Meets, meets...)
-	addEvidence(&doc.Evidence, ev, project)
-	return doc
+	if ok {
+		addEvidence(&doc.Evidence, ev, project)
+	}
+	return doc, ok
 }
 
 // resolveLinks leaves out links to rules and concepts no project defines.
@@ -522,22 +591,15 @@ func (c *combiner) openOn() {
 	}
 }
 
-// featuresOfCapabilities gives each capability the feature it names, with a
-// finding when projects name different ones, each feature its capabilities,
-// by name, and each capability its level in short: the lowest of its levels.
+// featuresOfCapabilities gives each feature its capabilities, those that
+// name it, by name.
 func (c *combiner) featuresOfCapabilities() {
 	for _, cp := range c.p.Capabilities {
-		if f := c.general(state.TypeCapability, cp.ID, c.featureOf[cp.ID], state.InTwoFeatures, "Named in %d features: %s."); f != "" {
-			cp.Feature = &f
-			if feature := c.features[f]; feature != nil {
-				feature.Capabilities = union(feature.Capabilities, cp.ID)
-			}
+		if cp.Feature == nil {
+			continue
 		}
-		cp.Stability = cp.Levels[0].Level
-		for _, l := range cp.Levels {
-			if Rank(l.Level) < Rank(cp.Stability) {
-				cp.Stability = l.Level
-			}
+		if feature := c.features[*cp.Feature]; feature != nil {
+			feature.Capabilities = union(feature.Capabilities, cp.ID)
 		}
 	}
 	for _, f := range c.p.Features {
@@ -550,15 +612,14 @@ func (c *combiner) featuresOfCapabilities() {
 	}
 }
 
-// areasOfFeatures gives each feature the area it names, with a finding when
-// projects name different ones, and each area its features, by name.
+// areasOfFeatures gives each area its features, those that name it, by name.
 func (c *combiner) areasOfFeatures() {
 	for _, f := range c.p.Features {
-		if a := c.general(state.TypeFeature, f.ID, c.areaOf[f.ID], state.Contradiction, "Named in %d areas: %s."); a != "" {
-			f.Area = &a
-			if area := c.areas[a]; area != nil {
-				area.Features = union(area.Features, f.ID)
-			}
+		if f.Area == nil {
+			continue
+		}
+		if area := c.areas[*f.Area]; area != nil {
+			area.Features = union(area.Features, f.ID)
 		}
 	}
 	for _, a := range c.p.Areas {
@@ -571,44 +632,15 @@ func (c *combiner) areasOfFeatures() {
 	}
 }
 
-// general is the more general doc one doc names, such as a capability's
-// feature: the first project's, with a finding of type typ when projects
-// name different ones, or "" when none names one.
-func (c *combiner) general(typ, id string, all []placed, findingType, message string) string {
-	var generals []string
-	for _, p := range all {
-		generals = union(generals, p.general)
-	}
-	if len(generals) == 0 {
-		return ""
-	}
-	if len(generals) > 1 {
-		where := make([]string, 0, len(all))
-		for _, p := range all {
-			where = append(where, p.general+" in "+c.projectName(p.project))
-		}
-		capabilities := []string{}
-		if typ == state.TypeCapability {
-			capabilities = []string{id}
-		}
-		c.p.Findings = append(c.p.Findings, state.Finding{
-			Type:         findingType,
-			Subject:      state.DocRef(typ, id),
-			Capabilities: capabilities,
-			Message:      fmt.Sprintf(message, len(generals), strings.Join(where, ", ")),
-		})
-	}
-	return generals[0]
-}
-
 // byName sorts IDs by the name of the doc each is, readers' order for what's
 // worked out rather than listed.
 func (c *combiner) byName(list []string, name func(string) string) {
 	slices.SortStableFunc(list, func(a, b string) int { return strings.Compare(name(a), name(b)) })
 }
 
-// addClaims adds one project's claims to a feature's, by problem.
-func addClaims(to []Claim, from []state.Claim) []Claim {
+// claims is the problems a feature solves, by ID, each once.
+func claims(from []state.Claim) []Claim {
+	to := []Claim{}
 	for _, cl := range from {
 		if cl.Problem == "" {
 			continue
@@ -627,16 +659,40 @@ func addClaims(to []Claim, from []state.Claim) []Claim {
 	return to
 }
 
+// solvesThrough works out the problems each capability solves: those of its
+// feature's claims that rely on it, wherever the feature is declared. A claim
+// relies on every capability in the feature, or on those it names in
+// through, the drafts among them only, if any, since a draft is named for what
+// it will solve.
+func (c *combiner) solvesThrough() {
+	for _, f := range c.p.Features {
+		var in []*Capability
+		for _, cp := range c.p.Capabilities {
+			if cp.Feature != nil && *cp.Feature == f.ID {
+				in = append(in, cp)
+			}
+		}
+		for _, cl := range f.Solves {
+			relied := in
+			if len(cl.Through) > 0 {
+				relied = slices.DeleteFunc(slices.Clone(in), func(cp *Capability) bool { return !slices.Contains(cl.Through, cp.ID) })
+				drafts := slices.DeleteFunc(slices.Clone(relied), func(cp *Capability) bool { return cp.Stability != Draft })
+				if len(drafts) > 0 {
+					relied = drafts
+				}
+			}
+			for _, cp := range relied {
+				cp.Solves = union(cp.Solves, cl.Problem)
+			}
+		}
+	}
+}
+
 // solvedProblems works out each problem's features and capabilities, and
 // each persona's problems. A capability has the personas of the problems it
-// solves, across every project. Neither a feature nor a capability is
-// reported as solving none by a project that leaves its problems to another.
+// solves, across every project.
 func (c *combiner) solvedProblems() {
-	solved := map[string]bool{} // features that solve a problem, by reference
 	for _, f := range c.p.Features {
-		if len(f.Solves) > 0 {
-			solved[state.DocRef(state.TypeFeature, f.ID)] = true
-		}
 		for _, cl := range f.Solves {
 			if pr := c.problems[cl.Problem]; pr != nil {
 				pr.Features = append(pr.Features, Solution{Feature: f.ID, How: cl.How})
@@ -650,12 +706,10 @@ func (c *combiner) solvedProblems() {
 			}
 		}
 	}
-	solves := map[string]bool{}
 	for _, cp := range c.p.Capabilities {
 		if len(cp.Solves) == 0 {
 			continue
 		}
-		solves[cp.ID] = true
 		personas := []string{}
 		for _, id := range cp.Solves {
 			if pr := c.problems[id]; pr != nil {
@@ -665,20 +719,10 @@ func (c *combiner) solvedProblems() {
 		}
 		cp.Personas = personas
 	}
-	c.p.Findings = slices.DeleteFunc(c.p.Findings, func(f state.Finding) bool {
-		if f.Type != state.SolvesNoProblem {
-			return false
-		}
-		if strings.HasPrefix(f.Subject, state.TypeFeature+":") {
-			return solved[f.Subject]
-		}
-		return solves[idOf(f.Subject)]
-	})
 }
 
 // respectedConstraints works out what keeps to each constraint, and the
-// problems subject to it, across every project, so a constraint one project
-// declares and another keeps to isn't reported as kept to by nothing.
+// problems subject to it, across every project.
 func (c *combiner) respectedConstraints() {
 	for _, pr := range c.p.Problems {
 		for _, id := range pr.SubjectTo {
@@ -718,16 +762,6 @@ func (c *combiner) respectedConstraints() {
 			}
 		}
 	}
-	c.p.Findings = slices.DeleteFunc(c.p.Findings, func(f state.Finding) bool {
-		cn := c.constraints[idOf(f.Subject)]
-		switch {
-		case cn == nil:
-			return false
-		case f.Type == state.KeptByNothing:
-			return len(cn.Rules) > 0 || len(cn.Mechanisms) > 0 || len(cn.Capabilities) > 0 || len(cn.Components) > 0
-		}
-		return false
-	})
 }
 
 // componentStructure works out, across every project, each component's
@@ -805,117 +839,39 @@ func (c *combiner) personasAndInitiatives() {
 	}
 }
 
-// contradictions adds a finding for each doc whose contributions say
-// different things: its name, a persona's role or title, a constraint's
-// source and references, its description, a gap's, tradeoff's or decision's kind, question,
-// ratings, benefit and drawback, and a rule's body too.
-func (c *combiner) contradictions() {
-	differing := func(typ string, docs []*Doc) {
-		for _, d := range docs {
-			var said []string
-			for _, f := range d.From {
-				body := ""
-				if typ == state.TypeRule {
-					body = f.Body
-				}
-				said = union(said, strings.Join([]string{f.Name, deref(f.Role), deref(f.Title), deref(f.Source), f.Kind, f.Description, f.Question, f.Rest, body}, "\n"))
-			}
-			if len(said) < 2 {
-				continue
-			}
-			capabilities := []string{}
-			if typ == state.TypeCapability {
-				capabilities = []string{d.ID}
-			}
-			c.p.Findings = append(c.p.Findings, state.Finding{
-				Type:         state.Contradiction,
-				Subject:      state.DocRef(typ, d.ID),
-				Capabilities: capabilities,
-				Message:      fmt.Sprintf("%s describe %s differently.", c.names(projectsOf(d)), d.Name),
-			})
-		}
-	}
-	differing(state.TypeArea, docs(c.p.Areas))
-	differing(state.TypeFeature, docs(c.p.Features))
-	differing(state.TypeCapability, docs(c.p.Capabilities))
-	differing(state.TypeRule, docs(c.p.Rules))
-	differing(state.TypeConcept, docs(c.p.Concepts))
-	differing(state.TypePersona, docs(c.p.Personas))
-	differing(state.TypeProblem, docs(c.p.Problems))
-	differing(state.TypeConstraint, docs(c.p.Constraints))
-	differing(state.TypeInitiative, docs(c.p.Initiatives))
-	differing(state.TypeMechanism, docs(c.p.Mechanisms))
-	differing(state.TypeComponent, docs(c.p.Components))
-	differing(state.TypeArchetype, docs(c.p.Archetypes))
-	differing(state.TypeGap, docs(c.p.Gaps))
-	differing(state.TypeTradeoff, docs(c.p.Tradeoffs))
-	differing(state.TypeDecision, docs(c.p.Decisions))
-}
-
-// projectName is a project's name, or its ID if it isn't one being shown.
-func (c *combiner) projectName(id string) string {
-	for _, p := range c.p.Projects {
-		if p.ID == id {
-			return p.Name
-		}
-	}
-	return id
-}
-
-// names lists projects by name: "A", "A and B", "A, B and C".
-func (c *combiner) names(projects []string) string {
-	names := make([]string, 0, len(projects))
-	for _, p := range projects {
-		names = append(names, c.projectName(p))
-	}
-	if len(names) < 2 {
-		return strings.Join(names, "")
-	}
-	return strings.Join(names[:len(names)-1], ", ") + " and " + names[len(names)-1]
-}
-
-// projectsOf is the projects that contribute to a doc, each once, in order.
-func projectsOf(d *Doc) []string {
-	var out []string
-	for _, f := range d.From {
-		out = union(out, f.Project)
-	}
-	return out
-}
-
 // docOf is what every combined doc type has: its Doc.
 type docOf interface{ doc() *Doc }
 
 func (d *Doc) doc() *Doc { return d }
 
-func docs[T docOf](list []T) []*Doc {
-	out := make([]*Doc, 0, len(list))
-	for _, t := range list {
-		out = append(out, t.doc())
+// declare adds the doc with id, unless it's there already: a doc is declared
+// once, and the first declaration is the one shown. ok is false when it was
+// there already. A new doc says what its declaration does, which is the first
+// of what's written about it.
+func declare[T docOf](list *[]T, index map[string]T, id string, from Written, newDoc func(Doc) T) (t T, ok bool) {
+	if _, there := index[id]; there {
+		return t, false
 	}
-	return out
+	t = newDoc(Doc{
+		ID: id, Project: from.Project, File: from.File,
+		Name: from.Name, Description: from.Description, Body: from.Body, From: []Written{from},
+	})
+	*list = append(*list, t)
+	index[id] = t
+	return t, true
 }
 
-// contribute adds a contribution to the doc with id, making the doc first if
-// it's the first contribution to it. A new doc says what its first
-// contribution does.
-func contribute[T docOf](list *[]T, index map[string]T, id string, from Contribution, newDoc func(Doc) T) T {
-	t, ok := index[id]
-	if !ok {
-		t = newDoc(Doc{
-			ID: id, Project: from.Project, File: from.File,
-			Name: from.Name, Description: from.Description, Body: from.Body, From: []Contribution{},
-		})
-		*list = append(*list, t)
-		index[id] = t
-	}
-	d := t.doc()
-	d.From = append(d.From, from)
-	return t
+func written(project, file, name, description, body string) Written {
+	return Written{Project: project, File: file, Name: name, Description: description, Body: body}
 }
 
-func contribution(project, file, name, description, body string) Contribution {
-	return Contribution{Project: project, File: file, Name: name, Description: description, Body: body}
+// idPtr is a reference's ID, or nil.
+func idPtr(ref *string) *string {
+	if ref == nil {
+		return nil
+	}
+	id := idOf(*ref)
+	return &id
 }
 
 func newEvidence() Evidence {
@@ -954,18 +910,6 @@ func idOf(ref string) string {
 	return ref[strings.Index(ref, ":")+1:]
 }
 
-// refs is each reference as written, without a domain or key, never nil.
-func refs(list []string) []string {
-	out := make([]string, 0, len(list))
-	for _, raw := range list {
-		if r, ok := state.ParseRef(raw); ok {
-			raw = state.DocRef(r.Type, r.ID)
-		}
-		out = append(out, raw)
-	}
-	return out
-}
-
 // ids is each reference's ID, never nil.
 func ids(refs []string) []string {
 	out := make([]string, 0, len(refs))
@@ -973,11 +917,4 @@ func ids(refs []string) []string {
 		out = append(out, idOf(r))
 	}
 	return out
-}
-
-func deref(s *string) string {
-	if s == nil {
-		return ""
-	}
-	return *s
 }

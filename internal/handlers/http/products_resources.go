@@ -231,10 +231,10 @@ func newDocResource(d combine.Doc) DocResource {
 		Name:        d.Name,
 		Description: d.Description,
 		Body:        d.Body,
-		From:        make([]ContributionResource, len(d.From)),
+		From:        make([]WrittenResource, len(d.From)),
 	}
 	for i, f := range d.From {
-		c := ContributionResource{
+		c := WrittenResource{
 			Project:     f.Project,
 			File:        f.File,
 			Name:        f.Name,
@@ -385,7 +385,6 @@ func newCapabilityResource(p *combine.Product, c *combine.Capability) Capability
 		Personas:    list(c.Personas),
 		Initiatives: list(c.Initiatives),
 		Stability:   c.Stability,
-		Levels:      make([]LevelResource, len(c.Levels)),
 		Feature:     c.Feature,
 		Rules:       list(c.Rules),
 		Constraints: list(c.Constraints),
@@ -407,9 +406,6 @@ func newCapabilityResource(p *combine.Product, c *combine.Capability) Capability
 		RuleStandings:       map[string]string{},
 		ConstraintStandings: map[string]string{},
 		Outcomes:            []OutcomeStandingResource{},
-	}
-	for i, l := range c.Levels {
-		r.Levels[i] = LevelResource{Project: l.Project, Level: l.Level}
 	}
 	for i, t := range open.Technical {
 		r.Open.Technical[i] = TechnicalGapResource{Gap: t.Gap.ID, On: state.DocRef(t.On.Kind, t.On.ID)}
@@ -714,6 +710,7 @@ func newFindingResource(pr state.Finding) FindingResource {
 		Subject:      pr.Subject,
 		Capabilities: list(pr.Capabilities),
 		Message:      pr.Message,
+		Target:       pr.Target,
 		File:         pr.File,
 		Line:         pr.Line,
 		Advisory:     state.Advisory(pr.Type),

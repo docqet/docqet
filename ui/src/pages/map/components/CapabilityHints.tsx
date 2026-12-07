@@ -5,10 +5,10 @@ import { LeftMark } from "../../../components/left/LeftMark";
 import Tooltip from "@mui/material/Tooltip";
 
 /*
- * A warning after a name, for something with a contradiction; what it is shows
- * on hover. `tip={false}` where what it's in already shows it on hover.
+ * A warning after a name, for something declared more than once; what it is
+ * shows on hover. `tip={false}` where what it's in already shows it on hover.
  */
-export function ContradictionHint({ messages, tip = true }: { messages: string[]; tip?: boolean }) {
+export function DuplicateHint({ messages, tip = true }: { messages: string[]; tip?: boolean }) {
   if (!messages.length) return null;
   return (
     <Tooltip title={tip ? messages.join("\n") : undefined}>

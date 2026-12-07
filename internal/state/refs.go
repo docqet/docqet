@@ -72,7 +72,23 @@ const (
 	TypeGap        = "gap"
 	TypeTradeoff   = "tradeoff"
 	TypeDecision   = "decision"
+	// TypeContribution is a project's part of another project's capability.
+	// It has no ID, so nothing links to it.
+	TypeContribution = "contribution"
 )
+
+// Scoped reports whether docs of type typ are scoped to their project:
+// components, mechanisms, gaps and tradeoffs are named in the code's words, or
+// by whoever wrote them, so the same ID in two projects of a product is two
+// docs, and a link to one names the linking project's. Every other doc's ID is
+// one across the product.
+func Scoped(typ string) bool {
+	switch typ {
+	case TypeMechanism, TypeComponent, TypeGap, TypeTradeoff:
+		return true
+	}
+	return false
+}
 
 // Stability levels, in order, after draft.
 var Levels = []string{"prototype", "alpha", "beta", "ga"}

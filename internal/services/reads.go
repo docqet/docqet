@@ -96,6 +96,9 @@ type View struct {
 	*combine.Product
 	// States are the states it was put together from, after the scope.
 	States []*state.State
+	// all is every project's state, settled across the product, before the
+	// scope.
+	all []*state.State
 }
 
 // View returns a product put together within scope, or ErrProductNotFound,
@@ -110,17 +113,17 @@ func (s *ReadService) View(ctx context.Context, product string, scope Scope) (*V
 	if i < 0 {
 		return nil, ErrProductNotFound
 	}
-	states := products[i].States
+	// Findings are settled across the whole product first, so one a project
+	// left to another stays settled when only some projects show.
+	all := combine.Settle(products[i].States)
+	states := all
 	if len(scope.Projects) > 0 {
-		var chosen []*state.State
 		for _, id := range scope.Projects {
-			j := slices.IndexFunc(states, func(st *state.State) bool { return st.Project.ID == id })
-			if j < 0 {
+			if !slices.ContainsFunc(all, func(st *state.State) bool { return st.Project.ID == id }) {
 				return nil, fmt.Errorf("%w: %s isn't one of %s's projects", ErrInvalidScope, id, product)
 			}
-			chosen = append(chosen, states[j])
 		}
-		states = chosen
+		states = forProjects(all, scope.Projects)
 	}
 	for _, a := range scope.Areas {
 		if !slices.ContainsFunc(states, func(st *state.State) bool {
@@ -144,7 +147,7 @@ func (s *ReadService) View(ctx context.Context, product string, scope Scope) (*V
 		}
 	}
 	states = combine.Narrow(states, combine.Scope{Initiative: scope.Initiative, Areas: scope.Areas, Features: scope.Features, Personas: scope.Personas})
-	v := &View{Product: combine.Combine(states), States: states}
+	v := &View{Product: combine.Combine(states), States: states, all: all}
 	switch scope.Initiative {
 	case "", combine.AnyInitiative, combine.NoInitiative:
 	default:
@@ -155,18 +158,83 @@ func (s *ReadService) View(ctx context.Context, product string, scope Scope) (*V
 	return v, nil
 }
 
-// ProjectMaturity returns one project's maturity, from its features alone,
-// as if it were shown on its own.
+// ProjectMaturity returns one project's maturity, as if it were shown on its
+// own: from what it declares, and the capabilities it contributes to.
 func (v *View) ProjectMaturity(project string) *derive.Maturity {
 	if len(v.States) == 1 && v.States[0].Project.ID == project {
 		return derive.ProductMaturity(v.Product)
 	}
-	for _, st := range v.States {
-		if st.Project.ID == project {
-			return derive.ProductMaturity(combine.Combine([]*state.State{st}))
+	if !slices.ContainsFunc(v.all, func(st *state.State) bool { return st.Project.ID == project }) {
+		return nil
+	}
+	return derive.ProductMaturity(combine.Combine(forProjects(v.all, []string{project})))
+}
+
+// forProjects is the states of the chosen projects, and, from each other
+// project, only its declarations of the capabilities the chosen ones
+// contribute to or annotate, with the features and areas they're in, so a
+// project shown alone shows its part of them, at their levels. What the
+// other project's code does for them stays out.
+func forProjects(all []*state.State, chosen []string) []*state.State {
+	parts := map[string]bool{} // capabilities the chosen projects take part in, by ID
+	var out []*state.State
+	for _, st := range all {
+		if !slices.Contains(chosen, st.Project.ID) {
+			continue
+		}
+		out = append(out, st)
+		for _, ct := range st.Contributions {
+			if r, ok := state.ParseRef(ct.To); ok {
+				parts[r.ID] = true
+			}
+		}
+		for _, e := range st.Elsewhere {
+			if r, ok := state.ParseRef(e.Ref); ok && r.Type == state.TypeCapability {
+				parts[r.ID] = true
+			}
 		}
 	}
-	return nil
+	for _, st := range all {
+		if slices.Contains(chosen, st.Project.ID) {
+			continue
+		}
+		lent := state.State{Docqet: st.Docqet, Project: st.Project, Product: st.Product, Commit: st.Commit, Branch: st.Branch, Source: st.Source, IndexedAt: st.IndexedAt}
+		features, areas := map[string]bool{}, map[string]bool{}
+		for _, c := range st.Capabilities {
+			if !parts[c.ID] {
+				continue
+			}
+			c.Evidence = state.Evidence{Implements: []state.Place{}, Verifies: []state.Place{}}
+			lent.Capabilities = append(lent.Capabilities, c)
+			if c.Feature != nil {
+				features[strings.TrimPrefix(*c.Feature, state.TypeFeature+":")] = true
+			}
+		}
+		if len(lent.Capabilities) == 0 {
+			continue
+		}
+		for _, f := range st.Features {
+			if features[f.ID] {
+				lent.Features = append(lent.Features, f)
+				if f.Area != nil {
+					areas[strings.TrimPrefix(*f.Area, state.TypeArea+":")] = true
+				}
+			}
+		}
+		for _, a := range st.Areas {
+			if areas[a.ID] {
+				lent.Areas = append(lent.Areas, a)
+			}
+		}
+		out = append(out, &lent)
+	}
+	return out
+}
+
+// hasPlaceIn reports whether any of e's places is in project's files.
+func hasPlaceIn(e combine.Evidence, project string) bool {
+	in := func(p combine.Place) bool { return p.Project == project }
+	return slices.ContainsFunc(e.Implements, in) || slices.ContainsFunc(e.Verifies, in)
 }
 
 // Within returns the capabilities a for names, as the CLI's --for and the
@@ -201,7 +269,7 @@ func (v *View) within(ref string) ([]*combine.Capability, error) {
 	case "project":
 		var caps []*combine.Capability
 		for _, c := range v.Capabilities {
-			if slices.ContainsFunc(c.From, func(f combine.Contribution) bool { return f.Project == r.ID }) {
+			if slices.ContainsFunc(c.From, func(f combine.Written) bool { return f.Project == r.ID }) || hasPlaceIn(c.Evidence, r.ID) {
 				caps = append(caps, c)
 			}
 		}

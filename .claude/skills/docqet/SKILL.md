@@ -29,10 +29,11 @@ Every command takes `--json`.
 | Changing an ID                   | `docqet show <old>` for what names it, then change them all                   |
 | Before finishing                 | `docqet check --changed`                                                      |
 
-Reads of the rest of the product (`--product`) and of the server
-(`--remote`) aren't built yet. In a repository with several projects, read
-another project's docs by running the same command in its folder, with
-`docqet -C <folder>`.
+In a project that's part of a product, `--product` adds the product's other
+projects, as the server last applied them, to `show`, `list`, `touches` and
+`check`. Reads of this project as the server has it (`--remote`) aren't built
+yet. In a repository with several projects, read another project's docs by
+running the same command in its folder, with `docqet -C <folder>`.
 
 ## Where things are
 
@@ -57,7 +58,8 @@ docqet/
 ├── archetypes/                             the kinds of component, such as a CLI, a service or a job
 ├── gaps/                                   what falls short and is meant to be closed, naming the docs it's on
 ├── tradeoffs/                              what was chosen over an alternative, naming the docs it's on
-└── decisions/                              questions about intention nobody has answered, naming the docs they're on
+├── decisions/                              questions about intention nobody has answered, naming the docs they're on
+└── contributions/                          this project's part of a capability another project of the product declares
 .docqet/                                    written by `docqet`, gitignored, never edited
 ```
 
@@ -100,9 +102,9 @@ nothing reads. [docs.md](docs.md) says which file has each type's fields.
    out from those that name it in `on`, and the evidence for each. Show those
    rules and constraints too, for their `why`, each gap, tradeoff or decision whose detail matters, such as
    `docqet show gap:calendar-needs-a-mouse`, and the concepts for any term
-   you're unsure of. A capability can be written in several projects of a
-   product, each with its own level. Use the level of the project the change
-   is in.
+   you're unsure of. A capability has one level, even when several projects
+   of a product build it: the level of the project that declares it, which
+   `docqet show <ref> --product` gives.
 3. **Read the technical docs** for the code: the components and mechanisms
    `touches` names, with `docqet show`. Mechanisms apply to every capability,
    so `docqet list mechanisms` too. A `docqet:tradeoff` comment marks code
@@ -193,10 +195,12 @@ person has stated or confirmed it.
    you changed: invalid frontmatter, a link or annotation that doesn't
    resolve, a rule no capability follows, an outcome that isn't in the
    rubric. Leave findings that were there before your change alone, unless
-   the task is to fix them. A link into another project is reported as
-   `unknown-id` unless you add `--product`. An advisory finding, such as a
-   feature that solves no problem yet, doesn't fail the check: never invent
-   a problem to clear one. Propose it to the user instead.
+   the task is to fix them. In a product, a link or annotation naming a doc
+   another project declares is an advisory `defined-elsewhere`:
+   `docqet check --product` confirms it's declared there. An advisory
+   finding, such as a feature that solves no problem yet, doesn't fail the
+   check: never invent a problem to clear one. Propose it to the user
+   instead.
 2. **Check what it can't**, since it reads frontmatter and annotations, never
    meaning:
    - Every annotation you added is true: the test checks the rule, the code

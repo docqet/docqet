@@ -20,6 +20,7 @@ import {
   RISK_BANDS,
   exposureText,
   isExposed,
+  projectName,
   verdictOf,
   type Capability,
   type CapabilityLevel,
@@ -157,6 +158,8 @@ type ExposureRow = {
   href: string;
   /* The docs it's on, as references. */
   on: string[];
+  /* A gap's project, by name, with several showing. */
+  project?: string;
   capability: Capability;
   percent: number;
   score: number;
@@ -200,6 +203,7 @@ function exposureRows(state: DocqetState, readiness: Readiness, exposure: Exposu
         name: g.name,
         href: docHref("gap", g.id),
         on: g.on,
+        ...(state.projects.length > 1 ? { project: projectName(state, g.project) } : {}),
         text: `${g.name} ${g.id} ${plainText(g.description)}`,
       },
       g.risk.on,
@@ -279,6 +283,7 @@ export function ExposureTab({
           meta: (
             <>
               {r.kind === "decision" ? "Decision" : r.kind === "technical-gap" ? "Technical gap" : "Product gap"}
+              {r.project ? ` in ${r.project}` : null}
               {onShown(state, r.on, here).length ? (
                 <>
                   {" on "}

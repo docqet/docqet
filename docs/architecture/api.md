@@ -45,6 +45,8 @@ GET /api/v1/products/{product}/rules/{id}
 GET /api/v1/products/{product}/concepts/{id}
 GET /api/v1/products/{product}/gaps?sort=risk&impact=blocking,damaging
 GET /api/v1/products/{product}/gaps/{id}
+GET /api/v1/products/{product}/gaps/{project}/{id}
+GET /api/v1/products/{product}/components/{project}/{id}, mechanisms, tradeoffs: the same
 GET /api/v1/products/{product}/search?q=refund
 GET /api/v1/products/{product}/areas, features, personas, problems, constraints,
     initiatives, rules, concepts, mechanisms, components, archetypes, decisions, tradeoffs,
@@ -56,10 +58,10 @@ over the read service. `internal/handlers/http/resources.go` lists every
 route and resource.
 
 - **Resources are the product's, not a project's.** What anyone sees is the
-  combined product: a feature can be built by two projects, contradictions
-  only appear across them, and an ID is unique within a product. A project is
-  a resource of its own, saying what it contributed and the last commit
-  applied.
+  combined product: a feature can be built by two projects, each product doc
+  is declared by one of them, and findings only the product can settle, such
+  as a doc declared twice, appear across them. A project is a resource of its
+  own, saying what it contributed and the last commit applied.
 - **They carry what's derived.** A capability comes with its maturity,
   readiness and gaps scored by risk, worked out by `derive`, so the UI works
   nothing out.
@@ -78,6 +80,12 @@ route and resource.
   and a list of one type, such as a capability's `gaps`, are plain IDs. A
   list that can hold several types, such as a gap's `on` and `affects`, holds
   references, so `on: ["capability:room-booking"]`.
+- **A technical doc's ID carries its project in a product.** A component's,
+  mechanism's, gap's or tradeoff's ID is its project's own, so in a product
+  of several projects the API names it `<project>/<id>`, as in
+  `component:hotel-billing/ledger`, everywhere, and its path is
+  `/components/hotel-billing/ledger`. A project of no product keeps plain
+  IDs and `/{id}` paths.
 
 ## Time
 

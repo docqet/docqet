@@ -228,22 +228,22 @@ four more       Prototype                4 × ½ × 1 × 2       =  4  → 24
 
 Its risk is 76, `unacceptable`, and its spread
 `76 on 1 · 48 on 2 · 38 on 1 · 24 on 4`. Shown with Hotel Billing, check-out
-is Alpha, the lowest across the projects that build it, so its risk there is
-48, `tolerable`.
+is still GA, the level Hotel Bookings declares, so it's the same.
 
 The [ledger](../../examples/hotel-billing/docqet/components/ledger.md)'s
 `corrections-of-corrections-untested` is `damaging` too, but only a
 twice-corrected charge is at stake, so it reaches `few`, and it's `expected`,
 since someone is likely to change how corrections work: 4 × ¾ × ¼ = 0.75
-before its level. On extra charges at GA, where it breaks a claim, that's
-6.75, or 42, `tolerable`. On split bills at Prototype it's 1.5, below the
+before its level. On extra charges at GA, and on check-out, which the
+ledger serves, at GA in Hotel Bookings, it breaks a claim: that's 6.75, or
+42, `tolerable`. On split bills at Prototype it's 1.5, below the
 least there is, so 0.
 
 Children's city tax corrected by hand is `inconvenient` and happening now,
 so `certain`, reaches every clerk, affects a rule Charge city tax follows,
 and shows only on Charge city tax, at Alpha: 2 × 3 × 1.125 = 6.75, or 42, `tolerable`. That's
 the ledger's risk too, and the ledger's gap comes first, since it spreads
-further: `42 on 1 · 14 on 1 · 4 on 2 · 0 on 1`, to city tax's `42 on 1`.
+further: `42 on 2 · 14 on 1 · 4 on 1 · 0 on 1`, to city tax's `42 on 1`.
 
 Together, the gaps on Reservations' capabilities give it an exposure of
 78%, `high`: [exposure](exposure.md#example) shows how.

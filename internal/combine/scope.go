@@ -173,6 +173,7 @@ func Narrow(states []*state.State, sc Scope) []*state.State {
 		}
 	}
 	in := keep{capabilities: kept, personas: personas, problems: problems, features: features, areas: areas}
+	in.rules, in.concepts = linked(states, kept)
 	out := make([]*state.State, 0, len(states))
 	for _, st := range states {
 		out = append(out, scope(st, in))
@@ -228,21 +229,23 @@ func Narrow(states []*state.State, sc Scope) []*state.State {
 // are within, and the archetypes they are. The gaps and tradeoffs on those
 // that go go with them.
 func narrowTechnical(states []*state.State) {
+	// By key, since each project's are its own.
 	mechanisms := map[string]bool{}
 	components := map[string]bool{}
 	within := map[string]string{}
 	for _, st := range states {
+		key := keysOf(st)
 		for _, m := range st.Mechanisms {
 			if len(m.Capabilities) > 0 {
-				mechanisms[m.ID] = true
+				mechanisms[key.id(m.ID)] = true
 			}
 		}
 		for _, c := range st.Components {
 			if len(c.Capabilities) > 0 {
-				components[c.ID] = true
+				components[key.id(c.ID)] = true
 			}
 			if c.Within != nil {
-				within[c.ID] = idOf(*c.Within)
+				within[key.id(c.ID)] = key.id(idOf(*c.Within))
 			}
 		}
 	}
@@ -251,25 +254,26 @@ func narrowTechnical(states []*state.State) {
 			components[parent] = true
 		}
 	}
-	// A gap, tradeoff or decision stays while any doc it's on does.
-	onKept := func(on []string) bool {
-		return slices.ContainsFunc(on, func(ref string) bool {
-			typ, doc, _ := strings.Cut(ref, ":")
-			switch typ {
-			case state.TypeMechanism:
-				return mechanisms[doc]
-			case state.TypeComponent:
-				return components[doc]
-			}
-			return true
-		})
-	}
 	for _, st := range states {
-		st.Mechanisms = slices.DeleteFunc(st.Mechanisms, func(m state.Mechanism) bool { return !mechanisms[m.ID] })
-		st.Components = slices.DeleteFunc(st.Components, func(c state.Component) bool { return !components[c.ID] })
+		key := keysOf(st)
+		// A gap, tradeoff or decision stays while any doc it's on does.
+		onKept := func(on []string) bool {
+			return slices.ContainsFunc(on, func(ref string) bool {
+				typ, doc, _ := strings.Cut(key.ref(ref), ":")
+				switch typ {
+				case state.TypeMechanism:
+					return mechanisms[doc]
+				case state.TypeComponent:
+					return components[doc]
+				}
+				return true
+			})
+		}
+		st.Mechanisms = slices.DeleteFunc(st.Mechanisms, func(m state.Mechanism) bool { return !mechanisms[key.id(m.ID)] })
+		st.Components = slices.DeleteFunc(st.Components, func(c state.Component) bool { return !components[key.id(c.ID)] })
 		archetypes := []state.Archetype{}
 		for _, a := range st.Archetypes {
-			a.Components = slices.DeleteFunc(slices.Clone(a.Components), func(ref string) bool { return !components[idOf(ref)] })
+			a.Components = slices.DeleteFunc(slices.Clone(a.Components), func(ref string) bool { return !components[key.id(idOf(ref))] })
 			if len(a.Components) > 0 {
 				archetypes = append(archetypes, a)
 			}
@@ -286,9 +290,10 @@ func narrowTechnical(states []*state.State) {
 // project, or that name a capability left in, and those about no doc, such
 // as a file whose frontmatter can't be read.
 func narrowFindings(states []*state.State, kept map[string]bool) {
-	showing := map[string]bool{}
-	add := func(typ, id string) { showing[state.DocRef(typ, id)] = true }
+	showing := map[string]bool{} // by reference, a scoped doc's by its key
 	for _, st := range states {
+		key := keysOf(st)
+		add := func(typ, id string) { showing[key.ref(state.DocRef(typ, id))] = true }
 		for _, x := range st.Areas {
 			add(state.TypeArea, x.ID)
 		}
@@ -340,6 +345,7 @@ func narrowFindings(states []*state.State, kept map[string]bool) {
 		docTypes[t] = true
 	}
 	for _, st := range states {
+		key := keysOf(st)
 		st.Findings = slices.DeleteFunc(st.Findings, func(f state.Finding) bool {
 			if slices.ContainsFunc(f.Capabilities, func(ref string) bool {
 				return kept[ref] || kept[state.DocRef(state.TypeCapability, ref)]
@@ -350,7 +356,7 @@ func narrowFindings(states []*state.State, kept map[string]bool) {
 			if !isRef || !docTypes[typ] {
 				return len(f.Capabilities) > 0
 			}
-			return !showing[f.Subject]
+			return !showing[key.ref(f.Subject)]
 		})
 	}
 }
@@ -414,6 +420,37 @@ func personasIn(states []*state.State, initiative string, byArea bool, problems 
 // keep is what's in a scope, by reference, across every project.
 type keep struct {
 	capabilities, personas, problems, features, areas map[string]bool
+	rules, concepts                                   map[string]bool // by ID
+}
+
+// linked is the rules and concepts, by ID, that kept capabilities link to, in
+// any project, since one project's capability can follow another's rule, and
+// the concepts those rules use.
+func linked(states []*state.State, kept map[string]bool) (rules, concepts map[string]bool) {
+	rules, concepts = map[string]bool{}, map[string]bool{}
+	for _, st := range states {
+		for _, c := range st.Capabilities {
+			if !kept[state.DocRef(state.TypeCapability, c.ID)] {
+				continue
+			}
+			for _, r := range c.Rules {
+				rules[idOf(r)] = true
+			}
+			for _, r := range c.Concepts {
+				concepts[idOf(r)] = true
+			}
+		}
+	}
+	for _, st := range states {
+		for _, r := range st.Rules {
+			if rules[r.ID] {
+				for _, ref := range r.Concepts {
+					concepts[idOf(ref)] = true
+				}
+			}
+		}
+	}
+	return rules, concepts
 }
 
 // scope is one project's state with only what's kept, and the product docs
@@ -453,23 +490,10 @@ func scope(st *state.State, in keep) *state.State {
 		features = append(features, f)
 	}
 
-	linkedRules := map[string]bool{}
-	linkedConcepts := map[string]bool{}
-	for _, c := range capabilities {
-		for _, r := range c.Rules {
-			linkedRules[idOf(r)] = true
-		}
-		for _, r := range c.Concepts {
-			linkedConcepts[idOf(r)] = true
-		}
-	}
 	rules := []state.Rule{}
 	for _, r := range st.Rules {
-		if linkedRules[r.ID] {
+		if in.rules[r.ID] {
 			rules = append(rules, r)
-			for _, ref := range r.Concepts {
-				linkedConcepts[idOf(ref)] = true
-			}
 		}
 	}
 
@@ -510,7 +534,7 @@ func scope(st *state.State, in keep) *state.State {
 	}
 	out.Concepts = []state.Concept{}
 	for _, c := range st.Concepts {
-		if linkedConcepts[c.ID] {
+		if in.concepts[c.ID] {
 			out.Concepts = append(out.Concepts, c)
 		}
 	}

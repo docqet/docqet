@@ -19,6 +19,8 @@ compose.override.yml
 # Docqet's own state, from `docqet index` at the root. The examples' state.json
 # files are written by hand, so they're kept.
 /.docqet/
+# The other projects' states --product keeps, in each example.
+/examples/*/.docqet/product/
 
 # The local server's SQLite database, from `make run`.
 /data/

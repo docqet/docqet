@@ -13,4 +13,7 @@ solves:
   - problem: problem:guests-leave-owing
     how: Clerks take payment for anything still owed as they check a guest out.
     through: [capability:check-out]
+  - problem: problem:settling-up-holds-guests-up
+    how: Clerks settle the whole bill in one payment, and company guests leave without paying.
+    through: [capability:check-out]
 ---

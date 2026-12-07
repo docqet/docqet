@@ -226,8 +226,9 @@ type ConfusionResource struct {
 	Summary string  `json:"summary"`
 }
 
-// ContributionResource is what one project says about a doc.
-type ContributionResource struct {
+// WrittenResource is what one project writes about a doc: its declaration,
+// or another project's contribution to a capability, which has only a body.
+type WrittenResource struct {
 	Project      string              `json:"project"`
 	File         string              `json:"file"`
 	Name         string              `json:"name"`
@@ -254,16 +255,17 @@ type EvidenceResource struct {
 	Verifies   []PlaceResource `json:"verifies"`
 }
 
-// DocResource is what every doc has: what its first contribution says, and
-// every contribution.
+// DocResource is what every doc has: what its declaration says, its
+// declaring project, and what's written about it, the declaration first, then
+// each other project's contribution.
 type DocResource struct {
-	ID          string                 `json:"id"`
-	Project     string                 `json:"project"`
-	File        string                 `json:"file"`
-	Name        string                 `json:"name"`
-	Description string                 `json:"description"`
-	Body        string                 `json:"body"`
-	From        []ContributionResource `json:"from"`
+	ID          string            `json:"id"`
+	Project     string            `json:"project"`
+	File        string            `json:"file"`
+	Name        string            `json:"name"`
+	Description string            `json:"description"`
+	Body        string            `json:"body"`
+	From        []WrittenResource `json:"from"`
 }
 
 // ProductProjectResource is one of a product's projects, from its state,
@@ -369,12 +371,6 @@ type SolutionResource struct {
 	How     *string `json:"how"`
 }
 
-// LevelResource is a capability's level in one project that writes it.
-type LevelResource struct {
-	Project string `json:"project"`
-	Level   string `json:"level"`
-}
-
 // TechnicalGapResource is a gap on a mechanism or component a capability is
 // built on.
 type TechnicalGapResource struct {
@@ -409,8 +405,7 @@ type CapabilityResource struct {
 	Solves      []string         `json:"solves"`   // those of its feature's claims that rely on it
 	Personas    []string         `json:"personas"` // those of the problems it solves
 	Initiatives []string         `json:"initiatives"`
-	Stability   string           `json:"stability"` // its level in short, or draft
-	Levels      []LevelResource  `json:"levels"`
+	Stability   string           `json:"stability"` // its level, or draft
 	Feature     *string          `json:"feature"`
 	Rules       []string         `json:"rules"`
 	Constraints []string         `json:"constraints"`
@@ -648,9 +643,12 @@ type FindingResource struct {
 	Subject      string   `json:"subject"`
 	Capabilities []string `json:"capabilities"`
 	Message      string   `json:"message"`
-	File         string   `json:"file,omitempty"`
-	Line         int      `json:"line,omitempty"`
-	Advisory     bool     `json:"advisory"` // shown, but never failing a check
+	// Target is the doc a defined-elsewhere names, declared in no project
+	// showing.
+	Target   string `json:"target,omitempty"`
+	File     string `json:"file,omitempty"`
+	Line     int    `json:"line,omitempty"`
+	Advisory bool   `json:"advisory"` // shown, but never failing a check
 }
 
 // SearchResultResource is a doc that matches a search, best first: its kind

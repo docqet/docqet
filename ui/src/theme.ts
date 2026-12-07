@@ -94,7 +94,7 @@ const theme = createTheme({
         divider: "#e6e2f2",
         text: { primary: "#16121f", secondary: "#615a74", disabled: "#9a93ad" },
         action: { hover: "rgb(124 58 237 / 0.06)" },
-        /* Contradictions between scopes: an amber that reads as "look at this", not as an error. */
+        /* Warnings, such as a doc declared twice: an amber that reads as "look at this", not as an error. */
         warning: { main: "#b45309" },
         /* A rule's tests: passing, or failing. */
         success: { main: "#15803d" },

@@ -143,7 +143,7 @@ func sharesOf(p *combine.Product, capabilities []*combine.Capability) []capabili
 // certain damaging gap reaching all that breaks a claim its level makes. Its
 // exposure is the share of that of its riskiest gap or rated decision, its
 // own, one that counts on it, or one on what it's built on, and it counts
-// with its level's weight in risk, at its level in short. Drafts don't
+// with its level's weight in risk, at its level. Drafts don't
 // count. Its band is the quarter it falls in, from its unrounded percent,
 // and at least moderate while any gap or decision is unacceptable on one of
 // them.

@@ -81,6 +81,18 @@ func Validate(st *state.State) error {
 	for _, d := range st.Decisions {
 		entry("decision", d.ID, d.File)
 	}
+	for _, ct := range st.Contributions {
+		if ref, ok := state.ParseRef(ct.To); !ok || ref.Type != state.TypeCapability || ref.Key != "" || ref.Domain != "" || ct.File == "" {
+			fail("every contribution needs a file and to: capability:<id>")
+		}
+	}
+	for _, e := range st.Elsewhere {
+		ref, ok := state.ParseRef(e.Ref)
+		if !ok || ref.Key != "" || ref.Domain != "" ||
+			(ref.Type != state.TypeCapability && ref.Type != state.TypeRule && ref.Type != state.TypeConstraint) {
+			fail("evidence elsewhere is for a capability, rule or constraint, by reference")
+		}
+	}
 	for _, p := range st.Findings {
 		if p.Type == "" {
 			fail("every finding needs a type")

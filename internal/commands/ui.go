@@ -24,9 +24,11 @@ const uiAddr = "127.0.0.1:4100"
 // UICommand serves the UI over this project, on this machine only: the
 // server's API, over the project's .docqet/state.json as docqet index wrote
 // it, read on every request, so re-indexing shows on reload. It doesn't
-// index the working tree itself. Only the working tree can be shown: the
-// source flags answer that they aren't built. It also hands the UI the files
-// places are in, from the working tree, which `docqet serve` never does.
+// index the working tree itself. With --product, the rest of the product is
+// shown with it, as the server had it when the UI started, or as kept from
+// it. --remote and --project aren't built. It also hands the UI the files
+// this project's places are in, from the working tree, which `docqet serve`
+// never does.
 // docqet:implements capability:preview-a-change
 func UICommand() *cli.Command {
 	return &cli.Command{
@@ -36,8 +38,8 @@ func UICommand() *cli.Command {
 		Usage:        "Show the UI over the working tree, on this machine",
 		Flags:        sourceFlags(),
 		Action: func(ctx context.Context, cmd *cli.Command) error {
-			if cmd.Bool("remote") || cmd.IsSet("product") || cmd.IsSet("project") {
-				return errors.New("ui's --remote, --product and --project aren't built yet: it shows the working tree only")
+			if cmd.Bool("remote") || cmd.IsSet("project") {
+				return errors.New("ui's --remote and --project aren't built yet: it shows the working tree, with --product among the rest of its product")
 			}
 
 			wd, err := os.Getwd()
@@ -48,16 +50,37 @@ func UICommand() *cli.Command {
 			if err != nil {
 				return err
 			}
-			state := project.StatePath(root)
-			if _, err := os.Stat(state); errors.Is(err, os.ErrNotExist) {
+			statePath := project.StatePath(root)
+			if _, err := os.Stat(statePath); errors.Is(err, os.ErrNotExist) {
 				return fmt.Errorf("%s has no .docqet/state.json to show: run docqet index first", root)
 			}
 
 			logger := logs.New(os.Stderr, "info", "text")
-			logger.InfoContext(ctx, "showing the project's state as it is, without re-indexing", "state", state, "url", "http://"+uiAddr)
+			logger.InfoContext(ctx, "showing the project's state as it is, without re-indexing", "state", statePath, "url", "http://"+uiAddr)
 
-			states := fileState(state)
-			files, err := httphandlers.NewSourceHandler(root, states)
+			local := fileState(statePath)
+			states := local
+			if given, _ := product(cmd); given {
+				here, err := local(ctx)
+				if err != nil {
+					return err
+				}
+				ix := indexed{root: root, state: here[0], source: source{When: "working-tree", Projects: []sourceProject{{ID: here[0].Project.ID, From: "working-tree"}}}}
+				others, err := productStates(ctx, cmd, &ix)
+				if err != nil {
+					return err
+				}
+				logger.InfoContext(ctx, "showing it among the rest of its product", "source", ix.source.line())
+				states = func(ctx context.Context) ([]*state.State, error) {
+					here, err := local(ctx)
+					if err != nil {
+						return nil, err
+					}
+					return append(here, others...), nil
+				}
+			}
+			// Only this project's files are here to show.
+			files, err := httphandlers.NewSourceHandler(root, local)
 			if err != nil {
 				return err
 			}

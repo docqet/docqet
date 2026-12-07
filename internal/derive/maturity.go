@@ -99,7 +99,7 @@ func bandWeighted(maturities []*Maturity) *Maturity {
 }
 
 // CapabilitiesMaturity returns the maturity of some capabilities, each at
-// its level in short, as of a feature, a persona or an initiative.
+// its level, as of a feature, a persona or an initiative.
 func CapabilitiesMaturity(capabilities []*combine.Capability) *Maturity {
 	levels := make([]string, len(capabilities))
 	for i, c := range capabilities {
@@ -109,7 +109,7 @@ func CapabilitiesMaturity(capabilities []*combine.Capability) *Maturity {
 }
 
 // FeatureMaturity returns a feature's maturity: each capability counts once,
-// at its level in short, the lowest of the projects that write it.
+// at its declared level.
 func FeatureMaturity(p *combine.Product, f *combine.Feature) *Maturity {
 	return CapabilitiesMaturity(CapabilitiesByID(p, f.Capabilities))
 }

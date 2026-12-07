@@ -43,9 +43,9 @@ What each level generally expects, quality by quality, is in the
   [maturity](maturity.md) and
   [readiness](readiness.md) are worked out from
   their capabilities' levels.
-- **A capability has one in each project that builds part of it.** Where they
-  differ, its level in short is the lowest, since that's what you can count
-  on everywhere.
+- **A capability has one, however many projects build it.** The project
+  that declares it declares its level. Another project whose part falls
+  short of it writes a [gap](gap.md) on the capability.
 
 ## Drafts
 
@@ -75,9 +75,11 @@ Prototype, Alpha, Beta and GA:
 stability: beta
 ```
 
-A capability built in several projects declares its level in each. Hotel
-Bookings'
+A capability built in several projects declares its level once, where it's
+declared. Hotel Bookings'
 [check-out](../../examples/hotel-bookings/docqet/capabilities/check-out.md)
-says `stability: ga`, and Hotel Billing's
-[check-out](../../examples/hotel-billing/docqet/capabilities/check-out.md)
-says `stability: alpha`, so check-out is Alpha in short.
+says `stability: ga`. Hotel Billing
+[contributes](../../examples/hotel-billing/docqet/contributions/check-out.md)
+settling the bill, and its part's shortfall is the
+[gap](../../examples/hotel-billing/docqet/gaps/one-payment-per-bill.md)
+`one-payment-per-bill`.

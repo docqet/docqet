@@ -164,7 +164,7 @@ export default function OverviewPage({ state }: { state: DocqetState; route: Rou
                 href={sectionHref("findings")}
                 tone="warn"
                 value={failing}
-                note={`Contradictions and mistakes to fix${advisory ? `, and ${advisory} advisory` : ""}`}
+                note={`Duplicates and mistakes to fix${advisory ? `, and ${advisory} advisory` : ""}`}
               />
             ) : advisory ? (
               <Stat label="Findings" href={sectionHref("findings")} value={advisory} note="Advisory only: nothing fails the check" />

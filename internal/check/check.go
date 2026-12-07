@@ -44,6 +44,8 @@ func Check(st *state.State) []state.Finding {
 	c.gaps()
 	c.tradeoffs()
 	c.decisions()
+	c.contributions()
+	c.elsewhere()
 	c.duplicates()
 	return c.findings
 }
@@ -81,6 +83,13 @@ func (c *checker) add(typ string, s subject, format string, args ...any) {
 		Type: typ, Subject: s.ref, Capabilities: caps, Message: fmt.Sprintf(format, args...),
 		File: s.file,
 	})
+}
+
+// elsewhereIn adds a defined-elsewhere finding: s names target, a doc this
+// project doesn't declare, which another project of the product may.
+func (c *checker) elsewhereIn(s subject, target string, format string, args ...any) {
+	c.add(state.DefinedElsewhere, s, format, args...)
+	c.findings[len(c.findings)-1].Target = target
 }
 
 // docqet:implements capability:record-an-area
@@ -170,9 +179,14 @@ func (c *checker) capabilities() {
 		}
 		i := slices.IndexFunc(c.st.Features, func(f state.Feature) bool { return sameDoc(*cp.Feature, state.TypeFeature, f.ID) })
 		if i < 0 {
-			// A project's doc of a feature says what the project's
-			// capabilities in it solve, so another project's can't.
-			c.add(state.SolvesNoProblem, s, "This project has no doc of %s, so nothing says which problems it solves through it: write one, with solves.", *cp.Feature)
+			// The feature's doc says which problems it solves through it, and
+			// it's another project's, if any: a check of the whole product
+			// settles it.
+			if c.st.Product != nil {
+				c.add(state.SolvesNoProblem, s, "Its feature, %s, isn't declared in this project, so this project can't tell which problems it solves: check --product does.", *cp.Feature)
+			} else {
+				c.add(state.SolvesNoProblem, s, "There's no doc of %s, so nothing says which problems it solves through it: write one, with solves.", *cp.Feature)
+			}
 			continue
 		}
 		f := c.st.Features[i]
@@ -666,11 +680,14 @@ func (c *checker) links(s subject, field string, refs []string, typ string) {
 			continue
 		}
 		if !c.exists(typ, ref.ID) {
-			msg := "%s lists %s, which doesn't exist."
-			if c.st.Product != nil {
-				msg = "%s lists %s, which this project doesn't define. It may be defined in another project in the product."
+			// In a product, a doc whose ID is one across it may be declared
+			// in another of its projects. A component, mechanism, gap or
+			// tradeoff is always this project's own.
+			if c.st.Product != nil && !state.Scoped(typ) {
+				c.elsewhereIn(s, state.DocRef(typ, ref.ID), "%s lists %s, which this project doesn't declare: check --product finds it in another project of the product.", field, raw)
+				continue
 			}
-			c.add(state.UnknownID, s, msg, field, raw)
+			c.add(state.UnknownID, s, "%s lists %s, which doesn't exist.", field, raw)
 		}
 	}
 }
@@ -755,6 +772,49 @@ func (c *checker) capabilityFile(id string) string {
 		}
 	}
 	return ""
+}
+
+// contributions checks each contribution: to a capability another project of
+// the product declares, one from this project, with something to say. Whether
+// its capability is declared is for a check of the whole product.
+// docqet:implements capability:contribute-to-a-shared-doc
+func (c *checker) contributions() {
+	seen := map[string]string{}
+	for _, ct := range c.st.Contributions {
+		ref, _ := state.ParseRef(ct.To)
+		to := state.DocRef(ref.Type, ref.ID)
+		s := subject{ref: to, file: ct.File, capabilities: []string{to}}
+		switch {
+		case c.st.Product == nil:
+			c.add(state.InvalidFrontmatter, s, "A contribution is to a capability another project of the product declares, and this project names no product: declare %s here instead.", to)
+		case c.exists(state.TypeCapability, ref.ID):
+			c.add(state.InvalidFrontmatter, s, "This project declares %s, in %s, so it says its part there: a contribution is to another project's capability.", to, c.capabilityFile(ref.ID))
+		}
+		if first, ok := seen[to]; ok {
+			c.add(state.DuplicateID, s, "Two contributions to %s: in %s and %s. A project says its part in one.", to, first, ct.File)
+		} else {
+			seen[to] = ct.File
+		}
+		if strings.TrimSpace(ct.Body) == "" {
+			c.add(state.InvalidFrontmatter, s, "A contribution says this project's part of %s in its body, and this one's empty.", to)
+		}
+	}
+}
+
+// elsewhere reports the evidence this project gives for docs it doesn't
+// declare, one finding for each, which a check of the whole product settles.
+// docqet:implements capability:contribute-to-a-shared-doc
+func (c *checker) elsewhere() {
+	for _, e := range c.st.Elsewhere {
+		s := subject{ref: e.Ref}
+		if strings.HasPrefix(e.Ref, state.TypeCapability+":") {
+			s.capabilities = []string{e.Ref}
+		}
+		if places := append(slices.Clone(e.Evidence.Implements), e.Evidence.Verifies...); len(places) > 0 {
+			s.file = places[0].File
+		}
+		c.elsewhereIn(s, e.Ref, "Annotations name %s, which this project doesn't declare: check --product finds it in another project of the product.", e.Ref)
+	}
 }
 
 // duplicates finds two docs of one type with one ID.

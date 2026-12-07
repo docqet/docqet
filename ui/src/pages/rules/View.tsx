@@ -10,7 +10,7 @@ import { Term } from "../../components/term/Term";
 import { ProjectIcon } from "../../components/shell/ProductPicker";
 import { type Route } from "../../routes";
 import { KindMark, PageHeader, Tabs, currentTab, type TabDef } from "../../components/shell/layout";
-import { contradictionsOf, find, gapsById, projectName, type DocqetState, type Rule } from "../../state";
+import { duplicatesOf, find, gapsById, projectName, type DocqetState, type Rule } from "../../state";
 import { Crumb, DocView, docGo, faintSx, tabHref, type DocGo } from "../../components/doc/DocPage";
 import { ABOUT_TAB, About } from "../../components/doc/About";
 import {
@@ -60,7 +60,7 @@ function RuleView({ rule, route, ...go }: DocGo & { rule: Rule; route: Route }) 
   const respects = rule.respects.flatMap((cid) => find(state.constraints, cid) ?? []);
   const places = placesOf(rule);
   const written = rule.from.filter((f) => f.body.trim());
-  const description = rule.from.find((f) => f.description?.trim())?.description;
+  const description = rule.description?.trim();
 
   const tabs: TabDef[] = [
     ABOUT_TAB,
@@ -123,13 +123,13 @@ function RuleView({ rule, route, ...go }: DocGo & { rule: Rule; route: Route }) 
 /*
  * The top of a rule's page, as DocHeader lays out every other doc's: a
  * rule isn't one of DocHeader's kinds, so it's laid out here the same way.
- * Its trail, Rules, and its project where only one defines
- * it; its kind, name and sentence; its figures; and any contradictions, as
- * a callout under it.
+ * Its trail, Rules, and the project that declares it, with several
+ * showing; its kind, name and sentence; its figures; and whether it's
+ * declared more than once, as a callout under it.
  */
 function RuleHeader({ state, route, rule, lede, stats }: { state: DocqetState; route: Route; rule: Rule; lede: ReactNode; stats: ReactNode }) {
-  const findings = contradictionsOf(state, "rule", rule.id);
-  const project = rule.from.length === 1 && state.projects.length > 1 ? projectName(state, rule.from[0].project) : null;
+  const findings = duplicatesOf(state, "rule", rule.id);
+  const project = state.projects.length > 1 ? projectName(state, rule.project) : null;
   return (
     <>
       <PageHeader

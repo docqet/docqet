@@ -21,7 +21,7 @@ func GapsOn(p *combine.Product, c *combine.Capability) []*combine.Gap {
 // Readiness is how ready people can rely on some capabilities being: a
 // recommendation, 0 to 100, for people to judge by. Percent is rounded, and
 // nil with nothing started. Maturity is theirs, unrounded, each at its level
-// in short and weighted flat by capability, not by band: nil with nothing
+// and weighted flat by capability, not by band: nil with nothing
 // started. Levels is each capability's level, Draft for a draft. Gaps is
 // every gap on them, their own and those of what they're built on, each
 // scored on them, and Decisions how the open decisions on them spread

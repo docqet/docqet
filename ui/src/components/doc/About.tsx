@@ -6,7 +6,7 @@ import { Facets, facets } from "../Fields";
 import { Contents, WIDE } from "../markdown/Contents";
 import { Body, headingCount, type From } from "../markdown/Markdown";
 import { ProjectIcon } from "../shell/ProductPicker";
-import { projectName, type Contribution, type Doc, type DocqetState } from "../../state";
+import { projectName, type Doc, type DocqetState, type Written } from "../../state";
 import { Empty } from "../shell/layout";
 import { Crumb, type DocGo } from "./DocPage";
 
@@ -43,8 +43,8 @@ const sourceSx: SystemStyleObject<Theme> = {
   },
 };
 
-/* Above what a source says, where several define it: the project it's from. */
-export function SourceFrom({ state, from }: { state: DocqetState; from: Contribution }) {
+/* Above a body, where several projects write one: the project that writes it. */
+export function SourceFrom({ state, from }: { state: DocqetState; from: Written }) {
   return (
     <Box
       sx={{
@@ -97,14 +97,16 @@ function OneBody({ from, go }: { from: From; go: DocGo }) {
 }
 
 /*
- * A doc's body, as written, or each source's, side by side, where several
- * wrote one. Side by side, they aren't outlined: there's no room for
- * Contents beside each, and their headings could share ids.
+ * A doc's body, as written, or, where other projects contribute to it, its
+ * declaration's and each contribution's side by side, each headed by the
+ * project that writes it, even when only a contribution has one. Side by
+ * side, they aren't outlined: there's no room for Contents beside each, and
+ * their headings could share ids.
  */
 export function Bodies({ doc, ...go }: DocGo & { doc: Doc }) {
   const written = doc.from.filter((f) => f.body.trim());
   if (!written.length) return null;
-  if (written.length === 1) return <OneBody from={written[0]} go={go} />;
+  if (written.length === 1 && written[0] === doc.from[0]) return <OneBody from={written[0]} go={go} />;
   return (
     <Box sx={sourcesSx}>
       {written.map((f, i) => (
@@ -120,9 +122,11 @@ export function Bodies({ doc, ...go }: DocGo & { doc: Doc }) {
 /* The tab About is on, first on every doc page. */
 export const ABOUT_TAB = { id: "about", label: "About" } as const;
 
+/* What its declaration writes, whose fields are the doc's: contributions have only a body. */
+const declaration = (doc: Doc): Written => doc.from[0] ?? doc;
+
 /* Whether About would say nothing more than the header: no fields by its type, and no body. */
-export const aboutIsEmpty = (kind: string, doc: Doc, go: DocGo) =>
-  !hasBody(doc) && !doc.from.some((f) => facets(kind, f, go).length || (doc.from.length > 1 && f.description));
+export const aboutIsEmpty = (kind: string, doc: Doc, go: DocGo) => !hasBody(doc) && !facets(kind, declaration(doc), go).length;
 
 /*
  * The tab a doc's page lands on: About, unless it would say nothing more
@@ -135,36 +139,20 @@ export const landingTab = (tabs: { id: string }[], aboutEmpty: boolean) => (abou
  * What a doc is, on its own tab, the first on its page: its fields, by its
  * type, then its body, as written. Every doc can have both, and they're the
  * doc itself, so the tab is always there, and says so when nothing more is
- * written than its name and sentence, unless `children` says more. Where
- * several sources define it, each gets a column. `children` is anything
- * more about the doc itself, such as the file it's written in or a
+ * written than its name and sentence, unless `children` says more. Its
+ * fields are its declaration's; where other projects contribute to it, each
+ * contribution's body gets a column beside its declaration's. `children` is
+ * anything more about the doc itself, such as the file it's written in or a
  * tradeoff's drawback and benefit, under the rest.
  */
 export function About({ kind, doc, children, ...go }: DocGo & { kind: string; doc: Doc; children?: ReactNode }) {
-  const several = doc.from.length > 1;
-  const fielded = doc.from.filter((f) => facets(kind, f, go).length || (several && f.description));
+  const fields = facets(kind, declaration(doc), go);
   const written = hasBody(doc);
   return (
     <Box component="section" id="about" sx={{ display: "grid", gap: 2, mb: 4 }}>
-      {several && fielded.length ? (
-        <Box sx={sourcesSx}>
-          {fielded.map((f, i) => (
-            <Box key={i} sx={sourceSx}>
-              <SourceFrom state={go.state} from={f} />
-              {f.description ? (
-                <Box component="p" sx={{ fontSize: 15, lineHeight: 1.5 }}>
-                  {f.description}
-                </Box>
-              ) : null}
-              <Facets items={facets(kind, f, go)} />
-            </Box>
-          ))}
-        </Box>
-      ) : fielded.length ? (
-        <Facets items={facets(kind, fielded[0], go)} />
-      ) : null}
+      {fields.length ? <Facets items={fields} /> : null}
       {written ? <Bodies {...go} doc={doc} /> : null}
-      {!fielded.length && !written && !children ? <Empty>Nothing more is written about it than its name and sentence above.</Empty> : null}
+      {!fields.length && !written && !children ? <Empty>Nothing more is written about it than its name and sentence above.</Empty> : null}
       {children}
     </Box>
   );

@@ -10,7 +10,10 @@ working tree: what the [agent kit](../../kit/) needs,
 [`apply`](#docqet-apply), [`serve`](#docqet-serve), the new `docqet migrate`,
 which brings the server's database up to date before it serves, and
 [`ui`](#docqet-ui), which shows a project's `.docqet/state.json` without
-re-indexing, and [`completion`](#docqet-completion). No read takes `--remote` or `--product` yet. The rest answer
+re-indexing, and [`completion`](#docqet-completion). Inside a project that
+names its product, `show`, `list`, `touches`, `check` and `ui` take
+`--product`, reading the other projects from the server with no sign-in. No
+read takes `--remote`, or `--product` outside a repository, yet. The rest answer
 that they aren't built yet and exit 2._
 
 One command for everything Docqet does with a repository: setting it up,
@@ -121,20 +124,28 @@ docqet list gaps --remote --product    # the whole product as the server has it:
   copies kept there are used, and the output says how old they are.
 - **Every read says what it's showing.** Its first line, such as
   `hotel-bookings · working tree (4f2c9e1 + uncommitted)` or
-  `hotel product · server, applied 2026-11-20 15:04`, and a `source` field
-  in its JSON:
+  `hotel product · hotel-bookings working tree (4f2c9e1 + uncommitted), with hotel-billing from the server`,
+  and a `source` field in its JSON:
 
   ```json
   "source": {
     "when": "working-tree",
     "commit": "4f2c9e1",
     "uncommitted": true,
+    "product": "hotel",
     "projects": [
       { "id": "hotel-bookings", "from": "working-tree" },
-      { "id": "hotel-billing", "from": "server", "commit": "a71c0de", "appliedAt": "2026-11-20T15:04:00Z" }
+      { "id": "hotel-billing", "from": "server", "commit": "9b31d07", "indexedAt": "2026-11-18T16:20:00Z" }
     ]
   }
   ```
+
+  Read from the kept copies, each project's `from` is `kept`, and `kept`
+  says how old the oldest is, such as `"kept": "2h0m0s"`.
+- **A technical doc of another project is named with its project.** A
+  component, mechanism, gap or tradeoff's ID is its project's own, so with
+  `--product` another project's is `component:hotel-billing/ledger`, and this
+  project's own is shown, and can be asked for, as `component:ledger`.
 
 ## Setting up
 
@@ -239,10 +250,15 @@ docqet check --product               # with the rest of the product
 - **`--changed`** keeps hooks and agents focused on their own change in a
   repository that already has findings. The main branch is `origin/HEAD`
   unless `--base` says otherwise.
-- **`--product`** resolves a link to a rule another project defines, and
-  finds contradictions with other projects. Without it, a link into another
-  project is reported as `unknown-id`, with a note that it may be defined
-  elsewhere.
+- **`--product`** settles what only the whole product can: it drops each
+  `defined-elsewhere` whose doc another project declares and turns the rest
+  into `unknown-id`, checks each contribution's `to`, reports a product doc
+  declared in this project and another as `duplicate-id`, and drops an
+  `unlinked-rule`, `kept-by-nothing` or `solves-no-problem` another project
+  settles. Without it, in a project that's part of a product, a link or
+  annotation naming a product doc this project doesn't declare is an advisory
+  `defined-elsewhere`, which doesn't fail the check. With `--changed`, the
+  main branch's findings are settled against the same other projects.
 
 ### `docqet touches`
 
@@ -250,6 +266,9 @@ Given files, or a change, lists what they're about: the capabilities, rules,
 mechanisms and components their annotations name, the capabilities relying on
 those components, and each capability's level, gaps, tradeoffs and open
 decisions. It's the kit's "Find what the change touches" step as one call.
+Each capability's level is its JSON's `stability`: one, from the project that
+declares it. An annotation naming a doc another project declares is listed
+too, and `--product` adds that doc's level, gaps and decisions.
 
 ```sh
 docqet touches src/booking/                  # files or folders
@@ -390,8 +409,9 @@ repository:
   and nothing else. It's made on the server and kept in the CI's secrets as
   `DOCQET_TOKEN`.
 - **A person's sign-in** lets them read the projects they're allowed to see,
-  from `docqet login`. Every `--remote` and `--product` read uses it, and
-  shows only what they're allowed to see.
+  from `docqet login`. Every `--remote` and `--product` read will use it, and
+  show only what they're allowed to see. Until then, `--product` reads the
+  server without one.
 
 #### `docqet login`
 

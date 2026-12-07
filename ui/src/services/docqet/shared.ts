@@ -106,7 +106,8 @@ export type PartResource = {
 };
 /* The figures an area, feature, persona or initiative carries. */
 export type FiguresResource = { maturity: MaturityResource; readiness: ReadinessResource; exposure: ExposureResource };
-export type ContributionResource = {
+/* What one project writes about a doc: its declaration, or another project's contribution to a capability, which has only a body. */
+export type WrittenResource = {
   project: string;
   file: string;
   name: string;
@@ -119,7 +120,7 @@ export type ContributionResource = {
 };
 export type PlaceResource = { project: string; file: string; line: number; end: number };
 export type EvidenceResource = { implements: PlaceResource[]; verifies: PlaceResource[] };
-/* What every doc has, put together across the projects that define it. */
+/* What every doc has: what its declaration says, its declaring project, and what's written about it, the declaration first, then each contribution. */
 export type DocResource = {
   id: string;
   project: string;
@@ -127,7 +128,7 @@ export type DocResource = {
   name: string;
   description: string;
   body: string;
-  from: ContributionResource[];
+  from: WrittenResource[];
 };
 /* What a gap, tradeoff or decision affects, as the server resolves it: `ref` is a reference, such as `gap:x`, or an outcome's. */
 export type AffectedResource = { kind: "outcome" | "rule" | "constraint" | "gap" | "tradeoff"; ref: string; quality?: string };

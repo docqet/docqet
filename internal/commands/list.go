@@ -56,7 +56,7 @@ kind is refused.`,
 			if err != nil {
 				return err
 			}
-			out := cmd.Root().Writer
+			out := lo.writer(cmd.Root().Writer)
 			if cmd.Bool("json") {
 				writeJSON(out, map[string]any{"source": lo.source, "kind": kind, "items": rows})
 				return nil
@@ -168,7 +168,7 @@ func listRows(lo local, cmd *cli.Command, kind string) ([]listRow, error) {
 			if !inArea(state.DocRef(state.TypeCapability, c.ID)) {
 				continue
 			}
-			rows = append(rows, listRow{Ref: "capability:" + c.ID, Name: c.Name, Detail: strings.Join(levelsOf(p, c), ", ")})
+			rows = append(rows, listRow{Ref: "capability:" + c.ID, Name: c.Name, Detail: levelName(c.Stability)})
 		}
 	case "rules":
 		for _, r := range p.Rules {

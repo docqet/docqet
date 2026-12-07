@@ -1,8 +1,8 @@
 // Package combine puts the states of a product's projects together as one
 // picture, as the product concept's Combining section describes: each doc
-// once, with every project's contribution to it, links resolved across
-// projects, reverse links worked out again, and the findings only the
-// product shows. It's pure: what it returns depends only on the states it's
+// once, as its declaration says, with every other project's contribution to
+// it, links resolved across projects, and reverse links worked out again.
+// Settle settles each project's findings across the product. It's pure: what it returns depends only on the states it's
 // given. What's derived from the result, such as maturity and risk, is
 // derive's.
 package combine
@@ -13,9 +13,10 @@ import "github.com/docqet/docqet/internal/state"
 // below every stability level.
 const Draft = "draft"
 
-// Product is the states of the projects being shown, put together. Every
-// doc keeps its own ID, one across the product, gaps, tradeoffs and decisions
-// too.
+// Product is the states of the projects being shown, put together. A product
+// doc keeps its own ID, one across the product. A component, mechanism, gap or
+// tradeoff is its project's: in a product its ID is a key, <project>/<id>,
+// and every reference to it uses the key.
 type Product struct {
 	ID       string
 	Name     string
@@ -54,38 +55,33 @@ type Project struct {
 	IndexedAt string
 }
 
-// Contribution is what one project says about a doc.
-type Contribution struct {
+// Written is what one project writes about a doc: its declaration, or
+// another project's contribution to a capability, which has only a body.
+type Written struct {
 	Project     string
 	File        string
 	Name        string
 	Description string
 	Body        string
 
-	Role     *string // a persona's
-	Title    *string // a persona's
-	Source   *string // a constraint's
-	Kind     string  // a gap's, tradeoff's or decision's
-	Question string  // a decision's
-	// Rest is a constraint's references, or a gap's, tradeoff's or
-	// decision's ratings, benefit and drawback, put together only to tell
-	// when projects say different things.
-	Rest string
+	Role  *string // a persona's
+	Title *string // a persona's
 
-	Why          *string           // a rule's
+	Why          *string           // a rule's or constraint's
 	ConfusedWith []state.Confusion // a concept's, with each concept link as an ID
 }
 
-// Doc is what every combined doc has: its ID, what its first contribution
-// says, and every contribution in the order the projects were given.
+// Doc is what every combined doc has: its ID, what its declaration says, and
+// what's written about it, the declaration first, then each contribution in
+// the order of the projects' IDs.
 type Doc struct {
 	ID          string
-	Project     string // the first contribution's
+	Project     string // the declaring project
 	File        string
 	Name        string
 	Description string
 	Body        string
-	From        []Contribution
+	From        []Written
 }
 
 // Place is where an annotation is, in which project's files.
@@ -110,9 +106,8 @@ type Area struct {
 }
 
 // Feature is a part of what the product offers. Area is the area it names,
-// the first project's where projects differ. Solves is the problems it
-// solves, across every project that writes it. Its capabilities are those
-// that name it, by name.
+// and Solves the problems it solves. Its capabilities are those that name it,
+// in any project, by name.
 type Feature struct {
 	Doc
 	Area         *string
@@ -122,9 +117,8 @@ type Feature struct {
 	Decisions    []string
 }
 
-// Claim is a problem a feature solves, by ID: how, the first project's that
-// says, and the capabilities it's through, by ID, every project's, none when
-// it's all of them.
+// Claim is a problem a feature solves, by ID: how, and the capabilities it's
+// through, by ID, none when it's all of them.
 type Claim struct {
 	Problem string
 	How     *string
@@ -137,25 +131,17 @@ type Solution struct {
 	How     *string
 }
 
-// LevelIn is a capability's level in one project that writes it. Level is a
-// stability level, or Draft.
-type LevelIn struct {
-	Project string
-	Level   string
-}
-
-// Capability is something the product can do, written in one or more
-// projects. Its personas are those of the problems it solves.
+// Capability is something the product can do, declared in one project, with
+// the parts other projects contribute. Its personas are those of the problems
+// it solves.
 type Capability struct {
 	Doc
 	Solves      []string
 	Personas    []string
 	Initiatives []string
-	// Stability is its level in short: the lowest of Levels, Draft lowest of
-	// all.
+	// Stability is its level, as declared, or Draft.
 	Stability   string
-	Levels      []LevelIn
-	Feature     *string  // the feature it names, the first project's where they differ, or nil
+	Feature     *string  // the feature it names, or nil
 	Rules       []string // the rules it follows
 	Constraints []string // the constraints it follows
 	Concepts    []string

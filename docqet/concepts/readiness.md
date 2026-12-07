@@ -30,8 +30,8 @@ readiness = maturity × (1 − exposure)
 ```
 
 A feature 60% mature with 20% exposure is 48% ready. Both are worked out from
-the same capabilities, each counted once at its level in short, its lowest
-across the projects that build it, with the same weights and drafts left out,
+the same capabilities, each counted once, at its level, with the same
+weights and drafts left out,
 so readiness can be read from the two numbers shown beside it.
 
 For an area, a project or a product, that's the maturity of its
@@ -199,15 +199,15 @@ since deployment's gap breaks GA's claim of recovery. Closing deployment's
 gap and the calendar's together would leave 26% exposure, mostly from late
 cancellations, and make it 44%, Partial.
 
-In Hotel Billing, the manager has city tax at Alpha, deposits and daily
-takings at Beta, and night audit at GA: 1185 ÷ 17 ≈ 70% mature, with 18%
-exposure, from city tax's children corrected by hand and deposits' provider
-calls with no timeout, so 57%, Viable. The night auditor has only night audit, at GA, with no gaps, so
-they're 100%, Ready.
+Across Hotel, the manager, whom Hotel Bookings declares, has eight
+capabilities from both projects, from cancellations and city tax at Alpha to
+night audit, extra charges and check-out at GA: 76% mature, with 36%
+exposure, so 48%, Partial. Hotel Billing's night auditor has only night
+audit, at GA, with no gaps, so they're 100%, Ready.
 
 ## How it's written
 
 Nothing is written for it, and it isn't in
 [state](state.md): readers work it out, since it
-depends on [risk](risk.md) and on each capability's level in short, and both
-need projects put together.
+depends on [risk](risk.md), which needs projects put together: another
+project's gaps can be on a capability, and its components can serve it.

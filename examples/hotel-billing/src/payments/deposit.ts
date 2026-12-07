@@ -5,7 +5,7 @@ export function depositAmount(firstNightRate: number, firstNightCityTax: number)
   return firstNightRate + firstNightCityTax;
 }
 
-// docqet:implements rule:deposit-counts-towards-the-bill
+// docqet:implements rule:deposit-counts-towards-the-bill capability:check-out
 export function applyDeposit(bill: Bill, amount: number, paymentId: string, businessDay: string): void {
   post(bill, { id: paymentId, billId: bill.id, businessDay, amount: -amount, description: "Deposit" });
 }

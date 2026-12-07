@@ -15,7 +15,7 @@ import { PersonaAvatar, personaNameAndRole } from "../Personas";
 import { ProjectIcon } from "../shell/ProductPicker";
 import { InitiativeIcon } from "../shell/Scope";
 import {
-  contradictionsOf,
+  duplicatesOf,
   pageHref,
   projectName,
   type Capability,
@@ -152,10 +152,10 @@ export function DocView({ title, route, children }: { title: string; route: Rout
 /*
  * The top of a doc's page: where it is, as a trail of links, its name with
  * its kind's icon before it, saying what the kind means on hover, the marks
- * beside it, what it is in a sentence, its figures, and any
- * contradictions. An area, feature, persona or initiative offers to scope
- * every page to it. Where several sources say what it is, each says so on its
- * first tab, so there's no one sentence here.
+ * beside it, what it is in a sentence, its declaration's, its figures, and
+ * whether it's declared more than once. With several projects showing, the
+ * trail ends with the one that declares it. An area, feature, persona or
+ * initiative offers to scope every page to it.
  */
 export function DocHeader({
   state,
@@ -182,9 +182,8 @@ export function DocHeader({
   lede?: ReactNode;
   stats: ReactNode;
 }) {
-  const findings = contradictionsOf(state, kind, doc.id);
-  const single = doc.from.length === 1;
-  const project = single && state.projects.length > 1 ? projectName(state, doc.from[0].project) : null;
+  const findings = duplicatesOf(state, kind, doc.id);
+  const project = state.projects.length > 1 ? projectName(state, doc.project) : null;
   return (
     <>
       <PageHeader
@@ -215,11 +214,11 @@ export function DocHeader({
             </>
           ) : undefined
         }
-        lede={lede ?? (single && doc.description ? <InlineMarkdown text={doc.description} /> : undefined)}
+        lede={lede ?? (doc.description ? <InlineMarkdown text={doc.description} /> : undefined)}
         stats={stats}
         actions={kind === "area" || kind === "feature" || kind === "persona" || kind === "initiative" ? <ScopeTo kind={kind} id={doc.id} /> : undefined}
       />
-      {/* A contradiction, as a callout of its own, under the header and over the tabs. */}
+      {/* Declared more than once, as a callout of its own, under the header and over the tabs. */}
       {findings.map((p) => (
         <Box
           component="p"

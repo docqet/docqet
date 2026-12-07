@@ -11,9 +11,9 @@ import { listHref } from "../../components/list/controls";
 /*
  * What's wrong in the docs, as the indexer and combining found it: a list,
  * since each is read for what it says is wrong. Grouped by kind by default:
- * contradictions first, since two projects disagreeing is the one to settle
- * before anything else reads true, then the other kinds, the most common
- * first. Advisory findings come last, each tagged as advisory, since they're
+ * duplicate IDs first, since a doc declared twice, as in two projects, is the
+ * one to settle before anything else reads true, then the other kinds, the
+ * most common first. Advisory findings come last, each tagged as advisory, since they're
  * worth a look but never fail a check. Each says what's wrong, and opens
  * what it's about where that's showing.
  */
@@ -21,11 +21,11 @@ export default function FindingsPage({ state }: { state: DocqetState; route: Rou
   const findings = state.findings;
   const failing = findings.filter((f) => !f.advisory);
   const first = [...failing].sort(byKind)[0] ?? null;
-  const contradictions = findings.filter((f) => f.type === "contradiction").length;
+  const duplicates = findings.filter((f) => f.type === "duplicate-id").length;
   return (
     <ListPage
       title="Findings"
-      lede="What's wrong in the docs? Contradictions between projects first, then mistakes such as links to things that don't exist, then advice that never fails the check."
+      lede="What's wrong in the docs? Docs declared twice first, then mistakes such as links to things that don't exist, then advice that never fails the check."
       cards={[
         <SpreadStat
           key="spread"
@@ -53,12 +53,11 @@ export default function FindingsPage({ state }: { state: DocqetState; route: Rou
         />,
         <CountStat
           key="count"
-          label="Contradictions"
-          term="contradiction"
-          n={contradictions}
-          note="Projects that should agree about a doc say different things"
-          none="No projects disagree"
-          href={listHref(undefined, { kind: "contradiction" })}
+          label="Declared twice"
+          n={duplicates}
+          note="Docs with an ID another already has, such as one declared in two projects"
+          none="Every doc is declared once"
+          href={listHref(undefined, { kind: "duplicate-id" })}
         />,
       ]}
     >
@@ -67,7 +66,7 @@ export default function FindingsPage({ state }: { state: DocqetState; route: Rou
         rowKey={(f) => `${f.type}:${f.subject}:${f.message}`}
         href={(f) => subjectHref(state, f)}
         of={{ one: "finding", many: "findings" }}
-        search={(f) => `${f.subject} ${subjectName(state, f)} ${f.message} ${TYPES[f.type]?.name ?? f.type}`}
+        search={(f) => `${f.subject} ${subjectName(state, f)} ${f.target ?? ""} ${f.message} ${TYPES[f.type]?.name ?? f.type}`}
         filters={[
           {
             id: "check",
@@ -85,7 +84,7 @@ export default function FindingsPage({ state }: { state: DocqetState; route: Rou
           },
         ]}
         orders={[
-          { id: "kind", name: "Kind", note: "By kind: contradictions first, then the most common, then advice that never fails the check.", groups: groupsOf },
+          { id: "kind", name: "Kind", note: "By kind: duplicate IDs first, then the most common, then advice that never fails the check.", groups: groupsOf },
           { id: "about", name: "What it's about", note: "By what each is about.", sort: (a, b) => a.subject.localeCompare(b.subject) },
         ]}
         item={(f) => ({
@@ -118,7 +117,7 @@ export default function FindingsPage({ state }: { state: DocqetState; route: Rou
   );
 }
 
-/* Failing kinds before advisory ones; within each, contradictions first, then the most common, then by name. */
+/* Failing kinds before advisory ones; within each, duplicate IDs first, then the most common, then by name. */
 function kindsOf(findings: Finding[]): string[] {
   const count = (type: string) => findings.filter((f) => f.type === type).length;
   const advisory = (type: string) => Number(findings.some((f) => f.type === type && f.advisory) && !findings.some((f) => f.type === type && !f.advisory));
@@ -156,9 +155,10 @@ function groupsOf(findings: Finding[]): ListGroup<Finding>[] {
 
 /* Each kind of finding, as the spec lists them, named and said in a line. */
 const TYPES: Record<string, { name: string; note: string }> = {
-  contradiction: { name: "Contradictions", note: "Projects that should agree about a doc say different things." },
-  "in-two-features": { name: "In two features", note: "More than one feature lists the same capability." },
-  "duplicate-id": { name: "Duplicate IDs", note: "Two docs, gaps or tradeoffs that should each have their own ID share one." },
+  "duplicate-id": {
+    name: "Duplicate IDs",
+    note: "Two docs of a kind share an ID: in one project, or a product doc declared in two projects, or a project contributing to a capability twice.",
+  },
   "unknown-id": { name: "Links to nothing", note: "A link, annotation or a gap's rule names a doc, gap or tradeoff that doesn't exist." },
   "invalid-frontmatter": { name: "Invalid fields", note: "A required field is missing, or a value isn't allowed, such as a link of the wrong type." },
   "broken-link": { name: "Broken links", note: "A relative link in a doc's body or a text value doesn't resolve." },
@@ -171,14 +171,18 @@ const TYPES: Record<string, { name: string; note: string }> = {
     name: "Kept by nothing",
     note: "A constraint no capability follows and no rule, mechanism or component respects, so nothing says the software keeps to it.",
   },
+  "defined-elsewhere": {
+    name: "Defined elsewhere",
+    note: "A link or annotation names a product doc this project doesn't declare, for another project of the product to.",
+  },
   "unknown-outcome": {
     name: "Unknown outcomes",
     note: "An outcome that a gap, tradeoff or decision affects, or that a mechanism or component says it meets, isn't in the rubric.",
   },
 };
 
-/* Contradictions, and the findings that are contradictions too, before the rest. */
-const FIRST = ["contradiction", "in-two-features", "duplicate-id"];
+/* A doc declared twice before the rest. */
+const FIRST = ["duplicate-id"];
 const rank = (type: string) => (FIRST.includes(type) ? FIRST.indexOf(type) : FIRST.length);
 
 /* The kind of doc a finding is about, where it's one. */

@@ -153,7 +153,7 @@ func scoreRatedOn(p *combine.Product, r rated, c *combine.Capability) RiskOn {
 }
 
 // breaksClaim reports whether what a gap or decision affects names a rule or
-// constraint a capability follows, or an outcome its level in short expects.
+// constraint a capability follows, or an outcome its level expects.
 func breaksClaim(p *combine.Product, affects []string, c *combine.Capability) bool {
 	for _, ref := range affects {
 		if rule, ok := strings.CutPrefix(ref, "rule:"); ok && slices.Contains(c.Rules, rule) {

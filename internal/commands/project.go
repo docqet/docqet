@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"os"
+	"strings"
 	"time"
 
 	"github.com/docqet/docqet/internal/git"
@@ -15,32 +16,60 @@ import (
 // source says which states a read was worked out from, as the first line of
 // its text and its JSON's source field.
 type source struct {
-	When        string          `json:"when"`
-	Commit      string          `json:"commit"`
-	Uncommitted bool            `json:"uncommitted"`
-	Projects    []sourceProject `json:"projects"`
+	When        string `json:"when"`
+	Commit      string `json:"commit"`
+	Uncommitted bool   `json:"uncommitted"`
+	// Product is the product, with --product, whose other projects come
+	// from the server.
+	Product  string          `json:"product,omitempty"`
+	Projects []sourceProject `json:"projects"`
+	// Kept is how old the copies of the other projects are, when the server
+	// couldn't be reached and --product read the copies kept from it.
+	Kept string `json:"kept,omitempty"`
 }
 
+// sourceProject is one project a read is worked out from: from the working
+// tree, the server, or the copy kept from it, and as of which commit.
 type sourceProject struct {
-	ID   string `json:"id"`
-	From string `json:"from"`
+	ID        string `json:"id"`
+	From      string `json:"from"`
+	Commit    string `json:"commit,omitempty"`
+	IndexedAt string `json:"indexedAt,omitempty"`
 }
 
 // line is the source as the first line of a read's text, such as
-// "hotel-bookings · working tree (4f2c9e1 + uncommitted)".
+// "hotel-bookings · working tree (4f2c9e1 + uncommitted)", or, with
+// --product, "hotel product · hotel-bookings working tree (4f2c9e1), with
+// hotel-billing from the server".
 func (s source) line() string {
 	id := ""
 	if len(s.Projects) > 0 {
 		id = s.Projects[0].ID
 	}
 	commit := short(s.Commit)
+	tree := "working tree"
 	switch {
 	case commit == "":
-		return fmt.Sprintf("%s · working tree", id)
 	case s.Uncommitted:
-		return fmt.Sprintf("%s · working tree (%s + uncommitted)", id, commit)
+		tree = fmt.Sprintf("working tree (%s + uncommitted)", commit)
 	default:
-		return fmt.Sprintf("%s · working tree (%s)", id, commit)
+		tree = fmt.Sprintf("working tree (%s)", commit)
+	}
+	if s.Product == "" {
+		return fmt.Sprintf("%s · %s", id, tree)
+	}
+	line := fmt.Sprintf("%s product · %s %s", s.Product, id, tree)
+	var others []string
+	for _, p := range s.Projects[1:] {
+		others = append(others, p.ID)
+	}
+	switch {
+	case len(others) == 0:
+		return line + ", and no other project on the server"
+	case s.Kept != "":
+		return fmt.Sprintf("%s, with %s as kept %s ago: the server couldn't be reached", line, strings.Join(others, ", "), s.Kept)
+	default:
+		return fmt.Sprintf("%s, with %s from the server", line, strings.Join(others, ", "))
 	}
 }
 

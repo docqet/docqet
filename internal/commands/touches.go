@@ -43,8 +43,8 @@ a commit, such as origin/main.`,
 			if err != nil {
 				return err
 			}
-			t := touchesOf(lo.view.Product, lo.state.Findings, paths)
-			out := cmd.Root().Writer
+			t := touchesOf(lo.view.Product, lo.state, paths)
+			out := lo.writer(cmd.Root().Writer)
 			if cmd.Bool("json") {
 				writeJSON(out, map[string]any{
 					"source": lo.source, "paths": paths, "files": t.Files, "technical": t.Technical,
@@ -108,7 +108,7 @@ type touchedTechnical struct {
 type touchedCapability struct {
 	Ref       string         `json:"ref"`
 	Name      string         `json:"name"`
-	Levels    []string       `json:"levels"`
+	Stability string         `json:"stability"`
 	Rules     []string       `json:"rules"`
 	Gaps      []gapView      `json:"gaps"`
 	Tradeoffs []tradeoffView `json:"tradeoffs"`
@@ -124,8 +124,10 @@ type touches struct {
 	Mechanisms []string `json:"mechanisms"`
 }
 
-// touchesOf works out what the files under paths are about.
-func touchesOf(p *combine.Product, findings []state.Finding, paths []string) touches {
+// touchesOf works out what the files under paths, in st's project, are
+// about, from p, the view st is part of.
+func touchesOf(p *combine.Product, st *state.State, paths []string) touches {
+	findings := st.Findings
 	inPaths := func(file string) bool {
 		return slices.ContainsFunc(paths, func(path string) bool { return under(file, path) })
 	}
@@ -142,7 +144,8 @@ func touchesOf(p *combine.Product, findings []state.Finding, paths []string) tou
 	named := map[string]bool{}
 	note := func(places []combine.Place, verb, ref string) {
 		for _, pl := range places {
-			if inPaths(pl.File) {
+			// Another project's file can have the same path.
+			if pl.Project == st.Project.ID && inPaths(pl.File) {
 				f := fileOf(pl.File)
 				f.Annotations = append(f.Annotations, touchedAnnotation{Line: pl.Line, End: pl.End, Verb: verb, Ref: ref})
 				named[ref] = true
@@ -167,6 +170,24 @@ func touchesOf(p *combine.Product, findings []state.Finding, paths []string) tou
 	}
 	for _, tr := range p.Tradeoffs {
 		note(tr.Places, "tradeoff", derive.TradeoffRef(tr))
+	}
+	// Annotations naming docs another project declares, which aren't
+	// showing without the rest of the product.
+	for _, e := range st.Elsewhere {
+		r, _ := state.ParseRef(e.Ref)
+		if (r.Type == state.TypeCapability && p.Capability(r.ID) != nil) || (r.Type == state.TypeRule && p.Rule(r.ID) != nil) ||
+			(r.Type == state.TypeConstraint && p.Constraint(r.ID) != nil) {
+			continue
+		}
+		in := func(places []state.Place) []combine.Place {
+			out := make([]combine.Place, len(places))
+			for i, pl := range places {
+				out[i] = combine.Place{Project: st.Project.ID, Place: pl}
+			}
+			return out
+		}
+		note(in(e.Evidence.Implements), "implements", e.Ref)
+		note(in(e.Evidence.Verifies), "verifies", e.Ref)
 	}
 	for _, pr := range findings {
 		if pr.File != "" && inPaths(pr.File) && (pr.Type == state.InvalidAnnotation || pr.Subject == "") {
@@ -225,7 +246,7 @@ func touchesOf(p *combine.Product, findings []state.Finding, paths []string) tou
 			continue
 		}
 		tc := touchedCapability{
-			Ref: state.DocRef(state.TypeCapability, c.ID), Name: c.Name, Levels: levelsOf(p, c),
+			Ref: state.DocRef(state.TypeCapability, c.ID), Name: c.Name, Stability: levelName(c.Stability),
 			Rules: []string{}, Gaps: []gapView{}, Tradeoffs: []tradeoffView{},
 			Decisions: decisionViews(p, derive.DecisionsByID(p, c.Decisions)),
 		}
@@ -273,7 +294,7 @@ func (t touches) print(out io.Writer) {
 		}
 	}
 	for _, c := range t.Capabilities {
-		_, _ = fmt.Fprintf(out, "%s   %s\n", c.Ref, strings.Join(c.Levels, ", "))
+		_, _ = fmt.Fprintf(out, "%s   %s\n", c.Ref, c.Stability)
 		tw := tabwriter.NewWriter(out, 0, 0, 2, ' ', 0)
 		_, _ = fmt.Fprintf(tw, "  rules\t%s\n", orNone(c.Rules))
 		var gaps []string

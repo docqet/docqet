@@ -1,12 +1,11 @@
 // docqet:implements capability:view-problems-at-a-glance
-import Box from "@mui/material/Box";
 import { StabilityStanding } from "./components/Rubric";
 import { ConceptChips } from "../../components/Concepts";
 import { STABILITY } from "../../components/stability/stability";
 import { StabilityMark } from "../../components/stability/StabilityMark";
 import { Term } from "../../components/term/Term";
 import { DRAFT, levelName } from "../../components/stability/stability";
-import { outcomesOf, builtOn, find, nextLevel, projectName, type Capability, type DocqetState } from "../../state";
+import { outcomesOf, builtOn, find, nextLevel, type Capability, type DocqetState } from "../../state";
 import { DragFigure, EXPOSURE_TAB, ExposureTab, ReadinessFigure } from "../../components/doc/Standing";
 import { DocBody, RelatedGroup, relatedInitiatives, relatedPersonas, relatedProblems, relatedTechnical } from "../../components/doc/Related";
 import { type Route } from "../../routes";
@@ -16,14 +15,12 @@ import { DECISIONS_TAB, DecisionsTab, GAPS_TAB, GapsTab, openAcross, openTabs, S
 import { STEPS_TAB, stepCount } from "../../components/steps/Steps";
 import { DocView } from "../../components/doc/DocPage";
 import { DocHeader } from "../../components/doc/DocPage";
-import { ProjectIcon } from "../../components/shell/ProductPicker";
-import { LevelName } from "../../components/doc/DocPage";
 import { ABOUT_TAB, About, aboutIsEmpty, landingTab } from "../../components/doc/About";
 import { TradeoffsTab } from "../../components/doc/TradeoffsTab";
 import { RuleList } from "../../components/doc/RuleList";
 import { EvidencePair } from "../../components/doc/EvidencePair";
 import { Missing } from "../../components/doc/Missing";
-import { docGo, Crumb, levelsSx, tabHref } from "../../components/doc/DocPage";
+import { docGo, tabHref } from "../../components/doc/DocPage";
 import { Trail } from "../../components/doc/Trail";
 
 /* A capability's page, or what shows when it isn't in the projects showing. */
@@ -44,8 +41,7 @@ export default function CapabilityView({ state, id, route }: { state: DocqetStat
  * what's under it: its rules, the constraints it follows and those it keeps
  * to through its rules or what it's built on, where it
  * stands against its level's outcomes in the rubric, its
- * evidence and its tradeoffs, each when it has any, with its level in each
- * project it's in, when it's in several, under Stability; its steps; its
+ * evidence and its tradeoffs, each when it has any; its steps; its
  * gaps and decisions, each when it has any; and last its exposure, each gap
  * and rated decision on it, most first.
  */
@@ -82,7 +78,7 @@ export function CapabilityPage({ capability, route, ...go }: DocPageProps & { ca
     ...(follows
       ? [{ id: "rules", label: notHeld ? `Rules & Constraints · ${notHeld} not held` : "Rules & Constraints", term: "rule" as const, count: follows }]
       : []),
-    ...(state.rubric || capability.levels.length > 1 ? [{ id: "stability", label: "Stability", term: "rubric" as const }] : []),
+    ...(state.rubric ? [{ id: "stability", label: "Stability", term: "rubric" as const }] : []),
     ...(places ? [{ id: "built", label: "Evidence", term: "evidence" as const, count: places }] : []),
     ...(tradeoffs ? [{ id: "tradeoffs", label: "Tradeoffs", term: "tradeoff" as const, count: tradeoffs }] : []),
     { id: STEPS_TAB, label: "Steps", term: "step", count: stepCount(readiness) || undefined },
@@ -173,26 +169,10 @@ export function CapabilityPage({ capability, route, ...go }: DocPageProps & { ca
               </Section>
             ) : null}
           </>
-        ) : tab === "stability" ? (
-          <>
-            {state.rubric ? (
-              <Section title={<Term id="rubric">{level ? `What ${STABILITY[level].name} expects` : "Stability"}</Term>} id="rubric">
-                <StabilityStanding rubric={state.rubric} capability={capability} />
-              </Section>
-            ) : null}
-            {capability.levels.length > 1 ? (
-              <Section title="Its level in each project">
-                <Box component="ul" sx={levelsSx}>
-                  {capability.levels.map((l) => (
-                    <li key={l.project}>
-                      <Crumb icon={<ProjectIcon size={14} />}>{projectName(state, l.project)}</Crumb>
-                      <LevelName level={l.level} name={capability.name} named />
-                    </li>
-                  ))}
-                </Box>
-              </Section>
-            ) : null}
-          </>
+        ) : tab === "stability" && state.rubric ? (
+          <Section title={<Term id="rubric">{level ? `What ${STABILITY[level].name} expects` : "Stability"}</Term>} id="rubric">
+            <StabilityStanding rubric={state.rubric} capability={capability} />
+          </Section>
         ) : tab === "built" ? (
           <Section
             title={<Term id="evidence">Evidence</Term>}

@@ -31,6 +31,7 @@ import {
   type Verdict,
   docOf,
   onOf,
+  projectName,
   refParts,
 } from "../../state";
 
@@ -70,6 +71,8 @@ export type RiskRow = {
   /* What it says, in a few words, linked to where it's read in full, with more under it if there is. */
   name: string;
   detail?: string;
+  /* The project that declares it, by name, with several showing. */
+  project?: string;
   href: string;
   tip: string;
   /* What a search matches. */
@@ -272,6 +275,7 @@ export function KindLine({ row }: { row: RiskRow }) {
   return (
     <Box component="span" sx={{ display: "inline-flex", gap: 1, fontSize: 11.5, color: "text.disabled" }}>
       <span>{row.kind === "technical" ? "Technical" : "Product"}</span>
+      {row.project ? <span>{row.project}</span> : null}
       {row.claim ? <ClaimTag /> : null}
     </Box>
   );
@@ -368,8 +372,9 @@ const onNames = (state: DocqetState, doc: Gap | Decision) =>
     .map(({ type, id }) => docOf(state, type, id)?.name ?? id)
     .join(" ");
 
-/* Gaps as rows, riskiest first, each scored where it scores highest. */
+/* Gaps as rows, riskiest first, each scored where it scores highest, with the project that declares it when several are showing. */
 export function gapRows(state: DocqetState, gaps: Gap[]): RiskRow[] {
+  const several = state.projects.length > 1;
   return gaps
     .map((gap): RiskRow => {
       const on = gap.risk.on[0] ?? null;
@@ -386,6 +391,7 @@ export function gapRows(state: DocqetState, gaps: Gap[]): RiskRow[] {
         kind: gap.kind,
         subjects: gap.on,
         name: gap.name,
+        ...(several ? { project: projectName(state, gap.project) } : {}),
         href: docHref("gap", gap.id),
         tip: plainText(gap.description),
         text: `${gap.name} ${gap.id} ${plainText(gap.description)} ${onNames(state, gap)}`,

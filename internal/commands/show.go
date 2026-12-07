@@ -38,11 +38,14 @@ tradeoff or decision is a doc too, such as gap:calendar-needs-a-mouse.`,
 			if err != nil {
 				return err
 			}
-			s, err := showOf(lo.view.Product, ref)
+			s, err := showOf(lo.view.Product, lo.keyIn(ref))
 			if err != nil {
 				return err
 			}
-			out := cmd.Root().Writer
+			if len(lo.view.Projects) < 2 {
+				s.Project = ""
+			}
+			out := lo.writer(cmd.Root().Writer)
 			if cmd.Bool("json") {
 				writeJSON(out, map[string]any{"source": lo.source, "doc": s})
 				return nil
@@ -62,29 +65,38 @@ type field struct {
 
 // shown is a doc as show shows it.
 type shown struct {
-	Ref         string         `json:"ref"`
-	Type        string         `json:"type"`
-	Name        string         `json:"name"`
-	Description string         `json:"description,omitempty"`
-	File        string         `json:"file,omitempty"`
-	Fields      []field        `json:"fields"`
-	Gaps        []gapView      `json:"gaps,omitempty"`
-	Tradeoffs   []tradeoffView `json:"tradeoffs,omitempty"`
-	Decisions   []decisionView `json:"decisions,omitempty"`
-	Evidence    *evidenceView  `json:"evidence,omitempty"`
-	Places      []state.Place  `json:"places,omitempty"`
-	Body        string         `json:"body,omitempty"`
-	gap         *gapView       // a gap shown on its own
-	tradeoff    *tradeoffView  // a tradeoff shown on its own
+	Ref         string `json:"ref"`
+	Type        string `json:"type"`
+	Name        string `json:"name"`
+	Description string `json:"description,omitempty"`
+	File        string `json:"file,omitempty"`
+	// Project is the project that declares it, when more than one is
+	// showing.
+	Project   string         `json:"project,omitempty"`
+	Fields    []field        `json:"fields"`
+	Gaps      []gapView      `json:"gaps,omitempty"`
+	Tradeoffs []tradeoffView `json:"tradeoffs,omitempty"`
+	Decisions []decisionView `json:"decisions,omitempty"`
+	Evidence  *evidenceView  `json:"evidence,omitempty"`
+	Places    []placeView    `json:"places,omitempty"`
+	Body      string         `json:"body,omitempty"`
+	// Contributions are what other projects say about their part of it,
+	// after its body.
+	Contributions []contributionView `json:"contributions,omitempty"`
+	gap           *gapView           // a gap shown on its own
+	tradeoff      *tradeoffView      // a tradeoff shown on its own
 }
 
 type evidenceView struct {
-	Implements []state.Place `json:"implements"`
-	Verifies   []state.Place `json:"verifies"`
+	Implements []placeView `json:"implements"`
+	Verifies   []placeView `json:"verifies"`
 }
 
+// evidenceOf is a doc's evidence, each place labelled with its project when
+// it's in more than one's.
 func evidenceOf(e combine.Evidence) *evidenceView {
-	return &evidenceView{Implements: placesOf(e.Implements), Verifies: placesOf(e.Verifies)}
+	several := inSeveral(e.Implements, e.Verifies)
+	return &evidenceView{Implements: labelled(e.Implements, several), Verifies: labelled(e.Verifies, several)}
 }
 
 func (s *shown) add(name string, values ...string) {
@@ -107,13 +119,40 @@ func prefixed(prefix string, ids []string) []string {
 	return out
 }
 
+// contributionView is one project's contribution to a doc another declares.
+type contributionView struct {
+	Project string `json:"project"`
+	Body    string `json:"body"`
+}
+
+// contributionsOf is the contributions to a doc from the projects other than
+// the one that declares it.
+func contributionsOf(d combine.Doc) []contributionView {
+	var out []contributionView
+	for _, w := range d.From {
+		if w.Project != d.Project {
+			out = append(out, contributionView{Project: w.Project, Body: strings.TrimSpace(w.Body)})
+		}
+	}
+	return out
+}
+
+// contributors is the names of the projects that contribute to a doc.
+func contributors(p *combine.Product, cs []contributionView) []string {
+	out := make([]string, len(cs))
+	for i, c := range cs {
+		out[i] = projectName(p, c.Project)
+	}
+	return out
+}
+
 // showOf finds what ref names and puts it together for show.
 func showOf(p *combine.Product, ref string) (*shown, error) {
-	r, ok := state.ParseRef(ref)
+	r, ok := parseRef(ref)
 	if !ok {
 		return nil, fmt.Errorf("%q isn't a reference: write <type>:<id>, such as capability:room-booking", ref)
 	}
-	notFound := fmt.Errorf("%s isn't in this project", ref)
+	notFound := fmt.Errorf("%s isn't showing", ref)
 	if r.Key != "" {
 		return nil, fmt.Errorf("%s names a gap, tradeoff or decision the old way: each is a doc of its own now, such as gap:%s", ref, r.Key)
 	}
@@ -126,7 +165,9 @@ func showOf(p *combine.Product, ref string) (*shown, error) {
 			return nil, notFound
 		}
 		s := docShown(c.Doc, r.Type, ref)
-		s.add("stability", levelsOf(p, c)...)
+		s.add("stability", levelName(c.Stability))
+		s.Contributions = contributionsOf(c.Doc)
+		s.add("contributed by", contributors(p, s.Contributions)...)
 		if c.Feature != nil {
 			s.add("feature", "feature:"+*c.Feature)
 		}
@@ -386,7 +427,7 @@ func partGaps(p *combine.Product, t *combine.Technical) []string {
 
 // docShown starts a shown doc with what every doc has.
 func docShown(d combine.Doc, typ, ref string) *shown {
-	return &shown{Ref: ref, Type: typ, Name: d.Name, Description: d.Description, File: d.File, Fields: []field{}, Body: strings.TrimSpace(d.Body)}
+	return &shown{Ref: ref, Type: typ, Name: d.Name, Description: d.Description, File: d.File, Project: d.Project, Fields: []field{}, Body: strings.TrimSpace(d.Body)}
 }
 
 // items adds a doc's gaps, riskiest first, its tradeoffs and its open
@@ -458,11 +499,14 @@ func showOpen(p *combine.Product, r state.Ref) (*shown, error) {
 			return s, nil
 		}
 	}
-	return nil, fmt.Errorf("%s isn't in this project", ref)
+	return nil, fmt.Errorf("%s isn't showing", ref)
 }
 
 func (s *shown) print(out io.Writer) {
 	_, _ = fmt.Fprintf(out, "%s   %s\n", s.Ref, s.Name)
+	if s.Project != "" {
+		_, _ = fmt.Fprintf(out, "declared in %s\n", s.Project)
+	}
 	if s.Description != "" {
 		_, _ = fmt.Fprintf(out, "%s\n", oneLine(s.Description, 2000))
 	}
@@ -512,11 +556,18 @@ func (s *shown) print(out io.Writer) {
 	if s.Body != "" {
 		_, _ = fmt.Fprintf(out, "\n%s\n", s.Body)
 	}
+	for _, c := range s.Contributions {
+		_, _ = fmt.Fprintf(out, "\nFrom %s\n\n%s\n", c.Project, c.Body)
+	}
 }
 
-func printPlaces(out io.Writer, verb string, places []state.Place) {
+func printPlaces(out io.Writer, verb string, places []placeView) {
 	for _, p := range places {
-		_, _ = fmt.Fprintf(out, "  %s  %s\n", verb, lines(p))
+		if p.Project != "" {
+			_, _ = fmt.Fprintf(out, "  %s  %s  (%s)\n", verb, lines(p.Place), p.Project)
+			continue
+		}
+		_, _ = fmt.Fprintf(out, "  %s  %s\n", verb, lines(p.Place))
 	}
 }
 

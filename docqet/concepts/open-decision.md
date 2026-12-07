@@ -174,8 +174,10 @@ in the first place.
 An open decision is a doc whose `docqet` is `decision`, recommended in
 `docqet/decisions/`. Its frontmatter, in order, is:
 
-- **`docqet`** and **`id`**: its ID, one across the product, as a
-  [gap's](gap.md#how-its-written) is, so its reference is `decision:<id>`.
+- **`docqet`** and **`id`**: its ID, one across the product, as a product
+  doc's is, so its reference is `decision:<id>`. It's declared in one
+  project, and its `on` and `affects` name that project's components,
+  mechanisms, gaps and tradeoffs.
 - **`name`**: what it's about, in a few words, such as `Early arrivals`.
 - **`kind`**: `product` or `technical`.
 - **`on`**: the docs its answer would change, one or more.

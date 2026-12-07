@@ -257,11 +257,10 @@ and written as a [tradeoff](tradeoff.md), with its drawback.
 A gap is a doc whose `docqet` is `gap`, recommended in `docqet/gaps/`. Its
 frontmatter, in order, is:
 
-- **`docqet`** and **`id`**: its ID, one across the product like every doc's,
-  so its reference is `gap:<id>`, such as `gap:calendar-needs-a-mouse`. The
-  same ID in another project of the product is the same gap, written in both:
-  their contributions are put together, and where they differ, that's a
-  [contradiction](contradiction.md).
+- **`docqet`** and **`id`**: its ID, so its reference is `gap:<id>`, such as
+  `gap:calendar-needs-a-mouse`. The ID is the project's own: another project
+  of the product can have a gap with the same ID, and it's another gap, as
+  [product](product.md#technical-docs-are-each-projects-own) says.
 - **`name`**: what falls short, in a few words, such as
   `Calendar needs a mouse`.
 - **`kind`**: `product` or `technical`, as above.

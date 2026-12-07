@@ -50,7 +50,7 @@ opens what they are. Each page shows every kind, and filters by it as
 | --------- | ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------- |
 |           | Overview    | How is it doing? Maturity, readiness and every step that would raise it, who it's least ready for, where each area stands, the riskiest gaps                                                                     | `/`            |
 |           | Map         | How does it fit together? Areas, features and capabilities on a canvas, with their personas                                                                                                                      | `/map`         |
-|           | Findings    | Contradictions and mistakes in the docs, then advice that never fails a check                                                                                                                                    | `/findings`    |
+|           | Findings    | Mistakes in the docs, such as a doc declared twice, then advice that never fails a check                                                                                                                         | `/findings`    |
 | Problem   | Personas    | Who it serves, and how ready it is for each                                                                                                                                                                      | `/personas`    |
 | Problem   | Problems    | Why it exists: the problems it solves, who has each, and how ready what solves it is, with those nothing solves yet shown as such                                                                                | `/problems`    |
 | Problem   | Constraints | The rules from outside it must keep to, which nobody on the team can change by deciding to, such as laws and contracts, laid out as Rules: how many keep to each, its known gaps, and those nothing keeps to yet | `/constraints` |
@@ -69,7 +69,11 @@ mechanism, component, gap, open decision and tradeoff has a page of its own, suc
 `/capabilities/deposits`: a header saying what it is and how it's doing, then
 tabs, each answering one question about it, kept in the address as
 `?tab=left`. A gap's, tradeoff's or decision's page is addressed by its ID,
-as any doc's is, such as `/decisions/who-goes-first`. Each page has one
+as any doc's is, such as `/decisions/who-goes-first`. Components,
+mechanisms, gaps and tradeoffs are each project's own, so in a product their
+IDs carry their project, as `hotel-billing/ledger`, and so do their
+addresses, a segment each, as `/components/hotel-billing/ledger`; a
+standalone project's are bare, as `/components/ledger`. Each page has one
 address, the same however it's reached. A card in a header links to the
 tab or page that says more.
 Every doc page is laid out the same way, in three layers. First the thing
@@ -284,10 +288,17 @@ a sheet across the bottom.
   only those, and `?product=<id>&project=<id>,<id>` in the address says which
   are showing. With no product named, it's the first, and with no projects
   named, all of its projects are.
-- **Seeing them**: a doc's page and each search result say which projects
-  define it. On the map, each area is one region holding its features,
-  whichever projects define them, and features in no area, with capabilities
-  in no feature, share a region of their own.
+- **Declared once**: every doc is declared in one project. With several
+  showing, a doc's page names the project that declares it at the end of its
+  trail, and a gap on a capability names its project. Another project adds
+  to a capability with a contribution, a body and nothing else: on the
+  capability's About tab, each contribution is a column beside the
+  declaration's body, headed by its project. A doc declared in two projects
+  is a finding, a duplicate ID, shown as a warning under its header.
+- **Seeing them**: each search result says which projects write it. On the
+  map, each area is one region holding its features, whichever projects
+  write them, and features in no area, with capabilities in no feature,
+  share a region of their own.
 - **Maturity**: the server works it out, for one project or several, the
   same way. With several showing, its popover lists each project's.
 
@@ -298,14 +309,14 @@ level, neither from the other:
 
 - **Maturity** is how far along the work is, for planning: a weighted average
   of capabilities' level scores, drafts left out, in one of four bands. Each
-  capability counts once, at its level in short, the lowest of the projects
-  that write it: a feature from its capabilities, and an area, a project, or
-  everything showing, from its features. It
+  capability counts once, at the level its declaration gives it, whichever
+  projects contribute to it: a feature from its capabilities, and an area, a
+  project, or everything showing, from its features. It
   shows on features, areas, projects and the map, and on a persona's page
   as the maturity of what serves them.
 - **Readiness** is how ready people can rely on it being, as a
   recommendation: the same weighted average as maturity, each capability at
-  its level in short, except that one with a gap that's unacceptable on it
+  its level, except that one with a gap that's unacceptable on it
   scores as the level below its own until that's closed. It's a percentage in
   one of four quarters, Not ready, Partly ready, Mostly ready and Ready, drawn
   as a short straight bar from grey to green, never a ring, which is

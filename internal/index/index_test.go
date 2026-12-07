@@ -1,0 +1,141 @@
+package index
+
+import (
+	"strings"
+	"testing"
+	"testing/fstest"
+
+	"github.com/docqet/docqet/internal/check"
+	"github.com/docqet/docqet/internal/state"
+)
+
+// implements is written in two parts so that Docqet's own index doesn't read
+// the fixtures' annotations as this project's.
+const implements = "docqet:" + "implements"
+
+const inProduct = "project:\n  id: hotel-billing\n  name: Hotel Billing\nproduct:\n  id: hotel\n  name: Hotel\n"
+
+// indexOf indexes a project of files, failing the test if it can't be read.
+func indexOf(t *testing.T, files map[string]string) *state.State {
+	t.Helper()
+	fsys := fstest.MapFS{}
+	for name, text := range files {
+		fsys[name] = &fstest.MapFile{Data: []byte(text)}
+	}
+	st, err := Index(fsys)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return st
+}
+
+// found is the findings of type typ, each as "<subject>: <message>".
+func found(st *state.State, typ string) []string {
+	var out []string
+	for _, f := range st.Findings {
+		if f.Type == typ {
+			out = append(out, f.Subject+": "+f.Message)
+		}
+	}
+	return out
+}
+
+// docqet:verifies capability:contribute-to-a-shared-doc
+func TestContributions(t *testing.T) {
+	tests := []struct {
+		name   string
+		config string
+		doc    string
+		want   string // what the one invalid-frontmatter or duplicate-id finding says, or "" for none
+	}{
+		{name: "to another project's capability", config: inProduct, doc: "---\ndocqet: contribution\nto: capability:check-out\n---\nThe bill is settled.\n"},
+		{name: "no to", config: inProduct, doc: "---\ndocqet: contribution\n---\nOurs.\n", want: "names the capability it's to"},
+		{name: "to a rule", config: inProduct, doc: "---\ndocqet: contribution\nto: rule:closed-bills\n---\nOurs.\n", want: "only a capability takes a contribution"},
+		{name: "to no reference", config: inProduct, doc: "---\ndocqet: contribution\nto: check out\n---\nOurs.\n", want: "isn't a reference"},
+		{name: "with an id", config: inProduct, doc: "---\ndocqet: contribution\nid: check-out\nto: capability:check-out\n---\nOurs.\n", want: "id"},
+		{name: "with nothing to say", config: inProduct, doc: "---\ndocqet: contribution\nto: capability:check-out\n---\n", want: "empty"},
+		{name: "in no product", config: "project:\n  id: billing\n  name: Billing\n", doc: "---\ndocqet: contribution\nto: capability:check-out\n---\nOurs.\n", want: "names no product"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			st := indexOf(t, map[string]string{"docqet.yaml": tt.config, "docqet/check-out.md": tt.doc})
+			got := found(st, state.InvalidFrontmatter)
+			switch {
+			case tt.want == "" && len(got) > 0:
+				t.Errorf("findings %v, want none", got)
+			case tt.want != "" && (len(got) != 1 || !strings.Contains(got[0], tt.want)):
+				t.Errorf("findings %v, want one saying %q", got, tt.want)
+			}
+			if tt.want == "" && (len(st.Contributions) != 1 || st.Contributions[0].To != "capability:check-out") {
+				t.Errorf("contributions = %+v, want the one to capability:check-out", st.Contributions)
+			}
+			if err := check.Validate(st); err != nil {
+				t.Errorf("the state isn't valid: %v", err)
+			}
+		})
+	}
+
+	t.Run("to its own capability, twice", func(t *testing.T) {
+		st := indexOf(t, map[string]string{
+			"docqet.yaml":          inProduct,
+			"docqet/check-out.md":  "---\ndocqet: capability\nid: check-out\nname: Check out\ndescription: Guests leave.\nstability: beta\n---\n",
+			"docqet/ours.md":       "---\ndocqet: contribution\nto: capability:check-out\n---\nOurs.\n",
+			"docqet/ours-again.md": "---\ndocqet: contribution\nto: capability:check-out\n---\nOurs again.\n",
+		})
+		if got := found(st, state.InvalidFrontmatter); len(got) != 2 || !strings.Contains(got[0], "This project declares capability:check-out") {
+			t.Errorf("invalid-frontmatter = %v, want each contribution to its own capability", got)
+		}
+		if got := found(st, state.DuplicateID); len(got) != 1 || !strings.Contains(got[0], "Two contributions") {
+			t.Errorf("duplicate-id = %v, want the second contribution", got)
+		}
+	})
+}
+
+// docqet:verifies capability:contribute-to-a-shared-doc
+func TestDefinedElsewhere(t *testing.T) {
+	files := func(config string) map[string]string {
+		return map[string]string{
+			"docqet.yaml": config,
+			"docqet/split-bills.md": "---\ndocqet: capability\nid: split-bills\nname: Split bills\ndescription: Guests split a bill.\n" +
+				"stability: beta\nwithin: feature:front-desk\nfollows: [rule:closed-bills]\n---\n",
+			"docqet/slow.md": "---\ndocqet: gap\nid: slow\nname: Slow\nkind: technical\non: [component:ledger]\nimpact: inconvenient\n" +
+				"likelihood: possible\nreach: few\ndescription: It's slow.\n---\n",
+			"src/pay.ts": "// " + implements + " capability:check-out rule:closed-bills\npay()\n// " + implements + " component:ledger\nledger()\n",
+		}
+	}
+
+	st := indexOf(t, files(inProduct))
+	elsewhere := found(st, state.DefinedElsewhere)
+	want := []string{"feature:front-desk", "rule:closed-bills", "capability:check-out", "rule:closed-bills"}
+	if len(elsewhere) != len(want) {
+		t.Fatalf("defined-elsewhere = %v, want the feature, the rule, and the two annotated docs", elsewhere)
+	}
+	for _, f := range st.Findings {
+		if f.Type == state.DefinedElsewhere && f.Target == "" {
+			t.Errorf("%s has no target", f.Message)
+		}
+	}
+	if len(st.Elsewhere) != 2 || st.Elsewhere[0].Ref != "capability:check-out" || len(st.Elsewhere[0].Evidence.Implements) != 1 {
+		t.Errorf("elsewhere = %+v, want the evidence for capability:check-out and rule:closed-bills", st.Elsewhere)
+	}
+	// A component or a gap is this project's own, so one it doesn't have
+	// doesn't exist.
+	unknown := found(st, state.UnknownID)
+	if len(unknown) != 2 || !strings.Contains(strings.Join(unknown, "\n"), "component:ledger") {
+		t.Errorf("unknown-id = %v, want the gap's component and the annotation's", unknown)
+	}
+	if err := check.Validate(st); err != nil {
+		t.Errorf("the state isn't valid: %v", err)
+	}
+
+	alone := indexOf(t, files("project:\n  id: billing\n  name: Billing\n"))
+	if got := found(alone, state.DefinedElsewhere); len(got) != 0 {
+		t.Errorf("a project of no product has defined-elsewhere %v, want unknown-id", got)
+	}
+	if got := found(alone, state.UnknownID); len(got) != 6 {
+		t.Errorf("a project of no product has unknown-id %v, want every link and annotation it can't resolve", got)
+	}
+	if len(alone.Elsewhere) != 0 {
+		t.Errorf("a project of no product keeps evidence elsewhere: %+v", alone.Elsewhere)
+	}
+}

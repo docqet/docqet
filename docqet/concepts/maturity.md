@@ -59,8 +59,8 @@ them.
 ### A feature
 
 A feature's maturity is the weighted average of its capabilities' scores,
-rounded to a whole percentage. Each capability counts once, at its level in
-short: the lowest across the projects that build it. Each score sits inside
+rounded to a whole percentage. Each capability counts once, at its level,
+however many projects build it. Each score sits inside
 its level's band, so a feature never shows as more mature than it is. A
 feature with no capabilities but drafts has no maturity.
 
@@ -97,14 +97,9 @@ weighs 3, and Front desk (84%, Established), which weighs 6, in Guest stays:
 That's Promising. Property has only Housekeeping, so it's 15%, Experimental.
 
 Front desk's 84% counts check-in at Beta and check-out at GA. Shown with Hotel
-Billing, check-out is GA in Hotel Bookings but Alpha in Hotel Billing, so
-Alpha in short, and Front desk drops:
-
-```text
-(60 × 4 + 35 × 3) ÷ (4 + 3) = 345 ÷ 7 ≈ 49%
-```
-
-That's Emerging.
+Billing, it's still 84%: Hotel Billing contributes to check-out rather than
+declaring a level of its own, and its part's shortfall is a gap, which counts
+in [exposure](exposure.md), not maturity.
 
 ### A project or a product
 
@@ -126,7 +121,7 @@ those projects declare.
 
 What serves a [persona](persona.md) has a maturity
 worked out as a feature's is, from the capabilities that serve them, each
-counted once at its level in short. An
+counted once, at its level. An
 [initiative's](initiative.md) is worked out the same
 way, from the capabilities that list it.
 
@@ -139,5 +134,4 @@ way.
 
 Nothing is written for it in a doc, and it isn't in
 [state](state.md). Readers work out maturity and
-bands, since a capability's level in short needs every project that builds
-part of it.
+bands, since a feature's capabilities can be declared in several projects.

@@ -12,7 +12,7 @@ import (
 )
 
 // Version is the version of the state format this docqet writes and reads.
-const Version = "0.10"
+const Version = "0.11"
 
 // State is one project's state, indexed from its docs and annotations.
 type State struct {
@@ -39,8 +39,14 @@ type State struct {
 	Gaps         []Gap        `json:"gaps"`
 	Tradeoffs    []Tradeoff   `json:"tradeoffs"`
 	Decisions    []Decision   `json:"decisions"`
-	Findings     []Finding    `json:"findings"`
-	Rubric       Rubric       `json:"rubric"`
+	// Contributions are this project's parts of capabilities another project
+	// of the product declares.
+	Contributions []Contribution `json:"contributions"`
+	// Elsewhere is the evidence this project's annotations give for docs it
+	// doesn't declare, which another project of the product may.
+	Elsewhere []Elsewhere `json:"elsewhere"`
+	Findings  []Finding   `json:"findings"`
+	Rubric    Rubric      `json:"rubric"`
 }
 
 // Ident is a project's or product's ID and name.
@@ -409,6 +415,24 @@ type Decision struct {
 	Body       string   `json:"body"`
 }
 
+// Contribution is a contribution doc: this project's part of a capability
+// another project of the product declares, To, by reference. It has no ID of
+// its own, and says only its body: the capability's name, level and links are
+// its declaration's.
+type Contribution struct {
+	File string `json:"file"`
+	To   string `json:"to"`
+	Body string `json:"body"`
+}
+
+// Elsewhere is the evidence for a capability, rule or constraint this project
+// doesn't declare, Ref, by reference: annotations into another project of the
+// product, kept until the product is put together.
+type Elsewhere struct {
+	Ref      string   `json:"ref"`
+	Evidence Evidence `json:"evidence"`
+}
+
 // Rated reports whether a decision has all three ratings, and so a risk.
 func (d Decision) Rated() bool {
 	return d.Impact != nil && d.Likelihood != nil && d.Reach != nil
@@ -425,12 +449,15 @@ const (
 // Finding is something wrong in the docs or annotations. A finding about a
 // doc names it as its subject. One found reading files, such
 // as an annotation naming nothing, or frontmatter that isn't valid YAML, has
-// no subject, and says where it is with File and Line instead.
+// no subject, and says where it is with File and Line instead. Target is the
+// doc a defined-elsewhere finding names, by reference, so the rest of the
+// product can settle it.
 type Finding struct {
 	Type         string   `json:"type"`
 	Subject      string   `json:"subject"`
 	Capabilities []string `json:"capabilities"`
 	Message      string   `json:"message"`
+	Target       string   `json:"target,omitempty"`
 	File         string   `json:"file,omitempty"`
 	Line         int      `json:"line,omitempty"`
 }
@@ -442,19 +469,20 @@ const (
 	DuplicateID        = "duplicate-id"
 	BrokenLink         = "broken-link"
 	UnlinkedRule       = "unlinked-rule"
-	InTwoFeatures      = "in-two-features"
-	Contradiction      = "contradiction"
 	InvalidAnnotation  = "invalid-annotation"
 	UnknownOutcome     = "unknown-outcome"
 	SolvesNoProblem    = "solves-no-problem"
 	KeptByNothing      = "kept-by-nothing"
+	DefinedElsewhere   = "defined-elsewhere"
 )
 
 // Advisory reports whether findings of type typ are advisory: shown and
 // counted like any other, but never failing a check, so a project can adopt
-// what they ask for one doc at a time.
+// what they ask for one doc at a time. A defined-elsewhere finding is one
+// this project can't settle alone: a check of the whole product settles it, or
+// makes it an unknown-id.
 func Advisory(typ string) bool {
-	return typ == SolvesNoProblem || typ == KeptByNothing
+	return typ == SolvesNoProblem || typ == KeptByNothing || typ == DefinedElsewhere
 }
 
 // Rubric is the stability rubric: what each stability level expects, as the

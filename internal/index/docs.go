@@ -51,6 +51,7 @@ type frontmatter struct {
 	Question     string      `yaml:"question"`
 	Benefit      *string     `yaml:"benefit"`
 	Drawback     string      `yaml:"drawback"`
+	To           string      `yaml:"to"`
 	// Gaps, Tradeoffs and Decisions are the old embedded form, still read for
 	// old commits: see legacy.
 	Gaps       []gap          `yaml:"gaps"`
@@ -205,7 +206,12 @@ func readDoc(file string, data []byte) (d *doc, isDoc bool, findings []state.Fin
 	switch {
 	case !isDocType(fm.Docqet):
 		return nil, true, append(findings, fileFinding(state.InvalidFrontmatter, file, fm.line["docqet"],
-			fmt.Sprintf("docqet is %q, which isn't a doc type: it's one of area, feature, capability, rule, concept, persona, problem, constraint, initiative, mechanism, component, archetype, gap, tradeoff or decision", fm.Docqet)))
+			fmt.Sprintf("docqet is %q, which isn't a doc type: it's one of area, feature, capability, rule, concept, persona, problem, constraint, initiative, mechanism, component, archetype, gap, tradeoff, decision or contribution", fm.Docqet)))
+	case fm.Docqet == state.TypeContribution:
+		// A contribution has no ID: it's known by what it's to.
+		if msg := contributionTo(fm.To); msg != "" {
+			return nil, true, append(findings, fileFinding(state.InvalidFrontmatter, file, line(fm.line, "to", "docqet"), msg))
+		}
 	case fm.ID == "":
 		return nil, true, append(findings, fileFinding(state.InvalidFrontmatter, file, fm.line["docqet"], "A doc needs an id."))
 	}
@@ -242,6 +248,32 @@ func readDoc(file string, data []byte) (d *doc, isDoc bool, findings []state.Fin
 	fm.Decisions = decisions
 
 	return &doc{file: file, fm: fm, body: trimBody(string(body))}, true, findings
+}
+
+// contributionTo says what's wrong with a contribution's to, if anything: it
+// names one capability, by reference.
+func contributionTo(to string) string {
+	if to == "" {
+		return "A contribution names the capability it's to, with to: capability:<id>."
+	}
+	ref, ok := state.ParseRef(to)
+	if !ok || ref.Key != "" || ref.Domain != "" {
+		return fmt.Sprintf("to is %q, which isn't a reference: a contribution is to capability:<id>.", to)
+	}
+	if ref.Type != state.TypeCapability {
+		return fmt.Sprintf("to names %s: only a capability takes a contribution.", to)
+	}
+	return ""
+}
+
+// line is the line of the first of fields that's written, or 0.
+func line(lines map[string]int, fields ...string) int {
+	for _, f := range fields {
+		if l, ok := lines[f]; ok {
+			return l
+		}
+	}
+	return 0
 }
 
 // fieldLines finds the line each top-level field is on, and each gap's,
@@ -305,6 +337,9 @@ var fieldsOf = map[string][]string{
 	state.TypeGap:        {"docqet", "id", "name", "kind", "on", "affects", "impact", "likelihood", "reach", "description"},
 	state.TypeTradeoff:   {"docqet", "id", "name", "kind", "on", "affects", "description", "benefit", "drawback"},
 	state.TypeDecision:   {"docqet", "id", "name", "kind", "on", "affects", "impact", "likelihood", "reach", "question"},
+	// A contribution says only what it's to: its name, level and links are
+	// the capability's declaration's.
+	state.TypeContribution: {"docqet", "to"},
 }
 
 // embedded is the fields a doc once held its gaps, tradeoffs and decisions
@@ -371,7 +406,7 @@ func isDocType(t string) bool {
 	switch t {
 	case state.TypeArea, state.TypeFeature, state.TypeCapability, state.TypeRule, state.TypeConcept,
 		state.TypePersona, state.TypeProblem, state.TypeConstraint, state.TypeInitiative, state.TypeMechanism, state.TypeComponent, state.TypeArchetype,
-		state.TypeGap, state.TypeTradeoff, state.TypeDecision:
+		state.TypeGap, state.TypeTradeoff, state.TypeDecision, state.TypeContribution:
 		return true
 	}
 	return false

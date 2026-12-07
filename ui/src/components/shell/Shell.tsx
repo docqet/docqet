@@ -219,7 +219,7 @@ function SideNav({ state, at, onGo }: { state: DocqetState; at: Section; onGo: (
               section: "findings",
               label: "Findings",
               icon: <WarningAmberRoundedIcon />,
-              question: "Contradictions and mistakes in the docs, and advice",
+              question: "Mistakes in the docs, such as a doc declared twice, and advice",
             },
           ],
         },

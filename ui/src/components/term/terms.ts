@@ -38,7 +38,7 @@ export type TermId =
   | "stability"
   | "maturity"
   | "rubric"
-  | "contradiction";
+  | "contribution";
 
 export type TermEntry = {
   /** What it's part of, above its name in its popover, such as "Solution space". */
@@ -248,9 +248,10 @@ export const TERMS: Record<TermId, TermEntry> = {
       "What each stability level generally expects, grouped by quality such as usability, reliability and security, so the people depending on a capability and the people building it share the same picture of its level.",
     more: "“A bad release can be undone” is one of Beta's outcomes.",
   },
-  contradiction: {
-    name: "Contradiction",
+  contribution: {
+    name: "Contribution",
     means:
-      "Two projects that should agree and don't, such as describing the same thing differently. Docqet shows it, naming the projects, instead of choosing one.",
+      "What one project of a product says about its part of a capability another project declares: a body and nothing else. Every product doc is declared once, in one project, and the others add to a capability with a contribution rather than declaring it again.",
+    more: "It has no name, description, links or level: those are the capability's. Its part's shortfalls are gaps on the capability, and its annotations are the capability's evidence.",
   },
 };

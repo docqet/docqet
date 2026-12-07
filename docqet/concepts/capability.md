@@ -136,11 +136,12 @@ Something is a capability when:
 - **It's the only thing with a [stability level](stability-level.md).** When
   you need to know whether you can rely on something, you check the
   capability.
-- **It has a level in each project that builds part of it.** A capability
-  built in several projects can be further along in one than another:
-  check-out is GA in Hotel Bookings, where clerks check guests out, and
-  Alpha in Hotel Billing, where settling the bill is still taking shape. Where they differ, its level in
-  short is the lowest, since that's what you can count on everywhere.
+- **It has one level, however many projects build it.** It's declared in
+  one project, with its level, and other projects
+  [contribute](contribution.md) their part. Check-out is GA, as Hotel
+  Bookings declares it. Hotel Billing's part, settling the bill, doesn't
+  meet that yet, so Hotel Billing writes a [gap](gap.md) on check-out
+  rather than a level of its own.
 - **It's in at most one [feature](feature.md)**, which it names. A
   capability in no feature is allowed, and shows on its own.
 - **It's what connects rules, concepts and code to the product.** A capability

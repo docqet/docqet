@@ -133,7 +133,7 @@ that name it, or replaced by the new one.
 A tradeoff is a doc whose `docqet` is `tradeoff`, recommended in
 `docqet/tradeoffs/`. Its frontmatter, in order, is:
 
-- **`docqet`** and **`id`**: its ID, one across the product, as a
+- **`docqet`** and **`id`**: its ID, its project's own, as a
   [gap's](gap.md#how-its-written) is, so its reference is `tradeoff:<id>`.
 - **`name`**: what we chose, in a few words, such as
   `Front desk bookings only`.

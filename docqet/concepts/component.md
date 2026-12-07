@@ -69,6 +69,9 @@ in place of it. A choice that gives something up is a technical
 [tradeoff](tradeoff.md) on it, which the body names rather than saying
 again.
 
+- **`id`** is its project's own: another project of the product can have a
+  component with the same ID, and it's another component, as
+  [product](product.md#technical-docs-are-each-projects-own) says.
 - **`within`**, optional, names the one bigger component it's part of:
   `within: component:server`. A component within itself, through its parts,
   is `invalid-frontmatter`.

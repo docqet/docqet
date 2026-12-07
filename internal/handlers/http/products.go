@@ -60,14 +60,18 @@ func (h *ProductsHandler) RegisterRoutes(r chi.Router) {
 	r.Get("/products/{product}/initiatives/{id}", h.GetInitiative)
 	r.Get("/products/{product}/mechanisms", h.listTechnical(combine.KindMechanism))
 	r.Get("/products/{product}/mechanisms/{id}", h.getTechnical(combine.KindMechanism))
+	r.Get("/products/{product}/mechanisms/{project}/{id}", h.getTechnical(combine.KindMechanism))
 	r.Get("/products/{product}/components", h.listTechnical(combine.KindComponent))
 	r.Get("/products/{product}/components/{id}", h.getTechnical(combine.KindComponent))
+	r.Get("/products/{product}/components/{project}/{id}", h.getTechnical(combine.KindComponent))
 	r.Get("/products/{product}/archetypes", h.ListArchetypes)
 	r.Get("/products/{product}/archetypes/{id}", h.GetArchetype)
 	r.Get("/products/{product}/gaps", h.ListGaps)
 	r.Get("/products/{product}/gaps/{id}", h.GetGap)
+	r.Get("/products/{product}/gaps/{project}/{id}", h.GetGap)
 	r.Get("/products/{product}/tradeoffs", h.ListTradeoffs)
 	r.Get("/products/{product}/tradeoffs/{id}", h.GetTradeoff)
+	r.Get("/products/{product}/tradeoffs/{project}/{id}", h.GetTradeoff)
 	r.Get("/products/{product}/decisions", h.ListDecisions)
 	r.Get("/products/{product}/decisions/{id}", h.GetDecision)
 	r.Get("/products/{product}/findings", h.ListFindings)
@@ -261,7 +265,7 @@ func (h *ProductsHandler) GetGap(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
-	id := chi.URLParam(r, "id")
+	id := scopedID(r)
 	if g := v.Gap(id); g != nil {
 		render.JSON(w, r, newGapResource(v.Product, g, nil))
 		return
@@ -276,7 +280,7 @@ func (h *ProductsHandler) GetTradeoff(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
-	id := chi.URLParam(r, "id")
+	id := scopedID(r)
 	if t := v.Tradeoff(id); t != nil {
 		render.JSON(w, r, newTradeoffResource(v.Product, t))
 		return
@@ -462,6 +466,17 @@ func (h *ProductsHandler) listTechnical(kind string) http.HandlerFunc {
 	}
 }
 
+// scopedID is the ID of the component, mechanism, gap or tradeoff a request
+// names: in a product, <project>/<id>, as its address gives them, since each
+// project's are its own.
+func scopedID(r *http.Request) string {
+	id := chi.URLParam(r, "id")
+	if project := chi.URLParam(r, "project"); project != "" {
+		return project + "/" + id
+	}
+	return id
+}
+
 // getTechnical returns a mechanism or component, by kind.
 // docqet:implements capability:view-mechanisms capability:view-components
 func (h *ProductsHandler) getTechnical(kind string) http.HandlerFunc {
@@ -470,7 +485,7 @@ func (h *ProductsHandler) getTechnical(kind string) http.HandlerFunc {
 		if !ok {
 			return
 		}
-		ref := state.DocRef(kind, chi.URLParam(r, "id"))
+		ref := state.DocRef(kind, scopedID(r))
 		if t := v.Technical(ref); t != nil {
 			render.JSON(w, r, newTechnicalResource(v.Product, t))
 			return

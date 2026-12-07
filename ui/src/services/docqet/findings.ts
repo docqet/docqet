@@ -8,6 +8,8 @@ export type FindingResource = {
   message: string;
   file?: string;
   line?: number;
+  /* The ref it's about, for defined-elsewhere: a product doc this project links to but doesn't declare. */
+  target?: string;
   /* Shown, but never failing a check. */
   advisory: boolean;
 };

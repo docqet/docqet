@@ -7,6 +7,7 @@ description: >-
   keeps its state and checks it again.
 stability: prototype
 within: feature:sharing
+included-in: [initiative:mvp]
 follows:
   - rule:intention-only-from-repository
   - rule:applying-twice-changes-nothing

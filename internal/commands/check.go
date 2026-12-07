@@ -9,6 +9,7 @@ import (
 
 	"github.com/urfave/cli/v3"
 
+	"github.com/docqet/docqet/internal/combine"
 	"github.com/docqet/docqet/internal/git"
 	"github.com/docqet/docqet/internal/index"
 	"github.com/docqet/docqet/internal/state"
@@ -23,14 +24,19 @@ func CheckCommand() *cli.Command {
 		Description: `Indexes the working tree, and reports every finding,
 with its file and line where it has one. It exits 1 when there are any but
 advisory ones, such as a feature that solves no problem yet. The
-server checks every state it's sent with the same check.`,
+server checks every state it's sent with the same check.
+
+With --product, this project's findings are settled against the rest of its
+product, as the server has it: a link to a doc another project declares
+resolves, one no project declares is an unknown-id, and a doc declared in two
+projects is a duplicate-id.`,
 		ArgValidator: maxArgs(0),
 		Flags: withSourceFlags(
 			&cli.BoolFlag{Name: "changed", Usage: "only findings in files changed since the main branch"},
 			&cli.StringFlag{Name: "base", Usage: "with --changed, changed since `REV` instead of origin/HEAD"},
 		),
 		Action: func(ctx context.Context, cmd *cli.Command) error {
-			if err := notBuiltFlags(cmd.IsSet, "remote", "product", "project"); err != nil {
+			if err := notBuiltFlags(cmd.IsSet, "remote", "project"); err != nil {
 				return err
 			}
 			if cmd.IsSet("base") && !cmd.Bool("changed") {
@@ -41,8 +47,15 @@ server checks every state it's sent with the same check.`,
 				return err
 			}
 			findings := ix.state.Findings
+			var others []*state.State
+			if given, _ := product(cmd); given {
+				if others, err = productStates(ctx, cmd, &ix); err != nil {
+					return err
+				}
+				findings = settled(ix.state, others)
+			}
 			if cmd.Bool("changed") {
-				if findings, err = onlyChanged(ctx, ix.root, cmd.String("base"), findings); err != nil {
+				if findings, err = onlyChanged(ctx, ix.root, cmd.String("base"), findings, others); err != nil {
 					return err
 				}
 			}
@@ -97,12 +110,23 @@ func printFindings(cmd *cli.Command, findings []state.Finding) {
 	_, _ = fmt.Fprintf(out, "\n%d %s, %d advisory: advisory findings don't fail the check.\n", len(findings), noun, advisory)
 }
 
+// settled is st's findings settled against the rest of its product, others.
+func settled(st *state.State, others []*state.State) []state.Finding {
+	for _, s := range combine.Settle(append([]*state.State{st}, others...)) {
+		if s.Project.ID == st.Project.ID {
+			return s.Findings
+		}
+	}
+	return st.Findings
+}
+
 // onlyChanged keeps the findings a change since base brought: those in the
 // files it changed, and any other that wasn't there at base, such as an
 // annotation left naming a gap the change removed. base is the main branch,
-// origin/HEAD, when it's "".
+// origin/HEAD, when it's "". With others, the rest of the product, what was
+// there at base is settled against them too, as findings were.
 // docqet:implements capability:check-for-findings
-func onlyChanged(ctx context.Context, root, base string, findings []state.Finding) ([]state.Finding, error) {
+func onlyChanged(ctx context.Context, root, base string, findings []state.Finding, others []*state.State) ([]state.Finding, error) {
 	if base == "" {
 		var err error
 		if base, err = git.DefaultBase(ctx, root); err != nil {
@@ -120,7 +144,11 @@ func onlyChanged(ctx context.Context, root, base string, findings []state.Findin
 	before := map[string]bool{}
 	if fsys, err := git.Tree(ctx, root, mb); err == nil {
 		if st, err := index.Index(fsys); err == nil {
-			for _, p := range st.Findings {
+			found := st.Findings
+			if others != nil {
+				found = settled(st, others)
+			}
+			for _, p := range found {
 				before[findingKey(p)] = true
 			}
 		}

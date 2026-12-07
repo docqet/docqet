@@ -1,55 +1,215 @@
 package combine
 
 import (
+	"slices"
 	"testing"
 
 	"github.com/docqet/docqet/internal/state"
 )
 
-func TestConstraintReferencesContradict(t *testing.T) {
-	url := func(s string) *string { return &s }
-	project := func(id string, references ...state.Reference) *state.State {
-		source := "Tax law"
-		return &state.State{
-			Project: state.Ident{ID: id, Name: id},
-			Product: &state.Ident{ID: "hotel", Name: "Hotel"},
-			Constraints: []state.Constraint{{
-				ID: "invoice-numbers-in-sequence", File: "constraint.md", Name: "Invoice numbers run in sequence",
-				Source: &source, References: references,
-			}},
+// project is a state of one project of the hotel product, or of none when
+// product is false.
+func project(id string, product bool) *state.State {
+	st := &state.State{Project: state.Ident{ID: id, Name: id}}
+	if product {
+		st.Product = &state.Ident{ID: "hotel", Name: "Hotel"}
+	}
+	return st
+}
+
+//go:fix inline
+func capability(id, stability string) state.Capability {
+	return state.Capability{ID: id, File: id + ".md", Name: id, Stability: stability, Evidence: state.Evidence{}}
+}
+
+// docqet:verifies capability:see-each-projects-part
+func TestDeclaredOnce(t *testing.T) {
+	bookings := project("hotel-bookings", true)
+	checkOut := capability("check-out", "ga")
+	checkOut.Feature = new("feature:front-desk")
+	bookings.Capabilities = []state.Capability{checkOut}
+	bookings.Features = []state.Feature{{ID: "front-desk", File: "f.md", Name: "Front desk", Solves: []state.Claim{{Problem: "problem:guests-leave-owing"}}}}
+	bookings.Problems = []state.Problem{{ID: "guests-leave-owing", File: "p.md", Name: "Guests leave owing", Personas: []string{"persona:clerk"}}}
+
+	billing := project("hotel-billing", true)
+	again := capability("check-out", "alpha")
+	again.Name = "Another name"
+	billing.Capabilities = []state.Capability{again}
+	billing.Contributions = []state.Contribution{{File: "contributions/check-out.md", To: "capability:check-out", Body: "The bill is settled."}}
+	billing.Elsewhere = []state.Elsewhere{{Ref: "capability:check-out", Evidence: state.Evidence{
+		Implements: []state.Place{{File: "src/pay.ts", Line: 3, End: 9}},
+	}}}
+
+	// Whatever order they're given in, the first by ID declares it.
+	for _, states := range [][]*state.State{{bookings, billing}, {billing, bookings}} {
+		p := Combine(states)
+		cp := p.Capability("check-out")
+		if cp.Project != "hotel-billing" || cp.Stability != "alpha" || cp.Name != "Another name" {
+			t.Errorf("check-out is %s's, %s, %q: want the first project by ID's declaration", cp.Project, cp.Stability, cp.Name)
+		}
+		if n := len(p.Capabilities); n != 1 {
+			t.Errorf("%d capabilities, want one", n)
 		}
 	}
-	vat := state.Reference{Name: "VAT Directive, Article 226", URL: url("https://eur-lex.europa.eu/eli/dir/2006/112/oj")}
-	tests := []struct {
-		name   string
-		states []*state.State
-		want   bool
-	}{
-		{name: "the same references", states: []*state.State{project("a", vat), project("b", vat)}},
-		{name: "neither with references", states: []*state.State{project("a"), project("b")}},
-		{name: "only one with references", states: []*state.State{project("a", vat), project("b")}, want: true},
-		{name: "the same name, another url", states: []*state.State{
-			project("a", vat), project("b", state.Reference{Name: vat.Name, URL: url("https://example.com")}),
-		}, want: true},
-		{name: "the same name, one with no url", states: []*state.State{
-			project("a", vat), project("b", state.Reference{Name: vat.Name}),
-		}, want: true},
+
+	// Without billing's declaration, its contribution and evidence join
+	// bookings' capability, labelled with the project.
+	billing.Capabilities = nil
+	p := Combine([]*state.State{bookings, billing})
+	cp := p.Capability("check-out")
+	if cp.Stability != "ga" {
+		t.Errorf("stability = %s, want the declaration's, ga", cp.Stability)
 	}
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			p := Combine(tt.states)
-			got := false
-			for _, f := range p.Findings {
-				if f.Type == state.Contradiction && f.Subject == "constraint:invoice-numbers-in-sequence" {
-					got = true
-				}
-			}
-			if got != tt.want {
-				t.Errorf("contradiction = %v, want %v", got, tt.want)
-			}
-			if refs := p.Constraint("invoice-numbers-in-sequence").References; len(refs) != len(tt.states[0].Constraints[0].References) {
-				t.Errorf("references = %v, want the first project's", refs)
-			}
-		})
+	if len(cp.From) != 2 || cp.From[0].Project != "hotel-bookings" || cp.From[1].Project != "hotel-billing" || cp.From[1].Body != "The bill is settled." {
+		t.Errorf("from = %+v, want the declaration, then billing's contribution", cp.From)
+	}
+	if len(cp.Evidence.Implements) != 1 || cp.Evidence.Implements[0].Project != "hotel-billing" {
+		t.Errorf("evidence = %+v, want billing's place, labelled", cp.Evidence.Implements)
+	}
+	if !slices.Equal(cp.Solves, []string{"guests-leave-owing"}) || !slices.Equal(cp.Personas, []string{"clerk"}) {
+		t.Errorf("solves %v for %v, want its feature's problem and its personas", cp.Solves, cp.Personas)
+	}
+}
+
+// docqet:verifies capability:see-each-projects-part
+func TestSolvesAcrossProjects(t *testing.T) {
+	bookings := project("hotel-bookings", true)
+	bookings.Features = []state.Feature{{ID: "front-desk", File: "f.md", Name: "Front desk", Solves: []state.Claim{
+		{Problem: "problem:guests-queue", Through: []string{"capability:check-in"}},
+		{Problem: "problem:guests-leave-owing", Through: []string{"capability:split-bills"}},
+	}}}
+	bookings.Problems = []state.Problem{{ID: "guests-leave-owing", File: "p.md", Name: "Guests leave owing", Personas: []string{"persona:guest"}}}
+	billing := project("hotel-billing", true)
+	split := capability("split-bills", "beta")
+	split.Feature = new("feature:front-desk")
+	billing.Capabilities = []state.Capability{split}
+
+	cp := Combine([]*state.State{bookings, billing}).Capability("split-bills")
+	if !slices.Equal(cp.Solves, []string{"guests-leave-owing"}) || !slices.Equal(cp.Personas, []string{"guest"}) {
+		t.Errorf("split-bills solves %v for %v, want what bookings' feature says it solves through it", cp.Solves, cp.Personas)
+	}
+}
+
+func TestScopedToTheirProject(t *testing.T) {
+	ledger := func() []state.Component {
+		return []state.Component{
+			{ID: "ledger", File: "ledger.md", Name: "Ledger", Within: new("component:server")},
+			{ID: "server", File: "server.md", Name: "Server"},
+		}
+	}
+	a, b := project("a", true), project("b", true)
+	a.Components, b.Components = ledger(), ledger()
+	a.Gaps = []state.Gap{{ID: "slow", File: "gap.md", Name: "Slow", On: []string{"component:ledger"}}}
+	b.Findings = []state.Finding{{Type: state.InvalidFrontmatter, Subject: "component:ledger"}}
+
+	p := Combine([]*state.State{a, b})
+	if len(p.Components) != 4 {
+		t.Fatalf("%d components, want each project's two", len(p.Components))
+	}
+	for _, key := range []string{"a/ledger", "b/ledger"} {
+		c := p.Technical("component:" + key)
+		if c == nil {
+			t.Fatalf("no component:%s", key)
+		}
+		if want := key[:1] + "/server"; c.Within != want {
+			t.Errorf("%s is within %s, want %s", key, c.Within, want)
+		}
+	}
+	if gaps := p.Technical("component:a/ledger").Gaps; !slices.Equal(gaps, []string{"a/slow"}) {
+		t.Errorf("a's ledger has gaps %v, want a/slow", gaps)
+	}
+	if gaps := p.Technical("component:b/ledger").Gaps; len(gaps) != 0 {
+		t.Errorf("b's ledger has gaps %v, want none: a's gap is on a's", gaps)
+	}
+	if g := p.Gap("a/slow"); g == nil || !slices.Equal(g.On, []string{"component:a/ledger"}) {
+		t.Errorf("gap a/slow = %+v, want it on component:a/ledger", g)
+	}
+	if f := p.Findings[0]; f.Subject != "component:b/ledger" {
+		t.Errorf("finding on %s, want component:b/ledger", f.Subject)
+	}
+
+	// A project of no product keeps bare keys.
+	alone := project("alone", false)
+	alone.Components = ledger()
+	if c := Combine([]*state.State{alone}).Technical("component:ledger"); c == nil || c.Within != "server" {
+		t.Errorf("a project of its own has %+v, want component:ledger within server", c)
+	}
+
+	// Narrowing keeps each project's apart.
+	a.Capabilities, b.Capabilities = []state.Capability{capability("x", "beta")}, []state.Capability{capability("y", "beta")}
+	a.Components[0].Capabilities = []string{"capability:x"}
+	b.Components[0].Capabilities = []string{"capability:y"}
+	narrowed := Narrow([]*state.State{a, b}, Scope{Initiative: NoInitiative})
+	for _, st := range narrowed {
+		if len(st.Components) != 2 {
+			t.Errorf("%s keeps %d components, want its ledger and the server it's within", st.Project.ID, len(st.Components))
+		}
+	}
+}
+
+// docqet:verifies capability:contribute-to-a-shared-doc
+func TestSettle(t *testing.T) {
+	bookings := project("hotel-bookings", true)
+	bookings.Features = []state.Feature{{ID: "front-desk", File: "f.md", Name: "Front desk", Solves: []state.Claim{{Problem: "problem:x"}}}}
+	bookings.Rules = []state.Rule{{ID: "closed-bills", File: "r.md", Name: "Closed bills"}}
+	bookings.Constraints = []state.Constraint{{ID: "card-rules", File: "c.md", Name: "Card rules"}}
+	bookings.Personas = []state.Persona{{ID: "clerk", File: "clerk.md", Name: "Clerk"}}
+	bookings.Findings = []state.Finding{
+		{Type: state.UnlinkedRule, Subject: "rule:closed-bills"},
+		{Type: state.KeptByNothing, Subject: "constraint:card-rules"},
+	}
+
+	billing := project("hotel-billing", true)
+	checkOut := capability("check-out", "alpha")
+	checkOut.Feature = new("feature:front-desk")
+	checkOut.Rules = []string{"rule:closed-bills"}
+	checkOut.Constraints = []string{"constraint:card-rules"}
+	billing.Capabilities = []state.Capability{checkOut}
+	billing.Personas = []state.Persona{{ID: "clerk", File: "people/clerk.md", Name: "Clerk"}}
+	billing.Contributions = []state.Contribution{{File: "c.md", To: "capability:nowhere", Body: "Ours."}}
+	billing.Findings = []state.Finding{
+		{Type: state.DefinedElsewhere, Subject: "capability:check-out", Target: "feature:front-desk", Message: "within lists feature:front-desk, which this project doesn't declare: check --product finds it."},
+		{Type: state.DefinedElsewhere, Subject: "capability:check-out", Target: "rule:gone", Message: "follows lists rule:gone, which this project doesn't declare: check --product finds it."},
+		{Type: state.SolvesNoProblem, Subject: "capability:check-out", Message: "Its feature isn't declared here."},
+	}
+
+	settled := Settle([]*state.State{bookings, billing})
+	byType := func(st *state.State) map[string][]state.Finding {
+		out := map[string][]state.Finding{}
+		for _, f := range st.Findings {
+			out[f.Type] = append(out[f.Type], f)
+		}
+		return out
+	}
+	billingFound, bookingsFound := byType(settled[0]), byType(settled[1])
+	if settled[0].Project.ID != "hotel-billing" {
+		t.Fatalf("settled in the order %s, …, want the projects' IDs'", settled[0].Project.ID)
+	}
+
+	if got := billingFound[state.DefinedElsewhere]; len(got) != 0 {
+		t.Errorf("defined-elsewhere left: %+v", got)
+	}
+	unknown := billingFound[state.UnknownID]
+	if len(unknown) != 2 ||
+		unknown[0].Message != "follows lists rule:gone, which no project of the product declares." ||
+		unknown[1].Subject != "capability:nowhere" {
+		t.Errorf("unknown-id = %+v, want rule:gone and the contribution to capability:nowhere", unknown)
+	}
+	if got := billingFound[state.SolvesNoProblem]; len(got) != 0 {
+		t.Errorf("solves-no-problem left: %+v, but bookings' feature relies on it", got)
+	}
+	if got := bookingsFound[state.UnlinkedRule]; len(got) != 0 {
+		t.Errorf("unlinked-rule left: %+v, but billing's capability follows it", got)
+	}
+	if got := bookingsFound[state.KeptByNothing]; len(got) != 0 {
+		t.Errorf("kept-by-nothing left: %+v, but billing's capability keeps to it", got)
+	}
+	for _, found := range []map[string][]state.Finding{billingFound, bookingsFound} {
+		if got := found[state.DuplicateID]; len(got) != 1 || got[0].Subject != "persona:clerk" {
+			t.Errorf("duplicate-id = %+v, want persona:clerk in each project declaring it", got)
+		}
+	}
+	if len(billing.Findings) != 3 {
+		t.Errorf("Settle changed the states it was given")
 	}
 }

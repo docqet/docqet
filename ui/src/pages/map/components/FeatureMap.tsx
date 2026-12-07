@@ -6,7 +6,7 @@ import { GROUP_HEAD, GROUP_PAD, type CanvasGroup, type CanvasItem, type Pos, typ
 import { CapabilityCard } from "./CapabilityCard";
 import { FeatureCard } from "./FeatureCard";
 import { MaturityRing } from "../../../components/maturity/MaturityRing";
-import { ContradictionHint } from "./CapabilityHints";
+import { DuplicateHint } from "./CapabilityHints";
 import { ConceptChips, ConceptIcon } from "../../../components/Concepts";
 import { PersonaCard } from "../../../components/Personas";
 import { ProjectIcon } from "../../../components/shell/ProductPicker";
@@ -20,7 +20,7 @@ import {
   areaGroup,
   capabilityCard,
   conceptsOf,
-  contradictionsOf,
+  duplicatesOf,
   featureCard,
   find,
   isExposed,
@@ -49,21 +49,21 @@ const GAP = 28;
 const ROW_RING = 22;
 
 /*
- * A capability's line on a card: its name, any contradiction, its readiness,
+ * A capability's line on a card: its name, whether it's declared more than once, its readiness,
  * the exposure from its gaps, and its level. `data` is what each of the map's
  * colorings tints its row or card by: its readiness's quarter, its level, and
  * its exposure's band, as View's coloring styles read them. Clicking it opens it
  * in the peek.
  */
 function line(state: DocqetState, c: Capability) {
-  const contradictions = contradictionsOf(state, "capability", c.id).map((p) => p.message);
+  const duplicates = duplicatesOf(state, "capability", c.id).map((p) => p.message);
   const { risk, exposure } = c;
   return {
     name: c.name,
     level: c.stability,
     hint: (
       <>
-        <ContradictionHint messages={contradictions} />
+        <DuplicateHint messages={duplicates} />
         <ReadinessMarks readiness={c.readiness} of={c.name} size={ROW_RING} />
         <span className="shows-risk">
           <RiskScore risk={risk} exposure={exposure} decisions={c.readiness.decisions} of={c.name} size={ROW_RING} inButton />
@@ -98,7 +98,7 @@ const opener = (onOpen: (at: MapPick) => void, pick: MapPick) => (e: MouseEvent<
  * names, levels and maturity, and each feature ends with the concepts its
  * capabilities use, which open in the peek; its steps and the rules are on
  * each one's page. With several projects showing, each card says which
- * define it, and one that projects contradict each other on has a warning.
+ * write it, and one declared more than once has a warning.
  * Each persona has a small card of their own, and so does each doc of the
  * other kinds showing, such as problems. With `filter`, only what it leaves
  * is on the map, of the kinds it covers: the others stay. Clicking a card,
@@ -110,7 +110,7 @@ export function mapItems(state: DocqetState, onOpen: (at: MapPick) => void, show
   const chips = !("concept" in shown);
   const header = (doc: Doc, type: string) => {
     /* A capability's own card says so on its line instead. */
-    const findings = type === "capability" ? [] : contradictionsOf(state, type, doc.id).map((p) => p.message);
+    const findings = type === "capability" ? [] : duplicatesOf(state, type, doc.id).map((p) => p.message);
     const projects = [...new Set(doc.from.map((f) => f.project))];
     const ownProjects = state.projects.length > 1;
     if (!ownProjects && !findings.length) return null;
@@ -122,7 +122,7 @@ export function mapItems(state: DocqetState, onOpen: (at: MapPick) => void, show
             {projects.map((id) => projectName(state, id)).join(" + ")}
           </>
         ) : null}
-        <ContradictionHint messages={findings} />
+        <DuplicateHint messages={findings} />
       </Box>
     );
   };
@@ -294,7 +294,7 @@ function unitArea(state: DocqetState, unit: Unit): string | null {
 
 /*
  * What a unit is in, of a grouping by project or initiative, by ID: the
- * projects that define it, or the initiatives it's part of, a feature
+ * projects that write it, or the initiatives it's part of, a feature
  * through its capabilities, as each initiative says.
  */
 function unitIn(state: DocqetState, unit: Unit, group: "project" | "initiative"): string[] {
@@ -353,7 +353,7 @@ function leafCards(state: DocqetState, id: string): string[] {
 
 /*
  * Each area as a region behind its features' cards, labelled on one line
- * with its name, the projects that define it when several are showing, and
+ * with its name, the projects that write it when several are showing, and
  * its maturity, worked out from its features. Then, when there's any, a
  * region of what's in no area: features that name none, and capabilities in
  * no feature. A region wraps whichever of its cards are on the map, so one
@@ -515,7 +515,7 @@ function productGroups(state: DocqetState, onOpen: (at: MapPick) => void, region
                 {area.name}
               </Box>
               {state.projects.length > 1 ? (
-                /* The projects that define it, when several are showing. */
+                /* The projects that write it, when several are showing. */
                 <Box component="span" sx={[ellipsisSx, { flex: "0 3 auto", fontSize: 12, color: "text.disabled" }]}>
                   {[...new Set(area.from.map((f) => f.project))].map((id) => projectName(state, id)).join(" + ")}
                 </Box>

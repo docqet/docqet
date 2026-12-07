@@ -38,8 +38,9 @@ says of them all:
   functions. Most code has no doc.
 - **No stability level, and no area.** One doc can serve capabilities at
   different levels, and it's written in the code's words.
-- **One across projects by ID.** The same ID in several projects is
-  contributions to one, as for a feature.
+- **Its ID is its project's own.** Another project of the product can have a
+  mechanism with the same ID, and it's another mechanism, as
+  [product](product.md#technical-docs-are-each-projects-own) says.
 
 ## What it applies to
 

@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"io"
 	"os"
 	"path/filepath"
 	"strings"
@@ -26,38 +27,100 @@ type local struct {
 }
 
 // readHere indexes the project the command is run in, from its working tree,
-// and puts it together within initiative, when it isn't "". The reads
-// built so far read this project's files only, so --remote, --product and
-// --project are refused.
+// and puts it together within initiative, when it isn't "": on its own, or,
+// with --product, with the rest of its product as the server has it.
+// --remote and --project aren't built yet, so they're refused.
 func readHere(ctx context.Context, cmd *cli.Command, initiative string) (local, error) {
-	if err := notBuiltFlags(cmd.IsSet, "remote", "product", "project"); err != nil {
+	if err := notBuiltFlags(cmd.IsSet, "remote", "project"); err != nil {
 		return local{}, err
 	}
 	ix, err := indexHere(ctx)
 	if err != nil {
 		return local{}, err
 	}
-	view, err := viewOf(ctx, ix.state, initiative)
+	states := []*state.State{ix.state}
+	if given, _ := product(cmd); given {
+		others, err := productStates(ctx, cmd, &ix)
+		if err != nil {
+			return local{}, err
+		}
+		states = append(states, others...)
+	}
+	view, err := viewOf(ctx, states, initiative)
 	if err != nil {
 		return local{}, err
 	}
 	return local{indexed: ix, view: view}, nil
 }
 
-// viewOf puts one state together on its own, as the read service would.
-func viewOf(ctx context.Context, st *state.State, initiative string) (*services.View, error) {
+// viewOf puts states together, the first being this project's, as the read
+// service would.
+func viewOf(ctx context.Context, states []*state.State, initiative string) (*services.View, error) {
 	reads := services.NewReadService(func(context.Context) ([]*state.State, error) {
-		return []*state.State{st}, nil
+		return states, nil
 	})
+	st := states[0]
 	product := st.Project.ID
 	if st.Product != nil {
 		product = st.Product.ID
 	}
 	view, err := reads.View(ctx, product, services.Scope{Initiative: initiative})
 	if errors.Is(err, services.ErrInvalidScope) {
-		return nil, fmt.Errorf("initiative:%s isn't in this project", initiative)
+		return nil, fmt.Errorf("initiative:%s isn't showing", initiative)
 	}
 	return view, err
+}
+
+// keyIn is ref as the view keys it. In a product, each project's components,
+// mechanisms, gaps and tradeoffs are its own, keyed <project>/<id>, so one
+// written by its ID alone is this project's.
+func (l local) keyIn(ref string) string {
+	if l.state.Product == nil || strings.Contains(ref, "/") {
+		return ref
+	}
+	r, ok := state.ParseRef(ref)
+	if !ok || !state.Scoped(r.Type) || r.Key != "" || r.Domain != "" {
+		return ref
+	}
+	return state.DocRef(r.Type, l.state.Project.ID+"/"+r.ID)
+}
+
+// parseRef parses a reference, one naming a component, mechanism, gap or
+// tradeoff by its key across a product, <type>:<project>/<id>, among them.
+func parseRef(ref string) (state.Ref, bool) {
+	typ, rest, _ := strings.Cut(ref, ":")
+	if project, id, keyed := strings.Cut(rest, "/"); keyed && state.Scoped(typ) && state.IsKebab(project) {
+		r, ok := state.ParseRef(typ + ":" + id)
+		r.ID = project + "/" + r.ID
+		return r, ok
+	}
+	return state.ParseRef(ref)
+}
+
+// writer is w, naming this project's own components, mechanisms, gaps and
+// tradeoffs by their IDs, as its docs and annotations do, rather than by
+// their keys across the product. Another project's keep their keys.
+func (l local) writer(w io.Writer) io.Writer {
+	if l.state.Product == nil {
+		return w
+	}
+	var pairs []string
+	for _, typ := range []string{state.TypeMechanism, state.TypeComponent, state.TypeGap, state.TypeTradeoff} {
+		pairs = append(pairs, typ+":"+l.state.Project.ID+"/", typ+":")
+	}
+	return ownKeys{w: w, r: strings.NewReplacer(pairs...)}
+}
+
+type ownKeys struct {
+	w io.Writer
+	r *strings.Replacer
+}
+
+func (o ownKeys) Write(p []byte) (int, error) {
+	if _, err := o.r.WriteString(o.w, string(p)); err != nil {
+		return 0, err
+	}
+	return len(p), nil
 }
 
 // relToRoot turns a path given on the command line, relative to where it was
@@ -95,20 +158,6 @@ func levelName(level string) string {
 	}
 }
 
-// levelsOf is a capability's level in each project that writes it, such as
-// "Beta", or "Beta in Hotel Bookings" when it's written in several.
-func levelsOf(p *combine.Product, c *combine.Capability) []string {
-	var out []string
-	for _, l := range c.Levels {
-		if len(c.Levels) == 1 {
-			out = append(out, levelName(l.Level))
-			continue
-		}
-		out = append(out, fmt.Sprintf("%s in %s", levelName(l.Level), projectName(p, l.Project)))
-	}
-	return out
-}
-
 // projectName is a project's name, or its ID when it isn't one showing.
 func projectName(p *combine.Product, id string) string {
 	for _, pr := range p.Projects {
@@ -121,18 +170,18 @@ func projectName(p *combine.Product, id string) string {
 
 // gapView is a gap as reads show it, by its reference.
 type gapView struct {
-	ID          string        `json:"id"`
-	Name        string        `json:"name"`
-	Kind        string        `json:"kind"`
-	On          []string      `json:"on"`
-	Impact      string        `json:"impact"`
-	Likelihood  string        `json:"likelihood"`
-	Reach       string        `json:"reach"`
-	Affects     []string      `json:"affects"`
-	Risk        int           `json:"risk"`
-	Verdict     string        `json:"verdict"`
-	Description string        `json:"description,omitempty"`
-	Places      []state.Place `json:"places,omitempty"`
+	ID          string      `json:"id"`
+	Name        string      `json:"name"`
+	Kind        string      `json:"kind"`
+	On          []string    `json:"on"`
+	Impact      string      `json:"impact"`
+	Likelihood  string      `json:"likelihood"`
+	Reach       string      `json:"reach"`
+	Affects     []string    `json:"affects"`
+	Risk        int         `json:"risk"`
+	Verdict     string      `json:"verdict"`
+	Description string      `json:"description,omitempty"`
+	Places      []placeView `json:"places,omitempty"`
 }
 
 func gapViewOf(p *combine.Product, g *combine.Gap) gapView {
@@ -156,15 +205,15 @@ func (g gapView) riskText() string {
 
 // tradeoffView is a tradeoff as reads show it, by its reference.
 type tradeoffView struct {
-	ID          string        `json:"id"`
-	Name        string        `json:"name"`
-	Kind        string        `json:"kind"`
-	On          []string      `json:"on"`
-	Affects     []string      `json:"affects"`
-	Description string        `json:"description,omitempty"`
-	Benefit     *string       `json:"benefit,omitempty"`
-	Drawback    string        `json:"drawback,omitempty"`
-	Places      []state.Place `json:"places,omitempty"`
+	ID          string      `json:"id"`
+	Name        string      `json:"name"`
+	Kind        string      `json:"kind"`
+	On          []string    `json:"on"`
+	Affects     []string    `json:"affects"`
+	Description string      `json:"description,omitempty"`
+	Benefit     *string     `json:"benefit,omitempty"`
+	Drawback    string      `json:"drawback,omitempty"`
+	Places      []placeView `json:"places,omitempty"`
 }
 
 func tradeoffViewOf(t *combine.Tradeoff) tradeoffView {
@@ -174,10 +223,37 @@ func tradeoffViewOf(t *combine.Tradeoff) tradeoffView {
 	}
 }
 
-func placesOf(places []combine.Place) []state.Place {
-	out := make([]state.Place, len(places))
+// placeView is a place as reads show it, with its project when the read
+// shows more than one.
+type placeView struct {
+	Project string `json:"project,omitempty"`
+	state.Place
+}
+
+// placesOf is places as reads show them, each labelled with its project when
+// they're in more than one.
+func placesOf(places []combine.Place) []placeView {
+	return labelled(places, inSeveral(places))
+}
+
+// inSeveral reports whether places are in more than one project's files.
+func inSeveral(places ...[]combine.Place) bool {
+	projects := map[string]bool{}
+	for _, list := range places {
+		for _, p := range list {
+			projects[p.Project] = true
+		}
+	}
+	return len(projects) > 1
+}
+
+func labelled(places []combine.Place, several bool) []placeView {
+	out := make([]placeView, len(places))
 	for i, p := range places {
-		out[i] = p.Place
+		out[i] = placeView{Place: p.Place}
+		if several {
+			out[i].Project = p.Project
+		}
 	}
 	return out
 }

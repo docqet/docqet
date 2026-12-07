@@ -89,11 +89,13 @@ tradeoff   on           capabilities, features and areas, or mechanisms and comp
            affects      an outcome
 decision   on           any of those, and personas, problems and constraints
            affects      an outcome, a gap or a tradeoff
+contribution to         a capability another project of the product declares
 ```
 
 Every link is a reference, `<type>:<id>`, the same in frontmatter as in an
-annotation: `follows: [rule:no-double-booking]`. Every ID names one thing across
-the whole product, rules and concepts included.
+annotation: `follows: [rule:no-double-booking]`. A product doc's ID names one
+thing across the whole product, rules and concepts included. A component's,
+mechanism's, gap's or tradeoff's is its project's own.
 
 To go the other way, such as finding which capabilities follow a rule, use
 `docqet show rule:no-double-booking`: it lists the docs that link to it and
@@ -101,10 +103,25 @@ the code that points at it.
 
 ## Several projects
 
-Projects in the same product, named in `docqet.yaml`, contribute to one
-picture of the product. Any doc with the same ID in two projects is one
-thing: its name and description must match, its links are combined, and a
-capability's level is per project. Before creating one, check whether another project in the
-product already has it, with `docqet list <type> --product`. Reuse its ID,
-name and description rather than writing a second. `docqet check --product`
-reports where two projects disagree.
+Projects in the same product, named in `docqet.yaml`, add up to one picture
+of the product. Each product doc is declared in exactly one of them, and the
+others never declare it again:
+
+- **Before creating a product doc**, check whether another project already
+  declares it, with `docqet list <type> --product`. If one does, link to its
+  ID. A second declaration is a `duplicate-id` that fails
+  `docqet check --product` in both projects.
+- **To say this project's part of another project's capability**, write a
+  contribution, in `docqet/contributions/`: `docqet: contribution`,
+  `to: capability:<id>`, and a body saying the part, with no ID, name,
+  description, links or level. One per capability.
+- **Annotate the code** with the capability, rule or constraint it builds,
+  whichever project declares it.
+- **Where this project's part falls short of the capability's level**, write a
+  gap on the capability here, never a level of its own. A link the
+  capability needs, such as a rule your part follows, is a change to the
+  project that declares it: tell the user.
+- Links and annotations naming docs declared elsewhere are advisory
+  `defined-elsewhere` findings. `docqet check --product` reads the other
+  projects from the server and settles them, failing on any no project
+  declares.

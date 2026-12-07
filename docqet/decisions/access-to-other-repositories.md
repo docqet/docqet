@@ -7,7 +7,6 @@ on:
   - problem:shared-intent-copied-per-repository
   - capability:contribute-to-a-shared-doc
 affects:
-  - gap:links-into-other-projects
   - gap:reads-only-this-project
 question: >-
   Can someone working in one of a product's repositories, a person or an

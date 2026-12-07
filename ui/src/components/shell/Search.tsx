@@ -71,7 +71,7 @@ type Entry = {
   /* A capability's level, or null for a draft. */
   level?: Level | null;
   target: Selection;
-  /* The projects that define it, named, when several are showing. */
+  /* The projects that write it, named, when several are showing. */
   from?: string;
 };
 
@@ -116,7 +116,7 @@ function appliesTo(state: DocqetState, rule: Rule): string {
  * How each result shows, and what choosing it does, by `<kind>:<id>`. The
  * server finds them; this only says what each is in. The product's projects
  * show when it has several. With several projects showing, everything else
- * says which projects define it.
+ * says which projects write it.
  */
 function index(state: DocqetState, all: Project[]): Entry[] {
   const several = state.projects.length > 1;

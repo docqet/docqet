@@ -3,12 +3,11 @@ docqet: capability
 id: view-findings
 name: View findings
 description: >-
-  Everyone sees what's wrong in a product's docs, grouped by kind, with where
-  its projects contradict each other first.
+  Everyone sees what's wrong in a product's docs, grouped by kind, with docs
+  two of its projects declare first.
 stability: prototype
 within: feature:findings
 included-in: [initiative:mvp]
-follows:
-  - rule:contradictions-shown
-uses: [concept:finding, concept:contradiction]
+follows: [rule:declared-once]
+uses: [concept:finding]
 ---

@@ -30,7 +30,7 @@ export function StabilitySpreadDetails({ levels, of }: { levels: CapabilityLevel
         ))}
       </Box>
       <Box sx={{ mt: 1, color: "text.secondary", fontSize: "0.92em" }}>
-        How many capabilities are at each level, counted once each at their level in short. Maturity is worked out from it; drafts don&rsquo;t count there.
+        How many capabilities are at each level, counted once each, at their level. Maturity is worked out from it; drafts don&rsquo;t count there.
       </Box>
     </DetailsCard>
   );

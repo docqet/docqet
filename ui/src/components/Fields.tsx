@@ -9,7 +9,7 @@ import { ImpactBadge } from "./risk/ImpactBadge";
 import { STABILITY } from "./stability/stability";
 import { OnLinks, onShown } from "./SubjectLink";
 import { docHref } from "../routes";
-import { affectedBy, conceptLinked, type Affected, type Contribution, type Decision, type Doc, type DocqetState, type Tradeoff } from "../state";
+import { affectedBy, conceptLinked, type Affected, type Decision, type Doc, type DocqetState, type Tradeoff, type Written } from "../state";
 
 /*
  * What a doc says, as the spec splits it: its frontmatter fields, which have a
@@ -35,7 +35,7 @@ export const tagSx: SystemStyleObject<Theme> = {
 const nameSx: SystemStyleObject<Theme> = { fontWeight: 650, color: "text.primary", overflowWrap: "anywhere" };
 
 /* A text value from frontmatter, as Markdown, with links resolved from the doc it's in, with no space around it. */
-export function Text({ from, text, go }: { from: Contribution; text: string; go: Go }) {
+export function Text({ from, text, go }: { from: Written; text: string; go: Go }) {
   return <Markdown text={text} from={from} go={go} sx={{ mt: 0 }} />;
 }
 
@@ -216,11 +216,11 @@ export function DecisionLines({ state, decisions, here }: { state: DocqetState; 
 export type Facet = { label: string; node: ReactNode; wide?: boolean };
 
 /*
- * The fields a contribution has, by its type, labelled, in the spec's order:
+ * The fields a declaration has, by its type, labelled, in the spec's order:
  * part of what it is, so they show with its name and description, never with its
  * body.
  */
-export function facets(kind: string, f: Contribution, go: Go): Facet[] {
+export function facets(kind: string, f: Written, go: Go): Facet[] {
   const out: Facet[] = [];
   const text = (label: string, value: string | null | undefined, wide = false) => {
     if (value?.trim()) out.push({ label, node: <Text from={f} text={value} go={go} />, wide });

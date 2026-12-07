@@ -70,6 +70,33 @@ func (c *Client) ApplyCommit(ctx context.Context, project, sha string, a state.A
 	return status == http.StatusCreated, err
 }
 
+// ProductProject is one of a product's projects, as the server last applied
+// it.
+type ProductProject struct {
+	ID        string `json:"id"`
+	Name      string `json:"name"`
+	Commit    string `json:"commit"`
+	IndexedAt string `json:"indexedAt"`
+}
+
+// ListProductProjects returns a product's projects, or ErrNotFound when the
+// server has none of them.
+func (c *Client) ListProductProjects(ctx context.Context, product string) ([]ProductProject, error) {
+	var projects []ProductProject
+	_, err := c.do(ctx, http.MethodGet, "/products/"+url.PathEscape(product)+"/projects?size=500", nil, &projects)
+	return projects, err
+}
+
+// GetState returns a project's state as of its latest applied commit, or
+// ErrNotFound when nothing's been applied for it.
+func (c *Client) GetState(ctx context.Context, project string) (*state.State, error) {
+	var st state.State
+	if _, err := c.do(ctx, http.MethodGet, "/projects/"+url.PathEscape(project)+"/state", nil, &st); err != nil {
+		return nil, err
+	}
+	return &st, nil
+}
+
 // do sends a request with body as JSON, and decodes a successful response
 // into out. An error response becomes an error with the server's message.
 func (c *Client) do(ctx context.Context, method, path string, body, out any) (int, error) {

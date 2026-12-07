@@ -1,5 +1,5 @@
 {
-  "docqet": "0.10",
+  "docqet": "0.11",
   "project": {
     "id": "hotel-billing",
     "name": "Hotel Billing"
@@ -11,24 +11,24 @@
   "commit": "9b31d07",
   "indexedAt": "2026-11-18T16:20:00Z",
   "summary": {
-    "areas": 3,
-    "features": 5,
-    "personas": 5,
-    "problems": 9,
+    "areas": 2,
+    "features": 4,
+    "personas": 3,
+    "problems": 6,
     "constraints": 5,
     "initiatives": 0,
     "capabilities": {
       "draft": 1,
       "prototype": 1,
-      "alpha": 6,
+      "alpha": 5,
       "beta": 3,
       "ga": 2
     },
     "rules": 14,
-    "gaps": 4,
-    "findings": 0,
+    "gaps": 5,
+    "findings": 10,
     "tradeoffs": 4,
-    "decisions": 8,
+    "decisions": 7,
     "mechanisms": 0,
     "components": 2,
     "archetypes": 0
@@ -58,20 +58,6 @@
       ],
       "tradeoffs": [],
       "decisions": [],
-      "body": ""
-    },
-    {
-      "id": "guest-stays",
-      "file": "docqet/areas/guest-stays.md",
-      "name": "Guest stays",
-      "description": "Looking after guests from their booking to their check-out.",
-      "features": [
-        "feature:front-desk"
-      ],
-      "tradeoffs": [],
-      "decisions": [
-        "early-arrivals"
-      ],
       "body": ""
     }
   ],
@@ -150,36 +136,6 @@
       "tradeoffs": [],
       "decisions": [],
       "body": ""
-    },
-    {
-      "id": "front-desk",
-      "file": "docqet/features/front-desk.md",
-      "name": "Front desk",
-      "description": "Welcoming guests when they arrive and settling up when they leave.",
-      "area": "area:guest-stays",
-      "solves": [
-        {
-          "problem": "problem:guests-queue-at-the-desk",
-          "how": null,
-          "through": []
-        },
-        {
-          "problem": "problem:guests-leave-owing",
-          "how": null,
-          "through": []
-        },
-        {
-          "problem": "problem:settling-up-holds-guests-up",
-          "how": null,
-          "through": []
-        }
-      ],
-      "capabilities": [
-        "capability:check-out"
-      ],
-      "tradeoffs": [],
-      "decisions": [],
-      "body": "The billing service's part of the front desk is settling the bill at\ncheck-out. Checking guests in and out is the booking app's."
     },
     {
       "id": "guest-bills",
@@ -286,38 +242,6 @@
       "body": "## Needs\n\n- To get each day's takings into the accounting software without typing them in.\n- To invoice every company once a month, and see what each one owes.\n- To keep companies within the credit the hotel allows them.\n\n## Knows\n\nBookkeeping, and the hotel's accounting software, well. Less about how the front\ndesk works.\n\n## Context\n\nPart time, two or three days a week, at a desk in the back office. Month end is\ntheir busiest time.\n\n## Expects\n\nDays that are closed and stay closed, invoice numbers that run in order, and an\nexport their accounting software takes as it is.\n\n## Cares about\n\nBooks that balance. A day that changes after they've exported it means finding\nthe difference by hand."
     },
     {
-      "id": "front-desk-clerk",
-      "file": "docqet/personas/front-desk-clerk.md",
-      "name": "Maria",
-      "role": "Front desk",
-      "title": "Front desk clerk",
-      "description": "Runs the front desk: takes bookings, and checks guests in and out.",
-      "image": "https://randomuser.me/api/portraits/women/68.jpg",
-      "problems": [
-        "problem:guests-billed-more-than-they-owe",
-        "problem:guests-leave-owing",
-        "problem:guests-queue-at-the-desk"
-      ],
-      "capabilities": [
-        "capability:check-out",
-        "capability:city-tax",
-        "capability:direct-billing",
-        "capability:extra-charges",
-        "capability:pay-by-link",
-        "capability:refunds",
-        "capability:split-bills"
-      ],
-      "features": [
-        "feature:front-desk",
-        "feature:guest-bills",
-        "feature:payments",
-        "feature:company-accounts"
-      ],
-      "initiatives": [],
-      "decisions": [],
-      "body": "## Needs\n\n- To see everything a guest owes on one bill, so check-out is a single payment.\n- To put extras on a bill the moment they happen, so nothing is forgotten.\n- To let company guests leave without paying, knowing their company will be\n  invoiced.\n\n## Knows\n\nWhat every extra costs, and which guests' companies pay for their stays. Not an\naccountant: they think in bills, not ledgers.\n\n## Context\n\nAt the desk, with the guest in front of them and often a queue behind. Check-out\nmornings are the busiest part of their day.\n\n## Expects\n\nA bill that reads like a receipt: each night, each extra, then the total.\nPayments by card at the desk.\n\n## Cares about\n\nA bill the guest doesn't argue with. A charge they can't explain, or one they\ncan't take off when it was a mistake, makes for a hard conversation."
-    },
-    {
       "id": "guest",
       "file": "docqet/personas/guest.md",
       "name": "Sam",
@@ -330,7 +254,6 @@
         "problem:settling-up-holds-guests-up"
       ],
       "capabilities": [
-        "capability:check-out",
         "capability:city-tax",
         "capability:direct-billing",
         "capability:extra-charges",
@@ -339,45 +262,13 @@
         "capability:split-bills"
       ],
       "features": [
-        "feature:front-desk",
         "feature:guest-bills",
-        "feature:payments",
-        "feature:company-accounts"
-      ],
-      "initiatives": [],
-      "decisions": [],
-      "body": "## Needs\n\n- To pay without queueing at the desk on the way out.\n- To leave without paying when their company is paying for the stay.\n- A bill they can understand, with nothing on it they didn't have.\n\n## Knows\n\nNothing about the hotel's systems. Pays for things online and by card all the\ntime.\n\n## Context\n\nOn their phone, often in a hurry: packing, catching a train, or already home.\n\n## Expects\n\nPaying by link to work like any other online payment, in a minute or two.\n\n## Cares about\n\nNot being charged twice, and not being chased for something they've paid."
-    },
-    {
-      "id": "manager",
-      "file": "docqet/personas/manager.md",
-      "name": "David",
-      "role": "Manager",
-      "title": "Hotel manager",
-      "description": "Runs the hotel, and answers for its takings to the owners.",
-      "image": "https://randomuser.me/api/portraits/men/52.jpg",
-      "problems": [
-        "problem:guests-leave-owing",
-        "problem:late-cancellations-leave-rooms-empty",
-        "problem:takings-late-and-moving"
-      ],
-      "capabilities": [
-        "capability:check-out",
-        "capability:city-tax",
-        "capability:daily-takings",
-        "capability:deposits",
-        "capability:extra-charges",
-        "capability:night-audit"
-      ],
-      "features": [
-        "feature:front-desk",
-        "feature:guest-bills",
-        "feature:closing-the-day",
+        "feature:company-accounts",
         "feature:payments"
       ],
       "initiatives": [],
       "decisions": [],
-      "body": "## Needs\n\n- To see each day's takings, final and broken down, without waiting for the\n  bookkeeper.\n- To be sure every night, every extra and the city's tax are charged, so the\n  hotel isn't out of pocket.\n- To be covered when a guest who booked never arrives.\n\n## Knows\n\nThe hotel's numbers: occupancy, the average rate, last year's takings. Not the\ndetails of how the books are kept.\n\n## Context\n\nLooks at the numbers first thing each morning, on a laptop or their phone.\n\n## Expects\n\nTotals for rooms, food and drink, and tax, the way the owners ask for them.\n\n## Cares about\n\nNumbers that don't change once a day is closed. If yesterday's takings move,\nthey stop trusting all of them."
+      "body": "## Needs\n\n- To pay without queueing at the desk on the way out.\n- To leave without paying when their company is paying for the stay.\n- A bill they can understand, with nothing on it they didn't have.\n\n## Knows\n\nNothing about the hotel's systems. Pays for things online and by card all the\ntime.\n\n## Context\n\nOn their phone, often in a hurry: packing, catching a train, or already home.\n\n## Expects\n\nPaying by link to work like any other online payment, in a minute or two.\n\n## Cares about\n\nNot being charged twice, and not being chased for something they've paid."
     },
     {
       "id": "night-auditor",
@@ -456,58 +347,6 @@
       "body": "At the desk, the guest is reading a bill with something on it they didn't\nhave, or that they've already paid.\n\nA hard conversation with a guest who no longer trusts the bill. A guest\ncharged twice is out of pocket until it's put right."
     },
     {
-      "id": "guests-leave-owing",
-      "file": "docqet/problems/guests-leave-owing.md",
-      "name": "Guests leave without paying for everything they had",
-      "description": "An extra gets forgotten in a busy shift, a night or the city's tax doesn't get charged, or a guest leaves before settling up. Once they've gone, the money has gone with them.",
-      "personas": [
-        "persona:front-desk-clerk",
-        "persona:manager"
-      ],
-      "subjectTo": [
-        "constraint:card-scheme-security-rules"
-      ],
-      "capabilities": [
-        "capability:check-out",
-        "capability:city-tax",
-        "capability:extra-charges"
-      ],
-      "decisions": [],
-      "body": "Lost takings. The hotel owes the city's tax for every guest night whether or\nnot it charged the guest, so tax it didn't charge comes out of the hotel's own\npocket."
-    },
-    {
-      "id": "guests-queue-at-the-desk",
-      "file": "docqet/problems/guests-queue-at-the-desk.md",
-      "name": "Guests queue at the desk",
-      "description": "At arrivals, and on check-out mornings, the busiest part of my day, I have a guest in front of me, a queue behind them and the phone ringing.",
-      "personas": [
-        "persona:front-desk-clerk"
-      ],
-      "subjectTo": [],
-      "capabilities": [
-        "capability:check-out",
-        "capability:direct-billing",
-        "capability:pay-by-link"
-      ],
-      "decisions": [],
-      "body": "Every arrival and every departure takes as long as it takes me to find the\nstay, the room and what's owed, and anything I start may be finished minutes\nlater.\n\nGuests spend their first and last minutes at the hotel waiting. A rushed clerk\nmakes mistakes (assumed)."
-    },
-    {
-      "id": "late-cancellations-leave-rooms-empty",
-      "file": "docqet/problems/late-cancellations-leave-rooms-empty.md",
-      "name": "Rooms held for guests who don't come earn nothing",
-      "description": "A guest cancels a day or two before arriving, or never turns up. Their room was held for them, and at such short notice it usually can't be sold again.",
-      "personas": [
-        "persona:manager"
-      ],
-      "subjectTo": [],
-      "capabilities": [
-        "capability:deposits"
-      ],
-      "decisions": [],
-      "body": "That night's takings for the room are lost."
-    },
-    {
       "id": "settling-up-holds-guests-up",
       "file": "docqet/problems/settling-up-holds-guests-up.md",
       "name": "Settling up holds guests up as they leave",
@@ -517,7 +356,6 @@
       ],
       "subjectTo": [],
       "capabilities": [
-        "capability:check-out",
         "capability:direct-billing",
         "capability:pay-by-link"
       ],
@@ -573,9 +411,7 @@
         }
       ],
       "why": "The card schemes protect cardholders by auditing whoever keeps their numbers.",
-      "problems": [
-        "problem:guests-leave-owing"
-      ],
+      "problems": [],
       "capabilities": [],
       "rules": [
         "rule:card-numbers-are-never-kept"
@@ -731,43 +567,6 @@
       "body": ""
     },
     {
-      "id": "check-out",
-      "file": "docqet/capabilities/check-out.md",
-      "name": "Check a guest out",
-      "description": "Guests settle their bill as they leave, so nothing is left owing once they've gone.",
-      "stability": "alpha",
-      "feature": "feature:front-desk",
-      "solves": [
-        "problem:guests-queue-at-the-desk",
-        "problem:guests-leave-owing",
-        "problem:settling-up-holds-guests-up"
-      ],
-      "personas": [
-        "persona:front-desk-clerk",
-        "persona:manager",
-        "persona:guest"
-      ],
-      "initiatives": [],
-      "rules": [
-        "rule:closed-bills-dont-change"
-      ],
-      "constraints": [],
-      "concepts": [
-        "concept:bill",
-        "concept:billed-stay"
-      ],
-      "gaps": [],
-      "tradeoffs": [],
-      "decisions": [
-        "emailed-or-printed"
-      ],
-      "evidence": {
-        "implements": [],
-        "verifies": []
-      },
-      "body": "## Includes\n\n- Clerks see a departing guest's bill, with every night and charge on it.\n- Clerks take payment for the balance, and close the bill."
-    },
-    {
       "id": "city-tax",
       "file": "docqet/capabilities/city-tax.md",
       "name": "Charge city tax",
@@ -780,8 +579,7 @@
       ],
       "personas": [
         "persona:front-desk-clerk",
-        "persona:guest",
-        "persona:manager"
+        "persona:guest"
       ],
       "initiatives": [],
       "rules": [
@@ -876,9 +674,7 @@
       "solves": [
         "problem:late-cancellations-leave-rooms-empty"
       ],
-      "personas": [
-        "persona:manager"
-      ],
+      "personas": [],
       "initiatives": [],
       "rules": [
         "rule:deposit-is-the-first-night",
@@ -921,13 +717,12 @@
       "stability": "alpha",
       "feature": "feature:company-accounts",
       "solves": [
+        "problem:company-debts-go-unwatched",
         "problem:settling-up-holds-guests-up",
-        "problem:guests-queue-at-the-desk",
-        "problem:company-debts-go-unwatched"
+        "problem:guests-queue-at-the-desk"
       ],
       "personas": [
         "persona:bookkeeper",
-        "persona:front-desk-clerk",
         "persona:guest"
       ],
       "initiatives": [],
@@ -964,8 +759,7 @@
       ],
       "personas": [
         "persona:front-desk-clerk",
-        "persona:guest",
-        "persona:manager"
+        "persona:guest"
       ],
       "initiatives": [],
       "rules": [
@@ -1026,8 +820,8 @@
       "stability": "ga",
       "feature": "feature:closing-the-day",
       "solves": [
-        "problem:closing-the-day-takes-the-night",
-        "problem:takings-late-and-moving"
+        "problem:takings-late-and-moving",
+        "problem:closing-the-day-takes-the-night"
       ],
       "personas": [
         "persona:night-auditor",
@@ -1066,7 +860,6 @@
         "problem:guests-queue-at-the-desk"
       ],
       "personas": [
-        "persona:front-desk-clerk",
         "persona:guest"
       ],
       "initiatives": [],
@@ -1207,7 +1000,6 @@
       "file": "docqet/rules/bills/closed-bills-dont-change.md",
       "name": "A closed bill can't change",
       "capabilities": [
-        "capability:check-out",
         "capability:extra-charges",
         "capability:pay-by-link"
       ],
@@ -1593,7 +1385,6 @@
       "name": "Bill",
       "description": "Everything a guest owes for one stay, and everything they've paid towards it.",
       "capabilities": [
-        "capability:check-out",
         "capability:city-tax",
         "capability:deposits",
         "capability:direct-billing",
@@ -1626,9 +1417,7 @@
       "file": "docqet/concepts/billed-stay.md",
       "name": "Billed stay",
       "description": "What a guest is charged for a stay: its nights, at the rate agreed when it was booked.",
-      "capabilities": [
-        "capability:check-out"
-      ],
+      "capabilities": [],
       "rules": [],
       "confusedWith": [
         {
@@ -1885,6 +1674,22 @@
         }
       ],
       "body": ""
+    },
+    {
+      "id": "one-payment-per-bill",
+      "file": "docqet/gaps/one-payment-per-bill.md",
+      "name": "A bill is settled in one payment",
+      "description": "Clerks take a bill's balance in a single payment, so a guest can't pay part by card and the rest in cash.",
+      "kind": "product",
+      "on": [
+        "capability:check-out"
+      ],
+      "affects": [],
+      "impact": "inconvenient",
+      "likelihood": "expected",
+      "reach": "few",
+      "places": [],
+      "body": "Check-out is GA, and the billing service's part of it isn't there yet: a guest\nwho wants to pay two ways is checked out with the balance on one card, and the\nclerk refunds and takes the rest by hand."
     }
   ],
   "tradeoffs": [
@@ -1989,21 +1794,6 @@
       "body": ""
     },
     {
-      "id": "early-arrivals",
-      "file": "docqet/decisions/early-arrivals.md",
-      "name": "Early arrivals",
-      "kind": "product",
-      "on": [
-        "area:guest-stays"
-      ],
-      "question": "When a guest arrives before the room's usual check-in time, does their stay start that day, or is the night before part of it?",
-      "affects": [],
-      "impact": null,
-      "likelihood": null,
-      "reach": null,
-      "body": ""
-    },
-    {
       "id": "emailed-or-printed",
       "file": "docqet/decisions/emailed-or-printed.md",
       "name": "Emailed or printed",
@@ -2081,7 +1871,122 @@
       "body": ""
     }
   ],
-  "findings": [],
+  "contributions": [
+    {
+      "file": "docqet/contributions/check-out.md",
+      "to": "capability:check-out",
+      "body": "The billing service settles the guest's bill as they leave, so nothing is left\nowing once they've gone.\n\n## Includes\n\n- Clerks see a departing guest's bill, with every night and charge on it.\n- Clerks take payment for the balance, and close the bill."
+    }
+  ],
+  "elsewhere": [
+    {
+      "ref": "capability:check-out",
+      "evidence": {
+        "implements": [
+          {
+            "file": "src/payments/deposit.ts",
+            "line": 9,
+            "end": 11
+          }
+        ],
+        "verifies": [
+          {
+            "file": "e2e/check-out.spec.ts",
+            "line": 10,
+            "end": 14
+          }
+        ]
+      }
+    }
+  ],
+  "findings": [
+    {
+      "type": "defined-elsewhere",
+      "subject": "feature:company-accounts",
+      "capabilities": [],
+      "message": "solves lists problem:guests-queue-at-the-desk, which this project doesn't declare: check --product finds it in another project of the product.",
+      "target": "problem:guests-queue-at-the-desk",
+      "file": "docqet/features/company-accounts.md"
+    },
+    {
+      "type": "defined-elsewhere",
+      "subject": "feature:guest-bills",
+      "capabilities": [],
+      "message": "solves lists problem:guests-leave-owing, which this project doesn't declare: check --product finds it in another project of the product.",
+      "target": "problem:guests-leave-owing",
+      "file": "docqet/features/guest-bills.md"
+    },
+    {
+      "type": "defined-elsewhere",
+      "subject": "feature:payments",
+      "capabilities": [],
+      "message": "solves lists problem:late-cancellations-leave-rooms-empty, which this project doesn't declare: check --product finds it in another project of the product.",
+      "target": "problem:late-cancellations-leave-rooms-empty",
+      "file": "docqet/features/payments.md"
+    },
+    {
+      "type": "defined-elsewhere",
+      "subject": "feature:payments",
+      "capabilities": [],
+      "message": "solves lists problem:guests-queue-at-the-desk, which this project doesn't declare: check --product finds it in another project of the product.",
+      "target": "problem:guests-queue-at-the-desk",
+      "file": "docqet/features/payments.md"
+    },
+    {
+      "type": "defined-elsewhere",
+      "subject": "problem:guests-billed-more-than-they-owe",
+      "capabilities": [],
+      "message": "felt-by lists persona:front-desk-clerk, which this project doesn't declare: check --product finds it in another project of the product.",
+      "target": "persona:front-desk-clerk",
+      "file": "docqet/problems/guests-billed-more-than-they-owe.md"
+    },
+    {
+      "type": "defined-elsewhere",
+      "subject": "problem:takings-late-and-moving",
+      "capabilities": [],
+      "message": "felt-by lists persona:manager, which this project doesn't declare: check --product finds it in another project of the product.",
+      "target": "persona:manager",
+      "file": "docqet/problems/takings-late-and-moving.md"
+    },
+    {
+      "type": "defined-elsewhere",
+      "subject": "component:ledger",
+      "capabilities": [],
+      "message": "serves lists capability:check-out, which this project doesn't declare: check --product finds it in another project of the product.",
+      "target": "capability:check-out",
+      "file": "docqet/components/ledger.md"
+    },
+    {
+      "type": "defined-elsewhere",
+      "subject": "gap:one-payment-per-bill",
+      "capabilities": [
+        "capability:check-out"
+      ],
+      "message": "on lists capability:check-out, which this project doesn't declare: check --product finds it in another project of the product.",
+      "target": "capability:check-out",
+      "file": "docqet/gaps/one-payment-per-bill.md"
+    },
+    {
+      "type": "defined-elsewhere",
+      "subject": "decision:emailed-or-printed",
+      "capabilities": [
+        "capability:check-out"
+      ],
+      "message": "on lists capability:check-out, which this project doesn't declare: check --product finds it in another project of the product.",
+      "target": "capability:check-out",
+      "file": "docqet/decisions/emailed-or-printed.md"
+    },
+    {
+      "type": "defined-elsewhere",
+      "subject": "capability:check-out",
+      "capabilities": [
+        "capability:check-out"
+      ],
+      "message": "Annotations name capability:check-out, which this project doesn't declare: check --product finds it in another project of the product.",
+      "target": "capability:check-out",
+      "file": "src/payments/deposit.ts"
+    }
+  ],
   "rubric": {
     "kinds": [
       {

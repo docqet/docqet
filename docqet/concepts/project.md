@@ -44,14 +44,14 @@ repositories, or two folders in one.
   [annotation](annotation.md), except what's in a folder inside it with a
   `docqet.yaml` of its own, which is another project's, and what its
   [`.docqetignore`](#ignoring-files) leaves out.
-- **It writes one doc of each type with a given ID**, and contributes what it
-  knows to the overall view. No project owns an [area](area.md), a feature or
-  a capability. Docqet puts every project's contributions together by ID.
-  Hotel Bookings has features in Guest stays and Property, and Hotel Billing
-  in Guest stays, Billing and Finance. Both say something about check-out:
-  bookings that clerks check guests out, billing that the guest's bill is
-  settled as they go. Where they disagree, that's a
-  [contradiction](contradiction.md).
+- **It declares some of its product's docs, and links to the rest.** Each
+  product doc is declared in one project, and the others link to it by ID
+  without declaring it again. Hotel Bookings declares Guest stays and Front
+  desk, and Hotel Billing has features in Guest stays, Billing and Finance.
+  Both build check-out: Hotel Bookings declares it, and Hotel Billing writes
+  a [contribution](contribution.md) saying its part, settling the bill.
+  Its components, mechanisms, gaps and tradeoffs are its own, as
+  [product](product.md#technical-docs-are-each-projects-own) says.
 - **Moving docs between projects changes no product doc.** Giving a service a
   `docqet.yaml` of its own, or moving it to a repository of its own, makes a
   new project, but it creates, removes or renames no area, feature or

@@ -57,9 +57,9 @@ capability's ID is its name:
 
 ## What's worked out
 
-Readers put a [product's](../concepts/product.md) projects together by ID, and
-show any [contradiction](../concepts/contradiction.md) between them instead of
-choosing one. From the result they work out two chains, each step building
+Readers put a [product's](../concepts/product.md) projects together: each doc
+as the project that declares it wrote it, with what the others
+[contribute](../concepts/contribution.md). From the result they work out two chains, each step building
 on the one before it.
 
 **Stability: what each capability claims, and whether it holds.**

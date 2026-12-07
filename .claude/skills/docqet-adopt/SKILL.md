@@ -88,8 +88,11 @@ conversation, and what's unconfirmed when it ends is lost.
 - Run `docqet status` and `docqet list <kind>` for the kinds the scope could
   touch. Anything already declared is reused, never written a second time,
   and never re-proposed unless the code contradicts it, which is a question.
-- In a product of several projects, check `--product` before proposing a
-  persona, problem, concept or rule another project may already have.
+- In a product of several projects, check `--product` before proposing any
+  product doc another project may already declare, and propose only what no
+  other project declares. For a capability another project declares that
+  this one builds part of, propose a contribution, and a gap where its part
+  falls short of the capability's level, rather than a second declaration.
 - Read the README, and any docs, decision records, wiki exports or issue
   templates in the repository. Note what they say about who it's for and why.
   If the project keeps intention somewhere outside the repository, ask the

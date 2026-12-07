@@ -125,5 +125,8 @@ func placedIn(st *state.State) map[string]bool {
 	for _, t := range st.Tradeoffs {
 		add(t.Places)
 	}
+	for _, e := range st.Elsewhere {
+		evidence(e.Evidence)
+	}
 	return files
 }

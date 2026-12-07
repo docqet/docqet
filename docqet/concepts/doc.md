@@ -112,7 +112,8 @@ uses: [concept:booking]
 ## IDs
 
 Every doc starts its frontmatter by saying what it is: `docqet`, its type,
-then `id`, its ID. Where its file is says nothing, so its file name and the
+then `id`, its ID. A [contribution](contribution.md) is the one exception: it
+has no ID, and says the capability it's `to` instead. Where its file is says nothing, so its file name and the
 folders it's in are the author's to choose and change, and renaming,
 moving or regrouping it breaks nothing.
 
@@ -144,6 +145,7 @@ its `docqet/` folder, with a folder per type:
 | gap        | `docqet/gaps/`          | `calendar-needs-a-mouse`      |
 | tradeoff   | `docqet/tradeoffs/`     | `front-desk-bookings-only`    |
 | decision   | `docqet/decisions/`     | `early-arrivals`              |
+| contribution | `docqet/contributions/` | none: it names the capability it's `to` |
 
 - **`docqet` marks a file as a Docqet doc** and gives its type, one of those
   above. A Markdown file without it isn't a Docqet doc, and nothing reads it.
@@ -151,13 +153,19 @@ its `docqet/` folder, with a folder per type:
 - **IDs and values are kebab case**: lowercase words joined by hyphens, such
   as `room-booking`, `not-decided` or `ga`. Tools show values with their own
   labels, such as GA for `ga`.
-- **An ID names one doc of its type across the whole product**, rules and
-  concepts included. The same ID in another project is a contribution to the
-  same doc: [product](product.md#putting-contributions-together) says how
-  contributions are put together. A word that means two things in two parts
-  of the business is two [concepts](concept.md), with different IDs.
+- **A product doc's ID names it across the whole product**, rules and
+  concepts included, and it's declared in one project: others link to it by
+  ID, and contribute to a capability with a
+  [contribution](contribution.md), as
+  [product](product.md#declared-once) says. A word that means two things in
+  two parts of the business is two [concepts](concept.md), with different
+  IDs.
+- **A technical doc's ID is its project's own**: a component's,
+  mechanism's, gap's or tradeoff's. Two projects of a product can each have
+  `component:api`, and they're two components.
 - **A project has one doc of each type with a given ID.** A second is a
-  `duplicate-id` [finding](finding.md).
+  `duplicate-id` [finding](finding.md), and so is a product doc declared in
+  two projects of a product.
 - **Name the file after its ID**, as the examples do, so it's easy to find.
   That's a convention: nothing reads a file's name.
 - **Changing an ID is a breaking change.** Everything that names it, in its
@@ -180,9 +188,10 @@ Everything else names a doc by its **reference**, its type and ID.
   follows: [rule:no-double-booking, rule:minimum-stay]
   ```
 
-- **A reference is the same everywhere.** Rule and concept IDs are one
-  across the product, so `rule:closed-bills-dont-change` names the same rule
-  in a capability, in an annotation and in another project. A reference with
+- **A reference is the same everywhere.** Product doc IDs are one across
+  the product, so `rule:closed-bills-dont-change` names the same rule in a
+  capability, in an annotation and in another project. A technical doc's
+  reference names its own project's. A reference with
   `@` and a domain after its ID, as docs once had, is `invalid-frontmatter`
   in a doc and `invalid-annotation` in code.
 - **A gap, tradeoff or open decision is named as any doc is**:
@@ -200,8 +209,9 @@ Everything else names a doc by its **reference**, its type and ID.
 
 ## Name and description
 
-Every doc has its `docqet` type and an `id`, then a `name` and, but for a
-rule, a constraint or a decision, a `description`, all required:
+Every doc but a contribution has its `docqet` type and an `id`, then a `name`
+and, but for a rule, a constraint or a decision, a `description`, all
+required:
 
 - **`name`** is what it's called, such as `Book a room`. Areas and features
   are named with nouns, such as `Reservations`, and capabilities with verb
@@ -239,6 +249,7 @@ What has no name, such as what a concept is confused with, is said in its
 | gap | `docqet`, `id`, `name`, `kind` (required), `on` (required), `affects`, `impact`, `likelihood`, `reach`, `description` | Anything more, such as when it bites or what closing it would take | [calendar-needs-a-mouse](../../examples/hotel-bookings/docqet/gaps/calendar-needs-a-mouse.md) |
 | tradeoff | `docqet`, `id`, `name`, `kind` (required), `on` (required), `affects`, `description`, `benefit`, `drawback` | Anything more, such as the alternatives weighed | [front-desk-bookings-only](../../examples/hotel-bookings/docqet/tradeoffs/front-desk-bookings-only.md) |
 | decision | `docqet`, `id`, `name`, `kind` (required), `on` (required), `affects`, `impact`, `likelihood`, `reach`, `question` | Anything more, such as the options and what each would mean | [early-arrivals](../../examples/hotel-bookings/docqet/decisions/early-arrivals.md) |
+| contribution | `docqet`, `to` (required) | Its project's part of the capability, which is all it says (required) | [check-out](../../examples/hotel-billing/docqet/contributions/check-out.md) |
 
 The body column is a suggestion of what's worth writing, not a structure.
 Each field is defined by the concept it's about:

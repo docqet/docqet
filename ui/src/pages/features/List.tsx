@@ -239,7 +239,7 @@ function orders(state: DocqetState): ListOrder<Capability, ListGroup<Capability>
     {
       id: "stability",
       name: "Stability",
-      note: "Under each level, least stable first. A capability at different levels in different projects is under the lowest.",
+      note: "Under each level, least stable first.",
       groups: (rows) =>
         ([null, ...STABILITY_LEVEL_IDS] as CapabilityLevel[]).flatMap((level) => {
           const these = rows.filter((c) => c.stability === level).sort(byName);

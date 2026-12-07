@@ -30,9 +30,12 @@ and [understanding state](../areas/understanding-state.md). It leaves out:
   Where a capability in it reaches into how it's built, such as the
   components on the map or the last leg of a way in, that part is outside
   the MVP too.
-- **What the server observes.** [Sharing](../features/sharing.md),
-  and the test and QA [results](../capabilities/send-test-results.md) sent beside each
-  state.
+- **What the server observes.** The rest of
+  [sharing](../features/sharing.md), and the test and QA
+  [results](../capabilities/send-test-results.md) sent beside each state.
+  [Applying states](../capabilities/apply-states.md) is in: a product's
+  projects are read from what the server has applied, so seeing the product
+  needs it.
 - **Who's let in.** [Authentication](../features/authentication.md), signing
   up, in and out and managing users, and [API keys](../features/api-keys.md)
   for CI and other tools.
