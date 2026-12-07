@@ -1,8 +1,5 @@
 import { type ReactNode } from "react";
-import BalanceRoundedIcon from "@mui/icons-material/BalanceRounded";
-import HelpOutlineRoundedIcon from "@mui/icons-material/HelpOutlineRounded";
-import RuleRoundedIcon from "@mui/icons-material/RuleRounded";
-import { GapIcon } from "../left/LeftMark";
+import { KindIcon } from "../indexParts";
 import { plainTitle } from "../left/LeftDoc";
 import { Crumb, KIND_NAMES, TrailSep } from "./DocPage";
 import { areaOfFeature, find, type DocqetState } from "../../state";
@@ -39,10 +36,10 @@ const ICONS: Record<DocKind, ReactNode> = {
   initiative: KIND_NAMES.initiative.icon,
   mechanism: KIND_NAMES.mechanism.icon,
   component: KIND_NAMES.component.icon,
-  rule: <RuleRoundedIcon />,
-  gap: <GapIcon />,
-  decision: <HelpOutlineRoundedIcon />,
-  tradeoff: <BalanceRoundedIcon />,
+  rule: <KindIcon kind="rule" />,
+  gap: <KindIcon kind="gap" />,
+  decision: <KindIcon kind="decision" />,
+  tradeoff: <KindIcon kind="tradeoff" />,
 };
 
 /* A doc's name, from what's showing, or its ID when it isn't showing. */

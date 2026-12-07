@@ -131,8 +131,15 @@ export const detailsHeadSx: SystemStyleObject<Theme> = {
   color: "text.disabled",
 };
 
-export function DetailsHead({ children }: { children: ReactNode }) {
-  return <Box sx={detailsHeadSx}>{children}</Box>;
+/* `icon`, the mark of what it counts, such as a gap's, goes before it, so what a spread is of reads at a glance. */
+export function DetailsHead({ children, icon }: { children: ReactNode; icon?: ReactNode }) {
+  if (!icon) return <Box sx={detailsHeadSx}>{children}</Box>;
+  return (
+    <Box sx={[detailsHeadSx, { display: "flex", alignItems: "center", gap: 0.75 }]}>
+      {icon}
+      <span>{children}</span>
+    </Box>
+  );
 }
 
 /*

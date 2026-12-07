@@ -1,4 +1,5 @@
 import Box from "@mui/material/Box";
+import { KindIcon } from "../indexParts";
 import type { ReactNode } from "react";
 import { DetailsCard, DetailsEyebrow, DetailsHead, DetailsWorkings } from "./DetailsPopover";
 import { levelColor } from "../stability/stability";
@@ -65,17 +66,17 @@ export function ReadinessDetails({ readiness, of }: { readiness: Readiness; of: 
           </Factor>
         ) : null}
       </Box>
-      <DetailsHead>{plural(levels.length, "capability", "capabilities")} by level</DetailsHead>
+      <DetailsHead icon={<KindIcon kind="capability" size={13} />}>{plural(levels.length, "capability", "capabilities")} by level</DetailsHead>
       <LevelSpread levels={levels} />
       {gaps.items.length ? (
         <>
-          <DetailsHead>{plural(gaps.items.length, "gap", "gaps")} by risk</DetailsHead>
+          <DetailsHead icon={<KindIcon kind="gap" size={13} />}>{plural(gaps.items.length, "gap", "gaps")} by risk</DetailsHead>
           <VerdictSpread risk={gaps} />
         </>
       ) : null}
       {open ? (
         <>
-          <DetailsHead>{plural(open, "open decision", "open decisions")} by risk</DetailsHead>
+          <DetailsHead icon={<KindIcon kind="decision" size={13} />}>{plural(open, "open decision", "open decisions")} by risk</DetailsHead>
           <VerdictSpread risk={decisions} unrated={decisions.unrated} />
         </>
       ) : null}

@@ -226,7 +226,7 @@ export function ScopeButton(props: ScopeProps & { relation: ScopeRelation; onOpe
             {on.map((o) => (
               <Tooltip key={o.key} title={o.detail ?? o.name}>
                 <Box component="li" sx={lineSx}>
-                  <Box component="span" sx={{ display: "inline-flex", flex: "none", "& svg": { color: "primary.main" } }}>
+                  <Box component="span" sx={{ display: "inline-flex", flex: "none" }}>
                     {PARTS[o.part].icon(15)}
                   </Box>
                   <Box component="span" sx={{ minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
@@ -479,7 +479,7 @@ function ScopePanel(props: ScopeProps & { focus: ScopePart | null; onClose: () =
             {on.map((o) => (
               <Tooltip key={o.key} title={o.detail ?? o.name}>
                 <Box component="li" sx={summaryChipSx}>
-                  <Box component="span" aria-hidden sx={{ display: "inline-flex", flex: "none", "& svg": { color: "primary.main" } }}>
+                  <Box component="span" aria-hidden sx={{ display: "inline-flex", flex: "none" }}>
                     {PARTS[o.part].icon(14)}
                   </Box>
                   <Box component="span" sx={{ flex: 1, minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>

@@ -199,7 +199,7 @@ export function ruleItem(state: DocqetState, f: Followed, { capability, tag = tr
     ) : f.kind === "constraint" ? (
       <ConstraintIcon size={15} />
     ) : (
-      <RuleRoundedIcon sx={{ fontSize: 15, color: "text.disabled" }} />
+      <RuleRoundedIcon sx={{ fontSize: 15, color: "text.secondary" }} />
     ),
     title: f.doc.name,
     tags: f.kind === "constraint" && tag ? <ConstraintTag source={f.doc.source} references={f.doc.references} /> : undefined,

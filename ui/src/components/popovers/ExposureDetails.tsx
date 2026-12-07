@@ -1,4 +1,5 @@
 import Box from "@mui/material/Box";
+import { KindIcon } from "../indexParts";
 import { VERDICTS, exposureText, type DecisionSpread, type Gap, type RiskAcross, type Exposure } from "../../state";
 import { DetailsCard, DetailsEyebrow, DetailsHead, DetailsWorkings } from "./DetailsPopover";
 import { RISK_BAND_COLORS, RiskRing } from "../risk/RiskRing";
@@ -45,13 +46,13 @@ export function ExposureDetails<T extends Gap>({
       ) : null}
       {risk.items.length ? (
         <>
-          <DetailsHead>{plural(risk.items.length, "gap", "gaps")} by risk</DetailsHead>
+          <DetailsHead icon={<KindIcon kind="gap" size={13} />}>{plural(risk.items.length, "gap", "gaps")} by risk</DetailsHead>
           <VerdictSpread risk={risk} />
         </>
       ) : null}
       {open ? (
         <>
-          <DetailsHead>{plural(open, "open decision", "open decisions")} by risk</DetailsHead>
+          <DetailsHead icon={<KindIcon kind="decision" size={13} />}>{plural(open, "open decision", "open decisions")} by risk</DetailsHead>
           <VerdictSpread risk={decisions} unrated={decisions.unrated} />
         </>
       ) : null}

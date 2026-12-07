@@ -9,7 +9,7 @@ import { ConceptIcon } from "./Concepts";
 import { ConstraintIcon, AreaIcon, ProblemIcon } from "./names";
 import { PersonaAvatar, PersonaIcon } from "./Personas";
 import { InitiativeIcon } from "./shell/Scope";
-import { GapIcon, LEFT_KINDS, LeftMark, type LeftKind } from "./left/LeftMark";
+import { LEFT_KINDS, LeftMark, type LeftKind } from "./left/LeftMark";
 import Tooltip from "@mui/material/Tooltip";
 import { docHref, type DocKind } from "../routes";
 import { isExposed, type CapabilityLevel, type DecisionSpread, type Exposure, type Gap, type Level, type Persona, type RiskAcross } from "../state";
@@ -105,7 +105,7 @@ export function KindIcon({ kind, size = 15 }: { kind: DocKind; size?: number }) 
     case "component":
       return <ExtensionOutlinedIcon sx={{ fontSize: size, flex: "none", color: "text.secondary" }} />;
     case "gap":
-      return <GapIcon sx={{ fontSize: size, flex: "none", color: "text.secondary" }} />;
+      return <LeftMark kind="product-gap" size={size} decorative />;
     case "decision":
     case "tradeoff":
       return <LeftMark kind={kind} size={size} decorative />;
