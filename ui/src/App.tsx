@@ -46,7 +46,7 @@ import { listAreas } from "./services/docqet/areas";
 import { listFeatures } from "./services/docqet/features";
 import { listInitiatives } from "./services/docqet/initiatives";
 import { listPersonas } from "./services/docqet/personas";
-import { wholeProduct } from "./services/docqet/client";
+import { refusal, wholeProduct } from "./services/docqet/client";
 import Shell from "./components/shell/Shell";
 import type { DocqetState, Product } from "./state";
 
@@ -203,6 +203,7 @@ export default function App() {
   };
 
   if (listed.error || (loaded.error && !state)) {
+    const why = refusal(listed.error ?? loaded.error);
     return (
       <Box sx={{ p: { xs: 2, md: 6 }, maxWidth: 640 }}>
         <Alert
@@ -213,8 +214,17 @@ export default function App() {
             </Button>
           }
         >
-          <AlertTitle>The server couldn&rsquo;t be read</AlertTitle>
-          Docqet reads everything it shows from the server&rsquo;s API, under <code>/api/v1</code>. Check that the server is running, then try again.
+          {why ? (
+            <>
+              <AlertTitle>The server couldn&rsquo;t show this</AlertTitle>
+              {why}
+            </>
+          ) : (
+            <>
+              <AlertTitle>The server couldn&rsquo;t be read</AlertTitle>
+              Docqet reads everything it shows from the server&rsquo;s API, under <code>/api/v1</code>. Check that the server is running, then try again.
+            </>
+          )}
         </Alert>
       </Box>
     );
@@ -248,7 +258,7 @@ export default function App() {
       onProjects={(ids) => choose(product.id, ids)}
     >
       {refreshing ? <LinearProgress sx={{ position: "fixed", top: 0, left: 0, right: 0, height: 2, zIndex: "appBar" }} /> : null}
-      {loaded.error ? <ReadError what="what's showing now. What you see is from before" onRetry={loaded.retry} /> : null}
+      {loaded.error ? <ReadError what="what's showing now. What you see is from before" onRetry={loaded.retry} error={loaded.error} /> : null}
       <ErrorBoundary key={pageKey(route)}>{content(state, route, layoutKey)}</ErrorBoundary>
     </Shell>
   );

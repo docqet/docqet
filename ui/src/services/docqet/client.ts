@@ -67,6 +67,14 @@ export async function getAll<T>(path: string, signal?: AbortSignal): Promise<T[]
 /* Whether an error is a request being cancelled, which callers ignore rather than report. */
 export const isAbort = (e: unknown) => e instanceof DOMException && e.name === "AbortError";
 
+/*
+ * Why the server refused a read, as it said, when it answered and the fault
+ * was in what was asked, such as a doc that isn't showing: an error status
+ * below 500. Null when it couldn't be reached or failed itself, which is
+ * said differently.
+ */
+export const refusal = (error: Error | null): string | null => (error instanceof ApiError && error.status < 500 ? error.message : null);
+
 /* A path under the product showing, with what's showing and any query of its own. */
 export const productPath = (showing: Showing, path: string, extra: Record<string, string> = {}) =>
   `/products/${encodeURIComponent(showing.product)}${path}${query(showing, extra)}`;

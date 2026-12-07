@@ -656,7 +656,8 @@ function technical(t: TechnicalResource): TechnicalDoc {
  * and a way to try again. `previous` is the last answer for any key, for a
  * view that keeps what's on screen while the next arrives.
  */
-export type Read<T> = { data: T | null; previous: T | null; loading: boolean; error: boolean; retry: () => void };
+/* A read's answer as it stands. `error` is why its last attempt failed, or null. */
+export type Read<T> = { data: T | null; previous: T | null; loading: boolean; error: Error | null; retry: () => void };
 
 const ids = new WeakMap<object, number>();
 let lastId = 0;
@@ -674,7 +675,7 @@ export function idOf(o: object): number {
  */
 export function useRead<T>(key: string | null, read: (signal: AbortSignal) => Promise<T>): Read<T> {
   const [attempt, setAttempt] = useState(0);
-  const [got, setGot] = useState<{ key: string; attempt: number; data: T | null } | null>(null);
+  const [got, setGot] = useState<{ key: string; attempt: number; data: T | null; error: Error | null } | null>(null);
   const [previous, setPrevious] = useState<T | null>(null);
   const run = useEffectEvent(read);
   useEffect(() => {
@@ -682,11 +683,14 @@ export function useRead<T>(key: string | null, read: (signal: AbortSignal) => Pr
     const controller = new AbortController();
     run(controller.signal).then(
       (data) => {
-        setGot({ key, attempt, data });
+        setGot({ key, attempt, data, error: null });
         setPrevious(data);
       },
       (e: unknown) => {
-        if (!isAbort(e)) setGot({ key, attempt, data: null });
+        if (isAbort(e)) return;
+        const error = e instanceof Error ? e : new Error(String(e));
+        console.error("A read from the server failed", error);
+        setGot({ key, attempt, data: null, error });
       },
     );
     return () => controller.abort();
@@ -696,7 +700,7 @@ export function useRead<T>(key: string | null, read: (signal: AbortSignal) => Pr
     data: mine?.data ?? null,
     previous,
     loading: key !== null && !mine,
-    error: mine !== null && mine.data === null,
+    error: mine?.error ?? null,
     retry: () => setAttempt((a) => a + 1),
   };
 }
