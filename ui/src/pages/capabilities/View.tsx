@@ -15,6 +15,7 @@ import { DECISIONS_TAB, DecisionsTab, GAPS_TAB, GapsTab, openAcross, openTabs, S
 import { STEPS_TAB, stepCount } from "../../components/steps/Steps";
 import { DocView } from "../../components/doc/DocPage";
 import { DocHeader } from "../../components/doc/DocPage";
+import { ForNoProblemNote, forNoProblem } from "../../components/doc/ForNoProblem";
 import { ABOUT_TAB, About, aboutIsEmpty, landingTab } from "../../components/doc/About";
 import { TradeoffsTab } from "../../components/doc/TradeoffsTab";
 import { RuleList } from "../../components/doc/RuleList";
@@ -99,6 +100,7 @@ export function CapabilityPage({ capability, route, ...go }: DocPageProps & { ca
         state={state}
         kind="capability"
         doc={capability}
+        kindNote={forNoProblem(capability) ? <ForNoProblemNote /> : null}
         trail={<Trail state={state} route={route} />}
         stats={
           <>

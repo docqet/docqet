@@ -1,10 +1,12 @@
 // docqet:implements capability:view-problems-at-a-glance
+// docqet:implements capability:see-what-is-for-no-problem
 import type { Theme } from "@mui/material/styles";
 import { MaturityRing } from "../../components/maturity/MaturityRing";
 import { ExposureMark } from "../../components/risk/RiskScore";
 import { STABILITY, STABILITY_LEVEL_IDS } from "../../components/stability/stability";
 import { Term } from "../../components/term/Term";
 import { DragFigure } from "../../components/doc/Standing";
+import { FOR_NO_PROBLEM, forNoProblem, problemFilter } from "../../components/doc/ForNoProblem";
 import { capabilityColumns, capabilityText, exposureOrder, stabilityFilter, stabilityOrder } from "../../components/doc/CapabilityList";
 import { docHref, sectionHref, type Route } from "../../routes";
 import { find, type Area, type Capability, type CapabilityLevel, type DocqetState, type Feature } from "../../state";
@@ -26,11 +28,12 @@ import { StepsCell } from "../../components/list/cells";
  * popover. Ordered by stability instead, every capability under its level,
  * least stable first; by exposure, under the band of its exposure, most
  * exposed first. Above it, cards for how the capabilities spread across the
- * levels, what drags readiness most, and the drafts.
+ * levels, drafts included, what drags readiness most, and those that solve
+ * no problem, which may be needed by nobody.
  */
 export default function FeaturesPage({ state }: { state: DocqetState; route: Route }) {
   const levels: CapabilityLevel[] = [null, ...STABILITY_LEVEL_IDS];
-  const drafts = state.capabilities.filter((c) => !c.stability).length;
+  const unclaimed = state.capabilities.filter(forNoProblem).length;
   return (
     <ListPage
       title="Features"
@@ -53,12 +56,12 @@ export default function FeaturesPage({ state }: { state: DocqetState; route: Rou
         <DragFigure key="first" readiness={state.status.readiness} exposure={state.status.exposure} href={sectionHref("overview")} />,
         <CountStat
           key="count"
-          label="Drafts"
-          term="stability"
-          n={drafts}
-          note={drafts === 1 ? "Capability asked for and not started" : "Capabilities asked for and not started"}
-          none="Every capability is started"
-          href={listHref(undefined, { stability: "draft" })}
+          label={FOR_NO_PROBLEM}
+          term="problem"
+          n={unclaimed}
+          note={unclaimed === 1 ? "Capability nothing says anyone needs" : "Capabilities nothing says anyone needs"}
+          none="Every capability solves a problem"
+          href={listHref(undefined, { problem: "none" })}
         />,
       ]}
     >
@@ -69,7 +72,7 @@ export default function FeaturesPage({ state }: { state: DocqetState; route: Rou
         of={{ one: "capability", many: "capabilities" }}
         title="Areas, features and capabilities"
         search={capabilityText(state)}
-        filters={[stabilityFilter]}
+        filters={[stabilityFilter, problemFilter]}
         orders={orders(state)}
         columns={capabilityColumns(state)}
         empty="No areas, features or capabilities are written down yet."

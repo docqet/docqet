@@ -34,7 +34,7 @@ kind is refused.`,
 			&cli.StringFlag{Name: "stability", Usage: "only at `LEVEL`"},
 			&cli.StringFlag{Name: "initiative", Usage: "only in initiative `ID`, or in any (any) or none (none)"},
 			&cli.StringFlag{Name: "area", Usage: "only in area `ID`"},
-			&cli.StringFlag{Name: "for", Usage: "only what affects `REF`, such as persona:front-desk-clerk"},
+			&cli.StringFlag{Name: "for", Usage: "only what affects `REF`, such as persona:front-desk-clerk, or features and capabilities for no problem (none)"},
 			&cli.StringFlag{Name: "on", Usage: "only what's on `REF`, such as component:ledger"},
 			&cli.StringFlag{Name: "kind", Usage: "only gaps, tradeoffs or decisions of `KIND`: product or technical"},
 			&cli.StringSliceFlag{Name: "impact", Usage: "only gaps with these `IMPACTS`, such as damaging,blocking"},
@@ -89,7 +89,7 @@ func kindOf(word string) string {
 func listFlagsFit(cmd *cli.Command, kind string) error {
 	fits := map[string][]string{
 		"stability": {"capabilities"},
-		"for":       {"capabilities", "gaps"},
+		"for":       {"features", "capabilities", "gaps"},
 		"on":        {"gaps", "tradeoffs", "decisions"},
 		"kind":      {"gaps", "tradeoffs", "decisions"},
 		"impact":    {"gaps"},
@@ -101,6 +101,12 @@ func listFlagsFit(cmd *cli.Command, kind string) error {
 			return fmt.Errorf("--%s only narrows %s", flag, strings.Join(kinds, ", "))
 		}
 	}
+	if f := cmd.String("for"); cmd.IsSet("for") && kind == "features" && f != forNone {
+		return errors.New("--for narrows features only with none")
+	}
+	if cmd.IsSet("for") && kind == "gaps" && cmd.String("for") == forNone {
+		return errors.New("--for none only narrows features, capabilities")
+	}
 	if cmd.IsSet("sort") && cmd.String("sort") != "risk" {
 		return errors.New("--sort only takes risk")
 	}
@@ -109,6 +115,10 @@ func listFlagsFit(cmd *cli.Command, kind string) error {
 	}
 	return nil
 }
+
+// forNone is the --for that keeps only the features and capabilities that
+// solve no problem: what nothing says anyone needs.
+const forNone = "none"
 
 // listRow is one item in a list.
 type listRow struct {
@@ -123,7 +133,9 @@ func listRows(lo local, cmd *cli.Command, kind string) ([]listRow, error) {
 	p, v := lo.view.Product, lo.view
 	area, on := cmd.String("area"), cmd.String("on")
 	var within []*combine.Capability
-	if f := cmd.String("for"); f != "" {
+	// docqet:implements capability:see-what-is-for-no-problem
+	none := cmd.String("for") == forNone
+	if f := cmd.String("for"); f != "" && !none {
 		var err error
 		if within, err = v.Within(f); err != nil {
 			return nil, fmt.Errorf("--for %s: nothing it names is in this project", f)
@@ -154,7 +166,7 @@ func listRows(lo local, cmd *cli.Command, kind string) ([]listRow, error) {
 		}
 	case "features":
 		for _, f := range p.Features {
-			if !inArea(state.DocRef(state.TypeFeature, f.ID)) {
+			if !inArea(state.DocRef(state.TypeFeature, f.ID)) || none && len(f.Solves) > 0 {
 				continue
 			}
 			rows = append(rows, listRow{Ref: "feature:" + f.ID, Name: f.Name, Detail: fmt.Sprintf("%d capabilities", len(f.Capabilities))})
@@ -165,10 +177,14 @@ func listRows(lo local, cmd *cli.Command, kind string) ([]listRow, error) {
 			levels = append(levels, l)
 		}
 		for _, c := range v.ListCapabilities(within, levels) {
-			if !inArea(state.DocRef(state.TypeCapability, c.ID)) {
+			if !inArea(state.DocRef(state.TypeCapability, c.ID)) || none && len(c.Solves) > 0 {
 				continue
 			}
-			rows = append(rows, listRow{Ref: "capability:" + c.ID, Name: c.Name, Detail: levelName(c.Stability)})
+			detail := levelName(c.Stability)
+			if none {
+				detail += "   " + keepCost(c.Evidence)
+			}
+			rows = append(rows, listRow{Ref: "capability:" + c.ID, Name: c.Name, Detail: detail})
 		}
 	case "rules":
 		for _, r := range p.Rules {
@@ -251,6 +267,17 @@ func listRows(lo local, cmd *cli.Command, kind string) ([]listRow, error) {
 		}
 	}
 	return rows, nil
+}
+
+// keepCost says what a capability nothing says anyone needs costs to keep:
+// the places that implement it and those that verify it.
+// docqet:implements capability:see-what-is-for-no-problem
+func keepCost(e combine.Evidence) string {
+	places := "places"
+	if len(e.Implements) == 1 {
+		places = "place"
+	}
+	return fmt.Sprintf("implemented in %d %s, verified in %d", len(e.Implements), places, len(e.Verifies))
 }
 
 // areaFilter returns whether a doc, by reference, is in an area: the area

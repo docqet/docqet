@@ -112,11 +112,12 @@ func (c *checker) features() {
 
 // claims checks the problems a feature solves: each names a problem, and
 // its through names capabilities in the feature. A feature that solves none
-// is reported, advisory, so the reason it exists gets written down.
+// is reported, advisory, so the reason it exists gets written down, or the
+// feature is taken out.
 func (c *checker) claims(s subject, f state.Feature) {
 	if len(f.Solves) == 0 {
 		s.capabilities = f.Capabilities
-		c.add(state.SolvesNoProblem, s, "It solves no problem yet: list the problems it solves with solves.")
+		c.add(state.SolvesNoProblem, s, "Nothing says what problem it solves: list them with solves, or consider whether it's needed.")
 		return
 	}
 	for _, cl := range f.Solves {
@@ -174,7 +175,7 @@ func (c *checker) capabilities() {
 		ref := state.DocRef(state.TypeCapability, cp.ID)
 		s := subject{ref: ref, file: cp.File, capabilities: []string{ref}}
 		if cp.Feature == nil {
-			c.add(state.SolvesNoProblem, s, "It's in no feature, so it solves no problem: put it in the feature whose problems it helps solve.")
+			c.add(state.SolvesNoProblem, s, "It's in no feature, so nothing says what problem it solves: put it in the feature whose problems it helps solve, or consider whether it's needed.")
 			continue
 		}
 		i := slices.IndexFunc(c.st.Features, func(f state.Feature) bool { return sameDoc(*cp.Feature, state.TypeFeature, f.ID) })
@@ -196,7 +197,7 @@ func (c *checker) capabilities() {
 			})
 		})
 		if len(f.Solves) > 0 && !relied {
-			c.add(state.SolvesNoProblem, s, "No problem %s solves relies on it: name it in the through of each problem it helps solve.", *cp.Feature)
+			c.add(state.SolvesNoProblem, s, "No problem %s solves relies on it: name it in the through of each problem it helps solve, or consider whether it's needed.", *cp.Feature)
 		}
 	}
 }

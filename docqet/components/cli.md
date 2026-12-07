@@ -10,6 +10,7 @@ serves:
   - capability:check-for-findings
   - capability:see-what-a-change-touches
   - capability:look-up-a-doc
+  - capability:see-what-is-for-no-problem
   - capability:preview-a-change
   - capability:set-up-a-project
   - capability:guide-an-agent

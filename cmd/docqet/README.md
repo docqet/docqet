@@ -315,10 +315,14 @@ docqet show gap:calendar-needs-a-mouse                       # a gap
 ### `docqet list`
 
 Docs of one kind, or gaps, decisions or tradeoffs, with the same filters
-the UI's views have.
+the UI's views have. `--for none` lists the features or capabilities that
+solve no problem, each capability with its level and how many places
+implement and verify it: what keeping it costs, if nothing turns out to need
+it.
 
 ```sh
 docqet list capabilities --stability alpha
+docqet list capabilities --for none
 docqet list problems
 docqet list constraints
 docqet list gaps --initiative mvp --sort risk --product

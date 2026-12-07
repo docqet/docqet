@@ -6,6 +6,7 @@ import { featureConcepts, find, type DocqetState, type Feature } from "../../sta
 import { type Route } from "../../routes";
 import { Empty, Section, Tabs, currentTab, type TabDef } from "../../components/shell/layout";
 import { DocHeader, DocView, docGo, type DocPageProps } from "../../components/doc/DocPage";
+import { ForNoProblemNote } from "../../components/doc/ForNoProblem";
 import { DECISIONS_TAB, DecisionsTab, GAPS_TAB, GapsTab, openAcross, openTabs, StepsTab } from "../../components/doc/Open";
 import { STEPS_TAB, stepCount } from "../../components/steps/Steps";
 import { ABOUT_TAB, About, aboutIsEmpty, landingTab } from "../../components/doc/About";
@@ -60,6 +61,7 @@ export function FeaturePage({ feature, route, ...go }: DocPageProps & { feature:
         state={state}
         kind="feature"
         doc={feature}
+        kindNote={feature.solves.length ? null : <ForNoProblemNote />}
         trail={<Trail state={state} route={route} />}
         stats={
           <>

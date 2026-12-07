@@ -95,8 +95,9 @@ their personas. It's in every claim its feature makes without `through`, so
 a capability that no claim relies on, in a feature that solves something,
 was left out of every `through`. A capability in no feature solves nothing.
 A feature that solves no problem yet, in any project, is shown as one, so
-the reason it exists gets written down: `docqet check` reports it as an
-advisory [finding](finding.md), and it serves nobody until it does.
+the reason it exists gets written down, or it's taken out if nothing needs
+it: `docqet check` reports it as an advisory [finding](finding.md), and it
+serves nobody until it does.
 
 A feature is declared in one project, and says what it solves with any
 project's capabilities. Front desk, which Hotel Bookings declares, solves

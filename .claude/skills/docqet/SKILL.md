@@ -204,7 +204,7 @@ person has stated or confirmed it.
    `docqet check --product` confirms it's declared there. An advisory
    finding, such as a feature that solves no problem yet, doesn't fail the
    check: never invent a problem to clear one. Propose it to the user
-   instead.
+   instead, or propose taking the part out if nothing seems to need it.
 2. **Check what it can't**, since it reads frontmatter and annotations, never
    meaning:
    - Every annotation you added is true: the test checks the rule, the code

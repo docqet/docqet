@@ -21,6 +21,7 @@ serves:
   - capability:narrow-to-an-initiative
   - capability:view-a-product
   - capability:view-findings
+  - capability:see-what-is-for-no-problem
   - capability:view-tradeoffs
   - capability:view-rules
   - capability:view-concepts

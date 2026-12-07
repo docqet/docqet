@@ -31,7 +31,7 @@ closed, for example, is an `unknown-id`.
 | `unlinked-rule`       | No capability follows a rule. |
 | `invalid-annotation`  | An annotation names something it can't, such as a gap where it should name a rule, a rule or concept reference written with `@<domain>`, or a gap or tradeoff named the old way, by its doc's reference and a key. |
 | `unknown-outcome`     | An outcome in a gap's, tradeoff's or decision's `affects`, or in `meets`, isn't an outcome in [the stability rubric](rubric.md). |
-| `solves-no-problem`   | A [feature](feature.md) solves no [problem](problem.md) yet, in any project of the product, or a capability solves none because it's in no feature or every `through` of its feature leaves it out. Advisory. |
+| `solves-no-problem`   | A [feature](feature.md) solves no [problem](problem.md) yet, in any project of the product, or a capability solves none because it's in no feature or every `through` of its feature leaves it out. Advisory. It's either a problem nobody has written down, or a part nothing needs, which could be taken out: only a person can tell which. |
 | `kept-by-nothing`     | Nothing keeps to a [constraint](constraint.md) yet, in any project of the product: no capability follows it, and no rule, mechanism or component respects it. Advisory. |
 
 **Advisory findings** are shown and counted like any other, but never fail

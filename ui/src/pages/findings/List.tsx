@@ -165,7 +165,7 @@ const TYPES: Record<string, { name: string; note: string }> = {
   "unlinked-rule": { name: "Rules nothing follows", note: "No capability follows the rule." },
   "solves-no-problem": {
     name: "Solves no problem",
-    note: "A feature that names no problem it solves, or a capability no problem its feature solves relies on, so nothing says who it's for.",
+    note: "A feature that names no problem it solves, or a capability no problem its feature solves relies on, so nothing says who it's for: write the problem down, or consider taking it out.",
   },
   "kept-by-nothing": {
     name: "Kept by nothing",

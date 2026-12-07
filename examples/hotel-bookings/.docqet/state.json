@@ -1443,7 +1443,7 @@
       "capabilities": [
         "capability:rate-calendar"
       ],
-      "message": "It's in no feature, so it solves no problem: put it in the feature whose problems it helps solve.",
+      "message": "It's in no feature, so nothing says what problem it solves: put it in the feature whose problems it helps solve, or consider whether it's needed.",
       "file": "docqet/capabilities/rate-calendar.md"
     },
     {
