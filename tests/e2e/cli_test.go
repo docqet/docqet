@@ -88,6 +88,37 @@ func TestRecordAConcept(t *testing.T) {
 	}
 }
 
+// A project's capability docs are read and checked, and each one shows as
+// written, with its level, feature, initiatives and the rules and
+// constraints it follows.
+// docqet:verifies capability:record-a-capability
+func TestRecordACapability(t *testing.T) {
+	out, code := run(t, "hotel-bookings", "check")
+	if code != 0 {
+		t.Fatalf("check exited %d, want 0:\n%s", code, out)
+	}
+
+	out, code = run(t, "hotel-bookings", "show", "capability:waitlist")
+	if code != 0 {
+		t.Fatalf("show exited %d, want 0:\n%s", code, out)
+	}
+	for _, want := range []string{"Waitlist a guest", "Draft", "feature:reservations", "initiative:busy-season", "rule:no-double-booking"} {
+		if !strings.Contains(out, want) {
+			t.Errorf("show capability:waitlist doesn't say %q:\n%s", want, out)
+		}
+	}
+
+	out, code = run(t, "hotel-billing", "show", "capability:invoices")
+	if code != 0 {
+		t.Fatalf("show exited %d, want 0:\n%s", code, out)
+	}
+	for _, want := range []string{"Invoice a company", "Alpha", "feature:company-accounts", "constraint:invoice-numbers-in-sequence"} {
+		if !strings.Contains(out, want) {
+			t.Errorf("show capability:invoices doesn't say %q:\n%s", want, out)
+		}
+	}
+}
+
 // A project's persona docs are read and checked, and each one shows as
 // written.
 // docqet:verifies capability:record-a-persona

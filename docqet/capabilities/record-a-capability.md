@@ -6,7 +6,7 @@ description: >-
   People record each capability, named with a verb phrase, in its feature,
   with its stability level, the rules and constraints it follows and the
   initiatives it's in.
-stability: prototype
+stability: alpha
 within: feature:capabilities
 included-in: [initiative:mvp]
 uses: [concept:capability, concept:stability-level]
