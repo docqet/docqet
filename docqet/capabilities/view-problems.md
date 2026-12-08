@@ -6,7 +6,7 @@ description: >-
   Everyone sees each problem the software means to solve, who has it, the
   features solving it and how each does, and the capabilities they rely
   on.
-stability: prototype
+stability: alpha
 within: feature:problems
 included-in: [initiative:mvp]
 follows:

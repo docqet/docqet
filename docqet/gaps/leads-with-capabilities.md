@@ -4,6 +4,7 @@ id: leads-with-capabilities
 name: It leads with capabilities, not problems
 kind: product
 on: [capability:view-problems-at-a-glance]
+affects: [outcome:usability/alpha/main-path]
 impact: inconvenient
 likelihood: certain
 reach: most

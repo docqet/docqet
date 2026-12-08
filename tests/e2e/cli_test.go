@@ -78,6 +78,28 @@ func TestRecordAPersona(t *testing.T) {
 	}
 }
 
+// A project's problem docs are read and checked, and each one shows as
+// written, with who has it, what solves it and what bounds it. The example's
+// problems name constraints and are named by features in hotel-billing, the
+// product's other project, which check only notes.
+// docqet:verifies capability:record-a-problem
+func TestRecordAProblem(t *testing.T) {
+	out, code := run(t, "hotel-bookings", "check")
+	if code != 0 {
+		t.Fatalf("check exited %d, want 0:\n%s", code, out)
+	}
+
+	out, code = run(t, "hotel-bookings", "show", "problem:room-given-to-two-guests")
+	if code != 0 {
+		t.Fatalf("show exited %d, want 0:\n%s", code, out)
+	}
+	for _, want := range []string{"A guest's room is given to someone else", "persona:front-desk-clerk", "feature:reservations", "constraint:one-stay-a-room-a-night"} {
+		if !strings.Contains(out, want) {
+			t.Errorf("show problem:room-given-to-two-guests doesn't say %q:\n%s", want, out)
+		}
+	}
+}
+
 // The rubric's qualities and expected outcomes are looked up like any doc,
 // though no project declares them: an outcome with the capabilities whose
 // level expects it, where it stands for each, and what affects or meets it.
