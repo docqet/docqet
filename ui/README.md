@@ -13,7 +13,9 @@ at it.
 
 The UI shows a product's projects together, as the server put them together.
 One Docqet server serves one client, so every project it shows belongs to
-that client, and there's no sign-in yet. See
+that client, and everyone signed in sees all of it. When the server has
+sign-in set up and a read answers 401, because the browser's token ran out,
+the UI signs in again and comes back to the page. See
 [Docqet's parts](../docs/parts.md#docqet).
 
 ## Running the UI

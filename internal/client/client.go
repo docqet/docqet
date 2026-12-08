@@ -17,18 +17,85 @@ import (
 	"github.com/docqet/docqet/internal/state"
 )
 
-// ErrNotFound is returned when the server has nothing for what was asked.
-var ErrNotFound = errors.New("not found on the server")
+var (
+	// ErrNotFound is returned when the server has nothing for what was asked.
+	ErrNotFound = errors.New("not found on the server")
+	// ErrUnauthenticated is returned when the server needs sign-in and the
+	// request carried no token it accepts.
+	ErrUnauthenticated = errors.New("the server needs sign-in: run `docqet login`, or set DOCQET_TOKEN")
+	// ErrNoSignIn is returned by the sign-in calls to a server that has no
+	// sign-in set up, so lets in anyone who can reach it.
+	ErrNoSignIn = errors.New("the server has no sign-in set up: it lets in anyone who can reach it")
+)
+
+// Credentials returns the token to send the server, or "" to send none.
+type Credentials func(ctx context.Context) (string, error)
 
 // Client calls one Docqet server.
 type Client struct {
-	base string
-	http *http.Client
+	root  string
+	base  string
+	creds Credentials
+	http  *http.Client
 }
 
-// New returns a Client for the server at base, such as https://docqet.example.com.
-func New(base string) *Client {
-	return &Client{base: strings.TrimRight(base, "/") + "/api/v1", http: &http.Client{Timeout: time.Minute}}
+// New returns a Client for the server at server, such as
+// https://docqet.example.com, sending the token creds gives with every call.
+// creds may be nil, to send none.
+func New(server string, creds Credentials) *Client {
+	root := strings.TrimRight(server, "/")
+	return &Client{root: root, base: root + "/api/v1", creds: creds, http: &http.Client{Timeout: time.Minute}}
+}
+
+// Tokens is what signing in, or renewing a sign-in, hands the CLI.
+type Tokens struct {
+	IDToken      string    `json:"idToken"`
+	RefreshToken string    `json:"refreshToken,omitempty"`
+	Expiry       time.Time `json:"expiry"`
+}
+
+// SignInURL is where a browser goes to sign in for the CLI listening on
+// port, with the CLI's state, nonce and PKCE code challenge.
+func (c *Client) SignInURL(port int, state, nonce, challenge string) string {
+	q := url.Values{"port": {fmt.Sprint(port)}, "state": {state}, "nonce": {nonce}, "code_challenge": {challenge}}
+	return c.root + "/auth/cli?" + q.Encode()
+}
+
+// HasSignIn reports whether the server has sign-in set up, or answers
+// ErrNoSignIn.
+func (c *Client) HasSignIn(ctx context.Context) error {
+	status, err := c.call(ctx, http.MethodGet, c.root+"/auth/cli", nil, nil)
+	switch {
+	case status == http.StatusNotFound:
+		return ErrNoSignIn
+	case status == http.StatusBadRequest:
+		return nil
+	case err != nil:
+		return err
+	default:
+		return fmt.Errorf("%s doesn't look like a Docqet server: its sign-in answered %d", c.root, status)
+	}
+}
+
+// Exchange swaps a sign-in's code for its tokens, with the verifier and
+// nonce the CLI asked for it with.
+func (c *Client) Exchange(ctx context.Context, code, verifier, nonce string) (Tokens, error) {
+	var t Tokens
+	_, err := c.call(ctx, http.MethodPost, c.root+"/auth/token", map[string]string{"code": code, "verifier": verifier, "nonce": nonce}, &t)
+	return t, err
+}
+
+// Refresh renews a sign-in with its refresh token.
+func (c *Client) Refresh(ctx context.Context, refreshToken string) (Tokens, error) {
+	var t Tokens
+	_, err := c.call(ctx, http.MethodPost, c.root+"/auth/refresh", map[string]string{"refreshToken": refreshToken}, &t)
+	return t, err
+}
+
+// Revoke revokes a sign-in's refresh token, for signing out.
+func (c *Client) Revoke(ctx context.Context, refreshToken string) error {
+	_, err := c.call(ctx, http.MethodPost, c.root+"/auth/revoke", map[string]string{"refreshToken": refreshToken}, nil)
+	return err
 }
 
 // Commit is a commit the server has applied for a project.
@@ -97,9 +164,14 @@ func (c *Client) GetState(ctx context.Context, project string) (*state.State, er
 	return &st, nil
 }
 
-// do sends a request with body as JSON, and decodes a successful response
-// into out. An error response becomes an error with the server's message.
+// do sends a request to the API with body as JSON, and the token creds
+// gives, and decodes a successful response into out. An error response
+// becomes an error with the server's message.
 func (c *Client) do(ctx context.Context, method, path string, body, out any) (int, error) {
+	return c.call(ctx, method, c.base+path, body, out)
+}
+
+func (c *Client) call(ctx context.Context, method, target string, body, out any) (int, error) {
 	var reader io.Reader
 	if body != nil {
 		data, err := json.Marshal(body)
@@ -108,12 +180,21 @@ func (c *Client) do(ctx context.Context, method, path string, body, out any) (in
 		}
 		reader = bytes.NewReader(data)
 	}
-	req, err := http.NewRequestWithContext(ctx, method, c.base+path, reader)
+	req, err := http.NewRequestWithContext(ctx, method, target, reader)
 	if err != nil {
 		return 0, err
 	}
 	if body != nil {
 		req.Header.Set("Content-Type", "application/json")
+	}
+	if c.creds != nil && !strings.HasPrefix(target, c.root+"/auth/") {
+		token, err := c.creds(ctx)
+		if err != nil {
+			return 0, err
+		}
+		if token != "" {
+			req.Header.Set("Authorization", "Bearer "+token)
+		}
 	}
 	resp, err := c.http.Do(req)
 	if err != nil {
@@ -123,6 +204,9 @@ func (c *Client) do(ctx context.Context, method, path string, body, out any) (in
 
 	if resp.StatusCode == http.StatusNotFound {
 		return resp.StatusCode, ErrNotFound
+	}
+	if resp.StatusCode == http.StatusUnauthorized && !strings.HasPrefix(target, c.root+"/auth/") {
+		return resp.StatusCode, ErrUnauthenticated
 	}
 	if resp.StatusCode >= 300 {
 		var e struct {

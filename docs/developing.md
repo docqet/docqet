@@ -78,8 +78,14 @@ make reload     # then open http://localhost:8090, and run it again after each c
 | `DATABASE_AUTH_TOKEN` | `--database-auth-token` |                  | A token for the Turso database                              |
 | `MIGRATE`             | `--migrate`             | `false`          | `serve` migrates the database before it starts              |
 
-`docqet apply` sends to the server in the project's `docqet.yaml`, as
-`server:`, or in `DOCQET_SERVER`, which wins.
+`docqet serve` signs people and tools in once `OIDC_ISSUER` is set, with the
+settings in [OIDC authentication](architecture/oidc-authentication.md#settings).
+Leave them unset locally: the server is then open, and logs a warning saying
+so, and nothing needs `docqet login`.
+
+`docqet apply` sends to the server named by `--server`, then
+`DOCQET_SERVER`, then `server:` in the project's `docqet.yaml`, with the
+token in `DOCQET_TOKEN` or from `docqet login`, if it has one.
 
 `go build` embeds the UI from `ui/dist`, so run `make ui-build` first to
 serve the real UI. Docker always builds it.

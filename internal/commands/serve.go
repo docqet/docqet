@@ -8,11 +8,13 @@ import (
 	"net"
 	"net/http"
 	"os"
+	"strings"
 	"time"
 
 	"github.com/go-chi/chi/v5"
 	"github.com/urfave/cli/v3"
 
+	"github.com/docqet/docqet/internal/auth"
 	"github.com/docqet/docqet/internal/database"
 	httphandlers "github.com/docqet/docqet/internal/handlers/http"
 	"github.com/docqet/docqet/internal/logs"
@@ -58,9 +60,13 @@ func ServeCommand() *cli.Command {
 				Usage:   "bring the database up to date before serving, rather than refusing to start on one that's behind: for local runs",
 				Sources: cli.EnvVars("MIGRATE"),
 			},
-		}, databaseFlags()...),
+		}, append(databaseFlags(), oidcFlags()...)...),
 		Action: func(ctx context.Context, cmd *cli.Command) error {
 			logger := logs.New(os.Stderr, cmd.String("log-level"), cmd.String("log-format"))
+			authn, err := authenticator(ctx, cmd, logger)
+			if err != nil {
+				return err
+			}
 			c := databaseConfig(cmd)
 			logger.InfoContext(ctx, "starting docqet server", "version", cmd.Root().Version, "database_provider", c.Provider, "database", c.Name())
 
@@ -82,7 +88,7 @@ func ServeCommand() *cli.Command {
 				return err
 			}
 
-			handler, err := router(logger, nil, db, c.Provider, nil)
+			handler, err := router(logger, nil, db, c.Provider, nil, authn)
 			if err != nil {
 				return err
 			}
@@ -96,8 +102,10 @@ func ServeCommand() *cli.Command {
 // API. With db, the server's database of the database provider names, the
 // API takes and serves applied states, and its resources are each project's
 // latest. Without it, they're the states source returns. With files, for `docqet ui` alone, the API also
-// hands the UI the files places are in, from the working tree.
-func router(logger *slog.Logger, source services.StateSource, db *sql.DB, provider string, files *httphandlers.SourceHandler) (http.Handler, error) {
+// hands the UI the files places are in, from the working tree. With authn,
+// every request but the readiness probe and sign-in needs a token it accepts.
+// Without it, the server is open.
+func router(logger *slog.Logger, source services.StateSource, db *sql.DB, provider string, files *httphandlers.SourceHandler, authn *auth.Authenticator) (http.Handler, error) {
 	uiHandler, err := httphandlers.NewUIHandler()
 	if err != nil {
 		return nil, err
@@ -121,7 +129,10 @@ func router(logger *slog.Logger, source services.StateSource, db *sql.DB, provid
 	products := httphandlers.NewProductsHandler(logger, services.NewReadService(source))
 	health.Start()
 
+	signIn := httphandlers.NewAuthHandler(logger, authn)
 	r := chi.NewRouter()
+	r.Use(signIn.Middleware)
+	signIn.RegisterRoutes(r)
 	r.Route("/api/v1", func(api chi.Router) {
 		// Health stays public so infrastructure probes, such as Compose's
 		// healthcheck, reach it without a token.
@@ -183,4 +194,82 @@ func run(ctx context.Context, logger *slog.Logger, addr string, handler http.Han
 	}
 	logger.InfoContext(ctx, "shutdown complete")
 	return nil
+}
+
+// oidcFlags are the settings that turn on sign-in through the team's
+// identity provider. With none of them set, the server is open.
+func oidcFlags() []cli.Flag {
+	return []cli.Flag{
+		&cli.StringFlag{
+			Name:    "oidc-issuer",
+			Usage:   "the team's identity provider's issuer `URL`, which turns on sign-in. Unset, the server lets in anyone who can reach it",
+			Sources: cli.EnvVars("OIDC_ISSUER"),
+		},
+		&cli.StringFlag{
+			Name:    "oidc-client-id",
+			Usage:   "the server's client `ID` at the identity provider, required with the issuer",
+			Sources: cli.EnvVars("OIDC_CLIENT_ID"),
+		},
+		&cli.StringFlag{
+			Name:    "oidc-client-secret",
+			Usage:   "the server's client `SECRET`, required with the issuer, and never logged",
+			Sources: cli.EnvVars("OIDC_CLIENT_SECRET"),
+		},
+		&cli.StringFlag{
+			Name:    "public-url",
+			Usage:   "the server's `URL` as people reach it, required with the issuer: the provider redirects to it at /auth/callback",
+			Sources: cli.EnvVars("PUBLIC_URL"),
+		},
+		&cli.StringFlag{
+			Name:    "oidc-scopes",
+			Usage:   "the `SCOPES` asked for at sign-in, separated by spaces, such as adding groups",
+			Value:   defaultOIDCScopes,
+			Sources: cli.EnvVars("OIDC_SCOPES"),
+		},
+		&cli.StringFlag{
+			Name:    "token-audience",
+			Usage:   "the `AUDIENCE` a token a CI or cloud mints must carry. Unset, it's the public URL",
+			Sources: cli.EnvVars("TOKEN_AUDIENCE"),
+		},
+		&cli.StringFlag{
+			Name:    "oidc-allow",
+			Usage:   "the allow rules, as a JSON list of claim maps, each naming iss: see docs/architecture/oidc-authentication.md",
+			Sources: cli.EnvVars("OIDC_ALLOW"),
+		},
+	}
+}
+
+// defaultOIDCScopes are what OIDC's sign-in needs to say who someone is.
+const defaultOIDCScopes = "openid email profile"
+
+// authenticator builds the server's authenticator from its flags, or nil
+// when no issuer is set, so the server is open, which it logs. A server
+// pointed at an issuer and set up wrongly refuses to start.
+// docqet:implements mechanism:oidc-authentication
+// docqet:tradeoff tradeoff:open-unless-set-up
+func authenticator(ctx context.Context, cmd *cli.Command, logger *slog.Logger) (*auth.Authenticator, error) {
+	if cmd.String("oidc-issuer") == "" {
+		if cmd.String("oidc-allow") != "" {
+			return nil, errors.New("OIDC_ALLOW is set without OIDC_ISSUER, so it would be ignored: set the issuer too")
+		}
+		logger.WarnContext(ctx, "sign-in is off: the server lets in anyone who can reach it. Set OIDC_ISSUER to turn it on")
+		return nil, nil
+	}
+	a, err := auth.New(ctx, auth.Config{
+		Issuer:        cmd.String("oidc-issuer"),
+		ClientID:      cmd.String("oidc-client-id"),
+		ClientSecret:  cmd.String("oidc-client-secret"),
+		PublicURL:     cmd.String("public-url"),
+		Scopes:        strings.Fields(cmd.String("oidc-scopes")),
+		TokenAudience: cmd.String("token-audience"),
+		Allow:         cmd.String("oidc-allow"),
+	})
+	if err != nil {
+		return nil, err
+	}
+	if a.LetsEveryoneIn() {
+		logger.WarnContext(ctx, "no allow rule names OIDC_ISSUER, so everyone it signs in is let in", "issuer", cmd.String("oidc-issuer"))
+	}
+	logger.InfoContext(ctx, "sign-in is on", "issuer", cmd.String("oidc-issuer"))
+	return a, nil
 }

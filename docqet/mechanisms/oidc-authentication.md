@@ -8,13 +8,15 @@ description: >-
   nothing.
 ---
 
-None of this is built yet. Until it is, a server lets in anyone who can reach
-it. The configuration, and examples for each provider and CI, are in
-[OIDC authentication](../../docs/architecture/oidc-authentication.md).
+The configuration, and examples for each provider and CI, are in
+[OIDC authentication](../../docs/architecture/oidc-authentication.md). It's
+built in `internal/auth`, which checks tokens and talks to the provider,
+`internal/handlers/http/auth.go`, the middleware and the sign-in routes, and
+`internal/login`, the CLI's stored logins.
 
 A server is open until `OIDC_ISSUER` names the team's identity provider, so a
 server run locally, and `docqet ui`, need no sign-in. Once it's set, every
-request except the health probes and the sign-in routes under `/auth` must
+request except the readiness probe and the sign-in routes under `/auth` must
 carry a token an OIDC issuer signed, and the server decides from that token
 alone whether to let it in. It keeps no sessions, users or keys, and mints
 nothing: see [No sessions](../tradeoffs/no-sessions.md) and
@@ -37,7 +39,7 @@ The same steps for every token, a person's or a tool's, all in memory:
 1. **Its issuer is trusted**: `OIDC_ISSUER`, or an issuer an allow rule
    names.
 2. **Its signature verifies** against that issuer's published keys. They're
-   fetched at startup and cached. A token signed with a key the server hasn't
+   fetched when first needed and cached. A token signed with a key the server hasn't
    seen, after the issuer rotates its keys, fetches them again once.
 3. **It hasn't expired.**
 4. **It's meant for this server**: its audience is `OIDC_CLIENT_ID`, the
@@ -103,7 +105,9 @@ with it. The browser keeps no refresh token.
 When the token expires, the UI goes back through `/auth/login` and returns to
 the page it was on. The provider usually still has the person signed in, so
 that's a redirect, not a prompt. Signing out clears the cookie and nothing
-else.
+else, and stays on a page that says so. Going back to the UI would send the
+browser through sign-in again, and the provider, still signed in, would let
+the same person straight back in.
 
 What would surprise you:
 
@@ -165,7 +169,13 @@ twice changes nothing.
 
 Nothing is stored about who signed in or sent a state. Each request the
 server lets in is logged with the token's issuer and subject, and its email
-if it has one. No log holds a token or the client secret.
+if it has one: at info for a request that changes something, such as sending
+states, and at debug for a read, which would otherwise fill the log as the UI
+loads a page. Each sign-in is logged at info, and so is a token the rules
+turned away, with its path but not who it was, and a token that didn't
+verify, with why, such as the provider's keys being out of reach, so a
+server turning everyone away says why. No log holds a token or the
+client secret.
 
 ## What isn't here
 

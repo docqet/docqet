@@ -5,7 +5,7 @@ name: Sign out
 description: >-
   Someone signed in signs out, so nobody else using the same browser or
   device reaches the server as them.
-stability: draft
+stability: alpha
 within: feature:authentication
 ---
 

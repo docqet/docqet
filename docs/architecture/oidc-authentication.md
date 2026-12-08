@@ -4,7 +4,7 @@ _How the server is configured to let people and tools in through OIDC: the
 settings, the allow rules, the routes, and examples for each provider and CI.
 Part of [how `docqet` is built](README.md)._
 
-Not built yet. How it works, and why, is in the
+How it works, and why, is in the
 [OIDC authentication](../../docqet/mechanisms/oidc-authentication.md) mechanism and the
 tradeoffs it names. This is the reference for setting it up.
 
@@ -12,8 +12,8 @@ tradeoffs it names. This is the reference for setting it up.
 
 Leave every `OIDC_*` setting unset. The server is then open, and logs a
 `warn` at startup saying so. `docqet ui` never signs anyone in. Neither needs
-`docqet login`, and the CLI sends no token to a server that doesn't ask for
-one.
+`docqet login`: with no login and no `DOCQET_TOKEN`, the CLI sends no token,
+and an open server asks for none.
 
 ## Settings
 
@@ -71,7 +71,7 @@ OIDC_ALLOW='[
 
 ## Routes
 
-With sign-in on, every route except `/api/v1/health*` and `/auth/*` needs the
+With sign-in on, every route except `/api/v1/readyz` and `/auth/*` needs the
 `docqet_id` cookie or a bearer token. Without one, UI routes redirect to
 `/auth/login?return=…`, and API calls get a 401, which the UI answers by
 loading `/auth/login?return=<current path>`. Sending states takes a bearer
@@ -81,7 +81,7 @@ token only.
 | --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `GET /auth/login?return=<path>`                           | Puts a state, a nonce, a PKCE verifier and the return path in `docqet_login` (HttpOnly, Path=/auth, 10 minutes), and redirects to the provider. The return path must start with one `/`                 |
 | `GET /auth/callback`                                      | Checks the state against the cookie, exchanges the code, checks the ID token and the rules, sets `docqet_id` (HttpOnly, SameSite=Lax, Path=/, Secure over https, expiring with the token), and redirects back. A state starting `cli.` is passed on to the CLI instead |
-| `GET /auth/logout`                                        | Clears `docqet_id`, and redirects to `/`                                                                                                                                                                |
+| `GET /auth/logout`                                        | Clears `docqet_id`, and stays on a page saying the provider still has the person signed in. Going back to the UI would sign them straight back in                                                      |
 | `GET /auth/cli?port=…&state=…&nonce=…&code_challenge=…`    | Redirects to the provider with the CLI's challenge and nonce, and a state of `cli.<port>.<cli state>`. Adds `offline_access` if discovery lists it, and `access_type=offline`, which only Google reads |
 | `POST /auth/token`                                        | Takes the code, verifier and nonce, exchanges them, checks the ID token and rules, and returns the ID token, the refresh token and the expiry                                                          |
 | `POST /auth/refresh`                                      | Takes a refresh token, refreshes it at the provider, checks the new ID token and rules, and returns it with any rotated refresh token                                                                 |

@@ -37,8 +37,19 @@ export class ApiError extends Error {
   }
 }
 
+/*
+ * A read the server refused for want of a sign-in, which happens when the
+ * provider's token in the browser's cookie runs out while a page is open:
+ * signs in again and comes back to the page.
+ * docqet:implements capability:sign-in
+ */
+function signIn() {
+  window.location.assign(`/auth/login?return=${encodeURIComponent(window.location.pathname + window.location.search)}`);
+}
+
 async function get(path: string, signal?: AbortSignal): Promise<Response> {
   const response = await fetch(base + path, { cache: "no-store", signal });
+  if (response.status === 401) signIn();
   if (!response.ok) {
     const body = (await response.json().catch(() => null)) as { error?: string } | null;
     throw new ApiError(response.status, `${path}: ${body?.error ?? `${response.status} ${response.statusText}`}`);

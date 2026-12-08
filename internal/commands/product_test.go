@@ -45,7 +45,7 @@ func TestFetchProduct(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	others, err := fetchProduct(context.Background(), client.New(srv.URL), billing, dir)
+	others, err := fetchProduct(context.Background(), client.New(srv.URL, nil), billing, dir)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -59,7 +59,7 @@ func TestFetchProduct(t *testing.T) {
 
 	// With the server gone, the kept copy is read instead.
 	srv.Close()
-	_, err = fetchProduct(context.Background(), client.New(srv.URL), billing, dir)
+	_, err = fetchProduct(context.Background(), client.New(srv.URL, nil), billing, dir)
 	var unreachable *unreachableError
 	if !errors.As(err, &unreachable) {
 		t.Fatalf("fetching from a server that's gone gave %v, want it unreachable", err)

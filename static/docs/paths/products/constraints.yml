@@ -7,8 +7,6 @@ get:
     the figures of the capabilities it bears on.
   tags:
     - Products
-  # No sign-in yet: a server is only reachable by its client's people.
-  security: []
   parameters:
     - $ref: "../../schemas.yml#/components/parameters/Product"
     - $ref: "../../schemas.yml#/components/parameters/ProjectsShown"

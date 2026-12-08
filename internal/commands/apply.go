@@ -31,7 +31,8 @@ Sending a commit twice changes nothing, so a retried job is harmless. Run it on
 the main branch: CI decides when.
 
 A project's first apply sends HEAD alone, unless --from says where to start.
-The server is the one in docqet.yaml's server field, or DOCQET_SERVER.`,
+The server is --server, DOCQET_SERVER, or docqet.yaml's server field. It prints
+the branch it's on before it sends anything.`,
 		ArgValidator: maxArgs(0),
 		Flags: []cli.Flag{
 			&cli.StringFlag{Name: "from", Usage: "start at `REV`, for a project's first apply or a backfill"},
@@ -66,12 +67,12 @@ func apply(ctx context.Context, cmd *cli.Command) error {
 	if err != nil {
 		return err
 	}
-	server := os.Getenv("DOCQET_SERVER")
-	if server == "" {
-		server = cfg.Server
+	server, err := serverOf(cmd, root)
+	if err != nil {
+		return err
 	}
 	if server == "" {
-		return errors.New("no server to send to: set server in docqet.yaml, or DOCQET_SERVER")
+		return errors.New("no server to send to: set server in docqet.yaml, DOCQET_SERVER or --server")
 	}
 	if !git.IsRepository(ctx, root) {
 		return errors.New("apply sends commits, so the project must be in a git repository")
@@ -81,7 +82,11 @@ func apply(ctx context.Context, cmd *cli.Command) error {
 		return err
 	}
 
-	srv := client.New(server)
+	srv, err := serverClient(cmd, server)
+	if err != nil {
+		return err
+	}
+	branch := git.Branch(ctx, root)
 	id := cfg.Project.ID
 	commits, note, err := commitsToSend(ctx, cmd, srv, root, id, head)
 	if err != nil {
@@ -91,7 +96,11 @@ func apply(ctx context.Context, cmd *cli.Command) error {
 	out := cmd.Root().Writer
 	asJSON := cmd.Bool("json")
 	if !asJSON {
-		_, _ = fmt.Fprintf(out, "%s → %s\n\n", id, server)
+		from := "branch " + branch
+		if branch == "" {
+			from = "a detached HEAD at " + short(head)
+		}
+		_, _ = fmt.Fprintf(out, "%s → %s, from %s\n\n", id, server, from)
 		if note != "" {
 			_, _ = fmt.Fprintf(out, "%s\n\n", note)
 		}
@@ -113,7 +122,7 @@ func apply(ctx context.Context, cmd *cli.Command) error {
 		if results == nil {
 			results = []sent{}
 		}
-		writeJSON(out, map[string]any{"server": server, "project": id, "head": head, "commits": results})
+		writeJSON(out, map[string]any{"server": server, "project": id, "branch": branch, "head": head, "commits": results})
 		return nil
 	}
 	if len(results) == 0 {

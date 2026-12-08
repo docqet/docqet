@@ -14,6 +14,10 @@ unless you'd rather we didn't.
 
 ## Known limits
 
-The Docqet server has no sign-in yet. Until it does, a server holding real
-projects must only be reachable by the people allowed to see them, such as
-on a private network. That's a known gap rather than a vulnerability.
+The Docqet server lets in anyone who can reach it until it's pointed at an
+identity provider, as
+[OIDC authentication](docs/architecture/oidc-authentication.md) says. Until
+then, a server holding real projects must only be reachable by the people
+allowed to see them, such as on a private network. That's by design rather
+than a vulnerability. Once sign-in is set up, everyone it lets in sees every
+project on the server, which is why each client gets a server of their own.

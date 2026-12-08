@@ -7,8 +7,6 @@ get:
     decisions that affect it.
   tags:
     - Products
-  # No sign-in yet: a server is only reachable by its client's people.
-  security: []
   parameters:
     - $ref: "../../schemas.yml#/components/parameters/Product"
     - $ref: "../../schemas.yml#/components/parameters/DocID"

@@ -81,10 +81,10 @@ what serves the UI.
   product, each doc as the project that declares it wrote it, with what the
   others contribute. It offers an API for the UI,
   agents and other tools, and serves the UI. Each client gets a server of
-  their own, kept in SQLite or Turso. It has no sign-in yet, so a server holding a
-  client's real projects must only be reachable by that client's people.
-  [OIDC authentication](../docqet/mechanisms/oidc-authentication.md) says how
-  it's planned.
+  their own, kept in SQLite or Turso. It lets people and tools in through the
+  client's identity provider, as
+  [OIDC authentication](../docqet/mechanisms/oidc-authentication.md) says,
+  and anyone who can reach it until that's set up.
 - **As a local viewer**, with `docqet ui`, it serves the same UI over a
   repository's working tree, so anyone can see their branch the way the
   server will show it. It's only reachable from the machine it runs on.

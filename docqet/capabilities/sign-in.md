@@ -6,7 +6,7 @@ description: >-
   Someone the team's identity provider lets in signs in to the team's server
   through it, and sees all its projects until they sign out or the
   provider's sign-in runs out.
-stability: draft
+stability: alpha
 within: feature:authentication
 ---
 

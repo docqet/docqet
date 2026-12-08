@@ -36,7 +36,9 @@ Every command takes `--json`.
 In a project that's part of a product, `--product` adds the product's other
 projects, as the server last applied them, to `show`, `list`, `touches` and
 `check`. Reads of this project as the server has it (`--remote`) aren't built
-yet. In a repository with several projects, read another project's docs by
+yet. When one of these says the server needs sign-in, ask the person to run
+`docqet login`, since it opens a browser for them, and then run the command
+again. Don't try to sign in yourself. In a repository with several projects, read another project's docs by
 running the same command in its folder, with `docqet -C <folder>`.
 
 ## Where things are

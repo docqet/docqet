@@ -6,7 +6,7 @@ description: >-
   CI and other tools reach the team's server with a short-lived token from
   the team's identity provider, or from where they run, each let in, and cut
   off, by a rule of its own.
-stability: draft
+stability: alpha
 within: feature:authentication
 ---
 

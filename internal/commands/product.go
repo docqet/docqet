@@ -14,22 +14,8 @@ import (
 
 	"github.com/docqet/docqet/internal/check"
 	"github.com/docqet/docqet/internal/client"
-	"github.com/docqet/docqet/internal/project"
 	"github.com/docqet/docqet/internal/state"
 )
-
-// serverOf is the server a project talks to: DOCQET_SERVER, or else the one
-// its docqet.yaml names, or "" when neither says.
-func serverOf(root string) (string, error) {
-	if server := os.Getenv("DOCQET_SERVER"); server != "" {
-		return server, nil
-	}
-	cfg, err := project.ReadConfig(os.DirFS(root))
-	if err != nil {
-		return "", err
-	}
-	return cfg.Server, nil
-}
 
 // keptDir is where --product keeps the other projects' states, in the
 // project's .docqet folder, which is gitignored.
@@ -54,16 +40,20 @@ func productStates(ctx context.Context, cmd *cli.Command, ix *indexed) ([]*state
 	case id != "" && id != st.Product.ID:
 		return nil, fmt.Errorf("--product=%s names another product: this project is part of %s", id, st.Product.ID)
 	}
-	server, err := serverOf(ix.root)
+	server, err := serverOf(cmd, ix.root)
 	if err != nil {
 		return nil, err
 	}
 	if server == "" {
-		return nil, errors.New("--product reads the rest of the product from the server, and there's none: set server in docqet.yaml, or DOCQET_SERVER")
+		return nil, errors.New("--product reads the rest of the product from the server, and there's none: set server in docqet.yaml, DOCQET_SERVER or --server")
 	}
 	ix.source.Product = st.Product.ID
 
-	others, err := fetchProduct(ctx, client.New(server), st, keptDir(ix.root))
+	srv, err := serverClient(cmd, server)
+	if err != nil {
+		return nil, err
+	}
+	others, err := fetchProduct(ctx, srv, st, keptDir(ix.root))
 	if err != nil {
 		var unreachable *unreachableError
 		if !errors.As(err, &unreachable) {

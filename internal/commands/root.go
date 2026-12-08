@@ -84,6 +84,16 @@ func Root(name, version string) *cli.Command {
 				Aliases: []string{"C"},
 				Usage:   "run as if started in `DIR`, as git's -C does",
 			},
+			&cli.StringFlag{
+				Name:    "server",
+				Usage:   "the Docqet server's `URL`, for the commands that talk to one. Unset, it's server in docqet.yaml",
+				Sources: cli.EnvVars("DOCQET_SERVER"),
+			},
+			&cli.StringFlag{
+				Name:    "token",
+				Usage:   "an OIDC `TOKEN` to send the server, such as one a CI minted. Unset, the server gets your docqet login, if you have one",
+				Sources: cli.EnvVars("DOCQET_TOKEN"),
+			},
 		},
 		Before: func(ctx context.Context, cmd *cli.Command) (context.Context, error) {
 			if dir := cmd.String("directory"); dir != "" {
@@ -106,6 +116,8 @@ func Root(name, version string) *cli.Command {
 			DiffCommand(),
 			ApplyCommand(),
 			ResultsCommand(),
+			LoginCommand(),
+			LogoutCommand(),
 			UICommand(),
 			ServeCommand(),
 			MigrateCommand(),

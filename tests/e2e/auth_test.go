@@ -1,0 +1,230 @@
+//go:build e2e
+
+package e2e
+
+import (
+	"bytes"
+	"context"
+	"encoding/json"
+	"fmt"
+	"net"
+	"net/http"
+	"net/url"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"strings"
+	"testing"
+	"time"
+
+	"github.com/docqet/docqet/internal/auth/oidctest"
+)
+
+// server starts the built `docqet serve` on a free port, with a fresh
+// database and the environment given, such as sign-in's settings, and
+// returns its address once it's ready.
+func server(t *testing.T, env ...string) string {
+	t.Helper()
+	ln, err := new(net.ListenConfig).Listen(t.Context(), "tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	port := ln.Addr().(*net.TCPAddr).Port
+	_ = ln.Close()
+	addr := fmt.Sprintf("http://127.0.0.1:%d", port)
+
+	ctx, cancel := context.WithCancel(context.Background())
+	cmd := exec.CommandContext(ctx, docqet, "serve")
+	cmd.Env = append(os.Environ(),
+		fmt.Sprintf("PORT=%d", port),
+		"DATABASE_PATH="+filepath.Join(t.TempDir(), "docqet.db"),
+		"MIGRATE=true",
+		"LOG_FORMAT=text",
+		"PUBLIC_URL="+addr,
+	)
+	cmd.Env = append(cmd.Env, env...)
+	var logs bytes.Buffer
+	cmd.Stdout, cmd.Stderr = &logs, &logs
+	if err := cmd.Start(); err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() {
+		cancel()
+		_ = cmd.Wait()
+		if t.Failed() {
+			t.Logf("docqet serve's log:\n%s", logs.String())
+		}
+	})
+
+	for deadline := time.Now().Add(15 * time.Second); time.Now().Before(deadline); time.Sleep(100 * time.Millisecond) {
+		if resp, err := request(t, http.MethodGet, addr+"/api/v1/readyz"); err == nil && resp.status == http.StatusOK {
+			return addr
+		}
+	}
+	t.Fatalf("docqet serve wasn't ready in 15s:\n%s", logs.String())
+	return ""
+}
+
+// project is a git repository holding a copy of an example, with one commit,
+// for apply to send.
+func project(t *testing.T, example string) string {
+	t.Helper()
+	dir := t.TempDir()
+	if err := os.CopyFS(dir, os.DirFS(filepath.Join("../../examples", example))); err != nil {
+		t.Fatal(err)
+	}
+	for _, args := range [][]string{
+		{"init", "-q", "-b", "main"},
+		{"add", "."},
+		{"-c", "user.name=e2e", "-c", "user.email=e2e@example.com", "commit", "-q", "-m", "Start"},
+	} {
+		git := exec.CommandContext(t.Context(), "git", append([]string{"-C", dir}, args...)...)
+		if out, err := git.CombinedOutput(); err != nil {
+			t.Fatalf("git %v: %v\n%s", args, err, out)
+		}
+	}
+	return dir
+}
+
+// apply runs `docqet apply` in dir against srv, with the environment given,
+// and returns what it printed and whether it succeeded.
+func apply(t *testing.T, dir, srv string, env ...string) (string, bool) {
+	t.Helper()
+	cmd := exec.CommandContext(t.Context(), docqet, "-C", dir, "apply", "--server", srv)
+	cmd.Env = append(os.Environ(), "DOCQET_TOKEN=")
+	cmd.Env = append(cmd.Env, env...)
+	out, err := cmd.CombinedOutput()
+	return string(out), err == nil
+}
+
+var noRedirects = &http.Client{CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
+
+// answer is what a request was answered with, but its body.
+type answer struct {
+	status  int
+	header  http.Header
+	cookies []*http.Cookie
+}
+
+// request sends a request without following redirects, with each of mods
+// applied to it.
+func request(t *testing.T, method, u string, mods ...func(*http.Request)) (answer, error) {
+	req, err := http.NewRequestWithContext(t.Context(), method, u, nil)
+	if err != nil {
+		return answer{}, err
+	}
+	for _, mod := range mods {
+		mod(req)
+	}
+	resp, err := noRedirects.Do(req)
+	if err != nil {
+		return answer{}, err
+	}
+	_ = resp.Body.Close()
+	return answer{resp.StatusCode, resp.Header, resp.Cookies()}, nil
+}
+
+func bearer(token string) func(*http.Request) {
+	return func(r *http.Request) { r.Header.Set("Authorization", "Bearer "+token) }
+}
+
+func cookies(cs ...*http.Cookie) func(*http.Request) {
+	return func(r *http.Request) {
+		for _, c := range cs {
+			r.AddCookie(c)
+		}
+	}
+}
+
+func named(cs []*http.Cookie, name string) *http.Cookie {
+	for _, c := range cs {
+		if c.Name == name {
+			return c
+		}
+	}
+	return nil
+}
+
+// signIn is a server's sign-in settings, through provider, with the allow
+// rules given.
+func signIn(provider *oidctest.Issuer, allow ...map[string]any) []string {
+	env := []string{"OIDC_ISSUER=" + provider.URL(), "OIDC_CLIENT_ID=" + oidctest.ClientID, "OIDC_CLIENT_SECRET=" + oidctest.ClientSecret}
+	if len(allow) > 0 {
+		rules, _ := json.Marshal(allow)
+		env = append(env, "OIDC_ALLOW="+string(rules))
+	}
+	return env
+}
+
+// A server with no sign-in set up, as one run locally is, takes states from
+// anyone, with no login and no token.
+// docqet:verifies capability:apply-states
+func TestApplyToAServerWithNoSignIn(t *testing.T) {
+	srv := server(t)
+	if out, ok := apply(t, project(t, "hotel-bookings"), srv); !ok {
+		t.Fatalf("apply to an open server failed:\n%s", out)
+	}
+	if resp, err := request(t, http.MethodGet, srv+"/api/v1/projects/hotel-bookings"); err != nil || resp.status != http.StatusOK {
+		t.Fatalf("GET the applied project = %v, %v, want 200", resp, err)
+	}
+}
+
+// CI sends states with a token it minted, which an allow rule lets in, and
+// reads them back with it. Without it, the server turns the CLI away.
+// docqet:verifies capability:programmatic-access mechanism:oidc-authentication
+func TestAccessTheServerProgrammatically(t *testing.T) {
+	provider := oidctest.New(t)
+	srv := server(t, signIn(provider, map[string]any{"iss": provider.URL(), "repository": "exalynt/hotel"})...)
+	dir := project(t, "hotel-bookings")
+
+	if out, ok := apply(t, dir, srv); ok || !strings.Contains(out, "docqet login") {
+		t.Fatalf("apply with no token succeeded, or didn't say to sign in:\n%s", out)
+	}
+
+	token := provider.Token(map[string]any{"sub": "repo:exalynt/hotel:ref:refs/heads/main", "aud": srv, "repository": "exalynt/hotel"})
+	if out, ok := apply(t, dir, srv, "DOCQET_TOKEN="+token); !ok {
+		t.Fatalf("apply with CI's token failed:\n%s", out)
+	}
+	if resp, err := request(t, http.MethodGet, srv+"/api/v1/projects/hotel-bookings", bearer(token)); err != nil || resp.status != http.StatusOK {
+		t.Fatalf("GET the applied project with CI's token = %v, %v, want 200", resp, err)
+	}
+}
+
+// A person signs in from a browser through the team's provider, reads the
+// API with the cookie it sets, and signs out.
+// docqet:verifies capability:sign-in capability:sign-out
+func TestSignInAndOutInABrowser(t *testing.T) {
+	provider := oidctest.New(t)
+	srv := server(t, signIn(provider)...)
+
+	resp, err := request(t, http.MethodGet, srv+"/auth/login?return=/capabilities")
+	if err != nil || resp.status != http.StatusFound && resp.status != http.StatusSeeOther {
+		t.Fatalf("GET /auth/login = %v, %v, want a redirect to the provider", resp, err)
+	}
+	login := named(resp.cookies, "docqet_login")
+	at, err := url.Parse(resp.header.Get("Location"))
+	if login == nil || err != nil || !strings.HasPrefix(at.String(), provider.URL()) {
+		t.Fatalf("/auth/login sent the browser to %q with cookies %v, want the provider and docqet_login", at, resp.cookies)
+	}
+
+	q := at.Query()
+	code := provider.Code(q.Get("code_challenge"), map[string]any{"sub": "ada", "aud": oidctest.ClientID, "nonce": q.Get("nonce")})
+	back := url.Values{"state": {q.Get("state")}, "code": {code}}
+	resp, err = request(t, http.MethodGet, srv+"/auth/callback?"+back.Encode(), cookies(login))
+	if err != nil || resp.header.Get("Location") != "/capabilities" {
+		t.Fatalf("GET /auth/callback = %v, %v, want a redirect back to /capabilities", resp, err)
+	}
+	id := named(resp.cookies, "docqet_id")
+	if id == nil || id.Value == "" {
+		t.Fatalf("/auth/callback set %v, want docqet_id", resp.cookies)
+	}
+
+	if resp, err := request(t, http.MethodGet, srv+"/api/v1/products", cookies(id)); err != nil || resp.status != http.StatusOK {
+		t.Fatalf("GET /api/v1/products signed in = %v, %v, want 200", resp, err)
+	}
+
+	resp, err = request(t, http.MethodGet, srv+"/auth/logout", cookies(id))
+	if gone := named(resp.cookies, "docqet_id"); err != nil || gone == nil || gone.MaxAge >= 0 {
+		t.Fatalf("GET /auth/logout = %v, %v, want docqet_id cleared", resp, err)
+	}
+}

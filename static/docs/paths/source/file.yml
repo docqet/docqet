@@ -8,7 +8,6 @@ get:
     it, can be. Only `docqet ui` serves it.
   tags:
     - Source
-  security: []
   parameters:
     - $ref: "../../schemas.yml#/components/parameters/Project"
     - name: file

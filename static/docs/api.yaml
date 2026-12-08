@@ -48,10 +48,39 @@ info:
     ## Signing in
 
 
-    There's no sign-in yet. Each client gets a Docqet server of their own,
-    so one never holds another's projects, and it must only be reachable by
-    that client's people, such as on a private network.
+    A server with sign-in set up lets in a call only with a token its team's
+    identity provider, or another issuer its allow rules trust, signed:
+    `Authorization: Bearer <token>`, or, from the UI in a browser, the
+    `docqet_id` cookie that signing in sets. Sending states takes a bearer
+    token only. A call with no token, or one that doesn't verify, gets 401
+    with `WWW-Authenticate: Bearer`, and a token the allow rules don't let in
+    gets 403. The CLI finds its token itself, from `docqet login` or
+    `DOCQET_TOKEN`. Only the health probe needs none.
+
+
+    A server with no sign-in set up, such as one run locally, and
+    `docqet ui`, let in every call with no token. Each client gets a Docqet
+    server of their own, so one never holds another's projects.
   version: 0.1.0
+security:
+  - bearer: []
+  - cookie: []
+components:
+  securitySchemes:
+    bearer:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: >-
+        An OIDC ID token, or a token a CI or cloud minted for the server's
+        audience, as the CLI sends it.
+    cookie:
+      type: apiKey
+      in: cookie
+      name: docqet_id
+      description: >-
+        The identity provider's ID token, which signing in through
+        `/auth/login` sets in the browser. Taken on reads only.
 servers:
   - url: http://localhost:8080/api/v1
     description: Local development, `docqet serve`

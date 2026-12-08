@@ -15,8 +15,10 @@ put:
     can't see.
   tags:
     - Projects
-  # No sign-in yet: a server is only reachable by its client's people.
-  security: []
+  # A bearer token only: the browser's cookie isn't taken, so a page on
+  # another site can't send states as someone who's signed in.
+  security:
+    - bearer: []
   parameters:
     - $ref: "../../schemas.yml#/components/parameters/Project"
     - $ref: "../../schemas.yml#/components/parameters/SHA"
@@ -50,8 +52,6 @@ get:
     when it was committed and applied.
   tags:
     - Projects
-  # No sign-in yet: a server is only reachable by its client's people.
-  security: []
   parameters:
     - $ref: "../../schemas.yml#/components/parameters/Project"
     - $ref: "../../schemas.yml#/components/parameters/SHA"

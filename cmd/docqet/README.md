@@ -8,11 +8,11 @@ working tree: what the [agent kit](../../kit/) needs,
 [`check`](#docqet-check), [`touches`](#docqet-touches),
 [`show`](#docqet-show), [`list`](#docqet-list) and [`rubric`](#docqet-rubric); and
 [`apply`](#docqet-apply), [`serve`](#docqet-serve), the new `docqet migrate`,
-which brings the server's database up to date before it serves, and
-[`ui`](#docqet-ui), which shows a project's `.docqet/state.json` without
+which brings the server's database up to date before it serves,
+[`login`](#docqet-login) and `logout`, and [`ui`](#docqet-ui), which shows a project's `.docqet/state.json` without
 re-indexing, and [`completion`](#docqet-completion). Inside a project that
 names its product, `show`, `list`, `touches`, `check` and `ui` take
-`--product`, reading the other projects from the server with no sign-in. No
+`--product`, reading the other projects from the server. No
 read takes `--remote`, or `--product` outside a repository, yet. The rest answer
 that they aren't built yet and exit 2._
 
@@ -438,11 +438,9 @@ server: https://docqet.example.com
 `DOCQET_SERVER`, or `--server` on any command that talks to a server, says
 where it is instead, such as outside a repository.
 
-**Sign-in isn't built yet.** A server lets in anyone who can reach it, so a
-server holding a client's real projects must only be reachable by that
-client's people, such as on a private network. A server with no identity
-provider set up, such as one run locally, never asks for a credential. Once
-one is, as [OIDC authentication](../../docqet/mechanisms/oidc-authentication.md) plans, every
+A server with no identity provider set up, such as one run locally, lets in
+anyone who can reach it and never asks for a credential. Once one is, as
+[OIDC authentication](../../docqet/mechanisms/oidc-authentication.md) says, every
 command that talks to it takes the first credential it finds, the same way on
 a laptop and in CI, and none is ever written into the repository:
 
@@ -454,8 +452,9 @@ a laptop and in CI, and none is ever written into the repository:
    asking.
 
 Only `docqet login` ever opens a browser. Any other command with no
-credential, or a login that won't renew, exits non-zero saying so, so every
-command runs without a person at the keyboard.
+credential, or a login that won't renew, exits non-zero saying to run
+`docqet login` or set `DOCQET_TOKEN`, so every command runs without a person
+at the keyboard.
 
 #### `docqet login`
 
@@ -467,7 +466,11 @@ repository, one login for each server. Commands renew them without asking.
 ```sh
 docqet login
 docqet login --server https://docqet.example.com
+docqet logout
 ```
+
+It prints the address it opens, for when no browser opens. Against a server
+with no sign-in set up, it says there's nothing to sign in to, and succeeds.
 
 ### `docqet apply`
 
@@ -486,7 +489,9 @@ docqet apply --dry-run                  # what would be sent
 ```
 
 - **It's run on the main branch only.** CI decides when to run it: the
-  command doesn't try to tell which branch is the main one.
+  command doesn't try to tell which branch is the main one. It prints the
+  branch it sent from, or the commit of a detached `HEAD`, so a person who
+  ran it from a laptop can see what they sent.
 - **Sending a commit twice changes nothing,** so a retried CI job is
   harmless, and a job that was skipped is caught up by the next one.
 - **A push of several commits runs CI once,** at its head. Walking from the
@@ -577,7 +582,7 @@ docqet serve --config /etc/docqet/server.yaml
   else beside it, or in a Turso database, so it keeps nothing on its own
   disk.
 - **It serves one client.** Each client gets a server of their own, so one
-  never holds another's projects. It has no sign-in yet, so it must only be
+  never holds another's projects. Until sign-in is set up, it must only be
   reachable by that client's people, such as on a private network.
 - **It's what the image runs** unless told to run another command. The same
   image runs any other command too, such as `docker run <image> apply` in a
@@ -700,8 +705,6 @@ on the [Commands](../../docqet/mechanisms/commands.md) mechanism, and on the
 features it's about, such as
 [Docs](../../docqet/features/docs.md)
 and [Sharing](../../docqet/features/sharing.md).
-Signing in is a gap on
-[Applying states](../../docqet/capabilities/apply-states.md).
 How docs changed between two commits is a Prototype,
 [`docqet diff`](#docqet-diff). The history of one doc, how things changed
 over time, and renaming an ID with one command are planned for after the
