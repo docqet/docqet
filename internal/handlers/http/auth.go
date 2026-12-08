@@ -47,12 +47,18 @@ const (
 type AuthHandler struct {
 	logger *slog.Logger
 	auth   *auth.Authenticator
+	// provider is how the sign-in page names the team's provider.
+	provider provider
 }
 
 // NewAuthHandler returns an AuthHandler over a, which is nil when the server
 // is open.
 func NewAuthHandler(logger *slog.Logger, a *auth.Authenticator) *AuthHandler {
-	return &AuthHandler{logger: logger, auth: a}
+	h := &AuthHandler{logger: logger, auth: a}
+	if a != nil {
+		h.provider = providerFor(a.Issuer())
+	}
+	return h
 }
 
 // RegisterRoutes mounts the sign-in routes under /auth.
@@ -64,6 +70,7 @@ func (h *AuthHandler) RegisterRoutes(r chi.Router) {
 			})
 			return
 		}
+		r.Get("/sign-in", h.SignIn)
 		r.Get("/login", h.Login)
 		r.Get("/callback", h.Callback)
 		r.Get("/logout", h.Logout)
@@ -79,7 +86,7 @@ func (h *AuthHandler) RegisterRoutes(r chi.Router) {
 // it in the cookie. Anything else, such as sending states, takes a bearer
 // token, so a page on another site can't send states as someone signed in.
 // Without one, the API answers 401, and the UI's pages send the browser to
-// sign in.
+// sign in, which decides whether to show the sign-in page.
 // docqet:implements mechanism:oidc-authentication capability:sign-in capability:programmatic-access
 func (h *AuthHandler) Middleware(next http.Handler) http.Handler {
 	if h.auth == nil {
@@ -134,7 +141,7 @@ func (h *AuthHandler) refuse(w http.ResponseWriter, r *http.Request, read, gaveT
 		w.Header().Set("WWW-Authenticate", "Bearer")
 		writeError(w, r, http.StatusUnauthorized, "this server needs sign-in: run `docqet login`, or send a token in DOCQET_TOKEN")
 	default:
-		http.Redirect(w, r, "/auth/login?return="+url.QueryEscape(r.URL.RequestURI()), http.StatusSeeOther)
+		http.Redirect(w, r, "/auth/sign-in?return="+url.QueryEscape(r.URL.RequestURI()), http.StatusSeeOther)
 	}
 }
 
@@ -147,7 +154,8 @@ type loginState struct {
 	Return   string `json:"return"`
 }
 
-// Login starts a browser's sign-in at the provider.
+// Login starts a browser's sign-in at the provider: the sign-in page's
+// button, and renewing a sign-in that's run out.
 // docqet:implements capability:sign-in
 func (h *AuthHandler) Login(w http.ResponseWriter, r *http.Request) {
 	ls := loginState{State: rand.Text(), Nonce: rand.Text(), Verifier: oauth2.GenerateVerifier(), Return: localPath(r.URL.Query().Get("return"))}
@@ -161,7 +169,9 @@ func (h *AuthHandler) Login(w http.ResponseWriter, r *http.Request) {
 
 // Callback is where the provider sends the browser back. A sign-in for the
 // CLI has its code passed on to the CLI. A browser's has it exchanged, and
-// its ID token kept in a cookie, whole.
+// its ID token kept in a cookie, whole. The cookie lasts until the browser
+// closes, past the token, so a token that runs out while the browser is open
+// is renewed without the sign-in page: an expired one lets nothing in.
 // docqet:implements capability:sign-in
 // docqet:tradeoff tradeoff:no-sessions
 func (h *AuthHandler) Callback(w http.ResponseWriter, r *http.Request) {
@@ -197,7 +207,7 @@ func (h *AuthHandler) Callback(w http.ResponseWriter, r *http.Request) {
 	h.logger.InfoContext(r.Context(), "signed in", "issuer", id.Issuer, "subject", id.Subject, "email", id.Email)
 	http.SetCookie(w, &http.Cookie{Name: loginCookie, Path: "/auth", MaxAge: -1, HttpOnly: true, Secure: h.auth.Secure()})
 	http.SetCookie(w, &http.Cookie{
-		Name: idCookie, Value: tokens.IDToken, Path: "/", Expires: tokens.Expiry,
+		Name: idCookie, Value: tokens.IDToken, Path: "/",
 		HttpOnly: true, Secure: h.auth.Secure(), SameSite: http.SameSiteLaxMode,
 	})
 	http.Redirect(w, r, ls.Return, http.StatusSeeOther)
@@ -222,14 +232,13 @@ func (h *AuthHandler) toCLI(w http.ResponseWriter, r *http.Request, rest string)
 }
 
 // Logout forgets a browser's sign-in. It doesn't sign the person out of the
-// provider, and can't end a copy of the token taken elsewhere. It stays on a
-// page saying so rather than going back to the UI, which would send the
-// browser straight back through sign-in, and the provider, still signed in,
-// would let the same person in again without asking.
+// provider, and can't end a copy of the token taken elsewhere. It shows the
+// sign-in page, saying so, rather than going back to the UI, which would send
+// the browser straight back through sign-in.
 // docqet:implements capability:sign-out
 func (h *AuthHandler) Logout(w http.ResponseWriter, r *http.Request) {
 	http.SetCookie(w, &http.Cookie{Name: idCookie, Path: "/", MaxAge: -1, HttpOnly: true, Secure: h.auth.Secure(), SameSite: http.SameSiteLaxMode})
-	writeText(w, http.StatusOK, "You're signed out of Docqet in this browser. You're still signed in at your identity provider: sign out there too on a shared computer. Go to /auth/login to sign in again.")
+	h.writeSignInPage(w, signInView{Provider: h.provider, Return: "/", SignedOut: true})
 }
 
 // CLI starts a sign-in for `docqet login`, with the CLI's own code challenge

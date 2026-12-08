@@ -39,12 +39,14 @@ export class ApiError extends Error {
 
 /*
  * A read the server refused for want of a sign-in, which happens when the
- * provider's token in the browser's cookie runs out while a page is open:
- * signs in again and comes back to the page.
+ * provider's token in the browser's cookie runs out while a page is open, or
+ * the person signed out in another tab: goes to sign in, which renews a
+ * sign-in that ran out without asking and shows the sign-in page otherwise,
+ * then comes back to the page.
  * docqet:implements capability:sign-in
  */
 function signIn() {
-  window.location.assign(`/auth/login?return=${encodeURIComponent(window.location.pathname + window.location.search)}`);
+  window.location.assign(`/auth/sign-in?return=${encodeURIComponent(window.location.pathname + window.location.search)}`);
 }
 
 async function get(path: string, signal?: AbortSignal): Promise<Response> {

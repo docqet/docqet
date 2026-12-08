@@ -209,8 +209,8 @@ GitLab's `ref_protected`.
 2. **The readiness probe stays open**, for your load balancer or
    orchestrator: `curl -i <PUBLIC_URL>/api/v1/readyz` answers 200.
 3. **The API needs a token**: `curl -i <PUBLIC_URL>/api/v1/products` answers 401.
-4. **Open `<PUBLIC_URL>`** in a browser. You're sent to your provider, then
-   back to Docqet, signed in.
+4. **Open `<PUBLIC_URL>`** in a browser. Docqet's sign-in page names your
+   provider. Its button sends you there, then back to Docqet, signed in.
 5. **From a terminal**, run `docqet login --server <PUBLIC_URL>`, then
    `docqet list capabilities --product` in a project whose `docqet.yaml`
    names that server and its product.
@@ -305,8 +305,9 @@ commit twice changes nothing.
 ## Signing out
 
 - **In a browser**, go to `<PUBLIC_URL>/auth/logout`. That forgets the
-  sign-in in that browser, but you stay signed in at your provider, so on a
-  shared computer sign out there too. The UI has no sign-out button yet.
+  sign-in in that browser and shows the sign-in page, but you stay signed in
+  at your provider, so on a shared computer sign out there too. The UI has
+  no sign-out button yet.
 - **On the command line**, `docqet logout` revokes the login at the provider,
   where it supports that, and deletes it.
 - **To cut someone off**, remove them at your provider, or change the allow

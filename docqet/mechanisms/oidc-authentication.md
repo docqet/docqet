@@ -100,15 +100,30 @@ startup, because with Google that means any Google account.
 An authorization-code sign-in with PKCE, a state and a nonce. The three are
 kept in a ten-minute `docqet_login` cookie rather than on the server. The
 callback checks them, exchanges the code with the client secret, checks the
-ID token and the rules, and sets `docqet_id` to the raw ID token, expiring
-with it. The browser keeps no refresh token.
+ID token and the rules, and sets `docqet_id` to the raw ID token. The
+browser keeps no refresh token.
 
-When the token expires, the UI goes back through `/auth/login` and returns to
-the page it was on. The provider usually still has the person signed in, so
-that's a redirect, not a prompt. Signing out clears the cookie and nothing
-else, and stays on a page that says so. Going back to the UI would send the
-browser through sign-in again, and the provider, still signed in, would let
-the same person straight back in.
+A browser without a token the server accepts, on a page or when the UI's
+read gets a 401, goes to `/auth/sign-in`, which decides:
+
+- **Holding `docqet_id`**, whose token has run out, it goes straight on to
+  `/auth/login` and back to the page it was on. The provider usually still
+  has the person signed in, so that's a redirect, not a prompt. The cookie
+  lasts until the browser closes, past its token, so this works for a new
+  tab as well as an open one. An expired token in it lets nothing in.
+- **Without it**, having never signed in or having signed out, it shows
+  Docqet's sign-in page, with one button for the provider. The page is
+  rendered by the server, needing nothing behind sign-in, and names the
+  provider from its issuer URL, with its logo, for the common ones: Google,
+  Microsoft, Okta, Auth0, GitLab, FusionAuth, Amazon Cognito, OneLogin,
+  PingOne, JumpCloud, ZITADEL, Keycloak and authentik. Any other is named
+  by its host, with a key. OIDC discovery carries no name or logo to ask
+  for instead.
+
+Signing out clears the cookie and nothing else, and shows the sign-in page,
+saying the provider still has the person signed in. Going back to the UI
+would send the browser through sign-in again, and the provider, still signed
+in, would let the same person straight back in.
 
 What would surprise you:
 

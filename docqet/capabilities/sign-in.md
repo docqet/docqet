@@ -15,6 +15,10 @@ within: feature:authentication
   people, such as one domain or group.
 - People sign in from the browser, or from the command line, which sends
   them through the same browser sign-in.
+- In a browser, going to the provider is their choice: Docqet first asks
+  them to sign in, naming the team's provider, with its logo for the
+  common ones. A sign-in that runs out while the browser stays open is
+  renewed without asking.
 - The server keeps no record of who's signed in. Each request brings the
   provider's proof, and the server checks it.
 - How long the provider's sign-in lasts, usually about an hour, bounds how

@@ -99,7 +99,7 @@ func TestMiddlewareLetsInOnlyWithAToken(t *testing.T) {
 
 	t.Run("the page asked for is where sign-in returns", func(t *testing.T) {
 		rec := serve(srv, http.MethodGet, "/capabilities?x=1", nil)
-		if got, want := rec.Header().Get("Location"), "/auth/login?return="+url.QueryEscape("/capabilities?x=1"); got != want {
+		if got, want := rec.Header().Get("Location"), "/auth/sign-in?return="+url.QueryEscape("/capabilities?x=1"); got != want {
 			t.Fatalf("Location = %q, want %q", got, want)
 		}
 	})
@@ -149,6 +149,9 @@ func TestBrowserSignIn(t *testing.T) {
 		if id == nil || !id.HttpOnly || !id.Secure {
 			t.Fatalf("docqet_id = %+v, want an HttpOnly, Secure cookie", id)
 		}
+		if !id.Expires.IsZero() || id.MaxAge != 0 {
+			t.Fatalf("docqet_id = %+v, want it kept until the browser closes, so a token that runs out renews without the sign-in page", id)
+		}
 		if got := serve(srv, http.MethodGet, "/api/v1/products", cookie(id.Value)); got.Code != http.StatusOK {
 			t.Fatalf("the API with the new cookie = %d, want 200", got.Code)
 		}
@@ -159,6 +162,9 @@ func TestBrowserSignIn(t *testing.T) {
 		}
 		if out.Code != http.StatusOK || out.Header().Get("Location") != "" {
 			t.Fatalf("/auth/logout = %d to %q, want a page that stays, so the provider doesn't sign the person straight back in", out.Code, out.Header().Get("Location"))
+		}
+		if body := out.Body.String(); !strings.Contains(body, "signed out of Docqet") || !strings.Contains(body, `href="/auth/login?return=%2f"`) {
+			t.Fatalf("/auth/logout's page = %s, want the sign-in page, saying they're signed out", body)
 		}
 	})
 
@@ -187,6 +193,79 @@ func TestBrowserSignIn(t *testing.T) {
 			t.Fatalf("/auth/callback = %d, want 400", rec.Code)
 		}
 	})
+}
+
+// docqet:verifies capability:sign-in
+func TestSignInPage(t *testing.T) {
+	provider := oidctest.New(t)
+	srv := signInServer(t, provider, "")
+	ret := "/capabilities?x=1"
+
+	t.Run("without a sign-in, shows the page, with a button to the provider", func(t *testing.T) {
+		rec := serve(srv, http.MethodGet, "/auth/sign-in?return="+url.QueryEscape(ret), nil)
+		if rec.Code != http.StatusOK || !strings.HasPrefix(rec.Header().Get("Content-Type"), "text/html") {
+			t.Fatalf("/auth/sign-in = %d, %s, want the page", rec.Code, rec.Header().Get("Content-Type"))
+		}
+		body := rec.Body.String()
+		if !strings.Contains(body, "Sign in with 127.0.0.1") {
+			t.Errorf("the page doesn't name the provider by its host: %s", body)
+		}
+		if want := `href="/auth/login?return=` + url.QueryEscape(ret) + `"`; !strings.Contains(strings.ToLower(body), strings.ToLower(want)) {
+			t.Errorf("the page's button isn't %s: %s", want, body)
+		}
+		if strings.Contains(body, "signed out") {
+			t.Errorf("the page says they've signed out, when they haven't: %s", body)
+		}
+		if !strings.Contains(rec.Header().Get("Content-Security-Policy"), "frame-ancestors 'none'") {
+			t.Errorf("Content-Security-Policy = %q, want the page never framed", rec.Header().Get("Content-Security-Policy"))
+		}
+	})
+
+	t.Run("with a sign-in that ran out, renews it without the page", func(t *testing.T) {
+		expired := provider.Token(map[string]any{"sub": "ada", "aud": oidctest.ClientID, "exp": 1})
+		rec := serve(srv, http.MethodGet, "/auth/sign-in?return="+url.QueryEscape(ret), cookie(expired))
+		if got, want := rec.Header().Get("Location"), "/auth/login?return="+url.QueryEscape(ret); rec.Code != http.StatusSeeOther || got != want {
+			t.Fatalf("/auth/sign-in = %d to %q, want 303 to %q", rec.Code, got, want)
+		}
+	})
+
+	t.Run("a return path to another site goes home instead", func(t *testing.T) {
+		rec := serve(srv, http.MethodGet, "/auth/sign-in?return="+url.QueryEscape("//evil.example.com"), nil)
+		if !strings.Contains(rec.Body.String(), `href="/auth/login?return=%2f"`) {
+			t.Fatalf("the page's button = %s, want it to come back home", rec.Body)
+		}
+	})
+}
+
+func TestProviderFor(t *testing.T) {
+	tests := []struct{ issuer, name, logo string }{
+		{"https://accounts.google.com", "Google", "google"},
+		{"https://login.microsoftonline.com/9188040d-6c67-4c5b-b112-36a304b66dad/v2.0", "Microsoft", "microsoft"},
+		{"https://acme.okta.com/oauth2/default", "Okta", "okta"},
+		{"https://acme.eu.auth0.com/", "Auth0", "auth0"},
+		{"https://gitlab.com", "GitLab", "gitlab"},
+		{"https://acme.fusionauth.io", "FusionAuth", "fusionauth"},
+		{"https://cognito-idp.eu-west-1.amazonaws.com/eu-west-1_abc123", "Amazon Cognito", "cognito"},
+		{"https://acme.onelogin.com/oidc/2", "OneLogin", "key"},
+		{"https://auth.pingone.eu/c2c2b4f8-0000-0000-0000-000000000000/as", "PingOne", "key"},
+		{"https://oauth.id.jumpcloud.com/", "JumpCloud", "jumpcloud"},
+		{"https://acme-abc.zitadel.cloud", "ZITADEL", "zitadel"},
+		{"https://sso.acme.com/realms/staff", "Keycloak", "keycloak"},
+		{"https://id.acme.com/application/o/docqet/", "authentik", "authentik"},
+		{"https://login.acme.com", "login.acme.com", "key"},
+		{"https://notokta.com", "notokta.com", "key"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.issuer, func(t *testing.T) {
+			got := providerFor(tt.issuer)
+			if got.Name != tt.name || got.Logo != logo(tt.logo) {
+				t.Fatalf("providerFor(%q) = %q, want %q with the %s logo", tt.issuer, got.Name, tt.name, tt.logo)
+			}
+		})
+	}
+	for _, p := range knownProviders {
+		logo(p.logo) // panics if its file is missing
+	}
 }
 
 // docqet:verifies capability:sign-in capability:sign-out

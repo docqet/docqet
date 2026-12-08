@@ -171,6 +171,11 @@ func (a *Authenticator) LetsEveryoneIn() bool {
 	return len(a.rules[a.issuer]) == 0
 }
 
+// Issuer is the team's identity provider's issuer URL.
+func (a *Authenticator) Issuer() string {
+	return a.issuer
+}
+
 // Secure reports whether the server is reached over https, so its cookies
 // are sent only over https.
 func (a *Authenticator) Secure() bool {
