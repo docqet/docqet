@@ -107,8 +107,10 @@ capabilities: signing in, planned in the [OIDC
 authentication](../../docqet/mechanisms/oidc-authentication.md) mechanism and
 [its reference](oidc-authentication.md), and how the server
 is configured on the [Server](../../docqet/components/server.md) component.
-History is planned for after the [MVP](../../docqet/initiatives/mvp.md), with
-nothing built, on the draft capabilities
-[Changes](../../docqet/capabilities/view-doc-changes.md),
-[Looking back](../../docqet/capabilities/look-back.md) and
+How docs changed between two commits is a Prototype,
+[Changes](../../docqet/capabilities/view-doc-changes.md): `docqet diff`
+indexes both from git, with `internal/git`, and `internal/diff` compares the
+two states, keeping nothing. History over time is planned for after the
+[MVP](../../docqet/initiatives/mvp.md), with nothing built, on the draft
+capabilities [Looking back](../../docqet/capabilities/look-back.md) and
 [Trends](../../docqet/capabilities/view-trends.md).

@@ -69,6 +69,7 @@ the server are separate, since they aren't reads.
 | [`docqet list`](#docqet-list) | Docs, gaps, decisions or tradeoffs, filtered and ordered | Read |
 | [`docqet status`](#docqet-status) | Maturity, readiness and its steps, at a glance | Read |
 | [`docqet rubric`](#docqet-rubric) | What each stability level expects, or what a promotion needs | Read |
+| [`docqet diff`](#docqet-diff) | How the docs changed between two commits, at Prototype | Read |
 | [`docqet login`](#docqet-login) | Sign in to a server, as a person | Server |
 | [`docqet apply`](#docqet-apply) | Send the main branch's new commits to the server | Server |
 | [`docqet results`](#docqet-results) | Send test or QA results for a commit | Server |
@@ -386,6 +387,39 @@ Only `--for` reads the project, so only then does it take the
 [source flags](#where-a-read-comes-from). It never changes a level: that's a
 person's call, made in the capability's doc.
 
+### `docqet diff`
+
+**Prototype.** How the project's docs changed between two points, in
+Docqet's words: docs added and removed, with a gap's or tradeoff's name and a
+decision's question, capabilities changing level, evidence gained and lost,
+and findings made and fixed. Each point is a commit, branch or tag, indexed
+from git without checking anything out. `<from>` is the last commit when it's
+left out, and `<to>` the working tree, or with `--staged`, what's staged.
+
+```sh
+docqet diff                         # the last commit against the working tree
+docqet diff --staged                # the last commit against what's staged
+docqet diff origin/main             # the main branch against the working tree
+docqet diff v1.2.0 v1.3.0 --json    # one release against the next
+```
+
+```text
+hotel-bookings · origin/main (4f2c9e1) → working tree
+
+removed         decision:where-the-money-goes  Do refunds go back to the card the guest paid with?
+added           rule:refund-to-original-card
+added           gap:no-split-refunds           Refunds can't be split across cards
+level           capability:refunds             Alpha → Beta
+evidence added  rule:refund-to-original-card   verifies src/billing/refunds.test.ts
+finding fixed   capability:refunds             broken-link: concept:card-refund doesn't exist
+```
+
+Something removed shows as removed, even when it became something else, such
+as a decision answered by a rule: [trailers](../../docqet/concepts/trailer.md)
+aren't read yet. Evidence is compared by file, so an annotation that only
+moved within its file hasn't changed. It reads git, never the server, so it
+takes no [source flags](#where-a-read-comes-from).
+
 ## Acting on the server
 
 The server holds each project's applied state at every commit on its main
@@ -668,11 +702,12 @@ features it's about, such as
 and [Sharing](../../docqet/features/sharing.md).
 Signing in is a gap on
 [Applying states](../../docqet/capabilities/apply-states.md).
-How things changed over time, and renaming an ID with one command,
-are planned for after the [MVP](../../docqet/initiatives/mvp.md), with nothing
-built: the draft capabilities
-[Changes](../../docqet/capabilities/view-doc-changes.md),
-[Renaming](../../docqet/capabilities/rename-a-doc.md),
+How docs changed between two commits is a Prototype,
+[`docqet diff`](#docqet-diff). The history of one doc, how things changed
+over time, and renaming an ID with one command are planned for after the
+[MVP](../../docqet/initiatives/mvp.md), with nothing built: the rest of
+[Changes](../../docqet/capabilities/view-doc-changes.md), and the draft
+capabilities [Renaming](../../docqet/capabilities/rename-a-doc.md),
 [Looking back](../../docqet/capabilities/look-back.md) and
 [Trends](../../docqet/capabilities/view-trends.md).
 

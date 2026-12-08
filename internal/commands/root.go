@@ -103,6 +103,7 @@ func Root(name, version string) *cli.Command {
 			ListCommand(),
 			StatusCommand(),
 			RubricCommand(),
+			DiffCommand(),
 			ApplyCommand(),
 			ResultsCommand(),
 			UICommand(),

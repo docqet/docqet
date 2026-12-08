@@ -9,10 +9,11 @@ description: >-
 ---
 
 > **Planned.** Trailers are for following how a project's docs change over
-> time, which is the draft capability
+> time, which is the capability
 > [changes](../capabilities/view-doc-changes.md), outside the
 > [MVP](../initiatives/mvp.md). Nothing in Docqet reads or checks them yet,
-> so nobody needs to write them. This doc says what they'll be.
+> not even `docqet diff`, so nobody needs to write them. This doc says what
+> they'll be.
 
 How a project's docs changed is worked out by comparing its
 [state](state.md) at one commit with its state at the next. A reference

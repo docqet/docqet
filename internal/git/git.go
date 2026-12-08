@@ -224,6 +224,17 @@ func Staged(ctx context.Context, dir string) ([]string, error) {
 	return names(out), nil
 }
 
+// StagedTree returns the files of dir as they're staged, read from git
+// without checking anything out.
+func StagedTree(ctx context.Context, dir string) (fs.FS, error) {
+	out, err := run(ctx, dir, "write-tree")
+	if err != nil {
+		return nil, err
+	}
+	// Run in dir, as Tree runs git archive, it holds only that folder.
+	return Tree(ctx, dir, strings.TrimSpace(string(out)))
+}
+
 // DefaultBase is the main branch to compare a change with: origin/HEAD, as
 // git clone sets it.
 func DefaultBase(ctx context.Context, dir string) (string, error) {
