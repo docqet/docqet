@@ -318,17 +318,7 @@ function Fixed({ section, children }: { section: PeekSection; children: ReactNod
 }
 
 /* What a section lists, the first few, then the way to all of them on its page. */
-function SectionList({
-  state,
-  at,
-  section: x,
-  page,
-}: {
-  state: DocqetState;
-  at: PeekAt;
-  section: PeekSection;
-  page: (tab?: string) => string;
-}) {
+function SectionList({ state, at, section: x, page }: { state: DocqetState; at: PeekAt; section: PeekSection; page: (tab?: string) => string }) {
   const more = x.count - PEEK_ROWS;
   const all =
     more > 0 ? (
