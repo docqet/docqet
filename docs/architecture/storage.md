@@ -105,12 +105,19 @@ placeholders, named for now by what they hold (see
   [tursodatabase/go-libsql#93](https://github.com/tursodatabase/go-libsql/issues/93)
   is fixed. Moving to it then is
   [a gap](../../docqet/gaps/turso-deprecated-driver.md).
+- **Each statement outside a transaction gets a stream of its own.** Turso's
+  server ends a stream after every such statement, and the driver doesn't
+  open another, so `streamPerStatement` gives each a new driver connection. A
+  transaction keeps one from `BEGIN` to its end. A ping runs `SELECT 1`, so
+  startup and readiness reach the database and check the token.
 - **It runs SQLite's migrations and repositories.** libSQL is SQLite's
   dialect, so goose runs `migrations/sqlite/` in its `turso` dialect, and
   the server uses `repositories/sqlite` unchanged. libSQL's server enforces
   foreign keys itself, so it needs no pragma.
 - **Its integration test** runs against `compose.yml`'s `libsql` service,
-  with `make test-integration`.
+  with `make test-integration`. That server keeps streams open, so
+  `streamPerStatement` is tested against a fake driver that ends them, as
+  Turso does.
 
 ## Keeping states small
 
