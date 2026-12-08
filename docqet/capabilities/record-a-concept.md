@@ -5,7 +5,7 @@ name: Record a concept
 description: >-
   People record what each of the product's words means, and what it's
   confused with.
-stability: prototype
+stability: alpha
 within: feature:concepts
 included-in: [initiative:mvp]
 uses: [concept:concept]

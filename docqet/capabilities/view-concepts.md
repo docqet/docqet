@@ -5,7 +5,7 @@ name: View concepts
 description: >-
   Everyone reads what the product's words mean, what each is confused with,
   and how many capabilities use it.
-stability: prototype
+stability: alpha
 within: feature:concepts
 included-in: [initiative:mvp]
 uses: [concept:concept]

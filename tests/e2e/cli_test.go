@@ -55,6 +55,39 @@ func run(t *testing.T, example string, args ...string) (string, int) {
 	}
 }
 
+// A project's concept docs are read and checked, and each one shows as
+// written, with what it's confused with.
+// docqet:verifies capability:record-a-concept
+func TestRecordAConcept(t *testing.T) {
+	out, code := run(t, "hotel-bookings", "check")
+	if code != 0 {
+		t.Fatalf("check exited %d, want 0:\n%s", code, out)
+	}
+	if strings.Contains(out, "docqet/concepts/") {
+		t.Errorf("check reported a concept doc, want none:\n%s", out)
+	}
+
+	out, code = run(t, "hotel-bookings", "show", "concept:booking")
+	if code != 0 {
+		t.Fatalf("show exited %d, want 0:\n%s", code, out)
+	}
+	for _, want := range []string{"Booking", "capability:room-booking", "rule:no-double-booking"} {
+		if !strings.Contains(out, want) {
+			t.Errorf("show concept:booking doesn't say %q:\n%s", want, out)
+		}
+	}
+
+	out, code = run(t, "hotel-billing", "show", "concept:billed-stay")
+	if code != 0 {
+		t.Fatalf("show exited %d, want 0:\n%s", code, out)
+	}
+	for _, want := range []string{"Billed stay", "confused with", "Booking"} {
+		if !strings.Contains(out, want) {
+			t.Errorf("show concept:billed-stay doesn't say %q:\n%s", want, out)
+		}
+	}
+}
+
 // A project's persona docs are read and checked, and each one shows as
 // written.
 // docqet:verifies capability:record-a-persona
