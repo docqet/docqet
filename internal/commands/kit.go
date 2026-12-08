@@ -31,7 +31,12 @@ func (t kitTarget) skillDir(skill string) string { return t.Skills + "/" + skill
 
 // kitSkills are the kit's skills, each a folder in kit/skills, installed side
 // by side in every target.
-var kitSkills = []string{"docqet", "docqet-adopt", "docqet-decide", "docqet-shape"}
+var kitSkills = []string{"docqet", "docqet-adopt", "docqet-resolve", "docqet-shape"}
+
+// retiredKitSkills are skills an earlier kit installed and this one doesn't,
+// removed from every target, so an update leaves no stale copy for agents to
+// follow.
+var retiredKitSkills = []string{"docqet-decide"}
 
 // kitTargets are the places the kit can be installed, in the order they're
 // written. agents is the default and comes first: when it's installed, the
@@ -74,7 +79,7 @@ func KitCommand() *cli.Command {
 		Name:     "kit",
 		Category: settingUp,
 		Usage:    "Install, update or remove the agent kit, for the agents the project uses",
-		Description: `The kit is four skills, docqet, docqet-adopt, docqet-decide and docqet-shape, and a block of instructions,
+		Description: `The kit is four skills, docqet, docqet-adopt, docqet-resolve and docqet-shape, and a block of instructions,
 built into this docqet. It's written where each agent the project uses reads
 it: for most agents, the skills in .agents/skills/ and the block in AGENTS.md,
 and for Claude Code, the skills in .claude/skills/. Without a subcommand, it

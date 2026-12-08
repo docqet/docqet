@@ -49,9 +49,9 @@ Building what they describe is separate work.
 3. If what they want is to document software that's already built and has no
    docs, the `docqet-adopt` skill, in
    [../docqet-adopt/](../docqet-adopt/SKILL.md), is the better fit: it reads
-   the code for them. Say so, and use whichever they choose. To answer one
-   open decision, use the `docqet-decide` skill, in
-   [../docqet-decide/](../docqet-decide/SKILL.md).
+   the code for them. Say so, and use whichever they choose. To resolve one
+   gap, tradeoff or open decision, use the `docqet-resolve` skill, in
+   [../docqet-resolve/](../docqet-resolve/SKILL.md).
 
 ## 2. Hear it out
 
@@ -86,7 +86,7 @@ Before proposing anything, find what's declared that it might be, or touch:
   rules it follows, and what names it.
 - `docqet list gaps`, `tradeoffs` and `decisions` `--on` each doc it touches.
   The idea may close a gap, or answer an open decision. Answering one is the
-  `docqet-decide` skill's step 6: the decision's file is deleted, and the
+  `docqet-resolve` skill's step 6: the decision's file is deleted, and the
   answer is written in its place.
 - When it's about code that exists, `docqet touches <paths>` for what that
   code already serves.

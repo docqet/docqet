@@ -5,11 +5,11 @@ name: Agent Kit
 description: >-
   The instructions that teach a coding agent to work in a Docqet repository:
   a block for AGENTS.md or CLAUDE.md, and the docqet, docqet-adopt,
-  docqet-decide and docqet-shape skills.
+  docqet-resolve and docqet-shape skills.
 serves:
   - capability:guide-an-agent
   - capability:adopt-a-repository
-  - capability:answer-a-decision
+  - capability:resolve-a-gap-tradeoff-or-decision
   - capability:shape-intention-into-docs
 ---
 
@@ -24,7 +24,7 @@ Each skill serves one capability:
 | --- | --- |
 | `docqet` | Guide an agent's change, with the always-on block |
 | `docqet-adopt` | Adopt a repository |
-| `docqet-decide` | Answer a decision |
+| `docqet-resolve` | Resolve a gap, tradeoff or decision |
 | `docqet-shape` | Shape intention into docs |
 
 Its scope is working with Docqet: reading the intention, keeping the docs
@@ -35,7 +35,9 @@ each organization's own instructions and skills, as the tradeoff
 records. A skill belongs in the kit only when it's about Docqet itself.
 
 A new skill is a folder in `kit/skills/` and an entry in `kitSkills`, in
-`internal/commands/kit.go`, which installs only the folders it names.
+`internal/commands/kit.go`, which installs only the folders it names. A
+skill renamed or taken out moves to `retiredKitSkills`, so `docqet kit update`
+removes its folder from projects that installed it.
 
 The kit restates the format for agents, and names `docqet`'s commands and
 flags. A change to either that changes what an agent writes, reads or runs

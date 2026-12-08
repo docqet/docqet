@@ -72,7 +72,7 @@ running the code you're changing.
   in them without `--stdout`.
 - **The agent kit's source is [`kit/`](kit/).** The copies in
   `.claude/skills/docqet/`, `.claude/skills/docqet-adopt/`,
-  `.claude/skills/docqet-decide/` and `.claude/skills/docqet-shape/`, and the Docqet
+  `.claude/skills/docqet-resolve/` and `.claude/skills/docqet-shape/`, and the Docqet
   block in `CLAUDE.md`, are
   generated. Edit `kit/`, then run `go run ./cmd/docqet kit update`. CI fails
   if they differ. A change to a command's flags or output that the kit names

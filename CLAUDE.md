@@ -14,7 +14,7 @@ explains it, and `docs/architecture/` says how it's built.
   never run `docqet index` in them without `--stdout`.
 - **The kit's source is `kit/`.** It's installed here for Claude Code: the
   copies in `.claude/skills/docqet/`, `.claude/skills/docqet-adopt/`,
-  `.claude/skills/docqet-decide/` and `.claude/skills/docqet-shape/`, and the
+  `.claude/skills/docqet-resolve/` and `.claude/skills/docqet-shape/`, and the
   block below, are written by
   `go run ./cmd/docqet kit update`: edit `kit/`, then run it. CI fails when they
   differ. A change to a command's flags or output that the kit names changes
@@ -43,9 +43,9 @@ anything here.
 Read the `docqet` skill's `SKILL.md`, in `.claude/skills/docqet/`, before your
 first change to code, tests or docs here, whether or not your agent loads
 skills from that folder. To bring Docqet to code that has no docs yet, follow
-the `docqet-adopt` skill, in `.claude/skills/docqet-adopt/`. To help someone answer
-an open decision, follow the `docqet-decide` skill, in
-`.claude/skills/docqet-decide/`. To turn what someone has in mind into docs,
+the `docqet-adopt` skill, in `.claude/skills/docqet-adopt/`. To help someone resolve
+a gap, tradeoff or open decision, follow the `docqet-resolve` skill, in
+`.claude/skills/docqet-resolve/`. To turn what someone has in mind into docs,
 follow the `docqet-shape` skill, in `.claude/skills/docqet-shape/`.
 
 - **Read before you change**: `docqet touches <paths>`, then the technical

@@ -145,6 +145,15 @@ func applyKit(root string, targets []string, check bool) ([]fileChange, error) {
 			changes = append(changes, c...)
 			unwanted = append(unwanted, pattern)
 		}
+		for _, s := range retiredKitSkills {
+			dir := t.skillDir(s)
+			c, err := removeDir(root, dir, check)
+			if err != nil {
+				return nil, err
+			}
+			changes = append(changes, c...)
+			unwanted = append(unwanted, "/"+dir+"/**/*.md")
+		}
 	}
 
 	agents, claude := slices.Contains(targets, "agents"), slices.Contains(targets, "claude")

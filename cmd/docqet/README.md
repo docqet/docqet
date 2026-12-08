@@ -182,7 +182,7 @@ docqet kit agents                           # the agents it can be installed for
 ```
 
 - **Each agent's files go where it reads them.** The kit has four skills,
-  `docqet`, `docqet-adopt`, `docqet-decide` and `docqet-shape`. Every agent but Claude Code reads them from
+  `docqet`, `docqet-adopt`, `docqet-resolve` and `docqet-shape`. Every agent but Claude Code reads them from
   `.agents/skills/` and the block from `AGENTS.md`. Claude Code reads them
   from `.claude/skills/`, and
   the block from `CLAUDE.md`, which imports `AGENTS.md` when other agents use

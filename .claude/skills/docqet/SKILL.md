@@ -1,6 +1,6 @@
 ---
 name: docqet
-description: How to read and keep current a repository's Docqet docs (capabilities, features, areas, rules, concepts, personas, problems, constraints, initiatives, mechanisms, components, archetypes, gaps, tradeoffs, open decisions, stability levels) and its docqet:implements, verifies, gap and tradeoff annotations. Use in any repository with a docqet.yaml, before changing its code, tests or docs, to learn what the change touches and what it must keep; while changing them, to update the docs and annotations in the same change; and when a product decision is needed that nobody has made. To bring Docqet to a repository, or a part of one, that has no docs yet, use the docqet-adopt skill. To help a person answer an open decision, use the docqet-decide skill. To work out with a person what docs something they have in mind should be, use the docqet-shape skill.
+description: How to read and keep current a repository's Docqet docs (capabilities, features, areas, rules, concepts, personas, problems, constraints, initiatives, mechanisms, components, archetypes, gaps, tradeoffs, open decisions, stability levels) and its docqet:implements, verifies, gap and tradeoff annotations. Use in any repository with a docqet.yaml, before changing its code, tests or docs, to learn what the change touches and what it must keep; while changing them, to update the docs and annotations in the same change; and when a product decision is needed that nobody has made. To bring Docqet to a repository, or a part of one, that has no docs yet, use the docqet-adopt skill. To help a person resolve a gap, tradeoff or open decision, or weigh a choice before making it, use the docqet-resolve skill. To work out with a person what docs something they have in mind should be, use the docqet-shape skill.
 ---
 
 # Docqet
@@ -259,5 +259,5 @@ Read only the file the work needs:
 | Deciding what a level allows, or promoting a capability | [stability.md](stability.md)                                              |
 | Naming an expected outcome                              | `docqet rubric`                                                           |
 | Bringing Docqet to code that has no docs yet            | The `docqet-adopt` skill, in [../docqet-adopt/](../docqet-adopt/SKILL.md) |
-| Helping a person answer an open decision                | The `docqet-decide` skill, in [../docqet-decide/](../docqet-decide/SKILL.md) |
+| Helping a person resolve a gap, tradeoff or decision    | The `docqet-resolve` skill, in [../docqet-resolve/](../docqet-resolve/SKILL.md) |
 | Turning what a person has in mind into docs             | The `docqet-shape` skill, in [../docqet-shape/](../docqet-shape/SKILL.md) |
