@@ -4,7 +4,7 @@ import type { SystemStyleObject } from "@mui/system";
 import type { ReactNode } from "react";
 import { IMPACTS, LIKELIHOODS, REACHES, verdictOf, type Risk, type RiskOn, type Verdict } from "../../state";
 import { DRAFT, STABILITY_LEVEL_IDS } from "../stability/stability";
-import { ImpactBadge, JudgementBadge, PartTag, RiskPartIcon } from "../risk/ImpactBadge";
+import { ClaimTag, ImpactBadge, JudgementBadge, PartTag, RiskPartIcon } from "../risk/ImpactBadge";
 import { StabilityMark } from "../stability/StabilityMark";
 import { VERDICT_COLORS, riskOnScoreSx } from "../risk/RiskScore";
 import { detailsHeadSx } from "./DetailsPopover";
@@ -135,9 +135,12 @@ function Part({ label, value, slider, factor }: { label: ReactNode; value: React
  * Impact, likelihood and reach are their tags, in their colors. Where
  * there's room for them to open what they mean, as on a gap's page,
  * `interactive` makes them badges with their popovers; inside a popover
- * they stay plain tags.
+ * they stay plain tags. So does whether it breaks a claim, unless a page
+ * gives `claim`, what to show there instead, such as a trigger that opens
+ * the claims it breaks. It's given rather than built here, since this is
+ * imported early by popovers that never open them.
  */
-export function RiskWorkings({ risk, on, interactive = false }: { risk: Risk; on: RiskOn; interactive?: boolean }) {
+export function RiskWorkings({ risk, on, interactive = false, claim }: { risk: Risk; on: RiskOn; interactive?: boolean; claim?: ReactNode }) {
   const tag = (part: "impact" | "likelihood" | "reach") =>
     interactive ? (
       part === "impact" ? (
@@ -153,7 +156,7 @@ export function RiskWorkings({ risk, on, interactive = false }: { risk: Risk; on
     <Box
       sx={{
         display: "grid",
-        gridTemplateColumns: "auto minmax(0, 1fr) 52px 34px",
+        gridTemplateColumns: "auto minmax(0, 1fr) 52px 48px",
         alignItems: "center",
         columnGap: 1.25,
         rowGap: "5px",
@@ -210,7 +213,7 @@ export function RiskWorkings({ risk, on, interactive = false }: { risk: Risk; on
       />
       <Part
         label="Claims"
-        value={on.claim ? "Breaks one" : "Keeps them"}
+        value={claim ?? <ClaimTag breaks={on.claim}>{on.claim ? "Breaks one" : "Keeps them"}</ClaimTag>}
         slider={<Slider stops={2} at={on.claim ? 1 : 0} label="Keeps them, breaks one" />}
         factor={`× ${String(on.claimFactor)}`}
       />

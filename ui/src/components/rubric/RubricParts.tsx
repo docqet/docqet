@@ -6,45 +6,19 @@ import type { Theme } from "@mui/material/styles";
 import type { SystemStyleObject } from "@mui/system";
 import { DetailsPopover } from "../popovers/DetailsPopover";
 import { PillCard } from "../popovers/PillCard";
-import { QualityDetails } from "../popovers/QualityDetails";
-import { tagSx } from "../doc/DocPage";
-import { sectionHref } from "../../routes";
-import { appliesAt, outcomesOf, type Level, type Rubric, type RubricExample, type RubricQuality } from "../../state";
+import { KindPills } from "./KindPill";
+import { docHref, sectionHref } from "../../routes";
+import { outcomeDocId, type ExpectedOutcome, type Level, type Rubric, type RubricExample } from "../../state";
 
 /*
- * What the rubric's page and a capability's Stability tab share: where the
- * rubric's page is, the outcomes a level expects of each quality, and how
- * meeting an outcome might look and what may be overengineering, as pills
- * whose popovers hold the examples.
+ * What the rubric's pages and a capability's Stability tab share: where the
+ * rubric's page is, what the rubric is and isn't, and how meeting an outcome
+ * might look and what may be overengineering, as pills whose popovers hold
+ * the examples.
  */
 
-/* The rubric's page, at a level and a quality if named, such as `?view=rubric&level=alpha#security`. */
-export const rubricHref = (level?: Level | null, quality?: string) => `${sectionHref("rubric", { level })}${quality ? `#${quality}` : ""}`;
-
-/*
- * A quality's outcomes at `level`: those expected at it, and those from lower
- * levels it builds on. Those a later level replaces (`until`) are listed as
- * expected while they apply, with their guidance, since they're easy to miss
- * otherwise.
- */
-export function outcomesAt(quality: RubricQuality, level: Level) {
-  const included = outcomesOf(quality).filter((o) => appliesAt(o, level));
-  return {
-    expected: included.filter((o) => o.level === level || o.until),
-    buildsOn: included.filter((o) => o.level !== level && !o.until),
-  };
-}
-
-export const rubricAt = (rubric: Rubric, level: Level) => rubric.qualities.map((quality) => ({ quality, ...outcomesAt(quality, level) }));
-
-/* How many qualities expect something at a level, and how many outcomes they expect. */
-export function countsAt(rubric: Rubric, level: Level) {
-  const sections = rubricAt(rubric, level);
-  return {
-    qualities: sections.filter((s) => s.expected.length).length,
-    outcomes: sections.reduce((n, s) => n + s.expected.length, 0),
-  };
-}
+/* The rubric's page, narrowed to a level and a quality if named, such as `/rubric?level=alpha&quality=security`. */
+export const rubricHref = (level?: Level | null, quality?: string) => sectionHref("rubric", { level, quality });
 
 /* What the rubric is and isn't, over it. */
 export function GuidelineNote() {
@@ -88,14 +62,14 @@ export function Guidance({ implementation, overengineering, rubric }: { implemen
       {implementation.length ? (
         <Pill kind="implementation" icon={<LightbulbOutlinedIcon sx={{ fontSize: 15 }} />} label="How it might look" count={implementation.length}>
           <PillCard label="How it might look" info={IMPLEMENTATION_INFO} listLabel="Examples">
-            <Examples list={implementation} kindName={kindName} />
+            <ExampleList list={implementation} kindName={kindName} />
           </PillCard>
         </Pill>
       ) : null}
       {overengineering.length ? (
         <Pill kind="overengineering" icon={<WarningAmberRoundedIcon sx={{ fontSize: 15 }} />} label="Overengineering" count={overengineering.length}>
           <PillCard label="Overengineering" info={OVERENGINEERING_INFO} listLabel="Examples">
-            <Examples list={overengineering} kindName={kindName} />
+            <ExampleList list={overengineering} kindName={kindName} />
           </PillCard>
         </Pill>
       ) : null}
@@ -104,19 +78,15 @@ export function Guidance({ implementation, overengineering, rubric }: { implemen
 }
 
 /* A list of examples, each with a tag for each kind of software it may suit. Without tags, it may suit any kind. */
-function Examples({ list, kindName }: { list: RubricExample[]; kindName: (id: string) => string }) {
+function ExampleList({ list, kindName }: { list: RubricExample[]; kindName: (id: string) => string }) {
   return (
     <Box component="ul" sx={{ pl: 2, listStyle: "disc", "& > li + li": { mt: 0.75 }, "& > li::marker": { color: "text.disabled" } }}>
       {list.map((e) => (
         <li key={e.text}>
           {e.text}
           {e.kinds.length ? (
-            <Box component="span" sx={{ display: "inline-flex", flexWrap: "wrap", gap: "3px", ml: 0.75, verticalAlign: "1px" }}>
-              {e.kinds.map((k) => (
-                <Box component="span" key={k} sx={[tagSx, { px: 0.75, fontSize: 10.5, lineHeight: "16px" }]}>
-                  {kindName(k)}
-                </Box>
-              ))}
+            <Box component="span" sx={{ display: "block", mt: 0.5 }}>
+              <KindPills kinds={e.kinds} kindName={kindName} />
             </Box>
           ) : null}
         </li>
@@ -196,23 +166,15 @@ export function Pill({
   );
 }
 
-/* A quality's name, which opens what it's about and how much each level asks of it, so the levels mean the same to everyone. */
-export function QualityName({ quality }: { quality: RubricQuality }) {
+/* What an outcome expects, linking to its page. */
+export function OutcomeText({ outcome }: { outcome: ExpectedOutcome }) {
   return (
-    <DetailsPopover title={<QualityDetails quality={quality} />}>
-      <Box
-        component="span"
-        tabIndex={0}
-        sx={{
-          cursor: "help",
-          textDecoration: "underline dotted",
-          textDecorationColor: (t) => t.vars.palette.surface.borderStrong,
-          textUnderlineOffset: "4px",
-          "&:focus-visible": focusSx,
-        }}
-      >
-        {quality.name}
-      </Box>
-    </DetailsPopover>
+    <Box
+      component="a"
+      href={docHref("outcome", outcomeDocId(outcome.id))}
+      sx={{ color: "inherit", textDecoration: "none", "&:hover": { color: "primary.main", textDecoration: "underline" } }}
+    >
+      {outcome.text}
+    </Box>
   );
 }

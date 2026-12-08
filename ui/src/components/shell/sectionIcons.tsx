@@ -4,7 +4,7 @@ import HelpOutlineRoundedIcon from "@mui/icons-material/HelpOutlineRounded";
 import HubOutlinedIcon from "@mui/icons-material/HubOutlined";
 import InsightsOutlinedIcon from "@mui/icons-material/InsightsOutlined";
 import RuleRoundedIcon from "@mui/icons-material/RuleRounded";
-import StairsRoundedIcon from "@mui/icons-material/StairsRounded";
+import StraightenRoundedIcon from "@mui/icons-material/StraightenRounded";
 import WarningAmberRoundedIcon from "@mui/icons-material/WarningAmberRounded";
 import WidgetsOutlinedIcon from "@mui/icons-material/WidgetsOutlined";
 import { ConceptIcon } from "../Concepts";
@@ -37,6 +37,6 @@ export const SECTION_ICONS: Record<Section, ReactNode> = {
   gaps: <LeftMark kind="product-gap" decorative />,
   decisions: <LeftMark kind="decision" decorative />,
   tradeoffs: <LeftMark kind="tradeoff" decorative />,
-  rubric: <StairsRoundedIcon />,
+  rubric: <StraightenRoundedIcon />,
   glossary: <HelpOutlineRoundedIcon />,
 };

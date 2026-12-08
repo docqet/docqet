@@ -51,6 +51,7 @@ function DecisionView({ state, decision: d, route }: { state: DocqetState; decis
   const go = docGo(state);
   const rated = d.risk && d.impact && d.likelihood && d.reach ? d.risk : null;
   const affected = affectedBy(state, d);
+  const claims = rated ? decisionClaims(affected, rated) : [];
   const waiting = affected.flatMap((a) => (a.kind === "gap" ? [a.gap] : [])).sort((a, b) => byRisk(a.risk, b.risk));
   const reopened = affected.flatMap((a) => (a.kind === "tradeoff" ? [a.tradeoff] : []));
   const capabilities = rated?.on.length ? rated.on.map((o) => o.capability) : capabilitiesOn(state, d.on);
@@ -109,7 +110,7 @@ function DecisionView({ state, decision: d, route }: { state: DocqetState; decis
             <RelatedGroup through label="Problems" term="problem" items={relatedProblems(problems)} />
             <RelatedGroup label="Holds up" term="gap" items={relatedGaps(waiting)} />
             <RelatedGroup label="Reopens" term="tradeoff" items={relatedTradeoffs(reopened)} />
-            <OutcomeGroup label="Leaves open" affected={affected} />
+            <OutcomeGroup label="Leaves open" affected={affected} claims={claims} />
             {rated ? <RelatedGroup through label="Scored on" term="capability" items={scoredOn(rated, d.on)} /> : null}
             <RelatedGroup through label="Initiatives" term="initiative" items={relatedInitiatives(state, initiativesOf(state, capabilities))} />
           </>
@@ -119,7 +120,7 @@ function DecisionView({ state, decision: d, route }: { state: DocqetState; decis
         {tab === ABOUT_TAB.id ? <About {...go} kind="decision" doc={d} /> : null}
         {tab === RISK_TAB.id ? (
           rated ? (
-            <RiskWhy risk={rated} claims={decisionClaims(affected, rated)} />
+            <RiskWhy risk={rated} claims={claims} />
           ) : (
             <Section title="How its risk is worked out" term="risk">
               <Box component="p" sx={lineSx}>

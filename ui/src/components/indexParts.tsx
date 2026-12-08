@@ -1,6 +1,8 @@
 import { CapabilityStability } from "./CapabilityLabel";
 import type { ReactNode } from "react";
 import BoltOutlinedIcon from "@mui/icons-material/BoltOutlined";
+import DiamondOutlinedIcon from "@mui/icons-material/DiamondOutlined";
+import FlagOutlinedIcon from "@mui/icons-material/FlagOutlined";
 import ExtensionOutlinedIcon from "@mui/icons-material/ExtensionOutlined";
 import HubOutlinedIcon from "@mui/icons-material/HubOutlined";
 import RuleRoundedIcon from "@mui/icons-material/RuleRounded";
@@ -109,6 +111,10 @@ export function KindIcon({ kind, size = 15 }: { kind: DocKind; size?: number }) 
     case "decision":
     case "tradeoff":
       return <LeftMark kind={kind} size={size} decorative />;
+    case "quality":
+      return <DiamondOutlinedIcon sx={{ fontSize: size, flex: "none", color: "text.secondary" }} />;
+    case "outcome":
+      return <FlagOutlinedIcon sx={{ fontSize: size, flex: "none", color: "text.secondary" }} />;
   }
 }
 

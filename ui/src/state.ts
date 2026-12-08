@@ -523,6 +523,9 @@ export type DocqetState = {
   findings: Finding[];
   /* The rubric, the same for every project: the first project's, or null if none has one. */
   rubric: Rubric | null;
+  /* The rubric's qualities and expected outcomes, as docs every project has without declaring them. */
+  qualities: QualityDoc[];
+  outcomes: OutcomeDoc[];
   /* Everything showing at a glance: its maturity, readiness and exposure, and what's at stake in every gap. */
   status: Status;
   /* What's showing, as the server was asked for it, to ask it more. */
@@ -742,6 +745,35 @@ export const nextLevel = (level: CapabilityLevel): Level | null => LEVEL_ORDER[r
 export const outcomesOf = (quality: RubricQuality) => quality.levels.flatMap((l) => l.outcomes);
 
 /* An expected outcome, with its quality, by its reference: `outcome:<quality>/<level>/<id>`. */
+/*
+ * A quality of the rubric as a doc. It's built into Docqet, so every project
+ * has it without declaring it: it has no project, file or body. Its name is
+ * the quality's, and its sentence the question it answers.
+ */
+export type QualityDoc = Doc & { quality: RubricQuality };
+
+/*
+ * An expected outcome as a doc, built in the same way. Its ID is its
+ * reference less `outcome:`, as `security/alpha/only-allowed`, so it's
+ * `outcome:security/alpha/only-allowed` wherever it's named. Its name is
+ * what it expects, so it has no sentence besides.
+ */
+export type OutcomeDoc = Doc & { outcome: ExpectedOutcome; quality: RubricQuality };
+
+/* An outcome's ID as a doc, from its reference. */
+export const outcomeDocId = (ref: string) => ref.replace(/^outcome:/, "");
+
+const builtIn = (id: string, name: string, description?: string): Doc => ({ id, project: "", file: "", name, description, body: "", from: [] });
+
+/* The rubric's qualities and expected outcomes as docs, in its order. */
+export function rubricDocs(rubric: Rubric | null): { qualities: QualityDoc[]; outcomes: OutcomeDoc[] } {
+  const qualities = (rubric?.qualities ?? []).map((quality) => ({ ...builtIn(quality.id, quality.name, quality.question), quality }));
+  const outcomes = (rubric?.qualities ?? []).flatMap((quality) =>
+    outcomesOf(quality).map((outcome) => ({ ...builtIn(outcomeDocId(outcome.id), outcome.text), outcome, quality })),
+  );
+  return { qualities, outcomes };
+}
+
 export function expectedOutcome(rubric: Rubric | null, id: string): { outcome: ExpectedOutcome; quality: RubricQuality } | undefined {
   for (const quality of rubric?.qualities ?? []) {
     const outcome = outcomesOf(quality).find((o) => o.id === id);
@@ -845,6 +877,40 @@ export type OutcomeStanding = {
   decisions: Decision[];
   by: TechnicalDoc[];
 };
+
+/*
+ * What bears on an expected outcome across what's showing: each capability
+ * whose level expects it, with where it stands there, those not met first,
+ * then not met by choice, open, met with evidence and met on trust; the
+ * gaps, tradeoffs and open decisions that affect it; and the mechanisms and
+ * components that meet it. A draft claims nothing, so it's left out.
+ */
+export type OutcomeBearing = {
+  expectedBy: { capability: Capability; standing: OutcomeStanding }[];
+  gaps: Gap[];
+  tradeoffs: Tradeoff[];
+  decisions: Decision[];
+  metBy: TechnicalDoc[];
+};
+
+const STANDING_ORDER: OutcomeStanding["standing"][] = ["gap", "tradeoff", "open", "evidence", "trust", "not-expected"];
+
+export function outcomeBearing(state: DocqetState, outcome: ExpectedOutcome): OutcomeBearing {
+  const ref = outcome.id;
+  const names = (x: { affects: string[] }) => x.affects.includes(ref);
+  return {
+    expectedBy: state.capabilities
+      .flatMap((capability) => {
+        const standing = capability.outcomes[ref];
+        return standing && standing.standing !== "not-expected" ? [{ capability, standing }] : [];
+      })
+      .sort((a, b) => STANDING_ORDER.indexOf(a.standing.standing) - STANDING_ORDER.indexOf(b.standing.standing)),
+    gaps: state.gaps.filter(names),
+    tradeoffs: state.tradeoffs.filter(names),
+    decisions: state.decisions.filter(names),
+    metBy: [...state.mechanisms, ...state.components].filter((t) => t.meets.includes(ref)),
+  };
+}
 
 /* Whether leaving it open is acceptable, by the third of the scale its risk falls in, worst first. */
 export const VERDICTS = ["unacceptable", "tolerable", "acceptable"] as const;

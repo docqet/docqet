@@ -11,7 +11,7 @@ import { AreaIcon } from "../../../components/names";
 import { PersonaIcon } from "../../../components/Personas";
 import { OpenPage, PeekBody, PeekHead, headButtonSx, linkSx } from "../../../components/peek/PeekBody";
 import { summarize } from "../../../components/peek/summary";
-import { samePeek, type PeekAt } from "../../../routes";
+import { isBuiltIn, samePeek, type PeekAt } from "../../../routes";
 import type { DocqetState, Pick } from "../../../state";
 import { panelSx } from "./Canvas";
 import { filterable } from "../kinds";
@@ -74,7 +74,7 @@ export default function Peek({
 
   const s = summarize(state, at);
   if (!s) return null;
-  const mapPick = at.kind === "gap" || at.kind === "tradeoff" || at.kind === "decision" ? null : { kind: at.kind, id: at.id };
+  const mapPick = at.kind === "gap" || at.kind === "tradeoff" || at.kind === "decision" || isBuiltIn(at.kind) ? null : { kind: at.kind, id: at.id };
 
   return (
     <Box component="aside" ref={ref} sx={[panelSx, peekSx]} data-no-pan aria-label={`${s.title}`}>

@@ -1,5 +1,5 @@
 import Box from "@mui/material/Box";
-import StairsRoundedIcon from "@mui/icons-material/StairsRounded";
+import StraightenRoundedIcon from "@mui/icons-material/StraightenRounded";
 import type { ReactNode } from "react";
 import { DetailsCard, DetailsEyebrow } from "./DetailsPopover";
 import { TERMS, type TermId } from "../term/terms";
@@ -32,7 +32,7 @@ function termIcon(id: TermId): ReactNode {
   const kind = KIND_OF_TERM[id];
   if (kind) return <KindIcon kind={kind} size={ICON_SIZE} />;
   if (id === "product-gap" || id === "technical-gap") return <LeftMark kind={id} size={ICON_SIZE} decorative />;
-  if (id === "rubric") return <StairsRoundedIcon sx={{ fontSize: ICON_SIZE, flex: "none", color: "text.secondary" }} />;
+  if (id === "rubric") return <StraightenRoundedIcon sx={{ fontSize: ICON_SIZE, flex: "none", color: "text.secondary" }} />;
   return null;
 }
 

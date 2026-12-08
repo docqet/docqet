@@ -13,7 +13,9 @@ uses: [concept:link]
 Anything named while reading about one thing, whatever its kind and
 wherever it's named, opens a closer look at it over what they're reading
 rather than taking them away from it. It's the closer look the map gives,
-for every kind, gaps, tradeoffs and open decisions among them, and reads
+for every kind, gaps, tradeoffs and open decisions among them, and the
+stability rubric's qualities and expected outcomes, which no project
+declares, and reads
 the same way for each: what it is, how it's related to what they're reading,
 read from that side, such as a capability following a rule it doesn't hold
 yet, what it is in a sentence, where it stands, with how a gap's or

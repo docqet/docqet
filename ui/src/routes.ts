@@ -17,7 +17,7 @@ import type { PageAt } from "./state";
  * and a middle-click or Ctrl/⌘-click still opens a new one.
  */
 
-/* The side nav's sections, in its order, and the rubric and glossary from the top nav. */
+/* The side nav's sections, in its order, and the glossary from the top nav. */
 export const SECTIONS = [
   "overview",
   "map",
@@ -33,14 +33,21 @@ export const SECTIONS = [
   "gaps",
   "decisions",
   "tradeoffs",
-  "findings",
   "rubric",
+  "findings",
   "glossary",
 ] as const;
 export type Section = (typeof SECTIONS)[number];
 
-/* What can have a page of its own. */
-export type DocKind = Exclude<PageAt["kind"], "gaps"> | "rule" | "gap" | "decision" | "tradeoff";
+/*
+ * What can have a page of its own: the docs a project declares, and the
+ * stability rubric's qualities and expected outcomes, which are built into
+ * Docqet, so every project has them without declaring them.
+ */
+export type DocKind = Exclude<PageAt["kind"], "gaps"> | "rule" | "gap" | "decision" | "tradeoff" | BuiltInKind;
+export type BuiltInKind = "quality" | "outcome";
+export const BUILT_IN_KINDS: BuiltInKind[] = ["quality", "outcome"];
+export const isBuiltIn = (kind: DocKind): kind is BuiltInKind => (BUILT_IN_KINDS as DocKind[]).includes(kind);
 export const DOC_KINDS: DocKind[] = [
   "area",
   "feature",
@@ -56,6 +63,8 @@ export const DOC_KINDS: DocKind[] = [
   "gap",
   "decision",
   "tradeoff",
+  "quality",
+  "outcome",
 ];
 
 /* A section, or a doc's page. */
@@ -84,6 +93,8 @@ export const SECTION_OF_DOC: Record<DocKind, Section> = {
   gap: "gaps",
   decision: "decisions",
   tradeoff: "tradeoffs",
+  quality: "rubric",
+  outcome: "rubric",
 };
 
 /* Each kind's name in an address, as in `/capabilities/deposits`. */
@@ -102,6 +113,8 @@ const SEGMENT: Record<DocKind, string> = {
   gap: "gaps",
   decision: "decisions",
   tradeoff: "tradeoffs",
+  quality: "qualities",
+  outcome: "outcomes",
 };
 const KIND_OF_SEGMENT = Object.fromEntries(Object.entries(SEGMENT).map(([k, v]) => [v, k as DocKind])) as Record<string, DocKind>;
 
@@ -122,7 +135,9 @@ const OVERVIEW: Route = { kind: "section", section: "overview", tab: null };
 /*
  * The view an address names. `/` is the overview, `/<section>` a section, and
  * `/<kind>/<id>` a doc's page, or `/<kind>/<project>/<id>` for a scoped
- * kind's, whose ID in a product is `<project>/<id>`. A kind's name alone,
+ * kind's, whose ID in a product is `<project>/<id>`, or
+ * `/outcomes/<quality>/<level>/<id>` for an expected outcome, whose ID is
+ * its reference less `outcome:`. A kind's name alone,
  * such as `/capabilities`, is the section it's under. Anything else is the
  * overview.
  */
@@ -146,11 +161,15 @@ export function routeOf(pathname: string, search: string): Route {
   const doc = KIND_OF_SEGMENT[parts[0]];
   if (doc && parts.length === 2) return { kind: "doc", doc, id: parts[1], tab };
   if (doc && parts.length === 3 && SCOPED_KINDS.includes(doc)) return { kind: "doc", doc, id: `${parts[1]}/${parts[2]}`, tab };
+  if (doc === "outcome" && parts.length === 4) return { kind: "doc", doc, id: parts.slice(1).join("/"), tab };
   return OVERVIEW;
 }
 
+/* The kinds older addresses could name: every one but the rubric's, which had no pages then. */
+const LEGACY_KINDS = DOC_KINDS.filter((k) => !isBuiltIn(k));
+
 /* The params older addresses named their view with, all in the query: `?view=features`, `?capability=deposits`. */
-const LEGACY_PARAMS = ["view", "domain", "show", ...DOC_KINDS];
+const LEGACY_PARAMS = ["view", "domain", "show", ...LEGACY_KINDS];
 
 /*
  * An older address, from when the view was all in the query, such as
@@ -158,7 +177,7 @@ const LEGACY_PARAMS = ["view", "domain", "show", ...DOC_KINDS];
  * names now, or null when it isn't one. The app replaces it with its path.
  */
 function legacyRoute(params: URLSearchParams, tab: string | null): Route | null {
-  for (const doc of DOC_KINDS) {
+  for (const doc of LEGACY_KINDS) {
     const id = params.get(doc);
     if (id) return { kind: "doc", doc, id, tab };
   }
@@ -208,7 +227,7 @@ export function upgradedHref(pathname: string, search: string, hash: string): st
  * each segment encoded on its own.
  */
 const docPath = (doc: DocKind, id: string) =>
-  `/${SEGMENT[doc]}/${SCOPED_KINDS.includes(doc) ? id.split("/").map(encodeURIComponent).join("/") : encodeURIComponent(id)}`;
+  `/${SEGMENT[doc]}/${SCOPED_KINDS.includes(doc) || doc === "outcome" ? id.split("/").map(encodeURIComponent).join("/") : encodeURIComponent(id)}`;
 
 /* A section's address, such as `/gaps`. The overview's is `/`. */
 const sectionPath = (section: Section) => (section === "overview" ? "/" : `/${section}`);

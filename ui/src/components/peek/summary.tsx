@@ -9,7 +9,7 @@ import { GapRiskMark, VERDICT_NAMES } from "../risk/RiskScore";
 import { VERDICT_COLOR } from "../risk/RiskProfile";
 import { IMPACT_NAMES, LIKELIHOOD_NAMES, REACH_NAMES } from "../risk/ImpactBadge";
 import { RULE_STANDING_LABELS, plural } from "../names";
-import { STABILITY_LEVEL_IDS } from "../stability/stability";
+import { STABILITY, STABILITY_LEVEL_IDS, levelColor } from "../stability/stability";
 import { stepCount } from "../steps/Steps";
 import type { TermId } from "../term/terms";
 import { gapsAcross } from "../../model";
@@ -20,6 +20,8 @@ import {
   decisionsById,
   find,
   gapsById,
+  outcomeBearing,
+  outcomeDocId,
   refParts,
   type Affected,
   type CapabilityLevel,
@@ -28,6 +30,8 @@ import {
   type DocqetState,
   type EvidencePlace,
   type Gap,
+  type Level,
+  type OutcomeStanding,
   type Problem,
   type Readiness,
   type Risk,
@@ -112,6 +116,8 @@ export const PEEK_KINDS: Record<PeekAt["kind"], { one: string; term: TermId }> =
   gap: { one: "Gap", term: "gap" },
   decision: { one: "Open decision", term: "open-decision" },
   tradeoff: { one: "Tradeoff", term: "tradeoff" },
+  quality: { one: "Quality", term: "quality" },
+  outcome: { one: "Expected outcome", term: "outcome" },
 };
 
 /* Every doc of a kind that's showing. */
@@ -145,6 +151,10 @@ export function docsOf(state: DocqetState, kind: PeekAt["kind"]): Doc[] {
       return state.decisions;
     case "tradeoff":
       return state.tradeoffs;
+    case "quality":
+      return state.qualities;
+    case "outcome":
+      return state.outcomes;
   }
 }
 
@@ -185,6 +195,33 @@ function StandingText({ standing }: { standing: RuleStanding | undefined }) {
     </Box>
   );
 }
+
+/* The level that expects an outcome, by name, in its color. */
+function LevelText({ level }: { level: Level }) {
+  return (
+    <Box component="span" sx={[quietSx, { color: levelColor(level) }]}>
+      {STABILITY[level].name}
+    </Box>
+  );
+}
+
+/* Where an outcome stands for a capability, in a word or two, a warning where it isn't met. */
+function OutcomeStandingText({ standing }: { standing: OutcomeStanding["standing"] }) {
+  return (
+    <Box component="span" sx={[quietSx, standing === "gap" ? { color: "warning.main" } : standing === "open" ? { color: "decision.main" } : {}]}>
+      {OUTCOME_STANDING_WORDS[standing]}
+    </Box>
+  );
+}
+
+export const OUTCOME_STANDING_WORDS: Record<OutcomeStanding["standing"], string> = {
+  gap: "Not met",
+  tradeoff: "Not met, by choice",
+  open: "Open",
+  evidence: "Met, with evidence",
+  trust: "Met, on trust",
+  "not-expected": "Not expected",
+};
 
 function Warn({ children }: { children: ReactNode }) {
   return (
@@ -301,7 +338,11 @@ const placesSection = (places: EvidencePlace[], tab: string): PeekSection => ({
   places,
   tab,
 });
-const outcomeLines = (affected: Affected[]) => affected.flatMap((a) => (a.kind === "outcome" ? [a.outcome.text] : []));
+/* The expected outcomes something affects, each with the level that expects it. */
+const outcomeRows = (affected: Affected[]): PeekRow[] =>
+  affected.flatMap((a) =>
+    a.kind === "outcome" ? [{ at: { kind: "outcome", id: outcomeDocId(a.outcome.id) }, after: <LevelText level={a.outcome.level} /> }] : [],
+  );
 
 /* How many of some capabilities hold to what they follow, of how many, as "3 / 4". */
 const held = (standings: Record<string, RuleStanding>, ids: string[]) =>
@@ -671,7 +712,7 @@ function summary(state: DocqetState, at: PeekAt): Summary | null {
       const rules = g.affected.flatMap((a) => (a.kind === "rule" ? [a.rule.id] : []));
       const constraints = g.affected.flatMap((a) => (a.kind === "constraint" ? [a.constraint.id] : []));
       const short = [...rows(ats(state, "rule", rules)), ...rows(ats(state, "constraint", constraints))];
-      const outcomes = outcomeLines(g.affected);
+      const outcomes = outcomeRows(g.affected);
       const on = refsOf(state, g.on);
       return {
         ...base,
@@ -688,7 +729,7 @@ function summary(state: DocqetState, at: PeekAt): Summary | null {
         ],
         sections: [
           rowsSection("on", "On", undefined, onRows(state, on)),
-          { id: "short", label: "Falls short of", count: short.length + outcomes.length, rows: short, lines: outcomes },
+          { id: "short", label: "Falls short of", count: short.length + outcomes.length, rows: [...short, ...outcomes] },
           decisionsSection(g.decisions),
           placesSection(g.places, "code"),
         ],
@@ -741,10 +782,100 @@ function summary(state: DocqetState, at: PeekAt): Summary | null {
         ],
       };
     }
+    case "outcome": {
+      const o = find(state.outcomes, at.id)!;
+      const b = outcomeBearing(state, o.outcome);
+      const notMet = b.expectedBy.filter((e) => e.standing.standing === "gap");
+      const met = b.expectedBy.filter((e) => e.standing.standing === "evidence" || e.standing.standing === "trust");
+      const standingOf = (id: string) => b.expectedBy.find((e) => e.capability.id === id)?.standing.standing;
+      return {
+        ...base,
+        where: [{ kind: "quality", id: o.quality.id }],
+        facts: [
+          {
+            label: "Expected",
+            value: o.outcome.until
+              ? `From ${STABILITY[o.outcome.level].name} through ${STABILITY[o.outcome.until].name}`
+              : `From ${STABILITY[o.outcome.level].name} up`,
+          },
+        ],
+        status: [
+          { label: "Expected by", value: plural(b.expectedBy.length, "capability", "capabilities") },
+          { label: "Met", value: `${met.length} / ${b.expectedBy.length}` },
+          { label: "Not met", value: notMet.length ? <Warn>{notMet.length}</Warn> : 0 },
+        ],
+        cards: [
+          { label: "Expected by", value: b.expectedBy.length, section: "capabilities" },
+          { label: "Gaps", value: b.gaps.length, section: "gaps" },
+          { label: "Met by", value: b.metBy.length, section: "met-by" },
+        ],
+        sections: [
+          rowsSection(
+            "capabilities",
+            "Expected by",
+            "capability",
+            capabilityRows(
+              state,
+              b.expectedBy.map((e) => e.capability.id),
+              (id) => <OutcomeStandingText standing={standingOf(id) ?? "trust"} />,
+              (id) => standingOf(id) === "gap",
+            ),
+            "capabilities",
+          ),
+          gapsSection(gapsAcross(b.gaps), "gaps"),
+          tradeoffsSection(
+            state,
+            b.tradeoffs.map((t) => t.id),
+          ),
+          decisionsSection(b.decisions),
+          rowsSection(
+            "met-by",
+            "Met by",
+            undefined,
+            b.metBy.map((t) => ({ at: { kind: t.kind, id: t.id } })),
+          ),
+          { id: "looks", label: "How it might look", count: o.outcome.implementation.length, lines: o.outcome.implementation.map((e) => e.text) },
+        ],
+      };
+    }
+    case "quality": {
+      const q = find(state.qualities, at.id)!;
+      const outcomes = state.outcomes.filter((o) => o.quality.id === q.id);
+      const bearing = outcomes.map((o) => ({ o, b: outcomeBearing(state, o.outcome) }));
+      const notMet = bearing.filter(({ b }) => b.expectedBy.some((e) => e.standing.standing === "gap"));
+      const gaps = [...new Map(bearing.flatMap(({ b }) => b.gaps).map((g) => [g.id, g])).values()];
+      return {
+        ...base,
+        description: q.quality.question,
+        facts: [{ label: "Why it matters", value: q.quality.why }],
+        status: [
+          { label: "Outcomes", value: outcomes.length },
+          { label: "Not met somewhere", value: notMet.length ? <Warn>{notMet.length}</Warn> : 0 },
+        ],
+        cards: [
+          { label: "Outcomes", value: outcomes.length, section: "outcomes" },
+          { label: "Not met somewhere", value: notMet.length, section: "outcomes" },
+          { label: "Gaps", value: gaps.length, section: "gaps" },
+        ],
+        sections: [
+          rowsSection(
+            "outcomes",
+            "Outcomes",
+            "outcome",
+            [...notMet, ...bearing.filter((x) => !notMet.includes(x))].map(({ o, b }) => ({
+              at: { kind: "outcome", id: o.id },
+              after: b.expectedBy.some((e) => e.standing.standing === "gap") ? <Warn>Not met</Warn> : <LevelText level={o.outcome.level} />,
+            })),
+            "outcomes",
+          ),
+          gapsSection(gapsAcross(gaps), "gaps"),
+        ],
+      };
+    }
     case "tradeoff": {
       const t = find(state.tradeoffs, at.id)!;
       const on = refsOf(state, t.on);
-      const outcomes = outcomeLines(t.affected);
+      const outcomes = outcomeRows(t.affected);
       return {
         ...base,
         title: plainText(t.name),
@@ -764,7 +895,7 @@ function summary(state: DocqetState, at: PeekAt): Summary | null {
         ],
         sections: [
           rowsSection("on", "On", undefined, onRows(state, on)),
-          { id: "outcomes", label: "Falls short of on purpose", count: outcomes.length, lines: outcomes },
+          rowsSection("outcomes", "Falls short of on purpose", "outcome", outcomes),
           decisionsSection(t.decisions),
           placesSection(t.places, "code"),
         ],
@@ -829,6 +960,42 @@ export function relationTo(state: DocqetState, here: PeekAt, at: PeekAt, hereNam
     if (at.kind === kind && here.kind === holder && of(at.id) === here.id) return { line: `It's in ${self}` };
   }
   if (here.kind === "area" && at.kind === "capability" && find(state.areas, here.id)?.capabilities.includes(at.id)) return { line: `It's in ${self}` };
+
+  /* An expected outcome: its quality, the capabilities whose level expects it, and what affects or meets it. */
+  const outcomeOf = (x: PeekAt) => (x.kind === "outcome" ? find(state.outcomes, x.id) : undefined);
+  const theOutcome = outcomeOf(at) ?? outcomeOf(here);
+  if (theOutcome) {
+    const other = outcomeOf(at) ? here : at;
+    const fromOutcome = !outcomeOf(at);
+    const say = (fromHere: string, fromIt: string) => ({ line: fromOutcome ? fromIt : fromHere });
+    const words = (id: string) => {
+      const s = find(state.capabilities, id)?.outcomes[theOutcome.outcome.id]?.standing;
+      return s && s !== "not-expected" ? ` · ${OUTCOME_STANDING_WORDS[s].toLowerCase()}` : null;
+    };
+    if (other.kind === "quality" && other.id === theOutcome.quality.id) return say(`${capitalized(self)} expects it`, `It's of ${self}`);
+    if (other.kind === "capability") {
+      const w = words(other.id);
+      if (w) return say(`${capitalized(self)}'s level expects it${w}`, `Its level expects ${self}${w}`);
+    }
+    const open =
+      other.kind === "gap"
+        ? find(state.gaps, other.id)
+        : other.kind === "tradeoff"
+          ? find(state.tradeoffs, other.id)
+          : other.kind === "decision"
+            ? find(state.decisions, other.id)
+            : undefined;
+    if (open?.affects.includes(theOutcome.outcome.id)) {
+      /* Read from the gap, tradeoff or decision, naming the outcome as "it", or the other way round, naming it as the page. */
+      const verb = other.kind === "gap" ? "says it isn't met" : other.kind === "tradeoff" ? "falls short of it on purpose" : "leaves it open";
+      return say(`${capitalized(self)} ${verb}`, `It ${verb.replace(" it", ` ${self}`)}`);
+    }
+    if (
+      (other.kind === "mechanism" || other.kind === "component") &&
+      find(other.kind === "mechanism" ? state.mechanisms : state.components, other.id)?.meets.includes(theOutcome.outcome.id)
+    )
+      return say(`${capitalized(self)} meets it`, `It meets ${self}`);
+  }
 
   /* The map's relationships, read from the page, then from what the peek shows. */
   if (isMapKind(here.kind)) {

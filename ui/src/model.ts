@@ -43,6 +43,7 @@ import {
   READINESS_BANDS,
   RISK_BANDS,
   expectedOutcome,
+  rubricDocs,
   type Affected,
   type Capability,
   type CapabilityLevel,
@@ -396,6 +397,7 @@ function modelOf(r: Awaited<ReturnType<typeof readProduct>>, showing: Showing): 
       ...(p.target ? { target: p.target } : {}),
     })),
     rubric: r.rubric.qualities.length ? (r.rubric as Rubric) : null,
+    ...rubricDocs(r.rubric.qualities.length ? (r.rubric as Rubric) : null),
     status: { maturity: percent(r.status.maturity), band: band(r.status.maturity), readiness: noReadiness(), exposure: noExposure, risk: noAcross() },
   };
 

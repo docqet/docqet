@@ -236,5 +236,9 @@ function docsOf(state: DocqetState, kind: DocKind): Doc[] {
       return state.decisions;
     case "tradeoff":
       return state.tradeoffs;
+    case "quality":
+      return state.qualities;
+    case "outcome":
+      return state.outcomes;
   }
 }

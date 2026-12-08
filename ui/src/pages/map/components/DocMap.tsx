@@ -19,7 +19,7 @@ import { PersonaCard } from "../../../components/Personas";
 import { KindIcon } from "../../../components/indexParts";
 import { plainText } from "../../../components/markdown/Markdown";
 import type { DocKind, PeekAt } from "../../../routes";
-import { find, refParts, rulesAffected, type Doc, type DocqetState } from "../../../state";
+import { find, outcomeBearing, refParts, rulesAffected, type Doc, type DocqetState } from "../../../state";
 
 /* The doc a page is about, for its map: the state it's in, its kind and its ID. */
 export type DocMapAt = { state: DocqetState; kind: DocKind; id: string };
@@ -219,6 +219,8 @@ const ORDER: DocKind[] = [
   "capability",
   "concept",
   "rule",
+  "quality",
+  "outcome",
   "mechanism",
   "component",
   "initiative",
@@ -367,6 +369,54 @@ function relationsOf(state: DocqetState, at: DocMapAt): Relation[] {
         ];
       break;
     }
+    case "quality": {
+      relations = [
+        of(
+          "outcomes",
+          "expects",
+          "outcome",
+          state.outcomes.filter((o) => o.quality.id === id).map((o) => o.id),
+        ),
+      ];
+      break;
+    }
+    case "outcome": {
+      const outcome = find(state.outcomes, id);
+      if (outcome) {
+        const b = outcomeBearing(state, outcome.outcome);
+        const technical = (kind: "mechanism" | "component") => b.metBy.filter((t) => t.kind === kind).map((t) => t.id);
+        relations = [
+          of("within", "is of", "quality", [outcome.quality.id]),
+          of(
+            "capabilities",
+            "is expected by",
+            "capability",
+            b.expectedBy.map((e) => e.capability.id),
+          ),
+          of("mechanisms", "is met by", "mechanism", technical("mechanism")),
+          of("components", "is met by", "component", technical("component")),
+          of(
+            "gaps",
+            "is affected by",
+            "gap",
+            b.gaps.map((g) => g.id),
+          ),
+          of(
+            "tradeoffs",
+            "is affected by",
+            "tradeoff",
+            b.tradeoffs.map((t) => t.id),
+          ),
+          of(
+            "decisions",
+            "waits on",
+            "decision",
+            b.decisions.map((d) => d.id),
+          ),
+        ];
+      }
+      break;
+    }
   }
   return relations.map((r) => ({ ...r, ends: r.ends.filter((e) => docOf(state, e)) })).filter((r) => r.ends.length);
 }
@@ -387,6 +437,8 @@ const MANY: Record<DocKind, string> = {
   gap: "Gaps",
   decision: "Open decisions",
   tradeoff: "Tradeoffs",
+  quality: "Qualities",
+  outcome: "Expected outcomes",
 };
 
 /* ——— Cards ——— */
@@ -408,6 +460,8 @@ function listOf(state: DocqetState, kind: DocKind): Doc[] {
     gap: state.gaps,
     decision: state.decisions,
     tradeoff: state.tradeoffs,
+    quality: state.qualities,
+    outcome: state.outcomes,
   };
   return lists[kind];
 }

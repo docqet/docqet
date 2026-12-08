@@ -6,7 +6,7 @@ import HubOutlinedIcon from "@mui/icons-material/HubOutlined";
 import InsightsOutlinedIcon from "@mui/icons-material/InsightsOutlined";
 import MenuRoundedIcon from "@mui/icons-material/MenuRounded";
 import RuleRoundedIcon from "@mui/icons-material/RuleRounded";
-import StairsRoundedIcon from "@mui/icons-material/StairsRounded";
+import StraightenRoundedIcon from "@mui/icons-material/StraightenRounded";
 import WarningAmberRoundedIcon from "@mui/icons-material/WarningAmberRounded";
 import WidgetsOutlinedIcon from "@mui/icons-material/WidgetsOutlined";
 import Box from "@mui/material/Box";
@@ -125,17 +125,6 @@ export default function Shell({
           <Search state={state} all={product.projects} onSelect={select} />
         </Box>
         <ScopeButton {...scopeProps} relation={scopeRelation(route)} onOpen={(focus) => setScoping({ focus })} />
-        <Tooltip title="What each stability level means and expects">
-          <Box
-            component="a"
-            href={sectionHref("rubric")}
-            aria-label="Stability rubric"
-            aria-current={route.kind === "section" && route.section === "rubric" ? "page" : undefined}
-            sx={barIconSx}
-          >
-            <StairsRoundedIcon sx={{ fontSize: 20 }} />
-          </Box>
-        </Tooltip>
         <Tooltip title="What Docqet's words mean">
           <Box
             component="a"
@@ -202,8 +191,9 @@ type NavGroup = { label?: string; tag?: NavTagged; term?: TermId; parts: NavPart
  * which, its "why", "what" or "how" opening what that space holds and how
  * it links to the others. Last come the risks: gaps, decisions and
  * tradeoffs, which can be on docs anywhere, product or technical, so they're
- * under neither side. Their heading answers no one question, so the word
- * itself opens what they are. Each page shows every kind, filtered by it.
+ * under neither side, and the stability rubric they're measured against.
+ * Their heading answers no one question, so the word itself opens what they
+ * are. Each page shows every kind, filtered by it.
  * `at` says which link is lit. `onGo` runs when one is chosen, to close the
  * drawer.
  */
@@ -333,6 +323,12 @@ function SideNav({ state, at, onGo }: { state: DocqetState; at: Section; onGo: (
               label: "Tradeoffs",
               icon: <BalanceRoundedIcon />,
               question: "What was chosen on purpose, product or technical, with what it gave up for what",
+            },
+            {
+              section: "rubric",
+              label: "Stability rubric",
+              icon: <StraightenRoundedIcon />,
+              question: "What each stability level means and expects: the claims every gap, tradeoff and decision is measured against",
             },
           ],
         },

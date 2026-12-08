@@ -59,6 +59,8 @@ function GapView({ state, gap, route }: { state: DocqetState; gap: Gap; route: R
   const capabilities = risk.on.length ? risk.on.map((o) => o.capability) : capabilitiesOn(state, gap.on);
   const initiatives = initiativesOf(state, capabilities);
 
+  const claims = gapClaims(affected, risk);
+
   const tabs: TabDef[] = [ABOUT_TAB, RISK_TAB, { ...EVIDENCE_TAB, count: gap.places.length || undefined }];
   const landing = landingTab(tabs, aboutIsEmpty("gap", gap, go));
   const tab = currentTab(route, tabs, landing);
@@ -93,7 +95,7 @@ function GapView({ state, gap, route }: { state: DocqetState; gap: Gap; route: R
             />
             <RelatedGroup through label="Scored on" term="capability" items={scoredOn(risk, gap.on)} />
             <RelatedGroup label="Doesn't hold to" term="rule" items={relatedRules(rules)} />
-            <OutcomeGroup label="Falls short of" affected={affected} />
+            <OutcomeGroup label="Falls short of" affected={affected} claims={claims} />
             <RelatedGroup through label="Initiatives" term="initiative" items={relatedInitiatives(state, initiatives)} />
             <RelatedGroup label="Waits on" term="open-decision" items={relatedDecisions(gap.decisions)} />
           </>
@@ -101,7 +103,7 @@ function GapView({ state, gap, route }: { state: DocqetState; gap: Gap; route: R
       >
         <Tabs tabs={tabs} current={tab} landing={landing} />
         {tab === ABOUT_TAB.id ? <About {...go} kind="gap" doc={gap} /> : null}
-        {tab === RISK_TAB.id ? <RiskWhy risk={risk} claims={gapClaims(affected, risk)} /> : null}
+        {tab === RISK_TAB.id ? <RiskWhy risk={risk} claims={claims} /> : null}
         {tab === EVIDENCE_TAB.id ? <InTheCode state={state} places={gap.places} /> : null}
       </DocBody>
     </DocView>

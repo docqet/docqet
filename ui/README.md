@@ -419,9 +419,11 @@ decisions and tradeoffs.
 - **Drafts** are placeholders for ideas, marked Draft with none of the
   stability mark's four squares filled, in muted text. They count toward no
   maturity or readiness.
-- **The stability rubric** has a page of its own, from the top bar: pick a
-  level to see what it means and what it expects, quality by quality, with
-  how meeting each outcome might look and what may be overengineering. A
+- **The stability rubric** is a list page, from the side nav, under Risks:
+  every expected outcome, under its quality's band by default, led by the
+  level that first expects it, with how many of the capabilities at that
+  level meet it. Its filters narrow it by quality, level (`?level=alpha`)
+  and whether it's met, and links into the rubric use the same filters. A
   capability's Stability tab shows only where it stands against its own
   level. It marks each outcome not met (a gap affects it), not met by
   choice (a tradeoff affects it), open (a decision affects it), met with
@@ -429,7 +431,19 @@ decisions and tradeoffs.
   or met on its level's word. They come in groups, each headed by the level
   it's for: those not met first, then those met, then what the next level
   would add, each an open circle since nothing claims it yet. Each outcome
-  links to its quality on the rubric's page.
+  links to its own page, and its quality to the quality's.
+- **Qualities and expected outcomes** are built-in docs: every project has
+  them without declaring them, at `/qualities/<id>` and
+  `/outcomes/<quality>/<level>/<id>`, under the rubric in the nav. Each has
+  a page laid out as a doc's, a peek, a map and a place in the rail, as any
+  doc does. An outcome's page says how meeting it might look and what may
+  be overengineering, each a list in a card that a kind of software
+  (`?kind=cli`) narrows, each capability whose level expects it and where
+  it stands there, and what meets it or falls short of it; a quality's, why
+  it matters and each level's outcomes, listed as on the rubric's page
+  under a band per level. In the rail, what a gap, tradeoff or decision falls
+  short of is its outcomes, each with its level after it, and a broken link
+  where it breaks a claim.
 
 `npm run build` writes the UI to `dist/`, which `go build` embeds in the
 binary, so `docqet serve` and `docqet ui` serve it beside the API it reads.

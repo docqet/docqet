@@ -22,6 +22,7 @@ const SECTION_LABELS: Partial<Record<Section, string>> = {
   gaps: "Gaps",
   decisions: "Decisions",
   tradeoffs: "Tradeoffs",
+  rubric: "Stability rubric",
 };
 
 /* Each kind's icon in a trail. */
@@ -40,6 +41,8 @@ const ICONS: Record<DocKind, ReactNode> = {
   gap: <KindIcon kind="gap" />,
   decision: <KindIcon kind="decision" />,
   tradeoff: <KindIcon kind="tradeoff" />,
+  quality: <KindIcon kind="quality" />,
+  outcome: <KindIcon kind="outcome" />,
 };
 
 /* A doc's name, from what's showing, or its ID when it isn't showing. */
@@ -59,6 +62,8 @@ function nameOf(state: DocqetState, { doc, id }: Step): string {
     gap: state.gaps,
     decision: state.decisions,
     tradeoff: state.tradeoffs,
+    quality: state.qualities,
+    outcome: state.outcomes,
   };
   const name = find(lists[doc], id)?.name ?? id;
   return doc === "gap" || doc === "decision" || doc === "tradeoff" ? plainTitle(name) : name;
@@ -68,7 +73,8 @@ function nameOf(state: DocqetState, { doc, id }: Step): string {
  * The top of a doc page's trail: where it sits, the same however the reader
  * got here. First the section it's under, then, for a doc that sits in
  * something, what that is: a capability's area and feature, a feature's
- * area, a component's bigger components. A gap, decision, tradeoff, rule or
+ * area, a component's bigger components, an outcome's quality, under the
+ * stability rubric. A gap, decision, tradeoff, rule or
  * concept can be on or used by several docs, so it sits in its section
  * alone, and what it's on is in the rail.
  */
@@ -95,8 +101,12 @@ function Sits({ step, state }: { step: Step; state: DocqetState }) {
   );
 }
 
-/* What a doc sits in, outermost first: a capability's area and feature, a feature's area, a component's bigger components. */
+/* What a doc sits in, outermost first: a capability's area and feature, a feature's area, a component's bigger components, an outcome's quality. */
 function Home({ state, step }: { state: DocqetState; step: Step }) {
+  if (step.doc === "outcome") {
+    const outcome = find(state.outcomes, step.id);
+    return outcome ? <Sits state={state} step={{ doc: "quality", id: outcome.quality.id }} /> : null;
+  }
   if (step.doc === "capability") {
     const capability = find(state.capabilities, step.id);
     if (!capability) return null;

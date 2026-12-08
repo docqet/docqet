@@ -58,7 +58,7 @@ const GROUPS: { title: string; ids: TermId[] }[] = [
   { title: "The solution space: product", ids: ["solution-product", "area", "feature", "capability", "rule", "concept", "initiative"] },
   { title: "The solution space: technical", ids: ["solution-technical", "mechanism", "component", "archetype"] },
   { title: "Where intention and reality differ", ids: ["open-decision", "gap", "product-gap", "technical-gap", "tradeoff", "risks", "risk", "spread"] },
-  { title: "Stability and readiness", ids: ["stability", "maturity", "exposure", "rubric", "readiness", "step", "part"] },
+  { title: "Stability and readiness", ids: ["stability", "maturity", "exposure", "rubric", "quality", "outcome", "readiness", "step", "part"] },
   { title: "Evidence", ids: ["evidence"] },
 ];
 

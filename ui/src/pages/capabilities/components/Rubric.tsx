@@ -10,7 +10,7 @@ import { InlineMarkdown } from "../../../components/markdown/Markdown";
 import { STANDING_COLORS, StandingMark, type Standing } from "../../../components/standing/StandingMark";
 import { TechnicalLink } from "../../../components/Technical";
 import { plural } from "../../../components/names";
-import { Guidance, rubricHref } from "../../../components/rubric/RubricParts";
+import { Guidance, OutcomeText, rubricHref } from "../../../components/rubric/RubricParts";
 import { docHref } from "../../../routes";
 import { nextLevel, outcomesOf, type Capability, type ExpectedOutcome, type Level, type Rubric, type RubricQuality } from "../../../state";
 
@@ -110,8 +110,8 @@ export function StabilityStanding({ rubric, capability }: { rubric: Rubric; capa
             note={`Expected once it's promoted to ${STABILITY[next].name}. Nothing claims these yet.`}
           >
             {adds.map(({ quality, outcome }) => (
-              <Row key={outcome.id} standing="not-expected" label={`Expected from ${STABILITY[next].name}`} quality={quality} level={next}>
-                {outcome.text}
+              <Row key={outcome.id} standing="not-expected" label={`Expected from ${STABILITY[next].name}`} quality={quality}>
+                <OutcomeText outcome={outcome} />
               </Row>
             ))}
           </Card>
@@ -149,8 +149,8 @@ function Group({
       {items.map(({ quality, outcome }) => {
         const of = capability.outcomes[outcome.id];
         return (
-          <Row key={outcome.id} standing={of.standing} label={STANDING_LABELS[of.standing]} quality={quality} level={outcome.level}>
-            {outcome.text}
+          <Row key={outcome.id} standing={of.standing} label={STANDING_LABELS[of.standing]} quality={quality}>
+            <OutcomeText outcome={outcome} />
             {of.by.length ? <MetBy by={of.by} /> : null}
             {guidance ? <Guidance implementation={outcome.implementation} overengineering={outcome.overengineering} rubric={rubric} /> : null}
             {of.gaps.map((g) => (
@@ -225,14 +225,14 @@ function Card({ level, title, count, note, children }: { level: Level; title: st
 }
 
 /* An outcome: its standing, what it expects with anything under it, and its quality, at the right on a wide screen and under it on a phone. */
-function Row({ standing, label, quality, level, children }: { standing: Standing; label: string; quality: RubricQuality; level: Level; children: ReactNode }) {
+function Row({ standing, label, quality, children }: { standing: Standing; label: string; quality: RubricQuality; children: ReactNode }) {
   return (
     <Box component="li" sx={rowSx}>
       <StandingMark standing={standing} label={label} />
       <Box sx={{ minWidth: 0 }}>{children}</Box>
       <Box
         component="a"
-        href={rubricHref(level, quality.id)}
+        href={docHref("quality", quality.id)}
         sx={{
           gridColumn: { xs: 2, sm: 3 },
           justifySelf: "start",

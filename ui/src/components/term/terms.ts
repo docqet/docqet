@@ -38,6 +38,8 @@ export type TermId =
   | "stability"
   | "maturity"
   | "rubric"
+  | "quality"
+  | "outcome"
   | "contribution";
 
 export type TermEntry = {
@@ -247,6 +249,20 @@ export const TERMS: Record<TermId, TermEntry> = {
     means:
       "What each stability level generally expects, grouped by quality such as usability, reliability and security, so the people depending on a capability and the people building it share the same picture of its level.",
     more: "“A bad release can be undone” is one of Beta's outcomes.",
+  },
+  quality: {
+    within: "Stability rubric",
+    name: "Quality",
+    means:
+      "One of the ten questions the stability rubric asks before someone depends on a capability, such as security's “Is it protected, and does it follow the rules?”. Each level expects more of it, as expected outcomes.",
+    more: "It's built into Docqet, the same for every project, so nobody declares it. Tests, docs and logs aren't qualities: they're ways one might be met.",
+  },
+  outcome: {
+    within: "Stability rubric",
+    name: "Expected outcome",
+    means:
+      "What should be true of a capability at a level, for one quality, such as “A bad release can be undone” at Beta. A capability's level claims every outcome it expects, unless a gap, tradeoff or open decision affects it.",
+    more: "It's built into Docqet, so nobody declares it, and it's named as outcome:<quality>/<level>/<id>, such as outcome:reliability/beta/undo-release. Its level is in its name, so moving it to another level renames it.",
   },
   contribution: {
     name: "Contribution",

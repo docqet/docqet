@@ -7,8 +7,13 @@ import { CapabilityStability } from "../CapabilityLabel";
 import { NAMES } from "../names";
 import { RiskBars, VERDICT_NAMES } from "../risk/RiskScore";
 import { RiskWorkings } from "../popovers/RiskWorkings";
-import { VERDICT_COLOR, profileBoxSx, type Claim } from "../risk/RiskProfile";
+import { ClaimsValue } from "../popovers/ClaimDetails";
+import { KindIcon } from "../indexParts";
+import Tooltip from "@mui/material/Tooltip";
+import LinkOffRoundedIcon from "@mui/icons-material/LinkOffRounded";
+import { StabilityMark } from "../stability/StabilityMark";
 import { STABILITY } from "../stability/stability";
+import { VERDICT_COLOR, profileBoxSx, type Claim } from "../risk/RiskProfile";
 import { capabilitiesOn } from "../structure";
 import type { TermId } from "../term/terms";
 import { EvidenceList } from "../doc/EvidenceList";
@@ -16,11 +21,11 @@ import { RelatedGroup, personasOfCapabilities, relatedCapabilities, relatedPerso
 import { KIND_NAMES, tabHref } from "../doc/DocPage";
 import { decisionHref, tradeoffHref } from "../Fields";
 import { KindMark, KindNote, PageHeader, Section, Stat } from "../shell/layout";
-import { rubricHref } from "../rubric/RubricParts";
 import { docHref, type DocKind } from "../../routes";
 import {
   docOf,
   onOf,
+  outcomeDocId,
   riskScore,
   technicalDoc,
   verdictOf,
@@ -136,9 +141,9 @@ export function RiskFigure({ risk }: { risk: Risk }) {
 /*
  * How a gap's or rated decision's risk is worked out, on the capability it
  * scores highest on: each part as its tag, opening what it means, with where
- * it sits in its range and what it contributes; then which claims it breaks,
- * and why, or why it breaks none. Its score on each capability is in the
- * rail, so it isn't repeated here.
+ * it sits in its range and what it contributes, a broken claim opening
+ * which. Its score on each capability is in the rail, so it isn't repeated
+ * here.
  */
 export function RiskWhy({ risk, claims }: { risk: Risk; claims: Claim[] }) {
   const top = risk.on[0];
@@ -152,30 +157,14 @@ export function RiskWhy({ risk, claims }: { risk: Risk; claims: Claim[] }) {
           : undefined
       }
     >
-      <Box
-        sx={{
-          ...profileBoxSx,
-          display: "grid",
-          gridTemplateColumns: { xs: "minmax(0, 1fr)", sm: "minmax(0, 1.4fr) minmax(0, 1fr)" },
-          gap: "16px 28px",
-        }}
-      >
+      <Box sx={profileBoxSx}>
         {top ? (
-          <Box sx={{ minWidth: 0 }}>
-            <RiskWorkings risk={risk} on={top} interactive />
-          </Box>
+          <RiskWorkings risk={risk} on={top} interactive claim={<ClaimsValue on={top} claims={claims} />} />
         ) : (
           <Box component="p" sx={{ color: "text.disabled" }}>
             It isn&rsquo;t on any capability showing.
           </Box>
         )}
-        <Box sx={{ display: "grid", alignContent: "start", gap: 0.5 }}>
-          {claims.map((c, i) => (
-            <Box component="p" key={i} sx={{ fontSize: 13.5, lineHeight: 1.5, color: c.breaks ? "warning.main" : "text.secondary" }}>
-              {c.text}
-            </Box>
-          ))}
-        </Box>
       </Box>
     </Section>
   );
@@ -244,31 +233,39 @@ export const personasOn = (state: DocqetState, on: string[]): Persona[] =>
   );
 
 /*
- * The expected outcomes it affects, in the rail: each says what it expects
- * in full, too long for one line, then its quality and level, linked to the
- * rubric. With none, the group isn't shown.
+ * The expected outcomes it affects, in the rail, as any doc is there: each
+ * by what it expects, cut to a line, with its quality and level on hover,
+ * peeking at it when clicked. After it, the level that expects it, and,
+ * where it's one of `claims`, a broken link in the warning color, saying
+ * on which capabilities it breaks that claim. With none, the group isn't
+ * shown.
  */
-export function OutcomeGroup({ label, affected }: { label: string; affected: Affected[] }) {
-  const outcomes = affected.flatMap((a) => (a.kind === "outcome" ? [a] : []));
-  if (!outcomes.length) return null;
-  return (
-    <RelatedGroup label={label} term="rubric">
-      <Box component="ul" sx={{ display: "grid", gap: 1.25, mt: 0.5 }}>
-        {outcomes.map(({ outcome, quality }) => (
-          <Box component="li" key={outcome.id} sx={{ display: "grid", gap: 0.25, fontSize: 13.5, lineHeight: 1.45 }}>
-            <span>&ldquo;{outcome.text}&rdquo;</span>
-            <Box
-              component="a"
-              href={rubricHref(outcome.level, quality.id)}
-              sx={{ fontSize: 12.5, color: "text.secondary", textDecoration: "none", "&:hover": { color: "primary.main" } }}
-            >
-              {quality.name} &middot; {STABILITY[outcome.level].name}
-            </Box>
+export function OutcomeGroup({ label, affected, claims = [] }: { label: string; affected: Affected[]; claims?: Claim[] }) {
+  const items = affected.flatMap((a): RelatedItem[] => {
+    if (a.kind !== "outcome") return [];
+    const { outcome, quality } = a;
+    const broken = claims.filter((c) => c.outcome?.outcome.id === outcome.id).flatMap((c) => c.by);
+    return [
+      {
+        key: outcome.id,
+        href: docHref("outcome", outcomeDocId(outcome.id)),
+        icon: <KindIcon kind="outcome" />,
+        name: outcome.text,
+        note: `${quality.name} · ${STABILITY[outcome.level].name}${broken.length ? ` · breaks a claim on ${broken.map((c) => c.name).join(", ")}` : ""}`,
+        after: (
+          <Box component="span" sx={{ display: "inline-flex", alignItems: "center", gap: 0.75 }}>
+            {broken.length ? (
+              <Tooltip title={`Breaks a claim on ${broken.map((c) => c.name).join(", ")}`}>
+                <LinkOffRoundedIcon aria-label="Breaks a claim" sx={{ fontSize: "15px !important", color: "warning.main" }} />
+              </Tooltip>
+            ) : null}
+            <StabilityMark level={outcome.level} statement={false} focusable={false} size="short" />
           </Box>
-        ))}
-      </Box>
-    </RelatedGroup>
-  );
+        ),
+      },
+    ];
+  });
+  return <RelatedGroup label={label} term="outcome" items={items} />;
 }
 
 /* ——— Each kind as the rail lists it ——— */
