@@ -1,4 +1,7 @@
 // docqet:implements capability:peek-at-a-related-doc
+import { OUTCOME_STANDING_WORDS } from "../standing/StandingMark";
+import { ExampleList, LevelPart, MetBy } from "../rubric/RubricPeek";
+import { StabilityMark } from "../stability/StabilityMark";
 import type { ReactNode } from "react";
 import Box from "@mui/material/Box";
 import Tooltip from "@mui/material/Tooltip";
@@ -31,7 +34,6 @@ import {
   type EvidencePlace,
   type Gap,
   type Level,
-  type OutcomeStanding,
   type Problem,
   type Readiness,
   type Risk,
@@ -79,6 +81,12 @@ export type PeekSection = {
   steps?: Readiness;
   places?: EvidencePlace[];
   lines?: string[];
+  /* What it shows, where it's none of the above, such as the rubric's examples. */
+  body?: ReactNode;
+  /* Always open, under a heading that doesn't fold, for what's read rather than browsed, such as the rubric's. */
+  fixed?: boolean;
+  /* A small mark a fixed section's heading shows after its label, such as a level's stability mark. */
+  mark?: ReactNode;
 };
 
 export type Summary = {
@@ -98,6 +106,8 @@ export type Summary = {
   status?: PeekCell[];
   cards: PeekCard[];
   sections: PeekSection[];
+  /* The sections open at first, until the reader opens or shuts one; else the first. */
+  open?: string[];
 };
 
 /* What each kind is called, in the peek's header and in how it relates to the page. */
@@ -204,24 +214,6 @@ function LevelText({ level }: { level: Level }) {
     </Box>
   );
 }
-
-/* Where an outcome stands for a capability, in a word or two, a warning where it isn't met. */
-function OutcomeStandingText({ standing }: { standing: OutcomeStanding["standing"] }) {
-  return (
-    <Box component="span" sx={[quietSx, standing === "gap" ? { color: "warning.main" } : standing === "open" ? { color: "decision.main" } : {}]}>
-      {OUTCOME_STANDING_WORDS[standing]}
-    </Box>
-  );
-}
-
-export const OUTCOME_STANDING_WORDS: Record<OutcomeStanding["standing"], string> = {
-  gap: "Not met",
-  tradeoff: "Not met, by choice",
-  open: "Open",
-  evidence: "Met, with evidence",
-  trust: "Met, on trust",
-  "not-expected": "Not expected",
-};
 
 function Warn({ children }: { children: ReactNode }) {
   return (
@@ -783,93 +775,65 @@ function summary(state: DocqetState, at: PeekAt): Summary | null {
       };
     }
     case "outcome": {
+      /* Informational: what it expects, how meeting it might look and what may be overengineering, in the open, then what meets it. */
       const o = find(state.outcomes, at.id)!;
-      const b = outcomeBearing(state, o.outcome);
-      const notMet = b.expectedBy.filter((e) => e.standing.standing === "gap");
-      const met = b.expectedBy.filter((e) => e.standing.standing === "evidence" || e.standing.standing === "trust");
-      const standingOf = (id: string) => b.expectedBy.find((e) => e.capability.id === id)?.standing.standing;
+      const { outcome } = o;
+      const b = outcomeBearing(state, outcome);
+      const from = STABILITY[outcome.level].name;
+      const rubric = state.rubric;
       return {
         ...base,
         where: [{ kind: "quality", id: o.quality.id }],
-        facts: [
-          {
-            label: "Expected",
-            value: o.outcome.until
-              ? `From ${STABILITY[o.outcome.level].name} through ${STABILITY[o.outcome.until].name}`
-              : `From ${STABILITY[o.outcome.level].name} up`,
-          },
-        ],
-        status: [
-          { label: "Expected by", value: plural(b.expectedBy.length, "capability", "capabilities") },
-          { label: "Met", value: `${met.length} / ${b.expectedBy.length}` },
-          { label: "Not met", value: notMet.length ? <Warn>{notMet.length}</Warn> : 0 },
-        ],
-        cards: [
-          { label: "Expected by", value: b.expectedBy.length, section: "capabilities" },
-          { label: "Gaps", value: b.gaps.length, section: "gaps" },
-          { label: "Met by", value: b.metBy.length, section: "met-by" },
-        ],
+        description: outcome.until
+          ? `Expected of every capability from ${from} through ${STABILITY[outcome.until].name}, then a later level replaces it.`
+          : `Expected of every capability at ${from} or above.`,
+        cards: [],
         sections: [
-          rowsSection(
-            "capabilities",
-            "Expected by",
-            "capability",
-            capabilityRows(
-              state,
-              b.expectedBy.map((e) => e.capability.id),
-              (id) => <OutcomeStandingText standing={standingOf(id) ?? "trust"} />,
-              (id) => standingOf(id) === "gap",
-            ),
-            "capabilities",
-          ),
-          gapsSection(gapsAcross(b.gaps), "gaps"),
-          tradeoffsSection(
-            state,
-            b.tradeoffs.map((t) => t.id),
-          ),
-          decisionsSection(b.decisions),
-          rowsSection(
-            "met-by",
-            "Met by",
-            undefined,
-            b.metBy.map((t) => ({ at: { kind: t.kind, id: t.id } })),
-          ),
-          { id: "looks", label: "How it might look", count: o.outcome.implementation.length, lines: o.outcome.implementation.map((e) => e.text) },
+          ...(rubric && outcome.implementation.length
+            ? [
+                {
+                  id: "looks",
+                  label: "How it might look",
+                  count: outcome.implementation.length,
+                  fixed: true,
+                  body: <ExampleList examples={outcome.implementation} tone="idea" rubric={rubric} />,
+                },
+              ]
+            : []),
+          ...(rubric && outcome.overengineering.length
+            ? [
+                {
+                  id: "overengineering",
+                  label: `Overengineering at ${from}`,
+                  count: outcome.overengineering.length,
+                  fixed: true,
+                  body: <ExampleList examples={outcome.overengineering} tone="warning" rubric={rubric} />,
+                },
+              ]
+            : []),
+          ...(b.metBy.length ? [{ id: "met-by", label: "Met by", count: b.metBy.length, body: <MetBy bearing={b} /> }] : []),
         ],
       };
     }
     case "quality": {
+      /* Informational: the question it answers, why it matters, then what each level asks of it, all in the open. */
       const q = find(state.qualities, at.id)!;
-      const outcomes = state.outcomes.filter((o) => o.quality.id === q.id);
-      const bearing = outcomes.map((o) => ({ o, b: outcomeBearing(state, o.outcome) }));
-      const notMet = bearing.filter(({ b }) => b.expectedBy.some((e) => e.standing.standing === "gap"));
-      const gaps = [...new Map(bearing.flatMap(({ b }) => b.gaps).map((g) => [g.id, g])).values()];
+      const rubric = state.rubric;
       return {
         ...base,
         description: q.quality.question,
         facts: [{ label: "Why it matters", value: q.quality.why }],
-        status: [
-          { label: "Outcomes", value: outcomes.length },
-          { label: "Not met somewhere", value: notMet.length ? <Warn>{notMet.length}</Warn> : 0 },
-        ],
-        cards: [
-          { label: "Outcomes", value: outcomes.length, section: "outcomes" },
-          { label: "Not met somewhere", value: notMet.length, section: "outcomes" },
-          { label: "Gaps", value: gaps.length, section: "gaps" },
-        ],
-        sections: [
-          rowsSection(
-            "outcomes",
-            "Outcomes",
-            "outcome",
-            [...notMet, ...bearing.filter((x) => !notMet.includes(x))].map(({ o, b }) => ({
-              at: { kind: "outcome", id: o.id },
-              after: b.expectedBy.some((e) => e.standing.standing === "gap") ? <Warn>Not met</Warn> : <LevelText level={o.outcome.level} />,
-            })),
-            "outcomes",
-          ),
-          gapsSection(gapsAcross(gaps), "gaps"),
-        ],
+        cards: [],
+        sections: rubric
+          ? q.quality.levels.map((entry) => ({
+              id: entry.level,
+              label: STABILITY[entry.level].name,
+              mark: <StabilityMark level={entry.level} size="short" />,
+              count: entry.outcomes.length,
+              fixed: true,
+              body: <LevelPart entry={entry} rubric={rubric} />,
+            }))
+          : [],
       };
     }
     case "tradeoff": {

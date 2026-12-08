@@ -419,31 +419,38 @@ decisions and tradeoffs.
 - **Drafts** are placeholders for ideas, marked Draft with none of the
   stability mark's four squares filled, in muted text. They count toward no
   maturity or readiness.
-- **The stability rubric** is a list page, from the side nav, under Risks:
-  every expected outcome, under its quality's band by default, led by the
-  level that first expects it, with how many of the capabilities at that
-  level meet it. Its filters narrow it by quality, level (`?level=alpha`)
-  and whether it's met, and links into the rubric use the same filters. A
-  capability's Stability tab shows only where it stands against its own
-  level. It marks each outcome not met (a gap affects it), not met by
+- **The stability rubric** is one page, from the side nav, under Risks: a
+  grid of its qualities, a row each, by its levels, a column each, every
+  cell listing the outcomes that level first expects of that quality, or
+  "Nothing new" with how much the level asks. It reads as a reference, the
+  same for every project. Links on it peek, as on a doc's page: a
+  quality's name opens its peek, and each outcome its own, ringed in the
+  grid while a peek shows it. A level's head (`?level=beta`) shades the
+  levels it includes and says over the grid what it means and how many
+  outcomes it adds and keeps. The Capability filter, a searchable menu
+  like the lists' filters, picks a capability (`?capability=room-booking`)
+  to mark where it stands on every outcome and shade the levels its own
+  includes; the peeks then say how each relates to it.
+- **The rubric's peeks** are for reading, so they leave out the status,
+  the figures and "Open page" that other peeks have: a quality's says why
+  it matters, then each level in the open, headed by its name and small stability mark, with how much it asks and its
+  outcomes as rows with their icon, one line each, cut short with the whole
+  name in a tooltip, or that level's examples where it adds none; an outcome's, how meeting it might look and what may be
+  overengineering, in the open under its sentence, with the kinds of
+  software each may suit, then what meets it. A quality's or outcome's own address, `/qualities/<id>` or
+  `/outcomes/<quality>/<level>/<id>`, opens the rubric with its peek. In
+  the rail, what a gap, tradeoff or decision falls short of is its
+  outcomes, each with its level after it, and a broken link where it
+  breaks a claim.
+- **A capability's Stability tab** shows only where it stands against its
+  own level. It marks each outcome not met (a gap affects it), not met by
   choice (a tradeoff affects it), open (a decision affects it), met with
   evidence (a mechanism or component the capability is built on meets it),
   or met on its level's word. They come in groups, each headed by the level
   it's for: those not met first, then those met, then what the next level
   would add, each an open circle since nothing claims it yet. Each outcome
-  links to its own page, and its quality to the quality's.
-- **Qualities and expected outcomes** are built-in docs: every project has
-  them without declaring them, at `/qualities/<id>` and
-  `/outcomes/<quality>/<level>/<id>`, under the rubric in the nav. Each has
-  a page laid out as a doc's, a peek, a map and a place in the rail, as any
-  doc does. An outcome's page says how meeting it might look and what may
-  be overengineering, each a list in a card that a kind of software
-  (`?kind=cli`) narrows, each capability whose level expects it and where
-  it stands there, and what meets it or falls short of it; a quality's, why
-  it matters and each level's outcomes, listed as on the rubric's page
-  under a band per level. In the rail, what a gap, tradeoff or decision falls
-  short of is its outcomes, each with its level after it, and a broken link
-  where it breaks a claim.
+  peeks, as any doc named there does, and "See it on the rubric" opens the
+  rubric with the capability chosen.
 
 `npm run build` writes the UI to `dist/`, which `go build` embeds in the
 binary, so `docqet serve` and `docqet ui` serve it beside the API it reads.

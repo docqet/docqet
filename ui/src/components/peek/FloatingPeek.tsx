@@ -14,8 +14,22 @@ import { OpenPage, PeekBody, PeekHead, headButtonSx, nameOf } from "./PeekBody";
 import { PEEK_KINDS, peekDoc, summarize } from "./summary";
 import { KindIcon } from "../indexParts";
 import { plainText } from "../markdown/Markdown";
-import { frontPanel, minimizePanel, openPeek, panelsOf, samePeek, setPanels, usePanels, type PeekAt, type PeekPanel, type Route } from "../../routes";
-import type { DocqetState } from "../../state";
+import {
+  frontPanel,
+  isBuiltIn,
+  minimizePanel,
+  openPeek,
+  panelsOf,
+  param,
+  peeksOn,
+  samePeek,
+  setPanels,
+  usePanels,
+  type PeekAt,
+  type PeekPanel,
+  type Route,
+} from "../../routes";
+import { find, type DocqetState } from "../../state";
 
 /*
  * Where each peek is in the window and how big, by its ID, kept while the app
@@ -180,7 +194,7 @@ function firstSpot(from: Spot | undefined, after: Spot | undefined): Spot {
 export default function FloatingPeeks({ state, route }: { state: DocqetState; route: Route }) {
   const phone = useMediaQuery((t: Theme) => t.breakpoints.down("sm"));
   const all = usePanels();
-  const panels = route.kind === "doc" ? all : [];
+  const panels = peeksOn(route) ? all : [];
 
   /* Where the reader presses, for the next peek to grow out of. */
   useEffect(() => {
@@ -204,8 +218,10 @@ export default function FloatingPeeks({ state, route }: { state: DocqetState; ro
     return () => window.removeEventListener("keydown", onKey);
   }, [panels.length]);
 
-  if (route.kind !== "doc" || !panels.length) return null;
-  const here: PeekAt = { kind: route.doc, id: route.id };
+  if (!peeksOn(route) || !panels.length) return null;
+  /* What a peek relates to: the doc whose page it's over, or, over the rubric, the capability chosen there, if any, which it names. */
+  const chosen = route.kind === "doc" ? null : find(state.capabilities, param("capability") ?? "");
+  const here: PeekAt | null = route.kind === "doc" ? { kind: route.doc, id: route.id } : chosen ? { kind: "capability", id: chosen.id } : null;
   const open = panels.filter((p) => p.size !== "min");
   const minimized = panels.filter((p) => p.size === "min");
   const front = phone ? panels.at(-1) : open.at(-1);
@@ -222,6 +238,7 @@ export default function FloatingPeeks({ state, route }: { state: DocqetState; ro
             key={p.id}
             state={state}
             here={here}
+            page={route.kind === "doc"}
             panel={p}
             z={Z_BASE + panels.indexOf(p)}
             front={p === front}
@@ -270,6 +287,7 @@ function Tray({ state, panels }: { state: DocqetState; panels: PeekPanel[] }) {
 function Panel({
   state,
   here,
+  page,
   panel,
   z,
   front,
@@ -278,7 +296,9 @@ function Panel({
   opensAfter,
 }: {
   state: DocqetState;
-  here: PeekAt;
+  /* What it relates to when it was opened from no other peek, if anything, and whether that's the page it's over, which it calls "this". */
+  here: PeekAt | null;
+  page: boolean;
   panel: PeekPanel;
   z: number;
   front: boolean;
@@ -473,23 +493,25 @@ function Panel({
         </Box>
       </Box>
       <Box sx={bodySx}>
-        {path.length > 1 ? <PeekPath state={state} here={here} path={path} /> : null}
+        {path.length > 1 ? <PeekPath state={state} here={page ? here : null} path={path} /> : null}
         {s ? (
           <PeekBody
             state={state}
             at={at}
             summary={s}
-            here={samePeek(parent, at) ? undefined : parent}
-            hereName={path.length > 1 ? nameOf(state, parent) : undefined}
+            here={parent && !samePeek(parent, at) ? parent : undefined}
+            hereName={parent && (path.length > 1 || !page) ? nameOf(state, parent) : undefined}
           />
         ) : (
           <Box component="p" sx={{ color: "text.secondary" }}>
             It isn&rsquo;t in the projects showing.
           </Box>
         )}
-        <Box component="footer" sx={{ pt: 0.5 }}>
-          <OpenPage at={at} />
-        </Box>
+        {isBuiltIn(at.kind) ? null : (
+          <Box component="footer" sx={{ pt: 0.5 }}>
+            <OpenPage at={at} />
+          </Box>
+        )}
       </Box>
       {phone || maximized ? null : (
         <Box aria-hidden sx={sizeSx} onPointerDown={startSize} {...drag}>
@@ -508,20 +530,24 @@ function Panel({
  * What it shows is its own title, so it isn't repeated. Each peek along it
  * brings that one forward, opening it again if it was closed.
  */
-function PeekPath({ state, here, path }: { state: DocqetState; here: PeekAt; path: PeekAt[] }) {
+function PeekPath({ state, here, path }: { state: DocqetState; here: PeekAt | null; path: PeekAt[] }) {
   return (
     <Box component="nav" aria-label="How it was reached" sx={pathSx}>
-      <Box component="span" sx={crumbSx}>
-        <KindIcon kind={here.kind} size={13} />
-        <Box component="span" sx={crumbNameSx}>
-          {nameOf(state, here)}
+      {here ? (
+        <Box component="span" sx={crumbSx}>
+          <KindIcon kind={here.kind} size={13} />
+          <Box component="span" sx={crumbNameSx}>
+            {nameOf(state, here)}
+          </Box>
         </Box>
-      </Box>
+      ) : null}
       {path.slice(0, -1).map((p, i) => (
         <Box component="span" key={`${i}:${p.kind}:${p.id}`} sx={{ display: "contents" }}>
-          <Box component="span" aria-hidden sx={{ color: "text.disabled" }}>
-            ›
-          </Box>
+          {here || i ? (
+            <Box component="span" aria-hidden sx={{ color: "text.disabled" }}>
+              ›
+            </Box>
+          ) : null}
           <Tooltip title="Bring it forward">
             <Box component="button" type="button" sx={[crumbSx, crumbButtonSx]} onClick={() => openPeek(path.slice(0, i + 1))}>
               <KindIcon kind={p.kind} size={13} />

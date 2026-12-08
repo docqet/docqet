@@ -17,6 +17,16 @@ import type { Theme } from "@mui/material/styles";
  */
 export type Standing = "gap" | "tradeoff" | "open" | "evidence" | "trust" | "not-expected";
 
+/* Where an outcome stands for a capability, in a word or two. */
+export const OUTCOME_STANDING_WORDS: Record<Standing, string> = {
+  gap: "Not met",
+  tradeoff: "Not met, by choice",
+  open: "Open",
+  evidence: "Met, with evidence",
+  trust: "Met, on trust",
+  "not-expected": "Not expected",
+};
+
 const TradeoffIcon = LEFT_KINDS.tradeoff.Icon;
 const DecisionIcon = LEFT_KINDS.decision.Icon;
 

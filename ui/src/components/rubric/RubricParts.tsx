@@ -17,8 +17,12 @@ import { outcomeDocId, type ExpectedOutcome, type Level, type Rubric, type Rubri
  * the examples.
  */
 
-/* The rubric's page, narrowed to a level and a quality if named, such as `/rubric?level=alpha&quality=security`. */
-export const rubricHref = (level?: Level | null, quality?: string) => sectionHref("rubric", { level, quality });
+/*
+ * The rubric's page, showing what a level expects of every quality, such as
+ * `/rubric?level=alpha`, or where a capability stands on every outcome, as
+ * `/rubric?capability=room-booking`.
+ */
+export const rubricHref = ({ level, capability }: { level?: Level | null; capability?: string | null } = {}) => sectionHref("rubric", { level, capability });
 
 /* What the rubric is and isn't, over it. */
 export function GuidelineNote() {

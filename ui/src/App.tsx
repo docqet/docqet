@@ -10,8 +10,6 @@ import TradeoffPage from "./pages/tradeoffs/View";
 import TradeoffsPage from "./pages/tradeoffs/List";
 import GlossaryPage from "./pages/glossary/View";
 import RubricPage from "./pages/rubric/View";
-import QualityPage from "./pages/rubric/Quality";
-import OutcomePage from "./pages/rubric/Outcome";
 import LanguagePage from "./pages/language/List";
 import MapPage from "./pages/map/View";
 import OverviewPage from "./pages/overview/View";
@@ -308,9 +306,8 @@ function content(state: DocqetState, route: Route, layoutKey: string): ReactNode
       case "component":
         return <TechnicalView key={`${doc}:${id}`} kind={doc} {...props} />;
       case "quality":
-        return <QualityPage key={id} {...props} />;
       case "outcome":
-        return <OutcomePage key={id} {...props} />;
+        return <RubricPage state={state} />;
     }
   }
   switch (route.section) {

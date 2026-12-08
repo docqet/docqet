@@ -102,7 +102,7 @@ export function PeekBody({
   const readiness = s.readiness;
   const description = s.description ?? (doc?.description ? <InlineMarkdown text={doc.description} /> : null);
   const sectionsBox = useRef<HTMLDivElement>(null);
-  const [open, setOpen] = useState<string[]>(() => opened.get(at.kind) ?? (s.sections[0] ? [s.sections[0].id] : []));
+  const [open, setOpen] = useState<string[]>(() => opened.get(at.kind) ?? s.open ?? (s.sections[0] ? [s.sections[0].id] : []));
   const remember = (next: string[]) => {
     opened.set(at.kind, next);
     setOpen(next);
@@ -165,7 +165,7 @@ export function PeekBody({
       </Box>
 
       {s.facts?.length ? (
-        <Box component="dl" sx={{ display: "grid", gap: 0.75, m: 0 }}>
+        <Box component="dl" sx={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr)", gap: 0.75, m: 0 }}>
           {s.facts.map((f) => (
             <div key={f.label}>
               <Box component="dt" sx={{ typography: "overline", color: "text.disabled" }}>
@@ -235,13 +235,27 @@ export function PeekBody({
         </Box>
       ) : null}
 
-      {s.sections.length ? (
+      {s.sections.some((x) => x.fixed) ? (
+        <Box sx={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr)", gap: 3, mt: 1 }}>
+          {s.sections
+            .filter((x) => x.fixed)
+            .map((x) => (
+              <Fixed key={x.id} section={x}>
+                <SectionList state={state} at={at} section={x} title={s.title} page={page} />
+              </Fixed>
+            ))}
+        </Box>
+      ) : null}
+
+      {s.sections.some((x) => !x.fixed) ? (
         <Box ref={sectionsBox} sx={{ display: "flex", flexDirection: "column", borderTop: 1, borderColor: "divider" }}>
-          {s.sections.map((x) => (
-            <Fold key={x.id} section={x} open={open.includes(x.id)} onToggle={() => toggle(x.id)}>
-              <SectionList state={state} at={at} section={x} title={s.title} page={page} />
-            </Fold>
-          ))}
+          {s.sections
+            .filter((x) => !x.fixed)
+            .map((x) => (
+              <Fold key={x.id} section={x} open={open.includes(x.id)} onToggle={() => toggle(x.id)}>
+                <SectionList state={state} at={at} section={x} title={s.title} page={page} />
+              </Fold>
+            ))}
         </Box>
       ) : null}
     </>
@@ -273,6 +287,35 @@ function Fold({ section, open, onToggle, children }: { section: PeekSection; ope
   );
 }
 
+/*
+ * A section that's always open, for what's read rather than browsed, set
+ * apart by type and space alone: a subheading in the body's own type,
+ * larger and bolder than what's under it, then a small mark if it has one,
+ * such as a level's, and how many it holds quietly after it; then what it
+ * holds.
+ */
+function Fixed({ section, children }: { section: PeekSection; children: ReactNode }) {
+  return (
+    <Box component="section" data-section={section.id}>
+      <Box
+        component="h3"
+        sx={{ display: "flex", alignItems: "baseline", gap: 1, m: 0, mb: 1.25, fontSize: 14.5, fontWeight: 700, lineHeight: 1.35, color: "text.primary" }}
+      >
+        <span>{section.label}</span>
+        {section.mark ? (
+          <Box component="span" sx={{ display: "inline-flex", alignSelf: "center" }}>
+            {section.mark}
+          </Box>
+        ) : null}
+        <Box component="span" sx={{ fontSize: 12.5, fontWeight: 500, color: "text.disabled", fontVariantNumeric: "tabular-nums" }}>
+          {section.count}
+        </Box>
+      </Box>
+      {children}
+    </Box>
+  );
+}
+
 /* What a section lists, the first few, then the way to all of them on its page. */
 function SectionList({
   state,
@@ -295,6 +338,7 @@ function SectionList({
       </Box>
     ) : null;
 
+  if (x.body) return <>{x.body}</>;
   if (x.steps) return <StepRows state={state} readiness={x.steps} here={peekDoc(state, at)} opens={page(x.tab)} limit={PEEK_ROWS} />;
   if (x.problems)
     return (

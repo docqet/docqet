@@ -42,7 +42,7 @@ export function StabilityStanding({ rubric, capability }: { rubric: Rubric; capa
     return (
       <Box component="p" sx={leadSx}>
         A draft, declared and not started, so it claims nothing yet. As a Prototype, it would be expected to meet {plural(adds.length, "outcome", "outcomes")}.{" "}
-        <a href={rubricHref(next)}>See what each level expects</a>
+        <a href={rubricHref({ level: next })}>See what each level expects</a>
       </Box>
     );
   }
@@ -75,8 +75,8 @@ export function StabilityStanding({ rubric, capability }: { rubric: Rubric; capa
           </Box>{" "}
           outcomes met
         </Box>
-        <Box component="a" href={rubricHref(own)} sx={{ fontSize: 13 }}>
-          What each level means
+        <Box component="a" href={rubricHref({ capability: capability.id })} sx={{ fontSize: 13 }}>
+          See it on the rubric
         </Box>
       </Box>
       <Box

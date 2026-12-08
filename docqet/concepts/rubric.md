@@ -165,8 +165,8 @@ what it claims has changed.
 **Qualities and outcomes are built-in docs.** Every project has them
 without declaring them, as `quality:<id>`, such as `quality:reliability`,
 and `outcome:<quality>/<level>/<id>`. Anything that shows docs shows them
-the same way, with what bears on them in the project: an outcome's page,
-and `docqet show outcome:reliability/beta/undo-release`, say which
+the same way, with what bears on them in the project: an outcome in the
+UI's rubric, and `docqet show outcome:reliability/beta/undo-release`, say which
 capabilities' levels expect it and where it stands for each, and the gaps,
 tradeoffs, decisions, mechanisms and components that name it. A quality's
 say how much each level asks of it, and its outcomes. `docqet list

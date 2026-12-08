@@ -73,8 +73,7 @@ function nameOf(state: DocqetState, { doc, id }: Step): string {
  * The top of a doc page's trail: where it sits, the same however the reader
  * got here. First the section it's under, then, for a doc that sits in
  * something, what that is: a capability's area and feature, a feature's
- * area, a component's bigger components, an outcome's quality, under the
- * stability rubric. A gap, decision, tradeoff, rule or
+ * area, a component's bigger components. A gap, decision, tradeoff, rule or
  * concept can be on or used by several docs, so it sits in its section
  * alone, and what it's on is in the rail.
  */
@@ -101,12 +100,8 @@ function Sits({ step, state }: { step: Step; state: DocqetState }) {
   );
 }
 
-/* What a doc sits in, outermost first: a capability's area and feature, a feature's area, a component's bigger components, an outcome's quality. */
+/* What a doc sits in, outermost first: a capability's area and feature, a feature's area, a component's bigger components. */
 function Home({ state, step }: { state: DocqetState; step: Step }) {
-  if (step.doc === "outcome") {
-    const outcome = find(state.outcomes, step.id);
-    return outcome ? <Sits state={state} step={{ doc: "quality", id: outcome.quality.id }} /> : null;
-  }
   if (step.doc === "capability") {
     const capability = find(state.capabilities, step.id);
     if (!capability) return null;

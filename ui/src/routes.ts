@@ -212,6 +212,13 @@ function legacyRoute(params: URLSearchParams, tab: string | null): Route | null 
  */
 export function upgradedHref(pathname: string, search: string, hash: string): string | null {
   const params = new URLSearchParams(search);
+  /* A quality's or an outcome's own address is the rubric with a peek at it, as it's read over the rubric. */
+  const at = routeOf(pathname, search);
+  if (at.kind === "doc" && isBuiltIn(at.doc)) {
+    params.delete("peek");
+    params.append("peek", `${at.doc}:${at.id}`);
+    return `${sectionPath("rubric")}?${params}${hash}`;
+  }
   if (pathname !== "/" || !LEGACY_PARAMS.some((k) => params.has(k))) return null;
   const route = routeOf(pathname, search);
   const rest = new URLSearchParams(search);
@@ -460,15 +467,22 @@ export function openPeek(path: PeekAt[]) {
  */
 function peekTarget(href: string): PeekAt | null {
   const here = routeOf(window.location.pathname, window.location.search);
-  if (here.kind !== "doc") return null;
+  if (!peeksOn(here)) return null;
   const url = new URL(href, window.location.href);
   const to = routeOf(url.pathname, url.search);
-  if (to.kind !== "doc" || (to.doc === here.doc && to.id === here.id)) return null;
+  if (to.kind !== "doc" || (here.kind === "doc" && to.doc === here.doc && to.id === here.id)) return null;
   return { kind: to.doc, id: to.id };
 }
 
 /*
- * Where a link to a doc goes. On a doc's page, it peeks at it, so the page
+ * Whether links on a view peek: on a doc's page, and on the stability
+ * rubric, whose qualities and outcomes are read in peeks over it rather
+ * than on pages of their own.
+ */
+export const peeksOn = (route: Route) => route.kind === "doc" || (route.kind === "section" && route.section === "rubric");
+
+/*
+ * Where a link to a doc goes. On a doc's page, or the rubric, it peeks at it, so the page
  * stays as the reader left it and leaving is their choice: a peek of its
  * own, beside any already open, which, opened from inside a peek, `from`,
  * keeps the path from the page through that one, to say how it was reached.
