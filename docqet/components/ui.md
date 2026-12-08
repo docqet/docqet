@@ -55,7 +55,7 @@ Every view works the same way, so these hold across all its parts:
   server.
 - **A doc's page peeks before it moves.** On a doc's page, a link to any
   other doc, wherever it is on the page, opens a peek at it rather than
-  leaving: `src/components/peek/`. Each peek is a window fixed over the
+  leaving, and so does one on the overview: `src/components/peek/`. Each peek is a window fixed over the
   whole app, bar and side nav included, with a title bar to drag it by,
   minimize (to a tray along the bottom), maximize and close, and a corner
   to size it from. Several can be open, eight at most, each opening clear of

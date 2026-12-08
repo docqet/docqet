@@ -43,8 +43,8 @@ import type { TermId } from "../term/terms";
  * nav stay put. Below md the nav folds into a drawer, opened from a button at
  * the start of the bar, and on a phone the bar wraps, putting the product on
  * a line of its own. Clicks on in-app links anywhere inside
- * move without reloading, and on a doc's page, a link to another doc peeks
- * at it over the page (see FloatingPeek). The side nav always moves.
+ * move without reloading, and on a doc's page or the overview, a link to a
+ * doc peeks at it over the page (see FloatingPeek). The side nav always moves.
  */
 export default function Shell({
   state,

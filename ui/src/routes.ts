@@ -462,8 +462,9 @@ export function openPeek(path: PeekAt[]) {
 }
 
 /*
- * The doc a link would peek at, or null where it would move: only on a doc's
- * page, and only to another doc, never this page's own, as one of its tabs.
+ * The doc a link would peek at, or null where it would move: only where
+ * links peek, and only to another doc, never this page's own, as one of
+ * its tabs.
  */
 function peekTarget(href: string): PeekAt | null {
   const here = routeOf(window.location.pathname, window.location.search);
@@ -475,14 +476,15 @@ function peekTarget(href: string): PeekAt | null {
 }
 
 /*
- * Whether links on a view peek: on a doc's page, and on the stability
- * rubric, whose qualities and outcomes are read in peeks over it rather
- * than on pages of their own.
+ * Whether links on a view peek: on a doc's page; on the overview, so a
+ * figure stays in view while what it names is looked at; and on the
+ * stability rubric, whose qualities and outcomes are read in peeks over it
+ * rather than on pages of their own.
  */
-export const peeksOn = (route: Route) => route.kind === "doc" || (route.kind === "section" && route.section === "rubric");
+export const peeksOn = (route: Route) => route.kind === "doc" || (route.kind === "section" && (route.section === "rubric" || route.section === "overview"));
 
 /*
- * Where a link to a doc goes. On a doc's page, or the rubric, it peeks at it, so the page
+ * Where a link to a doc goes. On a doc's page, the overview or the rubric, it peeks at it, so the page
  * stays as the reader left it and leaving is their choice: a peek of its
  * own, beside any already open, which, opened from inside a peek, `from`,
  * keeps the path from the page through that one, to say how it was reached.

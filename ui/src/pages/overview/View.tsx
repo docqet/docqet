@@ -1,100 +1,83 @@
 // docqet:implements capability:view-problems-at-a-glance component:overview-page
 import Box from "@mui/material/Box";
+import Skeleton from "@mui/material/Skeleton";
+import Table from "@mui/material/Table";
+import TableBody from "@mui/material/TableBody";
+import TableCell from "@mui/material/TableCell";
+import TableContainer from "@mui/material/TableContainer";
+import TableHead from "@mui/material/TableHead";
+import TableRow from "@mui/material/TableRow";
 import type { Theme } from "@mui/material/styles";
 import type { SystemStyleObject } from "@mui/system";
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, type ReactNode } from "react";
 import { plural } from "../../components/names";
-import { KIND_NAMES } from "../../components/doc/DocPage";
 import { StabilitySpread } from "../../components/stability/StabilitySpread";
-import { ExposureStat, MaturityStat } from "../../components/indexParts";
+import { ExposureStat, KindIcon, MaturityStat, numSx, wideOnlySx } from "../../components/indexParts";
+import { LeftLabel, LeftMark, gapKind } from "../../components/left/LeftMark";
 import { PersonaAvatar } from "../../components/Personas";
 import { ReadinessMark } from "../../components/Readiness";
-import { STEPS_TAB, StepSections, StepsFigure, bestStep, stepWords } from "../../components/steps/Steps";
-import { StepsCell, byReadiness } from "../../components/list/cells";
+import { StepSections } from "../../components/steps/Steps";
+import { byReadiness } from "../../components/list/cells";
+import { clickableSx, rowLink } from "../../components/list/controls";
 import { InlineMarkdown } from "../../components/markdown/Markdown";
 import { MaturityRing } from "../../components/maturity/MaturityRing";
 import { MATURITY_BANDS } from "../../components/maturity/maturity";
-import { GapRiskMark } from "../../components/risk/RiskScore";
-import { STABILITY, STABILITY_LEVEL_IDS, levelColor } from "../../components/stability/stability";
+import type { MaturitySubject } from "../../components/popovers/MaturityDetails";
+import { ExposureMark, VerdictSpread } from "../../components/risk/RiskScore";
+import { ClaimTag, RiskLead, decisionRows, gapRows, type RiskRow } from "../../components/risk/RiskList";
+import { levelColor } from "../../components/stability/stability";
 import { Term } from "../../components/term/Term";
 import { docHref, sectionHref, type DocKind, type Route } from "../../routes";
+import { useStatusFor } from "../../model";
 import { Empty, PageHeader, Section, Stat, View } from "../../components/shell/layout";
 import {
-  areaCapabilities,
   failingFindings,
-  isReady,
+  isExposed,
+  ratedDecisions,
   readyShare,
   startedOf,
-  inRiskOrder,
   docOf,
-  onOf,
-  type CapabilityLevel,
   type Area,
   type DocqetState,
+  type Exposure,
   type Gap,
   type Level,
+  type Project,
+  type Readiness,
+  type RiskAcross,
 } from "../../state";
 
-/* What isn't there yet, said quietly: "Nothing started", "No capabilities". */
+/* What isn't there yet, said quietly: "Nothing started", "None yet". */
 const faintSx: SystemStyleObject<Theme> = { color: "text.disabled", fontWeight: 500, fontSize: 13 };
 
 /* A name that cuts off with an ellipsis rather than wrapping. */
 const ellipsisSx: SystemStyleObject<Theme> = { minWidth: 0, overflow: "hidden", whiteSpace: "nowrap", textOverflow: "ellipsis" };
 
-/* A row's name, linking to its page: the row's text until hovered. */
-const nameLinkSx: SystemStyleObject<Theme> = {
-  ...ellipsisSx,
-  color: "inherit",
-  fontWeight: 600,
-  textDecoration: "none",
-  "&:hover": { color: "primary.main" },
-};
-
-/* A line in one of the overview's lists, ruled off from the next. All plain rows, no folds. */
-const rowSx: SystemStyleObject<Theme> = { py: 1, fontSize: 13.5, borderBottom: 1, borderColor: "divider" };
-
-/* A persona's or a project's line: the name filling the space, with its marks after it. */
-const nameRowSx: SystemStyleObject<Theme> = { ...rowSx, display: "flex", alignItems: "center", gap: 1.25, "& > a": { flex: 1 } };
-
 /*
  * How the product is doing, at a glance, with no panning: its readiness,
  * whether people can rely on it, then the two parts it's worked out from,
  * its maturity, how far along the work is, and its exposure, what's at
- * stake in what's open; who it's least ready for, its steps and what's wrong
- * in the docs, as tiles that each link to where they're explained; then
- * what would make it more ready, how ready each area is, how ready it is
- * for each persona, and the few riskiest gaps. Summary only: every count
- * links on rather than listing.
+ * stake in what's open. Then the same three by project, with several, by
+ * area and by persona; what would make it more ready; and what's at risk.
+ * Summary only: what a figure is made of is counted and linked, never listed.
  */
 export default function OverviewPage({ state }: { state: DocqetState; route: Route }) {
   const several = state.projects.length > 1;
-  const name = several ? (state.projects[0]?.product.name ?? "Product") : (state.projects[0]?.name ?? "Project");
   const { maturity, readiness } = state.status;
   /* Open at the section the address names, such as #steps, where the Gaps and Decisions pages link. */
   useEffect(() => {
     const at = window.location.hash.slice(1);
     if (at) document.getElementById(decodeURIComponent(at))?.scrollIntoView();
   }, []);
-  /* Each persona with their readiness, least ready first, those with nothing started last. */
-  const personas = useMemo(
-    () =>
-      state.personas
-        .map((persona) => ({ persona, readiness: persona.readiness }))
-        .sort((a, b) => (readyShare(a.readiness) ?? Infinity) - (readyShare(b.readiness) ?? Infinity) || a.persona.name.localeCompare(b.persona.name)),
-    [state],
-  );
-  const leastReady = personas.find((p) => isReady(p.readiness) === false);
   /* Findings that fail the check, apart from advisory ones, which never do. */
   const failing = failingFindings(state).length;
   const advisory = state.findings.length - failing;
-  const riskiest = useMemo(() => inRiskOrder(state.gaps, (g) => g).slice(0, 5), [state]);
-  const decisions = state.decisions.length;
+  const of = several ? "every project showing" : "the product";
 
   return (
-    <View title={name}>
+    <View title="Overview">
       <PageHeader
-        kind={several ? <Term id="product">Product</Term> : <Term id="project">Project</Term>}
-        title={name}
+        title="Overview"
         lede={<Lede state={state} />}
         stats={
           <>
@@ -123,40 +106,9 @@ export default function OverviewPage({ state }: { state: DocqetState; route: Rou
               subject="project"
               count={state.features.filter((f) => f.maturity !== null).length}
               spread={state.features.map((f) => f.band)}
-              of={several ? "every project showing" : "this project"}
+              of={of}
             />
-            <ExposureStat
-              exposure={state.status.exposure}
-              risk={state.status.risk}
-              decisions={state.status.readiness.decisions}
-              of={several ? "every project showing" : "this project"}
-            />
-            {leastReady ? (
-              <Stat
-                label="Least ready for"
-                href={docHref("persona", leastReady.persona.id)}
-                value={
-                  <>
-                    <PersonaAvatar persona={leastReady.persona} size={26} />
-                    <Box component="span" sx={ellipsisSx}>
-                      {leastReady.persona.name}
-                    </Box>
-                  </>
-                }
-                note={<ReadinessMark readiness={leastReady.readiness} of={`Readiness for ${leastReady.persona.name}`} inButton />}
-              />
-            ) : null}
-            <Stat
-              label="Steps"
-              term="step"
-              href="#steps"
-              value={bestStep(readiness) ? <StepsFigure readiness={readiness} /> : "None now"}
-              note={
-                bestStep(readiness)
-                  ? `Most from ${stepWords(bestStep(readiness)!)}`
-                  : `${plural(state.gaps.length, "gap", "gaps")} and ${plural(decisions, "open decision", "open decisions")} written down`
-              }
-            />
+            <ExposureStat exposure={state.status.exposure} risk={state.status.risk} decisions={state.status.readiness.decisions} of={of} />
             {failing ? (
               <Stat
                 label="Findings"
@@ -172,6 +124,52 @@ export default function OverviewPage({ state }: { state: DocqetState; route: Rou
         }
       />
 
+      {several ? (
+        <Section
+          title={
+            <>
+              By <Term id="project">project</Term>
+            </>
+          }
+          count={state.projects.length}
+          note="Each project's part of the product: the capabilities it declares, contributes to or has evidence for."
+        >
+          <Breakdown>
+            {state.projects.map((p) => (
+              <ProjectRow key={p.id} state={state} project={p} />
+            ))}
+          </Breakdown>
+        </Section>
+      ) : null}
+
+      {state.areas.length ? (
+        <Section
+          title={
+            <>
+              By <Term id="area">area</Term>
+            </>
+          }
+          count={state.areas.length}
+          note="Least ready first."
+        >
+          <AreaRows state={state} />
+        </Section>
+      ) : null}
+
+      {state.personas.length ? (
+        <Section
+          title={
+            <>
+              By <Term id="persona">persona</Term>
+            </>
+          }
+          count={state.personas.length}
+          note="How ready, mature and exposed what serves each of them is, least ready first."
+        >
+          <PersonaRows state={state} />
+        </Section>
+      ) : null}
+
       <Section
         id="steps"
         title="Steps"
@@ -181,270 +179,369 @@ export default function OverviewPage({ state }: { state: DocqetState; route: Rou
         <StepSections state={state} readiness={readiness} forRef={null} />
       </Section>
 
-      {state.areas.length ? (
-        <Section
-          title={
-            <>
-              Where each <Term id="area">area</Term> stands
-            </>
-          }
-          count={state.areas.length}
-          note="Its readiness, its capabilities' stability, and the step that would raise it most, least ready first."
-        >
-          <AreaStability state={state} />
-        </Section>
-      ) : null}
-
-      {personas.length ? (
-        <Section
-          title={
-            <>
-              <Term id="readiness">Readiness</Term> by persona
-            </>
-          }
-          count={personas.length}
-          note="How ready the software is for each of them, least ready first."
-        >
-          {/* Side by side where there's room, each column at least 320px, or the whole width on a phone. */}
-          <Box component="ul" sx={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(min(320px, 100%), 1fr))", columnGap: 4 }}>
-            {personas.map(({ persona: p, readiness: r }) => (
-              <Box component="li" key={p.id} sx={nameRowSx}>
-                <PersonaAvatar persona={p} size={32} />
-                <Box component="a" href={docHref("persona", p.id)} sx={nameLinkSx}>
-                  {p.name}
-                </Box>
-                <ReadinessMark readiness={r} of={`Readiness for ${p.name}`} />
-              </Box>
-            ))}
-          </Box>
-        </Section>
-      ) : null}
-
-      <Section title="Riskiest gaps" count={state.gaps.length}>
-        {riskiest.length ? (
-          <ul>
-            {riskiest.map((g) => (
-              <GapRow key={g.id} state={state} gap={g} />
-            ))}
-          </ul>
-        ) : (
-          <Empty>No known gaps.</Empty>
-        )}
+      <Section id="exposure" title="Exposure" term="exposure" note="The gaps and open decisions its exposure is worked out from, and the riskiest of them.">
+        <ExposureSummary state={state} />
       </Section>
-
-      {several ? (
-        <Section title={<Term id="project">Projects</Term>} count={state.projects.length}>
-          <ul>
-            {state.projects.map((p) => (
-              <Box component="li" key={p.id} sx={nameRowSx}>
-                <Box component="a" href={sectionHref("overview", { project: p.id })} sx={nameLinkSx}>
-                  {p.name}
-                </Box>
-                {p.maturity !== null ? (
-                  <>
-                    <MaturityRing progress={p.maturity} subject="project" size={24} label={`${p.name} maturity`} />
-                    {p.band ? (
-                      <Box component="span" sx={[{ fontSize: 14, fontWeight: 650 }, levelColor(p.band)]}>
-                        {MATURITY_BANDS[p.band]}
-                      </Box>
-                    ) : null}
-                  </>
-                ) : (
-                  <Box component="span" sx={faintSx}>
-                    No maturity yet
-                  </Box>
-                )}
-              </Box>
-            ))}
-          </ul>
-        </Section>
-      ) : null}
     </View>
   );
 }
 
-/* Under the name: which projects, with several, and how much there is. */
+/* Under the title: how much there is. */
 function Lede({ state }: { state: DocqetState }) {
   const sizes = [
+    ...(state.projects.length > 1 ? [plural(state.projects.length, "project", "projects")] : []),
     ...(state.areas.length ? [plural(state.areas.length, "area", "areas")] : []),
     plural(state.features.length, "feature", "features"),
     plural(state.capabilities.length, "capability", "capabilities"),
+    ...(state.personas.length ? [plural(state.personas.length, "persona", "personas")] : []),
   ].join(", ");
-  if (state.projects.length <= 1) return <>{sizes}.</>;
-  const names = state.projects.map((p) => p.name);
-  const listed = names.length <= 3 ? `${names.slice(0, -1).join(", ")} and ${names.at(-1)}` : plural(names.length, "project", "projects");
+  return <>{sizes}.</>;
+}
+
+/* ——— Breakdowns ——— */
+
+/* A breakdown's columns, the same for projects, areas and personas: a phone keeps the name and readiness. */
+function Breakdown({ children }: { children: ReactNode }) {
   return (
-    <>
-      {listed}: {sizes}.
-    </>
+    <TableContainer>
+      <Table>
+        <TableHead>
+          <TableRow>
+            <TableCell>Name</TableCell>
+            <TableCell sx={{ whiteSpace: "nowrap", width: 170 }}>
+              <Term id="readiness" hoverOnly>
+                Readiness
+              </Term>
+            </TableCell>
+            <TableCell sx={[wideOnlySx, { whiteSpace: "nowrap", width: 170 }]}>
+              <Term id="maturity" hoverOnly>
+                Maturity
+              </Term>
+            </TableCell>
+            <TableCell sx={[wideOnlySx, { whiteSpace: "nowrap", width: 150 }]}>
+              <Term id="exposure" hoverOnly>
+                Exposure
+              </Term>
+            </TableCell>
+            <TableCell sx={[wideOnlySx, { whiteSpace: "nowrap", width: 200 }]}>Capabilities</TableCell>
+          </TableRow>
+        </TableHead>
+        <TableBody>{children}</TableBody>
+      </Table>
+    </TableContainer>
   );
 }
 
-/* A key's square in a level's color, in the shade for the color scheme. */
-const levelSwatchSx = (level: Level) => (theme: Theme) => ({ bgcolor: theme.vars.palette.stability[level] });
-
-/* A draft has no level, so no color: a faint hatch, there but not started, as the bar draws it. */
-const draftSwatchSx = (theme: Theme) => ({
-  backgroundImage: `repeating-linear-gradient(135deg, color-mix(in srgb, ${theme.vars.palette.text.disabled} 45%, transparent) 0 2px, transparent 2px 4px)`,
-});
-
-/* Draft first, then the levels from Prototype to GA, as the bars run left to right. */
-const BAR_ORDER: CapabilityLevel[] = [null, ...STABILITY_LEVEL_IDS];
-
-const levelLabel = (level: CapabilityLevel) => (level ? STABILITY[level].name : "Draft");
-
-/*
- * Where each area stands, a line each: its readiness, its capabilities as a
- * bar split by stability level, how far along they are, and its steps. What
- * its readiness is made of is in its popover. One key under the list says
- * which color is which level. Least ready first. Below md, the name and
- * readiness share a line, and the bar and the steps each take one of their
- * own.
- */
-function AreaStability({ state }: { state: DocqetState }) {
-  const rows = [...state.areas]
-    .map((area) => ({ area, levels: areaCapabilities(state, area).map((c) => c.stability) }))
-    .sort((a, b) => byReadiness((a: Area) => a.readiness)(a.area, b.area));
-  return (
-    <>
-      <ul>
-        {rows.map(({ area, levels }) => {
-          return (
-            <Box
-              component="li"
-              key={area.id}
-              sx={{
-                ...rowSx,
-                display: "grid",
-                gridTemplateColumns: { xs: "minmax(0, 1fr) auto", md: "minmax(120px, 220px) 150px minmax(120px, 1fr) 260px" },
-                alignItems: "center",
-                gap: 2,
-              }}
-            >
-              <Box component="a" href={docHref("area", area.id)} sx={nameLinkSx}>
-                {area.name}
-              </Box>
-              {area.readiness.percent === null ? (
-                <Box component="span" sx={faintSx}>
-                  Nothing started
-                </Box>
-              ) : (
-                <ReadinessMark readiness={area.readiness} of={`Readiness of ${area.name}`} />
-              )}
-              {/* Its capabilities as a bar split by level, with how many there are. */}
-              <Box
-                component="span"
-                sx={{
-                  display: "flex",
-                  alignItems: "center",
-                  gap: 1.25,
-                  minWidth: 0,
-                  gridColumn: { xs: "1 / -1", md: "auto" },
-                  "& > .stability-spread-mark": { flex: 1 },
-                }}
-              >
-                {levels.length ? (
-                  <StabilitySpread levels={levels} of={area.name} wide />
-                ) : (
-                  <Box component="span" sx={faintSx}>
-                    No capabilities
-                  </Box>
-                )}
-                <Box component="span" sx={{ fontSize: 12.5, fontVariantNumeric: "tabular-nums", textAlign: "right", color: "text.secondary" }}>
-                  {levels.length}
-                </Box>
-              </Box>
-              {/* Its steps, linking to its Steps tab. */}
-              <Box
-                component="span"
-                sx={{ display: "flex", justifyContent: { xs: "flex-start", md: "flex-end" }, gridColumn: { xs: "1 / -1", md: "auto" }, whiteSpace: "nowrap" }}
-              >
-                <StepsCell readiness={area.readiness} href={docHref("area", area.id, STEPS_TAB)} words />
-              </Box>
-            </Box>
-          );
-        })}
-      </ul>
-      <Box aria-hidden sx={{ display: "flex", flexWrap: "wrap", gap: "6px 16px", mt: 1.5, fontSize: 12, color: "text.secondary" }}>
-        {BAR_ORDER.map((level) => (
-          <Box component="span" key={level ?? "draft"} sx={{ display: "inline-flex", alignItems: "center", gap: 0.75 }}>
-            <Box component="span" sx={[{ width: 10, height: 10, borderRadius: "3px" }, level ? levelSwatchSx(level) : draftSwatchSx]} />
-            {levelLabel(level)}
-          </Box>
-        ))}
-      </Box>
-    </>
-  );
-}
-
-/* What a gap is on, quieter than the gap itself, its icon kept whole as the name cuts off. */
-const onSx: SystemStyleObject<Theme> = {
-  display: "inline-flex",
-  alignItems: "center",
-  gap: 0.75,
-  minWidth: 0,
-  fontSize: 12.5,
-  color: "text.secondary",
-  textDecoration: "none",
-  "& svg": { flex: "none" },
-  "&:hover": { color: "primary.main" },
+/* What a breakdown's row shows: its three figures and its capabilities, as the server works them out. */
+type Figures = {
+  readiness: Readiness;
+  maturity: number | null;
+  band: Level | null;
+  exposure: Exposure;
+  risk: RiskAcross<Gap>;
 };
 
-/* What a gap is on, each doc with its kind's icon and a link to its page. */
-function GapOn({ state, gap }: { state: DocqetState; gap: Gap }) {
+/*
+ * One row of a breakdown, opening its page on a click: its name, its
+ * readiness, its maturity's ring and band, its exposure, and its
+ * capabilities as a bar split by level, with how many there are.
+ */
+function BreakdownRow({
+  href,
+  mark,
+  name,
+  subject,
+  figures,
+}: {
+  href: string;
+  mark?: ReactNode;
+  name: string;
+  subject: MaturitySubject;
+  figures: Figures | null;
+}) {
+  const pending = <Skeleton variant="text" width={80} />;
+  const levels = figures?.readiness.levels ?? [];
+  return (
+    <TableRow {...rowLink(href)} sx={clickableSx}>
+      <TableCell>
+        <Box sx={{ display: "flex", alignItems: "center", gap: 1.25, minWidth: 0 }}>
+          {mark}
+          <Box component="a" href={href} sx={[ellipsisSx, { fontWeight: 600 }]}>
+            {name}
+          </Box>
+        </Box>
+      </TableCell>
+      <TableCell>{figures ? <ReadinessMark readiness={figures.readiness} of={`Readiness of ${name}`} inButton /> : pending}</TableCell>
+      <TableCell sx={wideOnlySx}>
+        {!figures ? (
+          pending
+        ) : figures.maturity !== null && figures.band ? (
+          <Box component="span" sx={[{ display: "inline-flex", alignItems: "center", gap: 1, fontSize: 13.5 }, levelColor(figures.band)]}>
+            <MaturityRing progress={figures.maturity} subject={subject} size={22} label={`Maturity of ${name}`} />
+            <strong>{MATURITY_BANDS[figures.band]}</strong>
+          </Box>
+        ) : (
+          <Box component="span" sx={faintSx}>
+            None yet
+          </Box>
+        )}
+      </TableCell>
+      <TableCell sx={wideOnlySx}>
+        {!figures ? (
+          pending
+        ) : isExposed(figures.exposure, figures.risk, figures.readiness.decisions) ? (
+          <ExposureMark exposure={figures.exposure} risk={figures.risk} decisions={figures.readiness.decisions} of={name} named inButton />
+        ) : (
+          <Box component="span" sx={faintSx}>
+            None
+          </Box>
+        )}
+      </TableCell>
+      <TableCell sx={wideOnlySx}>
+        {!figures ? (
+          pending
+        ) : levels.length ? (
+          <Box component="span" sx={{ display: "flex", alignItems: "center", gap: 1.25, "& > .stability-spread-mark": { flex: 1 } }}>
+            <StabilitySpread levels={levels} of={name} wide inButton />
+            <Box component="span" sx={[numSx, { fontSize: 12.5, fontVariantNumeric: "tabular-nums", color: "text.secondary" }]}>
+              {levels.length}
+            </Box>
+          </Box>
+        ) : (
+          <Box component="span" sx={faintSx}>
+            None
+          </Box>
+        )}
+      </TableCell>
+    </TableRow>
+  );
+}
+
+/* A project's row: its figures are read from the server, as of its capabilities alone. */
+function ProjectRow({ state, project }: { state: DocqetState; project: Project }) {
+  const read = useStatusFor(state, `project:${project.id}`);
+  const s = read.data;
+  return (
+    <BreakdownRow
+      href={sectionHref("overview", { project: project.id })}
+      name={project.name}
+      subject="project"
+      figures={s ? { readiness: s.readiness, maturity: s.maturity, band: s.band, exposure: s.exposure, risk: s.readiness.gaps } : null}
+    />
+  );
+}
+
+/* Each area's row, least ready first. */
+function AreaRows({ state }: { state: DocqetState }) {
+  const areas = [...state.areas].sort(byReadiness((a: Area) => a.readiness));
+  return (
+    <Breakdown>
+      {areas.map((a) => (
+        <BreakdownRow
+          key={a.id}
+          href={docHref("area", a.id)}
+          name={a.name}
+          subject="area"
+          figures={{ readiness: a.readiness, maturity: a.maturity, band: a.band, exposure: a.exposure, risk: a.readiness.gaps }}
+        />
+      ))}
+    </Breakdown>
+  );
+}
+
+/* Each persona's row, least ready first, those with nothing started last. */
+function PersonaRows({ state }: { state: DocqetState }) {
+  const personas = useMemo(
+    () => [...state.personas].sort((a, b) => (readyShare(a.readiness) ?? Infinity) - (readyShare(b.readiness) ?? Infinity) || a.name.localeCompare(b.name)),
+    [state],
+  );
+  return (
+    <Breakdown>
+      {personas.map((p) => (
+        <BreakdownRow
+          key={p.id}
+          href={docHref("persona", p.id)}
+          mark={<PersonaAvatar persona={p} size={26} />}
+          name={p.name}
+          subject="persona"
+          figures={{ readiness: p.readiness, maturity: p.maturity, band: p.band, exposure: p.exposure, risk: p.readiness.gaps }}
+        />
+      ))}
+    </Breakdown>
+  );
+}
+
+/* ——— Exposure ——— */
+
+/*
+ * What's open across the product: its gaps and open decisions, each spread
+ * across the verdicts, how many break a claim, then the riskiest of them,
+ * gaps and decisions together.
+ */
+function ExposureSummary({ state }: { state: DocqetState }) {
+  const rows = useMemo(
+    () =>
+      [
+        ...gapRows(state, state.gaps).map((row) => ({ row, what: "gap" as const })),
+        ...decisionRows(state, state.decisions).map((row) => ({ row, what: "decision" as const })),
+      ].sort((a, b) => b.row.score - a.row.score),
+    [state],
+  );
+  const decisions = state.status.readiness.decisions;
+  const unrated = decisions.unrated;
+  const technical = state.gaps.filter((g) => g.kind === "technical").length;
+  const claims = rows.filter((r) => r.row.claim).length;
+  const riskiest = rows.filter((r) => r.row.risk).slice(0, 5);
   return (
     <>
-      {onOf(gap).map(({ type, id }) => (
-        <Box component="a" key={`${type}:${id}`} href={docHref(type as DocKind, id)} sx={onSx}>
-          {KIND_NAMES[type as keyof typeof KIND_NAMES]?.icon}
+      <Box sx={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: 1.5, mb: 2.5 }}>
+        <Stat
+          label={
+            <LeftLabel kind="product-gap" term="gap" hoverOnly>
+              Gaps
+            </LeftLabel>
+          }
+          href={sectionHref("gaps")}
+          value={state.gaps.length}
+          note={
+            state.gaps.length ? (
+              <>
+                {`${state.gaps.length - technical} product, ${technical} technical`}
+                <VerdictSpread risk={state.status.risk} />
+              </>
+            ) : (
+              "None written down"
+            )
+          }
+        />
+        <Stat
+          label={<LeftLabel kind="decision" hoverOnly />}
+          href={sectionHref("decisions")}
+          value={state.decisions.length}
+          note={
+            state.decisions.length ? (
+              <>
+                {`${ratedDecisions(decisions)} rated, ${unrated} not`}
+                <VerdictSpread risk={decisions} unrated={unrated} />
+              </>
+            ) : (
+              "None open"
+            )
+          }
+        />
+        <Stat
+          label={
+            <Box component="span" sx={{ display: "inline-flex", alignItems: "center", gap: 0.75 }}>
+              <KindIcon kind="outcome" size={15} />
+              <Term id="outcome" hoverOnly>
+                Breaking a claim
+              </Term>
+            </Box>
+          }
+          href={sectionHref("gaps", { claim: "breaks" })}
+          tone={claims ? "warn" : "ok"}
+          value={claims}
+          note="Gaps and decisions affecting an outcome a capability's level claims"
+        />
+      </Box>
+      <Box component="h3" sx={{ m: 0, mb: 0.5, fontSize: 14, fontWeight: 650 }}>
+        Riskiest
+      </Box>
+      {riskiest.length ? (
+        <ul>
+          {riskiest.map(({ row, what }) => (
+            <RiskRowItem key={`${what}:${row.key}`} state={state} row={row} what={what} />
+          ))}
+        </ul>
+      ) : (
+        <Empty>No rated gaps or decisions.</Empty>
+      )}
+    </>
+  );
+}
+
+/* What a gap or decision is on, each kind with its icon: the doc's name when it's one, or else how many of each kind, "30 capabilities". */
+function OnSummary({ state, refs }: { state: DocqetState; refs: string[] }) {
+  const counts = new Map<DocKind, number>();
+  for (const ref of refs) {
+    const type = ref.split(":")[0] as DocKind;
+    counts.set(type, (counts.get(type) ?? 0) + 1);
+  }
+  const one = refs.length === 1 ? refs[0].split(":") : null;
+  return (
+    <Box
+      component="span"
+      sx={{ display: "inline-flex", alignItems: "center", justifyContent: { xs: "flex-start", sm: "flex-end" }, gap: 1.25, minWidth: 0, maxWidth: "100%" }}
+    >
+      {[...counts].map(([type, n]) => (
+        <Box component="span" key={type} sx={{ display: "inline-flex", alignItems: "center", gap: 0.75, minWidth: 0 }}>
+          <KindIcon kind={type} size={14} />
           <Box component="span" sx={ellipsisSx}>
-            {docOf(state, type, id)?.name ?? id}
+            {one ? (docOf(state, one[0], one[1])?.name ?? one[1]) : plural(n, type, type === "capability" ? "capabilities" : `${type}s`)}
           </Box>
         </Box>
       ))}
-    </>
+    </Box>
   );
 }
 
 /*
- * One of the riskiest gaps: its risk, opening how it's worked out, what it
- * says, linking to its page, and what it's on. On a phone the three stack rather than squeeze.
+ * One of the riskiest: its risk, opening how it's worked out, its kind's
+ * mark and what it says, linking to its page, with its kind under it, and
+ * what it's on, each kind with its icon, counted.
+ * On a phone the three stack rather than squeeze.
  */
-function GapRow({ state, gap }: { state: DocqetState; gap: Gap }) {
-  const risk = gap.risk;
+function RiskRowItem({ state, row, what }: { state: DocqetState; row: RiskRow; what: "gap" | "decision" }) {
   return (
     <Box
       component="li"
-      sx={{
-        ...rowSx,
-        py: 1.25,
-        display: "grid",
-        gridTemplateColumns: { xs: "minmax(0, 1fr)", sm: "130px minmax(0, 1fr) minmax(0, 220px)" },
-        alignItems: "center",
-        gap: { xs: 0.75, sm: 2 },
-      }}
+      {...rowLink(row.href)}
+      sx={[
+        clickableSx,
+        {
+          py: 1.25,
+          fontSize: 13.5,
+          borderBottom: 1,
+          borderColor: "divider",
+          display: "grid",
+          gridTemplateColumns: { xs: "minmax(0, 1fr)", sm: "130px minmax(0, 1fr) minmax(0, 200px)" },
+          alignItems: "center",
+          gap: { xs: 0.75, sm: 2 },
+        },
+      ]}
     >
       <Box component="span" sx={{ display: "inline-flex" }}>
-        <GapRiskMark risk={risk} on={risk.on[0] ?? null} />
+        <RiskLead row={row} />
+      </Box>
+      <Box sx={{ display: "grid", gridTemplateColumns: "auto minmax(0, 1fr)", columnGap: 1, rowGap: "3px", alignItems: "center", minWidth: 0 }}>
+        <LeftMark kind={what === "decision" ? "decision" : gapKind(row)} size={16} />
+        <Box
+          component="a"
+          href={row.href}
+          sx={{
+            display: "-webkit-box",
+            overflow: "hidden",
+            WebkitBoxOrient: "vertical",
+            WebkitLineClamp: 2,
+            lineHeight: 1.45,
+            color: "inherit",
+            textDecoration: "none",
+            "&:hover": { color: "primary.main" },
+          }}
+        >
+          <InlineMarkdown text={row.name} />
+        </Box>
+        <Box component="span" sx={{ gridColumn: 2, display: "inline-flex", gap: 1, fontSize: 12, color: "text.secondary" }}>
+          <span>{`${row.kind === "technical" ? "Technical" : "Product"} ${what === "decision" ? "decision" : "gap"}`}</span>
+          {row.project ? <span>{row.project}</span> : null}
+          {row.claim ? <ClaimTag /> : null}
+        </Box>
       </Box>
       <Box
-        component="a"
-        href={docHref("gap", gap.id)}
-        sx={{
-          display: "-webkit-box",
-          overflow: "hidden",
-          WebkitBoxOrient: "vertical",
-          WebkitLineClamp: 2,
-          lineHeight: 1.45,
-          color: "inherit",
-          textDecoration: "none",
-          "&:hover": { color: "primary.main" },
-        }}
+        component="span"
+        sx={{ display: "flex", justifyContent: { xs: "flex-start", sm: "flex-end" }, minWidth: 0, fontSize: 12.5, color: "text.secondary" }}
       >
-        <InlineMarkdown text={gap.name} />
-      </Box>
-      <Box component="span" sx={{ minWidth: 0, textAlign: "right" }}>
-        <GapOn state={state} gap={gap} />
+        {row.subjects.length ? <OnSummary state={state} refs={row.subjects} /> : null}
       </Box>
     </Box>
   );
