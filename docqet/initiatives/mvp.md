@@ -36,9 +36,9 @@ and [understanding state](../areas/understanding-state.md). It leaves out:
   [Applying states](../capabilities/apply-states.md) is in: a product's
   projects are read from what the server has applied, so seeing the product
   needs it.
-- **Who's let in.** [Authentication](../features/authentication.md), signing
-  up, in and out and managing users, and [API keys](../features/api-keys.md)
-  for CI and other tools.
+- **Who's let in.** [Authentication](../features/authentication.md): signing
+  in and out through the team's identity provider, and letting CI and other
+  tools in.
 - **Change over time.** [History](../features/history.md), how
   docs [changed](../capabilities/view-doc-changes.md) between commits, and
   [renaming](../capabilities/rename-a-doc.md) with a record of what something

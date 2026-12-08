@@ -14,4 +14,4 @@ description: >-
   that client's people.
 ---
 
-Keeping it on a private network is one way.
+Keeping it on a private network, or behind access the team already runs, is one way.

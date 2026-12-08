@@ -83,6 +83,8 @@ what serves the UI.
   agents and other tools, and serves the UI. Each client gets a server of
   their own, kept in SQLite or Turso. It has no sign-in yet, so a server holding a
   client's real projects must only be reachable by that client's people.
+  [OIDC authentication](../docqet/mechanisms/oidc-authentication.md) says how
+  it's planned.
 - **As a local viewer**, with `docqet ui`, it serves the same UI over a
   repository's working tree, so anyone can see their branch the way the
   server will show it. It's only reachable from the machine it runs on.
@@ -117,6 +119,6 @@ lives, how the CLI and the server share it, and the API the UI reads.
 What we haven't decided is written down as open decisions in Docqet's own
 docs, on the area or capability each is about, such as
 [what to call the format](../docqet/capabilities/write-docs.md)
-and [how people sign in to a server](../docqet/capabilities/apply-states.md).
+and [which commits the server keeps](../docqet/capabilities/apply-states.md).
 `docqet check` at the root of this repository indexes them, and the UI shows
 them.

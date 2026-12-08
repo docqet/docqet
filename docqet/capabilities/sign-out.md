@@ -8,3 +8,8 @@ description: >-
 stability: draft
 within: feature:authentication
 ---
+
+- Signing out forgets the sign-in on that browser or device. It doesn't sign
+  the person out of the identity provider.
+- It can't cut off a copy of the sign-in taken from that browser or device.
+  A copy works until it runs out.

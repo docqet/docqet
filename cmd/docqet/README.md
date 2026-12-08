@@ -401,29 +401,38 @@ Where the server is goes in `docqet.yaml`, since it's not a secret:
 server: https://docqet.example.com
 ```
 
-Outside a repository, `DOCQET_SERVER` says where it is.
+`DOCQET_SERVER`, or `--server` on any command that talks to a server, says
+where it is instead, such as outside a repository.
 
-**The first server has no sign-in.** Each client gets a server of their own,
-reachable only by that client's people, such as on a private network, so
-neither credential below exists yet. They're drafted for when sign-in comes.
-There are two kinds of credentials, and neither is ever written into the
-repository:
+**Sign-in isn't built yet.** A server lets in anyone who can reach it, so a
+server holding a client's real projects must only be reachable by that
+client's people, such as on a private network. A server with no identity
+provider set up, such as one run locally, never asks for a credential. Once
+one is, as [OIDC authentication](../../docqet/mechanisms/oidc-authentication.md) plans, every
+command that talks to it takes the first credential it finds, the same way on
+a laptop and in CI, and none is ever written into the repository:
 
-- **A project token** lets CI apply state and send results for one project,
-  and nothing else. It's made on the server and kept in the CI's secrets as
-  `DOCQET_TOKEN`.
-- **A person's sign-in** lets them read the projects they're allowed to see,
-  from `docqet login`. Every `--remote` and `--product` read will use it, and
-  show only what they're allowed to see. Until then, `--product` reads the
-  server without one.
+1. **`--token` or `DOCQET_TOKEN`**: an OIDC token, sent as it is. In CI, a
+   step mints the CI's own token into it, as
+   [Getting a token in CI](../../docs/architecture/oidc-authentication.md#getting-a-token-in-ci)
+   shows, with no secret stored.
+2. **The login for that server**, from `docqet login`, renewed without
+   asking.
+
+Only `docqet login` ever opens a browser. Any other command with no
+credential, or a login that won't renew, exits non-zero saying so, so every
+command runs without a person at the keyboard.
 
 #### `docqet login`
 
-Opens the server's sign-in in a browser and keeps the token in the user's
-config directory, outside every repository. `docqet logout` forgets it.
+Opens the server's sign-in in a browser, through the team's identity
+provider, and keeps its tokens in the user's config directory, outside every
+repository, one login for each server. Commands renew them without asking.
+`docqet logout` revokes the login and forgets it.
 
 ```sh
 docqet login
+docqet login --server https://docqet.example.com
 ```
 
 ### `docqet apply`
@@ -600,7 +609,7 @@ Its commits are already in git, so its first apply can start at its first
 commit with Docqet, and the server holds every commit from there.
 
 ```sh
-export DOCQET_TOKEN=...        # the project's token, from the server
+export DOCQET_TOKEN=...        # an OIDC token from the CI; see Signing in
 docqet apply --from "$(git log --format=%H --diff-filter=A -- docqet.yaml | tail -1)"
 ```
 

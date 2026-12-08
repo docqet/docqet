@@ -68,6 +68,7 @@ service could serve the figures the UI shows, and their callers come with it.
 | [API docs](api-docs.md)        | The reference at `/docs/api`: the OpenAPI spec, rendered by Scalar with each endpoint's stability   |
 | [Storage](storage.md)          | Repositories, SQLite and migrations, and keeping states small                                       |
 | [The UI](ui.md)                | Moving the UI to read only from the server's API                                                    |
+| [OIDC authentication](oidc-authentication.md) | OIDC sign-in and allow rules: the configuration, the routes, and examples for each provider and CI  |
 
 ## Order of work
 
@@ -102,8 +103,9 @@ on the [Understanding state](../../docqet/areas/understanding-state.md) area.
 ## Left out for now
 
 What's left out for now is in Docqet's own docs, as gaps, tradeoffs and draft
-capabilities: signing in on
-[Applying states](../../docqet/capabilities/apply-states.md), and how the server
+capabilities: signing in, planned in the [OIDC
+authentication](../../docqet/mechanisms/oidc-authentication.md) mechanism and
+[its reference](oidc-authentication.md), and how the server
 is configured on the [Server](../../docqet/components/server.md) component.
 History is planned for after the [MVP](../../docqet/initiatives/mvp.md), with
 nothing built, on the draft capabilities

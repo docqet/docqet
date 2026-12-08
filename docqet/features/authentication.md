@@ -3,18 +3,26 @@ docqet: feature
 id: authentication
 name: Authentication
 description: >-
-  Who's let in to the team's server: people signing up for an account,
-  signing in and out, and those looking after the server managing who has
-  one.
+  Who's let in to the team's server: anyone who can reach it, by default, or
+  once it's set up, only the people and tools the team's identity provider
+  lets in.
 within: area:understanding-state
 solves:
   - problem: problem:weak-spots-open-to-anyone
     how: >-
-      Only people with an account on the team's server read what's on it,
-      and only once they've signed in.
+      With sign-in set up, only people the team's identity provider lets in
+      read what's on the server, and only once they've signed in.
   - problem: problem:leavers-keep-access
     how: >-
-      Whoever looks after the server sees everyone with an account, and
-      removes those who've left without changing anyone else's way in.
-    through: [capability:manage-users]
+      Who's let in is decided where the team already manages its people, so
+      removing someone there takes the server from them too, without
+      changing anyone else's way in.
+    through: [capability:sign-in]
+  - problem: problem:tools-use-a-persons-login
+    how: >-
+      Each tool gets in as itself, with a short-lived token from the team's
+      identity provider or from where it runs, and is cut off by changing
+      the rule that lets it in, without touching the other tools or
+      anyone's account.
+    through: [capability:programmatic-access]
 ---

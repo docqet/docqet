@@ -58,8 +58,7 @@ placeholders, named for now by what they hold (see
 - **Projects and products are the state repository's.** Nothing on the server
   declares them: they're each state's header. A project's product can change
   between commits, so each state's row carries it. A repository of their own
-  comes when projects have something of their own on the server, such as the
-  project tokens that come with signing in.
+  comes when projects have something of their own on the server.
 - **Applying a state is one transaction**: the state, then its commit.
 - **Types live with what makes them.** An applied state, the state with its
   commit, parents and time, is what `apply` sends and what the server stores,
