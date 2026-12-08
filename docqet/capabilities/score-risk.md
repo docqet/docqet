@@ -23,3 +23,7 @@ capability, into [exposure](roll-up-exposure.md).
 - How one gap's or decision's risk spreads across the capabilities it shows
   on, so the one it matters most for is plain.
 - A decision with no ratings has no risk, and says so.
+- Each capability an Alpha or later capability depends on at a lower level
+  has a risk too, as an unstable dependency, with what it comes from: the
+  level depended on, the level of the one that depends, and the claim it
+  breaks.

@@ -68,7 +68,7 @@ const standingIn = (capability: Capability, ref: string): Standing => capability
 function CapabilityStanding({ state, capability }: { state: DocqetState; capability: Capability }) {
   const standings = state.outcomes.map((o) => standingIn(capability, o.outcome.id)).filter((s) => s !== "not-expected");
   const met = standings.filter((s) => s === "evidence" || s === "trust").length;
-  const notMet = standings.filter((s) => s === "gap").length;
+  const notMet = standings.filter((s) => s === "gap" || s === "dependency").length;
   return (
     <Box sx={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "4px 10px", fontSize: 13, color: "text.secondary" }}>
       <a href={docHref("capability", capability.id, "stability")}>{capability.name}</a>

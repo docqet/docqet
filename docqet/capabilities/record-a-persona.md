@@ -9,6 +9,7 @@ stability: alpha
 within: feature:personas
 included-in: [initiative:mvp]
 uses: [concept:persona]
+depends-on: [capability:index-a-project]
 ---
 
 What a persona doc holds, and every rule about it, is the

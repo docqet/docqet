@@ -10,6 +10,7 @@ within: feature:problems
 included-in: [initiative:mvp]
 follows: [rule:problem-never-names-product]
 uses: [concept:problem]
+depends-on: [capability:index-a-project]
 ---
 
 What a problem doc holds, and every rule about it, is the

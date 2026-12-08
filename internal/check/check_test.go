@@ -97,3 +97,40 @@ func TestShortDescriptionsAndQuestions(t *testing.T) {
 		})
 	}
 }
+
+// docqet:verifies capability:record-a-capability
+func TestDependsOn(t *testing.T) {
+	tests := []struct {
+		name      string
+		dependsOn []string
+		want      []string // what each invalid-frontmatter or broken-link finding's message holds
+	}{
+		{name: "none"},
+		{name: "another capability", dependsOn: []string{"capability:room-booking"}},
+		{name: "itself", dependsOn: []string{"capability:check-in"}, want: []string{"lists the capability itself"}},
+		{name: "a capability that isn't there", dependsOn: []string{"capability:room-service"}, want: []string{"capability:room-service"}},
+		{name: "something other than a capability", dependsOn: []string{"feature:front-desk"}, want: []string{"feature:front-desk"}},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			st := &state.State{Capabilities: []state.Capability{
+				{ID: "check-in", File: "check-in.md", Name: "Check a guest in", Description: "Clerks check guests in.", Stability: "beta", DependsOn: tt.dependsOn},
+				{ID: "room-booking", File: "room-booking.md", Name: "Book a room", Description: "Clerks book rooms.", Stability: "beta"},
+			}}
+			var got []string
+			for _, f := range Check(st) {
+				if f.Subject == "capability:check-in" && f.Type != state.SolvesNoProblem {
+					got = append(got, f.Message)
+				}
+			}
+			if len(got) != len(tt.want) {
+				t.Fatalf("findings = %q, want %d holding %q", got, len(tt.want), tt.want)
+			}
+			for i, w := range tt.want {
+				if !strings.Contains(got[i], w) {
+					t.Errorf("finding %d = %q, want it to hold %q", i, got[i], w)
+				}
+			}
+		})
+	}
+}

@@ -10,7 +10,8 @@ import (
 )
 
 // Exposure is aggregated risk: what the gaps and rated decisions still open
-// on some capabilities put at stake together. Score is on risk's scale, 0 to
+// on some capabilities, and the less stable capabilities they depend on, put
+// at stake together. Score is on risk's scale, 0 to
 // 100, unrounded, or nil with nothing started. Capabilities is how many
 // started ones it's worked out from. Band is the verdict it falls in, nil
 // with nothing started. Unacceptable is whether any gap or decision is
@@ -26,7 +27,7 @@ type Exposure struct {
 }
 
 // CapabilityExposure is what one started capability is exposed to: every
-// gap and rated decision on it, Open, riskiest first; Score, its exposure,
+// gap, rated decision and unstable dependency on it, Open, riskiest first; Score, its exposure,
 // led by the riskiest, 0 to 100, unrounded; and Weight, its weight in risk, which says
 // how much it counts among others.
 type CapabilityExposure struct {
@@ -36,28 +37,34 @@ type CapabilityExposure struct {
 	Weight     float64
 }
 
-// OpenOn is one gap or rated decision open on a capability, Gap or
-// Decision, with its raw score and its score there.
+// OpenOn is one gap, rated decision or unstable dependency on a
+// capability, Gap, Decision or Dependency, with its raw score and its score
+// there.
 type OpenOn struct {
-	Gap      *combine.Gap
-	Decision *combine.Decision
-	Raw      float64
-	Score    int
+	Gap        *combine.Gap
+	Decision   *combine.Decision
+	Dependency *UnstableDependency
+	Raw        float64
+	Score      int
 }
 
-// exposedTo is one gap or rated decision scored on a capability, by its
-// key: its reference.
+// exposedTo is one gap, rated decision or unstable dependency scored on a
+// capability, by its key: its reference, or for a dependency, depends-on:
+// and the reference of what it depends on.
 type exposedTo struct {
-	key      string
-	gap      *combine.Gap
-	decision *combine.Decision
-	on       RiskOn
+	key        string
+	gap        *combine.Gap
+	decision   *combine.Decision
+	dependency *UnstableDependency
+	on         RiskOn
 }
 
-// exposedOn returns every gap and rated decision scored on a capability,
-// riskiest first: its own gaps and those of what it's built on, then the
-// rated decisions that count on it, among equals.
-func exposedOn(p *combine.Product, c *combine.Capability) []exposedTo {
+// exposedOn returns every gap, rated decision and unstable dependency
+// scored on a capability, riskiest first: its own gaps and those of what
+// it's built on, then the rated decisions that count on it, then what it
+// depends on at a lower level, among equals. levels takes some
+// capabilities, by ID, at another level, as if they were promoted.
+func exposedOn(p *combine.Product, c *combine.Capability, levels map[string]string) []exposedTo {
 	var out []exposedTo
 	for _, g := range GapsOn(p, c) {
 		out = append(out, exposedTo{key: GapRef(g), gap: g, on: scoreOn(p, g, c)})
@@ -67,8 +74,20 @@ func exposedOn(p *combine.Product, c *combine.Capability) []exposedTo {
 			out = append(out, exposedTo{key: decisionRef(d), decision: d, on: scoreRatedOn(p, decisionRated(d), c)})
 		}
 	}
+	for _, d := range unstableDependenciesAt(p, c, levels) {
+		out = append(out, exposedTo{key: dependencyKey(d), dependency: &d, on: d.Risk})
+	}
 	slices.SortStableFunc(out, func(a, b exposedTo) int { return cmp.Compare(b.on.Raw, a.on.Raw) })
 	return out
+}
+
+// dependencyOn returns the ID of the capability an unstable dependency is
+// on, or "" for a gap or decision.
+func (e exposedTo) dependencyOn() string {
+	if e.dependency == nil {
+		return ""
+	}
+	return e.dependency.On.ID
 }
 
 func decisionRef(d *combine.Decision) string { return state.DocRef(state.TypeDecision, d.ID) }
@@ -125,6 +144,18 @@ func (c capabilityShare) without(key string) capabilityShare {
 // shareOfCapability returns what a started capability adds, at its level,
 // or false for a draft, which adds nothing.
 func shareOfCapability(p *combine.Product, c *combine.Capability) (capabilityShare, bool) {
+	return shareAt(p, c, nil)
+}
+
+// shareAt is shareOfCapability with some capabilities, by ID, taken at
+// another level, as if they were promoted: the capability itself, and what
+// it depends on.
+func shareAt(p *combine.Product, c *combine.Capability, levels map[string]string) (capabilityShare, bool) {
+	if l, ok := levels[c.ID]; ok && l != c.Stability {
+		at := *c
+		at.Stability = l
+		c = &at
+	}
 	s, ok := MaturityLevels[c.Stability]
 	if !ok {
 		return capabilityShare{}, false
@@ -134,7 +165,7 @@ func shareOfCapability(p *combine.Product, c *combine.Capability) (capabilitySha
 		score:      float64(s.Score),
 		matWeight:  float64(s.Weight),
 		weight:     RiskWeights[c.Stability],
-		open:       exposedOn(p, c),
+		open:       exposedOn(p, c, levels),
 	}, true
 }
 
@@ -151,8 +182,9 @@ func sharesOf(p *combine.Product, capabilities []*combine.Capability) []capabili
 
 // ExposureOf returns the exposure of some capabilities, as of a feature,
 // area, project or persona. A capability's exposure is led by the riskiest
-// gap or rated decision on it, its own, one that counts on it, or one on
-// what it's built on: that one's score, with the others filling its verdict's
+// gap, rated decision or unstable dependency on it: its own gap, one that
+// counts on it, one on what it's built on, or a capability it depends on at
+// a lower level: that one's score, with the others filling its verdict's
 // band toward its top, never past it. It counts with its level's weight in
 // risk. Drafts don't count. Several are averaged, and the band is the
 // verdict the rounded average falls in, so it always agrees with the score:
@@ -177,7 +209,7 @@ func exposureOf(parts []capabilityShare) Exposure {
 			if o.on.Raw > 0 && VerdictOf(o.on.Score) == Unacceptable {
 				e.Unacceptable = true
 			}
-			x.Open = append(x.Open, OpenOn{Gap: o.gap, Decision: o.decision, Raw: o.on.Raw, Score: o.on.Score})
+			x.Open = append(x.Open, OpenOn{Gap: o.gap, Decision: o.decision, Dependency: o.dependency, Raw: o.on.Raw, Score: o.on.Score})
 		}
 		e.ExposedTo = append(e.ExposedTo, x)
 	}

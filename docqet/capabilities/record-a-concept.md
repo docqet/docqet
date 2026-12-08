@@ -9,6 +9,7 @@ stability: alpha
 within: feature:concepts
 included-in: [initiative:mvp]
 uses: [concept:concept]
+depends-on: [capability:index-a-project]
 ---
 
 What a concept doc holds, and every rule about it, is the

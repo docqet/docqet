@@ -9,4 +9,7 @@ stability: alpha
 within: feature:concepts
 included-in: [initiative:mvp]
 uses: [concept:concept]
+depends-on:
+  - capability:view-a-product
+  - capability:view-readiness
 ---

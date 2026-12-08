@@ -175,6 +175,9 @@ export type Capability = Doc & {
   rules: string[];
   constraints: string[];
   concepts: string[];
+  /* The capabilities whose results it needs to deliver its own, and those that need its, by ID. */
+  dependsOn: string[];
+  dependedOnBy: string[];
   /* The product gaps, tradeoffs and open decisions on it, by ID. */
   gaps: string[];
   tradeoffs: string[];
@@ -864,6 +867,7 @@ export const openCount = (open: Open) => open.decisions.length + open.gaps.lengt
  * Where an expected outcome stands for a capability:
  *
  * - gap: a gap on it, or on what it's built on, affects the outcome
+ * - dependency: it's stable-dependencies, and it depends on a capability at a lower level than its own
  * - tradeoff: a tradeoff on it, or on what it's built on, affects it: not met, by choice
  * - open: an open decision on it, or on what it's built on, affects it: whether to meet it isn't settled
  * - evidence: a mechanism or component it's built on says it meets it
@@ -871,10 +875,11 @@ export const openCount = (open: Open) => open.decisions.length + open.gaps.lengt
  * - not-expected: its level doesn't expect it
  */
 export type OutcomeStanding = {
-  standing: "gap" | "tradeoff" | "open" | "evidence" | "trust" | "not-expected";
+  standing: "gap" | "dependency" | "tradeoff" | "open" | "evidence" | "trust" | "not-expected";
   gaps: Gap[];
   tradeoffs: Tradeoff[];
   decisions: Decision[];
+  dependencies: UnstableDependency[];
   by: TechnicalDoc[];
 };
 
@@ -893,7 +898,7 @@ export type OutcomeBearing = {
   metBy: TechnicalDoc[];
 };
 
-const STANDING_ORDER: OutcomeStanding["standing"][] = ["gap", "tradeoff", "open", "evidence", "trust", "not-expected"];
+const STANDING_ORDER: OutcomeStanding["standing"][] = ["gap", "dependency", "tradeoff", "open", "evidence", "trust", "not-expected"];
 
 export function outcomeBearing(state: DocqetState, outcome: ExpectedOutcome): OutcomeBearing {
   const ref = outcome.id;
@@ -1041,11 +1046,14 @@ export type DecisionSpread = { counts: Record<Verdict, number>; unrated: number 
 export const ratedDecisions = (d: DecisionSpread) => VERDICTS.reduce((n, v) => n + d.counts[v], 0);
 
 /*
- * Whether some capabilities are exposed to anything: started, with a gap or
- * a rated decision on them. Unrated decisions never count.
+ * Whether some capabilities are exposed to anything: started, with a gap, a
+ * rated decision or an unstable dependency on them. Unrated decisions never
+ * count.
  */
 export const isExposed = (exposure: Exposure, gaps: RiskAcross<unknown>, decisions: DecisionSpread) =>
-  exposure.score !== null && exposure.band !== null && (gaps.items.length > 0 || ratedDecisions(decisions) > 0);
+  exposure.score !== null &&
+  exposure.band !== null &&
+  (gaps.items.length > 0 || ratedDecisions(decisions) > 0 || exposure.exposedTo.some((x) => x.open.some((o) => o.dependency)));
 
 /* How many it's worked out from: the started ones. */
 export const startedOf = (r: Readiness) => r.started;
@@ -1125,14 +1133,29 @@ export type ExposedTo = {
   weight: number;
 };
 
-/* One gap or rated decision open on a capability, the other null, with its raw score and its score there. */
+/* One gap, rated decision or unstable dependency on a capability, the others null, with its raw score and its score there. */
 export type OpenOn = {
   gap: Gap | null;
   decision: Decision | null;
+  dependency: UnstableDependency | null;
   raw: number;
   score: number;
 };
 
+/*
+ * An unstable dependency: `capability`, depended on at a lower level than
+ * the one depending on it, which `risk` is on. Nobody rates it: what a
+ * change would cost is always inconvenient, for most, and how likely it is
+ * comes from `capability`'s level.
+ */
+export type UnstableDependency = {
+  capability: Capability;
+  likelihood: Likelihood;
+  risk: RiskOn;
+};
+
+/* What a change in a capability depended on would cost, the same for every unstable dependency, as the server's. */
+export const DEPENDENCY_RISK = { impact: "inconvenient", reach: "most" } as const;
 
 /* An exposure's score as written: a whole number, as a risk's is. */
 export const exposureScore = (score: number) => Math.round(score);

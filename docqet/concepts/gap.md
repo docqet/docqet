@@ -91,13 +91,14 @@ A gap is what falls short in the thing itself, never what a level already
 says:
 
 - **A missing capability** is a draft capability, not a gap.
-- **Relying on a capability at a lower level** is a gap only from Alpha. A
-  Prototype claims nothing about what it relies on. From Alpha, a capability
-  claims it depends on nothing less stable than itself, so referrals at Alpha
-  relying on Partnerships at Prototype is one gap on referrals that affects
-  `outcome:security/alpha/stable-dependencies`, saying what it relies on,
-  closed once those reach its level. Nothing else links one capability to
-  another, so without the gap nobody would see it.
+- **Depending on a capability at a lower level** isn't one. The
+  capability names it in [`depends-on`](capability.md#how-its-written), and
+  from Alpha that's an
+  [unstable dependency](risk.md#unstable-dependencies), worked out and
+  scored without anyone writing it down, gone once what it depends on
+  reaches its level. Depending on a third party that's less stable, such as
+  a preview API, can't be named that way, so it is a gap, on the capability,
+  that affects `outcome:security/alpha/stable-dependencies`.
 - **Being behind a flag, opt-in, not yet in production, or still changing**
   is what Prototype and Alpha mean, so none of it is a gap there.
 - **A bug usually isn't one.** When the software is meant to do something and

@@ -3,9 +3,9 @@ docqet: concept
 id: risk
 name: Risk
 description: >-
-  How much one [gap](gap.md), or a rated
-  [open decision](open-decision.md), could cost the people relying on it: a
-  score from 0 to 100, with a verdict on whether it's OK to leave open.
+  How much one [gap](gap.md), rated [open decision](open-decision.md) or
+  unstable dependency could cost the people relying on it: a score from 0 to
+  100, with a verdict on whether it's OK to leave open.
 confused-with:
   - concept: "concept:exposure"
     summary: >-
@@ -156,7 +156,8 @@ rely on spreads further than one on a single capability.
 What the gaps still open on some capabilities put at stake, as in a
 feature, an area, a project, an initiative or what serves a persona, is
 their [exposure](exposure.md): on the same scale as risk, led by the
-riskiest gap or rated decision on each, with the same verdicts as its bands.
+riskiest gap, rated decision or unstable dependency on each, with the same
+verdicts as its bands.
 
 ## Rating a gap
 
@@ -198,6 +199,39 @@ whether it's OK to leave the question open at the level it's at.
 What a decision affects, such as a gap waiting on its answer, never gives it
 risk, and the gap keeps its own. How to rate a decision is on
 [open decision](open-decision.md#whats-at-stake).
+
+## Unstable dependencies
+
+A capability at Alpha or later that [depends on](capability.md#how-its-written)
+one at a lower level breaks the claim its level makes, that it depends on
+nothing less stable than itself
+(`outcome:security/alpha/stable-dependencies`): what it needs can change
+under it. Each such dependency has a risk, scored on the capability that
+depends, as a gap's is. Nobody writes it down or rates it: it's worked out
+from `depends-on` and the two levels, and goes once what it depends on
+reaches its level.
+
+- **What a change would cost is the same for all of them**: `inconvenient`,
+  reaching `most` of the people it serves.
+- **How likely it is comes from the level depended on**, how likely that
+  capability is to change under it: `certain` for a draft, which isn't built
+  yet, `expected` for a Prototype, which may change at any time, `possible`
+  for an Alpha, which may still break, and `unlikely` for a Beta, which
+  stays non-breaking.
+- **The rest is a gap's**: the level weight of the capability that depends,
+  and its claim factor, since it always breaks a claim.
+
+| It depends at ↓ on → | Draft | Prototype | Alpha | Beta |
+| -------------------- | ----- | --------- | ----- | ---- |
+| Alpha                | 32    | 22        |       |      |
+| Beta                 | 46    | 36        | 22    |      |
+| GA                   | 66    | 56        | 42    | 18   |
+
+So depending on something less stable is never `unacceptable` alone: at
+most `tolerable`, for a GA capability depending on a draft. A Prototype
+claims nothing about what it depends on, so it has none. Depending on a
+third party that's less stable, such as a preview API, can't be named in
+`depends-on`, so it's a gap, rated as any is.
 
 ## Tradeoffs
 

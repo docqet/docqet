@@ -26,6 +26,7 @@ import { listRules } from "./services/docqet/rules";
 import type {
   AffectedResource,
   DecisionResource,
+  DependencyResource,
   DocResource,
   EvidenceResource,
   ExposureResource,
@@ -77,6 +78,7 @@ import {
   type RuleStanding,
   type Status,
   type TechnicalDoc,
+  type UnstableDependency,
   type Tradeoff,
   type Verdict,
   type Written,
@@ -268,6 +270,8 @@ function modelOf(r: Awaited<ReturnType<typeof readProduct>>, showing: Showing): 
       rules: c.rules,
       constraints: c.constraints,
       concepts: c.concepts,
+      dependsOn: c.dependsOn ?? [],
+      dependedOnBy: c.dependedOnBy ?? [],
       gaps: c.gaps,
       tradeoffs: c.tradeoffs,
       decisions: c.decisions,
@@ -482,6 +486,12 @@ function converters(state: DocqetState) {
     const capability = capabilities.get(o.capability);
     return capability ? { ...o, capability } : null;
   };
+  /* An unstable dependency, or null when either capability isn't showing. */
+  const dependency = (d: DependencyResource): UnstableDependency | null => {
+    const capability = capabilities.get(d.capability);
+    const on = riskOn(d.risk);
+    return capability && on ? { capability, likelihood: d.likelihood as Likelihood, risk: on } : null;
+  };
   const risk = (g: GapResource): Risk => ({
     impact: g.impact as Risk["impact"],
     likelihood: g.likelihood as Risk["likelihood"],
@@ -531,7 +541,8 @@ function converters(state: DocqetState) {
       const open = (x.open ?? []).flatMap((o) => {
         const gap = o.gap ? (gaps.get(o.gap) ?? null) : null;
         const decision = o.decision ? (decisions.get(o.decision.id) ?? null) : null;
-        return gap || decision ? [{ gap, decision, raw: o.raw, score: o.score }] : [];
+        const dep = o.dependency ? dependency(o.dependency) : null;
+        return gap || decision || dep ? [{ gap, decision, dependency: dep, raw: o.raw, score: o.score }] : [];
       });
       return [{ capability, open, score: x.score, weight: x.weight }];
     }),
@@ -630,6 +641,7 @@ function converters(state: DocqetState) {
       decisions,
       o.decisions.map((d) => d.id),
     ),
+    dependencies: (o.dependencies ?? []).flatMap((d) => dependency(d) ?? []),
     by: some(technicals, o.by),
   });
 

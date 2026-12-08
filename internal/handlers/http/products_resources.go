@@ -70,11 +70,34 @@ func newExposureResource(p *combine.Product, e derive.Exposure) ExposureResource
 				d := newDecisionResource(p, o.Decision)
 				open.Decision = &d
 			}
+			if o.Dependency != nil {
+				d := newDependencyResource(*o.Dependency)
+				open.Dependency = &d
+			}
 			to.Open[j] = open
 		}
 		r.ExposedTo[i] = to
 	}
 	return r
+}
+
+func newDependencyResource(d derive.UnstableDependency) DependencyResource {
+	return DependencyResource{
+		Capability: d.On.ID,
+		Stability:  d.On.Stability,
+		Impact:     derive.DependencyImpact,
+		Likelihood: d.Likelihood,
+		Reach:      derive.DependencyReach,
+		Risk:       newRiskOnResource(d.Risk),
+	}
+}
+
+func newDependencyResources(ds []derive.UnstableDependency) []DependencyResource {
+	out := make([]DependencyResource, len(ds))
+	for i, d := range ds {
+		out[i] = newDependencyResource(d)
+	}
+	return out
 }
 
 func newScoredGapResource(s derive.Scored) ScoredGapResource {
@@ -394,15 +417,16 @@ func newCapabilityResource(p *combine.Product, c *combine.Capability) Capability
 		Rules:       list(c.Rules),
 		Constraints: list(c.Constraints),
 		Concepts:    list(c.Concepts),
-		Gaps:        list(c.Gaps),
-		Tradeoffs:   list(c.Tradeoffs),
-		Decisions:   list(c.Decisions),
-		BuiltBy:     list(c.BuiltBy),
-		Archetypes:  list(c.Archetypes),
-		Evidence:    newEvidenceResource(c.Evidence),
-		Readiness:   newReadinessResource(p, readiness),
-		Exposure:    newExposureResource(p, readiness.Exposure),
-		Risk:        newRiskSummaryResource(derive.RiskAcross(p, derive.GapsOn(p, c), one)),
+		DependsOn:   list(c.DependsOn), DependedOnBy: list(c.DependedOnBy),
+		Gaps:       list(c.Gaps),
+		Tradeoffs:  list(c.Tradeoffs),
+		Decisions:  list(c.Decisions),
+		BuiltBy:    list(c.BuiltBy),
+		Archetypes: list(c.Archetypes),
+		Evidence:   newEvidenceResource(c.Evidence),
+		Readiness:  newReadinessResource(p, readiness),
+		Exposure:   newExposureResource(p, readiness.Exposure),
+		Risk:       newRiskSummaryResource(derive.RiskAcross(p, derive.GapsOn(p, c), one)),
 		Open: OpenResource{
 			Decisions: newDecisionResources(p, open.Decisions),
 			Gaps:      gapIDs(open.Gaps),
@@ -430,12 +454,13 @@ func newCapabilityResource(p *combine.Product, c *combine.Capability) Capability
 			for _, o := range derive.OutcomesOf(&p.Rubric.Qualities[qi]) {
 				s := derive.OutcomeStandingOf(p, c, o)
 				r.Outcomes = append(r.Outcomes, OutcomeStandingResource{
-					Outcome:   o.ID,
-					Standing:  string(s.Standing),
-					Gaps:      gapIDs(s.Gaps),
-					Tradeoffs: ids(s.Tradeoffs, func(t *combine.Tradeoff) string { return t.ID }),
-					Decisions: newDecisionResources(p, s.Decisions),
-					By:        ids(s.By, func(t *combine.Technical) string { return state.DocRef(t.Kind, t.ID) }),
+					Outcome:      o.ID,
+					Standing:     string(s.Standing),
+					Gaps:         gapIDs(s.Gaps),
+					Tradeoffs:    ids(s.Tradeoffs, func(t *combine.Tradeoff) string { return t.ID }),
+					Decisions:    newDecisionResources(p, s.Decisions),
+					Dependencies: newDependencyResources(s.Dependencies),
+					By:           ids(s.By, func(t *combine.Technical) string { return state.DocRef(t.Kind, t.ID) }),
 				})
 			}
 		}
@@ -680,19 +705,23 @@ func newRiskResource(risk derive.Risk) RiskResource {
 		r.Spread[i] = SpreadResource{Score: s.Score, Capabilities: s.Capabilities}
 	}
 	for i, o := range risk.On {
-		r.On[i] = RiskOnResource{
-			Capability:  o.Capability.ID,
-			Impact:      o.Impact,
-			Likelihood:  o.Likelihood,
-			Reach:       o.Reach,
-			Weight:      o.Weight,
-			Claim:       o.Claim,
-			ClaimFactor: o.ClaimFactor,
-			Raw:         o.Raw,
-			Score:       o.Score,
-		}
+		r.On[i] = newRiskOnResource(o)
 	}
 	return r
+}
+
+func newRiskOnResource(o derive.RiskOn) RiskOnResource {
+	return RiskOnResource{
+		Capability:  o.Capability.ID,
+		Impact:      o.Impact,
+		Likelihood:  o.Likelihood,
+		Reach:       o.Reach,
+		Weight:      o.Weight,
+		Claim:       o.Claim,
+		ClaimFactor: o.ClaimFactor,
+		Raw:         o.Raw,
+		Score:       o.Score,
+	}
 }
 
 func newTradeoffResource(p *combine.Product, t *combine.Tradeoff) TradeoffResource {

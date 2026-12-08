@@ -149,6 +149,17 @@ Something is a capability when:
   Rules and concepts aren't the capability's own: other capabilities can list
   the same ones. It names no code: the [mechanisms](mechanism.md) that apply
   to it and the [components](component.md) that list it say where it's built.
+- **It can depend on other capabilities**: those whose results it needs to
+  deliver its own, so if one changed or stopped, it would too. Check-in
+  depends on room booking, since there's no guest to check in without a
+  booking. Sharing a feature, a concept, code, or a place in someone's
+  journey isn't depending: check-out comes after check-in, but needs nothing
+  from it. Nor is what every capability sits on, such as signing in, which
+  is a [mechanism](mechanism.md) that applies to them all. From Alpha, a
+  capability claims it depends on nothing less stable than itself, so one it
+  depends on at a lower level is an
+  [unstable dependency](risk.md#unstable-dependencies), with a risk that
+  counts in its [exposure](exposure.md).
 - **The product's known gaps are on capabilities**, and most of its
   tradeoffs and open decisions. Each is a doc of its own that names the
   capabilities it's on, and the capability lists none of them. The technical
@@ -169,10 +180,11 @@ when someone decides to promote or demote it.
 
 A capability is a doc whose `docqet` is `capability`. Its frontmatter, in
 order, is `docqet`, `id`, `name`, `description`, `stability` (required),
-`within`, `included-in`, `follows` and `uses`. `within`,
+`within`, `included-in`, `follows`, `uses` and `depends-on`. `within`,
 optional, names the feature it's in, `follows` the [rules](rule.md) and
-[constraints](constraint.md) it keeps to, in one list, and `uses` the
-concepts it uses. Its body, which can be left out, is for anything
+[constraints](constraint.md) it keeps to, in one list, `uses` the
+concepts it uses, and `depends-on` the capabilities it depends on, in this
+project or another of its product's. Its body, which can be left out, is for anything
 more about what it does, such as what else it includes or how we'll know it
 works. Its [gaps](gap.md), [tradeoffs](tradeoff.md) and
 [open decisions](open-decision.md) are docs of their own, each naming it in

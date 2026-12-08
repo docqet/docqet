@@ -83,7 +83,8 @@ Docqet needs:
    <level>` lists what the target expects that the current level doesn't,
    and for each outcome the gaps, tradeoffs and decisions that affect it and
    the mechanisms and components that meet it, on the capability and on what
-   it relies on. Each outcome nothing affects is claimed once the level
+   it relies on, and for `stable-dependencies` the capabilities it depends on
+   below the target. Each outcome nothing affects is claimed once the level
    changes, so check it against the code. A gap affecting one the target
    expects will score higher once it's promoted.
 3. **What's left unmet, written down.** Each outcome the target expects that

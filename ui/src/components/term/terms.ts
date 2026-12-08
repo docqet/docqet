@@ -27,6 +27,7 @@ export type TermId =
   | "technical-gap"
   | "tradeoff"
   | "open-decision"
+  | "unstable-dependency"
   | "risk"
   | "risks"
   | "spread"
@@ -184,6 +185,12 @@ export const TERMS: Record<TermId, TermEntry> = {
     means:
       "A question about what's intended that hasn't been settled yet, recorded so it isn't lost or quietly decided in code. Once it's answered, it's deleted, and the answer is written as whatever it became.",
     more: "Does an early arrival's stay start that day? One whose answer could change what people rely on is rated as a gap is, with impact, likelihood and reach, read about the change its answer could bring, and has a risk that counts in exposure.",
+  },
+  "unstable-dependency": {
+    name: "Unstable dependency",
+    means:
+      "A capability at Alpha or later that depends on one at a lower level, so what it needs can change under it. Nobody writes it down: it's worked out from what each capability says it depends on, and goes once what it depends on reaches its level.",
+    more: "Check-in at Beta depending on room booking at Prototype. It has a risk, as a gap does, that counts in exposure: what a change would cost is always inconvenient, for most, and how likely it is comes from the level depended on, from expected on a Prototype to unlikely on a Beta.",
   },
   risk: {
     name: "Risk",

@@ -195,11 +195,13 @@ type Capability struct {
 	Rules       []string `json:"rules"`
 	Constraints []string `json:"constraints"`
 	Concepts    []string `json:"concepts"`
-	Gaps        []string `json:"gaps"`
-	Tradeoffs   []string `json:"tradeoffs"`
-	Decisions   []string `json:"decisions"`
-	Evidence    Evidence `json:"evidence"`
-	Body        string   `json:"body"`
+	// DependsOn is the capabilities it depends on, as written.
+	DependsOn []string `json:"dependsOn,omitempty"`
+	Gaps      []string `json:"gaps"`
+	Tradeoffs []string `json:"tradeoffs"`
+	Decisions []string `json:"decisions"`
+	Evidence  Evidence `json:"evidence"`
+	Body      string   `json:"body"`
 }
 
 // Rule is a rule doc. Its ID is one across the product.

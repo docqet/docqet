@@ -26,7 +26,8 @@ confused-with:
 
 It's how much the known problems here could cost the people relying on it:
 aggregated [risk](risk.md), the gaps and rated decisions still open on some
-capabilities, scored together. It's like risk in every other way: a score from 0 to 100 on the same scale, never a percentage,
+capabilities, and the less stable capabilities they depend on, scored
+together. It's like risk in every other way: a score from 0 to 100 on the same scale, never a percentage,
 banded by the same verdicts and shown the same way, with its bars and its
 score. Nobody writes it down. It's to [risk](risk.md) what
 [maturity](maturity.md) is to stability: one capability's level, or one
@@ -37,10 +38,11 @@ about the whole. It isn't their stability, which is declared.
 
 ## How it's worked out
 
-A capability's exposure is led by the riskiest gap or rated decision on it:
-its own, one on its feature or area, on what it's built on, or, for a
-decision, on a persona it serves, a problem it solves or a constraint that
-bears on it. Each is scored on that capability, as [risk](risk.md) says, so
+A capability's exposure is led by the riskiest gap, rated decision or
+[unstable dependency](risk.md#unstable-dependencies) on it: its own gap, one
+on its feature or area, on what it's built on, or, for a decision, on a
+persona it serves, a problem it solves or a constraint that bears on it, or
+a capability it depends on at a lower level. Each is scored on that capability, as [risk](risk.md) says, so
 its level and any claim it breaks are already in it. The riskiest's score is
 where it starts, and its verdict is the capability's band. The others fill
 the rest of that band toward its top, by their scores combined, each taking
@@ -57,7 +59,8 @@ exposure                = Σ (level weight × each capability's exposure) ÷ Σ 
 
 The top of `acceptable` is 32, of `tolerable` 66 and of `unacceptable` 100,
 each up to just short of the next verdict, and scores are taken unrounded. A
-capability with no gaps and no rated decisions has none. A decision with no
+capability with no gaps, no rated decisions and nothing less stable that it
+depends on has none. A decision with no
 ratings never counts. Drafts don't count.
 
 - **It's never in a worse verdict than the riskiest.** Every gap acceptable
@@ -92,7 +95,8 @@ something falls short. A decision's is what's at stake in its answer
 changing what people rely on now, so exposure counts how unsettled what
 people rely on is, as well as how short it falls. How each is rated, and
 why the same scale reads differently on a decision, is on
-[risk](risk.md#decisions).
+[risk](risk.md#decisions). An unstable dependency is scored the same way
+too, from fixed ratings, as [risk](risk.md#unstable-dependencies) says.
 
 ## Its bands
 
@@ -131,7 +135,11 @@ there. Why it's an average is
   capability relies on, such as a product mechanism, counts on each of
   them, but each capability still counts once in the average.
 - **Promoting can raise it.** A gap's risk grows with the level it's on, and
-  more where it breaks a claim the new level makes.
+  more where it breaks a claim the new level makes. Promoting a capability
+  past what it depends on adds an unstable dependency.
+- **Promoting can lower it elsewhere.** Promoting a capability others depend
+  on lowers their unstable dependencies on it, or ends them once it reaches
+  their level, so that step counts for each of them.
 - **Answering a decision can lower it, or not.** Answering removes the
   decision's risk, but what its answer becomes, such as a new gap, counts
   on its own.

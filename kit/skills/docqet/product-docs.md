@@ -93,12 +93,21 @@ within: feature:reservations   # optional: the feature it's in, at most one
 included-in: []
 follows: [rule:no-double-booking, rule:minimum-stay]   # the rules and constraints it keeps to
 uses: [concept:booking]
+depends-on: []       # the capabilities whose results it needs to deliver its own
 ---
 
 # Includes
 
 - Clerks move a booking to new dates.
 ```
+
+`depends-on` names the capabilities it can't deliver its result without: if
+one changed or stopped, it would too, as check-in depends on room booking.
+Keep it to that. Sharing a feature, a concept or code, or coming next in
+someone's journey, isn't depending, and what every capability sits on, such
+as signing in, is a mechanism that applies to them all. From Alpha, one it
+depends on at a lower level is an unstable dependency, which `docqet show`
+lists with its risk and which counts in exposure, so never write a gap for it.
 
 What a capability doesn't do goes elsewhere: what must always or never happen
 is a rule or a constraint, what's missing for now is a gap, what it gives up on

@@ -139,13 +139,13 @@ tradeoffs and decisions.
 - **A rule written before it's built** is followed by its capabilities, with
   a gap on those that don't hold to it yet that affects it, since following a
   rule otherwise claims it holds.
-- **Relying on something less stable is a gap from Alpha.** From Alpha, a
-  capability claims it depends on nothing less stable than itself. When it,
-  or part of it, relies on a capability at a lower level, write one gap on it
-  that affects `outcome:security/alpha/stable-dependencies` and says in its
-  body what it relies on, closed once those reach its level. Nothing else
-  shows the reliance. At Prototype it isn't a gap: the level claims nothing
-  about it.
+- **Depending on a less stable capability isn't a gap.** Name it in the
+  capability's `depends-on`: from Alpha, Docqet works it out as an unstable
+  dependency, scores it and ends it once that capability reaches its level.
+  Depending on a less stable third party, such as a preview API, can't be
+  named there, so from Alpha it's a gap on the capability that affects
+  `outcome:security/alpha/stable-dependencies`. At Prototype neither is a
+  gap: the level claims nothing about what it depends on.
 - **A gap is never just what its own level already says.** Being behind a
   flag, opt-in, not yet in production, or still changing is what Prototype
   and Alpha mean, so don't write it as a gap. It's a gap only once the level

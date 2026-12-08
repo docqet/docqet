@@ -167,6 +167,10 @@ func (c *checker) capabilities() {
 		c.links(s, "follows", rules, state.TypeRule)
 		c.links(s, "follows", cp.Constraints, state.TypeConstraint)
 		c.links(s, "uses", cp.Concepts, state.TypeConcept)
+		c.links(s, "depends-on", cp.DependsOn, state.TypeCapability)
+		if slices.ContainsFunc(cp.DependsOn, func(raw string) bool { return sameDoc(raw, state.TypeCapability, cp.ID) }) {
+			c.add(state.InvalidFrontmatter, s, "depends-on lists the capability itself: it lists the other capabilities whose results it needs.")
+		}
 	}
 
 	// Why a capability exists is the problems its feature solves through it.

@@ -88,13 +88,27 @@ type ExposedToResource struct {
 	Weight     float64          `json:"weight"`
 }
 
-// OpenOnResource is one gap, by ID, or rated decision open on a capability,
-// the other null, with its raw score and its score there.
+// OpenOnResource is one gap, by ID, rated decision or unstable dependency
+// on a capability, the others null, with its raw score and its score there.
 type OpenOnResource struct {
-	Gap      *string           `json:"gap"`
-	Decision *DecisionResource `json:"decision"`
-	Raw      float64           `json:"raw"`
-	Score    int               `json:"score"`
+	Gap        *string             `json:"gap"`
+	Decision   *DecisionResource   `json:"decision"`
+	Dependency *DependencyResource `json:"dependency"`
+	Raw        float64             `json:"raw"`
+	Score      int                 `json:"score"`
+}
+
+// DependencyResource is an unstable dependency: a capability, by ID,
+// depended on at a lower level than the one depending on it, and how what's
+// at stake in it is worked out there. Impact and reach are fixed, and the
+// likelihood is its level's (certain, expected, possible or unlikely).
+type DependencyResource struct {
+	Capability string         `json:"capability"`
+	Stability  string         `json:"stability"`
+	Impact     string         `json:"impact"`
+	Likelihood string         `json:"likelihood"`
+	Reach      string         `json:"reach"`
+	Risk       RiskOnResource `json:"risk"`
 }
 
 // RiskSummaryResource is what's at stake across some gaps: the highest score
@@ -399,27 +413,34 @@ type OutcomeStandingResource struct {
 	Gaps      []string           `json:"gaps"`
 	Tradeoffs []string           `json:"tradeoffs"`
 	Decisions []DecisionResource `json:"decisions"`
-	By        []string           `json:"by"` // the mechanisms and components that meet it
+	// Dependencies is, for stable-dependencies, each capability depended on
+	// at a lower level.
+	Dependencies []DependencyResource `json:"dependencies"`
+	By           []string             `json:"by"` // the mechanisms and components that meet it
 }
 
 // CapabilityResource is a capability, with its figures, what's open on it,
 // and how it stands on each rule it follows and each expected outcome.
 type CapabilityResource struct {
 	DocResource
-	Solves      []string         `json:"solves"`   // those of its feature's claims that rely on it
-	Personas    []string         `json:"personas"` // those of the problems it solves
-	Initiatives []string         `json:"initiatives"`
-	Stability   string           `json:"stability"` // its level, or draft
-	Feature     *string          `json:"feature"`
-	Rules       []string         `json:"rules"`
-	Constraints []string         `json:"constraints"`
-	Concepts    []string         `json:"concepts"`
-	Gaps        []string         `json:"gaps"`
-	Tradeoffs   []string         `json:"tradeoffs"`
-	Decisions   []string         `json:"decisions"`
-	BuiltBy     []string         `json:"builtBy"`
-	Archetypes  []string         `json:"archetypes"` // of the components that list it
-	Evidence    EvidenceResource `json:"evidence"`
+	Solves      []string `json:"solves"`   // those of its feature's claims that rely on it
+	Personas    []string `json:"personas"` // those of the problems it solves
+	Initiatives []string `json:"initiatives"`
+	Stability   string   `json:"stability"` // its level, or draft
+	Feature     *string  `json:"feature"`
+	Rules       []string `json:"rules"`
+	Constraints []string `json:"constraints"`
+	Concepts    []string `json:"concepts"`
+	// DependsOn is the capabilities, by ID, it depends on, and DependedOnBy
+	// those that depend on it.
+	DependsOn    []string         `json:"dependsOn"`
+	DependedOnBy []string         `json:"dependedOnBy"`
+	Gaps         []string         `json:"gaps"`
+	Tradeoffs    []string         `json:"tradeoffs"`
+	Decisions    []string         `json:"decisions"`
+	BuiltBy      []string         `json:"builtBy"`
+	Archetypes   []string         `json:"archetypes"` // of the components that list it
+	Evidence     EvidenceResource `json:"evidence"`
 
 	Readiness ReadinessResource `json:"readiness"`
 	Exposure  ExposureResource  `json:"exposure"`

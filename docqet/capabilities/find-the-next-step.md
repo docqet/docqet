@@ -35,7 +35,7 @@ doing, and when to stop, is for people to decide.
 - Everyone sees, for each step, how much it would raise readiness,
   and whether it does that by lowering exposure or raising maturity.
 - Promoting a capability to its next level is a step, raising
-  maturity.
+  maturity, and lowering the exposure of those it counts that depend on it.
 - Promoting every capability in a feature or an area to its next level is
   one step too, where that's more than one capability.
 - Every step is one of three kinds, named and marked the same wherever it

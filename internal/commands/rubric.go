@@ -199,7 +199,32 @@ type promotionRow struct {
 	Gaps      []gapView      `json:"gaps"`
 	Tradeoffs []tradeoffView `json:"tradeoffs"`
 	Decisions []decisionView `json:"decisions"`
-	MetBy     []string       `json:"metBy"`
+	// DependsOn is each capability it depends on at a lower level than the
+	// one it would reach, for stable-dependencies.
+	DependsOn []dependencyView `json:"dependsOn"`
+	MetBy     []string         `json:"metBy"`
+}
+
+// dependencyView is a capability depended on at a lower level, and what's
+// at stake in it on the capability depending on it.
+type dependencyView struct {
+	Capability string `json:"capability"`
+	Stability  string `json:"stability"`
+	Score      int    `json:"score"`
+	Verdict    string `json:"verdict"`
+}
+
+func dependencyViews(ds []derive.UnstableDependency) []dependencyView {
+	out := []dependencyView{}
+	for _, d := range ds {
+		out = append(out, dependencyView{
+			Capability: state.DocRef(state.TypeCapability, d.On.ID),
+			Stability:  d.On.Stability,
+			Score:      d.Risk.Score,
+			Verdict:    string(derive.VerdictOf(d.Risk.Score)),
+		})
+	}
+	return out
 }
 
 // promotion is rubric --for --to: each outcome the target level expects that
@@ -248,6 +273,7 @@ func promotion(ctx context.Context, cmd *cli.Command) error {
 				row.Tradeoffs = append(row.Tradeoffs, tradeoffViewOf(t))
 			}
 			row.Decisions = decisionViews(p, s.Decisions)
+			row.DependsOn = dependencyViews(s.Dependencies)
 			for _, t := range s.By {
 				row.MetBy = append(row.MetBy, t.Kind+":"+t.ID)
 			}
@@ -275,6 +301,9 @@ func promotion(ctx context.Context, cmd *cli.Command) error {
 		}
 		for _, d := range row.Decisions {
 			what = append(what, fmt.Sprintf("decision: %q", oneLine(d.Question, 80)))
+		}
+		for _, d := range row.DependsOn {
+			what = append(what, fmt.Sprintf("depends on %s (%s)", d.Capability, d.Stability))
 		}
 		what = append(what, row.MetBy...)
 		detail := strings.Join(what, ", ")

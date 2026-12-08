@@ -228,7 +228,8 @@ components:
       type: object
       description: >-
         Aggregated risk: what the gaps and rated decisions open on some
-        capabilities put at stake together, a score on the same scale as a
+        capabilities, and the less stable capabilities they depend on, put at
+        stake together, a score on the same scale as a
         gap's risk, with the same verdicts.
       required: [score, capabilities, band, unacceptable, exposedTo]
       properties:
@@ -261,8 +262,8 @@ components:
     ExposedTo:
       type: object
       description: >-
-        What one started capability is exposed to: every gap and rated
-        decision open on it, riskiest first, and its exposure, led by the
+        What one started capability is exposed to: every gap, rated decision
+        and unstable dependency on it, riskiest first, and its exposure, led by the
         riskiest, with the others filling its verdict's band.
       required: [capability, open, score, weight]
       properties:
@@ -271,7 +272,7 @@ components:
           example: room-booking
         open:
           type: array
-          description: Every gap and rated decision open on it, riskiest first.
+          description: Every gap, rated decision and unstable dependency on it, riskiest first.
           items:
             $ref: "#/components/schemas/OpenOn"
         score:
@@ -288,20 +289,28 @@ components:
 
     OpenOn:
       type: object
-      description: One gap or rated decision open on a capability, the other null, with its raw score and its score there.
-      required: [gap, decision, raw, score]
+      description: >-
+        One gap, rated decision or unstable dependency on a capability, the
+        others null, with its raw score and its score there.
+      required: [gap, decision, dependency, raw, score]
       properties:
         gap:
           type: string
           nullable: true
-          description: The gap's ID, or null when it's a decision.
+          description: The gap's ID, or null when it's a decision or a dependency.
           example: calendar-needs-a-mouse
         decision:
-          description: The rated decision, or null when it's a gap.
+          description: The rated decision, or null when it's a gap or a dependency.
           type: object
           nullable: true
           allOf:
             - $ref: "#/components/schemas/Decision"
+        dependency:
+          description: The unstable dependency, or null when it's a gap or a decision.
+          type: object
+          nullable: true
+          allOf:
+            - $ref: "#/components/schemas/Dependency"
         raw:
           type: number
           description: Its raw score on the capability.
@@ -310,6 +319,40 @@ components:
           type: integer
           description: Its score on the capability, 0 to 100.
           example: 70
+
+    Dependency:
+      type: object
+      description: >-
+        An unstable dependency: a capability depended on at a lower level
+        than the one depending on it, scored there as a gap is, with a fixed
+        impact and reach and the likelihood of its level.
+      required: [capability, stability, impact, likelihood, reach, risk]
+      properties:
+        capability:
+          type: string
+          description: The ID of the capability depended on.
+          example: room-booking
+        stability:
+          type: string
+          description: Its level, or draft.
+          example: prototype
+        impact:
+          type: string
+          description: Always inconvenient.
+          example: inconvenient
+        likelihood:
+          type: string
+          description: >-
+            How likely it is to change, by its level: certain for a draft,
+            expected for a Prototype, possible for an Alpha, unlikely for a
+            Beta.
+          enum: [certain, expected, possible, unlikely]
+        reach:
+          type: string
+          description: Always most.
+          example: most
+        risk:
+          $ref: "#/components/schemas/RiskOn"
 
     ScoredGap:
       type: object
@@ -1058,14 +1101,17 @@ components:
       description: >-
         How a capability stands on one of the rubric's expected outcomes, with
         what says so.
-      required: [outcome, standing, gaps, tradeoffs, decisions, by]
+      required: [outcome, standing, gaps, tradeoffs, decisions, dependencies, by]
       properties:
         outcome:
           type: string
           example: outcome:security/alpha/secrets-kept
         standing:
           type: string
-          enum: [not-expected, gap, tradeoff, open, evidence, trust]
+          description: >-
+            dependency is for stable-dependencies, when the capability
+            depends on one at a lower level than its own.
+          enum: [not-expected, gap, dependency, tradeoff, open, evidence, trust]
         gaps:
           $ref: "#/components/schemas/StringList"
         tradeoffs:
@@ -1074,6 +1120,11 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/Decision"
+        dependencies:
+          type: array
+          description: For stable-dependencies, each capability depended on at a lower level.
+          items:
+            $ref: "#/components/schemas/Dependency"
         by:
           type: array
           description: The mechanisms and components that meet it.
@@ -1087,7 +1138,7 @@ components:
       allOf:
         - $ref: "#/components/schemas/Doc"
         - type: object
-          required: [solves, personas, initiatives, stability, levels, feature, rules, constraints, concepts, gaps, tradeoffs, decisions, builtBy, archetypes, evidence, readiness, exposure, risk, open, ruleStandings, constraintStandings, outcomes]
+          required: [solves, personas, initiatives, stability, levels, feature, rules, constraints, concepts, dependsOn, dependedOnBy, gaps, tradeoffs, decisions, builtBy, archetypes, evidence, readiness, exposure, risk, open, ruleStandings, constraintStandings, outcomes]
           properties:
             solves:
               description: >-
@@ -1123,6 +1174,14 @@ components:
                 - $ref: "#/components/schemas/StringList"
             concepts:
               $ref: "#/components/schemas/StringList"
+            dependsOn:
+              description: The capabilities it depends on, by ID.
+              allOf:
+                - $ref: "#/components/schemas/StringList"
+            dependedOnBy:
+              description: The capabilities that depend on it, by ID.
+              allOf:
+                - $ref: "#/components/schemas/StringList"
             gaps:
               $ref: "#/components/schemas/StringList"
             tradeoffs:

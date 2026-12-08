@@ -165,7 +165,7 @@ func outcomeRows(p *combine.Product, level string) ([]listRow, error) {
 					continue
 				}
 				expected++
-				if derive.OutcomeStandingOf(p, c, o).Standing == derive.StandingGap {
+				if s := derive.OutcomeStandingOf(p, c, o).Standing; s == derive.StandingGap || s == derive.StandingDependency {
 					notMet++
 				}
 			}

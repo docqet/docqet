@@ -14,7 +14,9 @@ export type ExposedToResource = {
   score: number;
   weight: number;
 };
-export type OpenOnResource = { gap: string | null; decision: DecisionResource | null; raw: number; score: number };
+export type OpenOnResource = { gap: string | null; decision: DecisionResource | null; dependency: DependencyResource | null; raw: number; score: number };
+/* A capability, by ID, depended on at a lower level than the one depending on it, scored there as a gap is, with a fixed impact and reach. */
+export type DependencyResource = { capability: string; stability: string; impact: string; likelihood: string; reach: string; risk: RiskOnResource };
 export type ScoredGapResource = { gap: string; capability: string | null; score: number; verdict: string };
 export type RiskSummaryResource = {
   score: number | null;

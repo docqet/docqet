@@ -102,6 +102,7 @@ const GROUPS: { title: string; ids: TermId[] }[] = [
       "product-gap",
       "technical-gap",
       "tradeoff",
+      "unstable-dependency",
       "risks",
       "risk",
       "spread",
@@ -335,11 +336,21 @@ function Levels() {
           drafts not at all.
         </Box>
         <Box component="p" sx={noteSx}>
+          A capability at Alpha or later that depends on one at a lower level
+          counts that too, as an unstable dependency, scored as a gap is: what a
+          change would cost is always inconvenient, for most, and how likely it
+          is comes from the level depended on, expected on a Prototype, possible
+          on an Alpha and unlikely on a Beta. It goes once what it depends on
+          reaches its level, so promoting a capability lowers the exposure of
+          those that depend on it.
+        </Box>
+        <Box component="p" sx={noteSx}>
           It isn&rsquo;t stability. Stability says how much people can count on
           each capability, as its team declares it; exposure says what the gaps
           and open questions could cost them, and never changes a level.
           Promoting a capability can raise its exposure, where its gaps break
-          what the new level promises.
+          what the new level promises or what it depends on is now less stable
+          than it.
         </Box>
         <Box component="h3" id="exposure-bands" sx={subheadSx}>
           Bands
@@ -386,6 +397,7 @@ function Levels() {
           could be with all of the part settled, and its next step: promoting a
           capability, or a feature&rsquo;s or area&rsquo;s capabilities, to
           their next level, closing a gap, or answering a rated open decision.
+          Promoting one counts what it does for those that depend on it too.
           They're what could be done, not a finish line. A draft is not started,
           and never counts.
         </Box>

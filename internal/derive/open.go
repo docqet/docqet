@@ -187,6 +187,9 @@ const (
 	// StandingGap is when a gap on it, or on what it's built on, affects
 	// the outcome.
 	StandingGap Standing = "gap"
+	// StandingDependency is when it's stable-dependencies and the
+	// capability depends on one at a lower level than its own.
+	StandingDependency Standing = "dependency"
 	// StandingTradeoff is when a tradeoff on it, or on what it's built on,
 	// affects it: not met, by choice.
 	StandingTradeoff Standing = "tradeoff"
@@ -202,14 +205,15 @@ const (
 )
 
 // OutcomeStanding is where an expected outcome stands for a capability, with
-// the gaps, tradeoffs and decisions that affect it and what says it meets
-// it.
+// the gaps, tradeoffs, decisions and unstable dependencies that affect it
+// and what says it meets it.
 type OutcomeStanding struct {
-	Standing  Standing
-	Gaps      []*combine.Gap
-	Tradeoffs []*combine.Tradeoff
-	Decisions []*combine.Decision
-	By        []*combine.Technical
+	Standing     Standing
+	Gaps         []*combine.Gap
+	Dependencies []UnstableDependency
+	Tradeoffs    []*combine.Tradeoff
+	Decisions    []*combine.Decision
+	By           []*combine.Technical
 }
 
 // OutcomeStandingOf returns where an expected outcome stands for a
@@ -243,11 +247,16 @@ func OutcomeStandingOf(p *combine.Product, c *combine.Capability, o state.Outcom
 			s.Decisions = append(s.Decisions, d)
 		}
 	}
+	if o.ID == StableDependencies {
+		s.Dependencies = UnstableDependenciesOf(p, c)
+	}
 	switch {
 	case !AppliesAt(o, c.Stability):
 		s.Standing = StandingNotExpected
 	case len(s.Gaps) > 0:
 		s.Standing = StandingGap
+	case len(s.Dependencies) > 0:
+		s.Standing = StandingDependency
 	case len(s.Tradeoffs) > 0:
 		s.Standing = StandingTradeoff
 	case len(s.Decisions) > 0:

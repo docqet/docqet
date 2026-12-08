@@ -50,7 +50,7 @@ export function StabilityStanding({ rubric, capability }: { rubric: Rubric; capa
   const standing = (o: ExpectedOutcome): Standing => capability.outcomes[o.id]?.standing ?? "not-expected";
   const expected = all.filter(({ outcome }) => standing(outcome) !== "not-expected");
   const having = (...standings: Standing[]) => expected.filter(({ outcome }) => standings.includes(standing(outcome)));
-  const notMet = having("gap");
+  const notMet = having("gap", "dependency");
   const byChoice = having("tradeoff");
   const open = having("open");
   const evidence = having("evidence");
@@ -163,6 +163,19 @@ function Group({
                 }
               >
                 <a href={docHref("gap", g.id)}>{g.name}</a>
+              </OutcomeNote>
+            ))}
+            {of.dependencies.map((d) => (
+              <OutcomeNote
+                key={d.capability.id}
+                label={
+                  <LeftLabel kind="dependency" size={13}>
+                    Depends on
+                  </LeftLabel>
+                }
+              >
+                <a href={docHref("capability", d.capability.id)}>{d.capability.name}</a>
+                {d.capability.stability ? <> · {STABILITY[d.capability.stability].name}</> : <> · draft</>}
               </OutcomeNote>
             ))}
             {of.tradeoffs.map((t) => (
@@ -308,6 +321,7 @@ const STANDING_LABELS: Record<Standing, string> = {
   evidence: "Met, with evidence",
   trust: "Met, on its level's word",
   gap: "Not met",
+  dependency: "Not met: it depends on a capability less stable than itself",
   tradeoff: "Not met, by choice",
   open: "Open: a decision on whether to meet it",
   "not-expected": "Not expected at its level",

@@ -80,9 +80,12 @@ type shown struct {
 	Gaps      []gapView      `json:"gaps,omitempty"`
 	Tradeoffs []tradeoffView `json:"tradeoffs,omitempty"`
 	Decisions []decisionView `json:"decisions,omitempty"`
-	Evidence  *evidenceView  `json:"evidence,omitempty"`
-	Places    []placeView    `json:"places,omitempty"`
-	Body      string         `json:"body,omitempty"`
+	// Dependencies is each capability a capability depends on at a lower
+	// level than its own, riskiest first.
+	Dependencies []dependencyView `json:"dependencies,omitempty"`
+	Evidence     *evidenceView    `json:"evidence,omitempty"`
+	Places       []placeView      `json:"places,omitempty"`
+	Body         string           `json:"body,omitempty"`
 	// Contributions are what other projects say about their part of it,
 	// after its body.
 	Contributions []contributionView `json:"contributions,omitempty"`
@@ -206,9 +209,12 @@ func showOf(p *combine.Product, ref string) (*shown, error) {
 		}
 		s.add("constraints", constraints...)
 		s.add("concepts", prefixed("concept:", c.Concepts)...)
+		s.add("depends on", leveled(p, c.DependsOn)...)
+		s.add("depended on by", leveled(p, c.DependedOnBy)...)
 		s.add("built by", c.BuiltBy...)
 		s.add("archetypes", prefixed("archetype:", c.Archetypes)...)
 		s.items(p, c.Gaps, c.Tradeoffs, c.Decisions)
+		s.Dependencies = dependencyViews(derive.UnstableDependenciesOf(p, c))
 		s.Evidence = evidenceOf(c.Evidence)
 		return s, nil
 	case state.TypeRule:
@@ -540,6 +546,14 @@ func (s *shown) print(out io.Writer) {
 		}
 		_ = tw.Flush()
 	}
+	if len(s.Dependencies) > 0 {
+		_, _ = fmt.Fprintln(out, "\nDepends on less stable capabilities")
+		tw = tabwriter.NewWriter(out, 0, 0, 2, ' ', 0)
+		for _, d := range s.Dependencies {
+			_, _ = fmt.Fprintf(tw, "  %s\t%s\trisk %d (%s)\n", d.Capability, levelName(d.Stability), d.Score, d.Verdict)
+		}
+		_ = tw.Flush()
+	}
 	if s.tradeoff == nil && len(s.Tradeoffs) > 0 {
 		_, _ = fmt.Fprintln(out, "\nTradeoffs")
 		tw = tabwriter.NewWriter(out, 0, 0, 2, ' ', 0)
@@ -573,6 +587,20 @@ func (s *shown) print(out io.Writer) {
 	for _, c := range s.Contributions {
 		_, _ = fmt.Fprintf(out, "\nFrom %s\n\n%s\n", c.Project, c.Body)
 	}
+}
+
+// leveled returns capabilities, by ID, as references with their levels,
+// such as capability:index-a-project (prototype).
+func leveled(p *combine.Product, ids []string) []string {
+	out := make([]string, 0, len(ids))
+	for _, id := range ids {
+		ref := state.DocRef(state.TypeCapability, id)
+		if c := p.Capability(id); c != nil {
+			ref += " (" + c.Stability + ")"
+		}
+		out = append(out, ref)
+	}
+	return out
 }
 
 func printPlaces(out io.Writer, verb string, places []placeView) {

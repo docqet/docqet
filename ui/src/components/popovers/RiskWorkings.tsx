@@ -2,7 +2,7 @@ import Box from "@mui/material/Box";
 import type { Theme } from "@mui/material/styles";
 import type { SystemStyleObject } from "@mui/system";
 import type { ReactNode } from "react";
-import { IMPACTS, LIKELIHOODS, REACHES, verdictOf, type Risk, type RiskOn, type Verdict } from "../../state";
+import { IMPACTS, LIKELIHOODS, REACHES, verdictOf, type Capability, type Risk, type RiskOn, type Verdict } from "../../state";
 import { DRAFT, STABILITY_LEVEL_IDS } from "../stability/stability";
 import { ClaimTag, ImpactBadge, JudgementBadge, PartTag, RiskPartIcon } from "../risk/ImpactBadge";
 import { StabilityMark } from "../stability/StabilityMark";
@@ -139,8 +139,25 @@ function Part({ label, value, slider, factor }: { label: ReactNode; value: React
  * gives `claim`, what to show there instead, such as a trigger that opens
  * the claims it breaks. It's given rather than built here, since this is
  * imported early by popovers that never open them.
+ *
+ * For an unstable dependency, `dependsOn` is the capability depended on:
+ * nobody rated it, so its likelihood shows as that capability's level, how
+ * likely it is to change under `on`, and a note says impact and reach are
+ * the same for every one.
  */
-export function RiskWorkings({ risk, on, interactive = false, claim }: { risk: Risk; on: RiskOn; interactive?: boolean; claim?: ReactNode }) {
+export function RiskWorkings({
+  risk,
+  on,
+  interactive = false,
+  claim,
+  dependsOn,
+}: {
+  risk: Pick<Risk, "impact" | "likelihood" | "reach">;
+  on: RiskOn;
+  interactive?: boolean;
+  claim?: ReactNode;
+  dependsOn?: Capability;
+}) {
   const tag = (part: "impact" | "likelihood" | "reach") =>
     interactive ? (
       part === "impact" ? (
@@ -181,10 +198,12 @@ export function RiskWorkings({ risk, on, interactive = false, claim }: { risk: R
         label={
           <>
             <RiskPartIcon part="likelihood" size={13} />
-            Likelihood
+            {dependsOn ? "Changes under it" : "Likelihood"}
           </>
         }
-        value={tag("likelihood")}
+        value={
+          dependsOn ? <StabilityMark level={dependsOn.stability ?? DRAFT.id} feature={dependsOn.name} focusable={interactive} size="long" /> : tag("likelihood")
+        }
         slider={<Slider stops={4} at={placeOf(LIKELIHOODS, risk.likelihood)} label="Unlikely, possible, expected, certain" />}
         factor={`× ${factor(on.likelihood)}`}
       />
@@ -199,6 +218,13 @@ export function RiskWorkings({ risk, on, interactive = false, claim }: { risk: R
         slider={<Slider stops={4} at={placeOf(REACHES, risk.reach)} label="Few, some, most, all" />}
         factor={`× ${factor(on.reach)}`}
       />
+
+      {dependsOn ? (
+        <Box component="span" sx={{ gridColumn: "1 / -1", fontSize: "0.85em", lineHeight: 1.45, color: "text.disabled" }}>
+          Nobody rates it. A change in {dependsOn.name} would cost a little, for most who use {on.capability.name}, the same for every unstable dependency, and
+          how likely it is comes from its level: expected on a Prototype, possible on an Alpha, unlikely on a Beta.
+        </Box>
+      ) : null}
 
       <Box component="span" sx={detailsHeadSx}>
         How much people rely on {on.capability.name}

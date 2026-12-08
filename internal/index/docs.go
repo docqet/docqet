@@ -40,6 +40,7 @@ type frontmatter struct {
 	IncludedIn   []string    `yaml:"included-in"`
 	Follows      []string    `yaml:"follows"`
 	Uses         []string    `yaml:"uses"`
+	DependsOn    []string    `yaml:"depends-on"`
 	Meets        []string    `yaml:"meets"`
 	ConfusedWith []confusion `yaml:"confused-with"`
 	Kind         string      `yaml:"kind"`
@@ -324,7 +325,7 @@ func fileFinding(typ, file string, line int, msg string) state.Finding {
 var fieldsOf = map[string][]string{
 	state.TypeArea:       {"docqet", "id", "name", "description"},
 	state.TypeFeature:    {"docqet", "id", "name", "description", "within", "solves"},
-	state.TypeCapability: {"docqet", "id", "name", "description", "stability", "within", "included-in", "follows", "uses"},
+	state.TypeCapability: {"docqet", "id", "name", "description", "stability", "within", "included-in", "follows", "uses", "depends-on"},
 	state.TypeRule:       {"docqet", "id", "name", "uses", "respects", "why"},
 	state.TypeConcept:    {"docqet", "id", "name", "description", "confused-with"},
 	state.TypePersona:    {"docqet", "id", "name", "description", "role", "title", "image"},

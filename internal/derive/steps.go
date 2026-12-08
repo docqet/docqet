@@ -110,28 +110,44 @@ func improve(i Step, base figures, changed []capabilityShare) (Step, bool) {
 	return i, true
 }
 
-// promotedPart returns a started capability's part at its next level, or
-// false at GA.
-func promotedPart(p *combine.Product, part capabilityShare) (capabilityShare, bool) {
-	next := NextLevel(part.capability.Stability)
-	if next == "" {
-		return capabilityShare{}, false
+// promoted returns parts with each of some capabilities, by where they are
+// in parts, at its next level, and the capabilities among them that
+// depend on one of those worked out again, since a promotion can lower
+// what's at stake in depending on it. It returns, too, those that could be
+// promoted, as indexes into parts: none at GA.
+func promoted(p *combine.Product, parts []capabilityShare, these []int) ([]capabilityShare, []int) {
+	levels := map[string]string{}
+	var up []int
+	for _, n := range these {
+		if next := NextLevel(parts[n].capability.Stability); next != "" {
+			levels[parts[n].capability.ID] = next
+			up = append(up, n)
+		}
 	}
-	c := *part.capability
-	c.Stability = next
-	return shareOfCapability(p, &c)
+	changed := slices.Clone(parts)
+	if len(up) == 0 {
+		return changed, nil
+	}
+	for n, part := range parts {
+		_, promotes := levels[part.capability.ID]
+		if !promotes && !slices.ContainsFunc(part.open, func(e exposedTo) bool {
+			_, ok := levels[e.dependencyOn()]
+			return ok
+		}) {
+			continue
+		}
+		changed[n], _ = shareAt(p, part.capability, levels)
+	}
+	return changed, up
 }
 
 // promoteSeveral returns promoting each of some capabilities, by where they
 // are in parts, to its next level, as one step, or false when fewer
 // than two can be promoted or it would raise nothing.
 func promoteSeveral(p *combine.Product, parts []capabilityShare, base figures, i Step, these []int) (Step, bool) {
-	changed := slices.Clone(parts)
-	for _, n := range these {
-		if promoted, ok := promotedPart(p, parts[n]); ok {
-			changed[n] = promoted
-			i.Capabilities = append(i.Capabilities, parts[n].capability)
-		}
+	changed, up := promoted(p, parts, these)
+	for _, n := range up {
+		i.Capabilities = append(i.Capabilities, parts[n].capability)
 	}
 	if len(i.Capabilities) < 2 {
 		return i, false
@@ -143,8 +159,9 @@ func promoteSeveral(p *combine.Product, parts []capabilityShare, base figures, i
 // capabilities, whose figures are base, one thing at a time, most first:
 //
 //   - promoting each one below GA to its next level, which raises maturity,
-//     and can raise exposure where a gap or decision breaks a claim the new
-//     level makes;
+//     can raise exposure where a gap or decision breaks a claim the new
+//     level makes or what it depends on is now less stable than it, and
+//     can lower the exposure of those among them that depend on it;
 //   - closing each gap, or answering each rated decision, open on any of
 //     them, which takes what it adds off their exposure. One open on several
 //     is one step.
@@ -164,21 +181,23 @@ func stepsOf(p *combine.Product, parts []capabilityShare, base figures) []Step {
 	}
 
 	for n, part := range parts {
-		promoted, ok := promotedPart(p, part)
-		if !ok {
+		changed, up := promoted(p, parts, []int{n})
+		if len(up) == 0 {
 			continue
 		}
-		changed := slices.Clone(parts)
-		changed[n] = promoted
-		add(Step{Kind: Promote, Capability: part.capability, To: promoted.capability.Stability, Capabilities: []*combine.Capability{part.capability}}, changed)
+		add(Step{Kind: Promote, Capability: part.capability, To: changed[n].capability.Stability, Capabilities: []*combine.Capability{part.capability}}, changed)
 	}
 
 	// Each gap or decision open somewhere, in the order first met, with
-	// where it is.
+	// where it is. An unstable dependency isn't closed or answered: it goes
+	// once what it's on is promoted.
 	var keys []string
 	on := map[string][]int{}
 	for n, part := range parts {
 		for _, e := range part.open {
+			if e.dependency != nil {
+				continue
+			}
 			if _, ok := on[e.key]; !ok {
 				keys = append(keys, e.key)
 			}
