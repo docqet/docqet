@@ -1,6 +1,7 @@
 import { useId, useState, type ReactNode } from "react";
 import ExpandMoreRoundedIcon from "@mui/icons-material/ExpandMoreRounded";
 import OpenInNewRoundedIcon from "@mui/icons-material/OpenInNewRounded";
+import SearchOffRoundedIcon from "@mui/icons-material/SearchOffRounded";
 import Alert from "@mui/material/Alert";
 import Box from "@mui/material/Box";
 import IconButton from "@mui/material/IconButton";
@@ -152,6 +153,29 @@ export function CodePlace({ state, place, icon, open: openAtFirst = true }: { st
   );
 }
 
+/* Why a place's code isn't shown, in faint text, for what isn't a failure, so there's nothing to retry. */
+function Note({ icon, children }: { icon?: ReactNode; children: ReactNode }) {
+  return (
+    <Box
+      component="p"
+      sx={{
+        display: "flex",
+        alignItems: "flex-start",
+        gap: 0.75,
+        m: 0,
+        px: 1.5,
+        py: 1,
+        fontSize: 12.5,
+        color: "text.disabled",
+        "& svg": { flex: "none", fontSize: 16, mt: "1px" },
+      }}
+    >
+      {icon}
+      <span>{children}</span>
+    </Box>
+  );
+}
+
 /* The lines of a place, once its file is read: as many as SHOWN_LINES, and the rest when asked. */
 function PlaceCode({ state, place }: { state: DocqetState; place: EvidencePlace }) {
   const read = useCodeFile(state, place, true);
@@ -172,11 +196,15 @@ function PlaceCode({ state, place }: { state: DocqetState; place: EvidencePlace 
     );
   }
   const { file } = read.data;
-  if (!file) {
+  if (!file) return <Note>The code isn&rsquo;t shown here: the project&rsquo;s docqet.yaml doesn&rsquo;t say where its files can be read.</Note>;
+  if ("missing" in file) {
+    const commit = projectOf(state, place)?.commit.slice(0, 7);
     return (
-      <Box component="p" sx={{ px: 1.5, py: 1, fontSize: 12.5, color: "text.disabled" }}>
-        The code isn&rsquo;t shown here: the project&rsquo;s docqet.yaml doesn&rsquo;t say where its files can be read.
-      </Box>
+      <Note icon={<SearchOffRoundedIcon />}>
+        {file.from === "working-tree"
+          ? "This file isn\u2019t in the working tree any more. Run docqet index to catch up."
+          : `The repository has no such file at ${commit}. The commit may not be pushed yet, the repository may be private, or source.raw in docqet.yaml may leave out the project\u2019s folder.`}
+      </Note>
     );
   }
   const text = file.text.split("\n").slice(place.line - 1, place.end);

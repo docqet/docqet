@@ -40,18 +40,29 @@ export function rawURL(source: SourceTemplates | null, commit: string, path: str
   return source?.raw && commit ? fill(source.raw, { commit, path }) : null;
 }
 
+/* A host's refusal of a file, with its status: 404 when it has nothing at that path at that commit. */
+export class RawError extends Error {
+  constructor(
+    readonly status: number,
+    message: string,
+  ) {
+    super(message);
+  }
+}
+
 /*
  * A file's text, from the browser's cache, or else fetched from the host
  * without credentials or a referrer, so nothing about who's reading goes
- * with it. It fails when the host refuses, such as for a private
- * repository, or doesn't allow cross-origin reads.
+ * with it. It fails when the host refuses, with a RawError, such as 404 for
+ * a private repository or a commit that isn't pushed, or when it doesn't
+ * allow cross-origin reads.
  */
 export async function readRaw(url: string, signal?: AbortSignal): Promise<string> {
   const cache = typeof caches === "undefined" ? null : await caches.open(CACHE).catch(() => null);
   const hit = await cache?.match(url);
   if (hit) return hit.text();
   const response = await fetch(url, { signal, credentials: "omit", referrerPolicy: "no-referrer" });
-  if (!response.ok) throw new Error(`${url}: ${response.status} ${response.statusText}`);
+  if (!response.ok) throw new RawError(response.status, `${url}: ${response.status} ${response.statusText}`);
   const text = await response.text();
   if (cache) {
     await cache.put(url, new Response(text, { headers: { "Content-Type": "text/plain; charset=utf-8" } }));
