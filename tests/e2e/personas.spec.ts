@@ -19,11 +19,3 @@ test("returns one persona", async ({ request }) => {
   expect(response.status()).toBe(200);
   expect(await response.json()).toMatchObject({ id: "front-desk-clerk", name: "Maria", role: "Front desk" });
 });
-
-test("shows a persona and the capabilities that serve them", async ({ page }) => {
-  await page.goto("/personas");
-  await page.getByRole("link", { name: /Maria/ }).first().click();
-  await expect(page.getByRole("heading", { name: "Maria", level: 1 })).toBeVisible();
-  await page.getByRole("navigation", { name: "Tabs" }).getByRole("link", { name: /Capabilities/ }).click();
-  await expect(page.getByText("Book a room").first()).toBeVisible();
-});

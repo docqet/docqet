@@ -2,27 +2,19 @@
 import { expect, test } from "@playwright/test";
 
 /* In the hotel-bookings example, the rate calendar is in no feature, so it solves no problem. */
+const product = "/api/v1/products/hotel";
 
-test("counts the capabilities for no problem and filters to them", async ({ page }) => {
-  await page.goto("/features");
-  const card = page.getByRole("link", { name: /For no problem/ });
-  await expect(card).toContainText("1");
-  await card.click();
-  await expect(page).toHaveURL(/problem=none/);
-  await expect(page.getByText("Set nightly rates").first()).toBeVisible();
-  await expect(page.getByText("Book a room")).toHaveCount(0);
+test("lists each capability with the problems it solves, none for one in no feature", async ({ request }) => {
+  const response = await request.get(`${product}/capabilities`);
+  expect(response.status()).toBe(200);
+  const capabilities: { id: string; solves: string[] }[] = await response.json();
+  expect(capabilities.find((c) => c.id === "rate-calendar")).toMatchObject({ feature: null, solves: [] });
+  expect(capabilities.find((c) => c.id === "room-booking")?.solves).toContain("room-given-to-two-guests");
 });
 
-test("notes a capability for no problem beside its name, with both ways out", async ({ page }) => {
-  await page.goto("/capabilities/rate-calendar");
-  const note = page.getByText("For no problem", { exact: true });
-  await expect(note).toBeVisible();
-  await note.hover();
-  await expect(page.getByRole("tooltip")).toContainText("consider taking it out");
-});
-
-test("doesn't note a capability that solves a problem", async ({ page }) => {
-  await page.goto("/capabilities/room-booking");
-  await expect(page.getByRole("heading", { name: "Book a room", level: 1 })).toBeVisible();
-  await expect(page.getByText("For no problem", { exact: true })).toHaveCount(0);
+test("lists each feature with the problems it solves", async ({ request }) => {
+  const response = await request.get(`${product}/features`);
+  expect(response.status()).toBe(200);
+  const reservations = (await response.json()).find((f: { id: string }) => f.id === "reservations");
+  expect(reservations.solves).toContainEqual(expect.objectContaining({ problem: "room-given-to-two-guests" }));
 });

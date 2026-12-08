@@ -94,7 +94,6 @@ doc it verifies.
 
 `make test-e2e` runs the end-to-end tests in `tests/e2e/`: the built `docqet`
 command on the examples, then Playwright through `docqet ui` on the
-hotel-bookings example, its API and its pages. It builds the UI first, since
-the pages are the UI embedded in the command, and installs Playwright's
-Chromium. Neither indexes the examples, whose `.docqet/state.json` files are
-written by hand.
+hotel-bookings example, one API endpoint's happy path a test. None of them
+opens a page, so they need neither the built UI nor a browser. Neither
+indexes the examples, whose `.docqet/state.json` files are written by hand.

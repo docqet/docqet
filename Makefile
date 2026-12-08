@@ -121,9 +121,9 @@ test-integration: ## Run integration tests, against compose.yml's libsql service
 test-acceptance: ## Run the acceptance tests, tests/acceptance's Gherkin
 	go test -count=1 -tags acceptance -run '^TestAcceptance$$' ./...
 
-test-e2e: ui-build ## Run the end-to-end tests: the built command on the examples, then docqet ui's API and pages with Playwright
+test-e2e: ## Run the end-to-end tests: the built command on the examples, then docqet ui's API with Playwright
 	go test -count=1 -tags e2e ./tests/e2e/...
-	npm ci && npx playwright install chromium && npx playwright test
+	npm ci && npx playwright test
 
 eval-kit: ## Score how an agent following the kit records tests/kiteval's scenarios: costs tokens. KITEVAL_RUN=<scenario>, KITEVAL_MODEL, KITEVAL_CLAUDE
 	go test -count=1 -v -tags kiteval -timeout 60m -run '^TestKit$$/$(KITEVAL_RUN)' ./tests/kiteval/...

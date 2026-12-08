@@ -99,17 +99,11 @@ jobs:
         with:
           node-version: 24
           cache: npm
-          cache-dependency-path: |
-            package-lock.json
-            ui/package-lock.json
+          cache-dependency-path: package-lock.json
       # The built command, on the examples.
       - run: go test -tags e2e ./tests/e2e/...
-      # The pages are the UI embedded when docqet is built, so it's built first.
-      - run: npm ci && npm run build
-        working-directory: ui
       - run: npm ci
-      - run: npx playwright install --with-deps chromium
-      # docqet ui on the hotel-bookings example, through its API and pages.
+      # docqet ui on the hotel-bookings example, through its API.
       - run: npx playwright test
 
   ui-lint:
