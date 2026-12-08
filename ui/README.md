@@ -396,7 +396,9 @@ decisions and tradeoffs.
   Steps tab. A step rolling up several, such as a feature's gaps, opens
   under itself into them, one level down, each still adding what it adds
   to that page's readiness, and where a step is, its part or what its gap
-  or decision is on, links to that doc.
+  or decision is on, links to that doc. A gap or decision on several docs
+  counts them by kind instead, such as "30 capabilities", rather than
+  listing them.
 - **The Gaps page** is a table showing
   each one's risk, which opens how it's worked out, its impact, likelihood,
   reach, its kind, and whether it breaks a claim. Impact, likelihood and reach are tags, each

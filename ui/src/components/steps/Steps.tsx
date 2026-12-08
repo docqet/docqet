@@ -11,7 +11,7 @@ import Skeleton from "@mui/material/Skeleton";
 import Tooltip from "@mui/material/Tooltip";
 import { keyframes, type Theme } from "@mui/material/styles";
 import type { SystemStyleObject } from "@mui/system";
-import { useState, type ReactNode } from "react";
+import { forwardRef, useState, type ReactNode } from "react";
 import { useStatusFor } from "../../model";
 import { docHref } from "../../routes";
 import { docOf, nextLevel, onOf, type Capability, type Doc, type DocqetState, type Level, type Readiness, type Step } from "../../state";
@@ -191,50 +191,71 @@ function LevelMove({ from, to }: { from: Level | null; to: Level }) {
   );
 }
 
-const WHERE: Record<Where["kind"], { one: string; color: string; icon: ReactNode }> = {
-  area: { one: "Area", color: "text.secondary", icon: <AreaIcon size={14} /> },
-  feature: { one: "Feature", color: "secondary.main", icon: <WidgetsOutlinedIcon sx={{ fontSize: 14, color: "secondary.main" }} /> },
-  capability: { one: "Capability", color: "primary.main", icon: <BoltOutlinedIcon sx={{ fontSize: 15, color: "primary.main" }} /> },
-  persona: { one: "Persona", color: "text.secondary", icon: <PersonaIcon size={14} /> },
-  problem: { one: "Problem", color: "text.secondary", icon: <ProblemIcon size={14} /> },
-  constraint: { one: "Constraint", color: "text.secondary", icon: <ConstraintIcon size={14} /> },
-  mechanism: { one: "Mechanism", color: "text.secondary", icon: <HubOutlinedIcon sx={{ fontSize: 13, color: "text.secondary" }} /> },
-  component: { one: "Component", color: "text.secondary", icon: <ExtensionOutlinedIcon sx={{ fontSize: 13, color: "text.secondary" }} /> },
+const WHERE: Record<Where["kind"], { one: string; many: string; color: string; icon: ReactNode }> = {
+  area: { one: "Area", many: "areas", color: "text.secondary", icon: <AreaIcon size={14} /> },
+  feature: { one: "Feature", many: "features", color: "secondary.main", icon: <WidgetsOutlinedIcon sx={{ fontSize: 14, color: "secondary.main" }} /> },
+  capability: { one: "Capability", many: "capabilities", color: "primary.main", icon: <BoltOutlinedIcon sx={{ fontSize: 15, color: "primary.main" }} /> },
+  persona: { one: "Persona", many: "personas", color: "text.secondary", icon: <PersonaIcon size={14} /> },
+  problem: { one: "Problem", many: "problems", color: "text.secondary", icon: <ProblemIcon size={14} /> },
+  constraint: { one: "Constraint", many: "constraints", color: "text.secondary", icon: <ConstraintIcon size={14} /> },
+  mechanism: { one: "Mechanism", many: "mechanisms", color: "text.secondary", icon: <HubOutlinedIcon sx={{ fontSize: 13, color: "text.secondary" }} /> },
+  component: { one: "Component", many: "components", color: "text.secondary", icon: <ExtensionOutlinedIcon sx={{ fontSize: 13, color: "text.secondary" }} /> },
 };
 
 /* Where a step is, as a chip: its kind's icon, in its color, and its name, on a tint of that color. */
 export function WhereChip({ where }: { where: Where }) {
-  const { one, color, icon } = WHERE[where.kind];
+  const { one } = WHERE[where.kind];
   return (
     <Tooltip title={`${one}: ${where.doc.name}`}>
-      <Box
-        component="span"
-        sx={{
-          display: "inline-flex",
-          alignItems: "center",
-          gap: "6px",
-          maxWidth: "100%",
-          px: "8px",
-          py: "3px",
-          borderRadius: "5px",
-          fontSize: 12.5,
-          fontWeight: 600,
-          lineHeight: 1.3,
-          color: "text.primary",
-          bgcolor: (t) =>
-            `color-mix(in srgb, ${color === "text.secondary" ? t.vars.palette.text.primary : color === "secondary.main" ? t.vars.palette.secondary.main : t.vars.palette.primary.main} ${color === "text.secondary" ? 7 : 10}%, transparent)`,
-        }}
-      >
-        <Box component="span" role="img" aria-label={one} sx={{ display: "inline-flex", flex: "none" }}>
-          {icon}
-        </Box>
-        <Box component="span" sx={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-          {where.doc.name}
-        </Box>
-      </Box>
+      <ChipBox kind={where.kind}>{where.doc.name}</ChipBox>
     </Tooltip>
   );
 }
+
+/* How many docs of a kind a step is on, as a chip, in place of one chip each: "30 capabilities". Pointed at, it names the first few. */
+function WhereCount({ kind, docs }: { kind: Where["kind"]; docs: Doc[] }) {
+  const names = docs.slice(0, 5).map((d) => d.name);
+  const more = docs.length - names.length;
+  return (
+    <Tooltip title={`${names.join(", ")}${more ? `, and ${more} more` : ""}`}>
+      <ChipBox kind={kind}>{`${docs.length} ${WHERE[kind].many}`}</ChipBox>
+    </Tooltip>
+  );
+}
+
+/* A chip's box: the kind's icon, in its color, and the words, on a tint of that color. */
+const ChipBox = forwardRef<HTMLSpanElement, { kind: Where["kind"]; children: ReactNode }>(function ChipBox({ kind, children, ...rest }, ref) {
+  const { one, color, icon } = WHERE[kind];
+  return (
+    <Box
+      component="span"
+      ref={ref}
+      {...rest}
+      sx={{
+        display: "inline-flex",
+        alignItems: "center",
+        gap: "6px",
+        maxWidth: "100%",
+        px: "8px",
+        py: "3px",
+        borderRadius: "5px",
+        fontSize: 12.5,
+        fontWeight: 600,
+        lineHeight: 1.3,
+        color: "text.primary",
+        bgcolor: (t) =>
+          `color-mix(in srgb, ${color === "text.secondary" ? t.vars.palette.text.primary : color === "secondary.main" ? t.vars.palette.secondary.main : t.vars.palette.primary.main} ${color === "text.secondary" ? 7 : 10}%, transparent)`,
+      }}
+    >
+      <Box component="span" role="img" aria-label={one} sx={{ display: "inline-flex", flex: "none" }}>
+        {icon}
+      </Box>
+      <Box component="span" sx={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+        {children}
+      </Box>
+    </Box>
+  );
+});
 
 /* A kind's mark, before its name: a gap's dotted circle, a decision's question mark, or a promotion's chevrons up, a level up. */
 function GroupMark({ group, size = 16 }: { group: StepGroup; size?: number }) {
@@ -376,9 +397,10 @@ const coverSx: SystemStyleObject<Theme> = {
  * for several rolled into one, a button opening them under it, and a
  * quieter line under it. `named` when a chip or the page already says where
  * it is; otherwise its words name the capability it promotes or the part it
- * rolls up.
+ * rolls up. `counted` when a chip already counts the capabilities it's on,
+ * so the line doesn't count them again.
  */
-function StepWhat({ row, named, open, onToggle }: { row: Row; named: boolean; open: boolean; onToggle: () => void }) {
+function StepWhat({ row, named, counted = false, open, onToggle }: { row: Row; named: boolean; counted?: boolean; open: boolean; onToggle: () => void }) {
   const { step: s, part } = row;
   const of = s.feature ?? s.area;
   const its = named || !of ? "its" : `${of.name}’s`;
@@ -407,13 +429,13 @@ function StepWhat({ row, named, open, onToggle }: { row: Row; named: boolean; op
     href = docHref("gap", s.gap.id);
     detail = quiet([
       gapKind(s.gap) === "technical-gap" ? "Technical gap" : "Product gap",
-      s.capabilities.length > 1 && `on ${s.capabilities.length} capabilities`,
+      !counted && s.capabilities.length > 1 && `on ${s.capabilities.length} capabilities`,
       band,
     ]);
   } else if (s.kind === "answer" && s.decision) {
     title = <InlineMarkdown text={s.decision.name} />;
     href = decisionHref(s.decision);
-    detail = quiet(["Open decision", s.capabilities.length > 1 && `on ${s.capabilities.length} capabilities`, band]);
+    detail = quiet(["Open decision", !counted && s.capabilities.length > 1 && `on ${s.capabilities.length} capabilities`, band]);
   }
   const titleSx: SystemStyleObject<Theme> = {
     fontSize: 14,
@@ -525,6 +547,9 @@ function StepRow({ state, row, now, here, forRef }: { state: DocqetState; row: R
   const { step, where, part } = row;
   const [open, setOpen] = useState(false);
   const shown = where.filter((w) => w.doc !== here);
+  /* On more than one doc, each kind is counted rather than listed. */
+  const kinds = [...new Set(shown.map((w) => w.kind))].map((kind) => ({ kind, docs: shown.filter((w) => w.kind === kind).map((w) => w.doc) }));
+  const counted = shown.length > 1;
   const to = Math.min(now + step.gain, 100);
   return (
     <Box component="li">
@@ -539,11 +564,17 @@ function StepRow({ state, row, now, here, forRef }: { state: DocqetState; row: R
           }}
         >
           <Box sx={{ minWidth: 0, display: { xs: shown.length ? "flex" : "none", md: "flex" }, flexDirection: "column", alignItems: "flex-start", gap: 0.5 }}>
-            {shown.map((w) => (
-              <WhereLink key={`${w.kind}:${w.doc.id}`} where={w} />
-            ))}
+            {counted
+              ? kinds.map((k) => <WhereCount key={k.kind} kind={k.kind} docs={k.docs} />)
+              : shown.map((w) => <WhereLink key={`${w.kind}:${w.doc.id}`} where={w} />)}
           </Box>
-          <StepWhat row={row} named={where.length > 0} open={open} onToggle={() => setOpen((o) => !o)} />
+          <StepWhat
+            row={row}
+            named={where.length > 0}
+            counted={counted && kinds.length === 1 && kinds[0].kind === "capability" && kinds[0].docs.length === step.capabilities.length}
+            open={open}
+            onToggle={() => setOpen((o) => !o)}
+          />
         </Box>
         <Box className="step-bar">
           <StepBar now={now} gain={step.gain} />
