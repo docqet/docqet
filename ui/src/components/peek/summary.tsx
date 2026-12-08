@@ -6,6 +6,7 @@ import type { ReactNode } from "react";
 import Box from "@mui/material/Box";
 import Tooltip from "@mui/material/Tooltip";
 import { CapabilityStability } from "../CapabilityLabel";
+import { TradeoffSides } from "../TradeoffSides";
 import { PersonaAvatar, personaNameAndRole } from "../Personas";
 import { InlineMarkdown, plainText } from "../markdown/Markdown";
 import { GapRiskMark, VERDICT_NAMES } from "../risk/RiskScore";
@@ -99,8 +100,10 @@ export type Summary = {
   where?: PeekAt[];
   /* What it is in a sentence, where that isn't its description, such as a decision's question. */
   description?: ReactNode;
-  /* Short things it says beside its sentence, such as a tradeoff's benefit and drawback. */
+  /* Short things it says beside its sentence, such as a quality's why. */
   facts?: PeekCell[];
+  /* What it weighs, in cards under its sentence, such as a tradeoff's benefit over its drawback. */
+  sides?: ReactNode;
   /* Readiness, for the kinds that have one, which the peek shows as a doc's header does; or where it stands otherwise. */
   readiness?: Readiness;
   status?: PeekCell[];
@@ -843,10 +846,7 @@ function summary(state: DocqetState, at: PeekAt): Summary | null {
       return {
         ...base,
         title: plainText(t.name),
-        facts: [
-          ...(t.benefit ? [{ label: "Benefit", value: <InlineMarkdown text={t.benefit} /> }] : []),
-          { label: "Drawback", value: <InlineMarkdown text={t.drawback} /> },
-        ],
+        sides: <TradeoffSides tradeoff={t} stacked />,
         status: [
           { label: "Side", value: side(t.kind) },
           { label: "Waits on", value: plural(t.decisions.length, "decision", "decisions") },

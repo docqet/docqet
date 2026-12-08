@@ -1,7 +1,6 @@
 // docqet:implements capability:view-tradeoffs component:tradeoffs-page
-import type { ReactNode } from "react";
 import Box from "@mui/material/Box";
-import { InlineMarkdown } from "../../components/markdown/Markdown";
+import { TradeoffSides } from "../../components/TradeoffSides";
 import { tradeoffKind } from "../../components/Tradeoffs";
 import { initiativesOf } from "../../components/Initiatives";
 import { capabilitiesOn } from "../../components/structure";
@@ -78,50 +77,13 @@ function TradeoffView({ state, tradeoff: t, route }: { state: DocqetState; trade
           </>
         }
       >
-        <Box sx={{ display: "grid", gridTemplateColumns: { xs: "minmax(0, 1fr)", sm: "repeat(2, minmax(0, 1fr))" }, gap: 1.5, mb: 3 }}>
-          <Side label="Benefit" color="success.main">
-            {t.benefit?.trim() ? (
-              <InlineMarkdown text={t.benefit} />
-            ) : (
-              <Box component="span" sx={{ color: "text.disabled" }}>
-                No benefit written down, so there&rsquo;s nothing to weigh the drawback against.
-              </Box>
-            )}
-          </Side>
-          <Side label="Drawback" color="warning.main">
-            <InlineMarkdown text={t.drawback} />
-          </Side>
+        <Box sx={{ mb: 3 }}>
+          <TradeoffSides tradeoff={t} />
         </Box>
         <Tabs tabs={tabs} current={tab} />
         {tab === ABOUT_TAB.id ? <About {...go} kind="tradeoff" doc={t} /> : null}
         {tab === EVIDENCE_TAB.id ? <InTheCode state={state} places={t.places} /> : null}
       </DocBody>
     </DocView>
-  );
-}
-
-/* One side of the choice, in a card: its label in its color, then what it says. */
-function Side({ label, color, children }: { label: string; color: string; children: ReactNode }) {
-  return (
-    <Box
-      sx={{
-        display: "flex",
-        flexDirection: "column",
-        gap: 0.75,
-        px: 2.25,
-        py: 1.75,
-        bgcolor: "background.paper",
-        border: 1,
-        borderColor: "divider",
-        borderTop: 3,
-        borderTopColor: color,
-        borderRadius: "10px",
-      }}
-    >
-      <Box component="h3" sx={{ fontSize: 11, fontWeight: 650, letterSpacing: "0.06em", textTransform: "uppercase", color }}>
-        {label}
-      </Box>
-      <Box sx={{ fontSize: 14.5, lineHeight: 1.55 }}>{children}</Box>
-    </Box>
   );
 }

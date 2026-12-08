@@ -179,6 +179,8 @@ export function PeekBody({
         </Box>
       ) : null}
 
+      {s.sides ?? null}
+
       {readiness && at.kind === "capability" ? (
         <Standing
           coloring={coloring}
