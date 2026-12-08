@@ -85,6 +85,7 @@ what serves the UI.
   client's identity provider, as
   [OIDC authentication](../docqet/mechanisms/oidc-authentication.md) says,
   and anyone who can reach it until that's set up.
+  [Setting up authentication](authentication.md) says how to set it up.
 - **As a local viewer**, with `docqet ui`, it serves the same UI over a
   repository's working tree, so anyone can see their branch the way the
   server will show it. It's only reachable from the machine it runs on.

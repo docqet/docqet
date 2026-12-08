@@ -77,7 +77,9 @@ docqet check                              # exit 1 on any finding but advisory o
 ```
 
 [Installing](docs/installing.md) covers CI, and
-[`examples/`](examples/) has made-up projects to look at.
+[`examples/`](examples/) has made-up projects to look at. To run a server of
+your own, [Setting up authentication](docs/authentication.md) says how to sign
+people in through your identity provider and let CI send states.
 
 ## Learn more
 
@@ -90,6 +92,10 @@ docqet check                              # exit 1 on any finding but advisory o
   engineering, what it isn't, and what belongs in it.
 - **[Docqet's parts](docs/parts.md):** the format, the kit, the `docqet` CLI
   and server, and where each is today.
+- **[Setting up authentication](docs/authentication.md):** for teams running
+  their own server, signing people in through Google, Entra ID, Okta,
+  Keycloak or any OIDC provider, and letting CI send states with its own
+  short-lived token.
 - **[This repository](docs/repository.md):** Docqet is documented with
   Docqet, so here's what's Docqet's own docs, what's the format, and what's
   an example.

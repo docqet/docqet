@@ -446,7 +446,7 @@ a laptop and in CI, and none is ever written into the repository:
 
 1. **`--token` or `DOCQET_TOKEN`**: an OIDC token, sent as it is. In CI, a
    step mints the CI's own token into it, as
-   [Getting a token in CI](../../docs/architecture/oidc-authentication.md#getting-a-token-in-ci)
+   [Sending states from CI](../../docs/authentication.md#sending-states-from-ci)
    shows, with no secret stored.
 2. **The login for that server**, from `docqet login`, renewed without
    asking.

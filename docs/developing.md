@@ -79,7 +79,7 @@ make reload     # then open http://localhost:8090, and run it again after each c
 | `MIGRATE`             | `--migrate`             | `false`          | `serve` migrates the database before it starts              |
 
 `docqet serve` signs people and tools in once `OIDC_ISSUER` is set, with the
-settings in [OIDC authentication](architecture/oidc-authentication.md#settings).
+settings in [Setting up authentication](authentication.md#2-configure-the-server).
 Leave them unset locally: the server is then open, and logs a warning saying
 so, and nothing needs `docqet login`.
 

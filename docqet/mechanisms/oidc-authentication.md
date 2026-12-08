@@ -8,8 +8,9 @@ description: >-
   nothing.
 ---
 
-The configuration, and examples for each provider and CI, are in
-[OIDC authentication](../../docs/architecture/oidc-authentication.md). It's
+How to set it up, with examples for each provider and CI, is in
+[Setting up authentication](../../docs/authentication.md), and its routes are
+in [OIDC authentication](../../docs/architecture/oidc-authentication.md). It's
 built in `internal/auth`, which checks tokens and talks to the provider,
 `internal/handlers/http/auth.go`, the middleware and the sign-in routes, and
 `internal/login`, the CLI's stored logins.

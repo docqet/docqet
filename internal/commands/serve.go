@@ -233,7 +233,7 @@ func oidcFlags() []cli.Flag {
 		},
 		&cli.StringFlag{
 			Name:    "oidc-allow",
-			Usage:   "the allow rules, as a JSON list of claim maps, each naming iss: see docs/architecture/oidc-authentication.md",
+			Usage:   "the allow rules, as a JSON list of claim maps, each naming iss: see docs/authentication.md",
 			Sources: cli.EnvVars("OIDC_ALLOW"),
 		},
 	}
