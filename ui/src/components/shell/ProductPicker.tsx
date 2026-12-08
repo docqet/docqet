@@ -117,44 +117,38 @@ export function Indexed({ project }: { project: Project }) {
 export const projectCount = (n: number) => `${n} project${n === 1 ? "" : "s"}`;
 
 /*
- * Which product the page shows, in the header: its mark and its name. A
- * product of one project says the commit it was indexed at when pointed at;
- * which of a product's projects are showing is a lens. With one product
- * there's nothing to choose, so it's just the name.
+ * Which product the page shows, in the header: its mark and its name, and
+ * nothing of its projects. Which of them show, and the commit each was
+ * indexed at, is the scope's. With one product there's nothing to choose,
+ * so it's just the name.
  */
 export default function ProductPicker({ product, products, onProduct }: { product: Product; products: ProductChoice[]; onProduct: (id: string) => void }) {
   const [anchor, setAnchor] = useState<HTMLElement | null>(null);
-  const all = product.projects;
-  const name = <strong>{products.length < 2 && all.length === 1 ? all[0].name : product.name}</strong>;
-  const indexedTip = all.length === 1 ? <Indexed project={all[0]} /> : "";
+  const name = <strong>{product.name}</strong>;
 
   if (products.length < 2) {
     return (
-      <Tooltip title={indexedTip}>
-        <Box sx={[filterSx, { display: "flex", alignItems: "center", gap: 0.75 }]}>
-          <ProductIcon size={18} />
-          {name}
-        </Box>
-      </Tooltip>
+      <Box sx={[filterSx, { display: "flex", alignItems: "center", gap: 0.75 }]}>
+        <ProductIcon size={18} />
+        {name}
+      </Box>
     );
   }
 
   return (
     <Box sx={filterSx}>
-      <Tooltip title={anchor ? "" : indexedTip}>
-        <Box
-          component="button"
-          type="button"
-          sx={[switchSx, { gap: 0.75 }]}
-          aria-haspopup="menu"
-          aria-expanded={anchor ? true : undefined}
-          onClick={(e) => setAnchor(e.currentTarget)}
-        >
-          <ProductIcon size={18} />
-          {name}
-          <UnfoldMoreRoundedIcon aria-hidden sx={{ fontSize: 16 }} />
-        </Box>
-      </Tooltip>
+      <Box
+        component="button"
+        type="button"
+        sx={[switchSx, { gap: 0.75 }]}
+        aria-haspopup="menu"
+        aria-expanded={anchor ? true : undefined}
+        onClick={(e) => setAnchor(e.currentTarget)}
+      >
+        <ProductIcon size={18} />
+        {name}
+        <UnfoldMoreRoundedIcon aria-hidden sx={{ fontSize: 16 }} />
+      </Box>
       <Menu
         anchorEl={anchor}
         open={Boolean(anchor)}
@@ -177,11 +171,7 @@ export default function ProductPicker({ product, products, onProduct }: { produc
               }}
             >
               <Radio on={on} />
-              <Option
-                icon={<ProductIcon />}
-                name={p.name}
-                hint={p.projects.length === 1 ? <Indexed project={p.projects[0]} /> : projectCount(p.projects.length)}
-              />
+              <Option icon={<ProductIcon />} name={p.name} hint={projectCount(p.projects.length)} />
             </MenuItem>
           );
         })}

@@ -440,12 +440,14 @@ function ScopePanel(props: ScopeProps & { focus: ScopePart | null; onClose: () =
   const anyMatch =
     !q ||
     [
-      ...product.projects.map((p) => p.name),
+      ...(product.projects.length > 1 ? product.projects.map((p) => p.name) : []),
       ...choices.area.filter((a) => offered.area.has(a.id)).map((a) => `${a.name} ${a.hint ?? ""}`),
       ...offeredFeatures.map((f) => `${f.name} ${f.hint ?? ""}`),
       ...choices.initiative.filter((i) => offered.initiative.has(i.id)).map((i) => `${i.name} ${i.hint ?? ""}`),
       ...choices.persona.filter((p) => offered.persona.has(p.id)).map((p) => `${p.name} ${p.hint ?? ""}`),
     ].some((text) => text.toLowerCase().includes(q));
+
+  const findLabel = product.projects.length > 1 ? "Find a project, area, feature, initiative or persona" : "Find an area, feature, initiative or persona";
 
   return (
     <Box sx={{ display: "flex", flexDirection: "column", height: "100%" }}>
@@ -501,8 +503,8 @@ function ScopePanel(props: ScopeProps & { focus: ScopePart | null; onClose: () =
             /* Opened from the tab rather than at a part, it's to find something, so the search is ready. */
             autoFocus={!focus}
             value={query}
-            placeholder="Find an area, feature, initiative or persona"
-            aria-label="Find an area, feature, initiative or persona"
+            placeholder={findLabel}
+            aria-label={findLabel}
             onChange={(e: ChangeEvent<HTMLInputElement>) => setQuery(e.target.value)}
             sx={{ flex: 1, minWidth: 0, border: 0, outline: 0, bgcolor: "transparent", color: "text.primary", font: "inherit", fontSize: 13.5 }}
           />
