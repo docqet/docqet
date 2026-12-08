@@ -7,7 +7,7 @@ import Box from "@mui/material/Box";
 import Tooltip from "@mui/material/Tooltip";
 import { CapabilityStability } from "../CapabilityLabel";
 import { TradeoffSides } from "../TradeoffSides";
-import { PersonaAvatar, personaNameAndRole } from "../Personas";
+import { PersonaAvatar, PersonaTitleRole } from "../Personas";
 import { InlineMarkdown, plainText } from "../markdown/Markdown";
 import { GapRiskMark, VERDICT_NAMES } from "../risk/RiskScore";
 import { VERDICT_COLOR } from "../risk/RiskProfile";
@@ -95,7 +95,8 @@ export type Summary = {
   name: ReactNode;
   title: string;
   picture?: ReactNode;
-  role?: string | null;
+  /* Who it is under its name, such as a persona's job title and role. */
+  role?: ReactNode;
   /* What it sits in, outermost first, such as a capability's area and feature. */
   where?: PeekAt[];
   /* What it is in a sentence, where that isn't its description, such as a decision's question. */
@@ -361,11 +362,11 @@ function summary(state: DocqetState, at: PeekAt): Summary | null {
       const p = find(state.personas, at.id)!;
       const capabilities = p.capabilities.flatMap((id) => find(state.capabilities, id) ?? []);
       const problems = problemsRanked(state, p.problems);
-      const { name, role } = personaNameAndRole(p);
+      const name = p.name;
       return {
         name,
         title: name,
-        role,
+        role: p.title || p.role ? <PersonaTitleRole persona={p} /> : null,
         picture: <PersonaAvatar persona={p} size={40} />,
         readiness: p.readiness,
         cards: [

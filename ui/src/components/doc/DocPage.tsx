@@ -11,7 +11,7 @@ import { StabilityMark } from "../stability/StabilityMark";
 import { CapabilityStability } from "../CapabilityLabel";
 import { TECHNICAL_NAMES, NAMES, type ExploreKind } from "../names";
 import { ConstraintIcon, ProblemIcon } from "../names";
-import { PersonaAvatar, personaNameAndRole } from "../Personas";
+import { PersonaAvatar } from "../Personas";
 import { ProjectIcon } from "../shell/ProductPicker";
 import { InitiativeIcon } from "../shell/Scope";
 import {
@@ -287,7 +287,7 @@ export function Avatars({ personas }: { personas: Persona[] }) {
   return (
     <Box component="span" sx={{ display: "inline-flex" }}>
       {personas.slice(0, MAX_AVATARS).map((p, i) => (
-        <Tooltip key={p.id} title={personaNameAndRole(p).name}>
+        <Tooltip key={p.id} title={p.name}>
           <Box
             component="span"
             sx={{

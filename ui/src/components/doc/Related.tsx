@@ -8,7 +8,7 @@ import RuleRoundedIcon from "@mui/icons-material/RuleRounded";
 import type { Theme } from "@mui/material/styles";
 import type { SystemStyleObject } from "@mui/system";
 import { AreaIcon, ConstraintIcon, NAMES, ProblemIcon, TECHNICAL_NAMES } from "../names";
-import { PersonaAvatar, personaNameAndRole } from "../Personas";
+import { PersonaAvatar } from "../Personas";
 import { InitiativeIcon } from "../shell/Scope";
 import { CapabilityStability } from "../CapabilityLabel";
 import { Term } from "../term/Term";
@@ -236,7 +236,7 @@ function RelatedNote({ name, note }: { name: string; note: string }) {
 /* ——— Each kind as the rail lists it ——— */
 
 export const relatedPersonas = (personas: Persona[]): RelatedItem[] =>
-  personas.map((p) => ({ key: p.id, href: docHref("persona", p.id), icon: <PersonaAvatar persona={p} size={18} />, name: personaNameAndRole(p).name }));
+  personas.map((p) => ({ key: p.id, href: docHref("persona", p.id), icon: <PersonaAvatar persona={p} size={18} />, name: p.name }));
 
 export const relatedProblems = (problems: Problem[]): RelatedItem[] =>
   problems.map((p) => ({ key: p.id, href: docHref("problem", p.id), icon: <ProblemIcon size={15} />, name: p.name }));

@@ -1,5 +1,5 @@
 // docqet:implements capability:view-personas
-import { PersonaAvatar } from "../../components/Personas";
+import { PersonaAvatar, PersonaTitleRole } from "../../components/Personas";
 import { PROBLEM_FILTERS, PROBLEM_ORDERS, problemColumns, problemText } from "../../components/Problems";
 import { find, type DocqetState, type Persona } from "../../state";
 import { docHref, type Route } from "../../routes";
@@ -20,20 +20,6 @@ export default function PersonaView({ state, id, route }: { state: DocqetState; 
   const persona = find(state.personas, id);
   if (!persona) return <Missing kind="persona" id={id} />;
   return <PersonaPage persona={persona} route={route} {...docGo(state)} />;
-}
-
-/*
- * What a persona's header says they are, beside "Persona": their job title
- * and their role in the software, or just the title when one says what the
- * other does, as "Software engineer" and "Engineer" do.
- */
-function kindNoteOf(persona: Persona): string | null {
-  const { title, role } = persona;
-  if (title && role) {
-    const [t, r] = [title.toLowerCase(), role.toLowerCase()];
-    return t.includes(r) || r.includes(t) ? title : `${title} · ${role}`;
-  }
-  return title || role || null;
 }
 
 /*
@@ -77,7 +63,7 @@ export function PersonaPage({ persona, route, ...go }: DocPageProps & { persona:
         state={state}
         kind="persona"
         doc={persona}
-        kindNote={kindNoteOf(persona)}
+        kindNote={persona.title || persona.role ? <PersonaTitleRole persona={persona} /> : null}
         icon={<PersonaAvatar persona={persona} size={44} />}
         trail={<Trail state={state} route={route} />}
         stats={

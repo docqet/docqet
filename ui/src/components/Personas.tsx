@@ -1,8 +1,11 @@
+import { useState, type SyntheticEvent } from "react";
 import Box from "@mui/material/Box";
 import Card from "@mui/material/Card";
+import Tooltip from "@mui/material/Tooltip";
 import PersonOutlineRoundedIcon from "@mui/icons-material/PersonOutlineRounded";
 import type { Theme } from "@mui/material/styles";
 import type { SystemStyleObject } from "@mui/system";
+import { tagSx } from "./Fields";
 import { Grip } from "./Grip";
 import { ReadinessMark } from "./Readiness";
 import { startedOf, type DocqetState, type Persona } from "../state";
@@ -43,15 +46,63 @@ export function PersonaAvatar({ persona, size = 28 }: { persona: Persona; size?:
   return <Box component="img" src={persona.image} alt="" width={size} height={size} loading="lazy" sx={avatarSx} />;
 }
 
-/* A persona's name, and under it their job title and role in the software, whichever they have: "Founder · Client Admin". */
-export function personaNameAndRole(persona: Persona): { name: string; role: string | null } {
-  const under = [persona.title, persona.role].filter(Boolean).join(" · ");
-  return { name: persona.name, role: under || null };
+/* On one line, cut short with an ellipsis where it doesn't fit, with the whole of it in a tooltip then, and only then. */
+function Clipped({ text, sx }: { text: string; sx: SystemStyleObject<Theme> }) {
+  const [cut, setCut] = useState(false);
+  const measure = (e: SyntheticEvent<HTMLElement>) => setCut(e.currentTarget.scrollWidth > e.currentTarget.clientWidth);
+  return (
+    <Tooltip title={cut ? text : ""} placement="top-start">
+      <Box
+        component="span"
+        onMouseEnter={measure}
+        sx={[{ minWidth: 0, maxWidth: "100%", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }, sx]}
+      >
+        {text}
+      </Box>
+    </Tooltip>
+  );
 }
 
-/* A persona on the map: their picture, name and role, and at its right how ready the software is for them, as a feature card has its maturity at its right. Clicking it opens the rest in the side panel. */
+/*
+ * A persona's job title, then their role in the software as a tag, kept apart
+ * rather than run together: one under the other where room is short, as on a
+ * map card, or else on one line. Each stays on one line, cut short where it
+ * doesn't fit, with the whole in a tooltip. The title takes the size and
+ * weight of where it's shown; the tag has its own.
+ */
+export function PersonaTitleRole({ persona, stacked = false }: { persona: Persona; stacked?: boolean }) {
+  const { title, role } = persona;
+  if (!title && !role) return null;
+  return (
+    <Box
+      component="span"
+      sx={stacked ? { display: "block", minWidth: 0 } : { display: "flex", alignItems: "center", gap: 0.75, minWidth: 0, maxWidth: "100%" }}
+    >
+      {title ? (
+        <Clipped text={title} sx={stacked ? { display: "block", color: "text.secondary" } : { display: "block", flex: "0 1 auto", color: "text.secondary" }} />
+      ) : null}
+      {role ? (
+        <Clipped
+          text={role}
+          sx={{
+            ...tagSx,
+            ...(stacked ? { display: "inline-block", verticalAlign: "top", mt: title ? 0.5 : 0 } : { display: "block", flex: "0 0 auto", maxWidth: "50%" }),
+          }}
+        />
+      ) : null}
+    </Box>
+  );
+}
+
+/*
+ * A persona on the map: their picture; their name, their job title under it,
+ * and their role in the software as a tag under that, each kept apart rather
+ * than run together; and at its right how ready the software is for them, as
+ * a feature card has its maturity at its right. Clicking it opens the rest in
+ * the side panel.
+ */
 export function PersonaCard({ state, persona }: { state: DocqetState; persona: Persona }) {
-  const { name, role } = personaNameAndRole(persona);
+  const name = persona.name;
   const readiness = personaReadiness(state, persona);
   return (
     <Card
@@ -75,7 +126,9 @@ export function PersonaCard({ state, persona }: { state: DocqetState; persona: P
         <Box component="h3" sx={{ m: 0, typography: "subtitle1", fontWeight: 700, lineHeight: 1.3 }}>
           {name}
         </Box>
-        {role ? <Box sx={{ typography: "body2", color: "text.secondary", lineHeight: 1.35 }}>{role}</Box> : null}
+        <Box sx={{ typography: "body2", lineHeight: 1.35 }}>
+          <PersonaTitleRole persona={persona} stacked />
+        </Box>
       </Box>
       {startedOf(readiness) ? <ReadinessMark readiness={readiness} of={`Readiness for ${name}`} inButton bare size={24} /> : null}
     </Card>

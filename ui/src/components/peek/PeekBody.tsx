@@ -8,7 +8,6 @@ import ExpandMoreRoundedIcon from "@mui/icons-material/ExpandMoreRounded";
 import LinkRoundedIcon from "@mui/icons-material/LinkRounded";
 import { DocLink, KindIcon } from "../indexParts";
 import { InlineMarkdown, plainText } from "../markdown/Markdown";
-import { personaNameAndRole } from "../Personas";
 import { ProblemRows } from "../Problems";
 import { ReadinessMark } from "../Readiness";
 import { ExposureMark, GapRiskMark, RiskScore } from "../risk/RiskScore";
@@ -43,7 +42,7 @@ const opened = new Map<PeekAt["kind"], string[]>();
 export function nameOf(state: DocqetState, at: PeekAt): string {
   if (at.kind === "persona") {
     const p = find(state.personas, at.id);
-    if (p) return personaNameAndRole(p).name;
+    if (p) return p.name;
   }
   const doc = peekDoc(state, at);
   return doc ? plainText(doc.name) : at.id;
@@ -123,7 +122,7 @@ export function PeekBody({
     <>
       <Box sx={{ display: "flex", alignItems: "center", gap: 1.5, mt: "-4px" }}>
         {s.picture}
-        <div>
+        <Box sx={{ flex: 1, minWidth: 0 }}>
           <Box component="h2" sx={{ fontSize: 19, fontWeight: 700, lineHeight: 1.25, letterSpacing: "-0.01em", overflowWrap: "anywhere" }}>
             {typeof s.name === "string" && (at.kind === "gap" || at.kind === "tradeoff" || at.kind === "decision") ? <InlineMarkdown text={s.name} /> : s.name}
           </Box>
@@ -141,7 +140,7 @@ export function PeekBody({
               ))}
             </Box>
           ) : null}
-        </div>
+        </Box>
       </Box>
 
       {relation ? (

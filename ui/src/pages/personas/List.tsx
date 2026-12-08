@@ -1,5 +1,5 @@
 // docqet:implements capability:view-personas
-import { PersonaAvatar, personaNameAndRole } from "../../components/Personas";
+import { PersonaAvatar, PersonaTitleRole } from "../../components/Personas";
 import { ReadinessMark, readinessLabel } from "../../components/Readiness";
 import { docHref, type Route } from "../../routes";
 import { find, type DocqetState, type Persona } from "../../state";
@@ -40,7 +40,7 @@ export default function PersonasPage({ state }: { state: DocqetState; route: Rou
           key="first"
           label="Least ready for"
           term="readiness"
-          name={least ? personaNameAndRole(least).name : null}
+          name={least ? least.name : null}
           note={least ? `Readiness ${readinessLabel(least.readiness)}` : undefined}
           href={least ? docHref("persona", least.id) : undefined}
           none={{ value: "Nothing started", note: "Nothing is started for anyone yet" }}
@@ -62,7 +62,7 @@ export default function PersonasPage({ state }: { state: DocqetState; route: Rou
         href={(p) => docHref("persona", p.id)}
         of={{ one: "persona", many: "personas" }}
         term="persona"
-        search={(p) => `${p.name} ${p.id} ${p.role ?? ""} ${p.description}`}
+        search={(p) => `${p.name} ${p.id} ${p.title ?? ""} ${p.role ?? ""} ${p.description}`}
         filters={[readinessFilter((p: Persona) => p.readiness)]}
         orders={[
           { id: "readiness", name: "Least ready", note: "Least ready first.", sort: byReadiness((p: Persona) => p.readiness) },
@@ -83,15 +83,15 @@ function columns(state: DocqetState): ListColumn<Persona>[] {
       head: "Persona",
       term: "persona",
       cell: (p) => {
-        const { name, role } = personaNameAndRole(p);
-        return <NameLink href={docHref("persona", p.id)} mark={<PersonaAvatar persona={p} size={28} />} name={name} note={role} />;
+        const note = p.title || p.role ? <PersonaTitleRole persona={p} /> : undefined;
+        return <NameLink href={docHref("persona", p.id)} mark={<PersonaAvatar persona={p} size={28} />} name={p.name} note={note} />;
       },
     },
     {
       id: "readiness",
       head: "Readiness",
       term: "readiness",
-      cell: (p) => <ReadinessMark readiness={p.readiness} of={`Readiness for ${personaNameAndRole(p).name}`} />,
+      cell: (p) => <ReadinessMark readiness={p.readiness} of={`Readiness for ${p.name}`} />,
     },
     { id: "step", head: "Next step", term: "step", cell: (p) => <StepsCell readiness={p.readiness} href={docHref("persona", p.id, STEPS_TAB)} words /> },
     { id: "capabilities", head: "Capabilities", term: "capability", align: "right", wide: true, cell: (p) => <Num n={capabilitiesOf(p).length} /> },
