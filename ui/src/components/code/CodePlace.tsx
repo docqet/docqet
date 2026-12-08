@@ -154,24 +154,47 @@ export function CodePlace({ state, place, icon, open: openAtFirst = true }: { st
 }
 
 /* Why a place's code isn't shown, in faint text, for what isn't a failure, so there's nothing to retry. */
-function Note({ icon, children }: { icon?: ReactNode; children: ReactNode }) {
+function Note({ children }: { children: ReactNode }) {
   return (
-    <Box
-      component="p"
-      sx={{
-        display: "flex",
-        alignItems: "flex-start",
-        gap: 0.75,
-        m: 0,
-        px: 1.5,
-        py: 1,
-        fontSize: 12.5,
-        color: "text.disabled",
-        "& svg": { flex: "none", fontSize: 16, mt: "1px" },
-      }}
-    >
-      {icon}
-      <span>{children}</span>
+    <Box component="p" sx={{ m: 0, px: 1.5, py: 1, fontSize: 12.5, color: "text.disabled" }}>
+      {children}
+    </Box>
+  );
+}
+
+/*
+ * A file that isn't there, as the not-found page says it: what wasn't
+ * found, why that may be, and, when the repository says where, a link to
+ * look for it there, as for a private repository. Nothing to retry.
+ */
+function NotFound({ title, lede, link }: { title: string; lede: string; link: string | null }) {
+  return (
+    <Box sx={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 0.75, px: 3, py: 3, textAlign: "center" }}>
+      <Box
+        sx={{
+          display: "grid",
+          placeItems: "center",
+          width: 36,
+          height: 36,
+          mb: 0.5,
+          borderRadius: "50%",
+          color: "text.secondary",
+          bgcolor: wash(6),
+        }}
+      >
+        <SearchOffRoundedIcon sx={{ fontSize: 20 }} />
+      </Box>
+      <Box component="h4" sx={{ m: 0, fontSize: 14, fontWeight: 600, color: "text.primary" }}>
+        {title}
+      </Box>
+      <Box component="p" sx={{ m: 0, maxWidth: 440, fontSize: 12.5, color: "text.secondary" }}>
+        {lede}
+      </Box>
+      {link ? (
+        <Box component="a" href={link} target="_blank" rel="noopener noreferrer" sx={{ mt: 0.5, fontSize: 12.5, fontWeight: 550, color: "primary.main" }}>
+          Look for it on {new URL(link).host}
+        </Box>
+      ) : null}
     </Box>
   );
 }
@@ -198,13 +221,22 @@ function PlaceCode({ state, place }: { state: DocqetState; place: EvidencePlace 
   const { file } = read.data;
   if (!file) return <Note>The code isn&rsquo;t shown here: the project&rsquo;s docqet.yaml doesn&rsquo;t say where its files can be read.</Note>;
   if ("missing" in file) {
-    const commit = projectOf(state, place)?.commit.slice(0, 7);
+    const project = projectOf(state, place);
+    if (file.from === "working-tree") {
+      return (
+        <NotFound
+          title="Not in the working tree"
+          lede="This file was moved or deleted after the state was indexed. Run docqet index to catch up."
+          link={null}
+        />
+      );
+    }
     return (
-      <Note icon={<SearchOffRoundedIcon />}>
-        {file.from === "working-tree"
-          ? "This file isn\u2019t in the working tree any more. Run docqet index to catch up."
-          : `The repository has no such file at ${commit}. The commit may not be pushed yet, the repository may be private, or source.raw in docqet.yaml may leave out the project\u2019s folder.`}
-      </Note>
+      <NotFound
+        title="Not found in the repository"
+        lede={`Nothing is at this path at ${project?.commit.slice(0, 7)}. The commit may not be pushed yet, the repository may be private, or source.raw in docqet.yaml may be wrong.`}
+        link={project ? viewURL(project.source, project.commit, place.file, place.line, place.end) : null}
+      />
     );
   }
   const text = file.text.split("\n").slice(place.line - 1, place.end);

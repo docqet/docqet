@@ -41,9 +41,10 @@ CLI's, which writes and sends them, and the server's, which takes them.
   it's kept in the browser's cache by URL. A host that won't let the browser
   read it, as for a private repository, leaves the place with its link to
   the host, from the `view` template. A 404, from the host or the working
-  tree, means there's nothing at the path, so it's a faint note saying why
-  that may be, not an error to retry. `components/code/` shows it,
-  highlighted with lowlight, in the language its file's name says.
+  tree, means there's nothing at the path, so it's shown as not found, as
+  the not-found page is, with why that may be, not as an error to retry.
+  `components/code/` shows it, highlighted with lowlight, in the language
+  its file's name says.
 - **The view is the path, at the server's root.** `ui/src/routes.ts` reads
   the path, such as `/capabilities/deposits`, and builds every link.
   `UIHandler` answers any path that isn't one of the
