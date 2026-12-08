@@ -188,8 +188,8 @@ export const TERMS: Record<TermId, TermEntry> = {
   risk: {
     name: "Risk",
     means:
-      "What's at stake in leaving a gap, or a rated open decision, open, from 0 to 100: what it could do, its impact times how likely it is and how many it reaches, weighed by how much people rely on each capability it's on, from its stability, and higher where it breaks a claim that level makes, the more so the higher the level. Its verdict says whether that's acceptable (under 33), tolerable (33 to 66) or unacceptable (67 and up).",
-    more: "A certain damaging gap reaching everyone that breaks a claim on a GA capability is 100. Only possible, it's 76, still unacceptable; on a Beta capability, where it breaks no claim, 48, tolerable.",
+      "How much this one gap, or rated open decision, could cost the people relying on it, scored from 0 to 100. It weighs how bad it would be, how likely it is and how many it reaches by how much people count on each capability it's on: more the higher its stability, and more again where it breaks what that level promises. Its verdict says whether it's OK to leave open: acceptable (under 33), tolerable (33 to 66) or unacceptable (67 and up).",
+    more: "A certain damaging gap reaching everyone that breaks what GA promises is 100. Only possible, it's 76, still unacceptable; on a Beta capability, where it breaks no promise, 48, tolerable.",
   },
   risks: {
     name: "Risks",
@@ -206,8 +206,8 @@ export const TERMS: Record<TermId, TermEntry> = {
   exposure: {
     name: "Exposure",
     means:
-      "What the gaps and rated decisions still open on a feature, area, project or what serves a persona put at stake together: how close its capabilities are to the worst their levels allow, as a percentage, in one of four bands: low, minor, moderate or high. It's to risk what maturity is to stability.",
-    more: "Each capability is exposed to its riskiest gap's or decision's share of the most it could be, a certain damaging gap reaching everyone that breaks a claim its level makes, and each counts by its level, GA most, as in maturity. Drafts don't count. Readiness is maturity less exposure.",
+      "How much the known problems here could cost the people relying on it. It's risk for the whole thing: the gaps and open questions on a feature, area, project or what serves a persona, scored together, with the same 0 to 100 score, bars and verdicts as a gap's risk.",
+    more: "Each capability starts from its worst gap or rated decision. Its other gaps can raise the score but never push it into a worse verdict, so a capability whose gaps are all acceptable stays acceptable. The capabilities are then averaged, GA counting most and drafts not at all. Readiness is maturity less exposure.",
   },
   evidence: {
     name: "Evidence",
@@ -217,32 +217,32 @@ export const TERMS: Record<TermId, TermEntry> = {
   readiness: {
     name: "Readiness",
     means:
-      "Our view of how ready the software is to serve people in production, from the engineering judgement written down beside it: each capability's stability level, and its gaps, rated open decisions and their risk. It's a recommendation, and you're the judge.",
-    more: "It's maturity less the exposure: maturity × (1 − exposure), and it always comes with its steps: what would raise it. A persona at 70% is Viable: most of what they need can be relied on day to day.",
+      "Whether people can rely on it today: how far along it is, less what the known problems could cost them. It's our recommendation, from what's written down beside the software, and you're the judge.",
+    more: "It's maturity less exposure: maturity × (1 − exposure ÷ 100), and it always comes with its steps: what would raise it. A persona at 70% is Viable: most of what they need can be relied on day to day.",
   },
   step: {
     name: "Step",
     means:
       "Something that would make it more ready, and by how much: promoting a capability to its next level, which raises maturity, or closing a gap or answering a rated open decision, which lowers exposure. They're grouped by kind, and rolled up by part, one level down: a feature's gaps are one step, closing them all, and so are its decisions and its promotions.",
-    more: "They're what could be done, not a finish line: software that keeps growing is never done, and whether any of it is worth doing, and when to stop, is yours to judge. A gap that isn't the riskiest on any capability raises nothing yet, so it isn't one until it is.",
+    more: "They're what could be done, not a finish line: software that keeps growing is never done, and whether any of it is worth doing, and when to stop, is yours to judge. A gap scored 0 everywhere raises nothing, so it isn't one.",
   },
   part: {
     name: "Part",
     means:
-      "Where readiness could rise, one level below what's being looked at: a product's parts are its areas, an area's its features, a feature's its capabilities, and a capability's its steps. A gap or decision that's the riskiest in more than one part is a part of its own.",
+      "Where readiness could rise, one level below what's being looked at: a product's parts are its areas, an area's its features, a feature's its capabilities, and a capability's its steps. A gap or decision open in more than one part is a part of its own.",
     more: "A part's steps of one kind are one row, worked out with all of them done at once, so the higher up you look, the fewer and bigger the steps. Open one to see its steps one level down, each still adding what it adds where you were.",
   },
   stability: {
     name: "Stability",
     means:
-      "How much people can depend on a capability right now: Prototype, Alpha, Beta or GA. It's declared by the people building it, and only changes when someone promotes or demotes it. A capability not started yet is a draft, with no level.",
+      "How much people can count on this capability today, as its team declares it: Prototype, Alpha, Beta or GA. It only changes when someone promotes or demotes it. A capability not started yet is a draft, with no level.",
     more: "Beta is the bar for real use: settled enough to rely on. A level is about dependability, not quality. Only capabilities have one; features, areas and projects have a maturity instead.",
   },
   maturity: {
     name: "Maturity",
     means:
-      "How far along a feature, area or project is: how much of the work under way is stable and supported, as a percentage worked out from its capabilities' stability. Stable capabilities count for more, and drafts don't count. It falls in one of four bands.",
-    more: "It's about the whole, not each part, and starting new work lowers it without anything getting worse. It doesn't say whether people can rely on it: that's readiness.",
+      "How far along the work is: its capabilities' stability, taken together, as a percentage for a feature, area or project. Stable capabilities count for more, and drafts don't count. It falls in one of four bands.",
+    more: "Starting new work lowers it a little, even though nothing got worse. It says how far along the work is, not whether to rely on it: that's readiness.",
   },
   rubric: {
     name: "Stability rubric",

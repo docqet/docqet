@@ -10,7 +10,7 @@ import { DocLink, KindIcon } from "../indexParts";
 import { InlineMarkdown, plainText } from "../markdown/Markdown";
 import { ProblemRows } from "../Problems";
 import { ReadinessMark } from "../Readiness";
-import { ExposureMark, GapRiskMark, RiskScore } from "../risk/RiskScore";
+import { ExposureMark, GapRiskMark } from "../risk/RiskScore";
 import { StabilityTrack } from "../stability/StabilityTrack";
 import { DRAFT, STABILITY, levelColor, type StabilityMarkLevel } from "../stability/stability";
 import { DetailsPopover } from "../popovers/DetailsPopover";
@@ -242,7 +242,7 @@ export function PeekBody({
             .filter((x) => x.fixed)
             .map((x) => (
               <Fixed key={x.id} section={x}>
-                <SectionList state={state} at={at} section={x} title={s.title} page={page} />
+                <SectionList state={state} at={at} section={x} page={page} />
               </Fixed>
             ))}
         </Box>
@@ -254,7 +254,7 @@ export function PeekBody({
             .filter((x) => !x.fixed)
             .map((x) => (
               <Fold key={x.id} section={x} open={open.includes(x.id)} onToggle={() => toggle(x.id)}>
-                <SectionList state={state} at={at} section={x} title={s.title} page={page} />
+                <SectionList state={state} at={at} section={x} page={page} />
               </Fold>
             ))}
         </Box>
@@ -322,13 +322,11 @@ function SectionList({
   state,
   at,
   section: x,
-  title,
   page,
 }: {
   state: DocqetState;
   at: PeekAt;
   section: PeekSection;
-  title: string;
   page: (tab?: string) => string;
 }) {
   const more = x.count - PEEK_ROWS;
@@ -353,10 +351,6 @@ function SectionList({
   if (x.gaps)
     return (
       <>
-        <Box sx={{ display: "flex", alignItems: "center", gap: 0.75, mb: 0.5, fontSize: 12, color: "text.secondary" }}>
-          Riskiest first
-          <RiskScore risk={x.gaps} of={title} />
-        </Box>
         <Box component="ul" sx={{ display: "flex", flexDirection: "column" }}>
           {x.gaps.items.slice(0, PEEK_ROWS).map(({ item: g, risk: r, on }) => (
             <li key={g.id}>
@@ -542,7 +536,7 @@ function rollUpCells(readiness: Readiness, of: string): PeekCell[] {
           {plainText(causeName(cause))}
         </Box>
       ) : (
-        quiet("Nothing open")
+        quiet(exposed ? "Nothing at stake" : "Nothing open")
       ),
     },
   ];

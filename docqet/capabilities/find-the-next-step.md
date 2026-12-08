@@ -59,8 +59,8 @@ doing, and when to stop, is for people to decide.
   higher up what's being looked at, the fewer and bigger the steps.
 - A part with only one step of a kind shows that step, not a roll-up of
   one.
-- A gap or decision that's the riskiest on capabilities in more than one
-  part stays a step of its own, so it isn't hidden in any one.
+- A gap or decision on capabilities in more than one part stays a step of
+  its own, so it isn't hidden in any one.
 - What a rolled-up step would add is worked out with all of it done at
   once, not added up, since steps overlap.
 - Opening a rolled-up step looks into its part, under the step: its steps
@@ -79,19 +79,19 @@ doing, and when to stop, is for people to decide.
   and pointing at its figure says readiness now and with the step taken.
 - Steps that would add less than 1% are folded away, still there for
   anyone who opens them.
-- Closing the riskiest gap on a capability is a step, lowering
-  exposure by the difference between it and the next riskiest gap or
-  decision.
-- Answering the riskiest rated open decision on a capability is an
-  step too, lowering exposure the same way. It says what's at stake
-  in the answer changing what people rely on, not something falling short,
-  and what the answer becomes, such as a new gap, would count on its own. A
-  decision with no ratings raises nothing, so it's never a step.
-- A gap or decision that isn't the riskiest on any capability raises
-  nothing yet, so it isn't listed until it is.
-- One gap or decision that's the riskiest on several capabilities, such as
-  one on a mechanism they're built on, or a decision on a feature or
-  area, is one step, counting all of them.
+- Closing a gap is a step, taking its risk out of the exposure of every
+  capability it's on.
+- Answering a rated open decision is a step too, lowering exposure the same
+  way. It says what's at stake in the answer changing what people rely on,
+  not something falling short, and what the answer becomes, such as a new
+  gap, would count on its own. A decision with no ratings raises nothing,
+  so it's never a step.
+- A gap or decision that would raise nothing isn't listed: one scored 0
+  everywhere, or a lesser one where the riskiest is already at the top of
+  its band.
+- One gap or decision on several capabilities, such as one on a mechanism
+  they're built on, or a decision on a feature or area, is one step,
+  counting all of them.
 - Each step says when it would move readiness into the next
   quarter, such as from Partial to Viable.
 - In a list of capabilities, features or areas, each shows how much the

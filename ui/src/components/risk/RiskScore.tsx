@@ -3,7 +3,7 @@ import type { Theme } from "@mui/material/styles";
 import type { SystemStyleObject } from "@mui/system";
 import {
   VERDICTS,
-  exposureText,
+  exposureScore,
   isExposed,
   riskScore,
   verdictOf,
@@ -16,7 +16,6 @@ import {
   type Verdict,
 } from "../../state";
 import { DetailsPopover } from "../popovers/DetailsPopover";
-import { RISK_BAND_COLORS, RiskRing } from "./RiskRing";
 import { RiskDetails } from "../popovers/RiskDetails";
 import { ExposureDetails } from "../popovers/ExposureDetails";
 import { GapRiskDetails } from "../popovers/GapRiskDetails";
@@ -159,9 +158,9 @@ export const riskOnScoreSx = (verdict: Verdict): SystemStyleObject<Theme> => ({
  * shows its own score, with its verdict when `verdict` is set. Its popover
  * shows the spread with counts and names the riskiest few. Given what
  * they're on `exposure`, as for a feature, area or persona, it shows their
- * exposure instead, as a ring filling up to its percentage in the color
- * of its band, drawn and sized as maturity is, whose popover names the band and shows the spread and how
- * it's worked out. Inside
+ * exposure instead, aggregated risk, as a risk is shown: bars rising to its
+ * band and its score, in the band's color, whose popover names the band and
+ * shows the spread and how it's worked out. Inside
  * something clickable, `inButton` opens it on hover only.
  */
 export function RiskScore<T extends Gap>({
@@ -172,7 +171,6 @@ export function RiskScore<T extends Gap>({
   wide = false,
   exposure,
   decisions = NO_DECISIONS,
-  size = 24,
 }: {
   risk: RiskAcross<T>;
   /* What they're in, for the popover: "Risk in Scheduling". */
@@ -185,29 +183,20 @@ export function RiskScore<T extends Gap>({
   exposure?: Exposure;
   /* How the open decisions on them spread, for the exposure's popover. */
   decisions?: DecisionSpread;
-  /* The exposure ring's diameter: 24, as maturity's on a card, by default. */
-  size?: number;
 }) {
   if (exposure && isExposed(exposure, risk, decisions)) {
-    const text = exposureText(exposure.percent!);
+    const band = exposure.band!.id;
     return (
       <DetailsPopover hoverOnly={inButton} title={<ExposureDetails risk={risk} decisions={decisions} exposure={exposure} of={of} />}>
         <Box
           component="span"
           role="img"
-          aria-label={`Exposure ${text}, ${exposure.band!.name.toLowerCase()}`}
+          aria-label={`Exposure ${exposureScore(exposure.score!)}, ${VERDICT_NAMES[band].name.toLowerCase()}`}
           tabIndex={inButton ? undefined : 0}
-          sx={{
-            flex: "none",
-            display: "inline-flex",
-            alignItems: "center",
-            verticalAlign: "middle",
-            borderRadius: 999,
-            cursor: "help",
-            "&[tabindex]:focus-visible": { outline: "2px solid currentColor", outlineOffset: 2 },
-          }}
+          sx={riskScoreSx(band, true)}
         >
-          <RiskRing percent={exposure.percent!} size={size} band={exposure.band!.id} />
+          <RiskBars verdict={band} size="small" />
+          <span>{exposureScore(exposure.score!)}</span>
         </Box>
       </DetailsPopover>
     );
@@ -248,18 +237,18 @@ export function RiskScore<T extends Gap>({
 }
 
 /*
- * The exposure of some capabilities, as the map shows it: its ring, from every
- * gap on them, their own and those of what they're built on, and every rated
- * decision on them, each scored on them, whose popover has the spreads.
- * Nothing when there are no gaps or rated decisions, or none of them is
- * started, since drafts aren't exposed to anything. `named` adds the band's
- * name after it, in its color, as maturity's band follows its ring. Its
- * figures are the server's: `exposure` and `risk` when given, as a doc's, or
- * else a lone capability's own.
+ * The exposure of some capabilities, aggregated risk, shown as a risk is:
+ * bars rising to its band, a verdict, and its score, from every gap on them,
+ * their own and those of what they're built on, and every rated decision on
+ * them, each scored on them, whose popover has the spreads. Nothing when
+ * there are no gaps or rated decisions, or none of them is started, since
+ * drafts aren't exposed to anything. `named` adds the band's name after it,
+ * in its color, as maturity's band follows its ring. Its figures are the
+ * server's: `exposure` and `risk` when given, as a doc's, or else a lone
+ * capability's own.
  */
 export function ExposureMark({
   of,
-  size = 22,
   inButton = false,
   named = false,
   exposure,
@@ -267,7 +256,6 @@ export function ExposureMark({
   decisions,
 }: {
   of: string;
-  size?: number;
   inButton?: boolean;
   named?: boolean;
   /* Some capabilities' exposure, the risk across their gaps, and how their open decisions spread, as the server works them out. */
@@ -276,16 +264,23 @@ export function ExposureMark({
   decisions: DecisionSpread;
 }) {
   if (!isExposed(exposure, risk, decisions) || !exposure.band) return null;
-  const ring = <RiskScore risk={risk} exposure={exposure} decisions={decisions} of={of} size={size} inButton={inButton} />;
-  if (!named) return ring;
+  const mark = <RiskScore risk={risk} exposure={exposure} decisions={decisions} of={of} inButton={inButton} />;
+  if (!named) return mark;
   return (
     /* exposure-named: a hook for a header's stat, which lays it out as maturity's and readiness's. */
     <Box
       component="span"
       className="exposure-named"
-      sx={{ display: "inline-flex", alignItems: "center", gap: 1, fontSize: 13.5, color: RISK_BAND_COLORS[exposure.band.id] }}
+      sx={{
+        display: "inline-flex",
+        alignItems: "center",
+        gap: 1,
+        fontSize: 13.5,
+        color: VERDICT_COLORS[exposure.band.id],
+        "& [role=img]": { fontSize: "inherit" },
+      }}
     >
-      {ring}
+      {mark}
       <strong>{exposure.band.name}</strong>
     </Box>
   );

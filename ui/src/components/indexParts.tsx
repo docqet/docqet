@@ -302,7 +302,7 @@ export function ExposureStat({
       value={atRisk ? <ExposureMark exposure={exposure} risk={risk} decisions={decisions} of={of} named /> : "None"}
       tone={atRisk ? undefined : "ok"}
       note={
-        exposure.percent === null
+        exposure.score === null
           ? "Nothing started yet"
           : atRisk
             ? `Across ${exposure.capabilities === 1 ? "1 capability" : `${exposure.capabilities} capabilities`}`

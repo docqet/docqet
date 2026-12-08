@@ -3,9 +3,9 @@ docqet: concept
 id: risk
 name: Risk
 description: >-
-  What's at stake in leaving a [gap](gap.md), or a rated
-  [open decision](open-decision.md), open: a score from 0 to 100, with a
-  verdict on whether that's acceptable.
+  How much one [gap](gap.md), or a rated
+  [open decision](open-decision.md), could cost the people relying on it: a
+  score from 0 to 100, with a verdict on whether it's OK to leave open.
 confused-with:
   - concept: "concept:exposure"
     summary: >-
@@ -155,8 +155,8 @@ rely on spreads further than one on a single capability.
 
 What the gaps still open on some capabilities put at stake, as in a
 feature, an area, a project, an initiative or what serves a persona, is
-their [exposure](exposure.md): a percentage of the most they could be exposed
-to, from the riskiest gap on each, with a band that says what it means.
+their [exposure](exposure.md): on the same scale as risk, led by the
+riskiest gap or rated decision on each, with the same verdicts as its bands.
 
 ## Rating a gap
 
@@ -246,7 +246,7 @@ the ledger's risk too, and the ledger's gap comes first, since it spreads
 further: `42 on 2 · 14 on 1 · 4 on 1 · 0 on 1`, to city tax's `42 on 1`.
 
 Together, the gaps on Reservations' capabilities give it an exposure of
-78%, `high`: [exposure](exposure.md#example) shows how.
+65, `tolerable`: [exposure](exposure.md#example) shows how.
 
 ## How it's written
 

@@ -1045,7 +1045,7 @@ export const ratedDecisions = (d: DecisionSpread) => VERDICTS.reduce((n, v) => n
  * a rated decision on them. Unrated decisions never count.
  */
 export const isExposed = (exposure: Exposure, gaps: RiskAcross<unknown>, decisions: DecisionSpread) =>
-  exposure.percent !== null && exposure.band !== null && (gaps.items.length > 0 || ratedDecisions(decisions) > 0);
+  exposure.score !== null && exposure.band !== null && (gaps.items.length > 0 || ratedDecisions(decisions) > 0);
 
 /* How many it's worked out from: the started ones. */
 export const startedOf = (r: Readiness) => r.started;
@@ -1084,21 +1084,26 @@ export type RiskAcross<T> = {
 };
 
 /*
- * Exposure's quarters, its bands: how much the gaps and rated decisions
- * still open on some capabilities put at stake together, as the server works
- * it out, at least moderate while any of them is unacceptable on one. It isn't their
+ * Exposure's bands, from the lowest: the verdicts, on the same scale as a
+ * gap's risk, so one capability with one gap open is in that gap's verdict.
+ * Exposure is aggregated risk: how much the gaps and rated decisions still
+ * open on some capabilities put at stake together, a score like risk's, as
+ * the server works it out, its band from its score alone. It isn't their
  * stability: that's declared, and says how much people can depend on them.
  */
 export const RISK_BANDS = [
-  { id: "low", from: 0, name: "Low", says: "Little is at stake in what's open on it." },
-  { id: "minor", from: 25, name: "Minor", says: "What's open on it could cost people a little, or seldom." },
-  { id: "moderate", from: 50, name: "Moderate", says: "Some of what's open on it could cost people if it bites or changes." },
-  { id: "high", from: 75, name: "High", says: "What's open on it is likely to cost people, or to cost them a lot." },
-] as const;
+  { id: "acceptable", from: 0, name: "Acceptable", says: "Little is at stake in what's open on it: fine to leave open." },
+  { id: "tolerable", from: 33, name: "Tolerable", says: "What's open on it is OK to leave for now, but worth closing." },
+  { id: "unacceptable", from: 67, name: "Unacceptable", says: "What's open on it isn't OK to leave open at the levels it's at." },
+] as const satisfies readonly { id: Verdict; from: number; name: string; says: string }[];
 export type RiskBand = (typeof RISK_BANDS)[number];
 
+/* The band a score falls in, from its rounded value, as the server bands an exposure. */
+export const riskBandOf = (score: number): RiskBand => [...RISK_BANDS].reverse().find((b) => Math.round(score) >= b.from) ?? RISK_BANDS[0];
+
 export type Exposure = {
-  percent: number | null;
+  /* Unrounded, 0 to 100, on risk's scale; null with nothing started. */
+  score: number | null;
   capabilities: number;
   band: RiskBand | null;
   unacceptable: boolean;
@@ -1107,26 +1112,30 @@ export type Exposure = {
 };
 
 /*
- * What one started capability is exposed to, as the server works it out: its
- * riskiest gap or rated decision, the other null; its raw score there; the
- * most the capability could be exposed to, and so its share of that,
- * `percent`; its weight in risk, which says how much it counts among others;
- * and whether another gap or decision on it scores the same, so closing or
- * answering this one alone wouldn't lower it.
+ * What one started capability is exposed to, as the server works it out:
+ * every gap and rated decision open on it, riskiest first; its exposure,
+ * `score`, led by the riskiest, whose verdict is its band, with the others
+ * filling that band toward its top; and its weight in risk, which says how
+ * much it counts among others.
  */
 export type ExposedTo = {
   capability: Capability;
+  open: OpenOn[];
+  score: number;
+  weight: number;
+};
+
+/* One gap or rated decision open on a capability, the other null, with its raw score and its score there. */
+export type OpenOn = {
   gap: Gap | null;
   decision: Decision | null;
   raw: number;
-  most: number;
-  percent: number;
-  weight: number;
-  tied: boolean;
+  score: number;
 };
 
-/* An exposure as written: whole percents, and "<1%" for a little that rounds to none. */
-export const exposureText = (percent: number) => (percent > 0 && percent < 0.5 ? "<1%" : `${Math.round(percent)}%`);
+
+/* An exposure's score as written: a whole number, as a risk's is. */
+export const exposureScore = (score: number) => Math.round(score);
 
 /* A risk score as written. */
 export const riskScore = (score: number) => String(score);

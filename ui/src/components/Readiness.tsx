@@ -39,8 +39,8 @@ const markSx: SystemStyleObject<Theme> = {
 };
 
 /*
- * How ready something is, beside its name or in a row, as maturity and
- * exposure are: its pie, with the percentage beside it, then its band, "75%
+ * How ready something is, beside its name or in a row, as maturity is: its
+ * pie, with the percentage beside it, then its band, "75%
  * Ready"; `bare`, as on a persona's card on the map, just the pie and the
  * percentage. `size` is the pie's diameter, 22 by default, as theirs is
  * beside a name. Its popover (hover, focus, or tap) breaks it down. With

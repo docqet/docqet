@@ -66,7 +66,7 @@ function line(state: DocqetState, c: Capability) {
         <DuplicateHint messages={duplicates} />
         <ReadinessMarks readiness={c.readiness} of={c.name} size={ROW_RING} />
         <span className="shows-risk">
-          <RiskScore risk={risk} exposure={exposure} decisions={c.readiness.decisions} of={c.name} size={ROW_RING} inButton />
+          <RiskScore risk={risk} exposure={exposure} decisions={c.readiness.decisions} of={c.name} inButton />
         </span>
       </>
     ),
@@ -571,7 +571,7 @@ function AreaMarks({
   if (!risk || !decisions || !exposure || !isExposed(exposure, risk, decisions)) return null;
   return (
     <span className="shows-risk">
-      <RiskScore risk={risk} exposure={exposure} decisions={decisions} of={of} size={24} inButton />
+      <RiskScore risk={risk} exposure={exposure} decisions={decisions} of={of} inButton />
     </span>
   );
 }

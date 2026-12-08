@@ -226,10 +226,13 @@ components:
 
     Exposure:
       type: object
-      description: What the gaps and rated decisions open on some capabilities put at stake together.
-      required: [percent, capabilities, band, unacceptable, exposedTo]
+      description: >-
+        Aggregated risk: what the gaps and rated decisions open on some
+        capabilities put at stake together, a score on the same scale as a
+        gap's risk, with the same verdicts.
+      required: [score, capabilities, band, unacceptable, exposedTo]
       properties:
-        percent:
+        score:
           type: number
           nullable: true
           description: Unrounded, 0 to 100, and null with nothing started.
@@ -241,12 +244,14 @@ components:
         band:
           type: string
           nullable: true
-          enum: [low, minor, moderate, high, null]
-          description: Null with nothing started.
-          example: minor
+          enum: [acceptable, tolerable, unacceptable, null]
+          description: >-
+            The verdict its rounded score falls in, so it always agrees with
+            the score. Null with nothing started.
+          example: tolerable
         unacceptable:
           type: boolean
-          description: Whether any gap is unacceptable on one of them.
+          description: Whether any gap or decision is unacceptable on one of them, to point out. It never changes the band.
         exposedTo:
           type: array
           description: What each started capability is exposed to, those adding most to the exposure first. One with nothing open on it isn't listed.
@@ -256,21 +261,43 @@ components:
     ExposedTo:
       type: object
       description: >-
-        What one started capability is exposed to: its riskiest gap or rated
-        decision, the other null, its raw score there, the most the
-        capability could be exposed to, and its share of that.
-      required: [capability, gap, decision, raw, most, percent, weight, tied]
+        What one started capability is exposed to: every gap and rated
+        decision open on it, riskiest first, and its exposure, led by the
+        riskiest, with the others filling its verdict's band.
+      required: [capability, open, score, weight]
       properties:
         capability:
           type: string
           example: room-booking
+        open:
+          type: array
+          description: Every gap and rated decision open on it, riskiest first.
+          items:
+            $ref: "#/components/schemas/OpenOn"
+        score:
+          type: number
+          description: >-
+            The capability's exposure, 0 to 100, from unrounded scores: the
+            riskiest's score, plus what's left of its verdict's band times 1 −
+            Π(1 − score ÷ 100) over the others.
+          example: 84.2
+        weight:
+          type: number
+          description: The capability's weight in risk, which says how much it counts among others.
+          example: 4
+
+    OpenOn:
+      type: object
+      description: One gap or rated decision open on a capability, the other null, with its raw score and its score there.
+      required: [gap, decision, raw, score]
+      properties:
         gap:
           type: string
           nullable: true
-          description: The riskiest gap's ID, or null when it's a decision.
+          description: The gap's ID, or null when it's a decision.
           example: calendar-needs-a-mouse
         decision:
-          description: The riskiest rated decision, or null when it's a gap.
+          description: The rated decision, or null when it's a gap.
           type: object
           nullable: true
           allOf:
@@ -279,21 +306,10 @@ components:
           type: number
           description: Its raw score on the capability.
           example: 15
-        most:
-          type: number
-          description: The most the capability could be exposed to, at its level.
-          example: 20
-        percent:
-          type: number
-          description: The capability's exposure, raw ÷ most, unrounded, 0 to 100.
-          example: 75
-        weight:
-          type: number
-          description: The capability's weight in risk, which says how much it counts among others.
-          example: 4
-        tied:
-          type: boolean
-          description: Whether another gap or decision on it scores the same, so closing or answering this one alone wouldn't lower it.
+        score:
+          type: integer
+          description: Its score on the capability, 0 to 100.
+          example: 70
 
     ScoredGap:
       type: object

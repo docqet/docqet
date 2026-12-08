@@ -1,9 +1,20 @@
 import Box from "@mui/material/Box";
 import { KindIcon } from "../indexParts";
-import { VERDICTS, exposureText, type DecisionSpread, type Gap, type RiskAcross, type Exposure } from "../../state";
-import { DetailsCard, DetailsEyebrow, DetailsHead, DetailsWorkings } from "./DetailsPopover";
-import { RISK_BAND_COLORS, RiskRing } from "../risk/RiskRing";
-import { VerdictSpread } from "../risk/RiskScore";
+import {
+  VERDICTS,
+  exposureScore,
+  type DecisionSpread,
+  type Gap,
+  type RiskAcross,
+  type Exposure,
+} from "../../state";
+import {
+  DetailsCard,
+  DetailsEyebrow,
+  DetailsHead,
+  DetailsWorkings,
+} from "./DetailsPopover";
+import { RiskBars, VERDICT_COLORS, VerdictSpread } from "../risk/RiskScore";
 import { plural } from "../names";
 
 /*
@@ -26,48 +37,97 @@ export function ExposureDetails<T extends Gap>({
 }) {
   const band = exposure.band!;
   const n = exposure.capabilities;
-  const open = VERDICTS.reduce((count, v) => count + decisions.counts[v], decisions.unrated);
+  const open = VERDICTS.reduce(
+    (count, v) => count + decisions.counts[v],
+    decisions.unrated,
+  );
   return (
     <DetailsCard card width={320}>
       <DetailsEyebrow>Exposure of {of}</DetailsEyebrow>
-      <Box sx={{ mt: 1.25, display: "flex", alignItems: "center", gap: 1.5 }}>
-        <RiskRing percent={exposure.percent!} size={56} band={band.id} />
-        <div>
-          <Box sx={{ fontSize: "1.12em", fontWeight: 700, color: RISK_BAND_COLORS[band.id] }}>{band.name}</Box>
-          <Box sx={{ color: "text.secondary", fontVariantNumeric: "tabular-nums" }}>{exposureText(exposure.percent!)} of the most it could be exposed to</Box>
-        </div>
+      <Box
+        sx={{
+          display: "flex",
+          alignItems: "baseline",
+          justifyContent: "space-between",
+          gap: 1,
+          mt: 1,
+          mb: 1,
+          fontSize: "1.05em",
+          fontWeight: 700,
+        }}
+      >
+        <Box component="span" sx={{ color: VERDICT_COLORS[band.id] }}>
+          {band.name}
+        </Box>
+        <Box
+          component="span"
+          sx={{
+            fontWeight: 500,
+            color: "text.secondary",
+            fontVariantNumeric: "tabular-nums",
+          }}
+        >
+          {exposureScore(exposure.score!)} of 100
+        </Box>
       </Box>
+      <RiskBars verdict={band.id} size="wide" />
       <Box sx={{ mt: 1.25 }}>{band.says}</Box>
       {exposure.unacceptable ? (
         <Box sx={{ mt: 1 }}>
-          {risk.counts.unacceptable + decisions.counts.unacceptable === 1 ? "Something open here is" : "Some of what's open here is"} unacceptable, so
-          it&rsquo;s at least moderate, whatever the share.
+          {risk.counts.unacceptable + decisions.counts.unacceptable === 1
+            ? "One gap or decision here is"
+            : "Some gaps or decisions here are"}{" "}
+          unacceptable on their own, though averaged across its capabilities
+          they&rsquo;re a smaller share.
         </Box>
       ) : null}
       {risk.items.length ? (
         <>
-          <DetailsHead icon={<KindIcon kind="gap" size={13} />}>{plural(risk.items.length, "gap", "gaps")} by risk</DetailsHead>
+          <DetailsHead icon={<KindIcon kind="gap" size={13} />}>
+            {plural(risk.items.length, "gap", "gaps")} by risk
+          </DetailsHead>
           <VerdictSpread risk={risk} />
         </>
       ) : null}
       {open ? (
         <>
-          <DetailsHead icon={<KindIcon kind="decision" size={13} />}>{plural(open, "open decision", "open decisions")} by risk</DetailsHead>
+          <DetailsHead icon={<KindIcon kind="decision" size={13} />}>
+            {plural(open, "open decision", "open decisions")} by risk
+          </DetailsHead>
           <VerdictSpread risk={decisions} unrated={decisions.unrated} />
         </>
       ) : null}
-      <Box sx={{ mt: 1.25, color: "text.secondary", fontSize: "0.92em" }}>
-        Exposure is to risk what maturity is to stability: one figure for the whole. It isn&rsquo;t stability. Each capability&rsquo;s level is declared, and
-        says how much people can depend on it; this is what the gaps and decisions still open against those levels put at stake.
+      <Box
+        sx={{
+          mt: 1.25,
+          display: "grid",
+          gap: 0.75,
+          color: "text.secondary",
+          fontSize: "0.92em",
+        }}
+      >
+        <div>
+          Exposure is how much the known problems here could cost the people
+          relying on it. It&rsquo;s risk for the whole thing, with the same
+          0&ndash;100 score and the same verdicts as a gap&rsquo;s risk.
+        </div>
+        <div>
+          It isn&rsquo;t stability. Stability says how much people can depend on
+          each capability, as its team declares it. Exposure says what the gaps
+          and open questions could cost them.
+        </div>
       </Box>
       <DetailsWorkings>
         <div>
-          Each capability is exposed to its riskiest gap&rsquo;s or rated decision&rsquo;s share of the most it could be: a certain, damaging gap reaching
-          everyone that breaks a claim its level makes. Decisions that aren&rsquo;t rated don&rsquo;t count.
+          Each capability starts from its worst gap or rated decision. Its other
+          gaps can raise the score but never push it into a worse verdict, so a
+          capability whose gaps are all acceptable stays acceptable. Decisions
+          that aren&rsquo;t rated don&rsquo;t count.
         </div>
         <div>
-          Its {n} {n === 1 ? "capability" : "capabilities"} then count by their level, GA most, as in maturity. Drafts don&rsquo;t count. Each quarter is a
-          band: low, minor, moderate and high.
+          {n === 1
+            ? "With one capability, that's its exposure."
+            : `Its ${n} capabilities are then averaged, with GA counting most and drafts not at all.`}
         </div>
       </DetailsWorkings>
     </DetailsCard>

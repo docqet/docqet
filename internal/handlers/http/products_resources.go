@@ -54,18 +54,23 @@ func newMaturityResource(m *derive.Maturity) *MaturityResource {
 }
 
 func newExposureResource(p *combine.Product, e derive.Exposure) ExposureResource {
-	r := ExposureResource{Percent: e.Percent, Capabilities: e.Capabilities, Unacceptable: e.Unacceptable, ExposedTo: make([]ExposedToResource, len(e.ExposedTo))}
+	r := ExposureResource{Score: e.Score, Capabilities: e.Capabilities, Unacceptable: e.Unacceptable, ExposedTo: make([]ExposedToResource, len(e.ExposedTo))}
 	if e.Band != nil {
-		r.Band = &e.Band.ID
+		band := string(*e.Band)
+		r.Band = &band
 	}
 	for i, x := range e.ExposedTo {
-		to := ExposedToResource{Capability: x.Capability.ID, Raw: x.Raw, Most: x.Most, Percent: x.Percent(), Weight: x.Weight, Tied: x.Tied}
-		if x.Gap != nil {
-			to.Gap = &x.Gap.ID
-		}
-		if x.Decision != nil {
-			d := newDecisionResource(p, x.Decision)
-			to.Decision = &d
+		to := ExposedToResource{Capability: x.Capability.ID, Open: make([]OpenOnResource, len(x.Open)), Score: x.Score, Weight: x.Weight}
+		for j, o := range x.Open {
+			open := OpenOnResource{Raw: o.Raw, Score: o.Score}
+			if o.Gap != nil {
+				open.Gap = &o.Gap.ID
+			}
+			if o.Decision != nil {
+				d := newDecisionResource(p, o.Decision)
+				open.Decision = &d
+			}
+			to.Open[j] = open
 		}
 		r.ExposedTo[i] = to
 	}

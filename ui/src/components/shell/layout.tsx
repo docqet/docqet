@@ -110,7 +110,7 @@ export function PageHeader({
               >
                 {title}
               </Box>
-              {marks ? <Box sx={{ display: "flex", alignItems: "center", gap: 1.25 }}>{marks}</Box> : null}
+              {marks ? <Box sx={{ display: "flex", alignItems: "center", gap: 1.25, minWidth: 0, maxWidth: "100%" }}>{marks}</Box> : null}
             </Box>
           </Box>
           {lede ? (
@@ -158,7 +158,7 @@ export function KindMark({ term, label, children }: { term: TermId; label: strin
 /* A note beside a doc's name, saying which of its kind it is, such as "Product gap", or a persona's title and role. */
 export function KindNote({ children }: { children: ReactNode }) {
   return (
-    <Box component="span" sx={{ fontSize: 13, fontWeight: 600, color: "text.secondary" }}>
+    <Box component="span" sx={{ minWidth: 0, maxWidth: "100%", fontSize: 13, fontWeight: 600, color: "text.secondary" }}>
       {children}
     </Box>
   );
@@ -201,9 +201,9 @@ export function Stat({
           color: tone === "warn" ? "warning.main" : tone === "ok" ? "success.main" : undefined,
           /*
            * Maturity, exposure and readiness as the figure, all laid out
-           * alike: the ring or pie with its percentage beside it, then the
-           * band's name, in its color, at one calm size rather than the
-           * tile's big number.
+           * alike: the ring, pie or risk's bars with its figure beside it,
+           * then the band's name, in its color, at one calm size rather than
+           * the tile's big number.
            */
           "& > :is(.explore-level, .stat-maturity, .exposure-named, .readiness)": {
             display: "inline-flex",

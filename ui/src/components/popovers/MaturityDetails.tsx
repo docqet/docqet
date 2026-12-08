@@ -70,7 +70,7 @@ function basis(subject: MaturitySubject, count: number) {
 
 /*
  * How mature a Feature or a project is, for the client looking at it, laid
- * out as exposure's popover is: its ring and band, what that band means,
+ * out as readiness's popover is: its ring and band, what that band means,
  * how what it's worked out from spreads across the levels (or bands), and
  * what maturity is. It's the content of MaturityRing's popover. Maturity is
  * always drawn as the ring, here too, never as a bar.
@@ -108,8 +108,8 @@ export function MaturityDetails({ progress, subject, count, spread, card = true 
         </>
       ) : null}
       <Box sx={{ mt: 1.25, color: "text.secondary", fontSize: "0.92em" }}>
-        Maturity is how far along the work on {subjectPhrase(subject)} is, for planning: how close the work under way is to being stable and supported. Whether
-        people can use it is its readiness.
+        Maturity is how far along the work on {subjectPhrase(subject)} is: its capabilities&rsquo; stability, taken together. Whether to rely on it is its
+        readiness.
       </Box>
       <DetailsWorkings>
         {capabilities ? (

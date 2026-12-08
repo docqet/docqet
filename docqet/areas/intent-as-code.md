@@ -226,7 +226,7 @@ flowchart TB
   gap -. "impact, likelihood, reach" .-> risk
   level -. "weight and claim factor" .-> risk
   level -. "of capabilities" .-> maturity
-  risk -. "riskiest on each capability" .-> exposure
+  risk -. "led by the riskiest on each capability" .-> exposure
   level -. "weight" .-> exposure
   maturity -. "less exposure" .-> readiness
   exposure -.-> readiness

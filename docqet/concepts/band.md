@@ -37,8 +37,9 @@ capabilities are all at one level lands in that level's band. A feature with
 every capability at Alpha is 35%, Emerging, and never shows as more mature
 than it is.
 
-[Readiness](readiness.md) and [exposure](exposure.md) fall in quarters of
-their own, with names of their own, so neither is mistaken for maturity.
+[Readiness](readiness.md) falls in quarters of its own, and
+[exposure](exposure.md) in the verdicts of [risk](risk.md), each with names
+of their own, so neither is mistaken for maturity.
 
 ## How it's written
 

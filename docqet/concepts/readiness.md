@@ -3,8 +3,9 @@ docqet: concept
 id: readiness
 name: Readiness
 description: >-
-  Our view of how ready the software is to serve people in production, based
-  on the engineering judgement written down beside it.
+  Whether people can rely on the software today: how far along it is, less
+  what the known problems could cost them. It's our recommendation, from the
+  engineering judgement written down beside it.
 confused-with:
   - concept: "concept:maturity"
     summary: >-
@@ -26,10 +27,10 @@ Readiness is the [maturity](maturity.md) of some capabilities less their
 decisions still open on it put at stake.
 
 ```text
-readiness = maturity × (1 − exposure)
+readiness = maturity × (1 − exposure ÷ 100)
 ```
 
-A feature 60% mature with 20% exposure is 48% ready. Both are worked out from
+A feature 60% mature with an exposure of 20 is 48% ready. Both are worked out from
 the same capabilities, each counted once, at its level, with the same
 weights and drafts left out,
 so readiness can be read from the two numbers shown beside it.
@@ -40,8 +41,8 @@ project's own [maturity](maturity.md), which weighs features by their
 bands. The two can differ: Hotel Bookings is 60% mature, but its readiness
 counts its capabilities' 52%.
 
-Every gap lowers it, and so does every rated open decision, through the
-riskiest gap or decision on each capability. Impact, likelihood, reach,
+Gaps and rated open decisions lower it through each capability's exposure,
+the riskiest on each most. Impact, likelihood, reach,
 stability and broken claims all come in through exposure, so a tolerable
 gap or decision lowers readiness a little, and an unacceptable one a lot. A
 gap lowers it because something falls short; a decision because its answer
@@ -92,9 +93,9 @@ that could be done:
   the new level makes.
 - **Promoting several**: every capability in a feature or an area, where
   that's more than one, each to its own next level, the same way.
-- **Closing** the riskiest gap on a capability, which lowers its exposure
-  to the next riskiest gap or decision on it.
-- **Answering** the riskiest rated decision on a capability, the same way.
+- **Closing** a gap, which takes its risk out of the exposure of every
+  capability it's on.
+- **Answering** a rated decision, the same way.
 - **Closing or answering several**: every gap, or every decision, that's a
   step in a feature or an area, where that's more than one, all at once.
 
@@ -104,8 +105,7 @@ one level below what they're of: a product's or project's areas; an
 area's, persona's or initiative's features; a feature's capabilities; and
 a capability's own steps. A part's steps of one kind are one step, all of
 them done at once, and a part with one of a kind shows that one. A gap or
-decision that's the riskiest on capabilities in more than one part stays a
-step of its own.
+decision on capabilities in more than one part stays a step of its own.
 
 Three features of ten capabilities each, all at Prototype with no gaps, are
 15% ready. Promoting any one capability adds about 1%:
@@ -126,10 +126,10 @@ added up, since steps overlap. Opening one looks into its part: its steps
 one level down, each still adding what it adds to what was being looked
 at, and so on down to the single steps.
 
-Only what would raise it is listed. A gap or decision that isn't the
-riskiest on any capability raises nothing yet, so it isn't one until it is,
-and a decision with no ratings never is. One that's the riskiest on several
-capabilities is one step, counting all of them.
+Only what would raise it is listed. A gap or decision scored 0 everywhere
+raises nothing, so it isn't one, nor is a lesser one where the riskiest is
+already at the top of its band, and a decision with no ratings never is.
+One on several capabilities is one step, counting all of them.
 
 There's no finish line. Software that keeps growing is never done, and an
 step says what could be done, not what has to be: whether it's
@@ -162,47 +162,45 @@ status at Prototype, so what serves them is 59% mature:
 (60 × 4 + 60 × 4 + 35 × 3 + 100 × 6 + 15 × 2 + 15 × 2) ÷ 21 = 1245 ÷ 21 ≈ 59%
 ```
 
-Each capability is exposed to its riskiest gap's share of the most it could
-be exposed to. Breaking a claim adds nothing at Prototype, so the
-deployment's gap is the same share on the two there as on check-out at GA,
-where it does:
+Each capability's exposure is led by its riskiest gap, with the rest filling
+its verdict's band. Deployment's migrations going only forward, damaging but
+possible, is on all six, and scores more the higher the level, most on
+check-out at GA, where it breaks GA's claim of recovery:
 
 ```text
-room booking    75%  calendar needs a mouse, blocking, breaks Beta's claim
-cancellations  100%  late cancellations refunded in full, damaging, breaks a rule
-check-in        40%  deployment's migrations go only forward, damaging, possible
-check-out       50%  the same, which breaks GA's claim of recovery
-group bookings  50%  the same
-room status     50%  the same
+room booking    84  calendar needs a mouse, blocking, breaks Beta's claim, 70; migrations, 48
+cancellations   66  late cancellations refunded in full, damaging, breaks a rule, 66; migrations, 38
+check-in        48  migrations
+check-out       76  migrations, which breaks GA's claim of recovery
+group bookings  24  migrations
+room status     24  migrations
 
-exposure        (75 × 4 + 40 × 4 + 100 × 3 + 50 × 6 + 50 × 2 + 50 × 2) ÷ 21 = 60%
-readiness       59% × (1 − 60%) ≈ 24%
+exposure        (84 × 4 + 66 × 3 + 48 × 4 + 76 × 6 + 24 × 2 + 24 × 2) ÷ 21 ≈ 61
+readiness       59% × (1 − 61 ÷ 100) ≈ 23%
 ```
 
-That's Unready, just short of Partial. Its steps one at a time,
-most first, are:
+That's Unready. Its steps one at a time, most first, are:
 
 ```text
- +14%  close deployment's migrations-only-go-forward   exposure 60% → 36%, on 4, makes it Partial
-  +5%  close late-cancellations-refunded-in-full       exposure 60% → 52%, makes it Partial
-  +4%  close calendar-needs-a-mouse                    exposure 60% → 53%, makes it Partial
-  +4%  check-in reaching GA                            maturity 59% → 70%, exposure 61%, makes it Partial
-  +3%  room booking reaching GA                        maturity 59% → 70%, exposure 61%, makes it Partial
-  +1%  group bookings reaching Alpha                   maturity 59% → 60%
-  +1%  room status reaching Alpha                      maturity 59% → 60%
- +<1%  cancellations reaching Beta                     maturity 59% → 63%, exposure 62%
+ +23%  close deployment's migrations-only-go-forward   exposure 61 → 23, on 6, makes it Partial
+  +4%  close calendar-needs-a-mouse                    exposure 61 → 54, makes it Partial
+  +2%  close late-cancellations-refunded-in-full       exposure 61 → 57, makes it Partial
+ +<1%  room booking reaching GA                        maturity 59% → 70%, exposure 66
+ +<1%  group bookings reaching Alpha                   maturity 59% → 60%, exposure 61
+ +<1%  room status reaching Alpha                      maturity 59% → 60%, exposure 61
 ```
 
-Closing deployment's gap counts on four capabilities, since it's the
-riskiest on each. Reaching GA raises exposure a little as well as maturity,
-since deployment's gap breaks GA's claim of recovery. Closing deployment's
-gap and the calendar's together would leave 26% exposure, mostly from late
-cancellations, and make it 44%, Partial.
+Closing deployment's gap counts on all six capabilities. Reaching GA raises
+exposure as well as maturity, since deployment's gap breaks GA's claim of
+recovery: for check-in, and for cancellations reaching Beta, it raises
+exposure more than maturity, so neither is a step. Closing deployment's gap
+and the calendar's together would leave an exposure of 9, from late
+cancellations, and make it 54%, Viable.
 
 Across Hotel, the manager, whom Hotel Bookings declares, has eight
 capabilities from both projects, from cancellations and city tax at Alpha to
-night audit, extra charges and check-out at GA: 76% mature, with 36%
-exposure, so 48%, Partial. Hotel Billing's night auditor has only night
+night audit, extra charges and check-out at GA: 76% mature, less what's open
+on them across both projects. Hotel Billing's night auditor has only night
 audit, at GA, with no gaps, so they're 100%, Ready.
 
 ## How it's written

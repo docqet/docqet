@@ -5,7 +5,7 @@ import type { SxProps, Theme } from "@mui/material/styles";
 const FIGURE_INSIDE_FROM = 40;
 
 /*
- * The one ring maturity and exposure are both drawn as: four quarter
+ * The ring maturity is drawn as: four quarter
  * arcs, clockwise from the top, each filled as far as `percent` reaches into
  * it, in the current color (set it with `sx`), over the divider color, with
  * `figure` in the middle, or beside a small ring. Each quarter is a band of

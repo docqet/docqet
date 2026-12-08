@@ -123,7 +123,7 @@ export function StabilityDetails({ level, feature, statement = true, card = true
           color: "text.secondary",
         }}
       >
-        Stability is how much something will still change, and how far you can rely on it today. It starts at Draft, a placeholder for an idea, and moves up
+        Stability is how much people can count on a capability today, as its team declares it. It starts at Draft, an idea with no work started, and moves up
         from Prototype through Alpha and Beta to General Availability as it&rsquo;s proven in real use.
       </Box>
     </DetailsCard>

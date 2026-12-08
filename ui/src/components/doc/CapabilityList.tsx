@@ -110,7 +110,7 @@ export const exposureOrder: ListOrder<Capability, ListGroup<Capability>> = {
       ...[...RISK_BANDS].reverse().map((band) => ({
         key: band.id,
         head: band.name,
-        rows: rows.filter((c) => exposed(c) && c.exposure.band?.id === band.id).sort((a, b) => (b.exposure.percent ?? 0) - (a.exposure.percent ?? 0)),
+        rows: rows.filter((c) => exposed(c) && c.exposure.band?.id === band.id).sort((a, b) => (b.exposure.score ?? 0) - (a.exposure.score ?? 0)),
       })),
       { key: "none", head: "Not exposed", rows: rows.filter((c) => !exposed(c) && c.stability).sort(byName) },
       { key: "draft", head: "Draft", rows: rows.filter((c) => !c.stability).sort(byName) },

@@ -79,8 +79,8 @@ on the one before it.
    declares, the level of each capability it shows on, and whether it breaks
    a claim made there.
 2. **[Exposure](../capabilities/roll-up-exposure.md)**: what the gaps and rated
-   decisions on some capabilities put at stake together, from the riskiest
-   on each, as a share of the most their levels allow.
+   decisions on some capabilities put at stake together, led by the
+   riskiest on each, on the same scale as risk and with its verdicts.
 3. **[Maturity](../capabilities/work-out-maturity.md)**: how far along each feature,
    area, project, initiative, and what serves each persona, is, from its
    capabilities' levels alone. Each falls in a [band](../concepts/band.md).

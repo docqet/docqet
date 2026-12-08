@@ -18,8 +18,8 @@ Its capabilities are one chain, each building on the one before it:
 
 1. [Score risk](../capabilities/score-risk.md): what's at stake in one gap or
    rated open decision.
-2. [Roll up exposure](../capabilities/roll-up-exposure.md): what the riskiest
-   on each of some capabilities put at stake together.
+2. [Roll up exposure](../capabilities/roll-up-exposure.md): what everything
+   open on some capabilities puts at stake together.
 3. [Work out maturity](../capabilities/work-out-maturity.md): how far along the
    same capabilities are, from their levels alone.
 4. [View readiness](../capabilities/view-readiness.md): maturity less exposure.

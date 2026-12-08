@@ -2,7 +2,7 @@
 
 export type MaturityResource = { percent: number; band: string } | null;
 export type ExposureResource = {
-  percent: number | null;
+  score: number | null;
   capabilities: number;
   band: string | null;
   unacceptable: boolean;
@@ -10,14 +10,11 @@ export type ExposureResource = {
 };
 export type ExposedToResource = {
   capability: string;
-  gap: string | null;
-  decision: DecisionResource | null;
-  raw: number;
-  most: number;
-  percent: number;
+  open: OpenOnResource[];
+  score: number;
   weight: number;
-  tied: boolean;
 };
+export type OpenOnResource = { gap: string | null; decision: DecisionResource | null; raw: number; score: number };
 export type ScoredGapResource = { gap: string; capability: string | null; score: number; verdict: string };
 export type RiskSummaryResource = {
   score: number | null;

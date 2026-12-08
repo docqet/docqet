@@ -2,63 +2,48 @@ package derive
 
 import (
 	"cmp"
+	"math"
 	"slices"
 
 	"github.com/docqet/docqet/internal/combine"
 	"github.com/docqet/docqet/internal/state"
 )
 
-// RiskBand is a quarter of the exposure scale: how much the gaps and rated
-// decisions still open on some capabilities put at stake.
-type RiskBand struct {
-	ID   string
-	From float64
-	Name string
-	Says string
-}
-
-// RiskBands are exposure's quarters, from the lowest.
-var RiskBands = []RiskBand{
-	{ID: "low", From: 0, Name: "Low", Says: "Little is at stake in what's open on it."},
-	{ID: "minor", From: 25, Name: "Minor", Says: "What's open on it could cost people a little, or seldom."},
-	{ID: "moderate", From: 50, Name: "Moderate", Says: "Some of what's open on it could cost people if it bites or changes."},
-	{ID: "high", From: 75, Name: "High", Says: "What's open on it is likely to cost people, or to cost them a lot."},
-}
-
-// Exposure is what the gaps and rated decisions still open on some
-// capabilities put at stake together, 0 to 100, unrounded, or nil with
-// nothing started. Capabilities is how many started ones it's worked out
-// from. Band is nil with nothing started. Unacceptable is whether any gap or
-// decision is unacceptable on one of them. ExposedTo is what each of them is
-// exposed to, those adding most to it first: one with nothing open on it
-// isn't listed.
+// Exposure is aggregated risk: what the gaps and rated decisions still open
+// on some capabilities put at stake together. Score is on risk's scale, 0 to
+// 100, unrounded, or nil with nothing started. Capabilities is how many
+// started ones it's worked out from. Band is the verdict it falls in, nil
+// with nothing started. Unacceptable is whether any gap or decision is
+// unacceptable on one of them, for readers to point out: it never changes
+// the band. ExposedTo is what each of them is exposed to, those adding
+// most to it first: one with nothing open on it isn't listed.
 type Exposure struct {
-	Percent      *float64
+	Score        *float64
 	Capabilities int
-	Band         *RiskBand
+	Band         *Verdict
 	Unacceptable bool
 	ExposedTo    []CapabilityExposure
 }
 
-// CapabilityExposure is what one started capability is exposed to: its
-// riskiest gap or rated decision, Gap or Decision, and its raw score there;
-// Most, the most the capability could be exposed to; and Weight, its weight
-// in risk, which says how much it counts among others. Tied is whether
-// another gap or decision on it scores the same, so closing or answering
-// this one alone wouldn't lower it.
+// CapabilityExposure is what one started capability is exposed to: every
+// gap and rated decision on it, Open, riskiest first; Score, its exposure,
+// led by the riskiest, 0 to 100, unrounded; and Weight, its weight in risk, which says
+// how much it counts among others.
 type CapabilityExposure struct {
 	Capability *combine.Capability
-	Gap        *combine.Gap
-	Decision   *combine.Decision
-	Raw        float64
-	Most       float64
+	Open       []OpenOn
+	Score      float64
 	Weight     float64
-	Tied       bool
 }
 
-// Percent is the capability's exposure: its riskiest's share of the most it
-// could be exposed to, 0 to 100.
-func (c CapabilityExposure) Percent() float64 { return c.Raw / c.Most * 100 }
+// OpenOn is one gap or rated decision open on a capability, Gap or
+// Decision, with its raw score and its score there.
+type OpenOn struct {
+	Gap      *combine.Gap
+	Decision *combine.Decision
+	Raw      float64
+	Score    int
+}
 
 // exposedTo is one gap or rated decision scored on a capability, by its
 // key: its reference.
@@ -69,9 +54,9 @@ type exposedTo struct {
 	on       RiskOn
 }
 
-// exposedOn returns every gap and rated decision scored on a capability:
-// its own gaps and those of what it's built on, then the rated decisions
-// that count on it.
+// exposedOn returns every gap and rated decision scored on a capability,
+// riskiest first: its own gaps and those of what it's built on, then the
+// rated decisions that count on it, among equals.
 func exposedOn(p *combine.Product, c *combine.Capability) []exposedTo {
 	var out []exposedTo
 	for _, g := range GapsOn(p, c) {
@@ -79,55 +64,81 @@ func exposedOn(p *combine.Product, c *combine.Capability) []exposedTo {
 	}
 	for _, d := range DecisionsOn(p, c) {
 		if d.Rated() {
-			out = append(out, exposedTo{key: state.DocRef(state.TypeDecision, d.ID), decision: d, on: scoreRatedOn(p, decisionRated(d), c)})
+			out = append(out, exposedTo{key: decisionRef(d), decision: d, on: scoreRatedOn(p, decisionRated(d), c)})
 		}
 	}
+	slices.SortStableFunc(out, func(a, b exposedTo) int { return cmp.Compare(b.on.Raw, a.on.Raw) })
 	return out
 }
 
+func decisionRef(d *combine.Decision) string { return state.DocRef(state.TypeDecision, d.ID) }
+
 // capabilityShare is what one started capability adds to its group's
 // maturity and exposure: its level's score and weight in maturity, its
-// weight in risk and the most it could be exposed to, and the two riskiest
-// things it's exposed to, so the exposure left once the riskiest is closed
-// or answered is known. riskiest and next have no key when there's nothing.
+// weight in risk, and every gap and rated decision open on it, riskiest
+// first.
 type capabilityShare struct {
 	capability       *combine.Capability
 	score, matWeight float64
-	weight, most     float64
-	riskiest, next   exposedTo
+	weight           float64
+	open             []exposedTo
 }
 
-// exposure is the capability's share of the most it could be exposed to.
+// exposure is the capability's exposure, 0 to 1, led by its riskiest gap or
+// decision: that one's score, and its verdict its band, with the others
+// filling the rest of that band toward its top, by their scores combined, 1
+// − Π(1 − score), and never past it. One alone is its own score, one scored
+// 0 adds nothing, and it's never in a worse verdict than the riskiest.
+// Scores are unrounded.
 func (c capabilityShare) exposure() float64 {
-	return c.riskiest.on.Raw / c.most
+	if len(c.open) == 0 {
+		return 0
+	}
+	riskiest := scaled(c.open[0].on.Raw)
+	left := 1.0
+	for _, e := range c.open[1:] {
+		left *= 1 - scaled(e.on.Raw)/100
+	}
+	return (riskiest + max(0, bandTop(riskiest)-riskiest)*(1-left)) / 100
 }
 
-// partOfCapability returns what a started capability adds, at its level in
-// short, or false for a draft, which adds nothing.
+// bandTop returns where the verdict an unrounded score falls in ends: just
+// short of where the next starts, so anything below it rounds into the same
+// verdict, or 100 for unacceptable.
+func bandTop(score float64) float64 {
+	switch VerdictOf(int(math.Round(score))) {
+	case Acceptable:
+		return float64(VerdictFrom[Tolerable]) - 0.5
+	case Tolerable:
+		return float64(VerdictFrom[Unacceptable]) - 0.5
+	}
+	return 100
+}
+
+// without returns the share with a gap or decision, by its key, closed or
+// answered.
+func (c capabilityShare) without(key string) capabilityShare {
+	c.open = slices.DeleteFunc(slices.Clone(c.open), func(e exposedTo) bool { return e.key == key })
+	return c
+}
+
+// shareOfCapability returns what a started capability adds, at its level,
+// or false for a draft, which adds nothing.
 func shareOfCapability(p *combine.Product, c *combine.Capability) (capabilityShare, bool) {
 	s, ok := MaturityLevels[c.Stability]
 	if !ok {
 		return capabilityShare{}, false
 	}
-	part := capabilityShare{
+	return capabilityShare{
 		capability: c,
 		score:      float64(s.Score),
 		matWeight:  float64(s.Weight),
 		weight:     RiskWeights[c.Stability],
-		most:       ImpactSteps["damaging"] * RiskWeights[c.Stability] * ClaimFactors[c.Stability],
-	}
-	for _, e := range exposedOn(p, c) {
-		switch {
-		case part.riskiest.key == "" || e.on.Raw > part.riskiest.on.Raw:
-			part.next, part.riskiest = part.riskiest, e
-		case part.next.key == "" || e.on.Raw > part.next.on.Raw:
-			part.next = e
-		}
-	}
-	return part, true
+		open:       exposedOn(p, c),
+	}, true
 }
 
-// partsOf returns what each started capability adds, in order.
+// sharesOf returns what each started capability adds, in order.
 func sharesOf(p *combine.Product, capabilities []*combine.Capability) []capabilityShare {
 	var parts []capabilityShare
 	for _, c := range capabilities {
@@ -139,14 +150,14 @@ func sharesOf(p *combine.Product, capabilities []*combine.Capability) []capabili
 }
 
 // ExposureOf returns the exposure of some capabilities, as of a feature,
-// area, project or persona. The most a capability could be exposed to is a
-// certain damaging gap reaching all that breaks a claim its level makes. Its
-// exposure is the share of that of its riskiest gap or rated decision, its
-// own, one that counts on it, or one on what it's built on, and it counts
-// with its level's weight in risk, at its level. Drafts don't
-// count. Its band is the quarter it falls in, from its unrounded percent,
-// and at least moderate while any gap or decision is unacceptable on one of
-// them.
+// area, project or persona. A capability's exposure is led by the riskiest
+// gap or rated decision on it, its own, one that counts on it, or one on
+// what it's built on: that one's score, with the others filling its verdict's
+// band toward its top, never past it. It counts with its level's weight in
+// risk. Drafts don't count. Several are averaged, and the band is the
+// verdict the rounded average falls in, so it always agrees with the score:
+// one bad capability among many is a small share, which Unacceptable and
+// ExposedTo still point out.
 // docqet:implements capability:roll-up-exposure
 func ExposureOf(p *combine.Product, capabilities []*combine.Capability) Exposure {
 	return exposureOf(sharesOf(p, capabilities))
@@ -156,40 +167,30 @@ func exposureOf(parts []capabilityShare) Exposure {
 	e := Exposure{Capabilities: len(parts)}
 	exposed, weights := 0.0, 0.0
 	for _, c := range parts {
-		if c.riskiest.on.Raw > 0 && VerdictOf(c.riskiest.on.Score) == Unacceptable {
-			e.Unacceptable = true
-		}
 		exposed += c.weight * c.exposure()
 		weights += c.weight
-		if c.riskiest.key != "" {
-			e.ExposedTo = append(e.ExposedTo, CapabilityExposure{
-				Capability: c.capability,
-				Gap:        c.riskiest.gap,
-				Decision:   c.riskiest.decision,
-				Raw:        c.riskiest.on.Raw,
-				Most:       c.most,
-				Weight:     c.weight,
-				Tied:       c.next.key != "" && c.next.on.Raw == c.riskiest.on.Raw,
-			})
+		if len(c.open) == 0 {
+			continue
 		}
+		x := CapabilityExposure{Capability: c.capability, Score: c.exposure() * 100, Weight: c.weight}
+		for _, o := range c.open {
+			if o.on.Raw > 0 && VerdictOf(o.on.Score) == Unacceptable {
+				e.Unacceptable = true
+			}
+			x.Open = append(x.Open, OpenOn{Gap: o.gap, Decision: o.decision, Raw: o.on.Raw, Score: o.on.Score})
+		}
+		e.ExposedTo = append(e.ExposedTo, x)
 	}
 	slices.SortStableFunc(e.ExposedTo, func(a, b CapabilityExposure) int {
-		return cmp.Compare(b.Weight*b.Percent(), a.Weight*a.Percent())
+		return cmp.Compare(b.Weight*b.Score, a.Weight*a.Score)
 	})
 	if weights == 0 {
 		return e
 	}
-	percent := exposed / weights * 100
-	e.Percent = &percent
-	band := RiskBands[0]
-	for _, b := range RiskBands {
-		if percent >= b.From {
-			band = b
-		}
-	}
-	if e.Unacceptable && band.From < RiskBands[2].From {
-		band = RiskBands[2]
-	}
+	score := exposed / weights * 100
+	e.Score = &score
+	// docqet:tradeoff tradeoff:exposure-averages-the-whole
+	band := VerdictOf(int(math.Round(score)))
 	e.Band = &band
 	return e
 }

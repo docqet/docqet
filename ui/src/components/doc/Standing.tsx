@@ -1,10 +1,7 @@
 // docqet:implements capability:view-readiness capability:work-out-maturity capability:roll-up-exposure
 import Box from "@mui/material/Box";
 import Tooltip from "@mui/material/Tooltip";
-import type { Theme } from "@mui/material/styles";
-import type { SystemStyleObject } from "@mui/system";
 import { InlineMarkdown, plainText } from "../markdown/Markdown";
-import { RISK_BAND_COLORS } from "../risk/RiskRing";
 import { VERDICT_COLORS, VERDICT_NAMES } from "../risk/RiskScore";
 import { LeftMark } from "../left/LeftMark";
 import { ReadinessMark } from "../Readiness";
@@ -17,17 +14,17 @@ import { Section, Stat } from "../shell/layout";
 import { STEPS_TAB, gainText, stepWords } from "../steps/Steps";
 import { docHref } from "../../routes";
 import {
-  RISK_BANDS,
-  exposureText,
+  exposureScore,
   isExposed,
   projectName,
+  riskBandOf,
   verdictOf,
   type Capability,
   type CapabilityLevel,
   type Doc,
   type DocqetState,
-  type ExposedTo,
   type Exposure,
+  type OpenOn,
   type Readiness,
   type RiskOn,
   type Verdict,
@@ -44,7 +41,11 @@ import { tabHref } from "./DocPage";
  */
 
 /* The tab listing what it's exposed to, last. */
-export const EXPOSURE_TAB = { id: "exposure", label: "Exposure", term: "exposure" } as const;
+export const EXPOSURE_TAB = {
+  id: "exposure",
+  label: "Exposure",
+  term: "exposure",
+} as const;
 
 /*
  * How far along some capabilities are, in words: how many, at which levels,
@@ -55,35 +56,77 @@ export function levelsText(levels: CapabilityLevel[]): string {
   const n = levels.length;
   if (!n) return "No capabilities yet";
   const counts = [
-    ...STABILITY_LEVEL_IDS.map((id) => ({ n: levels.filter((l) => l === id).length, name: STABILITY[id].name })),
+    ...STABILITY_LEVEL_IDS.map((id) => ({
+      n: levels.filter((l) => l === id).length,
+      name: STABILITY[id].name,
+    })),
     { n: levels.filter((l) => !l).length, name: "not started" },
   ].filter((c) => c.n);
   const all = plural(n, "capability", "capabilities");
-  if (counts.length === 1) return n === 1 ? `1 capability, ${counts[0].name}` : `${all}, all ${counts[0].name}`;
+  if (counts.length === 1)
+    return n === 1
+      ? `1 capability, ${counts[0].name}`
+      : `${all}, all ${counts[0].name}`;
   return `${all}: ${counts.map((c) => `${c.n} ${c.name}`).join(", ")}`;
 }
 
-/* What some capabilities' exposure comes from most: the capability that adds most, and its riskiest gap or decision. */
-export const exposureCause = (exposure: Exposure): ExposedTo | null => exposure.exposedTo[0] ?? null;
+/* A gap or rated decision some capabilities are exposed to, with the capability it's on. */
+export type ExposureCause = OpenOn & { capability: Capability };
+
+/*
+ * What some capabilities' exposure comes from most: the riskiest gap or
+ * decision on the capability that adds most, or null when nothing open on
+ * them adds anything, every one scoring 0.
+ */
+export const exposureCause = (exposure: Exposure): ExposureCause | null => {
+  const x = exposure.exposedTo[0];
+  return x && x.score > 0 && x.open[0]
+    ? { ...x.open[0], capability: x.capability }
+    : null;
+};
 
 /* What a capability is exposed to, in plain text. */
-export const causeName = (cause: ExposedTo) => (cause.gap ? cause.gap.name : cause.decision!.name);
+export const causeName = (cause: ExposureCause) =>
+  cause.gap ? cause.gap.name : cause.decision!.name;
 
 /* Where what a capability is exposed to is, its page. */
-export const causeHref = (cause: ExposedTo) => (cause.gap ? docHref("gap", cause.gap.id) : decisionHref(cause.decision!));
+export const causeHref = (cause: ExposureCause) =>
+  cause.gap ? docHref("gap", cause.gap.id) : decisionHref(cause.decision!);
 
 /*
  * Readiness as a header figure: its pie, and how far along its capabilities
  * are, from `readiness.levels`. `levels` false leaves that out, for one
  * capability, whose level has a figure of its own.
  */
-export function ReadinessFigure({ readiness, of, href, levels = true }: { readiness: Readiness; of: string; href: string; levels?: boolean }) {
+export function ReadinessFigure({
+  readiness,
+  of,
+  href,
+  levels = true,
+}: {
+  readiness: Readiness;
+  of: string;
+  href: string;
+  levels?: boolean;
+}) {
   return (
     <Stat
       label="Readiness"
       term="readiness"
-      value={readiness.percent === null ? "Not started" : <ReadinessMark readiness={readiness} of={of} inButton />}
-      note={levels ? levelsText(readiness.levels) : readiness.percent === null ? "Drafts don't count" : undefined}
+      value={
+        readiness.percent === null ? (
+          "Not started"
+        ) : (
+          <ReadinessMark readiness={readiness} of={of} inButton />
+        )
+      }
+      note={
+        levels
+          ? levelsText(readiness.levels)
+          : readiness.percent === null
+            ? "Drafts don't count"
+            : undefined
+      }
       href={href}
     />
   );
@@ -112,8 +155,38 @@ export function DragFigure({
 }) {
   const exposed = isExposed(exposure, readiness.gaps, readiness.decisions);
   const cause = exposureCause(exposure);
-  if (readiness.percent === null) return <Stat label={label} term="exposure" value="Not started" note="Nothing started yet, so nothing drags it" href={href} />;
-  if (!exposed || !cause) return <Stat label={label} term="exposure" value="Nothing open" tone="ok" note="No gaps or rated decisions on it" href={href} />;
+  if (readiness.percent === null)
+    return (
+      <Stat
+        label={label}
+        term="exposure"
+        value="Not started"
+        note="Nothing started yet, so nothing drags it"
+        href={href}
+      />
+    );
+  if (!exposed)
+    return (
+      <Stat
+        label={label}
+        term="exposure"
+        value="Nothing open"
+        tone="ok"
+        note="No gaps or rated decisions on it"
+        href={href}
+      />
+    );
+  if (!cause)
+    return (
+      <Stat
+        label={label}
+        term="exposure"
+        value="Nothing at stake"
+        tone="ok"
+        note="Everything open on it scores 0"
+        href={href}
+      />
+    );
   return (
     <Stat
       label={label}
@@ -126,9 +199,9 @@ export function DragFigure({
       note={
         <>
           {cause.gap ? "Gap" : "Decision"}
-          {own ? "" : ` on ${cause.capability.name}`} · costs {exposureText(exposure.percent ?? 0)} exposure
+          {own ? "" : ` on ${cause.capability.name}`} · risk {cause.score} ·
+          exposure {exposureScore(exposure.score ?? 0)}
           {exposure.band ? `, ${exposure.band.name}` : ""}
-          {cause.tied ? " · tied with another" : ""}
         </>
       }
       href={causeHref(cause)}
@@ -141,16 +214,51 @@ export function DragFigure({
  * adds, and what it is, linking to the steps. With nothing started, the
  * first thing to start, `start`, if there is one.
  */
-export function NextStepFigure({ readiness, start }: { readiness: Readiness; start?: string }) {
+export function NextStepFigure({
+  readiness,
+  start,
+}: {
+  readiness: Readiness;
+  start?: string;
+}) {
   const best = readiness.steps[0] ?? null;
   const steps = tabHref(STEPS_TAB);
   if (readiness.percent === null)
-    return <Stat label="Next step" term="step" value="Start it" note={start ? `Nothing is started: start ${start}` : "Nothing is started yet"} href={steps} />;
-  if (!best) return <Stat label="Next step" term="step" value="None" note="Nothing written down would raise it now" href={steps} />;
-  return <Stat label="Next step" term="step" value={gainText(best.gain)} note={stepWords(best)} href={steps} />;
+    return (
+      <Stat
+        label="Next step"
+        term="step"
+        value="Start it"
+        note={
+          start
+            ? `Nothing is started: start ${start}`
+            : "Nothing is started yet"
+        }
+        href={steps}
+      />
+    );
+  if (!best)
+    return (
+      <Stat
+        label="Next step"
+        term="step"
+        value="None"
+        note="Nothing written down would raise it now"
+        href={steps}
+      />
+    );
+  return (
+    <Stat
+      label="Next step"
+      term="step"
+      value={gainText(best.gain)}
+      note={stepWords(best)}
+      href={steps}
+    />
+  );
 }
 
-/* One gap or rated decision behind an exposure: where its share is highest, and whether it's what some capability's exposure comes from. */
+/* One gap or rated decision behind an exposure, at its highest risk on the capabilities counted. */
 type ExposureRow = {
   key: string;
   kind: "product-gap" | "technical-gap" | "decision";
@@ -161,41 +269,48 @@ type ExposureRow = {
   /* A gap's project, by name, with several showing. */
   project?: string;
   capability: Capability;
-  percent: number;
   score: number;
   verdict: Verdict;
-  drives: boolean;
   text: string;
 };
 
 /*
  * Every gap and rated decision on some started capabilities, their own and
- * those of what they're built on, each at its highest share of the most a
- * capability it's on could be exposed to, most first, then riskiest. One
- * that's a capability's riskiest drives exposure, since only that one counts
- * there, as does one that ties it.
+ * those of what they're built on, each at its highest risk on the
+ * capabilities counted, riskiest first. The riskiest on a capability leads
+ * its exposure, and the rest fill that one's band.
  */
-function exposureRows(state: DocqetState, readiness: Readiness, exposure: Exposure): ExposureRow[] {
-  const most = new Map(exposure.exposedTo.map((x) => [x.capability.id, x.most]));
-  /* What a capability's exposure comes from, and, where another ties it, that one too, since closing either alone won't lower it. */
-  const drives = (key: string, on: RiskOn[]) =>
-    exposure.exposedTo.some(
-      (x) =>
-        key === (x.gap ? `gap:${x.gap.id}` : `decision:${x.decision!.id}`) ||
-        (x.tied && on.some((o) => o.capability.id === x.capability.id && o.raw === x.raw)),
-    );
+function exposureRows(
+  state: DocqetState,
+  readiness: Readiness,
+  exposure: Exposure,
+): ExposureRow[] {
+  const counted = new Set(exposure.exposedTo.map((x) => x.capability.id));
   const highest = (on: RiskOn[]) =>
     on
-      .filter((o) => most.has(o.capability.id))
-      .map((o) => ({ on: o, percent: (o.raw / most.get(o.capability.id)!) * 100 }))
-      .sort((a, b) => b.percent - a.percent || b.on.score - a.on.score)[0];
-  const row = (key: string, base: Omit<ExposureRow, "key" | "capability" | "percent" | "score" | "verdict" | "drives">, on: RiskOn[]): ExposureRow[] => {
+      .filter((o) => counted.has(o.capability.id))
+      .sort((a, b) => b.score - a.score || b.raw - a.raw)[0];
+  const row = (
+    key: string,
+    base: Omit<ExposureRow, "key" | "capability" | "score" | "verdict">,
+    on: RiskOn[],
+  ): ExposureRow[] => {
     const h = highest(on);
     return h
-      ? [{ ...base, key, capability: h.on.capability, percent: h.percent, score: h.on.score, verdict: verdictOf(h.on.score), drives: drives(key, on) }]
+      ? [
+          {
+            ...base,
+            key,
+            capability: h.capability,
+            score: h.score,
+            verdict: verdictOf(h.score),
+          },
+        ]
       : [];
   };
-  const gaps = [...new Map(readiness.gaps.items.map((i) => [i.item.id, i.item])).values()].flatMap((g) =>
+  const gaps = [
+    ...new Map(readiness.gaps.items.map((i) => [i.item.id, i.item])).values(),
+  ].flatMap((g) =>
     row(
       `gap:${g.id}`,
       {
@@ -203,7 +318,9 @@ function exposureRows(state: DocqetState, readiness: Readiness, exposure: Exposu
         name: g.name,
         href: docHref("gap", g.id),
         on: g.on,
-        ...(state.projects.length > 1 ? { project: projectName(state, g.project) } : {}),
+        ...(state.projects.length > 1
+          ? { project: projectName(state, g.project) }
+          : {}),
         text: `${g.name} ${g.id} ${plainText(g.description)}`,
       },
       g.risk.on,
@@ -213,7 +330,13 @@ function exposureRows(state: DocqetState, readiness: Readiness, exposure: Exposu
     d.risk && d.impact && d.likelihood && d.reach
       ? row(
           `decision:${d.id}`,
-          { kind: "decision", name: d.name, href: decisionHref(d), on: d.on, text: `${d.name} ${d.id} ${plainText(d.question)}` },
+          {
+            kind: "decision",
+            name: d.name,
+            href: decisionHref(d),
+            on: d.on,
+            text: `${d.name} ${d.id} ${plainText(d.question)}`,
+          },
           d.risk.on,
         )
       : [],
@@ -221,7 +344,7 @@ function exposureRows(state: DocqetState, readiness: Readiness, exposure: Exposu
   return [...gaps, ...decisions].sort(byExposure);
 }
 
-const byExposure = (a: ExposureRow, b: ExposureRow) => b.percent - a.percent || b.score - a.score;
+const byExposure = (a: ExposureRow, b: ExposureRow) => b.score - a.score;
 
 const KIND_FILTER: ListFilter<ExposureRow> = {
   id: "kind",
@@ -233,11 +356,10 @@ const KIND_FILTER: ListFilter<ExposureRow> = {
 
 /*
  * The Exposure tab: each gap and rated decision behind something's
- * exposure, as a list, most first, each with what it's on, its verdict and
- * risk, and, at the right, its share of the most the capability it's on
- * could be exposed to. Those that drive exposure, a capability's riskiest,
- * are tagged. `here` is the page's own doc, which needn't be named; `own`
- * says it's one capability's, so where the share is from isn't named.
+ * exposure, as a list, riskiest first, each with what it's on and its
+ * verdict, and, at the right, its risk, on the same scale as exposure. `here`
+ * is the page's own doc, which needn't be named; `own` says it's one
+ * capability's, so where its risk is highest isn't named.
  */
 export function ExposureTab({
   state,
@@ -253,14 +375,13 @@ export function ExposureTab({
   own?: boolean;
 }) {
   const rows = exposureRows(state, readiness, exposure);
-  const level = own && exposure.exposedTo[0]?.capability.stability;
   return (
     <Section
       title={<Term id="exposure">Exposure</Term>}
       note={
         own
-          ? `Each gap and rated decision on it, its own and those of what it's built on, most exposure first: its share of the most ${level ? `a ${STABILITY[level].name}` : "it"} could be exposed to. Only the riskiest counts, so closing the others won't lower it until that one is closed, and where two tie, closing either alone won't either.`
-          : "Each gap and rated decision on its capabilities, most exposure first: its share of the most the capability it weighs most on could be exposed to. Each capability counts only its riskiest, which drives exposure, weighed by its level, GA most."
+          ? "Each gap and rated decision on it, its own and those of what it's built on, riskiest first. The riskiest leads its exposure and sets its band, and the others fill the rest of that band toward the top, never past it, so closing the riskiest lowers it most."
+          : "Each gap and rated decision on its capabilities, riskiest first, at its highest risk among them. Each capability's exposure is led by the riskiest on it, with the others filling that one's band, and each counts by its level, GA most, as in maturity."
       }
     >
       <Listing
@@ -271,18 +392,17 @@ export function ExposureTab({
         title={null}
         search={(r) => r.text}
         filters={[KIND_FILTER]}
-        orders={[{ id: "exposure", name: "Most exposure first", sort: byExposure }]}
+        orders={[{ id: "exposure", name: "Riskiest first", sort: byExposure }]}
         item={(r) => ({
           lead: <LeftMark kind={r.kind} size={16} />,
           title: <InlineMarkdown text={r.name} />,
-          tags: r.drives ? (
-            <Box component="span" sx={drivesTagSx}>
-              Drives exposure
-            </Box>
-          ) : undefined,
           meta: (
             <>
-              {r.kind === "decision" ? "Decision" : r.kind === "technical-gap" ? "Technical gap" : "Product gap"}
+              {r.kind === "decision"
+                ? "Decision"
+                : r.kind === "technical-gap"
+                  ? "Technical gap"
+                  : "Product gap"}
               {r.project ? ` in ${r.project}` : null}
               {onShown(state, r.on, here).length ? (
                 <>
@@ -293,54 +413,80 @@ export function ExposureTab({
               {" · "}
               <Tooltip title={VERDICT_NAMES[r.verdict].means}>
                 <Box component="span" sx={{ color: VERDICT_COLORS[r.verdict] }}>
-                  {VERDICT_NAMES[r.verdict].name.toLowerCase()}, risk {r.score}
+                  {VERDICT_NAMES[r.verdict].name.toLowerCase()}
                 </Box>
               </Tooltip>
               {own ? null : (
                 <>
                   {" · most on "}
-                  <a href={docHref("capability", r.capability.id)}>{r.capability.name}</a>
+                  <a href={docHref("capability", r.capability.id)}>
+                    {r.capability.name}
+                  </a>
                 </>
               )}
             </>
           ),
           figure: (
-            <Box component="span" sx={{ display: "inline-grid", gridTemplateColumns: "120px 40px", alignItems: "center", columnGap: 1.5 }}>
-              <ShareBar percent={r.percent} />
-              <Box component="span" sx={{ fontVariantNumeric: "tabular-nums", fontWeight: r.drives ? 700 : 500, textAlign: "right" }}>
-                {exposureText(r.percent)}
+            <Box
+              component="span"
+              sx={{
+                display: "inline-grid",
+                gridTemplateColumns: "120px 40px",
+                alignItems: "center",
+                columnGap: 1.5,
+              }}
+            >
+              <ShareBar percent={r.score} />
+              <Box
+                component="span"
+                sx={{
+                  fontVariantNumeric: "tabular-nums",
+                  fontWeight: r.score > 0 ? 700 : 500,
+                  textAlign: "right",
+                }}
+              >
+                {r.score}
               </Box>
             </Box>
           ),
         })}
         leadWidth={24}
         figureWidth={172}
-        empty={readiness.percent === null ? "Nothing in it is started, so nothing is exposed." : "Nothing open on it counts: no gaps, and no rated decisions."}
+        empty={
+          readiness.percent === null
+            ? "Nothing in it is started, so nothing is exposed."
+            : "Nothing open on it counts: no gaps, and no rated decisions."
+        }
       />
     </Section>
   );
 }
 
-/* A share of the most, filled in the color of the exposure band it falls in. */
+/* A risk or an exposure, 0 to 100, as a bar filled in the color of the band it falls in. */
 export function ShareBar({ percent }: { percent: number }) {
-  const band = [...RISK_BANDS].reverse().find((b) => percent >= b.from) ?? RISK_BANDS[0];
+  const band = riskBandOf(percent);
   return (
-    <Box component="span" aria-hidden sx={{ position: "relative", height: 6, borderRadius: 3, bgcolor: "divider", overflow: "hidden" }}>
-      <Box component="span" sx={{ position: "absolute", inset: 0, width: `${Math.min(100, percent)}%`, bgcolor: RISK_BAND_COLORS[band.id], borderRadius: 3 }} />
+    <Box
+      component="span"
+      aria-hidden
+      sx={{
+        position: "relative",
+        height: 6,
+        borderRadius: 3,
+        bgcolor: "divider",
+        overflow: "hidden",
+      }}
+    >
+      <Box
+        component="span"
+        sx={{
+          position: "absolute",
+          inset: 0,
+          width: `${Math.min(100, percent)}%`,
+          bgcolor: VERDICT_COLORS[band.id],
+          borderRadius: 3,
+        }}
+      />
     </Box>
   );
 }
-
-export const drivesTagSx: SystemStyleObject<Theme> = {
-  flex: "none",
-  px: 0.75,
-  py: "1px",
-  fontSize: 11,
-  fontWeight: 700,
-  letterSpacing: "0.02em",
-  textTransform: "uppercase",
-  color: "warning.main",
-  border: 1,
-  borderColor: (t) => `color-mix(in srgb, ${t.vars.palette.warning.main} 40%, transparent)`,
-  borderRadius: "4px",
-};

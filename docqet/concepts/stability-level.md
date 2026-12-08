@@ -3,9 +3,9 @@ docqet: concept
 id: stability-level
 name: Stability level
 description: >-
-  How much people can depend on a [capability](capability.md) right now. It's
-  declared by the people building it, and only changes when someone decides to
-  promote or demote it.
+  How much people can count on a [capability](capability.md) today, as its
+  team declares it. It only changes when someone decides to promote or demote
+  it.
 confused-with:
   - concept: "concept:maturity"
     summary: >-

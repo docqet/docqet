@@ -48,7 +48,7 @@ import {
 } from "../../state";
 import { Ring } from "../../components/ring/Ring";
 import { MATURITY_BANDS } from "../../components/maturity/maturity";
-import { RiskRing } from "../../components/risk/RiskRing";
+import { RiskBars } from "../../components/risk/RiskScore";
 import { STABILITY_LEVEL_IDS, levelColor } from "../../components/stability/stability";
 import { Pie } from "../../components/ring/Pie";
 import { readinessColor } from "../../components/Readiness";
@@ -245,12 +245,11 @@ const topSx: SystemStyleObject<Theme> = {
  * so the cards don't rebuild when what's lit or shown changes.
  */
 
-/* Each exposure band's color. */
+/* Each exposure band's color: its verdict's. */
 const BAND_COLOR: Record<RiskBand["id"], (t: Theme) => string> = {
-  low: (t) => t.vars.palette.text.disabled,
-  minor: (t) => t.vars.palette.impact.inconvenient,
-  moderate: (t) => t.vars.palette.impact.blocking,
-  high: (t) => t.vars.palette.error.main,
+  acceptable: (t) => t.vars.palette.text.disabled,
+  tolerable: (t) => t.vars.palette.impact.inconvenient,
+  unacceptable: (t) => t.vars.palette.error.main,
 };
 
 /*
@@ -292,7 +291,7 @@ const TINTS: Record<Coloring, SystemStyleObject<Theme>> = {
   ),
   risk: tints(
     "data-risk-band",
-    RISK_BANDS.map((b) => ({ id: b.id, color: BAND_COLOR[b.id], bare: b.id === "low" })),
+    RISK_BANDS.map((b) => ({ id: b.id, color: BAND_COLOR[b.id], bare: b.id === "acceptable" })),
   ),
 };
 
@@ -428,7 +427,7 @@ function ColorByBar({ coloring, onColoring }: { coloring: Coloring; onColoring: 
           : coloring === "risk"
             ? RISK_BANDS.map((b) => (
                 <span key={b.id}>
-                  <RiskRing percent={b.from + 25} size={LEGEND_RING} figure={false} band={b.id} />
+                  <RiskBars verdict={b.id} size="small" />
                   {b.name}
                 </span>
               ))

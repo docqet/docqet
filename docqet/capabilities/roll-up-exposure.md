@@ -13,16 +13,18 @@ follows:
 uses: [concept:exposure, concept:risk]
 ---
 
-Exposure is each capability's riskiest gap or rated decision as a share of
-the most its level allows, weighted by level.
+Exposure is risk one level up: each capability's led by its riskiest gap or
+rated decision, on the same scale and banded by the same verdicts, with the
+rest filling that band, then weighted by level.
 
 Exposure is what [readiness](view-readiness.md) takes off
 [maturity](work-out-maturity.md). It comes from [risk](score-risk.md).
 
 ## Includes
 
-- Beside each exposure, every gap and rated decision behind it, most
-  exposure first, each as its share of the most the capability it's on
-  could be exposed to, and on what.
-- Each capability's riskiest picked out as what its exposure comes from,
-  and when another ties it.
+- Exposure is shown as a risk is: bars rising to its verdict, and its
+  score out of 100, never a percentage, named as exposure.
+- Beside each exposure, every gap and rated decision behind it, riskiest
+  first, each at its highest risk on the capabilities counted, and on what.
+- What drags it most: the riskiest gap or decision on the capability that
+  adds most to it, or that nothing open on it puts anything at stake.

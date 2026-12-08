@@ -3,8 +3,8 @@ docqet: concept
 id: maturity
 name: Maturity
 description: >-
-  How far along a feature, an area, a project, an initiative, or what serves a
-  persona is: how much of the work under way is stable and supported.
+  How far along the work on a feature, an area, a project, an initiative, or
+  what serves a persona is: its capabilities' stability, taken together.
 confused-with:
   - concept: "concept:stability-level"
     summary: >-

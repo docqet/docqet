@@ -22,8 +22,8 @@ const (
 )
 
 // PartKind is what a part is: an area, a feature or a capability among
-// those counted, a gap or decision that's the riskiest on capabilities in
-// more than one of them, or, at its finest, one promotion.
+// those counted, a gap or decision open on capabilities in more than one
+// of them, or, at its finest, one promotion.
 type PartKind string
 
 // The kinds of part.
@@ -112,8 +112,8 @@ func groupsOf(p *combine.Product, parts []capabilityShare, by Grouping, in []boo
 //   - each area, feature or capability they fall in, with its potential,
 //     every capability in it at GA with nothing open, and its steps, each
 //     kind rolled up into one;
-//   - each gap or decision that's the riskiest on capabilities in more than
-//     one of them, so it isn't hidden in any one.
+//   - each gap or decision open on capabilities in more than one of them,
+//     so it isn't hidden in any one.
 //
 // in, when it isn't nil, says which of the shares to look into, such as
 // those in one feature of a persona's: the parts are of those alone, while
@@ -145,7 +145,7 @@ func partsOf(p *combine.Product, parts []capabilityShare, base figures, steps []
 			ga := *parts[n].capability
 			ga.Stability = "ga"
 			settled[n], _ = shareOfCapability(p, &ga)
-			settled[n].riskiest, settled[n].next = exposedTo{}, exposedTo{}
+			settled[n].open = nil
 		}
 		f, _ := figuresOf(settled)
 		if f.readiness-base.readiness <= gainsNothing {
@@ -180,7 +180,7 @@ func partsOf(p *combine.Product, parts []capabilityShare, base figures, steps []
 // closing more than one gap is one step, closing them all at once, and so
 // are answering more than one decision and promoting more than one
 // capability. A kind with one step is that step. A capability's steps are
-// each its own, since it holds at most one of each kind.
+// each its own, so each gap and decision open on it shows.
 func rolledUp(p *combine.Product, parts []capabilityShare, base figures, a Part, these []int, steps []Step) []Step {
 	if a.Kind == PartCapability {
 		out := slices.Clone(steps)

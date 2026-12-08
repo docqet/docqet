@@ -6,10 +6,9 @@ import { levelColor } from "../stability/stability";
 import { LevelSpread } from "../stability/StabilitySpread";
 import { RingGlyph } from "../maturity/RingGlyph";
 import { MATURITY_BANDS, maturityBand } from "../maturity/maturity";
-import { RISK_BAND_COLORS, RiskRing } from "../risk/RiskRing";
-import { VerdictSpread } from "../risk/RiskScore";
+import { RiskBars, VERDICT_COLORS, VerdictSpread } from "../risk/RiskScore";
 import { Pie } from "../ring/Pie";
-import { VERDICTS, exposureText, readinessBand, startedOf, type Readiness } from "../../state";
+import { VERDICTS, exposureScore, readinessBand, startedOf, type Readiness } from "../../state";
 import { readinessColor } from "../Readiness";
 import { plural } from "../names";
 
@@ -29,8 +28,8 @@ function Factor({ ring, name, children }: { ring: ReactNode; name: string; child
 /*
  * Readiness for its popover, laid out as maturity's and exposure's are:
  * its quarter, percentage and bar, what that recommends, then why it's
- * there: the maturity and exposure it's worked out from, each as its
- * ring, and how its capabilities spread across the levels, and its gaps
+ * there: the maturity it's worked out from, as its ring, and the exposure,
+ * as risk's bars and score, and how its capabilities spread across the levels, and its gaps
  * and open decisions across the verdicts. Then what readiness is, and how it's worked out.
  * What each capability still needs is on the page, not here.
  */
@@ -58,10 +57,10 @@ export function ReadinessDetails({ readiness, of }: { readiness: Readiness; of: 
             {MATURITY_BANDS[band]}
           </Box>
         </Factor>
-        {exposure.percent !== null && exposure.band ? (
-          <Factor ring={<RiskRing percent={exposure.percent} size={40} band={exposure.band.id} />} name="Exposure">
-            <Box component="strong" sx={{ color: RISK_BAND_COLORS[exposure.band.id] }}>
-              {exposure.band.name}
+        {exposure.score !== null && exposure.band ? (
+          <Factor ring={<RiskBars verdict={exposure.band.id} size="small" />} name="Exposure">
+            <Box component="strong" sx={{ color: VERDICT_COLORS[exposure.band.id], fontVariantNumeric: "tabular-nums" }}>
+              {exposureScore(exposure.score)} {exposure.band.name}
             </Box>
           </Factor>
         ) : null}
@@ -81,16 +80,14 @@ export function ReadinessDetails({ readiness, of }: { readiness: Readiness; of: 
         </>
       ) : null}
       <Box sx={{ mt: 1.25, color: "text.secondary", fontSize: "0.92em" }}>
-        Our view of how ready this is to serve people in production, from the stability levels, gaps, open decisions and impacts written down, for you to judge.
+        Whether people can rely on this today: how far along it is, less what the known problems could cost them. It&rsquo;s our recommendation, from
+        what&rsquo;s written down, and you&rsquo;re the judge.
       </Box>
       <DetailsWorkings>
         <Box sx={{ color: "text.primary", fontWeight: 600, fontVariantNumeric: "tabular-nums" }}>
-          {maturity}% mature × (1 − {exposureText(exposure.percent ?? 0)} exposure) = {readiness.percent}%
+          {maturity}% mature × (1 − exposure {exposureScore(exposure.score ?? 0)} ÷ 100) = {readiness.percent}%
         </Box>
-        <div>
-          Its maturity, less the share of the most its open gaps and rated decisions could put at stake, both from its{" "}
-          {plural(started, "started capability", "started capabilities")}. Drafts don&rsquo;t count.
-        </div>
+        <div>Its maturity, less its exposure, both from its {plural(started, "started capability", "started capabilities")}. Drafts don&rsquo;t count.</div>
         <div>Each quarter is a band: unready, partial, viable and ready.</div>
       </DetailsWorkings>
     </DetailsCard>

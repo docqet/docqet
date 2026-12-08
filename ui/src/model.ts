@@ -127,7 +127,7 @@ function withSource(d: Doc, source: string | null): Doc {
 const evidence = (e: EvidenceResource): Evidence => ({ implements: e.implements, verifies: e.verifies });
 
 /* Placeholders for the figures, filled in once every doc is there to point at. */
-const noExposure: Exposure = { percent: null, capabilities: 0, band: null, unacceptable: false, exposedTo: [] };
+const noExposure: Exposure = { score: null, capabilities: 0, band: null, unacceptable: false, exposedTo: [] };
 const noAcross = (): RiskAcross<Gap> => ({ score: null, verdict: null, items: [], counts: { unacceptable: 0, tolerable: 0, acceptable: 0 } });
 const noReadiness = (): Readiness => ({
   percent: null,
@@ -520,17 +520,20 @@ function converters(state: DocqetState) {
     counts: { unacceptable: a.counts.unacceptable ?? 0, tolerable: a.counts.tolerable ?? 0, acceptable: a.counts.acceptable ?? 0 },
   });
   const exposure = (e: ExposureResource): Exposure => ({
-    percent: e.percent,
+    score: e.score,
     capabilities: e.capabilities,
     band: RISK_BANDS.find((b) => b.id === e.band) ?? null,
     unacceptable: e.unacceptable,
-    /* Each left out when its capability, or what it's exposed to, isn't showing. */
+    /* Each left out when its capability isn't showing, and each gap or decision when it isn't. */
     exposedTo: (e.exposedTo ?? []).flatMap((x) => {
       const capability = capabilities.get(x.capability);
-      const gap = x.gap ? (gaps.get(x.gap) ?? null) : null;
-      const decision = x.decision ? (decisions.get(x.decision.id) ?? null) : null;
-      if (!capability || (!gap && !decision)) return [];
-      return [{ capability, gap, decision, raw: x.raw, most: x.most, percent: x.percent, weight: x.weight, tied: x.tied }];
+      if (!capability) return [];
+      const open = (x.open ?? []).flatMap((o) => {
+        const gap = o.gap ? (gaps.get(o.gap) ?? null) : null;
+        const decision = o.decision ? (decisions.get(o.decision.id) ?? null) : null;
+        return gap || decision ? [{ gap, decision, raw: o.raw, score: o.score }] : [];
+      });
+      return [{ capability, open, score: x.score, weight: x.weight }];
     }),
   });
   const readiness = (x: ReadinessResource): Readiness => ({

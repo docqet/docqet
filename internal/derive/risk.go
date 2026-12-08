@@ -39,10 +39,15 @@ var (
 // Scale puts a raw score on 0 to 100 by a log scale, so each step adds a
 // steady amount, rounded and never below 0.
 func Scale(raw float64) int {
+	return int(math.Round(scaled(raw)))
+}
+
+// scaled puts a raw score on 0 to 100 as Scale does, unrounded.
+func scaled(raw float64) float64 {
 	if raw <= 0 {
 		return 0
 	}
-	return max(0, int(math.Round(math.Log(raw/rawMin)/math.Log(rawMax/rawMin)*100)))
+	return max(0, math.Log(raw/rawMin)/math.Log(rawMax/rawMin)*100)
 }
 
 // Verdict is whether leaving a gap open is acceptable, by the third of the

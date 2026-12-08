@@ -42,7 +42,7 @@ func (k StepKind) Promotes() bool {
 // names the feature or area they're in, with Steps, each of them on its
 // own, worked out as if they were all done at once. Capabilities is where
 // it changes something among those counted: those promoted, or those the
-// gap or decision is the riskiest on. Readiness, Maturity and
+// gap or decision is open on. Readiness, Maturity and
 // Exposure are what they'd be after it, unrounded, and Gain how much
 // readiness it adds. Band is the quarter it would move readiness into, nil
 // when it stays in the same one.
@@ -64,7 +64,8 @@ type Step struct {
 }
 
 // figures are some capabilities' maturity, exposure and readiness,
-// unrounded: maturity and readiness 0 to 100, and exposure a percentage.
+// unrounded: maturity and readiness percentages, and exposure a score, 0 to
+// 100.
 type figures struct {
 	maturity, exposure, readiness float64
 }
@@ -144,12 +145,13 @@ func promoteSeveral(p *combine.Product, parts []capabilityShare, base figures, i
 //   - promoting each one below GA to its next level, which raises maturity,
 //     and can raise exposure where a gap or decision breaks a claim the new
 //     level makes;
-//   - closing each gap, or answering each rated decision, that's the
-//     riskiest on one of them, which lowers exposure to the next riskiest
-//     there. One that's the riskiest on several is one step.
+//   - closing each gap, or answering each rated decision, open on any of
+//     them, which takes what it adds off their exposure. One open on several
+//     is one step.
 //
-// Only what would raise readiness is listed: a gap that isn't the riskiest
-// anywhere raises nothing yet, and an unrated decision never does.
+// Only what would raise readiness is listed: a gap or decision scored 0
+// everywhere raises nothing, nor does a lesser one where the riskiest is at
+// the top of its band, and an unrated decision never does.
 // Promoting, closing or answering several at once is worked out with the
 // parts, in rolledUp.
 // docqet:implements capability:find-the-next-step
@@ -171,27 +173,26 @@ func stepsOf(p *combine.Product, parts []capabilityShare, base figures) []Step {
 		add(Step{Kind: Promote, Capability: part.capability, To: promoted.capability.Stability, Capabilities: []*combine.Capability{part.capability}}, changed)
 	}
 
-	// Each gap or decision that's the riskiest somewhere, in the order first
-	// met, with where it is.
+	// Each gap or decision open somewhere, in the order first met, with
+	// where it is.
 	var keys []string
-	riskiest := map[string][]int{}
+	on := map[string][]int{}
 	for n, part := range parts {
-		if part.riskiest.key == "" || part.riskiest.on.Raw <= part.next.on.Raw {
-			continue
+		for _, e := range part.open {
+			if _, ok := on[e.key]; !ok {
+				keys = append(keys, e.key)
+			}
+			on[e.key] = append(on[e.key], n)
 		}
-		if _, ok := riskiest[part.riskiest.key]; !ok {
-			keys = append(keys, part.riskiest.key)
-		}
-		riskiest[part.riskiest.key] = append(riskiest[part.riskiest.key], n)
 	}
 	for _, key := range keys {
 		changed := slices.Clone(parts)
 		i := Step{}
-		for _, n := range riskiest[key] {
-			e := parts[n].riskiest
+		for _, n := range on[key] {
+			e := parts[n].open[slices.IndexFunc(parts[n].open, func(e exposedTo) bool { return e.key == key })]
 			i.Gap, i.Decision = e.gap, e.decision
 			i.Capabilities = append(i.Capabilities, parts[n].capability)
-			settle(changed, parts, n)
+			changed[n] = changed[n].without(key)
 		}
 		i.Kind = Close
 		if i.Decision != nil {
@@ -204,11 +205,13 @@ func stepsOf(p *combine.Product, parts []capabilityShare, base figures) []Step {
 	return out
 }
 
-// settle changes the share at n, among changed, to what it would be with
-// its riskiest gap or decision closed or answered: exposed to the next
-// riskiest there, as parts has it.
-func settle(changed, parts []capabilityShare, n int) {
-	changed[n].riskiest, changed[n].next = parts[n].next, exposedTo{}
+// openKey returns the key of the gap a step closes, or the decision it
+// answers.
+func openKey(s Step) string {
+	if s.Decision != nil {
+		return decisionRef(s.Decision)
+	}
+	return GapRef(s.Gap)
 }
 
 // several returns closing or answering some steps, each closing a gap or
@@ -219,9 +222,10 @@ func settle(changed, parts []capabilityShare, n int) {
 func several(parts []capabilityShare, base figures, i Step, these []Step) (Step, bool) {
 	changed := slices.Clone(parts)
 	for _, s := range these {
+		key := openKey(s)
 		for _, c := range s.Capabilities {
 			if n := slices.IndexFunc(parts, func(p capabilityShare) bool { return p.capability == c }); n >= 0 {
-				settle(changed, parts, n)
+				changed[n] = changed[n].without(key)
 				if !slices.Contains(i.Capabilities, c) {
 					i.Capabilities = append(i.Capabilities, c)
 				}
