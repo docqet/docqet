@@ -85,6 +85,7 @@ export type ReadinessResource = {
   percent: number | null;
   band: string | null;
   maturity: number | null;
+  atStake: number | null;
   exposure: ExposureResource;
   levels: string[];
   gaps: RiskSummaryResource;

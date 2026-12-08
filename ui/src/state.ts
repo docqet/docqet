@@ -1015,8 +1015,8 @@ export const gapsOn = (state: DocqetState, capability: Capability) => [
 /*
  * The readiness of some capabilities, as of a feature, area, persona or
  * project: a recommendation, 0 to 100, for people to judge by. It's their
- * maturity, each at its level, less their exposure:
- * maturity × (1 − exposure). With it, the two it's worked out from, how
+ * maturity, each at its level, less what their exposure puts at stake:
+ * maturity × (1 − at stake). With it, the two it's worked out from, how
  * many are started, the drafts, not started, which never count, and its
  * steps, what would raise it, most first. Nothing started, it's null.
  */
@@ -1025,6 +1025,8 @@ export type Readiness = {
   /* The quarter it falls in, as the server says, or null with nothing started. */
   band: (typeof READINESS_BANDS)[number] | null;
   maturity: number | null;
+  /* The share of its maturity its exposure takes off, 0 to 100: the exposure turned back from risk's log scale. Null with nothing started. */
+  atStake: number | null;
   exposure: Exposure;
   /* Each capability's level, null for a draft: what its maturity is worked out from. */
   levels: CapabilityLevel[];
@@ -1159,6 +1161,9 @@ export const DEPENDENCY_RISK = { impact: "inconvenient", reach: "most" } as cons
 
 /* An exposure's score as written: a whole number, as a risk's is. */
 export const exposureScore = (score: number) => Math.round(score);
+
+/* What an exposure puts at stake, as a percentage: under 1% but above none reads <1%. */
+export const atStakePercent = (share: number) => (share > 0 && share < 0.5 ? "<1%" : `${Math.round(share)}%`);
 
 /* A risk score as written. */
 export const riskScore = (score: number) => String(score);

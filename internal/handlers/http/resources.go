@@ -147,13 +147,15 @@ type DecisionSpreadResource struct {
 // by how far, most first. Percent is
 // rounded and Band is Unready, Partial, Viable or Ready, both null with
 // nothing started. Maturity is the capabilities' own, unrounded, weighted by
-// level. Decisions is how the open decisions on them spread across the
+// level. AtStake is the share of it their exposure takes off, 0 to 100,
+// unrounded, null with nothing started. Decisions is how the open decisions on them spread across the
 // verdicts. Started is how many it's worked out from, and NotStarted the
 // drafts, which never count.
 type ReadinessResource struct {
 	Percent    *int                   `json:"percent"`
 	Band       *string                `json:"band"`
 	Maturity   *float64               `json:"maturity"`
+	AtStake    *float64               `json:"atStake"`
 	Exposure   ExposureResource       `json:"exposure"`
 	Levels     []string               `json:"levels"`
 	Gaps       RiskSummaryResource    `json:"gaps"`

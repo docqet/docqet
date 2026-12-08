@@ -435,7 +435,7 @@ components:
       description: >-
         How ready people can rely on some capabilities being, with its
         steps: what would raise it, most first.
-      required: [percent, band, maturity, exposure, levels, gaps, decisions, started, notStarted, steps, parts]
+      required: [percent, band, maturity, atStake, exposure, levels, gaps, decisions, started, notStarted, steps, parts]
       properties:
         percent:
           type: integer
@@ -453,6 +453,14 @@ components:
           nullable: true
           description: The capabilities' own maturity, unrounded, weighted by level.
           example: 51.2
+        atStake:
+          type: number
+          nullable: true
+          description: >-
+            The share of its maturity its exposure takes off, 0 to 100,
+            unrounded: the exposure turned back from risk's log scale. Null
+            with nothing started.
+          example: 12.4
         exposure:
           $ref: "#/components/schemas/Exposure"
         levels:

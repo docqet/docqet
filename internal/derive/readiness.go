@@ -22,7 +22,9 @@ func GapsOn(p *combine.Product, c *combine.Capability) []*combine.Gap {
 // recommendation, 0 to 100, for people to judge by. Percent is rounded, and
 // nil with nothing started. Maturity is theirs, unrounded, each at its level
 // and weighted flat by capability, not by band: nil with nothing
-// started. Levels is each capability's level, Draft for a draft. Gaps is
+// started. AtStake is the share of it their exposure takes off, 0 to 100,
+// unrounded: the exposure turned back from risk's log scale, nil with
+// nothing started. Levels is each capability's level, Draft for a draft. Gaps is
 // every gap on them, their own and those of what they're built on, each
 // scored on them, and Decisions how the open decisions on them spread
 // across the verdicts. Started is how many it's worked out from, and NotStarted
@@ -32,6 +34,7 @@ func GapsOn(p *combine.Product, c *combine.Capability) []*combine.Gap {
 type Readiness struct {
 	Percent    *int
 	Maturity   *float64
+	AtStake    *float64
 	Exposure   Exposure
 	Levels     []string
 	Gaps       Across
@@ -43,8 +46,9 @@ type Readiness struct {
 }
 
 // ReadinessOf returns the readiness of some capabilities, as of a
-// capability, feature, area, persona or product: their maturity less their
-// exposure, maturity × (1 − exposure), with what would raise it, and the
+// capability, feature, area, persona or product: their maturity less what
+// their exposure puts at stake, maturity × (1 − at stake), with what would
+// raise it, and the
 // drafts, not started, which never count. by is what its areas are: the
 // parts one level below what it's of.
 // docqet:implements capability:view-readiness
@@ -85,8 +89,8 @@ func ReadinessIn(p *combine.Product, capabilities, in []*combine.Capability, by 
 		}
 	}
 	if f, ok := figuresOf(parts); ok {
-		percent := int(math.Round(f.readiness))
-		r.Maturity, r.Percent = &f.maturity, &percent
+		percent, atStake := int(math.Round(f.readiness)), f.atStake*100
+		r.Maturity, r.AtStake, r.Percent = &f.maturity, &atStake, &percent
 		r.Steps = stepsOf(p, parts, f)
 		var looked []bool
 		if in != nil {

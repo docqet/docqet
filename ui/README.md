@@ -341,7 +341,8 @@ maturity: it shows its declared level beside its own exposure.
   feature bands, and on the overview, in its header and beside readiness in
   its breakdowns by project, area and persona.
 - **Readiness** is how ready people can rely on it being, as a
-  recommendation: its maturity less its exposure, maturity × (1 − exposure).
+  recommendation: its maturity less what its exposure puts at stake,
+  maturity × (1 − at stake), the exposure turned back from risk's log scale.
   It's a percentage in one of four quarters, Unready, Partial, Viable and
   Ready, drawn as a pie, never a ring, which is maturity's. Drafts are listed
   apart, as not started, and never count. It leads wherever something is

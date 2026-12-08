@@ -225,7 +225,7 @@ export const TERMS: Record<TermId, TermEntry> = {
     name: "Readiness",
     means:
       "Whether people can rely on it today: how far along it is, less what the known problems could cost them. It's our recommendation, from what's written down beside the software, and you're the judge.",
-    more: "It's maturity less exposure: maturity × (1 − exposure ÷ 100), and it always comes with its steps: what would raise it. A persona at 70% is Viable: most of what they need can be relied on day to day.",
+    more: "It's maturity less what exposure puts at stake: maturity × (1 − at stake), where an acceptable exposure takes off up to 9%, a tolerable one up to 35%, and an unacceptable one the rest. It always comes with its steps: what would raise it. A persona at 70% is Viable: most of what they need can be relied on day to day.",
   },
   step: {
     name: "Step",

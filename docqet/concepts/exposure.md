@@ -33,8 +33,9 @@ score. Nobody writes it down. It's to [risk](risk.md) what
 [maturity](maturity.md) is to stability: one capability's level, or one
 gap's or decision's risk, is about a part, and maturity and exposure are
 about the whole. It isn't their stability, which is declared.
-[Readiness](readiness.md) takes it off their maturity: readiness = maturity
-× (1 − exposure ÷ 100).
+[Readiness](readiness.md) takes what it puts at stake off their maturity,
+turned back from the log scale first, so an acceptable exposure takes off at
+most 9%.
 
 ## How it's worked out
 

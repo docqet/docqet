@@ -163,6 +163,7 @@ func newReadinessResource(p *combine.Product, r derive.Readiness) ReadinessResou
 	res := ReadinessResource{
 		Percent:    r.Percent,
 		Maturity:   r.Maturity,
+		AtStake:    r.AtStake,
 		Exposure:   newExposureResource(p, r.Exposure),
 		Levels:     list(r.Levels),
 		Gaps:       newRiskSummaryResource(r.Gaps),

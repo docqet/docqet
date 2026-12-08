@@ -22,18 +22,39 @@ That judgement is each capability's [stability level](stability-level.md),
 and its [gaps](gap.md), rated [open decisions](open-decision.md) and their
 [risk](risk.md). Nobody writes it down.
 
-Readiness is the [maturity](maturity.md) of some capabilities less their
-[exposure](exposure.md): how far along the work is, less what the gaps and
-decisions still open on it put at stake.
+Readiness is the [maturity](maturity.md) of some capabilities less what
+their [exposure](exposure.md) puts at stake: how far along the work is, less
+what the gaps and decisions still open on it could cost.
+
+Exposure is on [risk's](risk.md#how-its-worked-out) log scale, so it isn't a
+share of anything yet. It's turned back first, into the raw score it stands
+for, from the least there is, 2, to the most, 36, and that share is what's
+taken off:
 
 ```text
-readiness = maturity × (1 − exposure ÷ 100)
+at stake  = (2 × 18 ^ (exposure ÷ 100) − 2) ÷ 34
+readiness = maturity × (1 − at stake)
 ```
 
-A feature 60% mature with an exposure of 20 is 48% ready. Both are worked out from
-the same capabilities, each counted once, at its level, with the same
-weights and drafts left out,
-so readiness can be read from the two numbers shown beside it.
+So each verdict takes off what it says: an `acceptable` exposure, fine to
+leave open, takes off at most 9%, a `tolerable` one from 9% to 35%, and an
+`unacceptable` one from 35% up to all of it:
+
+| Exposure | 0  | 24 | 32 | 48  | 59  | 66  | 84  | 100  |
+| -------- | -- | -- | -- | --- | --- | --- | --- | ---- |
+| At stake | 0% | 6% | 9% | 18% | 26% | 34% | 61% | 100% |
+
+A feature 60% mature with an exposure of 59, `tolerable`, has 26% at stake,
+and is 44% ready. Both are worked out from the same capabilities, each
+counted once, at its level, with the same weights and drafts left out, so
+readiness can be read from the two numbers shown beside it, and what's at
+stake from the exposure.
+
+Taking off the exposure itself would treat a log scale as a share: one
+negligible gap on a Beta capability, at 24, would take off a quarter of it,
+and a Beta capability with only acceptable gaps could never be Viable.
+Undoing the scale makes what's taken off proportional to what's at stake,
+as an expected value is, without inventing a curve.
 
 For an area, a project or a product, that's the maturity of its
 capabilities themselves, each weighted by its level, not the area's or
@@ -43,8 +64,9 @@ counts its capabilities' 52%.
 
 Gaps and rated open decisions lower it through each capability's exposure,
 the riskiest on each most. Impact, likelihood, reach,
-stability and broken claims all come in through exposure, so a tolerable
-gap or decision lowers readiness a little, and an unacceptable one a lot. A
+stability and broken claims all come in through exposure, so an acceptable
+gap or decision barely lowers readiness, a tolerable one lowers it a little,
+and an unacceptable one a lot. A
 gap lowers it because something falls short; a decision because its answer
 could change what people rely on. A decision with no ratings doesn't lower
 it.
@@ -176,26 +198,29 @@ group bookings  24  migrations
 room status     24  migrations
 
 exposure        (84 × 4 + 66 × 3 + 48 × 4 + 76 × 6 + 24 × 2 + 24 × 2) ÷ 21 ≈ 61
-readiness       59% × (1 − 61 ÷ 100) ≈ 23%
+at stake        (2 × 18 ^ 0.61 − 2) ÷ 34 ≈ 28%
+readiness       59% × (1 − 28%) ≈ 43%
 ```
 
-That's Unready. Its steps one at a time, most first, are:
+That's Partial. Its steps one at a time, most first, are:
 
 ```text
- +23%  close deployment's migrations-only-go-forward   exposure 61 → 23, on 6, makes it Partial
-  +4%  close calendar-needs-a-mouse                    exposure 61 → 54, makes it Partial
-  +2%  close late-cancellations-refunded-in-full       exposure 61 → 57, makes it Partial
- +<1%  room booking reaching GA                        maturity 59% → 70%, exposure 66
+ +14%  close deployment's migrations-only-go-forward   exposure 61 → 23, on 6, makes it Viable
+  +4%  close calendar-needs-a-mouse                    exposure 61 → 54
+  +3%  room booking reaching GA                        maturity 59% → 70%, exposure 66
+  +3%  check-in reaching GA                            maturity 59% → 70%, exposure 67
+  +2%  close late-cancellations-refunded-in-full       exposure 61 → 57
  +<1%  group bookings reaching Alpha                   maturity 59% → 60%, exposure 61
  +<1%  room status reaching Alpha                      maturity 59% → 60%, exposure 61
 ```
 
 Closing deployment's gap counts on all six capabilities. Reaching GA raises
 exposure as well as maturity, since deployment's gap breaks GA's claim of
-recovery: for check-in, and for cancellations reaching Beta, it raises
-exposure more than maturity, so neither is a step. Closing deployment's gap
-and the calendar's together would leave an exposure of 9, from late
-cancellations, and make it 54%, Viable.
+recovery, but for room booking and check-in it raises maturity more. For
+cancellations reaching Beta, where late cancellations break a rule, it
+raises exposure more than maturity, so that isn't a step. Closing
+deployment's gap and the calendar's together would leave an exposure of 9,
+from late cancellations, and make it 58%, Viable.
 
 Across Hotel, the manager, whom Hotel Bookings declares, has eight
 capabilities from both projects, from cancellations and city tax at Alpha to

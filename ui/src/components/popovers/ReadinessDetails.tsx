@@ -8,7 +8,7 @@ import { RingGlyph } from "../maturity/RingGlyph";
 import { MATURITY_BANDS, maturityBand } from "../maturity/maturity";
 import { RiskBars, VERDICT_COLORS, VerdictSpread } from "../risk/RiskScore";
 import { Pie } from "../ring/Pie";
-import { VERDICTS, exposureScore, readinessBand, startedOf, type Readiness } from "../../state";
+import { VERDICTS, atStakePercent, exposureScore, readinessBand, startedOf, type Readiness } from "../../state";
 import { readinessColor } from "../Readiness";
 import { plural } from "../names";
 
@@ -85,9 +85,16 @@ export function ReadinessDetails({ readiness, of }: { readiness: Readiness; of: 
       </Box>
       <DetailsWorkings>
         <Box sx={{ color: "text.primary", fontWeight: 600, fontVariantNumeric: "tabular-nums" }}>
-          {maturity}% mature × (1 − exposure {exposureScore(exposure.score ?? 0)} ÷ 100) = {readiness.percent}%
+          {maturity}% mature × (1 − {atStakePercent(readiness.atStake ?? 0)} at stake) = {readiness.percent}%
         </Box>
-        <div>Its maturity, less its exposure, both from its {plural(started, "started capability", "started capabilities")}. Drafts don&rsquo;t count.</div>
+        <div>
+          Its maturity, less what its exposure puts at stake, both from its {plural(started, "started capability", "started capabilities")}. Drafts don&rsquo;t
+          count.
+        </div>
+        <div>
+          Exposure is on risk&rsquo;s log scale, so it&rsquo;s turned back into a share first: exposure {exposureScore(exposure.score ?? 0)} puts{" "}
+          {atStakePercent(readiness.atStake ?? 0)} at stake. Acceptable takes off up to 9%, tolerable up to 35%.
+        </div>
         <div>Each quarter is a band: unready, partial, viable and ready.</div>
       </DetailsWorkings>
     </DetailsCard>

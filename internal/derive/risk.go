@@ -50,6 +50,19 @@ func scaled(raw float64) float64 {
 	return max(0, math.Log(raw/rawMin)/math.Log(rawMax/rawMin)*100)
 }
 
+// AtStake turns a score on risk's scale, such as an exposure, back into the
+// share of the most there is at stake that it puts at stake, 0 to 1: its raw
+// score, from the least to the most there is, so the log scale is undone. 0
+// is nothing at stake and 100 everything: acceptable takes off up to about
+// 9%, tolerable up to about 35%, and unacceptable the rest.
+func AtStake(score float64) float64 {
+	if score <= 0 {
+		return 0
+	}
+	raw := rawMin * math.Pow(rawMax/rawMin, min(score, 100)/100)
+	return (raw - rawMin) / (rawMax - rawMin)
+}
+
 // Verdict is whether leaving a gap open is acceptable, by the third of the
 // scale its risk falls in.
 type Verdict string

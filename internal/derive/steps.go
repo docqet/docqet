@@ -64,10 +64,10 @@ type Step struct {
 }
 
 // figures are some capabilities' maturity, exposure and readiness,
-// unrounded: maturity and readiness percentages, and exposure a score, 0 to
-// 100.
+// unrounded: maturity and readiness percentages, exposure a score, 0 to
+// 100, and atStake the share it puts at stake, 0 to 1.
 type figures struct {
-	maturity, exposure, readiness float64
+	maturity, exposure, atStake, readiness float64
 }
 
 // figuresOf returns the figures of some started capabilities' parts, or
@@ -84,7 +84,8 @@ func figuresOf(parts []capabilityShare) (figures, bool) {
 		return figures{}, false
 	}
 	f := figures{maturity: score / matWeights, exposure: exposed / weights * 100}
-	f.readiness = f.maturity * (1 - f.exposure/100)
+	f.atStake = AtStake(f.exposure)
+	f.readiness = f.maturity * (1 - f.atStake)
 	return f, true
 }
 
