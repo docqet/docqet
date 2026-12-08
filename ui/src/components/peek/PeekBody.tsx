@@ -134,6 +134,7 @@ export function PeekBody({
                 <Box component="span" key={`${w.kind}:${w.id}`}>
                   {i ? " · " : null}
                   <Box component="a" href={docHref(w.kind, w.id)} sx={whereSx}>
+                    <KindIcon kind={w.kind} size={13} />
                     {nameOf(state, w)}
                   </Box>
                 </Box>
@@ -668,7 +669,12 @@ export const linkSx: SystemStyleObject<Theme> = {
 };
 
 /* What it sits in, under its name: quiet, lit on hover. */
+/* One place it's in, its kind's icon before its name, so an area isn't taken for a feature. */
 const whereSx: SystemStyleObject<Theme> = {
+  display: "inline-flex",
+  alignItems: "center",
+  gap: "4px",
+  verticalAlign: "bottom",
   color: "inherit",
   textDecoration: "none",
   "&:hover": { color: "primary.main", textDecoration: "underline" },
