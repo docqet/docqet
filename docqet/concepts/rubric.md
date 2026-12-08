@@ -162,6 +162,17 @@ it, so moving an outcome to another level changes its reference, and every
 doc naming it shows as `unknown-outcome` until someone looks at it again:
 what it claims has changed.
 
+**Qualities and outcomes are built-in docs.** Every project has them
+without declaring them, as `quality:<id>`, such as `quality:reliability`,
+and `outcome:<quality>/<level>/<id>`. Anything that shows docs shows them
+the same way, with what bears on them in the project: an outcome's page,
+and `docqet show outcome:reliability/beta/undo-release`, say which
+capabilities' levels expect it and where it stands for each, and the gaps,
+tradeoffs, decisions, mechanisms and components that name it. A quality's
+say how much each level asks of it, and its outcomes. `docqet list
+qualities` and `docqet list outcomes` list them. Nobody declares, changes or
+annotates one, so they have no file, body or evidence of their own.
+
 **`meets`** on a mechanism or component lists the outcomes it meets for the
 capabilities it applies to, as `outcome:<quality>/<level>/<id>`. Its
 evidence is the proof. Hotel Bookings'

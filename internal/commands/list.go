@@ -16,7 +16,7 @@ import (
 )
 
 // listKinds are what list lists, each by its plural.
-var listKinds = []string{"areas", "features", "capabilities", "rules", "concepts", "personas", "problems", "constraints", "initiatives", "mechanisms", "components", "archetypes", "gaps", "tradeoffs", "decisions"}
+var listKinds = []string{"areas", "features", "capabilities", "rules", "concepts", "personas", "problems", "constraints", "initiatives", "mechanisms", "components", "archetypes", "gaps", "tradeoffs", "decisions", "qualities", "outcomes"}
 
 // ListCommand lists docs of one kind, or gaps, tradeoffs or decisions.
 // docqet:implements capability:look-up-a-doc
@@ -27,8 +27,10 @@ func ListCommand() *cli.Command {
 		Usage:     "Docs of one kind, or gaps, tradeoffs or decisions",
 		ArgsUsage: "<kind>",
 		Description: "Kinds: " + strings.Join(listKinds, ", ") + `.
-Filters narrow the list as the UI's views do. A filter that doesn't apply to a
-kind is refused.`,
+Qualities and outcomes are the stability rubric's, built into docqet; each
+outcome says how many capabilities expect it and don't meet it. Filters narrow
+the list as the UI's views do: --stability narrows outcomes to those a level
+expects. A filter that doesn't apply to a kind is refused.`,
 		ArgValidator: maxArgs(1),
 		Flags: withSourceFlags(
 			&cli.StringFlag{Name: "stability", Usage: "only at `LEVEL`"},
@@ -88,7 +90,7 @@ func kindOf(word string) string {
 // listFlagsFit refuses a filter that doesn't apply to kind.
 func listFlagsFit(cmd *cli.Command, kind string) error {
 	fits := map[string][]string{
-		"stability": {"capabilities"},
+		"stability": {"capabilities", "outcomes"},
 		"for":       {"features", "capabilities", "gaps"},
 		"on":        {"gaps", "tradeoffs", "decisions"},
 		"kind":      {"gaps", "tradeoffs", "decisions"},
@@ -160,6 +162,10 @@ func listRows(lo local, cmd *cli.Command, kind string) ([]listRow, error) {
 	}
 	rows := []listRow{}
 	switch kind {
+	case "qualities":
+		return qualityRows(p)
+	case "outcomes":
+		return outcomeRows(p, cmd.String("stability"))
 	case "areas":
 		for _, a := range p.Areas {
 			rows = append(rows, listRow{Ref: "area:" + a.ID, Name: a.Name, Detail: fmt.Sprintf("%d features", len(a.Features))})

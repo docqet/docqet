@@ -49,6 +49,9 @@ for every project.
 Each level includes the outcomes below it, unless an outcome's `until` names
 the last level it applies to. Each outcome is referred to as
 `outcome:<quality>/<level>/<id>`, such as `outcome:reliability/beta/data-kept`.
+`docqet show` reads one like a doc, with the capabilities whose level expects
+it, where it stands for each, and what affects or meets it, and
+`docqet list outcomes --stability beta` lists those a level expects.
 
 - **It's a guideline, not a gate.** Work can be called a level, GA included,
   with outcomes unmet. What's unmet is a gap that affects the outcome, or a

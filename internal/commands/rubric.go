@@ -169,6 +169,12 @@ func printOutcome(out io.Writer, q *state.Quality, o *state.Outcome) {
 		_, _ = fmt.Fprintf(out, " until %s", levelName(*o.Until))
 	}
 	_, _ = fmt.Fprintf(out, "\n\n%s\n", oneLine(o.Text, 2000))
+	printExamples(out, o.Implementation, o.Overengineering)
+}
+
+// printExamples prints an outcome's examples: how meeting it might look, and
+// what's likely overengineering. Either with none is left out.
+func printExamples(out io.Writer, implementation, overengineering []state.Example) {
 	examples := func(title string, list []state.Example) {
 		if len(list) == 0 {
 			return
@@ -182,8 +188,8 @@ func printOutcome(out io.Writer, q *state.Quality, o *state.Outcome) {
 			_, _ = fmt.Fprintf(out, "  - %s%s\n", oneLine(e.Text, 300), kinds)
 		}
 	}
-	examples("How meeting it might look", o.Implementation)
-	examples("Likely overengineering", o.Overengineering)
+	examples("How meeting it might look", implementation)
+	examples("Likely overengineering", overengineering)
 }
 
 type promotionRow struct {

@@ -206,6 +206,11 @@ Everything else names a doc by its **reference**, its type and ID.
   `outcome:usability/beta/everyone`. Outcomes are what a level expects, in
   [the stability rubric](rubric.md). The rubric is part of the
   format, so it's the same in every project.
+- **A quality's reference** is `quality:` and its ID: `quality:security`.
+  Qualities and outcomes are built-in docs: every project has them without
+  declaring them, so they have no file, body or evidence, and nothing
+  declares one. Anything that shows docs shows them too, and `docqet show`
+  looks either up by its reference.
 
 ## Name and description
 

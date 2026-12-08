@@ -22,11 +22,14 @@ func ShowCommand() *cli.Command {
 	return &cli.Command{
 		Name:      "show",
 		Category:  reading,
-		Usage:     "One doc in full, a gap, tradeoff or decision among them",
+		Usage:     "One doc in full, a gap, tradeoff, decision or part of the rubric among them",
 		ArgsUsage: "<reference>",
 		Description: `Shows one doc with its fields, its links both ways, its evidence, its gaps
 scored by risk, its tradeoffs and open decisions, and its body. A gap,
-tradeoff or decision is a doc too, such as gap:calendar-needs-a-mouse.`,
+tradeoff or decision is a doc too, such as gap:calendar-needs-a-mouse, and so
+are the rubric's qualities and expected outcomes, built into docqet, such as
+quality:security or outcome:reliability/beta/undo-release: an outcome shows
+the capabilities whose level expects it and where it stands for each.`,
 		ArgValidator: maxArgs(1),
 		Flags:        sourceFlags(),
 		Action: func(ctx context.Context, cmd *cli.Command) error {
@@ -83,8 +86,13 @@ type shown struct {
 	// Contributions are what other projects say about their part of it,
 	// after its body.
 	Contributions []contributionView `json:"contributions,omitempty"`
-	gap           *gapView           // a gap shown on its own
-	tradeoff      *tradeoffView      // a tradeoff shown on its own
+	// Implementation and Overengineering are an expected outcome's
+	// examples: how meeting it might look, and what may be more than its
+	// level needs.
+	Implementation  []state.Example `json:"implementation,omitempty"`
+	Overengineering []state.Example `json:"overengineering,omitempty"`
+	gap             *gapView        // a gap shown on its own
+	tradeoff        *tradeoffView   // a tradeoff shown on its own
 }
 
 type evidenceView struct {
@@ -148,6 +156,9 @@ func contributors(p *combine.Product, cs []contributionView) []string {
 
 // showOf finds what ref names and puts it together for show.
 func showOf(p *combine.Product, ref string) (*shown, error) {
+	if state.IsOutcomeRef(ref) {
+		return showOutcome(p, ref)
+	}
 	r, ok := parseRef(ref)
 	if !ok {
 		return nil, fmt.Errorf("%q isn't a reference: write <type>:<id>, such as capability:room-booking", ref)
@@ -159,6 +170,8 @@ func showOf(p *combine.Product, ref string) (*shown, error) {
 	switch r.Type {
 	case state.TypeGap, state.TypeTradeoff, state.TypeDecision:
 		return showOpen(p, r)
+	case typeQuality:
+		return showQuality(p, r.ID)
 	case state.TypeCapability:
 		c := p.Capability(r.ID)
 		if c == nil {
@@ -399,7 +412,7 @@ func showOf(p *combine.Product, ref string) (*shown, error) {
 		s.add("builds", prefixed("capability:", a.Capabilities)...)
 		return s, nil
 	}
-	return nil, fmt.Errorf("%s isn't a type of doc: it's one of area, feature, capability, rule, concept, persona, problem, constraint, initiative, mechanism, component, archetype, gap, tradeoff or decision", r.Type)
+	return nil, fmt.Errorf("%s isn't a type of doc: it's one of area, feature, capability, rule, concept, persona, problem, constraint, initiative, mechanism, component, archetype, gap, tradeoff, decision, or the rubric's quality or outcome", r.Type)
 }
 
 // partGaps is the gaps on a component's parts, and on theirs, so what's
@@ -553,6 +566,7 @@ func (s *shown) print(out io.Writer) {
 		_, _ = fmt.Fprintln(out, "\nMarked in the code")
 		printPlaces(out, "at", s.Places)
 	}
+	printExamples(out, s.Implementation, s.Overengineering)
 	if s.Body != "" {
 		_, _ = fmt.Fprintf(out, "\n%s\n", s.Body)
 	}

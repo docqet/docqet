@@ -77,3 +77,50 @@ func TestRecordAPersona(t *testing.T) {
 		}
 	}
 }
+
+// The rubric's qualities and expected outcomes are looked up like any doc,
+// though no project declares them: an outcome with the capabilities whose
+// level expects it, where it stands for each, and what affects or meets it.
+// docqet:verifies capability:look-up-a-doc
+func TestLookUpThePartsOfTheRubric(t *testing.T) {
+	for _, c := range []struct {
+		args []string
+		want []string
+	}{
+		{
+			args: []string{"show", "quality:usability"},
+			want: []string{"quality:usability   Usability", "built into docqet", "beta outcomes", "outcome:usability/beta/everyone"},
+		},
+		{
+			args: []string{"show", "outcome:usability/beta/everyone"},
+			want: []string{"It works for everyone it's meant for.", "quality:usability", "capability:room-booking (beta, gap)", "gap:calendar-needs-a-mouse", "How meeting it might look"},
+		},
+		{
+			args: []string{"show", "outcome:reliability/beta/undo-release"},
+			want: []string{"met by", "mechanism:deployment", "capability:check-in (beta, evidence)"},
+		},
+		{
+			args: []string{"list", "qualities"},
+			want: []string{"quality:security", "Is it protected, and does it follow the rules?"},
+		},
+		{
+			args: []string{"list", "outcomes", "--stability", "beta"},
+			want: []string{"outcome:usability/beta/everyone", "not met by 1"},
+		},
+	} {
+		out, code := run(t, "hotel-bookings", c.args...)
+		if code != 0 {
+			t.Fatalf("%v exited %d, want 0:\n%s", c.args, code, out)
+		}
+		for _, want := range c.want {
+			if !strings.Contains(out, want) {
+				t.Errorf("%v doesn't say %q:\n%s", c.args, want, out)
+			}
+		}
+	}
+
+	out, code := run(t, "hotel-bookings", "show", "outcome:usability/beta/nobody")
+	if code == 0 || !strings.Contains(out, "isn't in the rubric") {
+		t.Errorf("show of an outcome the rubric hasn't exited %d, want it refused as not in the rubric:\n%s", code, out)
+	}
+}
