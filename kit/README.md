@@ -26,7 +26,7 @@ agents now read:
 - **`AGENTS.md`**, which Codex, Cursor, GitHub Copilot, Windsurf and Claude
   Code load in every session. The kit's part is short: what Docqet is, and
   the handful of things an agent must always do.
-- **Three [Agent Skills](https://agentskills.io) skills**, which agents load
+- **Four [Agent Skills](https://agentskills.io) skills**, which agents load
   when the work calls for them:
   - `docqet` has the details of everyday work: which command to run when,
     what to update when, what to ask, and how to place and write each doc,
@@ -40,6 +40,10 @@ agents now read:
     the decision is on and what waits on it, lays out the directions they
     could take and what each would change, recommends one, and once they've
     chosen, writes what the answer became.
+  - `docqet-shape` turns what a person has in mind, from one doc to a whole
+    area, into Docqet docs. It finds what's already declared, says the idea
+    back in Docqet's terms, asks what the story is missing, from who it's
+    for and why to what it does and how, and writes only what they accept.
 
 ```text
 kit/
@@ -59,8 +63,10 @@ kit/
     │   ├── SKILL.md             # scope, resuming, reviewing, proposing in batches, writing what's confirmed
     │   ├── reviewers.md         # the brief for each read-only reviewer, and what it returns
     │   └── memory-file.md       # docqet-adopt.md, which carries an adoption across sessions
-    └── docqet-decide/
-        └── SKILL.md             # gathering, directions and what each changes, writing the answer
+    ├── docqet-decide/
+    │   └── SKILL.md             # gathering, directions and what each changes, writing the answer
+    └── docqet-shape/
+        └── SKILL.md             # hearing it out, saying it back in Docqet's terms, asking, checking the story, writing
 ```
 
 These files are the kit's source. They're built into `docqet`, so each
@@ -86,8 +92,8 @@ project, so everyone working on it gets it:
 
 | Written                  | When                              | What for                                                                           |
 | ------------------------ | --------------------------------- | ---------------------------------------------------------------------------------- |
-| `.agents/skills/docqet/`, `.agents/skills/docqet-adopt/`, `.agents/skills/docqet-decide/` | For any agent but Claude Code | The skills, where Codex, Cursor, Gemini CLI, Windsurf and Copilot look for them |
-| `.claude/skills/docqet/`, `.claude/skills/docqet-adopt/`, `.claude/skills/docqet-decide/` | For Claude Code               | The skills, where Claude Code looks for them                                      |
+| `.agents/skills/docqet/`, `.agents/skills/docqet-adopt/`, `.agents/skills/docqet-decide/`, `.agents/skills/docqet-shape/` | For any agent but Claude Code | The skills, where Codex, Cursor, Gemini CLI, Windsurf and Copilot look for them |
+| `.claude/skills/docqet/`, `.claude/skills/docqet-adopt/`, `.claude/skills/docqet-decide/`, `.claude/skills/docqet-shape/` | For Claude Code               | The skills, where Claude Code looks for them                                      |
 | `AGENTS.md`              | For any agent but Claude Code     | The kit's block, between `<!-- docqet-kit:start -->` and `<!-- docqet-kit:end -->` |
 | `CLAUDE.md`              | For Claude Code                   | The block, when it's only for Claude Code. With other agents too, `@AGENTS.md`     |
 | `CLAUDE.md`              | For other agents, if it exists    | `@AGENTS.md`, since Claude Code reads `AGENTS.md` only without a `CLAUDE.md`       |
@@ -135,7 +141,7 @@ prints the same list.
 
 | Agent                                         | `--agent`  | What it reads                                    | Kit installed in                | Notes                                                                                     |
 | --------------------------------------------- | ---------- | ------------------------------------------------ | ------------------------------- | ----------------------------------------------------------------------------------------- |
-| Claude Code                                   | `claude`   | `CLAUDE.md`, or `AGENTS.md` without one; `.claude/skills/` | `.claude/skills/`, `CLAUDE.md` | Without `--agent claude`, it reads the skills only because the block says where they are, and `/docqet`, `/docqet-adopt` and `/docqet-decide` don't invoke them |
+| Claude Code                                   | `claude`   | `CLAUDE.md`, or `AGENTS.md` without one; `.claude/skills/` | `.claude/skills/`, `CLAUDE.md` | Without `--agent claude`, it reads the skills only because the block says where they are, and `/docqet`, `/docqet-adopt`, `/docqet-decide` and `/docqet-shape` don't invoke them |
 | Codex                                         | `codex`    | `AGENTS.md`, `.agents/skills/`                   | `.agents/skills/`, `AGENTS.md`  |                                                                                           |
 | Cursor                                        | `cursor`   | `AGENTS.md`, `.agents/skills/`                   | `.agents/skills/`, `AGENTS.md`  |                                                                                           |
 | GitHub Copilot (CLI, cloud agent, VS Code)    | `copilot`  | `AGENTS.md`; `.agents/skills/` in the CLI and cloud agent | `.agents/skills/`, `AGENTS.md`  | Copilot in VS Code reads skills only from `.github/skills/`, so it finds the skill through `AGENTS.md` |

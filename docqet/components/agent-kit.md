@@ -4,12 +4,13 @@ id: agent-kit
 name: Agent Kit
 description: >-
   The instructions that teach a coding agent to work in a Docqet repository:
-  a block for AGENTS.md or CLAUDE.md, and the docqet, docqet-adopt and
-  docqet-decide skills.
+  a block for AGENTS.md or CLAUDE.md, and the docqet, docqet-adopt,
+  docqet-decide and docqet-shape skills.
 serves:
   - capability:guide-an-agent
   - capability:adopt-a-repository
   - capability:answer-a-decision
+  - capability:shape-intention-into-docs
 ---
 
 Its source is [kit/](../../kit/), plain Markdown that agents read, embedded
@@ -24,6 +25,7 @@ Each skill serves one capability:
 | `docqet` | Guide an agent's change, with the always-on block |
 | `docqet-adopt` | Adopt a repository |
 | `docqet-decide` | Answer a decision |
+| `docqet-shape` | Shape intention into docs |
 
 Its scope is working with Docqet: reading the intention, keeping the docs
 and annotations true, and leaving intention with people. How the work is

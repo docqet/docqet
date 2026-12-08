@@ -15,7 +15,8 @@ first change to code, tests or docs here, whether or not your agent loads
 skills from that folder. To bring Docqet to code that has no docs yet, follow
 the `docqet-adopt` skill, in `{{skills}}/docqet-adopt/`. To help someone answer
 an open decision, follow the `docqet-decide` skill, in
-`{{skills}}/docqet-decide/`.
+`{{skills}}/docqet-decide/`. To turn what someone has in mind into docs,
+follow the `docqet-shape` skill, in `{{skills}}/docqet-shape/`.
 
 - **Read before you change**: `docqet touches <paths>`, then the technical
   docs for the code. A `docqet:tradeoff` comment marks deliberate code, so
