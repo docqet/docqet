@@ -215,10 +215,10 @@ export function ScopeButton(props: ScopeProps & { relation: ScopeRelation; onOpe
       <Box sx={dropSx}>
         <Box sx={{ display: "flex", alignItems: "baseline", gap: 0.75, px: 1.5, pt: 1.25, pb: 0.75 }}>
           <Box component="span" sx={{ fontSize: 13, fontWeight: 700, color: "primary.main" }}>
-            Scope
+            {on.length ? "Filtered by scope" : "Scope"}
           </Box>
           <Box component="span" sx={{ fontSize: 12, color: "text.secondary" }}>
-            {on.length ? `${on.length} in scope` : "Whole product"}
+            {on.length ? `${on.length} applied` : "Whole product"}
           </Box>
         </Box>
         {on.length ? (
@@ -269,6 +269,63 @@ export function ScopeButton(props: ScopeProps & { relation: ScopeRelation; onOpe
         anchorOrigin={{ vertical: "bottom", horizontal: "center" }}
       />
     </Box>
+  );
+}
+
+/*
+ * A slim bar under the top bar, there on every page while anything is in
+ * scope, so a narrowed view is never mistaken for the whole product. It's
+ * chrome rather than page, marked in the accent at its left edge, says the
+ * view is filtered, names everything in scope as a chip
+ * lit the way a list's active filter is, with a × to take just it out, and
+ * then, quietly, offers to change or clear the scope. Where the page doesn't
+ * follow the scope, it says so, with the chips faded and the accent grey.
+ */
+export function ScopeNotice(props: ScopeProps & { relation: ScopeRelation; onOpen: (part: ScopePart | null) => void }) {
+  const { relation, onOpen } = props;
+  const on = onOf(props);
+  if (!on.length) return null;
+  const unscoped = relation.kind === "unscoped";
+  const self = relation.kind === "self" ? selfNote(relation.of, props.scope) : null;
+  return (
+    <Box component="section" aria-label="Scope applied" data-unscoped={unscoped || undefined} sx={noticeSx}>
+      <Box component="span" sx={noticeLabelSx}>
+        <FilterCenterFocusRoundedIcon aria-hidden sx={{ fontSize: 16 }} />
+        {unscoped ? <>Scope doesn&rsquo;t apply here</> : "Filtered to"}
+      </Box>
+      <Box component="ul" aria-label="In scope now" sx={noticeChipsSx}>
+        {on.map((o) => (
+          <OnChip key={o.key} on={o} lit />
+        ))}
+      </Box>
+      <Box component="span" aria-hidden sx={{ width: "1px", height: 16, bgcolor: "divider", mx: 0.5 }} />
+      <Box component="button" type="button" sx={noticeActionSx} onClick={() => onOpen(null)}>
+        Edit
+      </Box>
+      <Box component="button" type="button" sx={noticeActionSx} onClick={clearAll}>
+        Clear all
+      </Box>
+      {self ? <Box sx={{ flexBasis: { xs: "100%", lg: "auto" }, ml: { lg: "auto" }, color: "text.secondary" }}>{self}</Box> : null}
+    </Box>
+  );
+}
+
+/* A thing in scope as a chip, cut short past one width, with a × to take just it out; lit in the accent, as an active filter is, in the line under the top bar. */
+function OnChip({ on: o, lit = false }: { on: On; lit?: boolean }) {
+  return (
+    <Tooltip title={o.detail ?? o.name}>
+      <Box component="li" sx={[summaryChipSx, lit && litChipSx]}>
+        <Box component="span" aria-hidden sx={{ display: "inline-flex", flex: "none" }}>
+          {PARTS[o.part].icon(14)}
+        </Box>
+        <Box component="span" sx={{ flex: 1, minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+          {o.name}
+        </Box>
+        <Box component="button" type="button" aria-label={`Take ${o.name} out of the scope`} sx={offSx} onClick={o.off}>
+          <CloseRoundedIcon sx={{ fontSize: 13 }} />
+        </Box>
+      </Box>
+    </Tooltip>
   );
 }
 
@@ -479,19 +536,7 @@ function ScopePanel(props: ScopeProps & { focus: ScopePart | null; onClose: () =
         {on.length ? (
           <Box component="ul" aria-label="In scope now" sx={summarySx}>
             {on.map((o) => (
-              <Tooltip key={o.key} title={o.detail ?? o.name}>
-                <Box component="li" sx={summaryChipSx}>
-                  <Box component="span" aria-hidden sx={{ display: "inline-flex", flex: "none" }}>
-                    {PARTS[o.part].icon(14)}
-                  </Box>
-                  <Box component="span" sx={{ flex: 1, minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-                    {o.name}
-                  </Box>
-                  <Box component="button" type="button" aria-label={`Take ${o.name} out of the scope`} sx={offSx} onClick={o.off}>
-                    <CloseRoundedIcon sx={{ fontSize: 13 }} />
-                  </Box>
-                </Box>
-              </Tooltip>
+              <OnChip key={o.key} on={o} />
             ))}
           </Box>
         ) : null}
@@ -901,6 +946,89 @@ const dropSx: SystemStyleObject<Theme> = {
   "[data-out] > &": { opacity: 1, visibility: "visible", transform: "none", transition: "opacity 140ms ease-out, transform 140ms ease-out, visibility 0s" },
   "&:hover": { borderColor: (t) => `color-mix(in srgb, ${t.vars.palette.primary.main} 45%, transparent)` },
   "@media (prefers-reduced-motion: reduce)": { transition: "none", "[data-out] > &": { transition: "none" } },
+};
+
+/*
+ * The line under the top bar while something's in scope: chrome, not page.
+ * It takes the top bar's surface, so it joins it and the side nav in framing
+ * the page, with a stripe of the accent at its left edge and a wash of it
+ * fading out to the right, and casts a soft shadow onto the page under it.
+ * Where the page doesn't follow the scope, stripe and wash go grey.
+ */
+const noticeSx: SystemStyleObject<Theme> = {
+  position: "relative",
+  zIndex: 1,
+  display: "flex",
+  flexWrap: "wrap",
+  alignItems: "center",
+  columnGap: 0.75,
+  rowGap: 0.5,
+  minHeight: 42,
+  px: { xs: 1.5, sm: 2.5 },
+  py: 0.625,
+  bgcolor: "background.paper",
+  backgroundImage: (t) => `linear-gradient(90deg, color-mix(in srgb, ${t.vars.palette.primary.main} 10%, transparent), transparent 55%)`,
+  borderBottom: 1,
+  borderColor: "divider",
+  boxShadow: "0 8px 18px -12px rgb(0 0 0 / 0.55)",
+  fontSize: 12.5,
+  "& a": { color: "primary.main", fontWeight: 600, textDecoration: "none", "&:hover": { textDecoration: "underline" } },
+  "&::before": { content: '""', position: "absolute", left: 0, top: 0, bottom: 0, width: 3, bgcolor: "primary.main" },
+  "&[data-unscoped]": { backgroundImage: "none" },
+  "&[data-unscoped]::before": { bgcolor: "text.disabled" },
+  animation: "scope-notice-in 180ms ease-out",
+  "@keyframes scope-notice-in": { from: { opacity: 0, transform: "translateY(-4px)" }, to: { opacity: 1, transform: "none" } },
+  "@media (prefers-reduced-motion: reduce)": { animation: "none" },
+};
+
+const noticeLabelSx: SystemStyleObject<Theme> = {
+  display: "inline-flex",
+  alignItems: "center",
+  gap: 0.625,
+  mr: 0.25,
+  color: "text.primary",
+  fontWeight: 600,
+  whiteSpace: "nowrap",
+  "& svg": { color: "primary.main" },
+  "[data-unscoped] > & svg": { color: "text.disabled" },
+};
+
+const noticeChipsSx: SystemStyleObject<Theme> = {
+  display: "flex",
+  flexWrap: "wrap",
+  gap: 0.5,
+  m: 0,
+  p: 0,
+  listStyle: "none",
+  "[data-unscoped] > &": { opacity: 0.45 },
+};
+
+/* A chip in the line under the top bar, lit as a list's active filter is. */
+const litChipSx: SystemStyleObject<Theme> = {
+  height: 26,
+  pl: 1,
+  borderRadius: "6px",
+  border: 1,
+  borderColor: (t) => `color-mix(in srgb, ${t.vars.palette.primary.main} 35%, transparent)`,
+  color: "text.primary",
+  "& button": { width: 18, height: 18, borderRadius: "4px", mr: 0.375 },
+};
+
+/* Edit and Clear all: quiet until pointed at. */
+const noticeActionSx: SystemStyleObject<Theme> = {
+  px: 0.75,
+  py: 0.375,
+  border: 0,
+  borderRadius: "5px",
+  bgcolor: "transparent",
+  color: "text.secondary",
+  font: "inherit",
+  fontSize: 12.5,
+  fontWeight: 550,
+  cursor: "pointer",
+  transition: "color 120ms, background-color 120ms",
+  "&:hover": { color: "primary.main", bgcolor: "surface.accentSoft" },
+  "&:focus-visible": { outline: 2, outlineColor: "primary.main" },
 };
 
 /* A thing in scope, as a line of the scope's list. */

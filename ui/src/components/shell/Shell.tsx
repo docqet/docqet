@@ -23,7 +23,7 @@ import Logo from "./Logo";
 import { PersonaIcon } from "../Personas";
 import { ConstraintIcon, ProblemIcon } from "../names";
 import ProductPicker, { type ProductChoice } from "./ProductPicker";
-import { InitiativeIcon, ScopeButton, ScopeDrawer, type ScopePart } from "./Scope";
+import { InitiativeIcon, ScopeButton, ScopeDrawer, ScopeNotice, type ScopePart } from "./Scope";
 import { scopeRelation, type Scope, type ScopeChoices } from "../../scope";
 import { docHref, followLink, navigate, sectionHref, sectionOf, type Route, type Section } from "../../routes";
 import Search, { type Selection } from "./Search";
@@ -86,8 +86,8 @@ export default function Shell({
       sx={{
         display: "grid",
         gridTemplateColumns: { xs: "minmax(0, 1fr)", md: "220px minmax(0, 1fr)" },
-        gridTemplateRows: "auto minmax(0, 1fr)",
-        gridTemplateAreas: { xs: '"top" "main"', md: '"top top" "side main"' },
+        gridTemplateRows: "auto auto minmax(0, 1fr)",
+        gridTemplateAreas: { xs: '"top" "scope" "main"', md: '"top top" "side scope" "side main"' },
         height: "100%",
       }}
     >
@@ -152,6 +152,9 @@ export default function Shell({
           {nav}
         </Drawer>
       )}
+      <Box sx={{ gridArea: "scope", minWidth: 0 }}>
+        <ScopeNotice {...scopeProps} relation={scopeRelation(route)} onOpen={(focus) => setScoping({ focus })} />
+      </Box>
       <Box
         component="main"
         sx={{
