@@ -155,11 +155,6 @@ func addEntry(st *state.State, d *doc) {
 	// docqet:implements capability:record-a-capability
 	case state.TypeCapability:
 		rules, constraints := splitFollows(fm.Follows)
-		// respects is the old way a capability named the constraints it
-		// keeps to, still read for old commits.
-		for _, raw := range fm.Respects {
-			constraints = appendNew(constraints, raw)
-		}
 		st.Capabilities = append(st.Capabilities, state.Capability{
 			ID: fm.ID, File: d.file, Name: name, Description: description,
 			Stability: fm.Stability, Feature: textPtr(fm.Within), Solves: []string{}, Personas: []string{}, Initiatives: list(fm.IncludedIn),
