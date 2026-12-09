@@ -37,6 +37,7 @@ type frontmatter struct {
 	Respects     []string    `yaml:"respects"`
 	FeltBy       []string    `yaml:"felt-by"`
 	For          []string    `yaml:"for"`
+	UsedBy       []string    `yaml:"used-by"`
 	IncludedIn   []string    `yaml:"included-in"`
 	Follows      []string    `yaml:"follows"`
 	Uses         []string    `yaml:"uses"`
@@ -325,7 +326,7 @@ func fileFinding(typ, file string, line int, msg string) state.Finding {
 var fieldsOf = map[string][]string{
 	state.TypeArea:       {"docqet", "id", "name", "description"},
 	state.TypeFeature:    {"docqet", "id", "name", "description", "within", "solves"},
-	state.TypeCapability: {"docqet", "id", "name", "description", "stability", "within", "included-in", "follows", "uses", "depends-on"},
+	state.TypeCapability: {"docqet", "id", "name", "description", "stability", "within", "used-by", "included-in", "follows", "uses", "depends-on"},
 	state.TypeRule:       {"docqet", "id", "name", "uses", "respects", "why"},
 	state.TypeConcept:    {"docqet", "id", "name", "description", "confused-with"},
 	state.TypePersona:    {"docqet", "id", "name", "description", "role", "title", "image"},
@@ -358,7 +359,7 @@ var embedded = map[string][]string{
 // <type>.<field>: links are written in the more concrete doc, naming the more
 // general one, and read as a sentence from it.
 var movedFields = map[string]string{
-	"capability.personas":    "A capability's personas are those of the problems it solves, worked out from its feature: remove personas.",
+	"capability.personas":    "The personas a capability serves are those of the problems it solves, worked out from its feature: remove personas, and name those who use it with used-by:.",
 	"capability.solves":      "A feature says which problems it solves now, with how and the capabilities it relies on: move solves to its feature.",
 	"capability.feature":     "A capability names its feature with within: now.",
 	"capability.initiatives": "A capability names its initiatives with included-in: now.",

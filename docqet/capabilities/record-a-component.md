@@ -7,6 +7,7 @@ description: >-
   component it's within and the archetype it is.
 stability: prototype
 within: feature:components
+used-by: [persona:engineer, persona:product-engineer]
 uses: [concept:component]
 ---
 

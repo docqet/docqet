@@ -5,6 +5,7 @@ name: Book a room
 description: Clerks book a free room for a guest's stay.
 stability: beta
 within: feature:reservations
+used-by: [persona:front-desk-clerk]
 follows:
   - rule:no-double-booking
   - rule:minimum-stay
@@ -15,7 +16,7 @@ uses: [concept:booking, concept:room]
 ## Includes
 
 - Clerks see which rooms are free for a stay.
-- Clerks move a booking to new dates.
+- Clerks book a room for a guest on the phone, as they would at the desk.
 
 ## Success
 

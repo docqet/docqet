@@ -5,6 +5,7 @@ name: Check a guest in
 description: Clerks check guests in when they arrive and give them their room.
 stability: beta
 within: feature:front-desk
+used-by: [persona:front-desk-clerk]
 follows: [rule:no-double-booking]
 uses: [concept:booking, concept:room]
 ---

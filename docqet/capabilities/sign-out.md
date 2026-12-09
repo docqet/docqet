@@ -7,6 +7,7 @@ description: >-
   device reaches the server as them.
 stability: alpha
 within: feature:authentication
+used-by: [persona:product-owner, persona:product-engineer, persona:engineer, persona:support, persona:newcomer]
 ---
 
 - Signing out forgets the sign-in on that browser or device. It doesn't sign

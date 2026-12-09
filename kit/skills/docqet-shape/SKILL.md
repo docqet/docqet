@@ -143,7 +143,9 @@ first, then each feature's capabilities, one feature at a time.
 Walk the sketch from top to bottom, and ask about what it needs that they
 haven't said:
 
-- **Who**: which personas have the problem. Someone new is a new persona.
+- **Who**: which personas have the problem, and which take each
+  capability's action. Someone new is a new persona. Those who only get its
+  result are served by it, which is worked out.
 - **Why**: the pain, in words that would still be true if the software
   didn't exist, and anything from outside that binds every answer, a
   constraint.

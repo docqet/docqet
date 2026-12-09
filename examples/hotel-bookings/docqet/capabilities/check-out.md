@@ -7,6 +7,7 @@ description: >-
   still owed.
 stability: ga
 within: feature:front-desk
+used-by: [persona:front-desk-clerk]
 follows: [rule:closed-bills-dont-change]
 uses: [concept:booking, concept:bill, concept:billed-stay]
 ---

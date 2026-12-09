@@ -4,7 +4,7 @@ id: exposure
 name: Exposure
 description: >-
   How much the known problems on a feature, an area, a project, an
-  initiative, or what serves a persona could cost the people relying on it:
+  initiative, or what a persona uses could cost the people relying on it:
   risk for the whole thing, scored and banded as risk is.
 confused-with:
   - concept: "concept:risk"
@@ -83,7 +83,7 @@ Which capabilities count:
 - **An area's** comes from the capabilities in its features, each at its
   level too.
 - **A project's**, or a product's, comes from every capability showing.
-- **What serves a persona** comes from the capabilities that serve them.
+- **What a persona uses** comes from the capabilities they use.
 - **An [initiative's](initiative.md)** comes from the
   capabilities that list it. Showing one narrows every capability showing to
   its own, the way choosing projects does.

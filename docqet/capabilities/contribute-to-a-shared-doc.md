@@ -8,6 +8,7 @@ description: >-
   without declaring them again.
 stability: prototype
 within: feature:products
+used-by: [persona:engineer, persona:product-engineer, persona:coding-agent]
 included-in: [initiative:mvp]
 follows: [rule:declared-once, constraint:not-every-repository-readable]
 uses: [concept:product, concept:project, concept:contribution]

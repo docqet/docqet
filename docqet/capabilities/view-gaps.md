@@ -7,6 +7,7 @@ description: >-
   the risk it carries, and can search, narrow, order and group them.
 stability: prototype
 within: feature:gaps
+used-by: [persona:product-owner, persona:product-engineer, persona:engineer, persona:support, persona:newcomer]
 included-in: [initiative:mvp]
 uses: [concept:gap, concept:risk]
 ---

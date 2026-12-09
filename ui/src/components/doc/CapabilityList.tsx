@@ -14,7 +14,7 @@ import { areaName, find, isExposed, RISK_BANDS, type Capability, type Capability
 /*
  * Capabilities as a table, the same wherever they're listed: on the
  * Features page and on every doc page's tab that lists them. Each row is a
- * capability's name, its level, its exposure, its steps, and who it serves,
+ * capability's name, its level, its exposure, its steps, and who uses it,
  * which a phone leaves out. Where each is isn't beside its name, which
  * would push the table wider than the page: grouping by feature says it. What differs from page to page is how they can be ordered: on the
  * Features page as the tree of areas and features, on a tab least ready
@@ -35,7 +35,7 @@ export const capabilityText = (state: DocqetState) => (c: Capability) => `${c.na
 /*
  * The columns: a capability's name; any `extra` columns, such as how it
  * holds to the rule whose page it's on; its level; its exposure; its steps,
- * what would make it more ready; and the personas it serves.
+ * what would make it more ready; and the personas who use it.
  */
 export function capabilityColumns(state: DocqetState, { extra = [] }: { extra?: ListColumn<Capability>[] } = {}): ListColumn<Capability>[] {
   return [
@@ -56,11 +56,12 @@ export function capabilityColumns(state: DocqetState, { extra = [] }: { extra?: 
       cell: (c) => <StepsCell readiness={c.readiness} href={docHref("capability", c.id, STEPS_TAB)} />,
     },
     {
-      id: "serves",
-      head: "Serves",
+      id: "usedBy",
+      head: "Used by",
+      term: "uses",
       wide: true,
       width: 130,
-      cell: (c) => <PersonaFaces personas={c.personas.flatMap((id) => find(state.personas, id) ?? [])} />,
+      cell: (c) => <PersonaFaces personas={c.usedBy.flatMap((id) => find(state.personas, id) ?? [])} />,
     },
   ];
 }

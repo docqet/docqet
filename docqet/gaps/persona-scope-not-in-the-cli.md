@@ -8,7 +8,7 @@ impact: inconvenient
 likelihood: certain
 reach: few
 description: >-
-  Only the UI and the API narrow everything to what serves some personas.
+  Only the UI and the API narrow everything to what some personas use.
   Looking docs up from the command line can't, so what someone sees there and
   in the UI can differ.
 ---

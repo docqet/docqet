@@ -157,7 +157,7 @@ func addEntry(st *state.State, d *doc) {
 		rules, constraints := splitFollows(fm.Follows)
 		st.Capabilities = append(st.Capabilities, state.Capability{
 			ID: fm.ID, File: d.file, Name: name, Description: description,
-			Stability: fm.Stability, Feature: textPtr(fm.Within), Solves: []string{}, Personas: []string{}, Initiatives: list(fm.IncludedIn),
+			Stability: fm.Stability, Feature: textPtr(fm.Within), Solves: []string{}, Personas: []string{}, UsedBy: list(fm.UsedBy), Initiatives: list(fm.IncludedIn),
 			Rules: rules, Constraints: constraints, Concepts: list(fm.Uses), DependsOn: list(fm.DependsOn),
 			Gaps: []string{}, Tradeoffs: []string{}, Decisions: []string{}, Evidence: evidence(), Body: d.body,
 		})
@@ -604,7 +604,7 @@ func linkBack(st *state.State) {
 	for i := range st.Personas {
 		p := &st.Personas[i]
 		for _, c := range st.Capabilities {
-			if names(c.Personas, state.TypePersona, p.ID) {
+			if names(c.UsedBy, state.TypePersona, p.ID) {
 				p.Capabilities = appendNew(p.Capabilities, state.DocRef(state.TypeCapability, c.ID))
 				if f := featureOf(c); f != "" {
 					p.Features = appendNew(p.Features, f)

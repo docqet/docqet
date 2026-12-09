@@ -3,8 +3,8 @@ get:
   x-stability: prototype
   summary: List a product's personas
   description: >-
-    The product's personas that are showing, each with the figures of what
-    serves them.
+    The product's personas that are showing, each with the figures of the
+    capabilities they use.
   tags:
     - Products
   parameters:

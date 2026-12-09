@@ -39,7 +39,7 @@ and it's for the front desk clerk and the housekeeper.
   initiative or of none.** Showing one, only its capabilities and personas
   show, and every number counts only those, the way showing only some
   projects does. A persona's readiness there counts only the initiative's
-  capabilities that serve them. A capability can serve a persona who isn't
+  capabilities they use. A capability can be used by a persona who isn't
   part of the initiative, and that persona doesn't show in it. Showing any,
   what's part of at least one initiative shows, with the personas any
   initiative is for. Showing none, what's part of no initiative shows, with

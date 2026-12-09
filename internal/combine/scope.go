@@ -38,7 +38,7 @@ const (
 // it. A capability is in when it's part of the initiative, if one is chosen,
 // part of at least one, for AnyInitiative, or part of none, for NoInitiative,
 // in a feature within one of the areas, if any are, in one of the features,
-// if any are, and solves a problem one of the personas has, if any are.
+// if any are, and used by one of the personas, if any are.
 // That's decided across
 // every project first, since projects contribute to the same docs: a
 // capability is part of an initiative when any contribution says so, and a
@@ -125,7 +125,7 @@ func Narrow(states []*state.State, sc Scope) []*state.State {
 			if len(chosenFeatures) > 0 && (c.Feature == nil || !chosenFeatures[state.DocRef(state.TypeFeature, idOf(*c.Feature))]) {
 				continue
 			}
-			if len(chosenPersonas) > 0 && !slices.ContainsFunc(c.Solves, func(raw string) bool { return theirs[state.DocRef(state.TypeProblem, idOf(raw))] }) {
+			if len(chosenPersonas) > 0 && !slices.ContainsFunc(c.UsedBy, func(raw string) bool { return chosenPersonas[state.DocRef(state.TypePersona, idOf(raw))] }) {
 				continue
 			}
 			kept[state.DocRef(state.TypeCapability, c.ID)] = true
@@ -156,7 +156,7 @@ func Narrow(states []*state.State, sc Scope) []*state.State {
 	}
 	personas := personasIn(states, sc.Initiative, len(chosenAreas) > 0 || len(chosenFeatures) > 0, problems)
 	if len(chosenPersonas) > 0 {
-		// A persona chosen stays even when nothing serves them yet, unless
+		// A persona chosen stays even when they use nothing yet, unless
 		// the initiative, areas or features leave them out.
 		narrowed := sc.Initiative != "" || len(chosenAreas) > 0 || len(chosenFeatures) > 0
 		mine := map[string]bool{}
@@ -456,7 +456,7 @@ func linked(states []*state.State, kept map[string]bool) (rules, concepts map[st
 // scope is one project's state with only what's kept, and the product docs
 // the kept capabilities reach. Rules and concepts no kept capability links
 // go. A persona in the initiative, or in any or none, stays even when
-// nothing in it serves them yet. A problem stays when a kept capability solves it. A gap,
+// they use nothing in it yet. A problem stays when a kept capability solves it. A gap,
 // tradeoff or decision goes when every product doc it's on went.
 // Mechanisms, components and findings stay for now, with what's
 // left of their capabilities, for Narrow to narrow across every project.

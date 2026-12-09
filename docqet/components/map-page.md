@@ -27,7 +27,10 @@ stability level, so its peek calls that one Stability. A persona's card always s
 readiness, whatever the map is colored by.
 
 A persona's peek lists the problems they have, the why behind what serves
-them.
+them, then the features and capabilities they use, which their readiness
+counts, and the features that serve them, whoever uses those. A persona's
+lines can be drawn to either: what they use, from `used-by`, or what serves
+them, through their problems. Each label says which, with its definition.
 
 What it shows is `kinds` in the address, such as
 `kinds=persona:problems,problem:personas`: each kind showing, with the

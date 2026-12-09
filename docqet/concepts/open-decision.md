@@ -115,7 +115,7 @@ counted once:
 | [Capability](capability.md) | Itself                                                                                                                 |
 | [Feature](feature.md)       | Its capabilities                                                                                                       |
 | [Area](area.md)             | The capabilities in its features                                                                                       |
-| [Persona](persona.md)       | The capabilities serving them                                                                                          |
+| [Persona](persona.md)       | The capabilities they use                                                                                              |
 | [Problem](problem.md)       | The capabilities solving it                                                                                            |
 | [Constraint](constraint.md) | The capabilities it bears on: those following it, following a rule that respects it or relying on a component that does, or applied to by a mechanism that does |
 | [Component](component.md)   | The capabilities relying on it                                                                                         |

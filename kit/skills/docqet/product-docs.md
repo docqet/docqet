@@ -76,6 +76,15 @@ problems, and the only doc with a stability level.
   booking, Run the night audit. Its feature is the noun, so the two read
   together: Reservations: Book a room. Not a noun ("Room booking"), a step
   ("Pick dates"), a screen ("Booking page") or a quality ("Fast booking").
+- **Make it one action.** Booking a room, moving a booking and cancelling
+  one are three capabilities, never "Manage bookings": adding, changing and
+  removing something are usually three. The steps toward the action, such
+  as seeing which rooms are free, are part of it. When two personas would
+  take different parts of it, or the software does a part on its own, such
+  as working out what a finished job earns, each part is a capability of
+  its own, and the software's names nobody in `used-by`. Lumped, a
+  capability hides who does what, under which rules, and how ready each part
+  is.
 - **Its description says in more detail how it's used**, in a sentence or
   two: who does what ("Clerks book a free room for a guest's stay, picking the
   dates and seeing which rooms are free"), what can be done with it ("Gaps can
@@ -90,6 +99,7 @@ name: Book a room
 description: Clerks book a free room for a guest's stay.
 stability: beta      # required: draft, prototype, alpha, beta or ga
 within: feature:reservations   # optional: the feature it's in, at most one
+used-by: [persona:front-desk-clerk]   # the personas who take its action themselves
 included-in: []
 follows: [rule:no-double-booking, rule:minimum-stay]   # the rules and constraints it keeps to
 uses: [concept:booking]
@@ -98,8 +108,22 @@ depends-on: []       # the capabilities whose results it needs to deliver its ow
 
 # Includes
 
-- Clerks move a booking to new dates.
+- Clerks book a room for a guest on the phone, as they would at the desk.
 ```
+
+`used-by` names the personas who use it: those who take its action
+themselves, a direct relationship. Its description usually says who already
+("Clerks book…"), so name the persona it means. One the software runs names
+none. A persona's readiness counts only the capabilities they use, so one
+nobody names in `used-by` has none.
+
+Who it serves is another thing, worked out, never written: the personas
+who have a problem it solves, directly, through its feature, or
+indirectly, as something that feature's answer relies on, whoever uses it.
+Someone who only gets its result is served, not a user: the clerk who sees
+a room is ready is served by the housekeeper marking it clean, and the
+client waiting on a job by the engineer finishing it. Never name someone in
+`used-by` to make them look served.
 
 `depends-on` names the capabilities it can't deliver its result without: if
 one changed or stopped, it would too, as check-in depends on room booking.
@@ -116,7 +140,8 @@ a draft. Gaps, tradeoffs and decisions are docs of their own that name the
 capability in `on`, and it never lists them. Following a rule or constraint
 claims the capability holds to it, unless one of its gaps affects it.
 
-Its body says what else people do with it, never how it's shown or built:
+Its body says what else people do with it, the same action in another
+situation and never another action, never how it's shown or built:
 that's its component's body. An item that's a limit, saying "only",
 "never", "can't" or "without", goes where [placing.md](placing.md#said-once)
 sends it, a rule, tradeoff or gap, and leaves the body, so it's said once.
@@ -124,13 +149,13 @@ Don't write a rule for every limit: most are tradeoffs, or only what the
 capability does.
 
 A capability never lists `solves` or `personas`: the problems it solves are
-those of its feature's claims that rely on it, and its personas are theirs,
-so either field fails the check. One in no feature, or left out of every
+those of its feature's claims that rely on it, and the personas it serves
+are theirs, so either field fails the check. One in no feature, or left out of every
 `through` in its feature, solves nothing, an advisory finding. Moving an
 older project over, move each capability's `solves` to its feature, as one
 claim per problem, with `through` naming the capabilities that solved it
-when they aren't all of the feature's, and write the problems any
-`personas` stood for.
+when they aren't all of the feature's, write the problems any `personas`
+stood for, and name in `used-by` those of them who use it.
 
 ## Rule: `docqet: rule`
 

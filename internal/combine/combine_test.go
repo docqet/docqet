@@ -213,3 +213,33 @@ func TestSettle(t *testing.T) {
 		t.Errorf("Settle changed the states it was given")
 	}
 }
+
+// Narrowing to a persona keeps what they use, and leaves out what only
+// serves them, through a problem they have.
+// docqet:verifies capability:narrow-to-personas
+func TestNarrowToPersonas(t *testing.T) {
+	st := project("hotel", false)
+	st.Personas = []state.Persona{{ID: "clerk", File: "clerk.md", Name: "Maria"}, {ID: "manager", File: "manager.md", Name: "Ana"}}
+	st.Problems = []state.Problem{{ID: "full-nights", File: "p.md", Name: "Full nights", Personas: []string{"persona:clerk", "persona:manager"}}}
+	st.Features = []state.Feature{{ID: "stays", File: "f.md", Name: "Stays", Solves: []state.Claim{{Problem: "problem:full-nights"}}}}
+	booking, rates := capability("room-booking", "beta"), capability("rate-calendar", "alpha")
+	booking.Feature, rates.Feature = new("feature:stays"), new("feature:stays")
+	booking.Solves, rates.Solves = []string{"problem:full-nights"}, []string{"problem:full-nights"}
+	booking.UsedBy, rates.UsedBy = []string{"persona:clerk"}, []string{"persona:manager"}
+	st.Capabilities = []state.Capability{booking, rates}
+
+	p := Combine(Narrow([]*state.State{st}, Scope{Personas: []string{"clerk"}}))
+	var kept []string
+	for _, c := range p.Capabilities {
+		kept = append(kept, c.ID)
+	}
+	if !slices.Equal(kept, []string{"room-booking"}) {
+		t.Errorf("narrowed to the clerk, %v stay, want only room booking, which they use", kept)
+	}
+	if clerk := p.Persona("clerk"); clerk == nil || !slices.Equal(clerk.Capabilities, []string{"room-booking"}) {
+		t.Errorf("the clerk is %+v, want them showing, using room booking", clerk)
+	}
+	if p.Persona("manager") != nil {
+		t.Errorf("the manager shows, want only the persona chosen")
+	}
+}

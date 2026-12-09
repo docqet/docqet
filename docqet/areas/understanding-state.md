@@ -82,7 +82,7 @@ on the one before it.
    decisions on some capabilities put at stake together, led by the
    riskiest on each, on the same scale as risk and with its verdicts.
 3. **[Maturity](../capabilities/work-out-maturity.md)**: how far along each feature,
-   area, project, initiative, and what serves each persona, is, from its
+   area, project, initiative, and what each persona uses, is, from its
    capabilities' levels alone. Each falls in a [band](../concepts/band.md).
    Risk never changes it.
 4. **[Readiness](../capabilities/view-readiness.md)**: how ready people can rely on

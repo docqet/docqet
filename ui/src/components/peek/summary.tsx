@@ -22,6 +22,7 @@ import type { PeekAt } from "../../routes";
 import {
   areaCapabilities,
   decisionsById,
+  featuresServing,
   find,
   gapsById,
   outcomeBearing,
@@ -107,6 +108,8 @@ export type Summary = {
   sides?: ReactNode;
   /* Readiness, for the kinds that have one, which the peek shows as a doc's header does; or where it stands otherwise. */
   readiness?: Readiness;
+  /* Which capabilities its readiness counts, as ReadinessDetails says. */
+  readinessFrom?: string;
   status?: PeekCell[];
   cards: PeekCard[];
   sections: PeekSection[];
@@ -369,15 +372,17 @@ function summary(state: DocqetState, at: PeekAt): Summary | null {
         role: p.title || p.role ? <PersonaTitleRole persona={p} /> : null,
         picture: <PersonaAvatar persona={p} size={40} />,
         readiness: p.readiness,
+        readinessFrom: `${name} uses`,
         cards: [
           { label: "Problems", value: problems.length, section: "problems" },
-          { label: "Features", value: ats(state, "feature", p.features).length, section: "features" },
-          { label: "Capabilities", value: capabilities.length, section: "capabilities" },
+          { label: "Features used", value: ats(state, "feature", p.features).length, section: "features" },
+          { label: "Capabilities used", value: capabilities.length, section: "capabilities" },
         ],
         sections: [
           { id: "problems", label: "Problems", term: "problem", count: problems.length, problems, tab: "problems" },
-          rowsSection("features", "Features that serve them", "feature", featureRows(state, p.features), "serves"),
-          rowsSection("capabilities", "Capabilities that serve them", "capability", capabilityRows(state, p.capabilities), "serves"),
+          rowsSection("features", "Features they use", "uses", featureRows(state, p.features), "capabilities"),
+          rowsSection("capabilities", "Capabilities they use", "uses", capabilityRows(state, p.capabilities), "capabilities"),
+          rowsSection("serving", "Features that serve them", "serves", featureRows(state, featuresServing(state, p)), "problems"),
           gapsSection(p.readiness.gaps, "gaps"),
           decisionsSection(decisionsById(state, p.decisions), "decisions"),
           stepsSection(p.readiness),
@@ -392,6 +397,7 @@ function summary(state: DocqetState, at: PeekAt): Summary | null {
       return {
         ...base,
         readiness: p.readiness,
+        readinessFrom: "that solve it, whoever uses them",
         cards: [
           { label: "Personas who have it", value: ats(state, "persona", p.personas).length, section: "personas" },
           { label: "Features solving it", value: ats(state, "feature", features).length, section: "features" },
@@ -475,6 +481,7 @@ function summary(state: DocqetState, at: PeekAt): Summary | null {
       return {
         ...base,
         readiness: i.readiness,
+        readinessFrom: "that are part of it",
         cards: [
           { label: "Personas it's for", value: ats(state, "persona", i.personas).length, section: "personas" },
           { label: "Features", value: ats(state, "feature", i.features).length, section: "features" },
@@ -493,9 +500,11 @@ function summary(state: DocqetState, at: PeekAt): Summary | null {
       const a = find(state.areas, at.id)!;
       const capabilities = areaCapabilities(state, a);
       const personas = [...new Set(capabilities.flatMap((c) => c.personas))];
+      const users = [...new Set(capabilities.flatMap((c) => c.usedBy))];
       return {
         ...base,
         readiness: a.readiness,
+        readinessFrom: "in its features",
         cards: [
           { label: "Features", value: ats(state, "feature", a.features).length, section: "features" },
           { label: "Capabilities", value: capabilities.length, section: "capabilities" },
@@ -517,7 +526,8 @@ function summary(state: DocqetState, at: PeekAt): Summary | null {
           decisionsSection(decisionsById(state, a.decisions), "decisions"),
           tradeoffsSection(state, a.tradeoffs, "tradeoffs"),
           stepsSection(a.readiness),
-          rowsSection("personas", "Personas served", "persona", personaRows(state, personas)),
+          rowsSection("usedBy", "Used by", "uses", personaRows(state, users)),
+          rowsSection("personas", "Personas served", "serves", personaRows(state, personas)),
         ],
       };
     }
@@ -526,10 +536,12 @@ function summary(state: DocqetState, at: PeekAt): Summary | null {
       const capabilities = f.capabilities.flatMap((id) => find(state.capabilities, id) ?? []);
       const problems = f.solves.map((s) => s.problem);
       const personas = [...new Set(capabilities.flatMap((c) => c.personas))];
+      const users = [...new Set(capabilities.flatMap((c) => c.usedBy))];
       return {
         ...base,
         where: ats(state, "area", [f.area]),
         readiness: f.readiness,
+        readinessFrom: "in it",
         cards: [
           { label: "Capabilities", value: capabilities.length, section: "capabilities" },
           { label: "Problems solved", value: ats(state, "problem", problems).length, section: "problems" },
@@ -551,7 +563,8 @@ function summary(state: DocqetState, at: PeekAt): Summary | null {
           decisionsSection(decisionsById(state, f.decisions), "decisions"),
           tradeoffsSection(state, f.tradeoffs, "tradeoffs"),
           stepsSection(f.readiness),
-          rowsSection("personas", "Personas served", "persona", personaRows(state, personas)),
+          rowsSection("usedBy", "Used by", "uses", personaRows(state, users)),
+          rowsSection("personas", "Personas served", "serves", personaRows(state, personas)),
         ],
       };
     }
@@ -597,7 +610,8 @@ function summary(state: DocqetState, at: PeekAt): Summary | null {
             "problem",
             problemsRanked(state, c.solves).map((p) => ({ at: { kind: "problem", id: p.id }, after: <ReadyText readiness={p.readiness} /> })),
           ),
-          rowsSection("personas", "Serves", "persona", personaRows(state, c.personas)),
+          rowsSection("usedBy", "Used by", "uses", personaRows(state, c.usedBy)),
+          rowsSection("personas", "Serves", "serves", personaRows(state, c.personas)),
         ],
       };
     }

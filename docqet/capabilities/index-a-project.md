@@ -7,6 +7,7 @@ description: >-
   at the working tree or any commit.
 stability: prototype
 within: feature:indexing
+used-by: [persona:engineer, persona:product-engineer, persona:coding-agent]
 included-in: [initiative:mvp]
 follows:
   - rule:location-means-nothing

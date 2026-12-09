@@ -7,6 +7,7 @@ description: >-
   the first room that frees up for their stay.
 stability: draft
 within: feature:reservations
+used-by: [persona:front-desk-clerk]
 included-in: [initiative:busy-season]
 follows: [rule:no-double-booking]
 uses: [concept:booking, concept:room]

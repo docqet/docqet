@@ -7,6 +7,7 @@ description: >-
   two of its projects declare first.
 stability: prototype
 within: feature:findings
+used-by: [persona:product-owner, persona:product-engineer, persona:engineer, persona:support, persona:newcomer]
 included-in: [initiative:mvp]
 follows: [rule:declared-once]
 uses: [concept:finding]

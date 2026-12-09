@@ -187,6 +187,7 @@ func (c *combiner) add(st *state.State) {
 				Doc:         base,
 				Solves:      []string{},
 				Personas:    []string{},
+				UsedBy:      ids(cp.UsedBy),
 				Initiatives: ids(cp.Initiatives),
 				Stability:   cp.Stability,
 				Feature:     idPtr(cp.Feature),
@@ -803,9 +804,9 @@ func (c *combiner) componentStructure() {
 	}
 }
 
-// personasAndInitiatives works out each persona's capabilities and the
-// features those are in, and each initiative's capabilities, personas and
-// features.
+// personasAndInitiatives works out each persona's capabilities, those that
+// say they're used by them, and the features those are in, and each
+// initiative's capabilities, personas and features.
 func (c *combiner) personasAndInitiatives() {
 	featuresOf := func(capabilities []string) []string {
 		out := []string{}
@@ -817,7 +818,7 @@ func (c *combiner) personasAndInitiatives() {
 		return out
 	}
 	for _, cp := range c.p.Capabilities {
-		for _, id := range cp.Personas {
+		for _, id := range cp.UsedBy {
 			if p := c.personas[id]; p != nil {
 				p.Capabilities = union(p.Capabilities, cp.ID)
 			}

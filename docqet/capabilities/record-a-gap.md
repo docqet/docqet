@@ -8,6 +8,7 @@ description: >-
   reach.
 stability: prototype
 within: feature:gaps
+used-by: [persona:engineer, persona:product-engineer, persona:product-owner]
 included-in: [initiative:mvp]
 uses: [concept:gap]
 ---

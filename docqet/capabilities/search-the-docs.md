@@ -7,6 +7,7 @@ description: >-
   product by a word in it, and opens the one they want.
 stability: prototype
 within: feature:search
+used-by: [persona:product-owner, persona:product-engineer, persona:engineer, persona:support, persona:newcomer]
 included-in: [initiative:mvp]
 uses: [concept:doc, concept:product]
 ---

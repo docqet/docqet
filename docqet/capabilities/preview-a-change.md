@@ -7,6 +7,7 @@ description: >-
   machine, before it's merged.
 stability: prototype
 within: feature:changes
+used-by: [persona:engineer, persona:product-engineer, persona:coding-agent]
 included-in: [initiative:mvp]
 ---
 

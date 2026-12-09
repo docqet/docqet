@@ -7,6 +7,7 @@ description: >-
   with its benefit and its drawback.
 stability: prototype
 within: feature:tradeoffs
+used-by: [persona:engineer, persona:product-engineer, persona:product-owner]
 included-in: [initiative:mvp]
 uses: [concept:tradeoff]
 ---

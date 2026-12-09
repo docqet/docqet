@@ -12,7 +12,7 @@ import (
 )
 
 // Version is the version of the state format this docqet writes and reads.
-const Version = "0.11"
+const Version = "0.12"
 
 // State is one project's state, indexed from its docs and annotations.
 type State struct {
@@ -178,9 +178,10 @@ type Claim struct {
 	Through []string `json:"through"`
 }
 
-// Capability is a capability doc. It names the feature it's in, if any. The
-// problems it solves, those of its feature's claims that rely on it, and its
-// personas, those of the problems it solves, are worked out, not declared.
+// Capability is a capability doc. It names the feature it's in, if any, and
+// the personas who use it. The problems it solves, those of its feature's
+// claims that rely on it, and its personas, those of the problems it solves,
+// whom it serves, are worked out, not declared.
 // Rules and Constraints are what it follows, split by type.
 type Capability struct {
 	ID          string   `json:"id"`
@@ -191,6 +192,7 @@ type Capability struct {
 	Feature     *string  `json:"feature"`
 	Solves      []string `json:"solves"`
 	Personas    []string `json:"personas"`
+	UsedBy      []string `json:"usedBy"`
 	Initiatives []string `json:"initiatives"`
 	Rules       []string `json:"rules"`
 	Constraints []string `json:"constraints"`
@@ -237,8 +239,9 @@ type Confusion struct {
 	Summary string  `json:"summary"`
 }
 
-// Persona is a persona doc. Its initiatives, those that name it, are worked
-// out.
+// Persona is a persona doc. Its capabilities, those that name it in used-by,
+// the features those are in, and its initiatives, those that name it, are
+// worked out.
 type Persona struct {
 	ID           string   `json:"id"`
 	File         string   `json:"file"`

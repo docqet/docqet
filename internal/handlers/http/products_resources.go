@@ -412,6 +412,7 @@ func newCapabilityResource(p *combine.Product, c *combine.Capability) Capability
 		DocResource: newDocResource(c.Doc),
 		Solves:      list(c.Solves),
 		Personas:    list(c.Personas),
+		UsedBy:      list(c.UsedBy),
 		Initiatives: list(c.Initiatives),
 		Stability:   c.Stability,
 		Feature:     c.Feature,

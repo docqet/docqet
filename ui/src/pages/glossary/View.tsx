@@ -55,7 +55,7 @@ export default function GlossaryPage({ route }: { route: Route }) {
 /* The terms in groups, the spaces in the side nav's order: why it exists, then what it does, then how it's built. Any not named here go last. */
 const GROUPS: { title: string; ids: TermId[] }[] = [
   { title: "Products and projects", ids: ["product", "project", "contribution"] },
-  { title: "The problem space", ids: ["problem-space", "persona", "problem", "constraint"] },
+  { title: "The problem space", ids: ["problem-space", "persona", "serves", "uses", "problem", "constraint"] },
   { title: "The solution space: product", ids: ["solution-product", "area", "feature", "capability", "rule", "concept", "initiative"] },
   { title: "The solution space: technical", ids: ["solution-technical", "mechanism", "component", "archetype"] },
   {
@@ -364,7 +364,7 @@ function ExposureAndRisk() {
         <Box component="p" sx={noteSx}>
           Each gap has a risk on each capability it&rsquo;s on, from 0 to 100. Each capability starts from its worst gap or rated decision. Its other gaps can
           raise the score but never push it into a worse verdict, so a capability whose gaps are all acceptable stays acceptable, and closing the worst lowers
-          it most. Several capabilities, as in a feature, area, project or what serves a persona, are averaged, GA counting most and drafts not at all.
+          it most. Several capabilities, as in a feature, area, project or what a persona uses, are averaged, GA counting most and drafts not at all.
         </Box>
         <Box component="p" sx={noteSx}>
           A capability at Alpha or later counts each capability it depends on at a lower level too, as an{" "}

@@ -103,7 +103,7 @@ nothing reads. [docs.md](docs.md) says which file has each type's fields.
    product terms, find its capabilities with `docqet list capabilities`, and
    look for the code through the components that list them.
 2. **Read each capability it touches** with `docqet show`: its `stability`,
-   the problems it solves, through its feature, and the personas who have them, the rules and
+   the personas who use it, the problems it solves, through its feature, and the personas who have them, the rules and
    constraints it `follows`, its gaps, tradeoffs and open decisions, worked
    out from those that name it in `on`, and the evidence for each. Show those
    rules and constraints too, for their `why`, each gap, tradeoff or decision whose detail matters, such as

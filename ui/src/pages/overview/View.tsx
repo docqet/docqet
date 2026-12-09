@@ -164,7 +164,7 @@ export default function OverviewPage({ state }: { state: DocqetState; route: Rou
             </>
           }
           count={state.personas.length}
-          note="How ready, mature and exposed what serves each of them is, least ready first."
+          note="How ready, mature and exposed what each of them uses is, least ready first."
         >
           <PersonaRows state={state} />
         </Section>
@@ -252,12 +252,15 @@ function BreakdownRow({
   name,
   subject,
   figures,
+  from,
 }: {
   href: string;
   mark?: ReactNode;
   name: string;
   subject: MaturitySubject;
   figures: Figures | null;
+  /* Which capabilities its readiness counts, as ReadinessDetails says. */
+  from?: string;
 }) {
   const pending = <Skeleton variant="text" width={80} />;
   const levels = figures?.readiness.levels ?? [];
@@ -271,7 +274,13 @@ function BreakdownRow({
           </Box>
         </Box>
       </TableCell>
-      <TableCell>{figures ? <ReadinessMark readiness={figures.readiness} of={`Readiness of ${name}`} inButton /> : pending}</TableCell>
+      <TableCell>
+        {figures ? (
+          <ReadinessMark readiness={figures.readiness} of={`Readiness ${subject === "persona" ? "for" : "of"} ${name}`} from={from} inButton />
+        ) : (
+          pending
+        )}
+      </TableCell>
       <TableCell sx={wideOnlySx}>
         {!figures ? (
           pending
@@ -342,6 +351,7 @@ function AreaRows({ state }: { state: DocqetState }) {
           href={docHref("area", a.id)}
           name={a.name}
           subject="area"
+          from="in its features"
           figures={{ readiness: a.readiness, maturity: a.maturity, band: a.band, exposure: a.exposure, risk: a.readiness.gaps }}
         />
       ))}
@@ -364,6 +374,7 @@ function PersonaRows({ state }: { state: DocqetState }) {
           mark={<PersonaAvatar persona={p} size={26} />}
           name={p.name}
           subject="persona"
+          from={`${p.name} uses`}
           figures={{ readiness: p.readiness, maturity: p.maturity, band: p.band, exposure: p.exposure, risk: p.readiness.gaps }}
         />
       ))}

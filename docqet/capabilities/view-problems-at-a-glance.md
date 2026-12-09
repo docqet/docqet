@@ -8,6 +8,7 @@ description: >-
   the rules each follows, and its gaps.
 stability: alpha
 within: feature:problems
+used-by: [persona:product-owner, persona:product-engineer, persona:engineer, persona:support, persona:newcomer]
 included-in: [initiative:mvp]
 depends-on:
   - capability:view-a-product

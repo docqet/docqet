@@ -130,7 +130,7 @@ const clamp = (zoom: number) => Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, zoom));
  * `groups` are regions behind cards, each wrapping its own, and `show` can
  * bring one of them into view too. `links` draws lines from a card or a row in
  * one to each of some others, under the cards, such as from a persona to what
- * serves them, and `onHover` says which card or row the pointer is over.
+ * they use, and `onHover` says which card or row the pointer is over.
  * `sx` is the page's styles for what's on the canvas, such as which marks a
  * coloring shows or what's lit, so they change without the cards rebuilding.
  */

@@ -105,7 +105,7 @@ tags:
       takes `?project=`, to show only some of the product's projects,
       `?initiative=`, to show only what's part of one, `?area=`, to show
       only what's in some areas, `?feature=`, to show only what's in some
-      features, and `?persona=`, to show only what serves some personas.
+      features, and `?persona=`, to show only what some personas use.
 paths:
   /readyz:
     $ref: "./paths/health/readyz.yml"

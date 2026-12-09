@@ -7,5 +7,6 @@ description: >-
   it's about, and what their levels allow.
 stability: prototype
 within: feature:changes
+used-by: [persona:engineer, persona:product-engineer, persona:coding-agent]
 included-in: [initiative:mvp]
 ---

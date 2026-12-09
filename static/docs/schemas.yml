@@ -1146,7 +1146,7 @@ components:
       allOf:
         - $ref: "#/components/schemas/Doc"
         - type: object
-          required: [solves, personas, initiatives, stability, levels, feature, rules, constraints, concepts, dependsOn, dependedOnBy, gaps, tradeoffs, decisions, builtBy, archetypes, evidence, readiness, exposure, risk, open, ruleStandings, constraintStandings, outcomes]
+          required: [solves, personas, usedBy, initiatives, stability, levels, feature, rules, constraints, concepts, dependsOn, dependedOnBy, gaps, tradeoffs, decisions, builtBy, archetypes, evidence, readiness, exposure, risk, open, ruleStandings, constraintStandings, outcomes]
           properties:
             solves:
               description: >-
@@ -1155,7 +1155,13 @@ components:
               allOf:
                 - $ref: "#/components/schemas/StringList"
             personas:
-              description: Those of the problems it solves.
+              description: Those of the problems it solves, whom it serves.
+              allOf:
+                - $ref: "#/components/schemas/StringList"
+            usedBy:
+              description: >-
+                The personas who use it, as it says: who take its action
+                themselves.
               allOf:
                 - $ref: "#/components/schemas/StringList"
             initiatives:
@@ -1270,7 +1276,7 @@ components:
               $ref: "#/components/schemas/StringList"
 
     Persona:
-      description: A persona, with the figures of what serves them.
+      description: A persona, with the figures of the capabilities they use.
       allOf:
         - $ref: "#/components/schemas/Doc"
         - type: object
@@ -1288,9 +1294,13 @@ components:
             problems:
               $ref: "#/components/schemas/StringList"
             capabilities:
-              $ref: "#/components/schemas/StringList"
+              description: The capabilities that say they're used by them.
+              allOf:
+                - $ref: "#/components/schemas/StringList"
             features:
-              $ref: "#/components/schemas/StringList"
+              description: The features those capabilities are in.
+              allOf:
+                - $ref: "#/components/schemas/StringList"
             initiatives:
               $ref: "#/components/schemas/StringList"
             decisions:
@@ -1910,10 +1920,9 @@ components:
       in: query
       required: false
       description: >-
-        Show only what serves these personas, by ID, comma-separated: the
-        capabilities that solve a problem one of them has, through the
-        features that solve it, with those
-        personas and their problems. With any other narrowing, only what's
+        Show only what these personas use, by ID, comma-separated: the
+        capabilities used by one of them, with those personas and their
+        problems. With any other narrowing, only what's
         in all of them.
       schema:
         type: string

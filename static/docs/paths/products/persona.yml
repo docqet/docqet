@@ -3,8 +3,8 @@ get:
   x-stability: prototype
   summary: Get a persona
   description: >-
-    A persona, with the capabilities, features and initiatives that serve
-    them, and their figures.
+    A persona, with the capabilities they use, the features those are in,
+    the initiatives for them, and their figures.
   tags:
     - Products
   parameters:

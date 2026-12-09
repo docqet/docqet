@@ -7,6 +7,7 @@ description: >-
   initiative, or everything that's part of none.
 stability: prototype
 within: feature:scope
+used-by: [persona:product-owner, persona:product-engineer, persona:engineer, persona:support, persona:newcomer]
 included-in: [initiative:mvp]
 uses: [concept:initiative]
 ---

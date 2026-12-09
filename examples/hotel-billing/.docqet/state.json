@@ -1,5 +1,5 @@
 {
-  "docqet": "0.11",
+  "docqet": "0.12",
   "project": {
     "id": "hotel-billing",
     "name": "Hotel Billing"
@@ -26,7 +26,7 @@
     },
     "rules": 14,
     "gaps": 5,
-    "findings": 10,
+    "findings": 15,
     "tradeoffs": 4,
     "decisions": 7,
     "mechanisms": 0,
@@ -230,7 +230,6 @@
       "capabilities": [
         "capability:accounting-export",
         "capability:company-accounts",
-        "capability:direct-billing",
         "capability:invoices"
       ],
       "features": [
@@ -254,16 +253,9 @@
         "problem:settling-up-holds-guests-up"
       ],
       "capabilities": [
-        "capability:city-tax",
-        "capability:direct-billing",
-        "capability:extra-charges",
-        "capability:pay-by-link",
-        "capability:refunds",
-        "capability:split-bills"
+        "capability:pay-by-link"
       ],
       "features": [
-        "feature:guest-bills",
-        "feature:company-accounts",
         "feature:payments"
       ],
       "initiatives": [],
@@ -281,12 +273,8 @@
       "problems": [
         "problem:closing-the-day-takes-the-night"
       ],
-      "capabilities": [
-        "capability:night-audit"
-      ],
-      "features": [
-        "feature:closing-the-day"
-      ],
+      "capabilities": [],
+      "features": [],
       "initiatives": [],
       "decisions": [],
       "body": "## Needs\n\n- To know the day was closed and every guest charged for the night, without\n  staying up to do it by hand.\n- To close the day themselves when the audit didn't run on its own.\n\n## Knows\n\nThe night audit's steps, from years of doing them on paper. Less at ease with\nsoftware that does them for them.\n\n## Context\n\nAt the front desk overnight, alone, with few guests around and no one to ask.\n\n## Expects\n\nTo see, at a glance, that tonight's audit has run, and what it charged.\n\n## Cares about\n\nNot handing over to the morning shift with yesterday still open."
@@ -547,6 +535,9 @@
       "personas": [
         "persona:bookkeeper"
       ],
+      "usedBy": [
+        "persona:bookkeeper"
+      ],
       "initiatives": [],
       "rules": [
         "rule:closed-days-dont-change"
@@ -581,6 +572,7 @@
         "persona:front-desk-clerk",
         "persona:guest"
       ],
+      "usedBy": [],
       "initiatives": [],
       "rules": [
         "rule:city-tax-per-guest-night",
@@ -616,6 +608,9 @@
       "personas": [
         "persona:bookkeeper"
       ],
+      "usedBy": [
+        "persona:bookkeeper"
+      ],
       "initiatives": [],
       "rules": [
         "rule:credit-limit"
@@ -644,6 +639,9 @@
         "problem:takings-late-and-moving"
       ],
       "personas": [
+        "persona:manager"
+      ],
+      "usedBy": [
         "persona:manager"
       ],
       "initiatives": [],
@@ -675,6 +673,7 @@
         "problem:late-cancellations-leave-rooms-empty"
       ],
       "personas": [],
+      "usedBy": [],
       "initiatives": [],
       "rules": [
         "rule:deposit-is-the-first-night",
@@ -725,6 +724,9 @@
         "persona:bookkeeper",
         "persona:guest"
       ],
+      "usedBy": [
+        "persona:front-desk-clerk"
+      ],
       "initiatives": [],
       "rules": [
         "rule:credit-limit",
@@ -761,6 +763,9 @@
         "persona:front-desk-clerk",
         "persona:guest"
       ],
+      "usedBy": [
+        "persona:front-desk-clerk"
+      ],
       "initiatives": [],
       "rules": [
         "rule:charges-are-never-changed",
@@ -791,6 +796,9 @@
         "problem:company-debts-go-unwatched"
       ],
       "personas": [
+        "persona:bookkeeper"
+      ],
+      "usedBy": [
         "persona:bookkeeper"
       ],
       "initiatives": [],
@@ -827,6 +835,7 @@
         "persona:night-auditor",
         "persona:manager"
       ],
+      "usedBy": [],
       "initiatives": [],
       "rules": [
         "rule:one-room-charge-per-night",
@@ -860,6 +869,9 @@
         "problem:guests-queue-at-the-desk"
       ],
       "personas": [
+        "persona:guest"
+      ],
+      "usedBy": [
         "persona:guest"
       ],
       "initiatives": [],
@@ -905,6 +917,9 @@
         "persona:front-desk-clerk",
         "persona:guest"
       ],
+      "usedBy": [
+        "persona:front-desk-clerk"
+      ],
       "initiatives": [],
       "rules": [
         "rule:overpayments-are-refunded"
@@ -938,6 +953,9 @@
       "personas": [
         "persona:front-desk-clerk",
         "persona:guest"
+      ],
+      "usedBy": [
+        "persona:front-desk-clerk"
       ],
       "initiatives": [],
       "rules": [
@@ -1931,6 +1949,56 @@
       "message": "solves lists problem:guests-queue-at-the-desk, which this project doesn't declare: check --product finds it in another project of the product.",
       "target": "problem:guests-queue-at-the-desk",
       "file": "docqet/features/payments.md"
+    },
+    {
+      "type": "defined-elsewhere",
+      "subject": "capability:daily-takings",
+      "capabilities": [
+        "capability:daily-takings"
+      ],
+      "message": "used-by lists persona:manager, which this project doesn't declare: check --product finds it in another project of the product.",
+      "target": "persona:manager",
+      "file": "docqet/capabilities/daily-takings.md"
+    },
+    {
+      "type": "defined-elsewhere",
+      "subject": "capability:direct-billing",
+      "capabilities": [
+        "capability:direct-billing"
+      ],
+      "message": "used-by lists persona:front-desk-clerk, which this project doesn't declare: check --product finds it in another project of the product.",
+      "target": "persona:front-desk-clerk",
+      "file": "docqet/capabilities/direct-billing.md"
+    },
+    {
+      "type": "defined-elsewhere",
+      "subject": "capability:extra-charges",
+      "capabilities": [
+        "capability:extra-charges"
+      ],
+      "message": "used-by lists persona:front-desk-clerk, which this project doesn't declare: check --product finds it in another project of the product.",
+      "target": "persona:front-desk-clerk",
+      "file": "docqet/capabilities/extra-charges.md"
+    },
+    {
+      "type": "defined-elsewhere",
+      "subject": "capability:refunds",
+      "capabilities": [
+        "capability:refunds"
+      ],
+      "message": "used-by lists persona:front-desk-clerk, which this project doesn't declare: check --product finds it in another project of the product.",
+      "target": "persona:front-desk-clerk",
+      "file": "docqet/capabilities/refunds.md"
+    },
+    {
+      "type": "defined-elsewhere",
+      "subject": "capability:split-bills",
+      "capabilities": [
+        "capability:split-bills"
+      ],
+      "message": "used-by lists persona:front-desk-clerk, which this project doesn't declare: check --product finds it in another project of the product.",
+      "target": "persona:front-desk-clerk",
+      "file": "docqet/capabilities/split-bills.md"
     },
     {
       "type": "defined-elsewhere",

@@ -7,6 +7,7 @@ description: >-
   guest leaves without paying.
 stability: alpha
 within: feature:company-accounts
+used-by: [persona:front-desk-clerk]
 follows:
   - rule:credit-limit
   - rule:only-named-guests

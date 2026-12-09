@@ -154,7 +154,7 @@ rely on spreads further than one on a single capability.
 ## Exposure
 
 What the gaps still open on some capabilities put at stake, as in a
-feature, an area, a project, an initiative or what serves a persona, is
+feature, an area, a project, an initiative or what a persona uses, is
 their [exposure](exposure.md): on the same scale as risk, led by the
 riskiest gap, rated decision or unstable dependency on each, with the same
 verdicts as its bands.

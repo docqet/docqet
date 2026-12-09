@@ -13,7 +13,16 @@ import { ABOUT_TAB, About, aboutIsEmpty, landingTab } from "../../components/doc
 import { TradeoffsTab } from "../../components/doc/TradeoffsTab";
 import { CapabilityList } from "../../components/doc/CapabilityList";
 import { Missing } from "../../components/doc/Missing";
-import { DocBody, RelatedGroup, relatedClaims, relatedConstraints, relatedInitiatives, relatedPersonas } from "../../components/doc/Related";
+import {
+  DocBody,
+  RelatedGroup,
+  personasOfCapabilities,
+  relatedClaims,
+  relatedConstraints,
+  relatedInitiatives,
+  relatedPersonas,
+  usersOfCapabilities,
+} from "../../components/doc/Related";
 import { DragFigure, EXPOSURE_TAB, ExposureTab, NextStepFigure, ReadinessFigure } from "../../components/doc/Standing";
 import { tabHref } from "../../components/doc/DocPage";
 import { Trail } from "../../components/doc/Trail";
@@ -29,7 +38,7 @@ export default function FeatureView({ state, id, route }: { state: DocqetState; 
  * A feature, laid out as every doc page is: where it sits, its name and
  * sentence, and three cards: how ready it is, with how far along its
  * capabilities are in words, what drags it most, and the step that would
- * raise it most. Beside its tabs, who it serves, what it solves, the
+ * raise it most. Beside its tabs, who uses it, who it serves, what it solves, the
  * constraints its capabilities keep to, the words it uses and the
  * initiatives it's in. Its tabs are what it is, its capabilities, the
  * tradeoffs it's made, which support reaches for most, its steps, its gaps
@@ -40,7 +49,8 @@ export function FeaturePage({ feature, route, ...go }: DocPageProps & { feature:
   const capabilities = feature.capabilities.flatMap((id) => find(state.capabilities, id) ?? []);
   const ids = new Set(feature.capabilities);
   const concepts = featureConcepts(state, feature);
-  const personas = state.personas.filter((p) => p.features.includes(feature.id));
+  const users = usersOfCapabilities(state, capabilities);
+  const personas = personasOfCapabilities(state, capabilities);
   const constraints = state.constraints.filter((c) => c.capabilities.some((id) => ids.has(id)));
   const readiness = feature.readiness;
   const open = openAcross(state, capabilities, readiness, feature);
@@ -65,7 +75,7 @@ export function FeaturePage({ feature, route, ...go }: DocPageProps & { feature:
         trail={<Trail state={state} route={route} />}
         stats={
           <>
-            <ReadinessFigure readiness={readiness} of={`Readiness of ${feature.name}`} href={tabHref(STEPS_TAB)} />
+            <ReadinessFigure readiness={readiness} of={`Readiness of ${feature.name}`} from="in it" href={tabHref(STEPS_TAB)} />
             <DragFigure readiness={readiness} exposure={feature.exposure} href={tabHref(EXPOSURE_TAB.id)} />
             <NextStepFigure readiness={readiness} start={capabilities.find((c) => !c.stability)?.name} />
           </>
@@ -75,7 +85,8 @@ export function FeaturePage({ feature, route, ...go }: DocPageProps & { feature:
         here={{ state, kind: "feature", id: feature.id }}
         related={
           <>
-            <RelatedGroup through label="Serves" term="persona" items={relatedPersonas(personas)} />
+            <RelatedGroup through label="Used by" term="uses" items={relatedPersonas(users)} />
+            <RelatedGroup through label="Serves" term="serves" items={relatedPersonas(personas)} />
             <RelatedGroup label="Solves" term="problem" items={relatedClaims(state, feature)} />
             <RelatedGroup through label="Keeps to" term="constraint" items={relatedConstraints(constraints)} />
             {concepts.length ? (

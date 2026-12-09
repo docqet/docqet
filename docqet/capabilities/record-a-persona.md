@@ -7,6 +7,7 @@ description: >-
   with their role, so every problem and capability can say who it's for.
 stability: alpha
 within: feature:personas
+used-by: [persona:engineer, persona:product-engineer, persona:product-owner]
 included-in: [initiative:mvp]
 uses: [concept:persona]
 depends-on: [capability:index-a-project]

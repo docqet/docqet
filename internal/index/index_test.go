@@ -1,6 +1,7 @@
 package index
 
 import (
+	"slices"
 	"strings"
 	"testing"
 	"testing/fstest"
@@ -137,5 +138,45 @@ func TestDefinedElsewhere(t *testing.T) {
 	}
 	if len(alone.Elsewhere) != 0 {
 		t.Errorf("a project of no product keeps evidence elsewhere: %+v", alone.Elsewhere)
+	}
+}
+
+// A persona's capabilities are those that say they're used by them, with
+// the features those are in: one that only serves them, through a problem
+// they have, isn't theirs.
+// docqet:verifies capability:record-a-capability
+// docqet:verifies capability:view-personas
+func TestUsedBy(t *testing.T) {
+	st := indexOf(t, map[string]string{
+		"docqet.yaml":                    "project:\n  id: hotel\n  name: Hotel\n",
+		"docqet/personas/clerk.md":       "---\ndocqet: persona\nid: clerk\nname: Maria\ndescription: Runs the front desk.\n---\n",
+		"docqet/personas/manager.md":     "---\ndocqet: persona\nid: manager\nname: Ana\ndescription: Runs the hotel.\n---\n",
+		"docqet/problems/full-nights.md": "---\ndocqet: problem\nid: full-nights\nname: Full nights\ndescription: Guests are turned away.\nfelt-by: [persona:manager]\n---\n",
+		"docqet/features/stays.md":       "---\ndocqet: feature\nid: stays\nname: Stays\ndescription: Stays.\nsolves: [problem:full-nights]\n---\n",
+		"docqet/capabilities/book.md":    "---\ndocqet: capability\nid: room-booking\nname: Book a room\ndescription: Clerks book rooms.\nstability: beta\nwithin: feature:stays\nused-by: [persona:clerk]\n---\n",
+		"docqet/capabilities/odd.md":     "---\ndocqet: capability\nid: odd\nname: Do something odd\ndescription: Odd.\nstability: beta\nused-by: [feature:stays]\n---\n",
+	})
+	persona := func(id string) state.Persona {
+		for _, p := range st.Personas {
+			if p.ID == id {
+				return p
+			}
+		}
+		t.Fatalf("no persona %s", id)
+		return state.Persona{}
+	}
+	if clerk := persona("clerk"); !slices.Equal(clerk.Capabilities, []string{"capability:room-booking"}) || !slices.Equal(clerk.Features, []string{"feature:stays"}) {
+		t.Errorf("the clerk uses %v in %v, want room booking in stays", clerk.Capabilities, clerk.Features)
+	}
+	if manager := persona("manager"); len(manager.Capabilities) != 0 {
+		t.Errorf("the manager uses %v, want nothing: room booking only serves them", manager.Capabilities)
+	}
+	for _, c := range st.Capabilities {
+		if c.ID == "room-booking" && (!slices.Equal(c.UsedBy, []string{"persona:clerk"}) || !slices.Equal(c.Personas, []string{"persona:manager"})) {
+			t.Errorf("room booking is used by %v and serves %v, want the clerk and the manager", c.UsedBy, c.Personas)
+		}
+	}
+	if got := found(st, state.InvalidFrontmatter); len(got) != 1 || !strings.Contains(got[0], "used-by lists feature:stays") {
+		t.Errorf("invalid-frontmatter = %q, want one for used-by naming a feature", got)
 	}
 }

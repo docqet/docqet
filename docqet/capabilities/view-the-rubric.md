@@ -7,6 +7,7 @@ description: >-
   stability rubric built into `docqet`.
 stability: prototype
 within: feature:stability
+used-by: [persona:product-owner, persona:product-engineer, persona:engineer, persona:support, persona:newcomer]
 included-in: [initiative:mvp]
 uses: [concept:rubric, concept:stability-level]
 ---

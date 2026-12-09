@@ -7,6 +7,7 @@ description: >-
   name.
 stability: prototype
 within: feature:reservations
+used-by: [persona:front-desk-clerk]
 included-in: [initiative:busy-season]
 follows:
   - rule:no-double-booking

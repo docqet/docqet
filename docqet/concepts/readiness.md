@@ -80,8 +80,8 @@ it.
 | An area                                             | The capabilities in its features       |
 | A project, a product, or several projects shown     | Every capability showing               |
 | A problem                                           | Every capability that solves it: those the features solving it rely on |
-| A persona                                           | Every capability that serves them      |
-| A feature, for a persona                            | The capabilities in it that serve them |
+| A persona                                           | Every capability they use              |
+| A feature, for a persona                            | The capabilities in it they use        |
 | An initiative                                       | Every capability that lists it         |
 
 Showing one [initiative](initiative.md) narrows every
@@ -176,57 +176,55 @@ not started.
 
 ## Example
 
-In Hotel Bookings, the front desk clerk has room booking and check-in at
-Beta, cancellations at Alpha, check-out at GA, and group bookings and room
-status at Prototype, so what serves them is 59% mature:
+In Hotel Bookings, the front desk clerk uses room booking and check-in at
+Beta, cancellations at Alpha, check-out at GA, and group bookings at
+Prototype, so what they use is 64% mature. Room status serves them, since
+they see which rooms are ready from it, but the housekeeper is who uses it,
+so it isn't counted:
 
 ```text
-(60 × 4 + 60 × 4 + 35 × 3 + 100 × 6 + 15 × 2 + 15 × 2) ÷ 21 = 1245 ÷ 21 ≈ 59%
+(60 × 4 + 60 × 4 + 35 × 3 + 100 × 6 + 15 × 2) ÷ 19 = 1215 ÷ 19 ≈ 64%
 ```
 
 Each capability's exposure is led by its riskiest gap, with the rest filling
 its verdict's band. Deployment's migrations going only forward, damaging but
-possible, is on all six, and scores more the higher the level, most on
+possible, is on all five, and scores more the higher the level, most on
 check-out at GA, where it breaks GA's claim of recovery:
 
 ```text
-room booking    84  calendar needs a mouse, blocking, breaks Beta's claim, 70; migrations, 48
+room booking    89  calendar needs a mouse, blocking, breaks Beta's claim, 70; migrations, 48; clashes logged as unknown, 32
 cancellations   66  late cancellations refunded in full, damaging, breaks a rule, 66; migrations, 38
-check-in        48  migrations
+check-in        54  migrations, 48; clashes logged as unknown, 32
 check-out       76  migrations, which breaks GA's claim of recovery
 group bookings  24  migrations
-room status     24  migrations
 
-exposure        (84 × 4 + 66 × 3 + 48 × 4 + 76 × 6 + 24 × 2 + 24 × 2) ÷ 21 ≈ 61
-at stake        (2 × 18 ^ 0.61 − 2) ÷ 34 ≈ 28%
-readiness       59% × (1 − 28%) ≈ 43%
+exposure        (89 × 4 + 66 × 3 + 54 × 4 + 76 × 6 + 24 × 2) ÷ 19 ≈ 67
+at stake        (2 × 18 ^ 0.67 − 2) ÷ 34 ≈ 35%
+readiness       64% × (1 − 35%) ≈ 42%
 ```
 
 That's Partial. Its steps one at a time, most first, are:
 
 ```text
- +14%  close deployment's migrations-only-go-forward   exposure 61 → 23, on 6, makes it Viable
-  +4%  close calendar-needs-a-mouse                    exposure 61 → 54
-  +3%  room booking reaching GA                        maturity 59% → 70%, exposure 66
-  +3%  check-in reaching GA                            maturity 59% → 70%, exposure 67
-  +2%  close late-cancellations-refunded-in-full       exposure 61 → 57
- +<1%  group bookings reaching Alpha                   maturity 59% → 60%, exposure 61
- +<1%  room status reaching Alpha                      maturity 59% → 60%, exposure 61
+ +16%  close deployment's migrations-only-go-forward   exposure 67 → 34, on 5, makes it Viable
+  +5%  close calendar-needs-a-mouse                    exposure 67 → 60
+  +3%  close late-cancellations-refunded-in-full       exposure 67 → 63
+  +3%  room booking reaching GA                        maturity 64% → 75%, exposure 72
+  +2%  close clashes-logged-as-unknown                 exposure 67 → 65
 ```
 
-Closing deployment's gap counts on all six capabilities. Reaching GA raises
+Closing deployment's gap counts on all five capabilities. Reaching GA raises
 exposure as well as maturity, since deployment's gap breaks GA's claim of
-recovery, but for room booking and check-in it raises maturity more. For
-cancellations reaching Beta, where late cancellations break a rule, it
-raises exposure more than maturity, so that isn't a step. Closing
-deployment's gap and the calendar's together would leave an exposure of 9,
-from late cancellations, and make it 58%, Viable.
+recovery, but for room booking it raises maturity more. For cancellations
+reaching Beta, where late cancellations break a rule, it raises exposure
+more than maturity, so that isn't a step.
 
-Across Hotel, the manager, whom Hotel Bookings declares, has eight
-capabilities from both projects, from cancellations and city tax at Alpha to
-night audit, extra charges and check-out at GA: 76% mature, less what's open
-on them across both projects. Hotel Billing's night auditor has only night
-audit, at GA, with no gaps, so they're 100%, Ready.
+Across Hotel, the manager, whom Hotel Bookings declares, uses setting
+nightly rates, a Prototype, and daily takings from Hotel Billing, a Beta:
+45% mature, with little open on them, so 44%, Partial. Hotel Billing's
+night auditor uses nothing: the night audit, which serves them, is
+something the software does on its own, so they have no readiness, and how
+ready the night audit is shows on the problem it solves.
 
 ## How it's written
 

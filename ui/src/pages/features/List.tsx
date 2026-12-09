@@ -21,7 +21,7 @@ import { StepsCell } from "../../components/list/cells";
  * Every area, feature and capability, and how far along each is: a table,
  * read to compare them. By default a tree, each area's band, its features'
  * bands under it, by name, and their capabilities, by name, each with its
- * level, the risk it's exposed to, its steps and who it serves; then the
+ * level, the risk it's exposed to, its steps and who uses it; then the
  * features in no area, and the capabilities in no feature. An area's or
  * feature's band shows its maturity, exposure and steps under the same
  * columns, as the map does; what either is worked out from is in its

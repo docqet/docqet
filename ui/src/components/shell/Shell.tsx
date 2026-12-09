@@ -228,7 +228,7 @@ function SideNav({ state, at, onGo }: { state: DocqetState; at: Section; onGo: (
               section: "personas",
               label: "Personas",
               icon: <PersonaIcon size={20} />,
-              question: "Who it serves, and how ready it is for them",
+              question: "Who it serves, and how ready what they use is",
             },
             {
               section: "problems",

@@ -7,6 +7,7 @@ description: >-
   refunded what the cancellation policy allows.
 stability: alpha
 within: feature:reservations
+used-by: [persona:front-desk-clerk]
 follows:
   - rule:free-cancellation-window
   - rule:late-cancellation-fee

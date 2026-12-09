@@ -81,7 +81,7 @@ func (s *ReadService) Products(ctx context.Context) ([]ProductSummary, error) {
 // it, as the initiative concept says, or, as combine.AnyInitiative or
 // combine.NoInitiative, only what's part of any initiative, or of none. Areas, when set, shows only what's in
 // those areas, Features only what's in those features, and Personas only
-// what serves those personas. Set together, it shows what's in all of them.
+// what those personas use. Set together, it shows what's in all of them.
 type Scope struct {
 	Projects   []string
 	Initiative string
@@ -241,7 +241,7 @@ func hasPlaceIn(e combine.Evidence, project string) bool {
 // API's ?for= mean it: a project's, a persona's, a problem's, a
 // constraint's, an initiative's, an area's or a feature's capabilities, or one capability.
 // Several references, separated by commas, name the capabilities they all
-// share, such as those in a feature that serve a persona. It returns
+// share, such as those in a feature a persona uses. It returns
 // ErrInvalidScope for a reference that names nothing showing.
 func (v *View) Within(refs string) ([]*combine.Capability, error) {
 	var caps []*combine.Capability

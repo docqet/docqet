@@ -22,6 +22,7 @@ import {
   relatedInitiatives,
   relatedPersonas,
   relatedProblems,
+  usersOfCapabilities,
 } from "../../components/doc/Related";
 import { DragFigure, EXPOSURE_TAB, ExposureTab, NextStepFigure, ReadinessFigure } from "../../components/doc/Standing";
 import { Trail } from "../../components/doc/Trail";
@@ -38,7 +39,7 @@ export default function AreaView({ state, id, route }: { state: DocqetState; id:
  * name and sentence, and three cards: how ready it is, with how far along
  * its capabilities are in words, what drags it most, and the step that would
  * raise it most. Beside its tabs, what its capabilities are related to: who
- * they serve, what they solve, the constraints they keep to, the words they
+ * uses them, who they serve, what they solve, the constraints they keep to, the words they
  * use and the initiatives they're in. Its features aren't there: they're its
  * parts, on a tab of their own. Its tabs are what it is, its features, each
  * with its capabilities, as capabilities are listed everywhere, the
@@ -74,7 +75,7 @@ export function AreaPage({ area, route, ...go }: DocPageProps & { area: Area }) 
         trail={<Trail state={state} route={route} />}
         stats={
           <>
-            <ReadinessFigure readiness={readiness} of={`Readiness of ${area.name}`} href={tabHref(STEPS_TAB)} />
+            <ReadinessFigure readiness={readiness} of={`Readiness of ${area.name}`} from="in its features" href={tabHref(STEPS_TAB)} />
             <DragFigure readiness={readiness} exposure={area.exposure} href={tabHref(EXPOSURE_TAB.id)} />
             <NextStepFigure readiness={readiness} start={capabilities.find((c) => !c.stability)?.name} />
           </>
@@ -84,7 +85,8 @@ export function AreaPage({ area, route, ...go }: DocPageProps & { area: Area }) 
         here={{ state, kind: "area", id: area.id }}
         related={
           <>
-            <RelatedGroup through label="Serves" term="persona" items={relatedPersonas(personasOfCapabilities(state, capabilities))} />
+            <RelatedGroup through label="Used by" term="uses" items={relatedPersonas(usersOfCapabilities(state, capabilities))} />
+            <RelatedGroup through label="Serves" term="serves" items={relatedPersonas(personasOfCapabilities(state, capabilities))} />
             <RelatedGroup through label="Solves" term="problem" items={relatedProblems(problemsOfCapabilities(state, capabilities))} />
             <RelatedGroup through label="Keeps to" term="constraint" items={relatedConstraints(constraints)} />
             {concepts.length ? (

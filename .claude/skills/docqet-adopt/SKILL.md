@@ -152,9 +152,11 @@ Show one batch at a time, in this order, since each builds on the last:
 1. **Personas, problems and constraints**: who it's for, what they need
    solved, and what binds any solution.
 2. **Areas, features and capabilities**: each feature with the problems it
-   solves and how, each capability with a proposed level, and what that
-   level rests on. Capabilities
-   wanted but not started are drafts.
+   solves and how, each capability with a proposed level, what that
+   level rests on, and the personas who take its action. Each capability
+   is one action: code that manages something usually holds several, such
+   as adding, changing and removing it. Capabilities wanted but not started
+   are drafts.
 3. **Rules**, each with its `why`. A rule nobody can give a why for is worth
    asking about.
 4. **Concepts**: the business's words, and any that mean two things.

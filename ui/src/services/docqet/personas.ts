@@ -7,6 +7,7 @@ export type PersonaResource = DocResource &
     title: string | null;
     image: string | null;
     problems: string[];
+    /* The capabilities they use, and the features those are in. */
     capabilities: string[];
     features: string[];
     initiatives: string[];

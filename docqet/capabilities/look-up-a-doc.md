@@ -8,6 +8,7 @@ description: >-
   terminal.
 stability: prototype
 within: feature:docs
+used-by: [persona:engineer, persona:product-engineer, persona:coding-agent]
 included-in: [initiative:mvp]
 follows: [rule:nothing-only-an-agent-can-do]
 ---

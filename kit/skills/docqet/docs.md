@@ -67,6 +67,7 @@ words anyone can follow: a feature *solves* a problem, and a capability is
 feature    within       an area
            solves       problems, each with how and through capabilities
 capability within       a feature
+           used-by      personas
            included-in  initiatives
            follows      rules and constraints
            uses         concepts

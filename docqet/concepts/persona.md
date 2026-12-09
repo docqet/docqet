@@ -25,9 +25,17 @@ can share it and features can link to it.
   the capabilities its answers rely on. Arriving guests waiting for a room
   that isn't ready is a problem for the clerk at the desk and the
   housekeeper on the floor, so Housekeeping, which solves it, serves both.
+- **[Capabilities](capability.md) name the personas who use them**, in
+  `used-by`: those who take their action themselves, a direct relationship.
+  Serving is through their problems, directly, by a feature that solves
+  one, or indirectly, by a capability its answer relies on, whoever uses
+  it. The housekeeper uses Mark rooms clean, and the clerk, who sees which
+  rooms are ready from it, is served by it. Engineers fulfilling a block
+  use it, and the client waiting on the work, and whoever is paid for it,
+  are served by it.
 - **What it relates to is worked out from links to it**: its problems, the
-  features solving them and the capabilities they rely on, the areas those
-  features are in, the [initiatives](initiative.md) whose work is for them, the gaps and
+  capabilities they use, the features and areas those are in, the
+  [initiatives](initiative.md) whose work is for them, the gaps and
   open decisions on those capabilities, and the open decisions on the persona
   itself. Nobody lists them on the persona, and technical gaps aren't shown
   for them.
@@ -40,8 +48,10 @@ can share it and features can link to it.
 - **It has a role and a title, but isn't a role.** The persona itself says who
   someone is and what they need, not what they're allowed to do.
 - **It has no stability level.** It has a
-  [readiness](readiness.md): how ready they can rely
-  on what they need being, with its steps.
+  [readiness](readiness.md): how ready what they use is, with its steps. A
+  persona no capability says is used by them has none. Each of their
+  problems has its own readiness, of everything that solves it, whoever uses
+  that, so how ready what they rely on is behind the scenes shows there.
 
 ## How it's written
 
@@ -96,5 +106,6 @@ At the desk all shift, on a shared desktop, with a guest or the phone waiting
 most of the time.
 ```
 
-A problem names them with `felt-by: [persona:front-desk-clerk]`, and so
-does an initiative whose work is for them.
+A problem names them with `felt-by: [persona:front-desk-clerk]`, an
+initiative whose work is for them with `for`, and a capability they use with
+`used-by`.

@@ -7,6 +7,7 @@ description: >-
   service or a job, named as the project names it.
 stability: prototype
 within: feature:archetypes
+used-by: [persona:engineer, persona:product-engineer]
 uses: [concept:archetype]
 ---
 

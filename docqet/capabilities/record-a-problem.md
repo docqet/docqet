@@ -7,6 +7,7 @@ description: >-
   personas who feel it and never naming the software.
 stability: alpha
 within: feature:problems
+used-by: [persona:engineer, persona:product-engineer, persona:product-owner]
 included-in: [initiative:mvp]
 follows: [rule:problem-never-names-product]
 uses: [concept:problem]

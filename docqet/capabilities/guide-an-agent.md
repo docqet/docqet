@@ -8,6 +8,7 @@ description: >-
   change.
 stability: prototype
 within: feature:agents
+used-by: [persona:coding-agent]
 included-in: [initiative:mvp]
 follows: [rule:nothing-only-an-agent-can-do, rule:inferred-intent-needs-a-person]
 ---

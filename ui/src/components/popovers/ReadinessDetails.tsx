@@ -31,9 +31,13 @@ function Factor({ ring, name, children }: { ring: ReactNode; name: string; child
  * there: the maturity it's worked out from, as its ring, and the exposure,
  * as risk's bars and score, and how its capabilities spread across the levels, and its gaps
  * and open decisions across the verdicts. Then what readiness is, and how it's worked out.
- * What each capability still needs is on the page, not here.
+ * What each capability still needs is on the page, not here. `from` says
+ * which capabilities it counts, by how they relate to what it's of, after
+ * how many there are: "Theo uses", "that solve it, whoever uses them". A
+ * persona's and a problem's count different capabilities, so theirs always
+ * say.
  */
-export function ReadinessDetails({ readiness, of }: { readiness: Readiness; of: string }) {
+export function ReadinessDetails({ readiness, of, from }: { readiness: Readiness; of: string; from?: string }) {
   const started = startedOf(readiness);
   const { exposure, levels, gaps, decisions } = readiness;
   const open = VERDICTS.reduce((n, v) => n + decisions.counts[v], decisions.unrated);
@@ -43,6 +47,11 @@ export function ReadinessDetails({ readiness, of }: { readiness: Readiness; of: 
   return (
     <DetailsCard card width={320}>
       <DetailsEyebrow>{of}</DetailsEyebrow>
+      {from ? (
+        <Box sx={{ mt: 0.5, color: "text.secondary", fontSize: "0.92em" }}>
+          Counts the {plural(started, "started capability", "started capabilities")} {from}.
+        </Box>
+      ) : null}
       <Box sx={{ mt: 1.25, display: "flex", alignItems: "center", gap: 1.5 }}>
         <Pie percent={readiness.percent!} size={56} sx={{ color }} />
         <div>
@@ -88,8 +97,8 @@ export function ReadinessDetails({ readiness, of }: { readiness: Readiness; of: 
           {maturity}% mature × (1 − {atStakePercent(readiness.atStake ?? 0)} at stake) = {readiness.percent}%
         </Box>
         <div>
-          Its maturity, less what its exposure puts at stake, both from its {plural(started, "started capability", "started capabilities")}. Drafts don&rsquo;t
-          count.
+          Its maturity, less what its exposure puts at stake, both from the {plural(started, "started capability", "started capabilities")}{" "}
+          {from ?? "it counts"}. Drafts don&rsquo;t count.
         </div>
         <div>
           Exposure is on risk&rsquo;s log scale, so it&rsquo;s turned back into a share first: exposure {exposureScore(exposure.score ?? 0)} puts{" "}

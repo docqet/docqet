@@ -1,9 +1,9 @@
 // docqet:implements capability:view-personas
 import { PersonaAvatar, PersonaTitleRole } from "../../components/Personas";
 import { PROBLEM_FILTERS, PROBLEM_ORDERS, problemColumns, problemText } from "../../components/Problems";
-import { find, type DocqetState, type Persona } from "../../state";
+import { featuresServing, find, type DocqetState, type Persona } from "../../state";
 import { docHref, type Route } from "../../routes";
-import { Section, Tabs, currentTab, type TabDef } from "../../components/shell/layout";
+import { Section, Stat, Tabs, currentTab, type TabDef } from "../../components/shell/layout";
 import { DocHeader, DocView, docGo, tabHref, type DocPageProps } from "../../components/doc/DocPage";
 import { DECISIONS_TAB, DecisionsTab, GAPS_TAB, GapsTab, openAcross, openTabs, StepsTab } from "../../components/doc/Open";
 import { STEPS_TAB, stepCount } from "../../components/steps/Steps";
@@ -24,23 +24,27 @@ export default function PersonaView({ state, id, route }: { state: DocqetState; 
 
 /*
  * A persona, laid out as every doc page is: under Personas, who they are
- * and the role they hold, how ready what serves them is, what drags that
+ * and the role they hold, how ready what they use is, what drags that
  * most, and the step that would raise it most, as on every page with a
  * readiness. Beside its tabs, always in sight, the constraints their problems
- * must keep to, the areas and features that serve them, and the
+ * must keep to, the features they use and the areas those are in, the
+ * features that serve them, whoever uses those, and the
  * initiatives whose work is for them. Its tabs: who they are; their
- * problems, as on the Problems page; the capabilities serving them, as on
+ * problems, as on the Problems page, each with how ready what solves it is,
+ * whoever uses that; the capabilities they use, as on
  * the Features page, least ready first or under each feature; its steps;
  * its gaps and decisions,
  * each when it has any (only what someone using it would notice); and last
- * its exposure. Everything on it counts only the capabilities that serve
- * them.
+ * its exposure. Everything else on it counts only the capabilities they
+ * use. With none, its readiness says no capability says it's used by them,
+ * rather than counting what serves them instead.
  */
 export function PersonaPage({ persona, route, ...go }: DocPageProps & { persona: Persona }) {
   const { state } = go;
   const capabilities = persona.capabilities.flatMap((id) => find(state.capabilities, id) ?? []);
   const problems = persona.problems.flatMap((id) => find(state.problems, id) ?? []);
   const features = persona.features.flatMap((id) => find(state.features, id) ?? []);
+  const serving = featuresServing(state, persona).flatMap((id) => find(state.features, id) ?? []);
   const areas = areasOfFeatures(state, features);
   const bound = new Set(problems.flatMap((p) => p.constraints.map((c) => c.constraint)));
   const constraints = state.constraints.filter((c) => bound.has(c.id));
@@ -68,7 +72,11 @@ export function PersonaPage({ persona, route, ...go }: DocPageProps & { persona:
         trail={<Trail state={state} route={route} />}
         stats={
           <>
-            <ReadinessFigure readiness={readiness} of={`Readiness for ${name}`} href={tabHref(STEPS_TAB)} />
+            {capabilities.length ? (
+              <ReadinessFigure readiness={readiness} of={`Readiness for ${name}`} from={`${name} uses`} href={tabHref(STEPS_TAB)} />
+            ) : (
+              <Stat label="Readiness" term="readiness" value="Nothing used" note="No capability says it's used by them yet" href={tabHref("capabilities")} />
+            )}
             <DragFigure readiness={readiness} exposure={persona.exposure} href={tabHref(EXPOSURE_TAB.id)} />
             <NextStepFigure readiness={readiness} start={readiness.notStarted[0]?.name} />
           </>
@@ -79,8 +87,9 @@ export function PersonaPage({ persona, route, ...go }: DocPageProps & { persona:
         related={
           <>
             <RelatedGroup through label="Bound by" term="constraint" items={relatedConstraints(constraints)} />
-            <RelatedGroup through label="Served in" term="area" items={relatedAreas(areas)} />
-            <RelatedGroup through label="Served by" term="feature" items={relatedFeatures(features)} />
+            <RelatedGroup through label="Uses" term="uses" items={relatedFeatures(features)} />
+            <RelatedGroup through label="Areas they use" term="area" items={relatedAreas(areas)} />
+            <RelatedGroup through label="Served by" term="serves" items={relatedFeatures(serving)} />
             <RelatedGroup label="Initiatives" term="initiative" items={relatedInitiatives(state, persona.initiatives)} />
           </>
         }
@@ -89,7 +98,11 @@ export function PersonaPage({ persona, route, ...go }: DocPageProps & { persona:
         {tab === ABOUT_TAB.id ? (
           <About {...go} kind="persona" doc={persona} />
         ) : tab === "problems" ? (
-          <Section title="Problems" term="problem" note="What goes wrong for them today, and how ready the answer to each is.">
+          <Section
+            title="Problems"
+            term="problem"
+            note="What goes wrong for them today, and how ready what serves them on each is: everything that solves it, whoever uses it."
+          >
             <Listing
               rows={problems}
               rowKey={(p) => p.id}
@@ -104,8 +117,12 @@ export function PersonaPage({ persona, route, ...go }: DocPageProps & { persona:
             />
           </Section>
         ) : tab === "capabilities" ? (
-          <Section title="Capabilities" term="capability" note="Every capability that serves them, in whichever feature.">
-            <CapabilityList state={state} capabilities={capabilities} empty="Nothing serves them yet." />
+          <Section
+            title="Capabilities"
+            term="capability"
+            note="Every capability they take the action of themselves, in whichever feature. Their readiness counts these alone."
+          >
+            <CapabilityList state={state} capabilities={capabilities} empty="No capability says it's used by them yet." />
           </Section>
         ) : tab === STEPS_TAB ? (
           <StepsTab state={state} readiness={readiness} forRef={`persona:${persona.id}`} here={persona} />

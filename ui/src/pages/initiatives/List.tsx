@@ -83,7 +83,12 @@ function columns(state: DocqetState): ListColumn<Initiative>[] {
       term: "initiative",
       cell: (i) => <NameLink href={docHref("initiative", i.id)} mark={<InitiativeIcon size={20} />} name={i.name} note={i.description} />,
     },
-    { id: "readiness", head: "Readiness", term: "readiness", cell: (i) => <ReadinessMark readiness={i.readiness} of={`Readiness of ${i.name}`} /> },
+    {
+      id: "readiness",
+      head: "Readiness",
+      term: "readiness",
+      cell: (i) => <ReadinessMark readiness={i.readiness} of={`Readiness of ${i.name}`} from="that are part of it" />,
+    },
     { id: "step", head: "Next step", term: "step", cell: (i) => <StepsCell readiness={i.readiness} href={docHref("initiative", i.id, STEPS_TAB)} words /> },
     {
       id: "capabilities",

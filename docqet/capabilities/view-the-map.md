@@ -7,6 +7,7 @@ description: >-
   the personas each serves, and how each relates to the rest.
 stability: prototype
 within: feature:map
+used-by: [persona:product-owner, persona:product-engineer, persona:engineer, persona:support, persona:newcomer]
 included-in: [initiative:mvp]
 uses: [concept:area, concept:feature, concept:capability, concept:persona, concept:problem]
 ---

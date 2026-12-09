@@ -132,12 +132,13 @@ type Solution struct {
 }
 
 // Capability is something the product can do, declared in one project, with
-// the parts other projects contribute. Its personas are those of the problems
-// it solves.
+// the parts other projects contribute. Its personas, whom it serves, are
+// those of the problems it solves, and UsedBy those who use it, as declared.
 type Capability struct {
 	Doc
 	Solves      []string
 	Personas    []string
+	UsedBy      []string
 	Initiatives []string
 	// Stability is its level, as declared, or Draft.
 	Stability   string
@@ -185,7 +186,7 @@ type Persona struct {
 	Title        *string
 	Image        *string
 	Problems     []string // every problem that names it
-	Capabilities []string // every capability that serves it
+	Capabilities []string // every capability they use
 	Features     []string // the features those are in
 	Initiatives  []string // every initiative that names them
 	Decisions    []string

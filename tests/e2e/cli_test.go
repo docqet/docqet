@@ -89,8 +89,8 @@ func TestRecordAConcept(t *testing.T) {
 }
 
 // A project's capability docs are read and checked, and each one shows as
-// written, with its level, feature, initiatives and the rules and
-// constraints it follows.
+// written, with its level, feature, the personas who use it, initiatives
+// and the rules and constraints it follows.
 // docqet:verifies capability:record-a-capability
 func TestRecordACapability(t *testing.T) {
 	out, code := run(t, "hotel-bookings", "check")
@@ -102,7 +102,7 @@ func TestRecordACapability(t *testing.T) {
 	if code != 0 {
 		t.Fatalf("show exited %d, want 0:\n%s", code, out)
 	}
-	for _, want := range []string{"Waitlist a guest", "Draft", "feature:reservations", "initiative:busy-season", "rule:no-double-booking"} {
+	for _, want := range []string{"Waitlist a guest", "Draft", "feature:reservations", "used by      persona:front-desk-clerk", "initiative:busy-season", "rule:no-double-booking"} {
 		if !strings.Contains(out, want) {
 			t.Errorf("show capability:waitlist doesn't say %q:\n%s", want, out)
 		}

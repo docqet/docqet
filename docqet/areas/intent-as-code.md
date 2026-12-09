@@ -88,8 +88,10 @@ part of what the product offers, such as Reservations. A feature's
 produces, such as room booking. Each names the one it's in: a capability its
 feature, and a feature its area. Each feature says which problems it
 solves, how, and which of its capabilities the answer relies on, and serves
-the personas who have them, so Docqet can show, for each problem and each
-persona, what the software does about it and how ready that is. A feature can have capabilities from several projects, each
+the personas who have them, so Docqet can show, for each problem, what the
+software does about it and how ready that is. Each capability names the
+personas who use it, so Docqet can show, for each persona, how ready what
+they use is. A feature can have capabilities from several projects, each
 contributing its part. Each capability has a
 **[stability level](../concepts/stability-level.md)** in each project that
 builds it, follows **[rules](../concepts/rule.md)**, the business rules,
@@ -189,6 +191,7 @@ flowchart TB
   feature -- "solves" --> problem
   feature -- "through" --> capability
   problem -- "felt by" --> persona
+  capability -- "used by" --> persona
   capability -- "included in" --> initiative
   initiative -- "for" --> persona
   capability -- "follows" --> rule
@@ -493,7 +496,7 @@ In the order to read them.
 - [Stability rubric](../concepts/rubric.md): what each level generally
   means and expects.
 - [Maturity](../concepts/maturity.md): how far along a feature,
-  area, project, initiative, or what serves a persona, is.
+  area, project, initiative, or what a persona uses, is.
 - [Band](../concepts/band.md): the quarter of the maturity scale
   something is in.
 - [Readiness](../concepts/readiness.md): how ready people can rely

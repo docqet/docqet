@@ -51,12 +51,15 @@ const markSx: SystemStyleObject<Theme> = {
 export function ReadinessMark({
   readiness,
   of,
+  from,
   inButton = false,
   bare = false,
   size = 22,
 }: {
   readiness: Readiness;
   of: string;
+  /* Which capabilities it counts, by how they relate to what it's of, as ReadinessDetails says. */
+  from?: string;
   inButton?: boolean;
   bare?: boolean;
   size?: number;
@@ -74,7 +77,7 @@ export function ReadinessMark({
   const label = readinessLabel(readiness)!;
   const color = readinessColor(readiness.percent);
   return (
-    <DetailsPopover hoverOnly={inButton} title={<ReadinessDetails readiness={readiness} of={of} />}>
+    <DetailsPopover hoverOnly={inButton} title={<ReadinessDetails readiness={readiness} of={of} from={from} />}>
       <Box
         component="span"
         className="readiness"

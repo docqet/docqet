@@ -11,7 +11,7 @@ import { plural } from "../names";
  * puts at stake, the share, how the gaps, open decisions and unstable
  * dependencies on them spread across the verdicts, how it's worked out, and that it isn't their
  * stability. `of` names what it's of, as a phrase: "Scheduling", "what
- * serves Mira".
+ * Mira uses".
  */
 export function ExposureDetails<T extends Gap>({
   risk,

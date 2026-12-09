@@ -8,6 +8,7 @@ description: >-
   mechanisms that build those.
 stability: draft
 within: feature:map
+used-by: [persona:newcomer]
 included-in: [initiative:mvp]
 uses: [concept:problem, concept:feature, concept:capability, concept:component, concept:mechanism]
 ---

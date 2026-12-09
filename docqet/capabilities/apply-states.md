@@ -7,6 +7,7 @@ description: >-
   keeps its state and checks it again.
 stability: prototype
 within: feature:sharing
+used-by: [persona:engineer, persona:product-engineer]
 included-in: [initiative:mvp]
 follows:
   - rule:intention-only-from-repository

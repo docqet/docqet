@@ -7,6 +7,7 @@ description: >-
   ready.
 stability: prototype
 within: feature:housekeeping
+used-by: [persona:housekeeper]
 included-in: [initiative:busy-season]
 uses: [concept:room]
 ---

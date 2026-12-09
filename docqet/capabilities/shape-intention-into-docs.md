@@ -8,6 +8,7 @@ description: >-
   and write only what that person accepts.
 stability: prototype
 within: feature:agents
+used-by: [persona:coding-agent]
 follows: [rule:inferred-intent-needs-a-person]
 ---
 

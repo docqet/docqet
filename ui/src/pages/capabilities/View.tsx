@@ -45,7 +45,7 @@ export default function CapabilityView({ state, id, route }: { state: DocqetStat
  * name, what it does in a sentence, and three cards: how ready it is, its
  * stability, with how many of its level's outcomes it meets, and what drags
  * it most. Then, beside its tabs, always in sight, what it's related to: who
- * it serves, what it solves, the words it uses, what it's built on and the
+ * uses it, who it serves, what it solves, the words it uses, what it's built on and the
  * initiatives it's in. Its tabs are what it is, its fields and body; then
  * what's under it: its rules, the constraints it follows and those it keeps
  * to through its rules or what it's built on, where it
@@ -59,6 +59,7 @@ export function CapabilityPage({ capability, route, ...go }: DocPageProps & { ca
   const concepts = capability.concepts.flatMap((id) => find(state.concepts, id) ?? []);
   const rules = capability.rules.flatMap((id) => find(state.rules, id) ?? []);
   const personas = capability.personas.flatMap((id) => find(state.personas, id) ?? []);
+  const users = capability.usedBy.flatMap((id) => find(state.personas, id) ?? []);
   const problems = capability.solves.flatMap((id) => find(state.problems, id) ?? []);
   /* The constraints it follows, listed with its rules, and those it keeps to through what it follows or is built on. */
   const constraints = capability.constraints.flatMap((id) => find(state.constraints, id) ?? []);
@@ -133,7 +134,8 @@ export function CapabilityPage({ capability, route, ...go }: DocPageProps & { ca
         here={{ state, kind: "capability", id: capability.id }}
         related={
           <>
-            <RelatedGroup through label="Serves" term="persona" items={relatedPersonas(personas)} />
+            <RelatedGroup label="Used by" term="uses" items={relatedPersonas(users)} />
+            <RelatedGroup through label="Serves" term="serves" items={relatedPersonas(personas)} />
             <RelatedGroup through label="Solves" term="problem" items={relatedProblems(problems)} />
             {concepts.length ? (
               <RelatedGroup label="Words it uses" term="concept">

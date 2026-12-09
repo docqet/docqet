@@ -7,6 +7,7 @@ description: >-
   with a verdict, and what it comes from, with the riskiest first.
 stability: prototype
 within: feature:readiness
+used-by: [persona:product-owner, persona:product-engineer, persona:engineer, persona:support, persona:newcomer]
 included-in: [initiative:mvp]
 uses: [concept:risk, concept:gap, concept:open-decision]
 ---

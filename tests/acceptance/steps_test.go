@@ -24,8 +24,8 @@ type world struct {
 }
 
 func (w *world) steps(sc *godog.ScenarioContext) {
-	sc.Step(`^a persona "([^"]*)" served by "([^"]*)" at (\w+) and "([^"]*)" at (\w+)$`, w.personaServedBy)
-	sc.Step(`^someone looks at what serves "([^"]*)"$`, w.looksAtWhatServes)
+	sc.Step(`^a persona "([^"]*)" who uses "([^"]*)" at (\w+) and "([^"]*)" at (\w+)$`, w.personaWhoUses)
+	sc.Step(`^someone looks at what "([^"]*)" uses$`, w.looksAtWhatTheyUse)
 	sc.Step(`^its readiness and maturity count "([^"]*)" only$`, w.countOnly)
 }
 
@@ -34,17 +34,18 @@ func (w *world) write(name, frontmatter string) {
 	w.docs[name] = &fstest.MapFile{Data: []byte("---\n" + frontmatter + "---\n")}
 }
 
-func (w *world) personaServedBy(persona, first, firstLevel, second, secondLevel string) error {
+func (w *world) personaWhoUses(persona, first, firstLevel, second, secondLevel string) error {
 	w.docs = fstest.MapFS{}
 	w.docs["docqet.yaml"] = &fstest.MapFile{Data: []byte("project:\n  id: hotel\n  name: Hotel\n")}
-	// A capability serves the personas of the problems its feature solves.
+	// A persona's capabilities are those that say they're used by them, each
+	// in a feature solving a problem they have.
 	w.write("docqet/personas/"+persona+".md", fmt.Sprintf("docqet: persona\nid: %s\nname: %s\ndescription: Someone the hotel serves.\n", persona, persona))
 	w.write("docqet/problems/their-problem.md", fmt.Sprintf("docqet: problem\nid: their-problem\nname: Their problem\ndescription: What they need.\nfelt-by: [persona:%s]\n", persona))
 	w.write("docqet/features/stays.md", "docqet: feature\nid: stays\nname: Stays\ndescription: What the hotel does for a stay.\nsolves:\n  - problem: problem:their-problem\n")
 	for _, c := range []struct{ id, level string }{{first, firstLevel}, {second, secondLevel}} {
 		w.write("docqet/capabilities/"+c.id+".md", fmt.Sprintf(
-			"docqet: capability\nid: %s\nname: %s\ndescription: Something the hotel does.\nstability: %s\nwithin: feature:stays\n",
-			c.id, c.id, strings.ToLower(c.level)))
+			"docqet: capability\nid: %s\nname: %s\ndescription: Something the hotel does.\nstability: %s\nwithin: feature:stays\nused-by: [persona:%s]\n",
+			c.id, c.id, strings.ToLower(c.level), persona))
 	}
 	st, err := index.Index(w.docs)
 	if err != nil {
@@ -59,7 +60,7 @@ func (w *world) personaServedBy(persona, first, firstLevel, second, secondLevel 
 	return nil
 }
 
-func (w *world) looksAtWhatServes(persona string) error {
+func (w *world) looksAtWhatTheyUse(persona string) error {
 	p := w.product.Persona(persona)
 	if p == nil {
 		return fmt.Errorf("persona %q isn't in the product", persona)

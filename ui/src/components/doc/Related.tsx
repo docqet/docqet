@@ -290,13 +290,17 @@ export const featuresOfCapabilities = (state: DocqetState, capabilities: Capabil
   return state.features.filter((f) => ids.has(f.id));
 };
 
-/* The problems some capabilities solve, and the personas they serve, each once, in the order the product lists them. */
+/* The problems some capabilities solve, the personas they serve, and the personas who use them, each once, in the order the product lists them. */
 export const problemsOfCapabilities = (state: DocqetState, capabilities: Capability[]): Problem[] => {
   const ids = new Set(capabilities.flatMap((c) => c.solves));
   return state.problems.filter((p) => ids.has(p.id));
 };
 export const personasOfCapabilities = (state: DocqetState, capabilities: Capability[]): Persona[] => {
   const ids = new Set(capabilities.flatMap((c) => c.personas));
+  return state.personas.filter((p) => ids.has(p.id));
+};
+export const usersOfCapabilities = (state: DocqetState, capabilities: Capability[]): Persona[] => {
+  const ids = new Set(capabilities.flatMap((c) => c.usedBy));
   return state.personas.filter((p) => ids.has(p.id));
 };
 

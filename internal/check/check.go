@@ -155,6 +155,7 @@ func (c *checker) capabilities() {
 			c.add(state.InvalidFrontmatter, s, "stability is %q: it's draft, prototype, alpha, beta or ga.", cp.Stability)
 		}
 		c.link(s, "within", cp.Feature, state.TypeFeature)
+		c.links(s, "used-by", cp.UsedBy, state.TypePersona)
 		c.links(s, "included-in", cp.Initiatives, state.TypeInitiative)
 		var rules []string
 		for _, raw := range cp.Rules {

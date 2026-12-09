@@ -130,7 +130,7 @@ export function PersonaCard({ state, persona }: { state: DocqetState; persona: P
           <PersonaTitleRole persona={persona} stacked />
         </Box>
       </Box>
-      {startedOf(readiness) ? <ReadinessMark readiness={readiness} of={`Readiness for ${name}`} inButton bare size={24} /> : null}
+      {startedOf(readiness) ? <ReadinessMark readiness={readiness} of={`Readiness for ${name}`} from={`${name} uses`} inButton bare size={24} /> : null}
     </Card>
   );
 }

@@ -8,6 +8,7 @@ description: >-
   person rather than guessed.
 stability: prototype
 within: feature:decisions
+used-by: [persona:engineer, persona:product-engineer, persona:product-owner, persona:coding-agent]
 included-in: [initiative:mvp]
 uses: [concept:open-decision]
 ---

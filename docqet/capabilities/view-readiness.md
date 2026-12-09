@@ -8,6 +8,7 @@ description: >-
   exposure, with what pulls it down most.
 stability: prototype
 within: feature:readiness
+used-by: [persona:product-owner, persona:product-engineer, persona:engineer, persona:support, persona:newcomer]
 included-in: [initiative:mvp]
 follows:
   - rule:drafts-claim-nothing
@@ -23,3 +24,6 @@ rated open decisions on them.
   would raise it most, and links to its steps.
 - Its gaps, its open decisions and what its
   [exposure](roll-up-exposure.md) comes from are each seen on their own.
+- Every readiness says which capabilities it counts, by how they relate to
+  what it's of: those a persona uses, those that solve a problem whoever
+  uses them, or those in a feature, an area or an initiative.

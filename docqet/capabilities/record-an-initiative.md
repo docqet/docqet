@@ -7,6 +7,7 @@ description: >-
   for, and capabilities say they're included in it.
 stability: prototype
 within: feature:initiatives
+used-by: [persona:engineer, persona:product-engineer, persona:product-owner]
 included-in: [initiative:mvp]
 uses: [concept:initiative]
 ---

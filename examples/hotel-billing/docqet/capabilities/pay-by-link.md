@@ -7,6 +7,7 @@ description: >-
   coming to the desk.
 stability: alpha
 within: feature:payments
+used-by: [persona:guest]
 follows:
   - rule:card-numbers-are-never-kept
   - rule:closed-bills-dont-change

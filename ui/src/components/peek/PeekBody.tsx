@@ -198,7 +198,7 @@ export function PeekBody({
           }}
         />
       ) : readiness ? (
-        <Cells cells={rollUpCells(readiness, `Readiness ${at.kind === "persona" ? "for" : "of"} ${s.title}`)} />
+        <Cells cells={rollUpCells(readiness, `Readiness ${at.kind === "persona" ? "for" : "of"} ${s.title}`, s.readinessFrom)} />
       ) : s.status?.length ? (
         <Cells cells={s.status} />
       ) : null}
@@ -506,7 +506,7 @@ function Standing({
  * that drags it most, linking to it. What its readiness is made of,
  * maturity and exposure, is in the readiness's popover.
  */
-function rollUpCells(readiness: Readiness, of: string): PeekCell[] {
+function rollUpCells(readiness: Readiness, of: string, from?: string): PeekCell[] {
   const quiet = (text: string) => (
     <Box component="span" sx={{ color: "text.disabled", fontWeight: 500 }}>
       {text}
@@ -516,7 +516,7 @@ function rollUpCells(readiness: Readiness, of: string): PeekCell[] {
   const cause = exposureCause(readiness.exposure);
   const exposed = isExposed(readiness.exposure, readiness.gaps, readiness.decisions);
   return [
-    { label: "Readiness", value: <ReadinessMark readiness={readiness} of={of} /> },
+    { label: "Readiness", value: <ReadinessMark readiness={readiness} of={of} from={from} /> },
     { label: "Next step", value: !started ? quiet("Not started") : bestStep(readiness) ? <StepsFigure readiness={readiness} /> : quiet("None") },
     {
       label: "Biggest drag",

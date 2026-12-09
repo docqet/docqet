@@ -7,6 +7,7 @@ description: >-
   credit limit.
 stability: beta
 within: feature:company-accounts
+used-by: [persona:bookkeeper]
 follows: [rule:credit-limit]
 uses: [concept:company-account]
 ---

@@ -16,6 +16,8 @@ export type TermId =
   | "solution-product"
   | "solution-technical"
   | "persona"
+  | "serves"
+  | "uses"
   | "problem"
   | "constraint"
   | "initiative"
@@ -120,7 +122,21 @@ export const TERMS: Record<TermId, TermEntry> = {
     name: "Persona",
     means:
       "A type of person the software serves, written as one invented person so it's easy to picture: who they are, the context they work in, and what they care about. What they need is in the problems they have.",
-    more: "Maria, front desk clerk, who takes bookings and checks guests in and out.",
+    more: "Maria, front desk clerk, who takes bookings and checks guests in and out. What serves her and what she uses are two different things, and her readiness counts only what she uses.",
+  },
+  serves: {
+    within: "How a persona relates",
+    name: "Serves",
+    means:
+      "A feature or capability serves a persona when it solves one of their problems, directly or indirectly, whoever takes its action. Getting its result is being served by it.",
+    more: "Directly: a feature that says it solves the problem. Indirectly: a capability that feature's answer relies on. The clerk who sees a room is ready is served by the housekeeper marking it clean. A problem's readiness counts everything that serves it, but a persona's counts only what they use.",
+  },
+  uses: {
+    within: "How a persona relates",
+    name: "Uses",
+    means:
+      "A persona uses a capability when they take its action themselves: a direct relationship, as the capability names them. They use a feature when they use any of its capabilities.",
+    more: "The housekeeper uses Mark rooms clean, and the clerk who sees the room is ready is served by it. A capability the software runs on its own is used by nobody. A persona's readiness counts only what they use.",
   },
   problem: {
     name: "Problem",
@@ -213,7 +229,7 @@ export const TERMS: Record<TermId, TermEntry> = {
   exposure: {
     name: "Exposure",
     means:
-      "How much the known problems here could cost the people relying on it. It's risk for the whole thing: the gaps and open questions on a feature, area, project or what serves a persona, scored together, with the same 0 to 100 score, bars and verdicts as a gap's risk.",
+      "How much the known problems here could cost the people relying on it. It's risk for the whole thing: the gaps and open questions on a feature, area, project or what a persona uses, scored together, with the same 0 to 100 score, bars and verdicts as a gap's risk.",
     more: "Each capability starts from its worst gap or rated decision. Its other gaps can raise the score but never push it into a worse verdict, so a capability whose gaps are all acceptable stays acceptable. The capabilities are then averaged, GA counting most and drafts not at all. Readiness is maturity less exposure.",
   },
   evidence: {

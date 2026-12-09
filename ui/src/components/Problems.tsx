@@ -37,7 +37,7 @@ export function problemColumns(state: DocqetState): ListColumn<Problem>[] {
       term: "readiness",
       cell: (p) =>
         p.capabilities.length ? (
-          <ReadinessMark readiness={p.readiness} of={`Readiness of the answer to “${p.name}”`} />
+          <ReadinessMark readiness={p.readiness} of={`Readiness of the answer to “${p.name}”`} from="that solve it, whoever uses them" />
         ) : (
           <Box component="span" sx={{ color: "text.secondary", fontWeight: 500 }}>
             Unaddressed
@@ -94,7 +94,7 @@ export function ProblemRows({ problems, bare = false }: { problems: Problem[]; b
             {p.name}
           </Crumb>
           {p.capabilities.length ? (
-            <ReadinessMark readiness={p.readiness} of={`Readiness of what solves “${p.name}”`} bare={bare} />
+            <ReadinessMark readiness={p.readiness} of={`Readiness of what solves “${p.name}”`} from="that solve it, whoever uses them" bare={bare} />
           ) : (
             <Box component="span" sx={{ color: "text.secondary", fontWeight: 500 }}>
               Nothing solves it yet

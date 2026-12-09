@@ -426,7 +426,8 @@ type OutcomeStandingResource struct {
 type CapabilityResource struct {
 	DocResource
 	Solves      []string `json:"solves"`   // those of its feature's claims that rely on it
-	Personas    []string `json:"personas"` // those of the problems it solves
+	Personas    []string `json:"personas"` // those of the problems it solves, whom it serves
+	UsedBy      []string `json:"usedBy"`   // the personas who use it, as declared
 	Initiatives []string `json:"initiatives"`
 	Stability   string   `json:"stability"` // its level, or draft
 	Feature     *string  `json:"feature"`
@@ -476,15 +477,15 @@ type ConceptResource struct {
 	Rules        []string `json:"rules"`
 }
 
-// PersonaResource is a persona, with the figures of what serves them.
+// PersonaResource is a persona, with the figures of the capabilities they use.
 type PersonaResource struct {
 	DocResource
 	Role         *string           `json:"role"`
 	Title        *string           `json:"title"`
 	Image        *string           `json:"image"`
 	Problems     []string          `json:"problems"`
-	Capabilities []string          `json:"capabilities"`
-	Features     []string          `json:"features"`
+	Capabilities []string          `json:"capabilities"` // those they use
+	Features     []string          `json:"features"`     // those their capabilities are in
 	Initiatives  []string          `json:"initiatives"`
 	Decisions    []string          `json:"decisions"`
 	Maturity     *MaturityResource `json:"maturity"`

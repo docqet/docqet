@@ -7,6 +7,7 @@ description: >-
   another guest's bill.
 stability: prototype
 within: feature:guest-bills
+used-by: [persona:front-desk-clerk]
 follows: [rule:moving-charges-keeps-the-total]
 uses: [concept:bill, concept:charge]
 ---

@@ -7,6 +7,7 @@ description: >-
   seen a part at a time.
 stability: prototype
 within: feature:areas
+used-by: [persona:engineer, persona:product-engineer, persona:product-owner]
 included-in: [initiative:mvp]
 uses: [concept:area]
 ---

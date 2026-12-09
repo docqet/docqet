@@ -188,7 +188,8 @@ func showOf(p *combine.Product, ref string) (*shown, error) {
 			s.add("feature", "feature:"+*c.Feature)
 		}
 		s.add("solves", prefixed("problem:", c.Solves)...)
-		s.add("personas", prefixed("persona:", c.Personas)...)
+		s.add("used by", prefixed("persona:", c.UsedBy)...)
+		s.add("serves", prefixed("persona:", c.Personas)...)
 		s.add("initiatives", prefixed("initiative:", c.Initiatives)...)
 		var rules []string
 		for _, key := range c.Rules {
@@ -306,7 +307,7 @@ func showOf(p *combine.Product, ref string) (*shown, error) {
 			s.add("title", *pe.Title)
 		}
 		s.add("problems", prefixed("problem:", pe.Problems)...)
-		s.add("capabilities", prefixed("capability:", pe.Capabilities)...)
+		s.add("uses", prefixed("capability:", pe.Capabilities)...)
 		s.add("features", prefixed("feature:", pe.Features)...)
 		s.add("initiatives", prefixed("initiative:", pe.Initiatives)...)
 		s.items(p, nil, nil, pe.Decisions)

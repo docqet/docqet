@@ -8,6 +8,7 @@ description: >-
   it carries while it's open.
 stability: prototype
 within: feature:decisions
+used-by: [persona:product-owner, persona:product-engineer, persona:engineer, persona:support, persona:newcomer]
 included-in: [initiative:mvp]
 uses: [concept:open-decision, concept:risk]
 ---

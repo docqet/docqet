@@ -7,6 +7,7 @@ description: >-
   software.
 stability: alpha
 within: feature:closing-the-day
+used-by: [persona:bookkeeper]
 follows: [rule:closed-days-dont-change]
 uses: [concept:business-day]
 ---

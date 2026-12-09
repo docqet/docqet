@@ -165,6 +165,8 @@ export type Capability = Doc & {
   solves: string[];
   /* The personas it serves: those of the problems it solves. */
   personas: string[];
+  /* The personas who use it: who take its action themselves. */
+  usedBy: string[];
   /* The initiatives it's part of. In none, it shows only when everything does. */
   initiatives: string[];
   /* Its declared level, null for a draft. */
@@ -277,14 +279,14 @@ export type Persona = Doc & {
   image: string | null;
   /* The problems they have. */
   problems: string[];
-  /* Every capability that serves them, and the features those are in. */
+  /* Every capability they use, and the features those are in. */
   capabilities: string[];
   features: string[];
   /* The initiatives that name it: whose work is for them. In none, it shows only when everything does. */
   initiatives: string[];
   /* The open decisions on it, by ID. */
   decisions: string[];
-  /* What serves them: how mature, ready and exposed it is. */
+  /* What they use: how mature, ready and exposed it is. */
   maturity: number | null;
   band: Level | null;
   readiness: Readiness;
@@ -650,11 +652,17 @@ export function featureTarget(state: DocqetState, featureId: string): Target {
   return { items: find(state.features, featureId) ? [featureCard(featureId)] : [] };
 }
 
-/* The capabilities a concept or persona relates to: those that use the concept, or serve the persona. */
+/* The features serving a persona, by ID: those with a capability that solves a problem they have, whoever uses it. */
+export const featuresServing = (state: DocqetState, persona: Persona): string[] => {
+  const ids = new Set(state.capabilities.flatMap((c) => (c.feature && c.personas.includes(persona.id) ? [c.feature] : [])));
+  return state.features.filter((f) => ids.has(f.id)).map((f) => f.id);
+};
+
+/* The capabilities a concept or persona relates to: those that use the concept, or that the persona uses. */
 const capabilitiesOf = (state: DocqetState, pick: Pick) =>
   (pick.kind === "persona" ? find(state.personas, pick.id) : find(state.concepts, pick.id))?.capabilities ?? [];
 
-/* Where something the panel shows is on the canvas: an area's region, a feature's or capability's cards, a concept's capabilities' rows, or a persona's card and those of the capabilities that serve them. */
+/* Where something the panel shows is on the canvas: an area's region, a feature's or capability's cards, a concept's capabilities' rows, or a persona's card and those of the capabilities they use. */
 export function targetOf(state: DocqetState, pick: Pick): Target {
   if (pick.kind === "area") return { items: [areaGroup(pick.id)] };
   if (pick.kind === "feature") return featureTarget(state, pick.id);
@@ -699,7 +707,7 @@ export const featureConcepts = (state: DocqetState, feature: Feature) => concept
  * What filtering leaves on the map: everything any of the picks covers. An
  * area covers its features' cards and every capability on them, a feature its
  * card, a capability the card it's on, a concept every capability
- * that uses it, and a persona every capability that serves them. Capabilities
+ * that uses it, and a persona every capability they use. Capabilities
  * on those cards that none covers are faded. Null when there's no filter.
  */
 export type MapFilter = { capabilities: Set<string>; cards: Set<string> };
@@ -730,7 +738,7 @@ export function filterBy(state: DocqetState, picks: Pick[]): MapFilter | null {
       if (pick.kind === "persona") cards.add(personaCard(pick.id));
     }
   }
-  /* The people anything left on the map serves stay on it too. */
+  /* The people who use anything left on the map stay on it too. */
   for (const p of state.personas) if (p.capabilities.some((id) => capabilities.has(id))) cards.add(personaCard(p.id));
   return { capabilities, cards };
 }

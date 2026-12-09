@@ -20,7 +20,7 @@ and a feature its area.
 
 ```text
 feature                    → area, problems (solves), each through its own capabilities
-capability                 → feature, initiatives, rules and constraints (follows), concepts
+capability                 → feature, personas (used-by), initiatives, rules and constraints (follows), concepts
 initiative                 → personas
 problem                    → personas, constraints     (subject-to)
 rule                       → concepts, constraints     (respects)
@@ -37,7 +37,7 @@ annotation                 → rules, constraints, capabilities, mechanisms, com
 The [indexer](indexer.md) computes the other direction, so nobody has to keep
 both sides in step and the UI can show both: which capabilities are in a
 feature, which features are in an area, which capabilities a rule applies
-to, which initiatives are for a persona, or which mechanisms a capability
+to, which capabilities a persona uses, which initiatives are for a persona, or which mechanisms a capability
 relies on. A list worked out this way has no order of its own, and readers
 show it by name.
 
@@ -52,7 +52,8 @@ show it by name.
   its project serves, so the product stays the same whatever the
   implementation.
 - **The general doc never lists what's in it.** A feature doesn't list its
-  capabilities, an area its features, or a persona the initiatives for them,
+  capabilities, an area its features, or a persona the capabilities they use
+  or the initiatives for them,
   so adding a capability changes only the capability's own doc.
 - **A gap, tradeoff or open decision names the docs it's on**, and they never
   list it, so closing a gap deletes its file and leaves nothing behind on

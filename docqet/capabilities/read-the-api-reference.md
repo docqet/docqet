@@ -7,6 +7,7 @@ description: >-
   that gives each endpoint's stability.
 stability: prototype
 within: feature:sharing
+used-by: [persona:engineer, persona:product-engineer, persona:coding-agent]
 ---
 
 It's served at `/docs/api`.

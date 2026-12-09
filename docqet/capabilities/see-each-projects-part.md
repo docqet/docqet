@@ -8,6 +8,7 @@ description: >-
   contributes to.
 stability: prototype
 within: feature:products
+used-by: [persona:product-owner, persona:product-engineer, persona:engineer, persona:support, persona:newcomer]
 included-in: [initiative:mvp]
 follows: [rule:declared-once, rule:repository-access-stays-with-the-host]
 uses: [concept:product, concept:project, concept:contribution]

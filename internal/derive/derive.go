@@ -97,7 +97,7 @@ func AreaCapabilities(p *combine.Product, a *combine.Area) []*combine.Capability
 	return CapabilitiesByID(p, ids)
 }
 
-// PersonaCapabilities returns the capabilities that list a persona: what a
+// PersonaCapabilities returns the capabilities a persona uses: what a
 // figure for the persona counts.
 func PersonaCapabilities(p *combine.Product, persona *combine.Persona) []*combine.Capability {
 	return CapabilitiesByID(p, persona.Capabilities)
@@ -192,8 +192,8 @@ func ProblemConstraints(p *combine.Product, problem *combine.Problem) []Constrai
 	return out
 }
 
-// PersonaCapabilitiesIn returns the capabilities in a feature that serve a
-// persona: what a figure for the feature, for that persona, counts.
+// PersonaCapabilitiesIn returns the capabilities in a feature a persona
+// uses: what a figure for the feature, for that persona, counts.
 func PersonaCapabilitiesIn(p *combine.Product, persona *combine.Persona, f *combine.Feature) []*combine.Capability {
 	var ids []string
 	for _, id := range f.Capabilities {

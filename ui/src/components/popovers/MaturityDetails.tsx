@@ -10,7 +10,7 @@ import { LevelSpread } from "../stability/StabilitySpread";
 /*
  * A feature's maturity comes from its capabilities, and an area's and a
  * project's from their features. A persona's is of what
- * serves them, from the capabilities that list them, as a feature's is, and
+ * they use, from the capabilities that say so, as a feature's is, and
  * a problem's of what solves it, and a constraint's of what keeps to it.
  */
 export type MaturitySubject = "feature" | "area" | "project" | "persona" | "problem" | "constraint" | "initiative";
@@ -25,9 +25,9 @@ export const SUBJECT_NAMES: Record<MaturitySubject, string> = {
   initiative: "Initiative",
 };
 
-/* What the work is on, in a sentence: "this feature", or "what serves them". */
+/* What the work is on, in a sentence: "this feature", or "what they use". */
 export const subjectPhrase = (subject: MaturitySubject) =>
-  subject === "persona" ? "what serves them" : subject === "problem" ? "what solves it" : subject === "constraint" ? "what keeps to it" : `this ${subject}`;
+  subject === "persona" ? "what they use" : subject === "problem" ? "what solves it" : subject === "constraint" ? "what keeps to it" : `this ${subject}`;
 
 /* Whether it's worked out from capabilities, rather than from features. */
 export const fromCapabilities = (subject: MaturitySubject) =>
@@ -83,7 +83,7 @@ export function MaturityDetails({ progress, subject, count, spread, card = true 
     <DetailsCard card={card} width={320}>
       <DetailsEyebrow>
         {subject === "persona"
-          ? "Maturity of what serves them"
+          ? "Maturity of what they use"
           : subject === "problem"
             ? "Maturity of what solves it"
             : subject === "constraint"

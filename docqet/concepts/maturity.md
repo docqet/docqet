@@ -4,7 +4,7 @@ id: maturity
 name: Maturity
 description: >-
   How far along the work on a feature, an area, a project, an initiative, or
-  what serves a persona is: its capabilities' stability, taken together.
+  what a persona uses is: its capabilities' stability, taken together.
 confused-with:
   - concept: "concept:stability-level"
     summary: >-
@@ -119,8 +119,8 @@ those projects declare.
 
 ### A persona or an initiative
 
-What serves a [persona](persona.md) has a maturity
-worked out as a feature's is, from the capabilities that serve them, each
+What a [persona](persona.md) uses has a maturity
+worked out as a feature's is, from the capabilities they use, each
 counted once, at its level. An
 [initiative's](initiative.md) is worked out the same
 way, from the capabilities that list it.

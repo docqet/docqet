@@ -1,6 +1,6 @@
 // docqet:implements capability:choose-what-the-map-shows component:map-page
 import type { Anchor } from "./components/Canvas";
-import { capabilityCard, featureCard, find, personaCard, type Doc, type DocqetState, type Pick, type Target, targetOf } from "../../state";
+import { capabilityCard, featureCard, featuresServing, find, personaCard, type Doc, type DocqetState, type Pick, type Target, targetOf } from "../../state";
 
 /*
  * What the map can show, and how each kind relates to the others: one place
@@ -58,14 +58,25 @@ export const KINDS: Record<MapKind, KindInfo> = {
     list: (s) => s.personas,
     relationships: [
       { id: "problems", label: "Problems they have", verb: "has", target: "problem", of: (s, id) => find(s.personas, id)?.problems ?? [] },
+      { id: "capabilities", label: "Capabilities they use", verb: "uses", target: "capability", of: (s, id) => find(s.personas, id)?.capabilities ?? [] },
+      { id: "features", label: "Features they use", verb: "uses", target: "feature", of: (s, id) => find(s.personas, id)?.features ?? [] },
       {
-        id: "capabilities",
+        id: "servedByCapabilities",
         label: "Capabilities that serve them",
         verb: "is served by",
         target: "capability",
-        of: (s, id) => find(s.personas, id)?.capabilities ?? [],
+        of: (s, id) => naming(s.capabilities, (c) => c.personas, id),
       },
-      { id: "features", label: "Features that serve them", verb: "is served by", target: "feature", of: (s, id) => find(s.personas, id)?.features ?? [] },
+      {
+        id: "servedByFeatures",
+        label: "Features that serve them",
+        verb: "is served by",
+        target: "feature",
+        of: (s, id) => {
+          const p = find(s.personas, id);
+          return p ? featuresServing(s, p) : [];
+        },
+      },
       { id: "initiatives", label: "Initiatives for them", verb: "is the aim of", target: "initiative", of: (s, id) => find(s.personas, id)?.initiatives ?? [] },
     ],
   },
@@ -155,7 +166,14 @@ export const KINDS: Record<MapKind, KindInfo> = {
         target: "problem",
         of: (s, id) => find(s.features, id)?.solves.map((c) => c.problem) ?? [],
       },
-      { id: "personas", label: "Personas it serves", verb: "serves", target: "persona", of: (s, id) => naming(s.personas, (p) => p.features, id) },
+      { id: "personas", label: "Personas who use it", verb: "is used by", target: "persona", of: (s, id) => naming(s.personas, (p) => p.features, id) },
+      {
+        id: "serves",
+        label: "Personas it serves",
+        verb: "serves",
+        target: "persona",
+        of: (s, id) => naming(s.personas, (p) => featuresServing(s, p), id),
+      },
       { id: "initiatives", label: "Initiatives it's in", verb: "is in", target: "initiative", of: (s, id) => naming(s.initiatives, (i) => i.features, id) },
     ],
   },
@@ -166,6 +184,7 @@ export const KINDS: Record<MapKind, KindInfo> = {
     list: (s) => s.capabilities,
     relationships: [
       { id: "problems", label: "Problems it solves", verb: "solves", target: "problem", of: (s, id) => find(s.capabilities, id)?.solves ?? [] },
+      { id: "usedBy", label: "Personas who use it", verb: "is used by", target: "persona", of: (s, id) => find(s.capabilities, id)?.usedBy ?? [] },
       { id: "personas", label: "Personas it serves", verb: "serves", target: "persona", of: (s, id) => find(s.capabilities, id)?.personas ?? [] },
       { id: "rules", label: "Rules it follows", verb: "follows", target: "rule", of: (s, id) => find(s.capabilities, id)?.rules ?? [] },
       { id: "constraints", label: "Constraints it follows", verb: "follows", target: "constraint", of: (s, id) => find(s.capabilities, id)?.constraints ?? [] },
@@ -278,14 +297,14 @@ export const PRESETS: Preset[] = [
   {
     id: "fit",
     question: "How does it all fit together?",
-    shown: { persona: "capabilities", feature: null, capability: "personas" },
+    shown: { persona: "capabilities", feature: null, capability: "usedBy" },
   },
   { id: "problems", question: "Who has which problems?", shown: { persona: "problems", problem: "personas" } },
   { id: "solved", question: "Which features solve which problems?", shown: { problem: "features", feature: "problems" } },
   {
-    id: "serves",
-    question: "What serves each persona?",
-    shown: { persona: "features", feature: "personas", capability: "personas" },
+    id: "uses",
+    question: "What does each persona use?",
+    shown: { persona: "features", feature: "personas", capability: "usedBy" },
   },
   {
     id: "constraints",

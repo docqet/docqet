@@ -7,6 +7,7 @@ description: >-
   two of them declare.
 stability: prototype
 within: feature:products
+used-by: [persona:product-owner, persona:product-engineer, persona:engineer, persona:support, persona:newcomer]
 included-in: [initiative:mvp]
 follows: [rule:declared-once]
 uses: [concept:product]

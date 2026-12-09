@@ -14,8 +14,10 @@ export type OutcomeStandingResource = {
 };
 export type CapabilityResource = DocResource & {
   solves: string[];
-  /* Those of the problems it solves. */
+  /* Those of the problems it solves: whom it serves. */
   personas: string[];
+  /* The personas who use it, as it says. */
+  usedBy: string[];
   initiatives: string[];
   stability: string;
   feature: string | null;

@@ -265,6 +265,7 @@ function modelOf(r: Awaited<ReturnType<typeof readProduct>>, showing: Showing): 
       ...doc(c),
       solves: c.solves,
       personas: c.personas,
+      usedBy: c.usedBy,
       initiatives: c.initiatives,
       stability: level(c.stability),
       feature: c.feature,
@@ -726,8 +727,8 @@ export function useRead<T>(key: string | null, read: (signal: AbortSignal) => Pr
 
 /*
  * The figures of the capabilities a for names, as the server works them out,
- * for a set no doc's own figures cover: those in a feature that serve a
- * persona, as `persona:<id>,feature:<id>`. With initiative, within that
+ * for a set no doc's own figures cover: those in a feature that a
+ * persona uses, as `persona:<id>,feature:<id>`. With initiative, within that
  * initiative instead of what's showing. With in, one of its parts, its
  * steps are that part's, while its figures stay its own; with in and no
  * for, a part of everything showing. With neither, nothing is read.

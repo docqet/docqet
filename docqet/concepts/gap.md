@@ -43,7 +43,7 @@ A gap is on what someone would notice it in. Its `kind` says who that is, and
 | [Feature](feature.md) | None | A capability it lacks is a draft capability, so it can be seen, given a level and planned. A shortfall across several of its capabilities is one gap on all of them. |
 | [Area](area.md) | None | A limit across a whole area is a [rule](rule.md) if it's a must, or a [tradeoff](tradeoff.md) on the area if it's a choice. A shortfall in several capabilities is one gap on all of them. |
 | [Initiative](initiative.md) | None | It's deleted once its work is done. The gap goes on its capabilities, and shows on the initiative through them. |
-| [Persona](persona.md), [problem](problem.md) | None | The problem space never names the software, and a gap is in the software. Their pages show the gaps on the capabilities serving them, a persona's only the product ones. |
+| [Persona](persona.md), [problem](problem.md) | None | The problem space never names the software, and a gap is in the software. A problem's page shows the gaps on the capabilities solving it, and a persona's the product ones on the capabilities they use. |
 | [Constraint](constraint.md) | None | Nothing is built in it, so nothing falls short in it. A gap on what doesn't keep to it yet [affects](#affects) it. |
 | [Rule](rule.md) | None | A rule is decided once its doc exists. A gap on the capabilities that don't hold to it yet affects it. |
 | [Concept](concept.md) | None | A definition, not something built. A meaning that isn't settled is an [open decision](open-decision.md) on what uses the word. |

@@ -7,6 +7,7 @@ description: >-
   where it comes from and the problems it bounds.
 stability: prototype
 within: feature:constraints
+used-by: [persona:engineer, persona:product-engineer, persona:product-owner]
 included-in: [initiative:mvp]
 uses: [concept:constraint]
 ---

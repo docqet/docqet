@@ -7,6 +7,7 @@ description: >-
   fixes deliberate code by mistake.
 stability: prototype
 within: feature:tradeoffs
+used-by: [persona:engineer, persona:product-engineer]
 included-in: [initiative:mvp]
 uses: [concept:annotation, concept:tradeoff]
 ---

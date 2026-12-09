@@ -7,6 +7,7 @@ description: >-
   bill.
 stability: ga
 within: feature:guest-bills
+used-by: [persona:front-desk-clerk]
 follows:
   - rule:charges-are-never-changed
   - rule:closed-bills-dont-change

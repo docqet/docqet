@@ -8,6 +8,7 @@ description: >-
   off, by a rule of its own.
 stability: alpha
 within: feature:authentication
+used-by: [persona:engineer, persona:product-engineer]
 ---
 
 - Whoever runs the server writes the rules: the same rules that can narrow

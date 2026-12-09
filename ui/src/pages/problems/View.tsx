@@ -68,7 +68,7 @@ export function ProblemPage({ problem, route, ...go }: DocPageProps & { problem:
         trail={<Trail state={state} route={route} />}
         stats={
           <>
-            <ReadinessFigure readiness={readiness} of={`Readiness of ${of}`} href={tabHref(STEPS_TAB)} />
+            <ReadinessFigure readiness={readiness} of={`Readiness of ${of}`} from="that solve it, whoever uses them" href={tabHref(STEPS_TAB)} />
             <DragFigure readiness={readiness} exposure={problem.exposure} href={tabHref(EXPOSURE_TAB.id)} />
             <NextStepFigure readiness={readiness} start={readiness.notStarted[0]?.name} />
           </>

@@ -7,6 +7,7 @@ description: >-
   with where to fix it.
 stability: prototype
 within: feature:findings
+used-by: [persona:engineer, persona:product-engineer, persona:coding-agent]
 included-in: [initiative:mvp]
 follows:
   - rule:docs-with-findings-still-index

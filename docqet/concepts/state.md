@@ -39,7 +39,7 @@ with each list cut down to its keys:
 
 ```json
 {
-  "docqet": "0.11",
+  "docqet": "0.12",
   "project": { "id": "hotel-bookings", "name": "Hotel Bookings" },
   "product": { "id": "hotel", "name": "Hotel" },
   "commit": "4f2c9e1",
@@ -88,13 +88,15 @@ with each list cut down to its keys:
   none are, its `capabilities`, those that name it, worked out, and the
   `tradeoffs` and `decisions` on it.
 - **`capabilities`**: each names its `feature`, as a reference, or `null`,
-  and lists the `gaps`, `tradeoffs` and `decisions` on it. Its `stability` can be
+  the personas it's `usedBy`, as references, and lists the `gaps`,
+  `tradeoffs` and `decisions` on it. Its `stability` can be
   `"draft"`. The problems it `solves`, those of its feature's claims that
   rely on it, and its `personas`, those of the problems it solves, are
   worked out.
 - **`personas`**: each with its `name`, `role` and `title`, `role` and
   `title` as `null` where it has none, the problems that name them, the
-  capabilities that serve them, the features those are in, the
+  capabilities they use, those whose `usedBy` names them, the features
+  those are in, the
   `initiatives` that name them, as references, and the `decisions` on them.
 - **`problems`**: each with its ID, file, `name`, `description`, the
   `personas` it names, the capabilities that solve it, drafts

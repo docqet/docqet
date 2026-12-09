@@ -93,12 +93,24 @@ const causeKind = (cause: ExposureCause) => (cause.gap ? "Gap" : cause.decision 
  * are, from `readiness.levels`. `levels` false leaves that out, for one
  * capability, whose level has a figure of its own.
  */
-export function ReadinessFigure({ readiness, of, href, levels = true }: { readiness: Readiness; of: string; href: string; levels?: boolean }) {
+export function ReadinessFigure({
+  readiness,
+  of,
+  from,
+  href,
+  levels = true,
+}: {
+  readiness: Readiness;
+  of: string;
+  from?: string;
+  href: string;
+  levels?: boolean;
+}) {
   return (
     <Stat
       label="Readiness"
       term="readiness"
-      value={readiness.percent === null ? "Not started" : <ReadinessMark readiness={readiness} of={of} inButton />}
+      value={readiness.percent === null ? "Not started" : <ReadinessMark readiness={readiness} of={of} from={from} inButton />}
       note={levels ? levelsText(readiness.levels) : readiness.percent === null ? "Drafts don't count" : undefined}
       href={href}
     />

@@ -42,6 +42,7 @@ together: Reservations: Book a room.
 | The booking screen     | Book a room                           | A screen is how it's delivered                 |
 | Pick dates             | Book a room                           | Picking dates is a step toward the result      |
 | Fast booking           | Book a room, with a gap if it's slow  | Being fast is a quality, not a result          |
+| Manage bookings        | Book a room, Move a booking, Cancel a booking | Each action is a capability of its own  |
 
 **Its description says in more detail how it's used**: who does it, what
 they can do with it, and what they get. It's a sentence or two, in one of
@@ -60,13 +61,25 @@ helps: "Clerks move a guest's bill to their company's account at check-out, so
 the guest leaves without paying." It names the people it's about the way the
 business does. It links any [initiatives](initiative.md) it's part of.
 
+### Who uses it
+
+It names the [personas](persona.md) who use it: those who take its action
+themselves, such as the clerk who books a room. Someone who only gets its
+result is served by it, not a user: the clerk who sees a room is ready is
+served by the housekeeper marking it clean, and the guest reminded of their
+stay by the reminder. One the software runs names none. A persona's [readiness](readiness.md) counts the
+capabilities they use, and nothing else, so it says how ready what they
+themselves rely on is.
+
 Why it exists is its feature's: the [problems](problem.md) a feature solves
 are solved by its capabilities together, so the feature
 [says which it solves](feature.md#what-it-solves), and how. A capability
 solves the problems of the claims that rely on it, every claim its feature
 makes unless one names others in `through`, and it serves the
-[personas](persona.md) who have them. It lists neither: `solves` or
-`personas` on a capability is a mistake. One that solves nothing, because
+[personas](persona.md) who have them, whether they use it or not: posting
+an update on a job serves the client reading it as well as the engineer who
+posts it. It lists neither: `solves` or `personas` on a capability is a
+mistake, and who uses it is a different thing, in `used-by`. One that solves nothing, because
 it's in no feature or every `through` leaves it out, is shown as one, so the
 reason it exists gets written down: `docqet check` reports it as an
 advisory [finding](finding.md), which doesn't fail the check.
@@ -94,8 +107,9 @@ with many rooms, or many bookings linked together?"
 
 The other things people do with it, or the software does for them, when the
 description doesn't show them, can be said in its body, each a sentence of its
-own: "Clerks move a booking to new dates." Each is something this capability
-does that nothing else on it says:
+own: "Clerks book a room for a guest on the phone, as they would at the desk." Each is the same action in another situation, never
+another action, which is a capability of its own, and nothing else on it
+says it:
 
 - **It adds to the description**, and never says it again in other words. If
   the description shows everything, the capability includes nothing more.
@@ -122,11 +136,13 @@ Something is a capability when:
 - **It produces a result of value on its own.** If it were the only thing that
   shipped, someone would be better off, or the software would get something
   done for them.
-- **Its result is distinct.** The actions that lead to the same result are
-  part of one capability. Seeing which rooms are free, booking one, and moving
-  a booking to new dates all lead to a guest with a room held for their stay,
-  under the same rules. So they're all room booking. Cancelling leads to a
-  different result under different rules, so it's a capability of its own.
+- **It's one action.** It's named for what someone does, or what the
+  software does, and the steps toward it are part of it: seeing which rooms
+  are free is part of booking one. Another action is another capability,
+  even on the same thing: booking a room, moving a booking to new dates and
+  cancelling one are three, never one called Manage bookings. Lumped
+  together, they'd hide who does each, under which rules, and how ready each
+  is. Adding, changing and removing something are usually three.
 - **It can be depended on by itself.** People can rely on room booking while
   group bookings is still a prototype. That's why the stability level belongs
   to the capability and not to the feature.
@@ -180,8 +196,9 @@ when someone decides to promote or demote it.
 
 A capability is a doc whose `docqet` is `capability`. Its frontmatter, in
 order, is `docqet`, `id`, `name`, `description`, `stability` (required),
-`within`, `included-in`, `follows`, `uses` and `depends-on`. `within`,
-optional, names the feature it's in, `follows` the [rules](rule.md) and
+`within`, `used-by`, `included-in`, `follows`, `uses` and `depends-on`. `within`,
+optional, names the feature it's in, `used-by` the personas who use it,
+`follows` the [rules](rule.md) and
 [constraints](constraint.md) it keeps to, in one list, `uses` the
 concepts it uses, and `depends-on` the capabilities it depends on, in this
 project or another of its product's. Its body, which can be left out, is for anything
@@ -204,6 +221,7 @@ name: Book a room
 description: Clerks book a free room for a guest's stay.
 stability: beta
 within: feature:reservations
+used-by: [persona:front-desk-clerk]
 follows:
   - rule:no-double-booking
   - rule:minimum-stay
@@ -214,7 +232,7 @@ uses: [concept:booking, concept:room]
 ## Includes
 
 - Clerks see which rooms are free for a stay.
-- Clerks move a booking to new dates.
+- Clerks book a room for a guest on the phone, as they would at the desk.
 
 ## Success
 
@@ -239,6 +257,7 @@ description: >-
   the first room that frees up for their stay.
 stability: draft
 within: feature:reservations
+used-by: [persona:front-desk-clerk]
 included-in: [initiative:busy-season]
 follows: [rule:no-double-booking]
 uses: [concept:booking, concept:room]

@@ -15,9 +15,9 @@ import { byName } from "../../components/indexParts";
  * Who the software serves, and how ready it is for each of them: a table,
  * since it's read to compare them, least ready first, those with nothing
  * started before all. Each row has their readiness, the step that would
- * raise it most and how many capabilities serve them. What readiness is
+ * raise it most and how many capabilities they use. What readiness is
  * made of, maturity and exposure, is in its popover and on their page, not
- * in columns beside it. A phone leaves out how many capabilities serve them.
+ * in columns beside it. A phone leaves out how many capabilities they use.
  */
 export default function PersonasPage({ state }: { state: DocqetState; route: Route }) {
   const personas = state.personas;
@@ -26,7 +26,7 @@ export default function PersonasPage({ state }: { state: DocqetState; route: Rou
   return (
     <ListPage
       title="Personas"
-      lede="Who does it serve, and is it ready for them? Least ready first."
+      lede="Who does it serve, and how ready is what each of them uses? Least ready first."
       cards={[
         <SpreadStat
           key="spread"
@@ -91,7 +91,7 @@ function columns(state: DocqetState): ListColumn<Persona>[] {
       id: "readiness",
       head: "Readiness",
       term: "readiness",
-      cell: (p) => <ReadinessMark readiness={p.readiness} of={`Readiness for ${p.name}`} />,
+      cell: (p) => <ReadinessMark readiness={p.readiness} of={`Readiness for ${p.name}`} from={`${p.name} uses`} />,
     },
     { id: "step", head: "Next step", term: "step", cell: (p) => <StepsCell readiness={p.readiness} href={docHref("persona", p.id, STEPS_TAB)} words /> },
     { id: "capabilities", head: "Capabilities", term: "capability", align: "right", wide: true, cell: (p) => <Num n={capabilitiesOf(p).length} /> },
