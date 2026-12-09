@@ -50,15 +50,7 @@ export type Facet = { label: string; node: ReactNode; wide?: boolean };
  */
 export function facets(kind: string, f: Written, go: Go): Facet[] {
   const out: Facet[] = [];
-  const text = (label: string, value: string | null | undefined, wide = false) => {
-    if (value?.trim()) out.push({ label, node: <Text from={f} text={value} go={go} />, wide });
-  };
-  if (kind === "rule") {
-    text("Why", f.why);
-  } else if (kind === "constraint") {
-    /* Where it comes from is in its page's header, with the documents it cites. */
-    text("Why", f.why);
-  } else if (kind === "concept") {
+  if (kind === "concept") {
     if (f.confusedWith?.length)
       out.push({
         label: "Not to be confused with",

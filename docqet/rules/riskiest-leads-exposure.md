@@ -2,15 +2,18 @@
 docqet: rule
 id: riskiest-leads-exposure
 name: A capability's exposure is led by its riskiest gap or decision
+kind: formula
+description: >-
+  What a capability has at stake is its riskiest gap's or decision's share,
+  the rest filling some of what's left of that one's band, so one serious risk
+  reads as serious.
 uses: [concept:exposure, concept:risk]
-why: >-
-  So one serious risk reads as serious, and more of them add to it without
-  ever reading as a worse verdict than any of them earned.
 ---
 
-What a started capability has at stake is its riskiest gap's or rated
-decision's share, and the rest fill some of what's left of that one's
-verdict band, by their own shares:
+Only started capabilities have anything at stake, and only rated decisions
+count. The rest fill what's left of the riskiest one's verdict band by their
+own shares, so more risks never read as a worse verdict than any of them
+earned:
 
 ```text
 riskiest + (top of its band − riskiest) × (1 − (1 − share₂) × (1 − share₃) × …)

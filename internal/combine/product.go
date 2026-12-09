@@ -67,7 +67,6 @@ type Written struct {
 	Role  *string // a persona's
 	Title *string // a persona's
 
-	Why          *string           // a rule's or constraint's
 	ConfusedWith []state.Confusion // a concept's, with each concept link as an ID
 }
 
@@ -161,6 +160,7 @@ type Capability struct {
 // Rule is something the software promises always or never holds.
 type Rule struct {
 	Doc
+	Kind         string   // one of state.RuleKinds' IDs, as written
 	Capabilities []string // every capability that follows it
 	Concepts     []string
 	Respects     []string // the constraints it respects

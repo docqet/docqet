@@ -69,15 +69,14 @@ elsewhere, or a fact. For the whole project.
 docqet: constraint
 id: invoice-numbers-in-sequence
 name: Invoice numbers run in sequence
+description: >-                   # what it requires, and why where that isn't obvious
+  Each invoice's number is one more than the last, with none skipped or used
+  twice, so the tax office can tell that no invoice is missing.
 source: Tax law                   # required: the law, contract, policy or fact it comes from
 references:                       # optional: the documents or clauses it comes from
   - name: VAT Directive 2006/112/EC, Article 226
     url: https://eur-lex.europa.eu/eli/dir/2006/112/oj   # optional, http or https only: leave it out for a document with no public link
-why: The tax office checks the sequence to tell that no invoice is missing.   # optional
 ---
-
-Each invoice's number is one more than the last, with none skipped or used
-twice.
 ```
 
 **Rule or constraint?** Could whoever decides the product's rules change it
@@ -90,8 +89,10 @@ tradeoff or a gap. Like a problem, a constraint is a person's call, and it
 can be written before anything solves the problem.
 
 - **It's written like a rule:** its name is the constraint in a few words,
-  it has no description, and its body states it in full where the name
-  doesn't. A standard or contract with many clauses is one constraint, with
+  said as something that must be true, its description states it exactly,
+  with why whoever imposes it requires it where that isn't obvious, and its
+  body says what the description can't. It has no kind: it's a constraint
+  because of where it comes from, whatever it says. A standard or contract with many clauses is one constraint, with
   the parts that bind the product summarized in its body. A part that needs
   links of its own, because different capabilities keep to it or it has its
   own evidence or gaps, becomes a constraint of its own with the same

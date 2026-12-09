@@ -23,8 +23,8 @@ which says what each of the three is and what resolving one deletes, and
 - **The choice is theirs.** Your recommendation is a proposal. Nothing is
   written until they choose. A decision you answered yourself is still open,
   and a gap you accepted yourself is still a gap.
-- **So is the wording you write for them.** A new rule's `why`, a
-  tradeoff's `benefit` and `drawback`, a capability's name: show it as it
+- **So is the wording you write for them.** A new rule's kind and
+  description, a tradeoff's `benefit` and `drawback`, a capability's name: show it as it
   would be written, and write it once they confirm it or change it.
 - **What the code does isn't the answer.** The docs or code often lean one
   way already, sometimes because someone assumed the answer without saying
@@ -51,8 +51,13 @@ If they named one, take it. It can be:
 Otherwise list them with `docqet list gaps --sort risk`, `docqet list decisions`
 and `docqet list tradeoffs`, narrowed with `--on <reference>` or `--kind`,
 and recommend where to start: one the work at hand runs into, which
-`docqet touches` on the code shows, or the gap or rated decision with the
-highest risk, which `docqet show` gives. A tradeoff has no risk: suggest one
+`docqet touches` on the code shows, or the one that would raise readiness
+most. `docqet status`, or `docqet status --for <reference>` for what they
+care about, lists the steps that would raise it, each gap closed or decision
+answered with how much it adds. That weighs what each one puts at stake,
+the maturity its unmet outcomes cost, and how much of what's counted it's
+on, which risk alone doesn't. Otherwise take the gap or rated decision with
+the highest risk, which `docqet show` gives. A tradeoff has no risk: suggest one
 when the work at hand runs into its drawback, or someone has said it worries
 them. Take one at a time.
 
@@ -119,6 +124,8 @@ they can be depends on what it is:
 
 Offer "not yet" only when it's real, and say what leaving it keeps costing:
 a gap's or rated decision's risk, and the maturity its unmet outcomes cost.
+Its step, in `docqet status --for` the doc it's on, says how much readiness
+that is.
 
 For each direction, under the same headings so they can be compared:
 

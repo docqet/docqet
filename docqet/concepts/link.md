@@ -44,7 +44,7 @@ show it by name.
 - **Only frontmatter link fields and [annotations](annotation.md) count.**
   They name docs by ID, so moving a file never breaks them. Markdown links,
   in a doc's body or in a frontmatter text value such as a description or a
-  rule's why, are ordinary relative links, for readers. They're paths, so
+  feature's how, are ordinary relative links, for readers. They're paths, so
   moving a file can break them, and the indexer reports any that are broken,
   but they're not relationships.
 - **Product docs never link to technical docs.** Components link to the

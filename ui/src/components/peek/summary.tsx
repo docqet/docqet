@@ -1,5 +1,6 @@
 // docqet:implements capability:peek-at-a-related-doc
 import { OUTCOME_STANDING_WORDS } from "../standing/StandingMark";
+import { RuleKindChip } from "../doc/RuleKindChip";
 import { ExampleList, LevelPart, MetBy } from "../rubric/RubricPeek";
 import { StabilityMark } from "../stability/StabilityMark";
 import type { ReactNode } from "react";
@@ -435,7 +436,6 @@ function summary(state: DocqetState, at: PeekAt): Summary | null {
       const respected = refsOf(state, c.respectedBy);
       return {
         ...base,
-        description: c.description ? undefined : c.why ? <InlineMarkdown text={c.why} /> : undefined,
         facts: c.source ? [{ label: "Comes from", value: <InlineMarkdown text={c.source} /> }] : undefined,
         status: [
           { label: "Held by", value: held(c.standings, followers) },
@@ -613,6 +613,7 @@ function summary(state: DocqetState, at: PeekAt): Summary | null {
       const gaps = gapsAcross(gapsById(state, r.gaps));
       return {
         ...base,
+        facts: r.kind ? [{ label: "Kind", value: <RuleKindChip kind={r.kind} /> }] : undefined,
         status: [
           { label: "Held by", value: held(r.standings, followers) },
           { label: "With evidence", value: followers.filter((id) => r.standings[id] === "evidence").length },

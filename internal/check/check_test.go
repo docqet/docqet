@@ -42,7 +42,7 @@ func TestConstraintReferences(t *testing.T) {
 			source := "Tax law"
 			st := &state.State{Constraints: []state.Constraint{{
 				ID: "invoice-numbers-in-sequence", File: "constraint.md", Name: "Invoice numbers run in sequence",
-				Source: &source, References: tt.references, Capabilities: []string{"invoices"},
+				Description: "The tax office requires invoices numbered in one sequence, with none missing or used twice.", Source: &source, References: tt.references, Capabilities: []string{"invoices"},
 			}}}
 			var got []string
 			for _, f := range Check(st) {
@@ -179,6 +179,46 @@ func TestWorkedOutOutcomeNeverNamed(t *testing.T) {
 			var got []string
 			for _, f := range Check(st) {
 				if f.Subject == "gap:short" && strings.Contains(f.Message, "affects") {
+					got = append(got, f.Message)
+				}
+			}
+			if len(got) != len(tt.want) {
+				t.Fatalf("findings = %q, want %d holding %q", got, len(tt.want), tt.want)
+			}
+			for i, w := range tt.want {
+				if !strings.Contains(got[i], w) {
+					t.Errorf("finding %d = %q, want it to hold %q", i, got[i], w)
+				}
+			}
+		})
+	}
+}
+
+// docqet:verifies capability:record-a-rule
+func TestRuleKind(t *testing.T) {
+	tests := []struct {
+		name string
+		kind string
+		want []string // what each invalid-frontmatter finding's message holds
+	}{
+		{name: "a kind there is", kind: "formula"},
+		{name: "the last kind asked", kind: "invariant"},
+		{name: "none", kind: "", want: []string{"A rule has a kind: the first of authority, formula, consequence, lifecycle, eligibility, limit, invariant"}},
+		{name: "one there isn't", kind: "calculation", want: []string{`kind is "calculation"`}},
+		{name: "a gap's kind", kind: "product", want: []string{`kind is "product"`}},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			st := &state.State{
+				Rules: []state.Rule{{
+					ID: "deposit-is-the-first-night", File: "rule.md", Name: "A deposit is the first night's rate",
+					Kind: tt.kind, Description: "A stay's deposit is its first night's room rate, with its city tax.",
+				}},
+				Capabilities: []state.Capability{{ID: "take-a-deposit", Rules: []string{"rule:deposit-is-the-first-night"}}},
+			}
+			var got []string
+			for _, f := range Check(st) {
+				if f.Type == state.InvalidFrontmatter && f.Subject == "rule:deposit-is-the-first-night" {
 					got = append(got, f.Message)
 				}
 			}

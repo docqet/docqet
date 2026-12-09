@@ -291,10 +291,10 @@ func TestHoldsItsRules(t *testing.T) {
 		return capability(id, level) + "follows: [rule:children-free, rule:per-night, constraint:tax-owed]\n"
 	}
 	docs := map[string]string{
-		"children-free.md": "docqet: rule\nid: children-free\nname: Children pay no city tax\nwhy: The law says so.\n",
-		"per-night.md":     "docqet: rule\nid: per-night\nname: City tax is per night\nwhy: The law says so.\n",
-		"elsewhere.md":     "docqet: rule\nid: elsewhere\nname: Something else\nwhy: Because.\n",
-		"tax-owed.md":      "docqet: constraint\nid: tax-owed\nname: City tax is owed\nsource: The city\nwhy: The city taxes stays.\n",
+		"children-free.md": "docqet: rule\nid: children-free\nname: Children pay no city tax\nkind: formula\ndescription: The law says so.\n",
+		"per-night.md":     "docqet: rule\nid: per-night\nname: City tax is per night\nkind: formula\ndescription: The law says so.\n",
+		"elsewhere.md":     "docqet: rule\nid: elsewhere\nname: Something else\nkind: invariant\ndescription: Because.\n",
+		"tax-owed.md":      "docqet: constraint\nid: tax-owed\nname: City tax is owed\ndescription: The city taxes stays.\nsource: The city\n",
 	}
 	share := func(t *testing.T, p *combine.Product) float64 {
 		return 100 - 20/float64(expectedFirstAt(t, p, "alpha", "ga"))
@@ -360,7 +360,7 @@ func outcomeByID(p *combine.Product, id string) (state.Outcome, bool) {
 // docqet:verifies capability:view-level-claims rule:maturity-is-earned
 func TestUnmetBy(t *testing.T) {
 	p := project(t, map[string]string{
-		"children-free.md": "docqet: rule\nid: children-free\nname: Children pay no city tax\nwhy: The law says so.\n",
+		"children-free.md": "docqet: rule\nid: children-free\nname: Children pay no city tax\nkind: formula\ndescription: The law says so.\n",
 		"tax.md":           capability("tax", "ga") + "follows: [rule:children-free]\n",
 		"early.md":         capability("early", "prototype") + "follows: [rule:children-free]\n",
 		"g.md":             gap("g", "capability:tax, capability:early", "inconvenient", "certain", "all", "rule:children-free", gaOutcome),
@@ -384,7 +384,7 @@ func TestLowerOutcomesStayExpected(t *testing.T) {
 	for _, level := range []string{"alpha", "beta", "ga"} {
 		t.Run(level, func(t *testing.T) {
 			p := project(t, map[string]string{
-				"children-free.md": "docqet: rule\nid: children-free\nname: Children pay no city tax\nwhy: The law says so.\n",
+				"children-free.md": "docqet: rule\nid: children-free\nname: Children pay no city tax\nkind: formula\ndescription: The law says so.\n",
 				"tax.md":           capability("tax", level) + "follows: [rule:children-free]\n",
 				"g.md":             gap("g", "capability:tax", "negligible", "certain", "all", alphaOutcome),
 				"g2.md":            gap("g2", "capability:tax", "negligible", "certain", "all", "rule:children-free"),

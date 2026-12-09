@@ -57,17 +57,16 @@ export type Confusion = { concept: string | null; term: string | null; summary: 
 
 /*
  * The frontmatter fields that say something rather than link, so each is its
- * declaration's own, as its body is: a rule's or constraint's why, where a
- * constraint comes from, and what a concept is confused with. The other
+ * declaration's own, as its body is: where a constraint comes from, and what
+ * a concept is confused with. The other
  * types have none. Text values are Markdown.
  */
 export type Fields = {
   source?: string | null;
-  why?: string | null;
   confusedWith?: Confusion[];
 };
 
-const FIELD_KEYS = ["source", "why", "confusedWith"] as const;
+const FIELD_KEYS = ["source", "confusedWith"] as const;
 
 /* Every text a declaration's fields hold, for search. */
 export function fieldsText(f: Fields): string {
@@ -254,6 +253,8 @@ export type Evidence = { implements: EvidencePlace[]; verifies: EvidencePlace[] 
  * different features and areas. A feature's rules are its capabilities'.
  */
 export type Rule = Doc & {
+  /* What kind of rule it is, or null for a kind there isn't. */
+  kind: RuleKind | null;
   /* Every capability that follows it, worked out from their `rules`. */
   capabilities: string[];
   concepts: string[];
@@ -265,6 +266,9 @@ export type Rule = Doc & {
   /* How each capability that follows it stands on it, by the capability's ID. */
   standings: Record<string, RuleStanding>;
 };
+
+/* A kind of rule: what the rule says, which sets what its body gives and what its evidence checks. */
+export type RuleKind = { id: string; name: string; description: string };
 
 export type Concept = Doc & { capabilities: string[]; rules: string[] };
 

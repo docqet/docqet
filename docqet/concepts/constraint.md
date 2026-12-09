@@ -123,10 +123,13 @@ standard rather than copying it, and cite its clauses in `references`.
 ## How it's written
 
 A constraint is a doc whose `docqet` is `constraint`. Its frontmatter, in
-order, is `docqet`, `id`, `name`, `source`, `references` and `why`:
+order, is `docqet`, `id`, `name`, `description`, `source` and `references`:
 
-- **`name`** is the constraint in a few words, as a rule's is: `Invoice
-  numbers run in sequence`.
+- **`name`** is the constraint in a few words, said as something that must
+  be true, as a rule's is: `Invoice numbers run in sequence`.
+- **`description`** states it exactly, in at most 200 characters: what it
+  requires, and why whoever imposes it requires it where that isn't obvious,
+  so whoever meets a case it didn't foresee can judge it.
 - **`source`** says where it comes from: a law, a contract, a policy and who
   sets it, or a fact. It's what makes it a constraint, so every constraint
   has one.
@@ -137,11 +140,12 @@ order, is `docqet`, `id`, `name`, `source`, `references` and `why`:
   A `url` is always an `http` or `https` link, since it's shown as one.
   `source` says what kind of thing binds the product, and `references` which
   texts say so.
-- **`why`**, optional, says why whoever imposes it requires it, so whoever
-  meets a case it didn't foresee can judge it.
-- **It has no `description`.** Its body, if it has one, states it in full
-  where the name doesn't say it all, such as what its clauses require, or
-  what happens if it's broken.
+- **Its body**, if it has one, says what the description can't, such as
+  what its clauses require, or what happens if it's broken.
+
+A constraint has no kind: what makes it one is where it comes from, whatever
+it says. Where constraints are listed beside rules, they show as
+constraints.
 
 [`invoice-numbers-in-sequence.md`](../../examples/hotel-billing/docqet/constraints/invoice-numbers-in-sequence.md):
 
@@ -150,15 +154,14 @@ order, is `docqet`, `id`, `name`, `source`, `references` and `why`:
 docqet: constraint
 id: invoice-numbers-in-sequence
 name: Invoice numbers run in sequence
+description: >-
+  Each invoice's number is one more than the last, with none skipped or used
+  twice, so the tax office can tell that no invoice is missing.
 source: Tax law
 references:
   - name: VAT Directive 2006/112/EC, Article 226
     url: https://eur-lex.europa.eu/eli/dir/2006/112/oj
-why: The tax office checks the sequence to tell that no invoice is missing.
 ---
-
-Each invoice's number is one more than the last, with none skipped or used
-twice.
 ```
 
 The invoices capability follows it with

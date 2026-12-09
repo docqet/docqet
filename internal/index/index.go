@@ -164,8 +164,8 @@ func addEntry(st *state.State, d *doc) {
 	// docqet:implements capability:record-a-rule
 	case state.TypeRule:
 		st.Rules = append(st.Rules, state.Rule{
-			ID: fm.ID, File: d.file, Name: name,
-			Capabilities: []string{}, Concepts: list(fm.Uses), Respects: list(fm.Respects), Why: textPtr(fm.Why),
+			ID: fm.ID, File: d.file, Name: name, Kind: text(fm.Kind), Description: orOldWhy(description, fm.Why),
+			Capabilities: []string{}, Concepts: list(fm.Uses), Respects: list(fm.Respects),
 			Evidence: evidence(), Body: d.body,
 		})
 	// docqet:implements capability:record-a-concept
@@ -193,17 +193,12 @@ func addEntry(st *state.State, d *doc) {
 		})
 	// docqet:implements capability:record-a-constraint
 	case state.TypeConstraint:
-		why := textPtr(fm.Why)
-		if why == nil {
-			// An old commit's description said what must be kept to and why.
-			why = nonEmpty(description)
-		}
 		references := make([]state.Reference, 0, len(fm.References))
 		for _, r := range fm.References {
 			references = append(references, state.Reference{Name: text(r.Name), URL: textPtr(r.URL)})
 		}
 		st.Constraints = append(st.Constraints, state.Constraint{
-			ID: fm.ID, File: d.file, Name: name, Source: textPtr(fm.Source), References: references, Why: why,
+			ID: fm.ID, File: d.file, Name: name, Description: orOldWhy(description, fm.Why), Source: textPtr(fm.Source), References: references,
 			Problems: []string{}, Capabilities: []string{}, Rules: []string{}, Mechanisms: []string{}, Components: []string{},
 			Decisions: []string{}, Evidence: evidence(), Body: d.body,
 		})
@@ -927,12 +922,14 @@ func splitFollows(follows []string) (rules, constraints []string) {
 	return rules, constraints
 }
 
-// nonEmpty is s, or nil when it's empty.
-func nonEmpty(s string) *string {
-	if s == "" {
-		return nil
+// orOldWhy is a rule's or constraint's description, or, on an old commit
+// that has none, the why it had instead, so its doc still says something
+// under its name beside the finding about why.
+func orOldWhy(description string, why *string) string {
+	if description == "" && why != nil {
+		return text(*why)
 	}
-	return &s
+	return description
 }
 
 func deref(s *string) string {

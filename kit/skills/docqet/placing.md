@@ -132,7 +132,8 @@ Some things are never features or capabilities:
   delivered, not what it is. Delivery isn't a capability: the same result
   through an app as well as the web is the same capability.
 - **A problem** is why a capability exists.
-- **A rule** is a promise capabilities keep while they do their job.
+- **A rule** is a promise capabilities keep while they do their job, a
+  formula among them.
 - **A quality**, such as being fast, accessible or secure, is how well
   capabilities do their job. Where one falls short, it's a gap on the
   capability.
@@ -170,6 +171,9 @@ Some things are never features or capabilities:
 | Rule       | A unique index on room and night stops duplicate rows                  | How it's enforced, not what's promised  | A room is never booked twice for one night (the index is a `docqet:implements` on it)                  |
 | Rule       | A booking holds only one room                                          | Doing otherwise would be a better product, not a bug | A product tradeoff on room booking: one room per booking, and families make two bookings     |
 | Rule       | The calendar shows today's arrivals first                              | How one capability's screen goes about it | Nothing of its own: the capability's body says clerks see today's arrivals first, if it matters   |
+| Rule       | Prevent double bookings                                                | An instruction to the software, not a claim | A room can't be double-booked (invariant)                                                          |
+| Rule       | Guests under 16 are children                                           | What a word means                       | A concept, child, which rules such as "children pay no city tax" use                                  |
+| Capability | Calculate tax                                                          | A step, and a formula that holds in several capabilities | Clerks bill a guest for their stay, following the city-tax rules (formulas)                 |
 | Tradeoff   | The booking form has one room field                                    | A product tradeoff that names a screen  | A booking holds one room, not several                                                                  |
 | Tradeoff   | The room list opens in a side panel so the calendar stays visible      | Nothing given up: it's a design reason  | A sentence in the component's body, if the code doesn't show why                                       |
 | Feature    | The bookings service                                                   | How it's delivered                      | Reservations: taking bookings and handling changes to them, before the guest arrives                  |

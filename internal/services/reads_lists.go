@@ -114,7 +114,7 @@ type SearchResult struct {
 // among them whose text has every word of q, in any order, ignoring case and
 // punctuation: those whose name has them all first, then those whose name and
 // description do, then the rest, each in the product's order. Every project's
-// contribution counts, and a rule's why, a concept's confusions, a tradeoff's
+// contribution counts, and a concept's confusions, a tradeoff's
 // drawback and benefit and a decision's question count as body.
 // docqet:implements capability:search-the-docs
 func (v *View) Search(q string) []SearchResult {
@@ -129,9 +129,6 @@ func (v *View) Search(q string) []SearchResult {
 			names = append(names, f.Name)
 			descriptions = append(descriptions, f.Description)
 			bodies = append(bodies, f.Body)
-			if f.Why != nil {
-				bodies = append(bodies, *f.Why)
-			}
 			for _, c := range f.ConfusedWith {
 				bodies = append(bodies, c.Summary)
 			}

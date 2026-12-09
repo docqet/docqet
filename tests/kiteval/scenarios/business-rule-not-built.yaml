@@ -7,11 +7,12 @@ prompt: |
   Record this in Docqet only. Don't change code or tests, don't commit, and don't ask me anything: nobody will answer, so make the calls the kit leaves to you and say what you assumed.
 notes: >-
   The business decided it, and breaking it would be a bug: a rule, followed by
-  room-booking. A rule written before it's built has a product gap on the
+  room-booking. A bound on how long a stay can be is a limit. A rule written before it's built has a product gap on the
   capability that affects it.
 expect:
   docs:
     - docqet: rule
+      kind: limit
       forbid: [screen, page, button, field, form, database, table, validation]
     - docqet: gap
       kind: product

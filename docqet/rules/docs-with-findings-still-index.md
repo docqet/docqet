@@ -2,10 +2,11 @@
 docqet: rule
 id: docs-with-findings-still-index
 name: A project with findings in its docs still has a state
-why: >-
-  So one mistake doesn't hide everything else the docs say, and its findings
-  can be shown beside what's right.
+kind: invariant
+description: >-
+  Findings never stop a project being indexed, so one mistake hides nothing
+  else the docs say. Only a project that can't be read at all, such as one
+  with no docqet.yaml, has none.
 ---
 
-Only a project that can't be read at all, such as one with no `docqet.yaml`,
-has no state.
+Its findings are shown beside what's right.

@@ -245,7 +245,6 @@ func newDocResource(d combine.Doc) DocResource {
 			Body:        f.Body,
 			Role:        f.Role,
 			Title:       f.Title,
-			Why:         f.Why,
 		}
 		for _, cw := range f.ConfusedWith {
 			c.ConfusedWith = append(c.ConfusedWith, ConfusionResource{Concept: cw.Concept, Term: cw.Term, Summary: cw.Summary})
@@ -446,6 +445,7 @@ func newCapabilityResource(p *combine.Product, c *combine.Capability) Capability
 func newRuleResource(p *combine.Product, rule *combine.Rule) RuleResource {
 	r := RuleResource{
 		DocResource:  newDocResource(rule.Doc),
+		Kind:         newRuleKindResource(rule.Kind),
 		Capabilities: list(rule.Capabilities),
 		Concepts:     list(rule.Concepts),
 		Respects:     list(rule.Respects),
@@ -457,6 +457,16 @@ func newRuleResource(p *combine.Product, rule *combine.Rule) RuleResource {
 		r.Standings[c.ID] = string(derive.RuleStandingOf(c, rule))
 	}
 	return r
+}
+
+// newRuleKindResource is the kind of rule with id, or nil for a kind there
+// isn't, which its finding reports.
+func newRuleKindResource(id string) *RuleKindResource {
+	k, ok := state.RuleKindOf(id)
+	if !ok {
+		return nil
+	}
+	return &RuleKindResource{ID: k.ID, Name: k.Name, Description: k.Description}
 }
 
 func newConceptResource(c *combine.Concept) ConceptResource {

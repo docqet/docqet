@@ -113,7 +113,6 @@ export type WrittenResource = {
   body: string;
   role?: string | null;
   title?: string | null;
-  why?: string | null;
   confusedWith?: { concept: string | null; term: string | null; summary: string }[];
 };
 export type PlaceResource = { project: string; file: string; line: number; end: number };

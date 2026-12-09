@@ -3,15 +3,15 @@ docqet: concept
 id: rule
 name: Rule
 description: >-
-  A business rule: a promise about the business that the software keeps, which
-  the business decided and could decide differently.
+  A business rule: how the business runs, which the software must keep, and
+  which the business decided and could decide differently.
 confused-with:
   - concept: "concept:open-decision"
     summary: >-
       something not committed to yet. It becomes a rule once the business decides.
   - concept: "concept:concept"
     summary: >-
-      what a word means. A rule says what must hold, in those words.
+      what a word means. A rule says what must hold, in those words: "a child is a guest under 16" is a concept, and "children pay no city tax" a rule using it.
   - concept: "concept:constraint"
     summary: >-
       a rule that comes from outside, which the business couldn't change by deciding to, such as a law. Capabilities follow it as they do a rule.
@@ -20,21 +20,50 @@ confused-with:
       a choice we made. If the software did otherwise than a rule, that would be a bug; if it did otherwise than a tradeoff, that would be better in some way we gave up for something we value more.
   - concept: "concept:capability"
     summary: >-
-      what one capability does for the people using it, including how it goes about it. A rule holds across the business, whichever capabilities keep it.
+      a result someone gets, at a level. A rule is what must be true of that result in every capability that produces it, so a formula is a rule, never part of a capability.
 ---
 
-It's something that must always be true, or must never happen, in the
-business's words.
+What must or mustn't happen, how an amount is worked out, what follows when
+something happens, and who may do what: each is a rule when the business
+decided it and software that did otherwise would be wrong.
 
-Each rule says what it is and why, in the business's words. It says nothing
-about how the software looks or how the code enforces it.
+Each rule says what it is in the business's words, and why where that isn't
+obvious. It says nothing about how the software looks or how the code
+enforces it.
 
-| A business rule | Why the business holds to it |
-| --- | --- |
-| A room can't be double-booked | Two guests can't share a room they each paid for |
-| Cancelling 48 hours ahead is free | The hotel's terms let guests change their plans |
-| A late cancellation costs the first night | The room usually can't be rebooked at such short notice |
-| Card numbers are never kept | Keeping them would bring the card schemes' audits |
+| A business rule | Its kind | Why the business holds to it |
+| --- | --- | --- |
+| A room can't be double-booked | Invariant | Two guests can't share a room they each paid for |
+| Cancelling 48 hours ahead is free | Consequence | The hotel's terms let guests change their plans |
+| A late cancellation costs the first night | Consequence | The room usually can't be rebooked at such short notice |
+| Card numbers are never kept | Invariant | Keeping them would bring the card schemes' audits |
+| A deposit is the first night's rate | Formula | It covers the night most often lost to a no-show |
+
+## Kinds of rule
+
+Every rule is one of seven kinds. Ask in order: a rule's kind is the first
+that fits, so a rule that seems to be two is the earlier one.
+
+| Kind | It says | Such as | Its body gives, and its evidence checks |
+| --- | --- | --- | --- |
+| **Authority** | Who may do something, approve it or decide it | Only a manager can waive a cancellation fee | Who may, and what happens for everyone else: one allowed and one refused |
+| **Formula** | How an amount, date, count or score is worked out, with its rates, caps and exemptions | A deposit is the first night's rate; City tax stops after seven nights | The formula and a worked example, its edges included |
+| **Consequence** | When something happens, what must follow, and by when | A late cancellation costs the first night | What sets it off and what follows: one case either side of its condition |
+| **Lifecycle** | What may happen to something at a stage of its life | A closed bill can't change | The stages it covers and what ends them: what's allowed and refused at each |
+| **Eligibility** | Who or what qualifies for something, or is left out of it | Only named guests' bills go to a company | What qualifies and what doesn't: one in and one out |
+| **Limit** | A bound on how much, how many or how long | A company can't go over its credit limit; A stay is at least one night | The bound, and which side of it is allowed: at the bound and just past it |
+| **Invariant** | Something always or never true of the business, whatever happens | A room can't be double-booked; Moving charges keeps the total | What it covers, and the cases most likely to break it |
+
+The order settles what overlaps. A cap or an exemption that's part of
+working out an amount, such as children paying no city tax, is a formula,
+not a limit or an eligibility: a limit bounds what's allowed, not a step in
+a sum. Invariant comes last because it's what a rule is when nothing more
+specific fits.
+
+An edge case isn't a kind. Every kind has them, and its body settles them.
+An exception with a reason of its own is a rule of its own, of whichever kind
+fits. One that's part of how a rule is defined, such as a manager waiving a
+cancellation fee, stays in that rule's body.
 
 ## Rule or something else
 
@@ -65,9 +94,11 @@ Ask, in order:
   [component](component.md) or [mechanism](mechanism.md) that builds it, and
   points at the rule as evidence.
 - **Is the reason a technical one?** It's still a rule if the business would
-  call the software wrong for breaking it, and its `why` says the reason,
-  such as uploads stopping at 10 MB to keep storage costs down. A limit that
-  exists only because of how it was built is a tradeoff or a gap.
+  call the software wrong for breaking it, and its description says the
+  reason, such as uploads stopping at 10 MB to keep storage costs down. A
+  limit that exists only because of how it was built is a tradeoff or a gap.
+- **Is it what a word means?** "A child is a guest under 16" is a
+  [concept](concept.md). Rules use it: "children pay no city tax".
 
 A rule isn't a preference, a default or a guideline. It holds every time, for
 everyone it covers, and software that lets it be broken is wrong. Something
@@ -76,6 +107,34 @@ still being decided isn't a rule. Write it as what the capability does, or as
 an [open decision](open-decision.md), until the business commits to it. When
 the business does allow an exception, such as a manager waiving a cancellation
 fee, the exception is part of the rule, and the rule still holds every time.
+
+### Rule or capability
+
+A [capability](capability.md) is a result someone gets. A rule is what must
+be true of that result, whoever produces it and however. "Calculate tax"
+isn't a capability, for two reasons:
+
+- **It's a step, not a result.** Nobody comes to the software to calculate
+  tax. They come to bill a stay, quote a booking or refund a cancellation,
+  and the tax is worked out in each.
+- **Its formula holds in several capabilities.** Written in one
+  capability's body, the others would copy it or go without, the copies
+  would drift, its evidence would be about one of them, and a gap such as
+  refunds not giving the tax back would have no rule to affect.
+
+So billing a guest for their stay is the capability, and it follows the
+rules saying how city tax is worked out, which respect the constraint that
+the city's tax is owed. Even in a product whose result is the tax, such as a
+tax service whose merchants get the tax due on a sale, the capability says
+who gets what, and its rates, caps and exemptions are rules, or constraints
+where a law sets them.
+
+| Ask | A capability | A rule |
+| --- | --- | --- |
+| Would someone ask for it by itself? | Yes | No: it applies while something else happens |
+| Is it still true with no software, done by hand? | No: it's what the software does | Yes: it's how the business runs |
+| Does it have a level? | Yes | No: a standing on each capability that follows it |
+| How is it named? | Who does what: Bill a guest for their stay | What must hold: City tax stops after seven nights |
 
 ## Said once
 
@@ -87,7 +146,8 @@ A rule is written once, as a rule, and nothing else says it again:
 - **Not as a constraint.** A rule that only says what a constraint says
   isn't written: capabilities follow the constraint.
 - **Not in a capability's body.** A capability lists the rules it follows
-  rather than saying them again.
+  rather than saying them again, and never holds a formula or a threshold
+  of its own.
 
 ## It belongs to the product
 
@@ -127,59 +187,94 @@ A gap wins over evidence. A rule written before it's built is followed with a
 gap affecting it, on the capabilities that don't hold to it yet, and closing
 the gap leaves the rule in place.
 
-From Alpha, a rule not held leaves the capability's
-["Holds to its rules"](rubric.md#holds-to-its-rules) outcome unmet, which
-costs it that outcome's share of [maturity](maturity.md), once however many
-of its rules aren't held. A constraint counts the same way.
-
 ## How it's written
 
 A rule is one doc whose `docqet` is `rule`. Its frontmatter, in order, is
-`docqet`, `id`, `name`, `uses`, `respects` and `why`:
+`docqet`, `id`, `name`, `kind`, `description`, `uses` and `respects`:
 
-- **`name`** is the rule in a few words.
+- **`name`** is the rule, said as something that must be true: it finishes
+  "It must always be true that…" as a sentence, in a few words.
+- **`kind`** is one of `authority`, `formula`, `consequence`, `lifecycle`,
+  `eligibility`, `limit` and `invariant`: the first of them that fits, as
+  [kinds of rule](#kinds-of-rule) says. A rule with none, or one there
+  isn't, is `invalid-frontmatter`.
+- **`description`** states the rule exactly, in at most 200 characters:
+  what the name's words mean here, its condition and its numbers. It says why
+  the rule holds where that isn't obvious, so whoever meets a case it didn't
+  foresee can judge it.
 - **`respects`**, optional, lists the [constraints](constraint.md) it's there
   to keep to, by promising something more specific: "card numbers are never
   kept" respects the card schemes' audits. A rule that would only say what
   the constraint says isn't written: capabilities follow the constraint
   instead. Many rules respect none.
-- **`why`** says why the rule holds, so whoever meets a case it didn't foresee
-  can judge it.
-- **It has no `description`.** Its body, if it has one, states the rule in
-  full where the name doesn't say it all, and gives examples or how it plays
-  out.
+- **Its body**, if it has one, says what the description can't: a word only
+  this rule needs defined, the edge cases it settles, worked examples, and
+  the reason at length where it needs more than a clause.
+
+### Its name
+
+A rule's name is a claim, so it keeps the words a claim needs, as "A closed
+bill can't change" does, where a problem's headline would leave them out.
+It's the rule in the business's words, and its number where the number is
+the rule, such as 48 hours or seven nights. Its ID stays the same if the
+number changes.
+
+| Not | But | Because |
+| --- | --- | --- |
+| Double booking | A room can't be double-booked | A topic isn't a claim |
+| Prevent double bookings | A room can't be double-booked | An instruction to the software isn't something true of the business |
+| The system rejects overlapping reservations | A room can't be double-booked | How it's enforced is evidence, not the rule |
+| Rooms should not be double-booked | A room can't be double-booked | "Should" is a preference, and a rule holds every time |
+| Cancellations under 48 hours are charged the first night with its city tax, unless a manager waives it | A late cancellation costs the first night | The detail is the description's and the body's |
+| A deposit is the first night | A deposit is the first night's rate | A formula's name says what it's worked out from |
+| Room never double-booked | A room can't be double-booked | A claim keeps the words a claim needs |
+| Guests under 16 are children | A concept, not a rule | It says what a word means |
+
+### Its edges and examples are its evidence
+
+A rule is only as good as the test that would fail if the software broke
+it. If no test could, it's too vague to be a rule. So its description and
+body settle what a test needs to know: what "late" means, which side of 48
+hours exactly 48 hours falls on, what a stay of no nights does, what happens
+to a guest who turns 16 during their stay. Each worked example in its body
+is a case its evidence can check, and a Gherkin `Rule:` with its `Example:`s
+says the same thing as a test.
+
+### An example
 
 Its ID is its `id` field, such as `no-double-booking`, so it stays the same if
 the file moves. Rules can be kept in folders of their own, such as one for
 each topic, like `rules/booking/`, but never one for a capability or a
 feature. The folders are for people and mean nothing to tools.
-[`no-double-booking.md`](../../examples/hotel-bookings/docqet/rules/booking/no-double-booking.md):
+[`late-cancellation-fee.md`](../../examples/hotel-bookings/docqet/rules/cancellations/late-cancellation-fee.md):
 
 ```markdown
 ---
 docqet: rule
-id: no-double-booking
-name: A room can't be double-booked
-uses: [concept:booking, concept:room]
-respects: [constraint:one-stay-a-room-a-night]
+id: late-cancellation-fee
+name: A late cancellation costs the first night
+kind: consequence
+description: >-
+  A booking cancelled less than 48 hours before check-in is refunded all but
+  its first night, since the room usually can't be rebooked so late.
+uses: [concept:booking]
 ---
 
-Two bookings for the same room can't share a night. A cancelled booking no
-longer holds its nights.
+A booking cancelled exactly 48 hours before check-in is refunded in full, as
+[free cancellation](free-cancellation-window.md) says.
 ```
 
-[`late-cancellation-fee.md`](../../examples/hotel-bookings/docqet/rules/cancellations/late-cancellation-fee.md)
-says why:
-
-```yaml
-why: The room usually can't be rebooked at such short notice.
-```
-
-Capabilities follow it by listing it, as room booking does with
-`follows: [rule:no-double-booking, ...]`. Places in the repository point at it
-as evidence, such as this Gherkin rule:
+Capabilities follow it by listing it, as cancelling a booking does with
+`follows: [rule:free-cancellation-window, rule:late-cancellation-fee]`.
+Places in the repository point at a rule as evidence, such as this Gherkin
+rule, whose second example is the edge its sibling's body settles:
 
 ```gherkin
-  # docqet:verifies rule:no-double-booking
-  Rule: A room can't be double-booked
+  # docqet:verifies rule:free-cancellation-window
+  Rule: Cancelling 48 hours ahead is free
+
+    Scenario: Cancelling exactly 48 hours ahead is refunded in full
+      Given a booking checking in on 10 December at 15:00, paid 300
+      When the clerk cancels it on 8 December at 15:00
+      Then the guest is refunded 300
 ```

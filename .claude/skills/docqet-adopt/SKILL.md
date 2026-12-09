@@ -134,7 +134,9 @@ showing anything:
    nothing, a "capability" that's a screen is part of another capability, a
    "rule" that's how something is enforced is an annotation on the rule, a
    "rule" where doing otherwise would be a better product is a tradeoff, and
-   a "rule" about how one screen behaves is part of its capability. Keep
+   a "rule" about how one screen behaves is part of its capability, and a
+   "capability" that's a calculation, such as calculating tax, is a rule
+   the capabilities that use it follow. Keep
    each thing once: never a rule and a tradeoff for the same choice.
    Name each feature with a noun and each capability with a verb phrase, as
    [product-docs.md](../docqet/product-docs.md) says.
@@ -157,8 +159,9 @@ Show one batch at a time, in this order, since each builds on the last:
    is one action: code that manages something usually holds several, such
    as adding, changing and removing it. Capabilities wanted but not started
    are drafts.
-3. **Rules**, each with its `why`. A rule nobody can give a why for is worth
-   asking about.
+3. **Rules**, each with its kind and a description stating it exactly, with
+   why where that isn't obvious. A rule nobody can give a reason for, when
+   it needs one, is worth asking about.
 4. **Concepts**: the business's words, and any that mean two things.
 5. **Gaps and tradeoffs** people would notice, each a product doc of its own
    `on` the capabilities, features or areas it's about, and each gap rated,

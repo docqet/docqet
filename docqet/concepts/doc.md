@@ -41,7 +41,7 @@ account.
 
 - **Frontmatter is the doc's structure.** Its name and description, its
   level, its [links](link.md), and the fields its type has, such as a
-  persona's role or a rule's why. Tools read
+  persona's role or a rule's kind. Tools read
   it, check it, count it, follow its links and lay it out.
 - **The body is free Markdown**, for anything more worth saying, in whatever
   shape suits it: prose, lists, tables, code, images, and headings of the
@@ -215,22 +215,20 @@ Everything else names a doc by its **reference**, its type and ID.
 ## Name and description
 
 Every doc but a contribution has its `docqet` type and an `id`, then a `name`
-and, but for a rule, a constraint or a decision, a `description`, all
-required:
+and, but for a decision, a `description`, all required:
 
 - **`name`** is what it's called, such as `Book a room`. Areas and features
   are named with nouns, such as `Reservations`, and capabilities with verb
   phrases, as [feature](feature.md) and [capability](capability.md) say. A persona's is the
   invented person's, such as `Maria`, and a rule's or constraint's is the
-  rule in a few words.
+  rule in a few words, said as something that must be true.
 - **`description`** says what it is, in a sentence or two of at most 200
   characters: for a concept, its definition in the business's words. Readers
   show the name and description wherever the doc appears, so it has to fit
   under the name; anything more is said in the body. A longer one is
-  `invalid-frontmatter`. A
-  rule or constraint has none: its body says anything its name leaves out. An
-  [open decision](open-decision.md) has none either: its `question` says
-  what it is.
+  `invalid-frontmatter`. A rule's or constraint's states it exactly, with
+  the reason where it isn't obvious. An [open decision](open-decision.md) has
+  none: its `question` says what it is.
 
 What has no name, such as what a concept is confused with, is said in its
 `summary` instead: the sentence or two that is the thing itself.
@@ -242,11 +240,11 @@ What has no name, such as what a concept is confused with, is said in its
 | area | `docqet`, `id`, `name`, `description` | Anything more about the part of the business | [guest-stays](../../examples/hotel-bookings/docqet/areas/guest-stays.md) |
 | feature | `docqet`, `id`, `name`, `description`, `within`, `solves` | Anything more about what it offers | [reservations](../../examples/hotel-bookings/docqet/features/reservations.md) |
 | capability | `docqet`, `id`, `name`, `description`, `stability` (required), `within`, `included-in`, `follows`, `uses` | Anything more about what it does, such as what else it includes, or how we'll know it's working | [room-booking](../../examples/hotel-bookings/docqet/capabilities/room-booking.md) |
-| rule | `docqet`, `id`, `name`, `uses`, `respects`, `why` | The rule in full, where its name doesn't say it all, and examples or how it plays out | [same-day-turnover](../../examples/hotel-bookings/docqet/rules/booking/same-day-turnover.md) |
+| rule | `docqet`, `id`, `name`, `kind` (required), `description`, `uses`, `respects` | What the description can't say: a word only it needs, the edge cases it settles, worked examples | [same-day-turnover](../../examples/hotel-bookings/docqet/rules/booking/same-day-turnover.md) |
 | concept | `docqet`, `id`, `name`, `description`, `confused-with` | Its details: what it's made of, how it relates to other concepts, and the states it moves through | [booking](../../examples/hotel-bookings/docqet/concepts/booking.md) |
 | persona | `docqet`, `id`, `name`, `description`, `role`, `title`, `image` | Anything more about who they are, such as what they know, their context, what they expect, and what they care about | [front-desk-clerk](../../examples/hotel-bookings/docqet/personas/front-desk-clerk.md) |
 | problem | `docqet`, `id`, `name`, `description`, `cost`, `felt-by` (required), `subject-to` | Anything more about the pain, such as when it happens and what people do about it today | [room-given-to-two-guests](../../examples/hotel-bookings/docqet/problems/room-given-to-two-guests.md) |
-| constraint | `docqet`, `id`, `name`, `source`, `references`, `why` | The constraint in full, where its name doesn't say it all, such as what its clauses require, or what happens if it's broken | [invoice-numbers-in-sequence](../../examples/hotel-billing/docqet/constraints/invoice-numbers-in-sequence.md) |
+| constraint | `docqet`, `id`, `name`, `description`, `source`, `references` | What the description can't say, such as what its clauses require, or what happens if it's broken | [invoice-numbers-in-sequence](../../examples/hotel-billing/docqet/constraints/invoice-numbers-in-sequence.md) |
 | initiative | `docqet`, `id`, `name`, `description`, `for` | Anything more about the work, such as what's in it and why | [busy-season](../../examples/hotel-bookings/docqet/initiatives/busy-season.md) |
 | mechanism | `docqet`, `id`, `name`, `description`, `applies`, `respects`, `meets` | How it works | [deployment](../../examples/hotel-bookings/docqet/mechanisms/deployment.md) |
 | component | `docqet`, `id`, `name`, `description`, `within`, `is`, `serves`, `respects`, `meets` | How it works | [bookings](../../examples/hotel-bookings/docqet/components/bookings.md) |
@@ -302,7 +300,9 @@ Each field is defined by the concept it's about:
 - **`impact`**, **`likelihood`** and **`reach`** say what's at stake in a gap
   or a rated decision, **`benefit`** and **`drawback`** what a tradeoff weighs,
   and **`question`** what a decision asks.
-- **`why`** says why a [rule](rule.md) holds.
+- **`kind`** on a [rule](rule.md) says what it says: authority, formula,
+  consequence, lifecycle, eligibility, limit or invariant, the first that
+  fits, as [kinds of rule](rule.md#kinds-of-rule) says.
 - **`confused-with`** lists what a [concept](concept.md) is easily mistaken
   for.
 - **`role`**, **`title`** and **`image`** describe a [persona](persona.md).

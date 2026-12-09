@@ -6,6 +6,7 @@ import { Excerpt, InlineMarkdown } from "../markdown/Markdown";
 import { STANDING_COLORS, StandingMark } from "../standing/StandingMark";
 import { ConstraintIcon, RULE_STANDING_LABELS, plural } from "../names";
 import { tagSx } from "../Fields";
+import { RuleKindChip } from "./RuleKindChip";
 import { Listing, type ListFilter, type ListItem, type ListOrder } from "../list/Listing";
 import { CountStat, FirstStat, SpreadStat } from "../list/ListPage";
 import { listHref } from "../list/controls";
@@ -16,8 +17,8 @@ import { docHref } from "../../routes";
  * Rules and constraints, the rules that come from outside, as a list, the
  * same on the Rules and Constraints pages and on every doc page that lists
  * them, since each is read for what it promises: its weakest standing at
- * the left, its name, a Constraint tag where it's one among rules, why it
- * exists, where its evidence is, and, at the right, how many things keep
+ * the left, its name, its kind as a tag, or a Constraint tag where it's one
+ * among rules, its description, where its evidence is, and, at the right, how many things keep
  * to it and how many known gaps say it isn't held yet. On one capability's
  * page, its own standing on each leads, and says itself in words at the
  * right.
@@ -202,8 +203,8 @@ export function ruleItem(state: DocqetState, f: Followed, { capability, tag = tr
       <RuleRoundedIcon sx={{ fontSize: 15, color: "text.secondary" }} />
     ),
     title: f.doc.name,
-    tags: f.kind === "constraint" && tag ? <ConstraintTag source={f.doc.source} references={f.doc.references} /> : undefined,
-    body: f.doc.why ? <Excerpt text={f.doc.why} lines={2} /> : undefined,
+    tags: f.kind === "rule" ? <RuleKindChip kind={f.doc.kind} /> : tag ? <ConstraintTag source={f.doc.source} references={f.doc.references} /> : undefined,
+    body: f.doc.description?.trim() ? <Excerpt text={f.doc.description} lines={2} /> : undefined,
     /* How many keep to it is the figure's, so this says where it comes from, for a constraint alone, and where its evidence is. */
     meta: source ? (
       <>

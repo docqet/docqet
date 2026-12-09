@@ -221,13 +221,28 @@ func (c *checker) rules() {
 		ref := state.DocRef(state.TypeRule, r.ID)
 		followers := c.followers(r)
 		s := subject{ref: ref, file: r.File, capabilities: followers}
-		c.common(s, r.ID, r.Name, "", false)
+		c.common(s, r.ID, r.Name, r.Description, true)
+		c.ruleKind(s, r.Kind)
 		c.links(s, "uses", r.Concepts, state.TypeConcept)
 		c.links(s, "respects", r.Respects, state.TypeConstraint)
 		if len(followers) == 0 {
 			c.add(state.UnlinkedRule, s, "No capability follows this rule.")
 		}
 	}
+}
+
+// ruleKind checks a rule has a kind there is, and lists them, in the order
+// they're asked, when it doesn't.
+func (c *checker) ruleKind(s subject, kind string) {
+	if _, ok := state.RuleKindOf(kind); ok {
+		return
+	}
+	choices := strings.Join(state.RuleKindIDs(), ", ")
+	if kind == "" {
+		c.add(state.InvalidFrontmatter, s, "A rule has a kind: the first of %s that fits it.", choices)
+		return
+	}
+	c.add(state.InvalidFrontmatter, s, "kind is %q: a rule's kind is the first of %s that fits it.", kind, choices)
 }
 
 // followers is the capabilities that follow r.
@@ -297,7 +312,7 @@ func (c *checker) constraints() {
 	for _, cn := range c.st.Constraints {
 		ref := state.DocRef(state.TypeConstraint, cn.ID)
 		s := subject{ref: ref, file: cn.File, capabilities: cn.Capabilities}
-		c.common(s, cn.ID, cn.Name, "", false)
+		c.common(s, cn.ID, cn.Name, cn.Description, true)
 		if cn.Source == nil {
 			c.add(state.InvalidFrontmatter, s, "A constraint has a source: the law, contract, policy or fact it comes from, which is why nobody here can change it.")
 		}
@@ -618,8 +633,7 @@ func (c *checker) decisionRatings(s subject, d state.Decision) {
 }
 
 // common checks what every doc has: a kebab-case ID, a name and, but for a
-// rule, a constraint or a decision, a description short enough to show
-// under its name.
+// decision, a description short enough to show under its name.
 func (c *checker) common(s subject, id, name, description string, wantsDescription bool) {
 	if !state.IsKebab(id) {
 		c.add(state.InvalidFrontmatter, s, "id is %q: IDs are kebab case, lowercase words joined by hyphens.", id)

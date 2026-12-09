@@ -207,10 +207,9 @@ func (c *combiner) add(st *state.State) {
 	}
 
 	for _, r := range st.Rules {
-		from := written(project, r.File, r.Name, "", r.Body)
-		from.Why = r.Why
+		from := written(project, r.File, r.Name, r.Description, r.Body)
 		rule, ok := declare(&c.p.Rules, c.rules, r.ID, from, func(base Doc) *Rule {
-			return &Rule{Doc: base, Capabilities: []string{}, Concepts: ids(r.Concepts), Respects: ids(r.Respects), Gaps: []string{}, Evidence: newEvidence()}
+			return &Rule{Doc: base, Kind: r.Kind, Capabilities: []string{}, Concepts: ids(r.Concepts), Respects: ids(r.Respects), Gaps: []string{}, Evidence: newEvidence()}
 		})
 		if ok {
 			addEvidence(&rule.Evidence, r.Evidence, project)
@@ -250,8 +249,7 @@ func (c *combiner) add(st *state.State) {
 	}
 
 	for _, cn := range st.Constraints {
-		from := written(project, cn.File, cn.Name, "", cn.Body)
-		from.Why = cn.Why
+		from := written(project, cn.File, cn.Name, cn.Description, cn.Body)
 		constraint, ok := declare(&c.p.Constraints, c.constraints, cn.ID, from, func(base Doc) *Constraint {
 			return &Constraint{
 				Doc: base, Source: cn.Source, References: cn.References, Problems: []string{}, Capabilities: []string{},

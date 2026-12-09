@@ -2,11 +2,12 @@
 docqet: rule
 id: maturity-is-earned
 name: Maturity is earned outcome by outcome
+kind: formula
+description: >-
+  A capability's maturity is what the outcomes its level expects earn, each
+  level's rise split across them, so a known shortfall shows in how far along
+  it is.
 uses: [concept:maturity, concept:rubric, concept:stability-level]
-why: >-
-  So declaring a level counts for what the work behind it meets, and a known
-  shortfall shows in how far along something is, where it lies, instead of
-  as a separate penalty.
 ---
 
 Each level adds to a capability's maturity: Prototype 15%, Alpha 20%, Beta

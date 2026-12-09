@@ -9,7 +9,7 @@ import { RULE_FIGURE, RULE_LEAD, followedCards, followedFilters, followedOrders,
  * What the software must keep to that nobody on the team chose: a list,
  * laid out as the Rules page is, since a constraint is a rule that comes
  * from outside and is read the same way: those with the most known gaps
- * first, each with why it's imposed, where it comes from, its evidence,
+ * first, each with what it requires, where it comes from, its evidence,
  * how many things keep to it, following or respecting it, and how many
  * known gaps say it isn't held yet.
  */
@@ -29,7 +29,7 @@ export default function ConstraintsPage({ state }: { state: DocqetState; route: 
         term="constraint"
         search={(f) =>
           f.kind === "constraint"
-            ? `${f.doc.name} ${f.doc.id} ${f.doc.why ?? ""} ${f.doc.source ?? ""} ${f.doc.references.map((r) => r.name).join(" ")}`
+            ? `${f.doc.name} ${f.doc.id} ${f.doc.description ?? ""} ${f.doc.source ?? ""} ${f.doc.references.map((r) => r.name).join(" ")}`
             : f.doc.name
         }
         filters={followedFilters(state)}

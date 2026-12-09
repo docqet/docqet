@@ -25,6 +25,7 @@ import {
 } from "../../components/doc/Related";
 import { FollowedEvidence, Followers } from "../../components/doc/Followers";
 import { placesOf } from "../../components/doc/RuleList";
+import { RuleKindChip } from "../../components/doc/RuleKindChip";
 import { KeptByStat, KnownGapsStat } from "../../components/doc/Kept";
 import { GAPS_TAB, GapsTab } from "../../components/doc/Open";
 import { Missing } from "../../components/doc/Missing";
@@ -124,7 +125,7 @@ function RuleView({ rule, route, ...go }: DocGo & { rule: Rule; route: Route }) 
  * The top of a rule's page, as DocHeader lays out every other doc's: a
  * rule isn't one of DocHeader's kinds, so it's laid out here the same way.
  * Its trail, Rules, and the project that declares it, with several
- * showing; its kind, name and sentence; its figures; and whether it's
+ * showing; its kind, name, kind of rule and sentence; its figures; and whether it's
  * declared more than once, as a callout under it.
  */
 function RuleHeader({ state, route, rule, lede, stats }: { state: DocqetState; route: Route; rule: Rule; lede: ReactNode; stats: ReactNode }) {
@@ -152,6 +153,7 @@ function RuleHeader({ state, route, rule, lede, stats }: { state: DocqetState; r
           </KindMark>
         }
         title={rule.name}
+        marks={rule.kind ? <RuleKindChip kind={rule.kind} /> : undefined}
         lede={lede}
         stats={stats}
       />

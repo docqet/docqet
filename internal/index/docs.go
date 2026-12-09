@@ -25,7 +25,7 @@ type frontmatter struct {
 	Is           *string     `yaml:"is"`
 	Stability    string      `yaml:"stability"`
 	Applies      string      `yaml:"applies"`
-	Why          *string     `yaml:"why"`
+	Why          *string     `yaml:"why"` // a rule's or constraint's, read from old commits as its description
 	Source       *string     `yaml:"source"`
 	References   []reference `yaml:"references"`
 	Role         *string     `yaml:"role"`
@@ -326,11 +326,11 @@ var fieldsOf = map[string][]string{
 	state.TypeArea:       {"docqet", "id", "name", "description"},
 	state.TypeFeature:    {"docqet", "id", "name", "description", "within", "solves"},
 	state.TypeCapability: {"docqet", "id", "name", "description", "stability", "within", "used-by", "included-in", "follows", "uses"},
-	state.TypeRule:       {"docqet", "id", "name", "uses", "respects", "why"},
+	state.TypeRule:       {"docqet", "id", "name", "kind", "description", "uses", "respects"},
 	state.TypeConcept:    {"docqet", "id", "name", "description", "confused-with"},
 	state.TypePersona:    {"docqet", "id", "name", "description", "role", "title", "image"},
 	state.TypeProblem:    {"docqet", "id", "name", "description", "felt-by", "subject-to"},
-	state.TypeConstraint: {"docqet", "id", "name", "source", "references", "why"},
+	state.TypeConstraint: {"docqet", "id", "name", "description", "source", "references"},
 	state.TypeInitiative: {"docqet", "id", "name", "description", "for"},
 	state.TypeMechanism:  {"docqet", "id", "name", "description", "applies", "respects", "meets"},
 	state.TypeComponent:  {"docqet", "id", "name", "description", "within", "is", "serves", "respects", "meets"},
@@ -365,11 +365,12 @@ var movedFields = map[string]string{
 	"capability.rules":       "A capability names the rules it follows with follows: now.",
 	"capability.concepts":    "A capability names the concepts it uses with uses: now.",
 	"capability.respects":    "A capability follows the constraints it keeps to with follows: now, beside its rules.",
-	"constraint.description": "A constraint has no description now: its name says what must be kept to, why says why, and its body anything more.",
+	"constraint.why":         "A constraint has no why now: its description says what it requires, and why whoever imposes it does where that isn't obvious.",
 	"constraint.applies":     "A constraint doesn't apply to everything now: follow it from the capabilities that keep to it, or name it from the rules, mechanisms or components that respect it.",
 	"feature.capabilities":   "A capability names its feature with within:; remove capabilities.",
 	"feature.area":           "A feature names its area with within: now.",
 	"rule.concepts":          "A rule names the concepts it uses with uses: now.",
+	"rule.why":               "A rule has no why now: its description states the rule exactly, with the reason where it isn't obvious.",
 	"problem.personas":       "A problem names the personas who feel it with felt-by: now.",
 	"problem.cost":           "Problems have no cost now: say what it costs in its description or body, and remove cost.",
 	"initiative.personas":    "An initiative names the personas it's for with for: now.",

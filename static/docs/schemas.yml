@@ -745,10 +745,6 @@ components:
           type: string
           nullable: true
           description: A persona's title.
-        why:
-          type: string
-          nullable: true
-          description: Why a rule holds.
         confusedWith:
           type: array
           description: What a concept is easily mistaken for.
@@ -1244,8 +1240,10 @@ components:
       allOf:
         - $ref: "#/components/schemas/Doc"
         - type: object
-          required: [capabilities, concepts, respects, gaps, evidence, standings]
+          required: [kind, capabilities, concepts, respects, gaps, evidence, standings]
           properties:
+            kind:
+              $ref: "#/components/schemas/RuleKind"
             capabilities:
               $ref: "#/components/schemas/StringList"
             concepts:
@@ -1262,6 +1260,27 @@ components:
               additionalProperties:
                 type: string
                 enum: [gap, evidence, trust]
+
+    RuleKind:
+      type: object
+      nullable: true
+      description: >-
+        What a rule says, the first of the kinds that fits it, asked in order:
+        authority, formula, consequence, lifecycle, eligibility, limit,
+        invariant. Null when its doc names a kind there isn't, which a finding
+        reports.
+      required: [id, name, description]
+      properties:
+        id:
+          type: string
+          enum: [authority, formula, consequence, lifecycle, eligibility, limit, invariant]
+          example: formula
+        name:
+          type: string
+          example: Formula
+        description:
+          type: string
+          example: How an amount, date, count or score is worked out, with its rates, caps and exemptions.
 
     Concept:
       description: A concept.

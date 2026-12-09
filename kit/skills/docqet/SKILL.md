@@ -29,13 +29,14 @@ Every command takes `--json`.
 | Before planning a change         | `docqet touches <paths>`, or `--base origin/main` for a whole branch          |
 | Reading one doc                  | `docqet show <reference>`                                                     |
 | Finding docs of a type           | `docqet list <kind>`, such as `docqet list capabilities --area guest-stays`   |
+| Where something stands, and what would help it most | `docqet status`, or `--for <reference>`, such as `--for feature:room-search` |
 | What a level expects             | `docqet rubric`                                                            |
 | Changing an ID                   | `docqet show <old>` for what names it, then change them all                   |
 | Before finishing                 | `docqet check --changed`                                                      |
 
 In a project that's part of a product, `--product` adds the product's other
-projects, as the server last applied them, to `show`, `list`, `touches` and
-`check`. Reads of this project as the server has it (`--remote`) aren't built
+projects, as the server last applied them, to `show`, `list`, `touches`,
+`status` and `check`. Reads of this project as the server has it (`--remote`) aren't built
 yet. When one of these says the server needs sign-in, ask the person to run
 `docqet login`, since it opens a browser for them, and then run the command
 again. Don't try to sign in yourself. In a repository with several projects, read another project's docs by
@@ -56,7 +57,7 @@ docqet/
 ├── areas/                                  groupings of features, so a big product can be seen a part at a time
 ├── features/                               a part of what the product offers, naming its area
 ├── capabilities/                           one result it produces, naming its feature; the only docs with a level
-├── rules/                                  one business rule per file: what must always or never happen
+├── rules/                                  one business rule per file, of its kind: how the business runs, which the software keeps
 ├── concepts/                               what a word means in the product
 ├── initiatives/                            bodies of work, such as the MVP, naming the personas they're for
 ├── mechanisms/                             how something works across the whole project
@@ -106,7 +107,7 @@ nothing reads. [docs.md](docs.md) says which file has each type's fields.
    the personas who use it, the problems it solves, through its feature, and the personas who have them, the rules and
    constraints it `follows`, its gaps, tradeoffs and open decisions, worked
    out from those that name it in `on`, and the evidence for each. Show those
-   rules and constraints too, for their `why`, each gap, tradeoff or decision whose detail matters, such as
+   rules and constraints too, for their description, each gap, tradeoff or decision whose detail matters, such as
    `docqet show gap:calendar-needs-a-mouse`, and the concepts for any term
    you're unsure of. A capability has one level, even when several projects
    of a product build it: the level of the project that declares it, which

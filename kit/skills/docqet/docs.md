@@ -20,8 +20,8 @@ type it belongs in, and what words keep out of each.
 - **No fact in both.** The body says more than the fields. It doesn't repeat
   them.
 - **Every doc starts with `docqet`**, its type, which is what makes the file a
-  Docqet doc, **then `id`**. Then comes a `name`, and for every doc but a rule
-  a `description`. The ID is how everything else names it, so it stays the same
+  Docqet doc, **then `id`**. Then comes a `name`, and for every doc but a
+  decision, which has its `question`, a `description`. The ID is how everything else names it, so it stays the same
   when the file is renamed or moved, or the name changes.
 - **Where a file is means nothing.** Put a new doc where the project keeps
   others of its type, named after its ID. In a new project, use the

@@ -21,7 +21,7 @@ which says how each type is written.
 ## What you can't decide
 
 - **What they say is declared. What you add isn't.** Their words are a
-  decision: write them down. A persona, problem, rule, `why` or anything else
+  decision: write them down. A persona, problem, rule, a rule's description or anything else
   you suggest to complete the story is a proposal, marked as yours, until
   they accept it.
 - **Never invent the why.** If they can't say who it's for or what problem
@@ -151,7 +151,13 @@ haven't said:
   constraint.
 - **What**: which feature it's in, or whether it's a part of the product of
   its own. What's one result, a capability, and what's only a step of one.
-  What must always or never happen, a rule with its `why`. Words they use in
+  How the business runs, a rule: what must or mustn't happen, how an amount
+  is worked out, what follows when something happens, who may do what, what
+  qualifies, a bound, what a stage allows. Ask about each kind of rule the
+  idea could hold, and about its edges: "is anything calculated?", "is
+  anyone exempt?", "what happens at exactly 48 hours?". Each rule gets its
+  kind, and a description stating it exactly, with why where that isn't
+  obvious. Words they use in
   a particular sense, concepts. What they've chosen not to do, a tradeoff,
   and what they mean to do later, a gap or a draft capability.
 - **How**, only where the code can't say it: a component, a mechanism, or a

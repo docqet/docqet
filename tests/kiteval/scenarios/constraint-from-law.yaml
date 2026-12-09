@@ -12,7 +12,7 @@ notes: >-
 expect:
   docs:
     - docqet: constraint
-      require: [source]
+      require: [source, description]
       forbid: [screen, page, button, field, form, database, table]
     - docqet: gap
       kind: product

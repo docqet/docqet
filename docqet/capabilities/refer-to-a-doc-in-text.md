@@ -22,7 +22,7 @@ renamed.
 ## Includes
 
 - A reference can go anywhere a doc has text: its body, or a text value such
-  as a description, a rule's why, a feature's how or a tradeoff's drawback.
+  as a description, a feature's how or a tradeoff's drawback.
 - It can name a doc of any kind, including gaps, tradeoffs, open decisions,
   personas and the stability rubric's qualities and expected outcomes.
 - It reads as the doc it names, marked and colored as that kind is

@@ -87,8 +87,8 @@ export const TERMS: Record<TermId, TermEntry> = {
   rule: {
     name: "Rule",
     means:
-      "A business rule: a promise the software keeps, which the business decided, and could decide differently. It's something that must always be true, or must never happen, in the product's words, and says what and why, never how the code enforces it.",
-    more: "“A room can't be double-booked” is a rule. So is “cancelling 48 hours ahead is free”. A rule from outside, which the business can't change by deciding to, is a constraint. A rule can respect one, promising something more specific to keep to it.",
+      "A business rule: how the business runs, which the software must keep, and the business decided and could decide differently. It says who may do something, how something is worked out, what must follow, or what must always or never hold, in the product's words, never how the code enforces it.",
+    more: "Each rule is one of seven kinds: authority, formula, consequence, lifecycle, eligibility, limit or invariant. Its name says the rule, such as “a late cancellation costs the first night”, and its description says it exactly, with the reason where it isn't obvious. A rule from outside, which the business can't change by deciding to, is a constraint. A rule can respect one, promising something more specific to keep to it.",
   },
   concept: {
     name: "Concept",

@@ -26,7 +26,17 @@ Everything you return has to pass it. Then read this brief's rules below.
 - **Tests**, their names and what they assert, for what's meant to hold.
   A test named for a promise, such as "rejects a second booking for the
   same night", is the best evidence of a rule there is.
-- **Validation and errors**, for what must never happen.
+- **Validation and errors**, for what must never happen, and bounds such as
+  maximums and minimums.
+- **Calculations**: prices, fees, taxes, discounts, totals, dates and
+  scores, for the formulas the business works by. These hold most of a
+  business's rules, and they're easy to miss.
+- **Status checks and transitions**, for what may happen to something at
+  each stage, such as a closed bill that can't change.
+- **Permission checks and roles**, for who may do what, where it's the
+  business that decides it.
+- **Event handlers and jobs**, for what must follow when something happens,
+  such as a refund after an overpayment.
 - **Comments**, TODOs, FIXMEs and skipped tests, for gaps and for choices
   made on purpose.
 - **Config and flags**, for what's unfinished or limited by choice.
@@ -85,8 +95,13 @@ low):
   what, the feature it's in, a proposed level
   (draft, prototype, alpha, beta or ga) and what that rests on, such as tests,
   flags, warnings in the README, or how much is unfinished.
-- **Rules**: the rule in a few words, its `why` if anything says it, the
-  capabilities that follow it, and whether the code holds it everywhere. A
+- **Rules**: the rule in a few words, said as something that must be true,
+  its kind, the first of authority, formula, consequence, lifecycle,
+  eligibility, limit and invariant that fits, its description stating it
+  exactly, with the reason if anything says it, the edges the code settles,
+  such as what happens at exactly a bound, the capabilities that follow it,
+  and whether the code holds it everywhere. A formula is a rule, never a
+  capability, even when the code has a function or service for it. A
   rule the business couldn't change by deciding to is a constraint, followed
   by those capabilities, and a technical limit is a gap or tradeoff, not a
   rule. A rule is one where the software doing otherwise would be a bug, in

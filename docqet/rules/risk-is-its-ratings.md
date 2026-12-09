@@ -2,15 +2,14 @@
 docqet: rule
 id: risk-is-its-ratings
 name: A risk is its impact, likelihood and reach alone
+kind: formula
+description: >-
+  A gap's or rated decision's risk is impact × likelihood × reach × 100,
+  rounded, and nothing else, so it says the same wherever it shows.
 uses: [concept:risk]
-why: >-
-  So a risk says what the gap or decision itself could do, the same wherever
-  it shows, and what the work around it has earned is left to maturity,
-  counted once.
 ---
 
-A gap's or rated decision's risk is its impact × likelihood × reach × 100,
-rounded to a whole number:
+Each rating's factor, the product rounded to a whole number:
 
 | Impact         | Factor | Likelihood | Factor | Reach  | Factor |
 | -------------- | ------ | ---------- | ------ | ------ | ------ |

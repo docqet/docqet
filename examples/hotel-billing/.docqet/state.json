@@ -1,5 +1,5 @@
 {
-  "docqet": "0.14",
+  "docqet": "0.15",
   "project": {
     "id": "hotel-billing",
     "name": "Hotel Billing"
@@ -387,6 +387,7 @@
       "id": "card-scheme-security-rules",
       "file": "docqet/constraints/card-scheme-security-rules.md",
       "name": "Keeping card numbers brings the card schemes' audits",
+      "description": "A business that keeps guests' card numbers must meet the card schemes' security standard and pass their audits, which protect cardholders.",
       "source": "The card schemes' rules for merchants",
       "references": [
         {
@@ -398,7 +399,6 @@
           "url": null
         }
       ],
-      "why": "The card schemes protect cardholders by auditing whoever keeps their numbers.",
       "problems": [],
       "capabilities": [],
       "rules": [
@@ -411,15 +411,15 @@
         "implements": [],
         "verifies": []
       },
-      "body": "A business that keeps guests' card numbers must meet the card schemes'\nsecurity standard and pass their audits."
+      "body": ""
     },
     {
       "id": "charges-kept-for-the-tax-office",
       "file": "docqet/constraints/charges-kept-for-the-tax-office.md",
       "name": "Every charge stays on the record for the tax office",
+      "description": "A charge can never be quietly changed or removed: the tax office and the accountant must be able to see every charge made, mistakes and corrections included.",
       "source": "Tax law",
       "references": [],
-      "why": "The tax office and the hotel's accountant must be able to see every charge ever made, mistakes and their corrections included.",
       "problems": [],
       "capabilities": [],
       "rules": [
@@ -432,15 +432,15 @@
         "implements": [],
         "verifies": []
       },
-      "body": "A charge can never be quietly changed or removed."
+      "body": ""
     },
     {
       "id": "city-tax-owed-per-guest-night",
       "file": "docqet/constraints/city-tax-owed-per-guest-night.md",
       "name": "The city's tax is owed for every guest night",
+      "description": "The city charges its tourist tax for each guest for each night, and the hotel owes it whether or not it charged the guest.",
       "source": "The city's tourist tax",
       "references": [],
-      "why": null,
       "problems": [],
       "capabilities": [],
       "rules": [
@@ -455,15 +455,15 @@
         "implements": [],
         "verifies": []
       },
-      "body": "The city charges its tourist tax for each guest for each night, on its own\nterms for children and long stays, and the hotel owes it whether or not it\ncharged the guest."
+      "body": ""
     },
     {
       "id": "company-credit-agreements",
       "file": "docqet/constraints/company-credit-agreements.md",
       "name": "Each company's credit agreement sets what it will pay for",
+      "description": "A company pays for its staff's stays under an agreement with the hotel that sets how much it can owe and whose stays it covers.",
       "source": "Each company's agreement with the hotel",
       "references": [],
-      "why": null,
       "problems": [
         "problem:company-debts-go-unwatched"
       ],
@@ -479,12 +479,13 @@
         "implements": [],
         "verifies": []
       },
-      "body": "A company pays for its staff's stays under an agreement with the hotel that\nsets how much it can owe and whose stays it covers."
+      "body": ""
     },
     {
       "id": "invoice-numbers-in-sequence",
       "file": "docqet/constraints/invoice-numbers-in-sequence.md",
       "name": "Invoice numbers run in sequence",
+      "description": "Each invoice's number is one more than the last, with none skipped or used twice, so the tax office can tell that no invoice is missing.",
       "source": "Tax law",
       "references": [
         {
@@ -492,7 +493,6 @@
           "url": "https://eur-lex.europa.eu/eli/dir/2006/112/oj"
         }
       ],
-      "why": "The tax office checks the sequence to tell that no invoice is missing.",
       "problems": [],
       "capabilities": [
         "capability:invoices"
@@ -517,7 +517,7 @@
           }
         ]
       },
-      "body": "Each invoice's number is one more than the last, with none skipped or used\ntwice."
+      "body": ""
     }
   ],
   "initiatives": [],
@@ -983,6 +983,8 @@
       "id": "charges-are-never-changed",
       "file": "docqet/rules/bills/charges-are-never-changed.md",
       "name": "A charge is never changed or deleted",
+      "kind": "invariant",
+      "description": "A charge is corrected by adding one for the opposite amount, never changed or deleted, so the accountant and the tax office see every charge made, mistakes included.",
       "capabilities": [
         "capability:extra-charges",
         "capability:night-audit"
@@ -994,7 +996,6 @@
       "respects": [
         "constraint:charges-kept-for-the-tax-office"
       ],
-      "why": "The hotel's accountant and the tax office need to see every charge that was made, including the mistakes.",
       "evidence": {
         "implements": [
           {
@@ -1011,12 +1012,14 @@
           }
         ]
       },
-      "body": "A charge is corrected by adding a charge for the opposite amount, never by\nchanging or deleting it."
+      "body": ""
     },
     {
       "id": "closed-bills-dont-change",
       "file": "docqet/rules/bills/closed-bills-dont-change.md",
       "name": "A closed bill can't change",
+      "kind": "lifecycle",
+      "description": "Nothing can be charged or paid on a closed bill.",
       "capabilities": [
         "capability:extra-charges",
         "capability:pay-by-link"
@@ -1027,7 +1030,6 @@
         "concept:payment"
       ],
       "respects": [],
-      "why": null,
       "evidence": {
         "implements": [
           {
@@ -1044,12 +1046,14 @@
           }
         ]
       },
-      "body": "Nothing can be charged or paid on a closed bill. A charge that arrives after\nthe guest has left goes on a new bill for the same stay."
+      "body": "A charge that arrives after the guest has left goes on a new bill for the same\nstay."
     },
     {
       "id": "moving-charges-keeps-the-total",
       "file": "docqet/rules/bills/moving-charges-keeps-the-total.md",
       "name": "Moving charges keeps the total",
+      "kind": "invariant",
+      "description": "Splitting a bill or moving charges between bills never changes the total owed across them.",
       "capabilities": [
         "capability:split-bills"
       ],
@@ -1058,17 +1062,18 @@
         "concept:charge"
       ],
       "respects": [],
-      "why": null,
       "evidence": {
         "implements": [],
         "verifies": []
       },
-      "body": "Splitting a bill or moving charges between bills never changes the total owed\nacross them."
+      "body": ""
     },
     {
       "id": "credit-limit",
       "file": "docqet/rules/company-accounts/credit-limit.md",
       "name": "A company can't go over its credit limit",
+      "kind": "limit",
+      "description": "A bill can't move to a company's account if it would take what the company owes over the credit limit its agreement sets.",
       "capabilities": [
         "capability:company-accounts",
         "capability:direct-billing"
@@ -1080,7 +1085,6 @@
       "respects": [
         "constraint:company-credit-agreements"
       ],
-      "why": null,
       "evidence": {
         "implements": [
           {
@@ -1097,12 +1101,14 @@
           }
         ]
       },
-      "body": "A bill can't move to a company's account if it would take what the company owes\nover its credit limit."
+      "body": ""
     },
     {
       "id": "only-named-guests",
       "file": "docqet/rules/company-accounts/only-named-guests.md",
       "name": "Only named guests' bills go to a company",
+      "kind": "eligibility",
+      "description": "A bill can move to a company's account only if the company has named the guest as someone whose stays it pays for.",
       "capabilities": [
         "capability:direct-billing"
       ],
@@ -1113,7 +1119,6 @@
       "respects": [
         "constraint:company-credit-agreements"
       ],
-      "why": null,
       "evidence": {
         "implements": [
           {
@@ -1124,12 +1129,14 @@
         ],
         "verifies": []
       },
-      "body": "A bill can move to a company's account only if the company has named the guest\nas someone whose stays it pays for."
+      "body": ""
     },
     {
       "id": "closed-days-dont-change",
       "file": "docqet/rules/night-audit/closed-days-dont-change.md",
       "name": "A closed day can't change",
+      "kind": "lifecycle",
+      "description": "Once a business day is closed nothing is added to it, since its takings have already gone to the accountant.",
       "capabilities": [
         "capability:accounting-export",
         "capability:daily-takings",
@@ -1140,7 +1147,6 @@
         "concept:charge"
       ],
       "respects": [],
-      "why": "A closed day's takings have already gone to the accountant.",
       "evidence": {
         "implements": [
           {
@@ -1157,12 +1163,14 @@
           }
         ]
       },
-      "body": "Once a business day is closed, nothing is added to it. A correction to a closed\nday goes on the current one."
+      "body": "A correction to a closed day goes on the current one."
     },
     {
       "id": "one-room-charge-per-night",
       "file": "docqet/rules/night-audit/one-room-charge-per-night.md",
       "name": "A guest is charged once a night for their room",
+      "kind": "invariant",
+      "description": "Each guest in the hotel is charged for their room once for each night, even if the night audit is started more than once.",
       "capabilities": [
         "capability:night-audit"
       ],
@@ -1171,7 +1179,6 @@
         "concept:charge"
       ],
       "respects": [],
-      "why": null,
       "evidence": {
         "implements": [
           {
@@ -1193,12 +1200,14 @@
           }
         ]
       },
-      "body": "Each guest in the hotel is charged for their room once for each night, even if\nthe audit is started more than once."
+      "body": ""
     },
     {
       "id": "card-numbers-are-never-kept",
       "file": "docqet/rules/payments/card-numbers-are-never-kept.md",
       "name": "Card numbers are never kept",
+      "kind": "invariant",
+      "description": "The hotel never stores a guest's card number, only its payment provider does, since keeping them brings audits a small hotel can't take on.",
       "capabilities": [
         "capability:deposits",
         "capability:pay-by-link"
@@ -1209,7 +1218,6 @@
       "respects": [
         "constraint:card-scheme-security-rules"
       ],
-      "why": "Holding card numbers would put the hotel under the card schemes' security audits, which a small hotel can't take on.",
       "evidence": {
         "implements": [
           {
@@ -1231,12 +1239,14 @@
           }
         ]
       },
-      "body": "The hotel never stores a guest's card number. Only the payment provider holds\nit."
+      "body": ""
     },
     {
       "id": "deposit-counts-towards-the-bill",
       "file": "docqet/rules/payments/deposit-counts-towards-the-bill.md",
       "name": "A deposit counts towards the bill",
+      "kind": "formula",
+      "description": "A deposit is a payment on the guest's bill, so at check-out they pay only what's left.",
       "capabilities": [
         "capability:deposits"
       ],
@@ -1245,7 +1255,6 @@
         "concept:bill"
       ],
       "respects": [],
-      "why": null,
       "evidence": {
         "implements": [
           {
@@ -1267,12 +1276,14 @@
           }
         ]
       },
-      "body": "A deposit is a payment on the guest's bill, so the guest pays only the rest at\ncheck-out."
+      "body": ""
     },
     {
       "id": "deposit-is-the-first-night",
       "file": "docqet/rules/payments/deposit-is-the-first-night.md",
-      "name": "A deposit is the first night",
+      "name": "A deposit is the first night's rate",
+      "kind": "formula",
+      "description": "A stay's deposit is its first night's room rate, with that night's city tax.",
       "capabilities": [
         "capability:deposits"
       ],
@@ -1280,7 +1291,6 @@
         "concept:payment"
       ],
       "respects": [],
-      "why": null,
       "evidence": {
         "implements": [
           {
@@ -1297,29 +1307,32 @@
           }
         ]
       },
-      "body": "A stay's deposit is the first night's room rate, with its city tax."
+      "body": ""
     },
     {
       "id": "overpayments-are-refunded",
       "file": "docqet/rules/payments/overpayments-are-refunded.md",
       "name": "Overpayments are refunded",
+      "kind": "consequence",
+      "description": "A guest who has paid more than their bill is refunded the difference before the bill closes.",
       "capabilities": [],
       "concepts": [
         "concept:payment",
         "concept:bill"
       ],
       "respects": [],
-      "why": null,
       "evidence": {
         "implements": [],
         "verifies": []
       },
-      "body": "A guest who has paid more than their bill is refunded the difference before the\nbill closes."
+      "body": ""
     },
     {
       "id": "children-pay-no-city-tax",
       "file": "docqet/rules/tax/children-pay-no-city-tax.md",
       "name": "Children pay no city tax",
+      "kind": "formula",
+      "description": "Guests under 16 aren't charged city tax. That's the hotel's own choice: it pays the city their tax itself.",
       "capabilities": [
         "capability:city-tax"
       ],
@@ -1329,17 +1342,18 @@
       "respects": [
         "constraint:city-tax-owed-per-guest-night"
       ],
-      "why": null,
       "evidence": {
         "implements": [],
         "verifies": []
       },
-      "body": "Guests under 16 aren't charged city tax."
+      "body": ""
     },
     {
       "id": "city-tax-per-guest-night",
       "file": "docqet/rules/tax/city-tax-per-guest-night.md",
       "name": "City tax is charged per guest, per night",
+      "kind": "formula",
+      "description": "Each guest on a stay is charged the city's tax for each night, at the rate on that night.",
       "capabilities": [
         "capability:city-tax"
       ],
@@ -1350,7 +1364,6 @@
       "respects": [
         "constraint:city-tax-owed-per-guest-night"
       ],
-      "why": "The hotel owes the city tax for every guest night, whether or not it charged the guest.",
       "evidence": {
         "implements": [
           {
@@ -1367,12 +1380,14 @@
           }
         ]
       },
-      "body": "Each guest on a stay is charged the city's tax for each night, at the rate on\nthat night."
+      "body": ""
     },
     {
       "id": "city-tax-stops-after-seven-nights",
       "file": "docqet/rules/tax/city-tax-stops-after-seven-nights.md",
       "name": "City tax stops after seven nights",
+      "kind": "formula",
+      "description": "A guest staying longer than seven nights is charged city tax for the first seven only. That's the hotel's own choice: it pays the city the rest itself.",
       "capabilities": [
         "capability:city-tax"
       ],
@@ -1382,7 +1397,6 @@
       "respects": [
         "constraint:city-tax-owed-per-guest-night"
       ],
-      "why": null,
       "evidence": {
         "implements": [
           {
@@ -1393,7 +1407,7 @@
         ],
         "verifies": []
       },
-      "body": "A guest staying longer than seven nights is charged city tax for the first\nseven only."
+      "body": ""
     }
   ],
   "concepts": [

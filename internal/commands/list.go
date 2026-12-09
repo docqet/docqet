@@ -38,7 +38,7 @@ expects. A filter that doesn't apply to a kind is refused.`,
 			&cli.StringFlag{Name: "area", Usage: "only in area `ID`"},
 			&cli.StringFlag{Name: "for", Usage: "only what affects `REF`, such as persona:front-desk-clerk, or features and capabilities for no problem (none)"},
 			&cli.StringFlag{Name: "on", Usage: "only what's on `REF`, such as component:ledger"},
-			&cli.StringFlag{Name: "kind", Usage: "only gaps, tradeoffs or decisions of `KIND`: product or technical"},
+			&cli.StringFlag{Name: "kind", Usage: "only rules of `KIND`, such as formula, or gaps, tradeoffs or decisions of product or technical"},
 			&cli.StringSliceFlag{Name: "impact", Usage: "only gaps with these `IMPACTS`, such as damaging,blocking"},
 			&cli.StringFlag{Name: "sort", Usage: "order by `FIELD`, such as risk"},
 		),
@@ -93,7 +93,7 @@ func listFlagsFit(cmd *cli.Command, kind string) error {
 		"stability": {"capabilities", "outcomes"},
 		"for":       {"features", "capabilities", "gaps"},
 		"on":        {"gaps", "tradeoffs", "decisions"},
-		"kind":      {"gaps", "tradeoffs", "decisions"},
+		"kind":      {"rules", "gaps", "tradeoffs", "decisions"},
 		"impact":    {"gaps"},
 		"sort":      {"gaps"},
 		"area":      {"features", "capabilities", "gaps", "tradeoffs", "decisions"},
@@ -112,7 +112,11 @@ func listFlagsFit(cmd *cli.Command, kind string) error {
 	if cmd.IsSet("sort") && cmd.String("sort") != "risk" {
 		return errors.New("--sort only takes risk")
 	}
-	if k := cmd.String("kind"); cmd.IsSet("kind") && k != state.KindProduct && k != state.KindTechnical {
+	if k := cmd.String("kind"); cmd.IsSet("kind") && kind == "rules" {
+		if _, ok := state.RuleKindOf(k); !ok {
+			return fmt.Errorf("--kind narrows rules to one of %s", strings.Join(state.RuleKindIDs(), ", "))
+		}
+	} else if cmd.IsSet("kind") && k != state.KindProduct && k != state.KindTechnical {
 		return errors.New("--kind takes product or technical")
 	}
 	return nil
@@ -194,7 +198,14 @@ func listRows(lo local, cmd *cli.Command, kind string) ([]listRow, error) {
 		}
 	case "rules":
 		for _, r := range p.Rules {
-			rows = append(rows, listRow{Ref: "rule:" + r.ID, Name: r.Name, Detail: fmt.Sprintf("followed by %d", len(r.Capabilities))})
+			if k := cmd.String("kind"); k != "" && r.Kind != k {
+				continue
+			}
+			detail := fmt.Sprintf("followed by %d", len(r.Capabilities))
+			if k, ok := state.RuleKindOf(r.Kind); ok {
+				detail = k.Name + " · " + detail
+			}
+			rows = append(rows, listRow{Ref: "rule:" + r.ID, Name: r.Name, Detail: detail})
 		}
 	case "concepts":
 		for _, c := range p.Concepts {

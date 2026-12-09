@@ -12,7 +12,7 @@ import (
 )
 
 // Version is the version of the state format this docqet writes and reads.
-const Version = "0.14"
+const Version = "0.15"
 
 // State is one project's state, indexed from its docs and annotations.
 type State struct {
@@ -204,17 +204,59 @@ type Capability struct {
 	Body        string   `json:"body"`
 }
 
-// Rule is a rule doc. Its ID is one across the product.
+// Rule is a rule doc. Its ID is one across the product. Kind is one of
+// RuleKinds' IDs, as written, so a kind it doesn't have is still shown with
+// its finding.
 type Rule struct {
 	ID           string   `json:"id"`
 	File         string   `json:"file"`
 	Name         string   `json:"name"`
+	Kind         string   `json:"kind"`
+	Description  string   `json:"description"`
 	Capabilities []string `json:"capabilities"`
 	Concepts     []string `json:"concepts"`
 	Respects     []string `json:"respects"`
-	Why          *string  `json:"why"`
 	Evidence     Evidence `json:"evidence"`
 	Body         string   `json:"body"`
+}
+
+// RuleKind is a kind of rule: what the rule says, which sets what its body
+// gives and what its evidence checks.
+type RuleKind struct {
+	ID          string `json:"id"`
+	Name        string `json:"name"`
+	Description string `json:"description"`
+}
+
+// RuleKinds is every kind of rule, in the order they're asked: a rule's kind
+// is the first that fits, so a rule that seems to be two is the earlier one.
+var RuleKinds = []RuleKind{
+	{"authority", "Authority", "Who may do something, approve it or decide it."},
+	{"formula", "Formula", "How an amount, date, count or score is worked out, with its rates, caps and exemptions."},
+	{"consequence", "Consequence", "When something happens, what must follow, and by when."},
+	{"lifecycle", "Lifecycle", "What may happen to something at a stage of its life."},
+	{"eligibility", "Eligibility", "Who or what qualifies for something, or is left out of it."},
+	{"limit", "Limit", "A bound on how much, how many or how long."},
+	{"invariant", "Invariant", "Something always or never true of the business, whatever happens."},
+}
+
+// RuleKindIDs is every kind of rule's ID, in the order they're asked.
+func RuleKindIDs() []string {
+	ids := make([]string, len(RuleKinds))
+	for i, k := range RuleKinds {
+		ids[i] = k.ID
+	}
+	return ids
+}
+
+// RuleKindOf is the kind of rule with id, if there's one.
+func RuleKindOf(id string) (RuleKind, bool) {
+	for _, k := range RuleKinds {
+		if k.ID == id {
+			return k, true
+		}
+	}
+	return RuleKind{}, false
 }
 
 // Concept is a concept doc. Its ID is one across the product.
@@ -294,9 +336,9 @@ type Constraint struct {
 	ID           string      `json:"id"`
 	File         string      `json:"file"`
 	Name         string      `json:"name"`
+	Description  string      `json:"description"`
 	Source       *string     `json:"source"`
 	References   []Reference `json:"references"`
-	Why          *string     `json:"why"`
 	Problems     []string    `json:"problems"`
 	Capabilities []string    `json:"capabilities"`
 	Rules        []string    `json:"rules"`

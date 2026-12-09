@@ -2,10 +2,11 @@
 docqet: rule
 id: roll-ups-weigh-by-level
 name: A roll-up weighs each capability by its level
+kind: formula
+description: >-
+  Across capabilities, each weighs its level: Prototype 2, Alpha 3, Beta 4 and
+  GA 6, and a draft nothing, so dependable work counts for more.
 uses: [concept:maturity, concept:exposure, concept:stability-level]
-why: >-
-  So dependable work counts for more, without a little of it carrying what's
-  mostly early work.
 ---
 
 Across some started capabilities, as in a feature, an area, a persona, an

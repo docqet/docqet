@@ -2,10 +2,11 @@
 docqet: rule
 id: readiness-is-maturity-less-at-stake
 name: Readiness is maturity less what's at stake
+kind: formula
+description: >-
+  Readiness is maturity × (1 − share at stake), so it reads as how far along
+  something is, less what its known problems could cost those relying on it.
 uses: [concept:readiness, concept:maturity, concept:exposure]
-why: >-
-  So readiness reads as how far along something is, less what its known
-  problems could cost the people relying on it.
 ---
 
 ```text

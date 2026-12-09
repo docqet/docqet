@@ -150,38 +150,87 @@ stood for, and name in `used-by` those of them who use it.
 
 ## Rule: `docqet: rule`
 
-A business rule: what must always or never happen, which the business
-decided, one rule per file. "A room can't be double-booked", "cancelling 48
-hours ahead is free" and "card numbers are never kept" are rules. One the
-business couldn't change by deciding to, such as tax law, is a constraint,
-in [problem-docs.md](problem-docs.md). If the software broke a rule, that
-would be a bug. Where doing otherwise would be a better product we chose not
-to pay for, such as a booking holding several rooms, it's a tradeoff. A
-rule is about the business, whatever the software looks like and however
-it's built: how one capability shows things is what that capability does,
-and how the code enforces a rule is its component's, pointing at the rule
-with `docqet:implements`. Rules can be kept in
-folders of their own, such as one per part of the business, like `rules/booking/`,
-never one per capability or feature. The folders mean nothing to tools. A
-rule's ID doesn't change as capabilities start or stop following it. Its name
-is the rule in a few words. It has no description. Its body says the rule in
-full when its name doesn't, with examples.
+A business rule: how the business runs, which the software must keep, and
+which the business decided, one rule per file. What must or mustn't happen,
+how an amount is worked out, what follows when something happens and who
+may do what are all rules. One the business couldn't change by deciding to,
+such as tax law, is a constraint, in [problem-docs.md](problem-docs.md). If
+the software broke a rule, that would be a bug. Where doing otherwise would
+be a better product we chose not to pay for, such as a booking holding
+several rooms, it's a tradeoff. A rule is about the business, whatever the
+software looks like and however it's built: how one capability shows things
+is what that capability does, and how the code enforces a rule is its
+component's, pointing at the rule with `docqet:implements`. What a word means
+is a concept, which rules use. Rules can be kept in folders of their own,
+such as one per part of the business, like `rules/booking/`, never one per
+capability or feature. The folders mean nothing to tools. A rule's ID
+doesn't change as capabilities start or stop following it.
 
 ```yaml
 ---
 docqet: rule
-id: same-day-turnover
-name: A stay can start on the day another ends
-uses: [concept:booking, concept:room]
-respects: [constraint:rooms-cleaned-between-stays]   # optional: constraints it keeps to by promising something more specific
-why: >-
-  Guests check out by 11:00 and check in from 15:00, which leaves time to
-  clean the room.
+id: late-cancellation-fee
+name: A late cancellation costs the first night   # the rule, finishing "It must always be true that…"
+kind: consequence                                 # required: the first kind below that fits
+description: >-
+  A booking cancelled less than 48 hours before check-in is refunded all but
+  its first night, since the room usually can't be rebooked so late.
+uses: [concept:booking]
+# respects: optional, the constraints it keeps to by promising something more specific
 ---
+
+A booking cancelled exactly 48 hours before check-in is refunded in full.
 ```
 
-`why` lets whoever meets a case the rule didn't foresee judge it. Every rule
-needs at least one capability that follows it.
+- **Its name is a claim**, in a few words: it finishes "It must always be
+  true that…" as a sentence, and keeps the words a claim needs, unlike a
+  problem's headline. Not "Double booking", a topic, "Prevent double
+  bookings", an instruction, "The system rejects overlapping reservations",
+  the enforcement, or "Rooms should not be double-booked", a preference,
+  but "A room can't be double-booked". Keep a number in it where the number
+  is the rule, such as 48 hours.
+- **Its description states it exactly**, in at most 200 characters: what the
+  name's words mean here, its condition and its numbers, and why it holds
+  where that isn't obvious. "Card numbers are never kept" needs its reason;
+  "moving charges keeps the total" doesn't.
+- **Its body** says what the description can't: a word only it needs, the
+  edge cases it settles, worked examples, and a long reason.
+- **It's testable.** If no test could fail when the software broke it, it's
+  too vague to be a rule. Settle its edges, such as which side of 48 hours
+  exactly 48 hours falls on, since those are the cases its evidence checks.
+  When you write a rule, find or write the test for it and annotate it, as
+  [annotations.md](annotations.md) says.
+
+Every rule needs at least one capability that follows it.
+
+### Kinds of rule
+
+Ask in order. A rule's `kind` is the first that fits, so a rule that seems to
+be two is the earlier one:
+
+| Kind | It says | Such as | Its body gives, and its test checks |
+| --- | --- | --- | --- |
+| `authority` | Who may do something, approve it or decide it | Only a manager can waive a cancellation fee | Who may, and what everyone else gets: one allowed, one refused |
+| `formula` | How an amount, date, count or score is worked out, with its rates, caps and exemptions | A deposit is the first night's rate; Children pay no city tax | The formula and a worked example, its edges included |
+| `consequence` | When something happens, what must follow, and by when | A late cancellation costs the first night | What sets it off and what follows: one case either side of its condition |
+| `lifecycle` | What may happen to something at a stage of its life | A closed bill can't change | The stages and what ends them: what's allowed and refused at each |
+| `eligibility` | Who or what qualifies for something, or is left out of it | Only named guests' bills go to a company | What qualifies: one in, one out |
+| `limit` | A bound on how much, how many or how long | A company can't go over its credit limit | The bound, and which side is allowed: at it and just past it |
+| `invariant` | Something always or never true of the business, whatever happens | A room can't be double-booked; Moving charges keeps the total | What it covers, and the cases most likely to break it |
+
+A cap or exemption inside a sum is a formula, not a limit or an eligibility.
+An edge case isn't a kind: every kind has them, in its body. An exception
+with a reason of its own is a rule of its own; one that's part of how a rule
+is defined stays in its body.
+
+### Rule or capability
+
+A capability is a result someone gets; a rule is what must be true of that
+result, in every capability that produces it. "Calculate tax" isn't a
+capability: nobody comes to the software for it, they bill a stay or refund
+a cancellation, and its formula holds in each of them. Write the capability,
+such as Bill a guest for their stay, and the formulas as rules it follows. A
+capability's body never holds a formula or a threshold.
 
 ## Concept: `docqet: concept`
 

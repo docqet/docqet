@@ -1,5 +1,5 @@
 {
-  "docqet": "0.14",
+  "docqet": "0.15",
   "project": {
     "id": "hotel-bookings",
     "name": "Hotel Bookings"
@@ -401,9 +401,9 @@
       "id": "one-stay-a-room-a-night",
       "file": "docqet/constraints/one-stay-a-room-a-night.md",
       "name": "A room holds one stay a night",
+      "description": "However it's booked, a room can only have one guest's stay in it on any night.",
       "source": "A fact of the building",
       "references": [],
-      "why": null,
       "problems": [
         "problem:room-given-to-two-guests"
       ],
@@ -427,15 +427,15 @@
           }
         ]
       },
-      "body": "However it's booked, a room can only have one guest's stay in it on any\nnight."
+      "body": ""
     },
     {
       "id": "rooms-cleaned-between-stays",
       "file": "docqet/constraints/rooms-cleaned-between-stays.md",
       "name": "A room is cleaned between one stay and the next",
+      "description": "Guests check out by 11:00 and check in from 15:00, which leaves housekeeping the time a room needs to be ready for the next guest.",
       "source": "The hotel's house rules, and the time cleaning takes",
       "references": [],
-      "why": null,
       "problems": [
         "problem:arrivals-wait-for-rooms"
       ],
@@ -450,7 +450,7 @@
         "implements": [],
         "verifies": []
       },
-      "body": "Guests check out by 11:00 and check in from 15:00, the hotel's hours, which\nleave housekeeping the time a room needs to be ready for the next guest."
+      "body": ""
     }
   ],
   "initiatives": [
@@ -821,6 +821,8 @@
       "id": "minimum-stay",
       "file": "docqet/rules/booking/minimum-stay.md",
       "name": "A stay is at least one night",
+      "kind": "limit",
+      "description": "A booking's check-out date is after its check-in date.",
       "capabilities": [
         "capability:group-bookings",
         "capability:room-booking"
@@ -829,7 +831,6 @@
         "concept:booking"
       ],
       "respects": [],
-      "why": null,
       "evidence": {
         "implements": [
           {
@@ -846,12 +847,14 @@
           }
         ]
       },
-      "body": "A booking's check-out date is after its check-in date."
+      "body": ""
     },
     {
       "id": "no-double-booking",
       "file": "docqet/rules/booking/no-double-booking.md",
       "name": "A room can't be double-booked",
+      "kind": "invariant",
+      "description": "Two bookings for the same room can't share a night. A cancelled booking no longer holds its nights.",
       "capabilities": [
         "capability:check-in",
         "capability:group-bookings",
@@ -864,7 +867,6 @@
       "respects": [
         "constraint:one-stay-a-room-a-night"
       ],
-      "why": null,
       "evidence": {
         "implements": [
           {
@@ -901,12 +903,14 @@
           }
         ]
       },
-      "body": "Two bookings for the same room can't share a night. A cancelled booking no\nlonger holds its nights."
+      "body": ""
     },
     {
       "id": "same-day-turnover",
       "file": "docqet/rules/booking/same-day-turnover.md",
       "name": "A stay can start on the day another ends",
+      "kind": "invariant",
+      "description": "A room can be booked from the day an earlier booking checks out, since guests leave by 11:00 and arrive from 15:00, which leaves time to clean it.",
       "capabilities": [
         "capability:room-booking"
       ],
@@ -918,7 +922,6 @@
         "constraint:one-stay-a-room-a-night",
         "constraint:rooms-cleaned-between-stays"
       ],
-      "why": "Guests check out by 11:00 and check in from 15:00, which leaves time to clean the room.",
       "evidence": {
         "implements": [
           {
@@ -929,12 +932,14 @@
         ],
         "verifies": []
       },
-      "body": "A room can be booked from the day an earlier booking checks out, because the\ntwo stays don't share a night."
+      "body": "The two stays don't share a night, so this keeps to\n[no double-booking](no-double-booking.md)."
     },
     {
       "id": "free-cancellation-window",
       "file": "docqet/rules/cancellations/free-cancellation-window.md",
       "name": "Cancelling 48 hours ahead is free",
+      "kind": "consequence",
+      "description": "A booking cancelled at least 48 hours before check-in is refunded in full.",
       "capabilities": [
         "capability:cancellations"
       ],
@@ -942,7 +947,6 @@
         "concept:booking"
       ],
       "respects": [],
-      "why": null,
       "evidence": {
         "implements": [
           {
@@ -964,12 +968,14 @@
           }
         ]
       },
-      "body": "A booking cancelled at least 48 hours before check-in is refunded in full."
+      "body": "A booking cancelled exactly 48 hours ahead is refunded in full, as the\ncancellations feature's examples check."
     },
     {
       "id": "late-cancellation-fee",
       "file": "docqet/rules/cancellations/late-cancellation-fee.md",
       "name": "A late cancellation costs the first night",
+      "kind": "consequence",
+      "description": "A booking cancelled less than 48 hours before check-in is refunded all but its first night, since the room usually can't be rebooked so late.",
       "capabilities": [
         "capability:cancellations"
       ],
@@ -977,12 +983,11 @@
         "concept:booking"
       ],
       "respects": [],
-      "why": "The room usually can't be rebooked at such short notice.",
       "evidence": {
         "implements": [],
         "verifies": []
       },
-      "body": "A booking cancelled less than 48 hours before check-in is refunded everything\nexcept the first night."
+      "body": "A booking cancelled exactly 48 hours before check-in is refunded in full, as\n[free cancellation](free-cancellation-window.md) says."
     }
   ],
   "concepts": [

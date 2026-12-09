@@ -2,10 +2,9 @@
 docqet: rule
 id: location-means-nothing
 name: Where a doc is says nothing about it
-why: >-
-  So docs can be renamed, moved and grouped however suits the project, and
-  nothing that names them breaks.
+kind: invariant
+description: >-
+  A doc is what its frontmatter says, its type and its ID. Its file's name and
+  folder are for people, so docs can be moved, renamed and grouped without
+  breaking anything.
 ---
-
-A doc says what it is in its frontmatter: its type and its ID. Its
-file's name and folder are for people.

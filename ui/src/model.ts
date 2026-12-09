@@ -97,7 +97,6 @@ const written = (c: WrittenResource): Written => ({
   description: c.description,
   body: c.body,
   ...(c.role !== undefined || c.title !== undefined ? { role: c.role ?? null, title: c.title ?? null } : {}),
-  ...(c.why !== undefined ? { why: c.why } : {}),
   ...(c.confusedWith ? { confusedWith: c.confusedWith } : {}),
 });
 
@@ -113,14 +112,13 @@ function doc(r: DocResource): Doc {
     description: r.description,
     body: r.body,
     from,
-    ...(first && "why" in first ? { why: first.why } : {}),
     ...(first?.confusedWith ? { confusedWith: first.confusedWith } : {}),
   };
 }
 
 /*
  * A constraint's doc, with where it comes from as a field of its
- * declaration, as its why is.
+ * declaration.
  */
 function withSource(d: Doc, source: string | null): Doc {
   if (!source || !d.from.length) return d;
@@ -292,6 +290,7 @@ function modelOf(r: Awaited<ReturnType<typeof readProduct>>, showing: Showing): 
     })),
     rules: r.rules.map((x): Rule => ({
       ...doc(x),
+      kind: x.kind,
       capabilities: x.capabilities,
       concepts: x.concepts,
       respects: x.respects,

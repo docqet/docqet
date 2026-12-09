@@ -39,7 +39,7 @@ with each list cut down to its keys:
 
 ```json
 {
-  "docqet": "0.14",
+  "docqet": "0.15",
   "project": { "id": "hotel-bookings", "name": "Hotel Bookings" },
   "product": { "id": "hotel", "name": "Hotel" },
   "commit": "4f2c9e1",
@@ -101,13 +101,17 @@ with each list cut down to its keys:
 - **`problems`**: each with its ID, file, `name`, `description`, the
   `personas` it names, the capabilities that solve it, drafts
   among them, the `decisions` on it, and its body.
-- **`constraints`**: each with its ID, file, `name`, `source` and `why`,
-  each or `null`, its `references`, each a `name` and a `url` or `null`, in
+- **`constraints`**: each with its ID, file, `name`, `description`, and
+  `source` or `null`, its `references`, each a `name` and a `url` or `null`, in
   the order written, the problems subject to it, the capabilities that follow
   it, drafts aside, the rules, mechanisms and components that respect it,
   the `decisions` on it, its evidence and its body. Each capability lists its
   `rules` and its `constraints`, the two halves of what it follows, and a
   rule, mechanism and component each list the constraints they `respect`.
+- **`rules`**: each with its ID, file, `name`, `kind`, as written, so a
+  kind there isn't shows beside its finding, `description`, the `concepts`
+  it uses, the constraints it `respects`, the capabilities that follow it,
+  its evidence and its body.
 - **`initiatives`**: each with its ID, file, `name`, `description`, the
   `personas` it names, the capabilities that list it, the features those are
   in, and its body. Each capability lists its `initiatives`, as references.
@@ -120,7 +124,7 @@ with each list cut down to its keys:
   readers show them by name.
 - **Fields are named in camel case**, as the rest of `state.json` is:
   `confused-with` is `confusedWith`. A field the doc leaves out is there
-  anyway, as `[]` for a list and `null` otherwise, such as a rule's `why` or
+  anyway, as `[]` for a list and `null` otherwise, such as a constraint's `source` or
   a persona's `image`. Each `confusedWith` is its `concept` or `term`, the
   other `null`, and `summary`.
 - **`mechanisms`** and **`components`**: each with its ID, file, name,

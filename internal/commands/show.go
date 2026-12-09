@@ -218,8 +218,8 @@ func showOf(p *combine.Product, ref string) (*shown, error) {
 			return nil, notFound
 		}
 		s := docShown(rule.Doc, r.Type, ref)
-		if len(rule.From) > 0 && rule.From[0].Why != nil {
-			s.add("why", oneLine(*rule.From[0].Why, 1000))
+		if k, ok := state.RuleKindOf(rule.Kind); ok {
+			s.add("kind", k.Name)
 		}
 		s.add("respects", prefixed("constraint:", rule.Respects)...)
 		s.add("followed by", prefixed("capability:", rule.Capabilities)...)
@@ -322,9 +322,6 @@ func showOf(p *combine.Product, ref string) (*shown, error) {
 			} else {
 				s.add("reference", rf.Name)
 			}
-		}
-		if len(cn.From) > 0 && cn.From[0].Why != nil {
-			s.add("why", oneLine(*cn.From[0].Why, 1000))
 		}
 		s.add("problems", prefixed("problem:", cn.Problems)...)
 		var followers []string

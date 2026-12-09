@@ -248,7 +248,6 @@ type WrittenResource struct {
 	Body         string              `json:"body"`
 	Role         *string             `json:"role,omitempty"`
 	Title        *string             `json:"title,omitempty"`
-	Why          *string             `json:"why,omitempty"`
 	ConfusedWith []ConfusionResource `json:"confusedWith,omitempty"`
 }
 
@@ -457,12 +456,21 @@ type CapabilityResource struct {
 // on it.
 type RuleResource struct {
 	DocResource
+	Kind         *RuleKindResource `json:"kind"` // null for a kind there isn't
 	Capabilities []string          `json:"capabilities"`
 	Concepts     []string          `json:"concepts"`
 	Respects     []string          `json:"respects"`
 	Gaps         []string          `json:"gaps"`
 	Evidence     EvidenceResource  `json:"evidence"`
 	Standings    map[string]string `json:"standings"` // by capability ID
+}
+
+// RuleKindResource is a kind of rule, as state.RuleKinds has it, so a
+// reader shows its name and description without a list of its own.
+type RuleKindResource struct {
+	ID          string `json:"id"`
+	Name        string `json:"name"`
+	Description string `json:"description"`
 }
 
 // ConceptResource is a concept.
