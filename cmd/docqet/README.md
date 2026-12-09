@@ -67,7 +67,7 @@ the server are separate, since they aren't reads.
 | [`docqet touches`](#docqet-touches) | What a set of files or a change is about | Read |
 | [`docqet show`](#docqet-show) | One doc, with everything derived about it | Read |
 | [`docqet list`](#docqet-list) | Docs, gaps, decisions or tradeoffs, filtered and ordered | Read |
-| [`docqet status`](#docqet-status) | Maturity, readiness and its steps, at a glance | Read |
+| [`docqet status`](#docqet-status) | Maturity, readiness and its steps, at a glance, at Prototype | Read |
 | [`docqet rubric`](#docqet-rubric) | What each stability level expects, or what a promotion needs | Read |
 | [`docqet diff`](#docqet-diff) | How the docs changed between two commits, at Prototype | Read |
 | [`docqet login`](#docqet-login) | Sign in to a server, as a person | Server |
@@ -334,17 +334,61 @@ docqet list tradeoffs --on component:ledger
 
 ### `docqet status`
 
-The overview, in the terminal: capabilities at each level, maturity and
-readiness, what readiness still needs, the riskiest gaps, open decisions and
-findings. `--initiative` and `--for` narrow it as the UI does:
+**Prototype.** The overview, in the terminal: readiness, maturity and exposure, the same
+three for each part one level below, the steps that would raise readiness
+most, how its gaps and open decisions spread across the verdicts, the
+riskiest few, and, for the whole product, its findings. The parts are its
+areas and personas, with each project first when there are several; a
+project's areas; the features of an area, persona, problem, constraint or
+initiative; a feature's capabilities; and none for a capability. Each part
+is least ready first, and its figures are of the capabilities it shares
+with what `--for` names. An area of the whole product has its maturity
+weighted by its features' bands, as the Overview's area rows do.
+
+`--initiative` and `--for` narrow it as the UI does:
 `--initiative any` and `--initiative none` show what's part of any
-initiative, or of none.
+initiative, or of none, and several references in `--for`, comma-separated,
+narrow it to what they share.
 
 ```sh
 docqet status
 docqet status --remote --product --initiative mvp
 docqet status --for persona:front-desk-clerk --json
 ```
+
+```text
+hotel-bookings · working tree (4f2c9e1)
+
+For area:guest-stays
+
+Readiness     34% Partial, 45% at stake
+Maturity      63% Promising
+Exposure      67 unacceptable
+Capabilities  1 GA, 2 Beta, 1 Alpha, 1 Prototype, 1 Draft
+
+By feature, least ready first
+                        Readiness                  Maturity         Exposure         Capabilities
+  feature:reservations  13% Unready, 67% at stake  40% Emerging     82 unacceptable  4
+  feature:front-desk    62% Viable, 25% at stake   83% Established  50 tolerable     2
+
+Steps, most first
+  +11.2  Close gap:migrations-only-go-forward
+  +7.5   Close gap:late-cancellations-refunded-in-full
+  +7.2   Promote capability:check-in to GA
+  and 5 more
+
+Exposure
+  Gaps       2 unacceptable, 1 tolerable, 1 acceptable
+  Decisions  0 unacceptable, 0 tolerable, 0 acceptable, 5 unrated
+
+Riskiest
+  gap:late-cancellations-refunded-in-full  Late cancellations refunded in full  damaging, certain, all   risk 100 (unacceptable)
+  gap:calendar-needs-a-mouse               Calendar needs a mouse               blocking, certain, all   risk 70 (unacceptable)
+```
+
+The example is cut short. It lists the ten biggest steps and the five
+riskiest items, and says how many more steps there are; the UI lists them all. Like every read, it refuses
+`--remote` and `--project` until they're built.
 
 Maturity, readiness and risk are worked out by readers, not the indexer, so
 the command is a reader too. It's the same Go code the server uses, and the UI

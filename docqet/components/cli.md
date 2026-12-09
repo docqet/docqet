@@ -34,6 +34,7 @@ Each capability it serves is a command, or a few:
 | Preview a change | `docqet ui`, showing the working tree as the server will |
 | Set up a project | `docqet init`, writing `docqet.yaml` and a `docqet/` folder |
 | Guide an agent's change | `docqet kit`, with `agents`, `status` and `check` for CI |
+| View readiness, find the next step | `docqet status`, the Overview in the terminal |
 | View the rubric | `docqet rubric` |
 | Apply states | `docqet apply` |
 | Index a project | `docqet index` |
