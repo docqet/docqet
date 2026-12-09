@@ -95,14 +95,11 @@ A gap is what falls short in the thing itself, never what a level already
 says:
 
 - **A missing capability** is a draft capability, not a gap.
-- **Depending on a capability at a lower level** isn't one. The
-  capability names it in [`depends-on`](capability.md#how-its-written), and
-  from Alpha that's an
-  [unstable dependency](risk.md#unstable-dependencies), worked out and
-  scored without anyone writing it down, gone once what it depends on
-  reaches its level. Depending on a third party that's less stable, such as
-  a preview API, can't be named that way, so it is a gap, on the capability,
-  that affects `outcome:security/alpha/stable-dependencies`.
+- **Relying on another capability in the product** isn't one: that
+  capability's own level and maturity already say how far along it is.
+  Relying on something outside the product that's less stable, such as a
+  third party's preview API, is a gap from Alpha, on the capability, that
+  affects `outcome:security/alpha/stable-dependencies`.
 - **Being behind a flag, opt-in, not yet in production, or still changing**
   is what Prototype and Alpha mean, so none of it is a gap there.
 - **A bug usually isn't one.** When the software is meant to do something and
@@ -118,11 +115,11 @@ serves.
 
 A gap says what's at stake with its `impact`, `likelihood` and `reach`.
 Every gap rates all three: none of them has a default, and a gap missing
-one is `invalid-frontmatter`. All three are rated as if people relied on the
-capabilities it shows on, never lowered by their levels, since
-[risk](risk.md) weighs them by its level. So they
-aren't rated again when a capability is promoted. Readers order gaps by
-the risk worked out from them.
+one is `invalid-frontmatter`. All three are about what the gap itself could
+do, never lowered or raised by the levels of what it's on: how far along
+those are is [maturity's](maturity.md) to say. So they aren't rated again
+when a capability is promoted. Readers order gaps by the
+[risk](risk.md) worked out from them.
 
 All three ratings are judgement, in that software's circumstances, and none
 of them needs to be exact. Where in
@@ -210,19 +207,20 @@ tenant's data.
 
 ## Affects
 
-The docs make claims by being written: declaring a
-[level](stability-level.md) claims every outcome the
-[stability rubric](rubric.md) expects at it, and following a rule claims
-the rule holds. A gap, a tradeoff and an
+The docs promise things by being written: a
+[level](stability-level.md) expects every outcome the
+[stability rubric](rubric.md) lists at it, and following a rule says the
+rule holds. A gap, a tradeoff and an
 [open decision](open-decision.md) are the three ways of saying "except
-here", and `affects` is how each says which claim it's about. What it
+here", and `affects` is how each says which promise it's about, as `on`
+says where. What it
 means comes from what's doing the affecting:
 
 | `affects` → | An outcome | A rule | A constraint |
 | --- | --- | --- | --- |
 | **Gap** | Not met yet | Not held yet | Not kept to yet |
 | **Tradeoff** | Not met, by choice | | |
-| **Decision** | Open: neither claimed nor short | | |
+| **Decision** | Open: unmet until it's answered | | |
 
 What each means for a tradeoff and a decision is on
 [Tradeoff](tradeoff.md) and [Open decision](open-decision.md). For all
@@ -248,13 +246,16 @@ three:
 For a gap:
 
 - **Most gaps affect nothing.** They're limits on what they're on.
-- **A gap affecting a claim breaks it** where that claim is made: on each
-  capability it shows on whose level expects the outcome, or that follows the
-  rule. People may be relying on something that isn't true yet, so it raises
-  the gap's [risk](risk.md) there.
+- **An outcome a gap affects is unmet** on each capability it shows on
+  whose level expects it, and the capability earns none of that outcome's
+  share of [maturity](maturity.md#what-a-capability-earns). A rule or
+  constraint it affects shows as not held, or not kept to, in its
+  standing, and from Alpha leaves "Holds to its rules" unmet, an outcome
+  worked out from what a capability follows, which nothing names. What it
+  affects never changes its [risk](risk.md).
 - **A rule written before it's built** is followed with a gap affecting it,
   on the capabilities that don't hold to it yet, since following a rule
-  otherwise claims it holds. City tax is added for children, so city tax
+  otherwise says it holds. City tax is added for children, so city tax
   doesn't yet hold to "children pay no city tax".
 - **A gap about something that must always hold**, where no rule says so,
   means writing the rule and naming it: the rule is what we intend, and the

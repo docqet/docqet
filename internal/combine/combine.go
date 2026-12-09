@@ -194,11 +194,10 @@ func (c *combiner) add(st *state.State) {
 				Rules:       ids(cp.Rules),
 				Constraints: ids(cp.Constraints),
 				Concepts:    ids(cp.Concepts),
-				DependsOn:   ids(cp.DependsOn), DependedOnBy: []string{},
-				Gaps:      []string{},
-				Tradeoffs: []string{},
-				Decisions: []string{},
-				BuiltBy:   []string{}, Archetypes: []string{},
+				Gaps:        []string{},
+				Tradeoffs:   []string{},
+				Decisions:   []string{},
+				BuiltBy:     []string{}, Archetypes: []string{},
 				Evidence: newEvidence(),
 			}
 		})
@@ -480,11 +479,6 @@ func (c *combiner) reverseLinks() {
 		for _, key := range cp.Concepts {
 			if cn := c.concepts[key]; cn != nil {
 				cn.Capabilities = union(cn.Capabilities, cp.ID)
-			}
-		}
-		for _, key := range cp.DependsOn {
-			if on := c.capabilities[key]; on != nil {
-				on.DependedOnBy = union(on.DependedOnBy, cp.ID)
 			}
 		}
 	}

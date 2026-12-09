@@ -11,7 +11,6 @@ within: feature:docs
 used-by: [persona:engineer, persona:product-engineer]
 follows: [rule:location-means-nothing]
 uses: [concept:link, concept:doc]
-depends-on: [capability:peek-at-a-related-doc]
 ---
 
 Today a doc's text can only point at another doc with a relative link to its

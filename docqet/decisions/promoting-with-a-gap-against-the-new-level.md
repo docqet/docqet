@@ -10,5 +10,7 @@ question: >-
   it would help?
 ---
 
-Promoting a capability whose gap breaks a claim the new level makes can lower
-its readiness, through exposure.
+Promoting a capability whose gap affects an outcome the new level expects
+earns less than promoting it would otherwise, since that outcome stays
+unmet. It never lowers the capability's own readiness, since a gap's risk is
+the same at every level.

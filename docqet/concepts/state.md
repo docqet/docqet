@@ -39,7 +39,7 @@ with each list cut down to its keys:
 
 ```json
 {
-  "docqet": "0.13",
+  "docqet": "0.14",
   "project": { "id": "hotel-bookings", "name": "Hotel Bookings" },
   "product": { "id": "hotel", "name": "Hotel" },
   "commit": "4f2c9e1",
@@ -165,6 +165,8 @@ with each list cut down to its keys:
   none, and its `outcomes`, `implementation` and `overengineering`, each a
   list, empty where it has none. Each outcome has its reference,
   `outcome:<quality>/<level>/<id>`, as its ID, its `level`, `name`, `expectation`, `until`
-  as `null` where it has none, and its own `implementation` and
+  as `null` where it has none, `from` as `follows` for the one worked out
+  from the rules and constraints a capability follows and `null` for the
+  rest, and its own `implementation` and
   `overengineering`. Every example in either is its `text` and `kinds`, with
   `kinds` empty where it isn't tagged.

@@ -10,13 +10,4 @@ stability: alpha
 within: feature:problems
 used-by: [persona:product-owner, persona:product-engineer, persona:engineer, persona:support, persona:newcomer]
 included-in: [initiative:mvp]
-depends-on:
-  - capability:view-a-product
-  - capability:apply-states
-  - capability:view-constraints
-  - capability:work-out-maturity
-  - capability:view-readiness
-  - capability:find-the-next-step
-  - capability:roll-up-exposure
-  - capability:score-risk
 ---

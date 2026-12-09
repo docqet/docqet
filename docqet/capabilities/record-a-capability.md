@@ -11,7 +11,6 @@ within: feature:capabilities
 used-by: [persona:engineer, persona:product-engineer, persona:product-owner]
 included-in: [initiative:mvp]
 uses: [concept:capability, concept:stability-level]
-depends-on: [capability:index-a-project]
 ---
 
 Who uses it are the personas who take its action themselves. Someone who

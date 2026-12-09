@@ -80,12 +80,9 @@ type shown struct {
 	Gaps      []gapView      `json:"gaps,omitempty"`
 	Tradeoffs []tradeoffView `json:"tradeoffs,omitempty"`
 	Decisions []decisionView `json:"decisions,omitempty"`
-	// Dependencies is each capability a capability depends on at a lower
-	// level than its own, riskiest first.
-	Dependencies []dependencyView `json:"dependencies,omitempty"`
-	Evidence     *evidenceView    `json:"evidence,omitempty"`
-	Places       []placeView      `json:"places,omitempty"`
-	Body         string           `json:"body,omitempty"`
+	Evidence  *evidenceView  `json:"evidence,omitempty"`
+	Places    []placeView    `json:"places,omitempty"`
+	Body      string         `json:"body,omitempty"`
 	// Contributions are what other projects say about their part of it,
 	// after its body.
 	Contributions []contributionView `json:"contributions,omitempty"`
@@ -210,12 +207,9 @@ func showOf(p *combine.Product, ref string) (*shown, error) {
 		}
 		s.add("constraints", constraints...)
 		s.add("concepts", prefixed("concept:", c.Concepts)...)
-		s.add("depends on", leveled(p, c.DependsOn)...)
-		s.add("depended on by", leveled(p, c.DependedOnBy)...)
 		s.add("built by", c.BuiltBy...)
 		s.add("archetypes", prefixed("archetype:", c.Archetypes)...)
 		s.items(p, c.Gaps, c.Tradeoffs, c.Decisions)
-		s.Dependencies = dependencyViews(derive.UnstableDependenciesOf(p, c))
 		s.Evidence = evidenceOf(c.Evidence)
 		return s, nil
 	case state.TypeRule:
@@ -476,8 +470,15 @@ func showOpen(p *combine.Product, r state.Ref) (*shown, error) {
 			s.add("ratings", v.ratings())
 			s.add("risk", fmt.Sprintf("%d (%s)", v.Risk, v.Verdict))
 			s.add("affects", v.Affects...)
+			for _, u := range derive.UnmetBy(p, g) {
+				line := fmt.Sprintf("%s on capability:%s", u.Outcome.ID, u.Capability.ID)
+				if len(u.Through) > 0 {
+					line += ", through " + strings.Join(u.Through, ", ")
+				}
+				s.add("unmet", line)
+			}
 			for _, on := range derive.RiskOf(p, g).On {
-				s.add("scores", fmt.Sprintf("%d on capability:%s (%s)", on.Score, on.Capability.ID, on.Capability.Stability))
+				s.add("counts on", fmt.Sprintf("capability:%s (%s)", on.ID, on.Stability))
 			}
 			s.Places = v.Places
 			s.Gaps = []gapView{v}
@@ -545,14 +546,6 @@ func (s *shown) print(out io.Writer) {
 		}
 		_ = tw.Flush()
 	}
-	if len(s.Dependencies) > 0 {
-		_, _ = fmt.Fprintln(out, "\nDepends on less stable capabilities")
-		tw = tabwriter.NewWriter(out, 0, 0, 2, ' ', 0)
-		for _, d := range s.Dependencies {
-			_, _ = fmt.Fprintf(tw, "  %s\t%s\trisk %d (%s)\n", d.Capability, levelName(d.Stability), d.Score, d.Verdict)
-		}
-		_ = tw.Flush()
-	}
 	if s.tradeoff == nil && len(s.Tradeoffs) > 0 {
 		_, _ = fmt.Fprintln(out, "\nTradeoffs")
 		tw = tabwriter.NewWriter(out, 0, 0, 2, ' ', 0)
@@ -586,20 +579,6 @@ func (s *shown) print(out io.Writer) {
 	for _, c := range s.Contributions {
 		_, _ = fmt.Fprintf(out, "\nFrom %s\n\n%s\n", c.Project, c.Body)
 	}
-}
-
-// leveled returns capabilities, by ID, as references with their levels,
-// such as capability:index-a-project (prototype).
-func leveled(p *combine.Product, ids []string) []string {
-	out := make([]string, 0, len(ids))
-	for _, id := range ids {
-		ref := state.DocRef(state.TypeCapability, id)
-		if c := p.Capability(id); c != nil {
-			ref += " (" + c.Stability + ")"
-		}
-		out = append(out, ref)
-	}
-	return out
 }
 
 func printPlaces(out io.Writer, verb string, places []placeView) {

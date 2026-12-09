@@ -50,7 +50,7 @@ func newMaturityResource(m *derive.Maturity) *MaturityResource {
 	if m == nil {
 		return nil
 	}
-	return &MaturityResource{Percent: m.Percent, Band: m.Band.Level}
+	return &MaturityResource{Percent: m.Percent, Declared: m.Declared, Band: m.Band.Level}
 }
 
 func newExposureResource(p *combine.Product, e derive.Exposure) ExposureResource {
@@ -62,17 +62,13 @@ func newExposureResource(p *combine.Product, e derive.Exposure) ExposureResource
 	for i, x := range e.ExposedTo {
 		to := ExposedToResource{Capability: x.Capability.ID, Open: make([]OpenOnResource, len(x.Open)), Score: x.Score, Weight: x.Weight}
 		for j, o := range x.Open {
-			open := OpenOnResource{Raw: o.Raw, Score: o.Score}
+			open := OpenOnResource{Score: o.Score}
 			if o.Gap != nil {
 				open.Gap = &o.Gap.ID
 			}
 			if o.Decision != nil {
 				d := newDecisionResource(p, o.Decision)
 				open.Decision = &d
-			}
-			if o.Dependency != nil {
-				d := newDependencyResource(*o.Dependency)
-				open.Dependency = &d
 			}
 			to.Open[j] = open
 		}
@@ -81,31 +77,8 @@ func newExposureResource(p *combine.Product, e derive.Exposure) ExposureResource
 	return r
 }
 
-func newDependencyResource(d derive.UnstableDependency) DependencyResource {
-	return DependencyResource{
-		Capability: d.On.ID,
-		Stability:  d.On.Stability,
-		Impact:     derive.DependencyImpact,
-		Likelihood: d.Likelihood,
-		Reach:      derive.DependencyReach,
-		Risk:       newRiskOnResource(d.Risk),
-	}
-}
-
-func newDependencyResources(ds []derive.UnstableDependency) []DependencyResource {
-	out := make([]DependencyResource, len(ds))
-	for i, d := range ds {
-		out[i] = newDependencyResource(d)
-	}
-	return out
-}
-
 func newScoredGapResource(s derive.Scored) ScoredGapResource {
-	r := ScoredGapResource{Gap: s.Gap.ID, Score: s.Score, Verdict: string(s.Verdict)}
-	if s.On != nil {
-		r.Capability = &s.On.Capability.ID
-	}
-	return r
+	return ScoredGapResource{Gap: s.Gap.ID, Shows: s.Shows, Score: s.Score, Verdict: string(s.Verdict)}
 }
 
 func newRiskSummaryResource(a derive.Across) RiskSummaryResource {
@@ -163,6 +136,7 @@ func newReadinessResource(p *combine.Product, r derive.Readiness) ReadinessResou
 	res := ReadinessResource{
 		Percent:    r.Percent,
 		Maturity:   r.Maturity,
+		Declared:   r.Declared,
 		AtStake:    r.AtStake,
 		Exposure:   newExposureResource(p, r.Exposure),
 		Levels:     list(r.Levels),
@@ -330,7 +304,7 @@ func newStatusResource(v *services.View, within, in []*combine.Capability, by de
 	maturity := derive.ProductMaturity(p)
 	capabilities := p.Capabilities
 	if within != nil {
-		maturity = derive.CapabilitiesMaturity(within)
+		maturity = derive.CapabilitiesMaturity(p, within)
 		capabilities = within
 	}
 	readiness := derive.ReadinessIn(p, capabilities, in, by)
@@ -419,16 +393,15 @@ func newCapabilityResource(p *combine.Product, c *combine.Capability) Capability
 		Rules:       list(c.Rules),
 		Constraints: list(c.Constraints),
 		Concepts:    list(c.Concepts),
-		DependsOn:   list(c.DependsOn), DependedOnBy: list(c.DependedOnBy),
-		Gaps:       list(c.Gaps),
-		Tradeoffs:  list(c.Tradeoffs),
-		Decisions:  list(c.Decisions),
-		BuiltBy:    list(c.BuiltBy),
-		Archetypes: list(c.Archetypes),
-		Evidence:   newEvidenceResource(c.Evidence),
-		Readiness:  newReadinessResource(p, readiness),
-		Exposure:   newExposureResource(p, readiness.Exposure),
-		Risk:       newRiskSummaryResource(derive.RiskAcross(p, derive.GapsOn(p, c), one)),
+		Gaps:        list(c.Gaps),
+		Tradeoffs:   list(c.Tradeoffs),
+		Decisions:   list(c.Decisions),
+		BuiltBy:     list(c.BuiltBy),
+		Archetypes:  list(c.Archetypes),
+		Evidence:    newEvidenceResource(c.Evidence),
+		Readiness:   newReadinessResource(p, readiness),
+		Exposure:    newExposureResource(p, readiness.Exposure),
+		Risk:        newRiskSummaryResource(derive.RiskAcross(p, derive.GapsOn(p, c), one)),
 		Open: OpenResource{
 			Decisions: newDecisionResources(p, open.Decisions),
 			Gaps:      gapIDs(open.Gaps),
@@ -456,13 +429,13 @@ func newCapabilityResource(p *combine.Product, c *combine.Capability) Capability
 			for _, o := range derive.OutcomesOf(&p.Rubric.Qualities[qi]) {
 				s := derive.OutcomeStandingOf(p, c, o)
 				r.Outcomes = append(r.Outcomes, OutcomeStandingResource{
-					Outcome:      o.ID,
-					Standing:     string(s.Standing),
-					Gaps:         gapIDs(s.Gaps),
-					Tradeoffs:    ids(s.Tradeoffs, func(t *combine.Tradeoff) string { return t.ID }),
-					Decisions:    newDecisionResources(p, s.Decisions),
-					Dependencies: newDependencyResources(s.Dependencies),
-					By:           ids(s.By, func(t *combine.Technical) string { return state.DocRef(t.Kind, t.ID) }),
+					Outcome:   o.ID,
+					Standing:  string(s.Standing),
+					Gaps:      gapIDs(s.Gaps),
+					Tradeoffs: ids(s.Tradeoffs, func(t *combine.Tradeoff) string { return t.ID }),
+					Decisions: newDecisionResources(p, s.Decisions),
+					By:        ids(s.By, func(t *combine.Technical) string { return state.DocRef(t.Kind, t.ID) }),
+					Unheld:    newUnheldResources(s.Unheld),
 				})
 			}
 		}
@@ -507,7 +480,7 @@ func newPersonaResource(p *combine.Product, persona *combine.Persona) PersonaRes
 		Features:     list(persona.Features),
 		Initiatives:  list(persona.Initiatives),
 		Decisions:    list(persona.Decisions),
-		Maturity:     newMaturityResource(derive.CapabilitiesMaturity(caps)),
+		Maturity:     newMaturityResource(derive.CapabilitiesMaturity(p, caps)),
 		Readiness:    newReadinessResource(p, readiness),
 		Exposure:     newExposureResource(p, readiness.Exposure),
 	}
@@ -523,7 +496,7 @@ func newProblemResource(p *combine.Product, problem *combine.Problem) ProblemRes
 		Capabilities: list(problem.Capabilities),
 		Decisions:    list(problem.Decisions),
 		Constraints:  constraintsOn(p, problem),
-		Maturity:     newMaturityResource(derive.CapabilitiesMaturity(caps)),
+		Maturity:     newMaturityResource(derive.CapabilitiesMaturity(p, caps)),
 		Readiness:    newReadinessResource(p, readiness),
 		Exposure:     newExposureResource(p, readiness.Exposure),
 	}
@@ -590,7 +563,7 @@ func newConstraintResource(p *combine.Product, cn *combine.Constraint) Constrain
 		Rules:        list(cn.Rules),
 		Mechanisms:   list(cn.Mechanisms),
 		Capabilities: ids,
-		Maturity:     newMaturityResource(derive.CapabilitiesMaturity(caps)),
+		Maturity:     newMaturityResource(derive.CapabilitiesMaturity(p, caps)),
 		Readiness:    newReadinessResource(p, readiness),
 		Exposure:     newExposureResource(p, readiness.Exposure),
 	}
@@ -604,7 +577,7 @@ func newInitiativeResource(p *combine.Product, i *combine.Initiative) Initiative
 		Capabilities: list(i.Capabilities),
 		Features:     list(i.Features),
 		Personas:     list(i.Personas),
-		Maturity:     newMaturityResource(derive.CapabilitiesMaturity(caps)),
+		Maturity:     newMaturityResource(derive.CapabilitiesMaturity(p, caps)),
 		Readiness:    newReadinessResource(p, readiness),
 		Exposure:     newExposureResource(p, readiness.Exposure),
 	}
@@ -681,6 +654,10 @@ func newGapResource(p *combine.Product, g *combine.Gap, within *derive.Scored) G
 		Places:      newPlaceResources(g.Places),
 		Risk:        newRiskResource(risk),
 		Affected:    newAffectedResources(p, g.Affects),
+		Unmet:       []UnmetResource{},
+	}
+	for _, u := range derive.UnmetBy(p, g) {
+		r.Unmet = append(r.Unmet, UnmetResource{Capability: u.Capability.ID, Outcome: u.Outcome.ID, Through: list(u.Through)})
 	}
 	if within != nil {
 		s := newScoredGapResource(*within)
@@ -690,34 +667,13 @@ func newGapResource(p *combine.Product, g *combine.Gap, within *derive.Scored) G
 }
 
 func newRiskResource(risk derive.Risk) RiskResource {
-	r := RiskResource{
-		Score:        risk.Score,
-		Verdict:      string(risk.Verdict),
-		Claim:        risk.Claim,
-		Capabilities: risk.Capabilities,
-		Spread:       make([]SpreadResource, len(risk.Spread)),
-		On:           make([]RiskOnResource, len(risk.On)),
-	}
-	for i, s := range risk.Spread {
-		r.Spread[i] = SpreadResource{Score: s.Score, Capabilities: s.Capabilities}
-	}
-	for i, o := range risk.On {
-		r.On[i] = newRiskOnResource(o)
-	}
-	return r
-}
-
-func newRiskOnResource(o derive.RiskOn) RiskOnResource {
-	return RiskOnResource{
-		Capability:  o.Capability.ID,
-		Impact:      o.Impact,
-		Likelihood:  o.Likelihood,
-		Reach:       o.Reach,
-		Weight:      o.Weight,
-		Claim:       o.Claim,
-		ClaimFactor: o.ClaimFactor,
-		Raw:         o.Raw,
-		Score:       o.Score,
+	f := risk.Factors
+	return RiskResource{
+		Score:   risk.Score,
+		Verdict: string(risk.Verdict),
+		Factors: FactorsResource{Impact: f.Impact, Likelihood: f.Likelihood, Reach: f.Reach, Score: f.Score},
+		On:      capabilityIDs(risk.On),
+		Started: risk.Started,
 	}
 }
 
@@ -756,6 +712,14 @@ func prefixed(typ string, ids []string) []string {
 	out := make([]string, 0, len(ids))
 	for _, id := range ids {
 		out = append(out, state.DocRef(typ, id))
+	}
+	return out
+}
+
+func newUnheldResources(unheld []derive.Unheld) []UnheldResource {
+	out := make([]UnheldResource, len(unheld))
+	for i, u := range unheld {
+		out[i] = UnheldResource{Ref: u.Ref, Gaps: gapIDs(u.Gaps)}
 	}
 	return out
 }

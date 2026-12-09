@@ -12,12 +12,6 @@ included-in: [initiative:mvp]
 follows:
   - rule:drafts-claim-nothing
 uses: [concept:persona, concept:readiness, concept:maturity]
-depends-on:
-  - capability:view-a-product
-  - capability:work-out-maturity
-  - capability:view-readiness
-  - capability:find-the-next-step
-  - capability:roll-up-exposure
 ---
 
 Beside what they use, they see the features that serve them: those with a

@@ -12,11 +12,14 @@ used-by: [persona:product-owner, persona:product-engineer, persona:engineer, per
 included-in: [initiative:mvp]
 follows:
   - rule:drafts-claim-nothing
+  - rule:readiness-is-maturity-less-at-stake
+  - rule:promoting-never-lowers-readiness
 uses: [concept:readiness, concept:maturity, concept:exposure]
 ---
 
-What pulls each down most is capabilities at lower levels, and the gaps and
-rated open decisions on them.
+What pulls each down most is capabilities at lower levels, the expected
+outcomes the gaps and open decisions on them leave unmet, and what the rated
+ones put at stake.
 
 ## Includes
 

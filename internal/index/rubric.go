@@ -37,6 +37,7 @@ type rawOutcome struct {
 	Name            string       `yaml:"name"`
 	Expectation     string       `yaml:"expectation"`
 	Until           *string      `yaml:"until"`
+	From            *string      `yaml:"from"`
 	Implementation  []rawExample `yaml:"implementation"`
 	Overengineering []rawExample `yaml:"overengineering"`
 }
@@ -80,12 +81,16 @@ var Rubric = sync.OnceValues(func() (state.Rubric, error) {
 				Overengineering: examples(l.Overengineering),
 			}
 			for _, o := range l.Outcomes {
+				if o.From != nil && *o.From != state.FromFollows {
+					return state.Rubric{}, fmt.Errorf("the rubric: outcome %s/%s/%s: from %q, want %q", q.ID, name, o.ID, *o.From, state.FromFollows)
+				}
 				level.Outcomes = append(level.Outcomes, state.Outcome{
 					ID:              fmt.Sprintf("outcome:%s/%s/%s", q.ID, name, o.ID),
 					Level:           name,
 					Name:            strings.TrimSpace(o.Name),
 					Expectation:     strings.TrimSpace(o.Expectation),
 					Until:           o.Until,
+					From:            o.From,
 					Implementation:  examples(o.Implementation),
 					Overengineering: examples(o.Overengineering),
 				})

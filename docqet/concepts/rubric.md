@@ -115,9 +115,9 @@ level.
 ## What's met
 
 **An outcome that applies is met unless a gap, tradeoff or decision
-[affects](gap.md#affects) it.** Declaring a level claims what that level
-expects, except the gaps, tradeoffs and decisions written down, so only what
-isn't met is recorded. An outcome that doesn't apply, such as accessibility
+[affects](gap.md#affects) it.** A level expects every outcome it lists,
+except where the gaps, tradeoffs and decisions written down say otherwise,
+so only what isn't met is recorded. An outcome that doesn't apply, such as accessibility
 for an API with no screens, counts as met too.
 
 Each outcome a capability's level expects has a standing:
@@ -128,7 +128,7 @@ Each outcome a capability's level expects has a standing:
   it, and the tradeoff says why. The ledger's balance, worked out every time
   it's asked for, falls short of "the work it does is bounded" on purpose.
 - **Open**: an [open decision](open-decision.md) there affects it: whether to
-  meet it, or whether it applies, isn't settled, so it's neither claimed nor
+  meet it, or whether it applies, isn't settled, so it's neither met nor
   short. Hotel Bookings' deployment asks whether restoring the night before's
   database is enough to undo a schema change, which leaves "recovering from a
   bad release or a loss of data is known to work" open for check-out, at GA.
@@ -143,7 +143,27 @@ Each outcome a capability's level expects has a standing:
 A gap wins over a tradeoff, a tradeoff over a decision, and all three over
 `meets`.
 
-A draft has no level, so it claims none of it.
+An outcome that's not met or open is **unmet**: the capability earns none of
+its share of [maturity](maturity.md#what-a-capability-earns) until it's
+closed or answered. One not met by choice counts as met there, since someone
+chose it.
+
+### Holds to its rules
+
+One outcome is worked out rather than written:
+`outcome:functionality/alpha/holds-its-rules`, "every rule and constraint
+it follows holds". The rubric marks it with `from: follows`. It's not met
+when a gap on the capability, or on what it relies on, affects a rule or
+constraint the capability follows, and met on trust otherwise, so it counts
+the same however many rules are behind it. Its standing names each rule or
+constraint not held, with its gaps: City tax doesn't hold to "children pay
+no city tax", so at Alpha, it doesn't hold to its rules. Tradeoffs and
+decisions can't affect a rule, so it's never not met by choice, or open.
+
+Nothing names it, in `affects` or `meets`: that's `invalid-frontmatter`,
+since the rule or constraint is what's written.
+
+A draft has no level, so nothing is expected of it.
 
 ## How it's written
 
@@ -169,11 +189,14 @@ reader has the version the state was indexed with. Agents read it with
                 kinds: [web-app, http-api, background-job]
 ```
 
+**An outcome worked out rather than written** has `from: follows`, the only
+value there is: from the rules and constraints a capability follows.
+
 **An outcome's reference** is `outcome:` and its quality, level and own ID:
 `outcome:reliability/beta/undo-release`. Its level is in
 it, so moving an outcome to another level changes its reference, and every
 doc naming it shows as `unknown-outcome` until someone looks at it again:
-what it claims has changed.
+what it expects has changed.
 
 **Qualities and outcomes are built-in docs.** Every project has them
 without declaring them, as `quality:<id>`, such as `quality:reliability`,

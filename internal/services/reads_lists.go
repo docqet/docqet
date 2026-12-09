@@ -58,7 +58,7 @@ func (v *View) ListGaps(within []*combine.Capability, impacts []string, byRisk b
 	across := derive.RiskAcross(v.Product, v.Gaps, within)
 	scored := map[*combine.Gap]*derive.Scored{}
 	for i := range across.Items {
-		if s := &across.Items[i]; s.On != nil && rated(s.Gap) {
+		if s := &across.Items[i]; s.Shows && rated(s.Gap) {
 			scored[s.Gap] = s
 		}
 	}

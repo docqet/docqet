@@ -144,8 +144,8 @@ func partsOf(p *combine.Product, parts []capabilityShare, base figures, steps []
 			a.Capabilities = append(a.Capabilities, parts[n].capability)
 			ga := *parts[n].capability
 			ga.Stability = "ga"
-			settled[n], _ = shareOfCapability(p, &ga)
-			settled[n].open = nil
+			share, _ := shareOfCapability(p, &ga)
+			settled[n] = share.settled()
 		}
 		f, _ := figuresOf(settled)
 		if f.readiness-base.readiness <= gainsNothing {

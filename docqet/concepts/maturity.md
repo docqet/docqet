@@ -4,7 +4,8 @@ id: maturity
 name: Maturity
 description: >-
   How far along the work on a feature, an area, a project, an initiative, or
-  what a persona uses is: its capabilities' stability, taken together.
+  what a persona uses is: what its capabilities earn of their stability
+  levels, taken together.
 confused-with:
   - concept: "concept:stability-level"
     summary: >-
@@ -18,9 +19,10 @@ confused-with:
 ---
 
 It's a percentage, derived from capabilities'
-[stability levels](stability-level.md), and nobody writes it down. It's for
-seeing where the work is heading. How ready people can rely on it being,
-with gaps taken into account, is [readiness](readiness.md).
+[stability levels](stability-level.md) and the expected outcomes they meet,
+and nobody writes it down. It's for seeing where the work is heading. How
+ready people can rely on it being, with what's at stake in its gaps taken
+into account, is [readiness](readiness.md).
 
 Maturity says how close the work under way is to being stable and supported.
 Higher means more of it is stable and supported: 75% or more, Established, is
@@ -41,16 +43,43 @@ says what to expect from it.
 ## How it's worked out
 
 Each capability has a score for how far along it is, and a weight for how
-much it counts:
+much it counts. Its level declares the score, and its outcomes earn it:
 
-| Level     | Score | Weight |
-| --------- | ----- | ------ |
-| Prototype | 15%   | 2      |
-| Alpha     | 35%   | 3      |
-| Beta      | 60%   | 4      |
-| GA        | 100%  | 6      |
+| Level     | Rise | Declared score | Weight |
+| --------- | ---- | -------------- | ------ |
+| Prototype | 15%  | 15%            | 2      |
+| Alpha     | 20%  | 35%            | 3      |
+| Beta      | 25%  | 60%            | 4      |
+| GA        | 40%  | 100%           | 6      |
 
-The more stable a capability is, the more it counts: one GA capability counts
+### What a capability earns
+
+As [maturity is earned](../rules/maturity-is-earned.md) says, each level's
+rise is split evenly across the [outcomes](rubric.md) first expected at that
+level that the capability's level still expects, and the capability earns
+each outcome's share unless it's unmet:
+
+- **An outcome is unmet** when a [gap](gap.md) or
+  [open decision](open-decision.md) on the capability, or on what it's built
+  on, [affects](gap.md#affects) it, rated or not. It earns nothing until
+  that's closed or answered.
+- **An outcome a [tradeoff](tradeoff.md) affects counts as met.** Someone
+  weighed it and chose. So does one held on trust.
+- **The rules and constraints it follows count as one outcome**, "Holds to
+  its rules" (`outcome:functionality/alpha/holds-its-rules`), first expected
+  at Alpha. Nobody names it: it's unmet when a gap affects any rule or
+  constraint the capability follows, and costs its share once, however many
+  there are. A tradeoff or decision can't affect a rule, so only a gap can
+  leave it unmet.
+
+So a GA capability with every outcome met earns 100%, and one with a gap
+leaving GA's recovery unmet earns 100% less that outcome's share of GA's
+40%. What its level would give with every outcome met is its declared
+maturity, shown beside what it earns. Readers draw the earned one, as a
+ring, and the levels behind it as bars.
+
+As [roll-ups weigh by level](../rules/roll-ups-weigh-by-level.md) says, the
+more stable a capability is, the more it counts: one GA capability counts
 as much as 1.5 Betas, 2 Alphas or 3 Prototypes. That's enough that dependable
 work lifts a feature, but not so much that a little of it carries a feature
 that's mostly early work. Drafts are left out, since no work has started on
@@ -58,7 +87,7 @@ them.
 
 ### A feature
 
-A feature's maturity is the weighted average of its capabilities' scores,
+A feature's maturity is the weighted average of what its capabilities earn,
 rounded to a whole percentage. Each capability counts once, at its level,
 however many projects build it. Each score sits inside
 its level's band, so a feature never shows as more mature than it is. A
@@ -71,7 +100,8 @@ at Prototype, and the waitlist as a draft:
 (60 × 4 + 35 × 3 + 15 × 2) ÷ (4 + 3 + 2) = 375 ÷ 9 ≈ 42%
 ```
 
-That's Emerging. Without group bookings it would be 345 ÷ 7 ≈ 49%. Starting
+That's what its levels declare. Book a room's calendar needing a mouse
+leaves one of Beta's outcomes unmet, so it earns 41%, Emerging. Without group bookings it would be 345 ÷ 7 ≈ 49%. Starting
 group bookings lowered it, but nothing got worse: something new started.
 
 ### An area
@@ -87,28 +117,30 @@ worked out the same way:
 - **Each feature's maturity is rounded first**, to a whole percentage, and
   the area's average is rounded again.
 
-Shown on its own, Hotel Bookings puts Reservations (42%, Emerging), which
-weighs 3, and Front desk (84%, Established), which weighs 6, in Guest stays:
+Shown on its own, Hotel Bookings puts Reservations (41%, Emerging), which
+weighs 3, and Front desk (83%, Established), which weighs 6, in Guest stays:
 
 ```text
-(42 × 3 + 84 × 6) ÷ (3 + 6) = 630 ÷ 9 = 70%
+(41 × 3 + 83 × 6) ÷ (3 + 6) = 621 ÷ 9 = 69%
 ```
 
 That's Promising. Property has only Housekeeping, so it's 15%, Experimental.
 
-Front desk's 84% counts check-in at Beta and check-out at GA. Shown with Hotel
-Billing, it's still 84%: Hotel Billing contributes to check-out rather than
-declaring a level of its own, and its part's shortfall is a gap, which counts
-in [exposure](exposure.md), not maturity.
+Front desk's 83% counts check-in at Beta and check-out at GA, which earns
+all but GA's recovery, left unmet by deployment's migrations going only
+forward. Shown with Hotel Billing, check-out is still GA: Hotel Billing
+contributes to it rather than declaring a level of its own, and its part's
+gaps count on check-out, in [exposure](exposure.md), and in maturity where
+they leave an outcome unmet.
 
 ### A project or a product
 
 A project's maturity is worked out the same way from its features, each
 rounded first. Hotel
-Bookings has Reservations (42%), Front desk (84%) and Housekeeping (15%):
+Bookings has Reservations (41%), Front desk (83%) and Housekeeping (15%):
 
 ```text
-(42 × 3 + 84 × 6 + 15 × 2) ÷ (3 + 6 + 2) = 660 ÷ 11 = 60%
+(41 × 3 + 83 × 6 + 15 × 2) ÷ (3 + 6 + 2) = 651 ÷ 11 ≈ 59%
 ```
 
 That's Promising. Several projects shown together, such as a

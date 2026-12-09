@@ -10,9 +10,6 @@ confused-with:
   - concept: "concept:risk"
     summary: >-
       what's at stake in one gap or decision, from 0 to 100, with a verdict. Exposure is about the whole, on the same scale and with the same verdicts, led by the riskiest gap or decision on each capability.
-  - term: "[Spread](risk.md#spread)"
-    summary: >-
-      how one gap's or decision's risk spreads across the capabilities it shows on. It orders them; it isn't a total.
   - concept: "concept:maturity"
     summary: >-
       how far along the same capabilities are.
@@ -26,55 +23,52 @@ confused-with:
 
 It's how much the known problems here could cost the people relying on it:
 aggregated [risk](risk.md), the gaps and rated decisions still open on some
-capabilities, and the less stable capabilities they depend on, scored
-together. It's like risk in every other way: a score from 0 to 100 on the same scale, never a percentage,
-banded by the same verdicts and shown the same way, with its bars and its
-score. Nobody writes it down. It's to [risk](risk.md) what
-[maturity](maturity.md) is to stability: one capability's level, or one
-gap's or decision's risk, is about a part, and maturity and exposure are
-about the whole. It isn't their stability, which is declared.
-[Readiness](readiness.md) takes what it puts at stake off their maturity,
-turned back from the log scale first, so an acceptable exposure takes off at
-most 9%.
+capabilities, scored together. It's like risk in every other way: a score
+from 0 to 100 on the same scale, never a percentage, banded by the same
+verdicts and shown the same way, with its bars and its score. Nobody writes
+it down. It's to [risk](risk.md) what [maturity](maturity.md) is to
+stability: one capability's level, or one gap's or decision's risk, is about
+a part, and maturity and exposure are about the whole. It isn't their
+stability, which is declared. [Readiness](readiness.md) takes what it puts
+at stake, its score squared, off their maturity.
 
 ## How it's worked out
 
-A capability's exposure is led by the riskiest gap, rated decision or
-[unstable dependency](risk.md#unstable-dependencies) on it: its own gap, one
-on its feature or area, on what it's built on, or, for a decision, on a
-persona it serves, a problem it solves or a constraint that bears on it, or
-a capability it depends on at a lower level. Each is scored on that capability, as [risk](risk.md) says, so
-its level and any claim it breaks are already in it. The riskiest's score is
-where it starts, and its verdict is the capability's band. The others fill
-the rest of that band toward its top, by their scores combined, each taking
-its share of what the rest leave, and never past it. The exposure of several
-is the average of each started capability's, weighted by its level weight,
-as in [maturity](maturity.md), so exposure on GA counts for more than on a
-Prototype:
+A capability's exposure is led by the riskiest gap or rated decision on it:
+its own gap, one on its feature or area, on what it's built on, or, for a
+decision, on a persona it serves, a problem it solves or a constraint that
+bears on it. Each puts its [share at stake](risk.md#whats-at-stake), its
+risk squared. As
+[the riskiest leads](../rules/riskiest-leads-exposure.md) says, the
+riskiest's share is where it starts, and its verdict is the capability's
+band. The others fill some of what's left of that band, by their shares
+combined, each taking its share of what the rest leave, and never past it.
+Several capabilities' shares are averaged, each weighted by its level, as
+[roll-ups weigh by level](../rules/roll-ups-weigh-by-level.md) says, and the
+exposure is that share back on risk's scale:
 
 ```text
-the others              = 1 − Π (1 − each other one's score on it ÷ 100)
-a capability's exposure = riskiest + (top of its verdict − riskiest) × the others
-exposure                = Σ (level weight × each capability's exposure) ÷ Σ level weight
+the others            = 1 − Π (1 − each other one's share)
+a capability's share  = riskiest + (top of its band − riskiest) × the others
+the share at stake    = Σ (level weight × each capability's share) ÷ Σ level weight
+exposure              = 100 × √(the share at stake)
 ```
 
-The top of `acceptable` is 32, of `tolerable` 66 and of `unacceptable` 100,
-each up to just short of the next verdict, and scores are taken unrounded. A
-capability with no gaps, no rated decisions and nothing less stable that it
-depends on has none. A decision with no
-ratings never counts. Drafts don't count.
+The top of `acceptable` is the share at 32.5, of `tolerable` at 66.5, and of
+`unacceptable` all of it, so it never rounds into the next verdict, and
+scores are taken unrounded. A capability with no gaps and no rated
+decisions has none. A decision with no ratings never counts. Drafts don't
+count.
 
 - **It's never in a worse verdict than the riskiest.** Every gap acceptable
   is an acceptable exposure, however many there are, since a verdict says
   whether it's OK to leave what's open.
 - **One alone is its own score.** A capability with one gap open is exposed
   to that gap's risk.
-- **A gap scored 0 adds nothing.** Its risk is the least there is, so it puts
-  nothing at stake.
-- **The others still count, within the band.** Closing one that scores above
-  0 lowers it, unless the riskiest is already at the top of its band: three
-  at 24 are 28, and two at 48 are 57. Closing the riskiest can lower it a
-  lot, down to the next riskiest's band.
+- **The others still count, within the band.** Closing one lowers it, unless
+  the riskiest is already at the top of its band: a gap at 50 with another
+  at 20 is 51. Closing the riskiest can lower it a lot, down to the next
+  riskiest's band.
 
 Which capabilities count:
 
@@ -96,8 +90,7 @@ something falls short. A decision's is what's at stake in its answer
 changing what people rely on now, so exposure counts how unsettled what
 people rely on is, as well as how short it falls. How each is rated, and
 why the same scale reads differently on a decision, is on
-[risk](risk.md#decisions). An unstable dependency is scored the same way
-too, from fixed ratings, as [risk](risk.md#unstable-dependencies) says.
+[risk](risk.md#decisions).
 
 ## Its bands
 
@@ -106,11 +99,11 @@ score falls in, and readers draw it as they draw a risk: bars rising to its
 verdict, and its score, in its verdict's color, named as exposure so it isn't
 taken for one gap's risk:
 
-| Band           | From | What it means                                                   |
-| -------------- | ---- | --------------------------------------------------------------- |
-| `acceptable`   | 0    | Little is at stake in what's open on it: fine to leave open.    |
-| `tolerable`    | 33   | What's open on it is OK to leave for now, but worth closing.    |
-| `unacceptable` | 67   | What's open on it isn't OK to leave open at the levels it's at. |
+| Band           | From | What it means                                                |
+| -------------- | ---- | ------------------------------------------------------------ |
+| `acceptable`   | 0    | Little is at stake in what's open on it: fine to leave open. |
+| `tolerable`    | 33   | What's open on it is OK to leave for now, but worth closing. |
+| `unacceptable` | 67   | What's open on it isn't OK to leave open.                    |
 
 Its band comes from its score alone, so the two always agree. A
 capability's exposure is never in a better verdict than its worst gap, but
@@ -124,23 +117,16 @@ there. Why it's an average is
 ## Reading it
 
 - **It isn't stability.** A capability's level is declared, and says how
-  much people can depend on it. Exposure takes the level as given, through
-  each gap's risk, and says what the gaps still open against it put at
-  stake. It never changes the level: a GA capability with unacceptable
-  exposure is still GA, with gaps against what it claims.
-- **It's on risk's scale.** 100 is a certain damaging gap reaching everyone
-  that breaks a claim on GA. No gap on a Prototype, where little rides on
-  it, scores more than 48, so a Prototype's exposure never goes past
-  `tolerable`.
+  much people can depend on it. Exposure says what the gaps still open on it
+  could cost, whatever its level, and never changes the level: a GA
+  capability with unacceptable exposure is still GA.
+- **It's on risk's scale.** 100 is a certain damaging gap reaching everyone.
 - **The riskiest leads, and the rest fill in.** A gap in something every
   capability relies on, such as a product mechanism, counts on each of
   them, but each capability still counts once in the average.
-- **Promoting can raise it.** A gap's risk grows with the level it's on, and
-  more where it breaks a claim the new level makes. Promoting a capability
-  past what it depends on adds an unstable dependency.
-- **Promoting can lower it elsewhere.** Promoting a capability others depend
-  on lowers their unstable dependencies on it, or ends them once it reaches
-  their level, so that step counts for each of them.
+- **Promoting never raises a capability's own.** A gap's risk is the same
+  at every level. Across several, promoting one weighs it more, so what's
+  open on it counts for more.
 - **Answering a decision can lower it, or not.** Answering removes the
   decision's risk, but what its answer becomes, such as a new gap, counts
   on its own.
@@ -148,19 +134,19 @@ there. Why it's an average is
 ## Example
 
 In Hotel Bookings, Reservations' Book a room, at Beta, has its calendar
-needing a mouse, which breaks Beta's claim, at 70, `unacceptable`, and
-deployment's migrations going only forward, at 48. The migrations fill 48%
-of what's left of the band: 70 + 30 × 0.48 ≈ 84. Cancel a booking, at
-Alpha, has late cancellations refunded in full, at 66, `tolerable`, the top
-of its band, and the same migrations, at 38, so it stays 66. Book rooms for
-a group, at Prototype, has only the migrations, at 24. Weighted as in
-maturity:
+needing a mouse, at 70, `unacceptable`, putting 49% at stake; deployment's
+migrations going only forward, at 50, 25%; and clashes logged as unknown, at
+20, 4%. The others fill 1 − 75% × 96% = 28% of what's left: 49% + 51% × 28% ≈
+63% at stake, an exposure of 80. Cancel a booking, at Alpha, has late
+cancellations refunded in full, at 100, so all of it is at stake. Book rooms
+for a group, at Prototype, has the migrations and the clashes, 25% and a
+little of what's left of `tolerable`: 26%, or 51. Weighted by level:
 
 ```text
-(84 × 4 + 66 × 3 + 24 × 2) ÷ (4 + 3 + 2) ≈ 65
+(63% × 4 + 100% × 3 + 26% × 2) ÷ (4 + 3 + 2) ≈ 67% at stake, an exposure of 82
 ```
 
-That's `tolerable`, with Book a room's calendar unacceptable among it.
+That's `unacceptable`, with Cancel a booking's refunds the riskiest among it.
 
 ## How it's written
 

@@ -59,11 +59,14 @@ import "github.com/docqet/docqet/internal/state"
 // share: a list or status then counts only those capabilities, and a gap's
 // Within says what it puts at stake there.
 
-// MaturityResource is a maturity: a whole percentage, and the level its band
-// is named for (prototype, alpha, beta or ga). Null where there's none.
+// MaturityResource is a maturity: a whole percentage, what its capabilities
+// earn of their levels, Declared, what it would be with every outcome their
+// levels expect met, and the level its band is named for (prototype, alpha,
+// beta or ga). Null where there's none.
 type MaturityResource struct {
-	Percent int    `json:"percent"`
-	Band    string `json:"band"`
+	Percent  int    `json:"percent"`
+	Declared int    `json:"declared"`
+	Band     string `json:"band"`
 }
 
 // ExposureResource is aggregated risk: what the gaps and rated decisions open
@@ -80,7 +83,8 @@ type ExposureResource struct {
 
 // ExposedToResource is what one started capability is exposed to: every gap
 // and rated decision open on it, riskiest first; its exposure, Score, led
-// by the riskiest, unrounded; and the capability's weight in risk.
+// by the riskiest, on risk's scale, unrounded; and the capability's weight
+// among others, its level's.
 type ExposedToResource struct {
 	Capability string           `json:"capability"`
 	Open       []OpenOnResource `json:"open"`
@@ -88,27 +92,12 @@ type ExposedToResource struct {
 	Weight     float64          `json:"weight"`
 }
 
-// OpenOnResource is one gap, by ID, rated decision or unstable dependency
-// on a capability, the others null, with its raw score and its score there.
+// OpenOnResource is one gap, by ID, or rated decision on a capability, the
+// other null, with its score, unrounded, the same wherever it shows.
 type OpenOnResource struct {
-	Gap        *string             `json:"gap"`
-	Decision   *DecisionResource   `json:"decision"`
-	Dependency *DependencyResource `json:"dependency"`
-	Raw        float64             `json:"raw"`
-	Score      int                 `json:"score"`
-}
-
-// DependencyResource is an unstable dependency: a capability, by ID,
-// depended on at a lower level than the one depending on it, and how what's
-// at stake in it is worked out there. Impact and reach are fixed, and the
-// likelihood is its level's (certain, expected, possible or unlikely).
-type DependencyResource struct {
-	Capability string         `json:"capability"`
-	Stability  string         `json:"stability"`
-	Impact     string         `json:"impact"`
-	Likelihood string         `json:"likelihood"`
-	Reach      string         `json:"reach"`
-	Risk       RiskOnResource `json:"risk"`
+	Gap      *string           `json:"gap"`
+	Decision *DecisionResource `json:"decision"`
+	Score    float64           `json:"score"`
 }
 
 // RiskSummaryResource is what's at stake across some gaps: the highest score
@@ -122,19 +111,19 @@ type RiskSummaryResource struct {
 	Gaps []ScoredGapResource `json:"gaps"`
 }
 
-// ScoredGapResource is a gap's score among some capabilities: where it
-// scores highest there, null where it doesn't show, and that score and
-// verdict, 0 where it doesn't show.
+// ScoredGapResource is a gap's score among some capabilities: whether it
+// shows on any of them, and its score and verdict there, its risk's where
+// it shows on a started one, 0 where it doesn't.
 type ScoredGapResource struct {
-	Gap        string  `json:"gap"`
-	Capability *string `json:"capability"`
-	Score      int     `json:"score"`
-	Verdict    string  `json:"verdict"`
+	Gap     string `json:"gap"`
+	Shows   bool   `json:"shows"`
+	Score   int    `json:"score"`
+	Verdict string `json:"verdict"`
 }
 
 // DecisionSpreadResource is how some open decisions spread across the
 // verdicts: how many rated ones fall in each (unacceptable, tolerable,
-// acceptable), each at its highest score on the capabilities they're on,
+// acceptable), each by its score where it shows on a started one of them,
 // and how many aren't rated, which have no risk.
 type DecisionSpreadResource struct {
 	Counts  map[string]int `json:"counts"`
@@ -146,15 +135,18 @@ type DecisionSpreadResource struct {
 // first, and its parts: where it could rise, one level below what it's of,
 // by how far, most first. Percent is
 // rounded and Band is Unready, Partial, Viable or Ready, both null with
-// nothing started. Maturity is the capabilities' own, unrounded, weighted by
-// level. AtStake is the share of it their exposure takes off, 0 to 100,
-// unrounded, null with nothing started. Decisions is how the open decisions on them spread across the
+// nothing started. Maturity is what the capabilities earn of their levels,
+// unrounded, weighted by level, and Declared what it would be with every
+// outcome their levels expect met. AtStake is the share of it their
+// exposure takes off, 0 to 100, unrounded: the exposure squared, null with
+// nothing started. Decisions is how the open decisions on them spread across the
 // verdicts. Started is how many it's worked out from, and NotStarted the
 // drafts, which never count.
 type ReadinessResource struct {
 	Percent    *int                   `json:"percent"`
 	Band       *string                `json:"band"`
 	Maturity   *float64               `json:"maturity"`
+	Declared   *float64               `json:"declared"`
 	AtStake    *float64               `json:"atStake"`
 	Exposure   ExposureResource       `json:"exposure"`
 	Levels     []string               `json:"levels"`
@@ -408,42 +400,45 @@ type OpenResource struct {
 
 // OutcomeStandingResource is how a capability stands on one of the rubric's
 // expected outcomes: not-expected, gap, tradeoff, open, evidence or trust,
-// with what says so.
+// with what says so. For an outcome worked out from the rules and
+// constraints the capability follows, Unheld is each one a gap says doesn't
+// hold, and Gaps every gap among them; it's empty for any other.
 type OutcomeStandingResource struct {
 	Outcome   string             `json:"outcome"`
 	Standing  string             `json:"standing"`
 	Gaps      []string           `json:"gaps"`
 	Tradeoffs []string           `json:"tradeoffs"`
 	Decisions []DecisionResource `json:"decisions"`
-	// Dependencies is, for stable-dependencies, each capability depended on
-	// at a lower level.
-	Dependencies []DependencyResource `json:"dependencies"`
-	By           []string             `json:"by"` // the mechanisms and components that meet it
+	By        []string           `json:"by"` // the mechanisms and components that meet it
+	Unheld    []UnheldResource   `json:"unheld"`
+}
+
+// UnheldResource is a rule or constraint, by reference, that a capability
+// follows, and the gaps, by ID, that say it doesn't hold yet.
+type UnheldResource struct {
+	Ref  string   `json:"ref"`
+	Gaps []string `json:"gaps"`
 }
 
 // CapabilityResource is a capability, with its figures, what's open on it,
 // and how it stands on each rule it follows and each expected outcome.
 type CapabilityResource struct {
 	DocResource
-	Solves      []string `json:"solves"`   // those of its feature's claims that rely on it
-	Personas    []string `json:"personas"` // those of the problems it solves, whom it serves
-	UsedBy      []string `json:"usedBy"`   // the personas who use it, as declared
-	Initiatives []string `json:"initiatives"`
-	Stability   string   `json:"stability"` // its level, or draft
-	Feature     *string  `json:"feature"`
-	Rules       []string `json:"rules"`
-	Constraints []string `json:"constraints"`
-	Concepts    []string `json:"concepts"`
-	// DependsOn is the capabilities, by ID, it depends on, and DependedOnBy
-	// those that depend on it.
-	DependsOn    []string         `json:"dependsOn"`
-	DependedOnBy []string         `json:"dependedOnBy"`
-	Gaps         []string         `json:"gaps"`
-	Tradeoffs    []string         `json:"tradeoffs"`
-	Decisions    []string         `json:"decisions"`
-	BuiltBy      []string         `json:"builtBy"`
-	Archetypes   []string         `json:"archetypes"` // of the components that list it
-	Evidence     EvidenceResource `json:"evidence"`
+	Solves      []string         `json:"solves"`   // those of its feature's claims that rely on it
+	Personas    []string         `json:"personas"` // those of the problems it solves, whom it serves
+	UsedBy      []string         `json:"usedBy"`   // the personas who use it, as declared
+	Initiatives []string         `json:"initiatives"`
+	Stability   string           `json:"stability"` // its level, or draft
+	Feature     *string          `json:"feature"`
+	Rules       []string         `json:"rules"`
+	Constraints []string         `json:"constraints"`
+	Concepts    []string         `json:"concepts"`
+	Gaps        []string         `json:"gaps"`
+	Tradeoffs   []string         `json:"tradeoffs"`
+	Decisions   []string         `json:"decisions"`
+	BuiltBy     []string         `json:"builtBy"`
+	Archetypes  []string         `json:"archetypes"` // of the components that list it
+	Evidence    EvidenceResource `json:"evidence"`
 
 	Readiness ReadinessResource `json:"readiness"`
 	Exposure  ExposureResource  `json:"exposure"`
@@ -592,34 +587,25 @@ type ArchetypeResource struct {
 	Capabilities []string `json:"capabilities"`
 }
 
-// RiskOnResource is how a gap scores on one capability, and why.
-type RiskOnResource struct {
-	Capability  string  `json:"capability"`
-	Impact      float64 `json:"impact"`
-	Likelihood  float64 `json:"likelihood"`
-	Reach       float64 `json:"reach"`
-	Weight      float64 `json:"weight"`
-	Claim       bool    `json:"claim"`
-	ClaimFactor float64 `json:"claimFactor"`
-	Raw         float64 `json:"raw"`
-	Score       int     `json:"score"`
-}
-
-// SpreadResource is how many capabilities a gap has one score on.
-type SpreadResource struct {
-	Score        int `json:"score"`
-	Capabilities int `json:"capabilities"`
+// FactorsResource is each rating's factor in a risk, and what they multiply
+// to, on 0 to 100, unrounded.
+type FactorsResource struct {
+	Impact     float64 `json:"impact"`
+	Likelihood float64 `json:"likelihood"`
+	Reach      float64 `json:"reach"`
+	Score      float64 `json:"score"`
 }
 
 // RiskResource is what's at stake in leaving a gap, or a rated decision,
-// open, on every capability it shows on. Score is 0 where it shows on none.
+// open: what it could do, from its ratings alone, the same wherever it
+// shows. On is every capability it counts on, by ID, and Started how many of
+// them are started, the only ones that count toward exposure.
 type RiskResource struct {
-	Score        int              `json:"score"`
-	Verdict      string           `json:"verdict"`
-	Claim        bool             `json:"claim"`
-	Capabilities int              `json:"capabilities"`
-	Spread       []SpreadResource `json:"spread"`
-	On           []RiskOnResource `json:"on"`
+	Score   int             `json:"score"`
+	Verdict string          `json:"verdict"`
+	Factors FactorsResource `json:"factors"`
+	On      []string        `json:"on"`
+	Started int             `json:"started"`
 }
 
 // AffectedResource is one thing a gap, tradeoff or decision affects: an
@@ -643,9 +629,21 @@ type GapResource struct {
 	Places     []PlaceResource    `json:"places"`
 	Risk       RiskResource       `json:"risk"`
 	Affected   []AffectedResource `json:"affected"`
+	// Unmet is every expected outcome it leaves unmet, on each capability
+	// it counts on whose level expects it.
+	Unmet []UnmetResource `json:"unmet"`
 	// Within is its score among the capabilities ?for= names, on a list read
 	// with one, and null otherwise.
 	Within *ScoredGapResource `json:"within"`
+}
+
+// UnmetResource is an expected outcome a gap leaves unmet on a capability,
+// by ID, and Through, for one worked out from the rules and constraints the
+// capability follows, which of them the gap says don't hold there.
+type UnmetResource struct {
+	Capability string   `json:"capability"`
+	Outcome    string   `json:"outcome"`
+	Through    []string `json:"through"`
 }
 
 // TradeoffResource is a tradeoff, with what it affects.

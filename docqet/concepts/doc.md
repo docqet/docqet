@@ -241,7 +241,7 @@ What has no name, such as what a concept is confused with, is said in its
 | --- | --- | --- | --- |
 | area | `docqet`, `id`, `name`, `description` | Anything more about the part of the business | [guest-stays](../../examples/hotel-bookings/docqet/areas/guest-stays.md) |
 | feature | `docqet`, `id`, `name`, `description`, `within`, `solves` | Anything more about what it offers | [reservations](../../examples/hotel-bookings/docqet/features/reservations.md) |
-| capability | `docqet`, `id`, `name`, `description`, `stability` (required), `within`, `included-in`, `follows`, `uses`, `depends-on` | Anything more about what it does, such as what else it includes, or how we'll know it's working | [room-booking](../../examples/hotel-bookings/docqet/capabilities/room-booking.md) |
+| capability | `docqet`, `id`, `name`, `description`, `stability` (required), `within`, `included-in`, `follows`, `uses` | Anything more about what it does, such as what else it includes, or how we'll know it's working | [room-booking](../../examples/hotel-bookings/docqet/capabilities/room-booking.md) |
 | rule | `docqet`, `id`, `name`, `uses`, `respects`, `why` | The rule in full, where its name doesn't say it all, and examples or how it plays out | [same-day-turnover](../../examples/hotel-bookings/docqet/rules/booking/same-day-turnover.md) |
 | concept | `docqet`, `id`, `name`, `description`, `confused-with` | Its details: what it's made of, how it relates to other concepts, and the states it moves through | [booking](../../examples/hotel-bookings/docqet/concepts/booking.md) |
 | persona | `docqet`, `id`, `name`, `description`, `role`, `title`, `image` | Anything more about who they are, such as what they know, their context, what they expect, and what they care about | [front-desk-clerk](../../examples/hotel-bookings/docqet/personas/front-desk-clerk.md) |
@@ -283,8 +283,6 @@ Each field is defined by the concept it's about:
 - **`follows`** lists the [rules](rule.md) and
   [constraints](constraint.md) a capability follows, and
   **`uses`** the [concepts](concept.md) a capability or rule uses.
-- **`depends-on`** lists the [capabilities](capability.md) a capability
-  needs the results of to deliver its own.
 - **`within`** on a component names the one bigger component it's part of,
   and **`is`** the [archetype](archetype.md) it is.
 - **`serves`** lists the capabilities a [component](component.md) serves:

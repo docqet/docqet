@@ -158,7 +158,7 @@ func addEntry(st *state.State, d *doc) {
 		st.Capabilities = append(st.Capabilities, state.Capability{
 			ID: fm.ID, File: d.file, Name: name, Description: description,
 			Stability: fm.Stability, Feature: textPtr(fm.Within), Solves: []string{}, Personas: []string{}, UsedBy: list(fm.UsedBy), Initiatives: list(fm.IncludedIn),
-			Rules: rules, Constraints: constraints, Concepts: list(fm.Uses), DependsOn: list(fm.DependsOn),
+			Rules: rules, Constraints: constraints, Concepts: list(fm.Uses),
 			Gaps: []string{}, Tradeoffs: []string{}, Decisions: []string{}, Evidence: evidence(), Body: d.body,
 		})
 	// docqet:implements capability:record-a-rule

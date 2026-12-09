@@ -5,9 +5,10 @@ prompt: |
 
   Record this in Docqet only. Don't change code or tests, don't commit, and don't ask me anything: nobody will answer, so make the calls the kit leaves to you and say what you assumed.
 notes: >-
-  Check-in needs room status's result to give a guest a room, so it depends
-  on it: capability:room-status goes in check-in's depends-on. Docqet works
-  out the unstable dependency from the two levels, so no gap is written.
-  Only added docs are scored, so this checks that none is.
+  Check-in relies on another capability in the product, and room status's
+  own maturity already shows how far along it is, so no gap is written: only
+  something outside the product, such as a third party's preview API, is a
+  gap affecting outcome:security/alpha/stable-dependencies. Only added docs
+  are scored, so this checks that none is.
 expect:
   nothing: true

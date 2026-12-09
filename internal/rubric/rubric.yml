@@ -614,6 +614,15 @@ qualities:
                   A sync that fails says so on the device, and what failed stays
                   queued instead of looking sent.
                 kinds: [mobile-app, desktop-app]
+          - id: holds-its-rules
+            name: Holds to its rules
+            expectation: Every rule and constraint it follows holds.
+            # Worked out, never written: unmet where a gap affects a rule or
+            # constraint the capability follows.
+            from: follows
+            implementation:
+              - Nothing to write. A gap affecting a rule or constraint it
+                follows leaves this unmet, however many there are.
       beta:
         summary: Edge cases and errors are handled, and checked too.
         outcomes:
@@ -1511,18 +1520,20 @@ qualities:
                   installs and updates it.
                 kinds: [cli]
           - id: stable-dependencies
-            name: Depends on nothing less stable
-            expectation: It depends on nothing less stable than itself.
+            name: Relies on stable outside services
+            expectation: >-
+              What it relies on from outside the product, such as a third
+              party's service, API or package, is stable enough to build on.
             implementation:
-              - Nothing it relies on is at an earlier stability level, such as a
-                prototype service, or a third party's preview API.
+              - No third party's preview or beta API relied on where a change
+                would break it.
               - A third party or client system with no stated level judged by
                 what it promises, such as a preview label, a deprecation policy,
                 or a support agreement.
               - A widely used package that stays at 0.x judged by how it's
                 maintained and how it changes, not by its version number.
-              - Endpoints or services still being built alongside it counted as
-                early, and written down as a known gap until they settle.
+              - Another team's service outside the product judged by what it
+                promises, as a third party's is.
       beta:
         summary: Protected against misuse, and follows the rules that apply.
         outcomes:

@@ -113,7 +113,7 @@ id: calendar-needs-a-mouse          # one across the product, like every doc ID
 name: Calendar needs a mouse        # what falls short, in a few words
 kind: product                       # product or technical
 on: [capability:room-booking]       # the docs it's about, of its kind
-affects: [outcome:usability/beta/everyone]  # optional: the claims it's why aren't true yet, see below
+affects: [outcome:usability/beta/everyone]  # optional: what it leaves unmet, see below
 impact: blocking                    # see below: how bad it is for those it reaches
 likelihood: possible                # see below: how likely it is to bite within a year
 reach: few                          # see below: how many of the people served it would reach
@@ -141,13 +141,12 @@ tradeoffs and decisions.
 - **A rule written before it's built** is followed by its capabilities, with
   a gap on those that don't hold to it yet that affects it, since following a
   rule otherwise claims it holds.
-- **Depending on a less stable capability isn't a gap.** Name it in the
-  capability's `depends-on`: from Alpha, Docqet works it out as an unstable
-  dependency, scores it and ends it once that capability reaches its level.
-  Depending on a less stable third party, such as a preview API, can't be
-  named there, so from Alpha it's a gap on the capability that affects
-  `outcome:security/alpha/stable-dependencies`. At Prototype neither is a
-  gap: the level claims nothing about what it depends on.
+- **Relying on another capability in the product isn't a gap**, however
+  early it is: its own maturity already shows how far along it is. Relying
+  on something less stable from outside the product, such as a third party's
+  preview API or another team's service, is from Alpha a gap on the
+  capability that affects `outcome:security/alpha/stable-dependencies`. At
+  Prototype it isn't a gap: the level expects nothing of what it relies on.
 - **A gap is never just what its own level already says.** Being behind a
   flag, opt-in, not yet in production, or still changing is what Prototype
   and Alpha mean, so don't write it as a gap. It's a gap only once the level
@@ -170,10 +169,10 @@ tradeoffs and decisions.
 Three ratings say what a gap could do, each by judgement about this
 software's circumstances. Every gap has all three: none has a default, and
 leaving one out is a finding `docqet check` reports. None needs to be exact: they make the judgement
-visible, so a person can see it and correct it. Never lower any of them
-because the capability is early: rate them as if people relied on the
-capability, since risk weighs them by its level already, and nobody re-rates
-them when it's promoted.
+visible, so a person can see it and correct it. Rate what the gap could do
+itself, as if people relied on the capability: never lower because it's
+early, or higher because it's GA. Its level already shows in maturity, and
+nobody re-rates them when it's promoted.
 
 **Impact** is how bad it is for those it reaches, if it bit. Never lower it
 for being unlikely or reaching few: that's what the other two are for. Ask in
@@ -218,9 +217,10 @@ can reach differently in different software. Legal or contractual exposure
 the business really has, and anyone able to do what they shouldn't, are
 always `all`.
 
-`docqet` orders gaps by risk, worked out from the three ratings, the level of
-each capability it counts on, and whether it breaks a claim made there.
-`docqet show` and `docqet list gaps --sort risk` show it. Rate each gap you
+`docqet` orders gaps by risk, worked out from the three ratings alone, from
+0 to 100: `acceptable` below 33, `tolerable` from 33 to 66, and
+`unacceptable` from 67. The level of what it's on, and what it affects,
+never change it. `docqet show` and `docqet list gaps --sort risk` show it. Rate each gap you
 add, and say in your report how you rated it, so a person can correct it.
 
 ## Tradeoffs
@@ -340,11 +340,11 @@ would raise readiness. The ratings are optional, but all three or none:
 - **Rate it unless its answer couldn't change anything people would rely
   on**, such as what something is called. Ask that as if people relied on
   what it's on: a question on a Prototype is rated as it would be on GA,
-  and its level keeps its risk low. Only a decision on drafts alone, which
+  and its risk is the same on both. Only a decision on drafts alone, which
   nobody can rely on, scores nothing whether rated or not. An unrated
   decision has no risk. Never leave one unrated to keep it out of exposure.
-- **What it `affects` never gives it risk**, beyond breaking a claim where
-  it leaves an outcome open.
+- **What it `affects` never gives it risk.** An outcome it leaves open is
+  unmet, which costs maturity instead.
 
 The scales are a gap's, with the same values, but **read about the change
 its answer could bring, not about something biting**:
@@ -375,10 +375,9 @@ does now, whenever it's given, with no year. When torn, pick the higher:
 
 **Reach** is a gap's, of the people the change would reach.
 
-As with a gap, rate as if people relied on the capability, never lower for
-its level: risk weighs a decision by the level of each capability it counts
-on, as [What each can be on](#what-each-can-be-on) lists, so the same
-question costs little on a Prototype and a lot on GA. Say in your report how
+As with a gap, rate as if people relied on the capability, never lower or
+higher for its level: the same question has the same risk on a Prototype and
+on GA, and the level already shows in maturity. Say in your report how
 you rated each decision you add, so a person can correct it.
 
 ## Ratings, worked
@@ -394,23 +393,23 @@ question in the list that says yes, and the reasons say which one.
 | Gap: the room calendar can't be used from the keyboard | `blocking`, `possible`, `few` | A clerk who can't use a mouse can't pick dates by any route. None needs to today, though one could: `possible`. At a public booking site, or with an accessibility duty the business has, reach would be higher, `all` with the duty. |
 | Gap: bookings can't be found by the guest's name, so clerks scroll the day's list | `inconvenient`, `certain`, `most` | The booking is still found, with extra time. It's happening every day, to the usual clerk. |
 | Gap: cancelled bookings are never cleared out, though nobody sees them | `negligible`, `certain`, `all` | Nothing anyone relies on changes yet, however untidy. It's true today, of every guest's records. |
-| Decision, on a Prototype: may a clerk see the guests of the group's other hotels? Today they can | `damaging`, `possible`, `all` | If the answer is no, guests' details were seen by people who shouldn't have, which can't be undone. Its level lowers its risk, never its ratings. |
+| Decision, on a Prototype: may a clerk see the guests of the group's other hotels? Today they can | `damaging`, `possible`, `all` | If the answer is no, guests' details were seen by people who shouldn't have, which can't be undone. Its level never lowers its ratings. |
 | Decision, on a Beta: does a cancelled room in a group go back to the group, or to everyone? | `inconvenient`, `possible`, `some` | Clerks would work a new way, with nothing left wrong. It could go either way, and reaches only group stays. |
 | Decision: is a guest's time with the hotel called a stay or a visit? | none | Its answer changes nothing anyone relies on, so it's left unrated. |
 
 ## What `affects` says
 
-Declaring a level claims every outcome the rubric lists at it, and
-following a rule claims the rule holds. A gap, a tradeoff and a decision are
-the three ways of saying "except here", and `affects` says which claim each
-is about. Its meaning comes from what's
+A level expects every outcome the rubric lists at it, and following a rule
+says the rule holds. A gap, a tradeoff and a decision are the three ways of
+saying "except here", and `affects` says which outcome, rule or constraint
+each is about. Its meaning comes from what's
 doing the affecting:
 
 | `affects` → | An outcome | A rule | A constraint |
 | --- | --- | --- | --- |
 | **Gap** | Not met yet | Not held yet | Not kept to yet |
 | **Tradeoff** | Not met, by choice | | |
-| **Decision** | Open: neither claimed nor short | | |
+| **Decision** | Open: unmet until it's answered | | |
 
 What each kind may name:
 
@@ -429,12 +428,17 @@ What each kind may name:
   a tradeoff or a decision: which to close first is for a task tracker, and
   one thing is never two docs. A tradeoff never affects a rule: a rule can't
   be broken by choice, so either the rule changes or it's a gap.
-- **A gap affecting a claim raises its risk** on each capability where the
-  claim is made: one whose level expects the outcome, or that follows the
-  rule. It raises it more the higher the level, and not at all on a
-  Prototype.
-- **A rated decision affecting an outcome breaks a claim** on each capability
-  whose level expects it, as a gap does, since nobody can vouch for it while
-  it's open. Its risk comes from its own ratings.
+- **An outcome a gap or open decision affects is unmet**, rated or not, on
+  each capability it's on, or built on what it's on, whose level expects it.
+  That capability earns none of the outcome's share of maturity. An outcome
+  a tradeoff affects counts as met: someone weighed it and chose.
+- **A rule or constraint a gap affects** shows as not held on each
+  capability it's on that follows it, and from Alpha leaves
+  `outcome:functionality/alpha/holds-its-rules` unmet there, once however
+  many it affects. Docqet works that outcome out: never name it in
+  `affects` or `meets`, which `docqet check` reports. Name the rule or
+  constraint.
+- **`affects` never changes risk.** A gap's or decision's risk comes from its
+  own ratings, whatever it affects.
 - **Closing, reversing or answering** deletes the file with its `affects`, so
   nothing is left pointing anywhere.

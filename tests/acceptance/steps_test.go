@@ -88,8 +88,8 @@ func (w *world) countOnly(capability string) error {
 		return fmt.Errorf("readiness counts %d capabilities, want 1", w.seen.Started)
 	case w.seen.Percent == nil || alone.Percent == nil || *w.seen.Percent != *alone.Percent:
 		return fmt.Errorf("readiness is %v, want %v, %q's alone", deref(w.seen.Percent), deref(alone.Percent), capability)
-	case *derive.CapabilitiesMaturity(w.of) != *derive.CapabilitiesMaturity(only):
-		return fmt.Errorf("maturity is %+v, want %+v, %q's alone", *derive.CapabilitiesMaturity(w.of), *derive.CapabilitiesMaturity(only), capability)
+	case *derive.CapabilitiesMaturity(w.product, w.of) != *derive.CapabilitiesMaturity(w.product, only):
+		return fmt.Errorf("maturity is %+v, want %+v, %q's alone", *derive.CapabilitiesMaturity(w.product, w.of), *derive.CapabilitiesMaturity(w.product, only), capability)
 	}
 	return nil
 }

@@ -380,7 +380,7 @@ outcome:reliability/ga/recovery        gap       gap:no-restore-drill (blocking,
 outcome:usability/ga/all-accessible    gap       gap:calendar-needs-a-mouse (blocking, certain, few)
 outcome:efficiency/ga/speed-targets    open      decision:calendar-speed: "Does the calendar need to open in under a second?"
 outcome:security/ga/traceable          met       mechanism:audit-log
-outcome:compatibility/ga/stable-interface  —     nothing affects it, so promoting claims it's met
+outcome:compatibility/ga/stable-interface  —     nothing affects it, so it counts as met once promoted
 ```
 
 Only `--for` reads the project, so only then does it take the

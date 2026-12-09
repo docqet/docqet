@@ -1,5 +1,5 @@
 {
-  "docqet": "0.13",
+  "docqet": "0.14",
   "project": {
     "id": "hotel-bookings",
     "name": "Hotel Bookings"
@@ -1504,6 +1504,7 @@
                 "name": "Idea can be judged",
                 "expectation": "Those judging the idea can try it, or watch it run, enough to tell whether it's worth doing and whether this is the way to do it.",
                 "until": null,
+                "from": null,
                 "implementation": [
                   {
                     "text": "The question it's meant to answer written down before it's built, and the answer once it's judged.",
@@ -1610,6 +1611,7 @@
                 "name": "Works end to end",
                 "expectation": "It works end to end on the real system.",
                 "until": null,
+                "from": null,
                 "implementation": [
                   {
                     "text": "Wired to real storage and services, with sample data where real data isn't needed.",
@@ -1633,6 +1635,7 @@
                 "name": "Used for real",
                 "expectation": "It's used for real.",
                 "until": null,
+                "from": null,
                 "implementation": [
                   {
                     "text": "A few people, teams, or systems using it for real work, or a job running on a real schedule.",
@@ -1675,6 +1678,7 @@
                 "name": "Use shapes what's next",
                 "expectation": "What's learned from using it shapes what comes next.",
                 "until": null,
+                "from": null,
                 "implementation": [
                   {
                     "text": "Notes on what worked and what didn't, feeding the next round of changes.",
@@ -1702,6 +1706,7 @@
                 "name": "Need and solution confirmed",
                 "expectation": "The need and the solution are confirmed, so what changes from here is refinement.",
                 "until": null,
+                "from": null,
                 "implementation": [
                   {
                     "text": "Feedback is about details, not direction.",
@@ -1723,6 +1728,7 @@
                 "name": "Success agreed",
                 "expectation": "What success looks like is agreed.",
                 "until": null,
+                "from": null,
                 "implementation": [
                   {
                     "text": "Success measures agreed with whoever asked for it, such as adoption, time saved, error rates, or jobs completed.",
@@ -1767,6 +1773,7 @@
                 "name": "Shown to deliver",
                 "expectation": "It's shown to deliver what it's for in real use.",
                 "until": null,
+                "from": null,
                 "implementation": [
                   {
                     "text": "When it's too early to show, such as for a yearly workflow, a known gap with the date it will be shown by.",
@@ -1864,6 +1871,7 @@
                 "name": "Main path without help",
                 "expectation": "Those trying it can use its main path without help from whoever built it.",
                 "until": null,
+                "from": null,
                 "implementation": [
                   {
                     "text": "A short note for those trying it, covering what it does, how to reach it, and what's missing.",
@@ -1943,6 +1951,7 @@
                 "name": "Learnable alone",
                 "expectation": "Its users can learn and use it on their own.",
                 "until": null,
+                "from": null,
                 "implementation": [
                   {
                     "text": "In-app help, or a guide to the main tasks.",
@@ -2015,6 +2024,7 @@
                 "name": "Clear results and next steps",
                 "expectation": "Its users can tell what happened after everything they do, and what to do next.",
                 "until": null,
+                "from": null,
                 "implementation": [
                   {
                     "text": "Loading, empty, and error states handled on purpose.",
@@ -2084,6 +2094,7 @@
                 "name": "Mistakes recoverable",
                 "expectation": "Its users can recover from mistakes.",
                 "until": null,
+                "from": null,
                 "implementation": [
                   {
                     "text": "Confirmation, undo, or a dry run before anything destructive.",
@@ -2116,6 +2127,7 @@
                 "name": "Works for everyone it's for",
                 "expectation": "It works for everyone it's meant for.",
                 "until": null,
+                "from": null,
                 "implementation": [
                   {
                     "text": "Keyboard access, labels, and contrast.",
@@ -2178,6 +2190,7 @@
                 "name": "All of it learnable alone",
                 "expectation": "Everything it does can be learned without asking anyone.",
                 "until": null,
+                "from": null,
                 "implementation": [
                   {
                     "text": "Complete docs, updated with each release.",
@@ -2243,6 +2256,7 @@
                 "name": "Consistent throughout",
                 "expectation": "It behaves consistently across its whole interface.",
                 "until": null,
+                "from": null,
                 "implementation": [
                   {
                     "text": "A shared design system, so screens look and behave the same way.",
@@ -2307,6 +2321,7 @@
                 "name": "All of it works for everyone",
                 "expectation": "All of it works for everyone it's meant for.",
                 "until": null,
+                "from": null,
                 "implementation": [
                   {
                     "text": "Meets WCAG 2.2 AA, or the standard the project has adopted.",
@@ -2411,6 +2426,7 @@
                 "name": "Main path known to work",
                 "expectation": "The main path is known to work after every change.",
                 "until": null,
+                "from": null,
                 "implementation": [
                   {
                     "text": "End-to-end tests of the main path's happy path, through the public interface, with real dependencies.",
@@ -2516,6 +2532,7 @@
                 "name": "Errors never silent",
                 "expectation": "Errors are visible, never silent.",
                 "until": null,
+                "from": null,
                 "implementation": [
                   {
                     "text": "Input validated where it enters.",
@@ -2562,6 +2579,21 @@
                   }
                 ],
                 "overengineering": []
+              },
+              {
+                "id": "outcome:functionality/alpha/holds-its-rules",
+                "level": "alpha",
+                "name": "Holds to its rules",
+                "expectation": "Every rule and constraint it follows holds.",
+                "until": null,
+                "from": "follows",
+                "implementation": [
+                  {
+                    "text": "Nothing to write. A gap affecting a rule or constraint it follows leaves this unmet, however many there are.",
+                    "kinds": []
+                  }
+                ],
+                "overengineering": []
               }
             ],
             "implementation": [],
@@ -2577,6 +2609,7 @@
                 "name": "Unusual input handled",
                 "expectation": "Unusual input and error paths are handled correctly.",
                 "until": null,
+                "from": null,
                 "implementation": [
                   {
                     "text": "Data validated before it's written.",
@@ -2655,6 +2688,7 @@
                 "name": "Unusual input stays handled",
                 "expectation": "How it handles unusual input and errors is known to keep working as it changes.",
                 "until": null,
+                "from": null,
                 "implementation": [
                   {
                     "text": "Unit tests for logic, edge cases, and failure paths.",
@@ -2737,6 +2771,7 @@
                 "name": "Critical workflows known to work",
                 "expectation": "Every critical workflow is known to work after every change.",
                 "until": null,
+                "from": null,
                 "implementation": [
                   {
                     "text": "The critical workflows agreed with the client, usually those whose failure would stop their work, lose data, or cost money.",
@@ -2789,6 +2824,7 @@
                 "name": "Fixed bugs stay fixed",
                 "expectation": "A fixed bug stays fixed.",
                 "until": null,
+                "from": null,
                 "implementation": [
                   {
                     "text": "A regression test with each bug fix.",
@@ -2942,6 +2978,7 @@
                 "name": "Data kept across changes",
                 "expectation": "Data that people or systems put in is kept across changes.",
                 "until": null,
+                "from": null,
                 "implementation": [
                   {
                     "text": "Versioned migrations run by the release, never by hand.",
@@ -3025,6 +3062,7 @@
                 "name": "Releases can be undone",
                 "expectation": "A bad release can be undone.",
                 "until": null,
+                "from": null,
                 "implementation": [
                   {
                     "text": "A rollback to the previous release.",
@@ -3123,6 +3161,7 @@
                 "name": "Fails clearly when dependencies do",
                 "expectation": "When something it depends on is slow or down, it fails clearly or degrades gracefully instead of hanging.",
                 "until": null,
+                "from": null,
                 "implementation": [
                   {
                     "text": "Timeouts on every call to a dependency, with retries only where they're safe.",
@@ -3212,6 +3251,7 @@
                 "name": "Holds up under overlap and retries",
                 "expectation": "It holds up under overlapping runs, partial failures, and retries.",
                 "until": null,
+                "from": null,
                 "implementation": [
                   {
                     "text": "Operations safe to repeat, such as with idempotency keys or upserts.",
@@ -3288,6 +3328,7 @@
                 "name": "Meets its availability target",
                 "expectation": "It meets its availability target.",
                 "until": null,
+                "from": null,
                 "implementation": [
                   {
                     "text": "An agreed availability target, such as 99.9%, that's measured.",
@@ -3358,6 +3399,7 @@
                 "name": "Recovery known to work",
                 "expectation": "Recovering from a bad release or a loss of data is known to work.",
                 "until": null,
+                "from": null,
                 "implementation": [
                   {
                     "text": "A rollback that's been practiced, including upgrading, downgrading, and upgrading again.",
@@ -3571,6 +3613,7 @@
                 "name": "Works at realistic volumes",
                 "expectation": "It works at realistic volumes.",
                 "until": null,
+                "from": null,
                 "implementation": [
                   {
                     "text": "Tried with realistic amounts of data and use.",
@@ -3639,6 +3682,7 @@
                 "name": "Bounded work",
                 "expectation": "The work it does is bounded.",
                 "until": null,
+                "from": null,
                 "implementation": [
                   {
                     "text": "No query or call for each item in a list, and indexes where queries need them.",
@@ -3699,6 +3743,7 @@
                 "name": "Meets speed targets at peak",
                 "expectation": "It meets agreed speed targets at peak load, with headroom.",
                 "until": null,
+                "from": null,
                 "implementation": [
                   {
                     "text": "Measured targets for response time, throughput, or how long a job takes.",
@@ -3776,6 +3821,7 @@
                 "name": "Cost known and acceptable",
                 "expectation": "What it costs to run is known and acceptable.",
                 "until": null,
+                "from": null,
                 "implementation": [
                   {
                     "text": "What it costs per unit of work is known.",
@@ -3824,6 +3870,7 @@
                 "name": "Limits known",
                 "expectation": "Its limits are known.",
                 "until": null,
+                "from": null,
                 "implementation": [
                   {
                     "text": "The rate limits and quotas of what it depends on fit peak use.",
@@ -3876,6 +3923,7 @@
                 "name": "Secrets kept out",
                 "expectation": "Secrets stay out of code, version control, and anything it ships.",
                 "until": null,
+                "from": null,
                 "implementation": [
                   {
                     "text": "Secrets in the environment, or a local file version control ignores, never in the code.",
@@ -3941,6 +3989,7 @@
                 "name": "Made-up data only",
                 "expectation": "It uses made-up data. Real data isn't copied into it, and isn't left open through it.",
                 "until": null,
+                "from": null,
                 "implementation": [
                   {
                     "text": "Sample data that's made up, not exported from production.",
@@ -4000,6 +4049,7 @@
                 "name": "Access controlled, tenants apart",
                 "expectation": "Only those allowed can reach real systems or data, and one tenant or account never sees or changes another's.",
                 "until": null,
+                "from": null,
                 "implementation": [
                   {
                     "text": "Every read and write scoped to the tenant or account making it.",
@@ -4184,6 +4234,7 @@
                 "name": "Untrusted input never runs",
                 "expectation": "Untrusted input can't run as code or commands.",
                 "until": null,
+                "from": null,
                 "implementation": [
                   {
                     "text": "Parameterized queries, escaped output, and no shell commands built from input.",
@@ -4283,12 +4334,13 @@
               {
                 "id": "outcome:security/alpha/stable-dependencies",
                 "level": "alpha",
-                "name": "Depends on nothing less stable",
-                "expectation": "It depends on nothing less stable than itself.",
+                "name": "Relies on stable outside services",
+                "expectation": "What it relies on from outside the product, such as a third party's service, API or package, is stable enough to build on.",
                 "until": null,
+                "from": null,
                 "implementation": [
                   {
-                    "text": "Nothing it relies on is at an earlier stability level, such as a prototype service, or a third party's preview API.",
+                    "text": "No third party's preview or beta API relied on where a change would break it.",
                     "kinds": []
                   },
                   {
@@ -4300,7 +4352,7 @@
                     "kinds": []
                   },
                   {
-                    "text": "Endpoints or services still being built alongside it counted as early, and written down as a known gap until they settle.",
+                    "text": "Another team's service outside the product judged by what it promises, as a third party's is.",
                     "kinds": []
                   }
                 ],
@@ -4320,6 +4372,7 @@
                 "name": "Protected against misuse",
                 "expectation": "It's protected against misuse at the level it's exposed.",
                 "until": null,
+                "from": null,
                 "implementation": [
                   {
                     "text": "Rate limits and input size limits.",
@@ -4457,6 +4510,7 @@
                 "name": "Legal and regulatory duties met",
                 "expectation": "The legal and regulatory duties that apply to it are known and met.",
                 "until": null,
+                "from": null,
                 "implementation": [
                   {
                     "text": "Privacy duties met, such as exporting or deleting someone's personal data on request, with a deletion at the source reaching the copies it made.",
@@ -4522,6 +4576,7 @@
                 "name": "Personal data only where needed",
                 "expectation": "Personal data is collected only where it's needed.",
                 "until": null,
+                "from": null,
                 "implementation": [
                   {
                     "text": "Only the fields the work needs, with nothing kept just in case.",
@@ -4580,6 +4635,7 @@
                 "name": "Dependencies maintained and licensed",
                 "expectation": "Its dependencies are maintained, and licensed for how it's used.",
                 "until": null,
+                "from": null,
                 "implementation": [
                   {
                     "text": "Licenses checked when a dependency is added, against how it's distributed, such as copyleft code in an app-store app.",
@@ -4639,6 +4695,7 @@
                 "name": "Sensitive handling known sound",
                 "expectation": "Its handling of credentials, payments, personal data, and permissions is known to be sound.",
                 "until": null,
+                "from": null,
                 "implementation": [
                   {
                     "text": "A security review of sign-in and permission checks.",
@@ -4728,6 +4785,7 @@
                 "name": "Least access",
                 "expectation": "Each part has only the access it needs.",
                 "until": null,
+                "from": null,
                 "implementation": [
                   {
                     "text": "Where a service offers no narrower token, a separate revocable token for each pipeline, with the missing scopes written down as a gap in that service.",
@@ -4784,6 +4842,7 @@
                 "name": "Sensitive actions traceable",
                 "expectation": "Sensitive actions can be traced to who did them.",
                 "until": null,
+                "from": null,
                 "implementation": [
                   {
                     "text": "The sensitive actions agreed, such as changing permissions, exporting data, or moving money.",
@@ -4867,6 +4926,7 @@
                 "name": "Reaches only those agreed",
                 "expectation": "It reaches only those who chose to try it, and from Alpha, the people the client has agreed it can reach.",
                 "until": "alpha",
+                "from": null,
                 "implementation": [
                   {
                     "text": "Behind a feature flag that's off by default.",
@@ -4997,6 +5057,7 @@
                 "name": "Marked with its level",
                 "expectation": "It's marked with its stability level wherever it's used.",
                 "until": "beta",
+                "from": null,
                 "implementation": [
                   {
                     "text": "The stability mark on what it adds.",
@@ -5056,6 +5117,7 @@
                 "name": "Removable without harm",
                 "expectation": "It can be removed without affecting anything people rely on.",
                 "until": "alpha",
+                "from": null,
                 "implementation": [
                   {
                     "text": "Kept to its own code, data, and settings, so taking it out touches nothing else.",
@@ -5149,6 +5211,7 @@
                 "name": "Follows common standards",
                 "expectation": "Its interfaces follow the common standards for what it does, so others can work with it without surprises.",
                 "until": null,
+                "from": null,
                 "implementation": [
                   {
                     "text": "Standard formats, such as UTF-8 text and RFC 3339 timestamps with a time zone.",
@@ -5226,6 +5289,7 @@
                 "name": "Testers told of breaking changes",
                 "expectation": "Those trying it are told about breaking changes, which can still be made freely.",
                 "until": "alpha",
+                "from": null,
                 "implementation": [
                   {
                     "text": "A message to those trying it, or a note in its changelog.",
@@ -5289,6 +5353,7 @@
                 "name": "Available to everyone it's for",
                 "expectation": "It's available to everyone it's meant for, without opting in, on the platforms and environments it supports.",
                 "until": null,
+                "from": null,
                 "implementation": [
                   {
                     "text": "The project's normal release pipeline, with no opting in.",
@@ -5370,6 +5435,7 @@
                 "name": "Dependents hear of changes",
                 "expectation": "Those depending on it hear about changes.",
                 "until": null,
+                "from": null,
                 "implementation": [
                   {
                     "text": "Release notes or a changelog.",
@@ -5401,6 +5467,7 @@
                 "name": "Breaking changes rare and announced",
                 "expectation": "Breaking changes are rare, and announced ahead of time where possible.",
                 "until": "beta",
+                "from": null,
                 "implementation": [
                   {
                     "text": "Versioning, so a breaking change is visible.",
@@ -5503,6 +5570,7 @@
                 "name": "Stable, versioned interface",
                 "expectation": "Its interface is stable: a breaking change comes as a new version, and the old one keeps working for a set time.",
                 "until": null,
+                "from": null,
                 "implementation": [
                   {
                     "text": "Semantic versioning, with deprecation warnings before removal.",
@@ -5651,6 +5719,7 @@
                 "name": "Works on every supported platform",
                 "expectation": "It's known to work on every platform it supports.",
                 "until": null,
+                "from": null,
                 "implementation": [
                   {
                     "text": "Upgrading from every supported version is tested.",
@@ -5782,6 +5851,7 @@
                 "name": "Errors can be seen",
                 "expectation": "When an error happens, someone looking can see what happened.",
                 "until": null,
+                "from": null,
                 "implementation": [
                   {
                     "text": "Error logs that include the operation, the IDs of what it was working on, and a request or run ID.",
@@ -5888,6 +5958,7 @@
                 "name": "Health visible",
                 "expectation": "Whoever runs it can tell it's healthy.",
                 "until": null,
+                "from": null,
                 "implementation": [
                   {
                     "text": "A health endpoint, with an uptime check.",
@@ -5992,6 +6063,7 @@
                 "name": "Errors reach whoever runs it",
                 "expectation": "Whoever runs it hears about errors, and failed or missed runs, without searching for them.",
                 "until": null,
+                "from": null,
                 "implementation": [
                   {
                     "text": "An error tracker that notifies people.",
@@ -6062,6 +6134,7 @@
                 "name": "Failures found before reported",
                 "expectation": "Whoever runs it finds out about failures that matter to its users before they're reported.",
                 "until": null,
+                "from": null,
                 "implementation": [
                   {
                     "text": "Automated alerts on error rate, latency, and availability against agreed targets.",
@@ -6202,6 +6275,7 @@
                 "name": "Known response to each failure",
                 "expectation": "Whoever runs it knows what to do about each failure.",
                 "until": null,
+                "from": null,
                 "implementation": [
                   {
                     "text": "Each alert links to a runbook.",
@@ -6323,6 +6397,7 @@
                 "name": "Built the project's way",
                 "expectation": "It's built the way the rest of the project is, so anyone who knows the project can follow it.",
                 "until": null,
+                "from": null,
                 "implementation": [
                   {
                     "text": "The language's linter, formatter, and type checker, run on every change.",
@@ -6422,6 +6497,7 @@
                 "name": "Clear structure and boundaries",
                 "expectation": "Its structure matches the shape it settled on, with clear boundaries, so what a change affects is easy to see.",
                 "until": null,
+                "from": null,
                 "implementation": [
                   {
                     "text": "Boundaries and dependencies that follow its shape, such as domain logic that doesn't depend on its transport or storage.",
@@ -6472,6 +6548,7 @@
                 "name": "Shortcuts removed or tracked",
                 "expectation": "Earlier shortcuts are removed or tracked.",
                 "until": null,
+                "from": null,
                 "implementation": [
                   {
                     "text": "Code that survived from the prototype or alpha refactored or replaced.",
@@ -6490,6 +6567,7 @@
                 "name": "Only needed complexity",
                 "expectation": "Every piece of complexity has a reason it needs now.",
                 "until": null,
+                "from": null,
                 "implementation": [
                   {
                     "text": "Real duplication combined once there's a second real use.",
@@ -6543,6 +6621,7 @@
                 "name": "Changeable without the author",
                 "expectation": "Another engineer can change it confidently without the author, and tell what a change will affect.",
                 "until": null,
+                "from": null,
                 "implementation": [
                   {
                     "text": "Names and structure that explain themselves, with comments only where the reason isn't obvious.",
@@ -6565,6 +6644,7 @@
                 "name": "No dead code or loose ends",
                 "expectation": "There's no dead code, untracked TODOs, or unexplained complexity.",
                 "until": null,
+                "from": null,
                 "implementation": [
                   {
                     "text": "Dead code, and flags left over from earlier levels, removed.",
@@ -6632,6 +6712,7 @@
                 "name": "Has an owner",
                 "expectation": "It has an owner who decides its direction.",
                 "until": null,
+                "from": null,
                 "implementation": [
                   {
                     "text": "A named person or team.",
@@ -6651,6 +6732,7 @@
                 "name": "Problems can be reported",
                 "expectation": "Problems can be reported, and aren't lost.",
                 "until": null,
+                "from": null,
                 "implementation": [
                   {
                     "text": "Bugs recorded in the team's tracker.",
@@ -6696,6 +6778,7 @@
                 "name": "Known problems fixed",
                 "expectation": "Known problems are fixed as they're found.",
                 "until": null,
+                "from": null,
                 "implementation": [
                   {
                     "text": "Bugs triaged regularly.",
@@ -6715,6 +6798,7 @@
                 "name": "Known problems visible",
                 "expectation": "Known problems are visible to those depending on it.",
                 "until": null,
+                "from": null,
                 "implementation": [
                   {
                     "text": "Known issues listed in the docs, the release notes, or its known gaps.",
@@ -6737,6 +6821,7 @@
                 "name": "Owned long term",
                 "expectation": "The owner is responsible for it long term.",
                 "until": null,
+                "from": null,
                 "implementation": [
                   {
                     "text": "On-call, or someone to reach outside working hours, if it's critical enough.",
@@ -6797,6 +6882,7 @@
                 "name": "Where to get help known",
                 "expectation": "Those depending on it know where to get help, and what response to expect.",
                 "until": null,
+                "from": null,
                 "implementation": [
                   {
                     "text": "A support channel, with expected response times.",
@@ -6858,6 +6944,7 @@
                 "name": "Operable without the author",
                 "expectation": "Someone other than the author can change and operate it.",
                 "until": null,
+                "from": null,
                 "implementation": [
                   {
                     "text": "More than one engineer able to work on it.",

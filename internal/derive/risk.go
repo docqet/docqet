@@ -1,6 +1,7 @@
 package derive
 
 import (
+	"cmp"
 	"math"
 	"slices"
 	"strings"
@@ -9,8 +10,9 @@ import (
 	"github.com/docqet/docqet/internal/state"
 )
 
-// ImpactSteps is each impact's step, from negligible up.
-var ImpactSteps = map[string]float64{"negligible": 1, "inconvenient": 2, "blocking": 3, "damaging": 4}
+// ImpactFactors is each impact's factor: negligible weighs next to nothing,
+// and each step up adds the same, to damaging's whole.
+var ImpactFactors = map[string]float64{"negligible": 0.1, "inconvenient": 0.4, "blocking": 0.7, "damaging": 1}
 
 // LikelihoodFactors is each likelihood's factor: each step down takes off a
 // quarter.
@@ -19,48 +21,30 @@ var LikelihoodFactors = map[string]float64{"certain": 1, "expected": 0.75, "poss
 // ReachFactors is each reach's factor, as likelihood's.
 var ReachFactors = map[string]float64{"all": 1, "most": 0.75, "some": 0.5, "few": 0.25}
 
-// ClaimFactors is how much more a gap weighs where it breaks a claim, by the
-// level that makes it: the more people are entitled to rely on a claim, the
-// more breaking it costs.
-var ClaimFactors = map[string]float64{"prototype": 1, "alpha": 1.125, "beta": 1.25, "ga": 1.5}
-
-// RiskWeights is how much people are entitled to rely on each level, and how
-// exposed they are to its gaps. A draft weighs nothing.
-var RiskWeights = map[string]float64{"prototype": 2, "alpha": 3, "beta": 4, "ga": 6}
-
-// The raw scores that are 0 and 100 on the scale: a certain negligible gap
-// reaching all on a Prototype, and a certain damaging gap reaching all and
-// breaking a claim on GA.
-var (
-	rawMin = ImpactSteps["negligible"] * RiskWeights["prototype"]
-	rawMax = ImpactSteps["damaging"] * RiskWeights["ga"] * ClaimFactors["ga"]
-)
-
-// Scale puts a raw score on 0 to 100 by a log scale, so each step adds a
-// steady amount, rounded and never below 0.
-func Scale(raw float64) int {
-	return int(math.Round(scaled(raw)))
+// severity is what a gap's or rated decision's ratings multiply to, on 0 to
+// 100, unrounded: 100 is damaging, certain and reaching all. It's kept to a
+// millionth, so a product that's exactly halfway, such as blocking and
+// expected's 52.5, rounds up as written rather than down from 52.4999….
+// docqet:implements rule:risk-is-its-ratings
+func severity(impact, likelihood, reach string) float64 {
+	return math.Round(ImpactFactors[impact]*LikelihoodFactors[likelihood]*ReachFactors[reach]*1e8) / 1e6
 }
 
-// scaled puts a raw score on 0 to 100 as Scale does, unrounded.
-func scaled(raw float64) float64 {
-	if raw <= 0 {
-		return 0
-	}
-	return max(0, math.Log(raw/rawMin)/math.Log(rawMax/rawMin)*100)
-}
-
-// AtStake turns a score on risk's scale, such as an exposure, back into the
-// share of the most there is at stake that it puts at stake, 0 to 1: its raw
-// score, from the least to the most there is, so the log scale is undone. 0
-// is nothing at stake and 100 everything: acceptable takes off up to about
-// 9%, tolerable up to about 35%, and unacceptable the rest.
+// AtStake turns a score on risk's scale, such as a risk or an exposure,
+// into the share of what's relied on that it puts at stake, 0 to 1: its
+// square, so a small risk puts very little at stake and a large one a lot.
+// A risk of 50 puts a quarter at stake.
+// docqet:implements rule:at-stake-is-risk-squared
 func AtStake(score float64) float64 {
-	if score <= 0 {
-		return 0
-	}
-	raw := rawMin * math.Pow(rawMax/rawMin, min(score, 100)/100)
-	return (raw - rawMin) / (rawMax - rawMin)
+	s := min(max(score, 0), 100) / 100
+	return s * s
+}
+
+// scoreOf turns a share at stake back into a score on risk's scale, 0 to
+// 100, unrounded: AtStake's inverse.
+// docqet:implements rule:at-stake-is-risk-squared
+func scoreOf(atStake float64) float64 {
+	return math.Sqrt(min(max(atStake, 0), 1)) * 100
 }
 
 // Verdict is whether leaving a gap open is acceptable, by the third of the
@@ -81,6 +65,7 @@ var Verdicts = []Verdict{Unacceptable, Tolerable, Acceptable}
 var VerdictFrom = map[Verdict]int{Unacceptable: 67, Tolerable: 33, Acceptable: 0}
 
 // VerdictOf returns the verdict for a score.
+// docqet:implements rule:risk-is-its-ratings
 func VerdictOf(score int) Verdict {
 	switch {
 	case score >= VerdictFrom[Unacceptable]:
@@ -91,102 +76,40 @@ func VerdictOf(score int) Verdict {
 	return Acceptable
 }
 
-// RiskOn is how a gap scores on one capability: each part's factor, whether
-// it breaks a claim there and that claim's factor, 1 where it breaks none,
-// what they multiply to, and that on the scale.
-type RiskOn struct {
-	Capability  *combine.Capability
-	Impact      float64
-	Likelihood  float64
-	Reach       float64
-	Weight      float64
-	Claim       bool
-	ClaimFactor float64
-	Raw         float64
-	Score       int
-}
-
-// Spread is how many capabilities a gap has one score on.
-type Spread struct {
-	Score        int
-	Capabilities int
-}
-
-// Risk is what's at stake in leaving a gap, or a rated decision, open. Score
-// is its highest score on the capabilities it shows on, 0 on none.
+// Risk is what's at stake in leaving a gap, or a rated decision, open: what
+// it could do, from its impact, likelihood and reach alone, each's factor,
+// and what they multiply to, on 0 to 100 with its verdict. It's the same
+// wherever it shows: no capability's level changes it. On is every
+// capability it counts on, and Started how many of them are started, since
+// only those count toward exposure.
 type Risk struct {
 	Impact     string
 	Likelihood string
 	Reach      string
+	Factors    Factors
 	Score      int
 	Verdict    Verdict
-	// Claim is whether it breaks a claim on any capability it shows on.
-	Claim bool
-	// On is each capability it shows on, highest score first, then most
-	// stable.
-	On           []RiskOn
-	Capabilities int
-	// Spread is how many capabilities have each score, highest first.
-	Spread []Spread
+	On         []*combine.Capability
+	Started    int
 }
 
-// rated is what risk is worked out from: a gap's ratings and what it
-// affects, or a rated decision's. The numbers are the same for both; a
-// decision's are read about what its answer could change.
-type rated struct {
-	impact, likelihood, reach string
-	affects                   []string
+// Factors is each rating's factor, and what they multiply to, unrounded.
+type Factors struct {
+	Impact, Likelihood, Reach, Score float64
 }
 
-func gapRated(g *combine.Gap) rated {
-	return rated{impact: g.Impact, likelihood: g.Likelihood, reach: g.Reach, affects: g.Affects}
-}
-
-// scoreOn returns how a gap scores on one capability.
-func scoreOn(p *combine.Product, g *combine.Gap, c *combine.Capability) RiskOn {
-	return scoreRatedOn(p, gapRated(g), c)
-}
-
-// scoreRatedOn returns how a gap or rated decision scores on one
-// capability: its impact's step times its likelihood times its reach, times
-// the capability's level's weight in risk, times that level's claim factor
-// where it breaks a claim the capability makes, affecting a rule it follows
-// or an outcome its level expects. A draft weighs nothing, and scores 0.
-func scoreRatedOn(p *combine.Product, r rated, c *combine.Capability) RiskOn {
-	on := RiskOn{
-		Capability:  c,
-		Impact:      ImpactSteps[r.impact],
-		Likelihood:  LikelihoodFactors[r.likelihood],
-		Reach:       ReachFactors[r.reach],
-		Weight:      RiskWeights[c.Stability],
-		ClaimFactor: 1,
-	}
-	if on.Weight > 0 && breaksClaim(p, r.affects, c) {
-		on.Claim = true
-		on.ClaimFactor = ClaimFactors[c.Stability]
-	}
-	on.Raw = on.Impact * on.Likelihood * on.Reach * on.Weight * on.ClaimFactor
-	on.Score = Scale(on.Raw)
-	return on
-}
-
-// breaksClaim reports whether what a gap or decision affects names a rule or
-// constraint a capability follows, or an outcome its level expects.
-func breaksClaim(p *combine.Product, affects []string, c *combine.Capability) bool {
-	for _, ref := range affects {
-		if rule, ok := strings.CutPrefix(ref, "rule:"); ok && slices.Contains(c.Rules, rule) {
-			return true
-		}
-		if cn, ok := strings.CutPrefix(ref, "constraint:"); ok && slices.Contains(c.Constraints, cn) {
-			return true
-		}
-		if strings.HasPrefix(ref, "outcome:") {
-			if o, _ := ExpectedOutcome(p.Rubric, ref); o != nil && AppliesAt(*o, c.Stability) {
-				return true
-			}
+// riskOf returns the risk of some ratings, counted on some capabilities.
+func riskOf(impact, likelihood, reach string, on []*combine.Capability) Risk {
+	f := Factors{Impact: ImpactFactors[impact], Likelihood: LikelihoodFactors[likelihood], Reach: ReachFactors[reach]}
+	f.Score = severity(impact, likelihood, reach)
+	r := Risk{Impact: impact, Likelihood: likelihood, Reach: reach, Factors: f, Score: int(math.Round(f.Score)), On: on}
+	r.Verdict = VerdictOf(r.Score)
+	for _, c := range on {
+		if started(c.Stability) {
+			r.Started++
 		}
 	}
-	return false
+	return r
 }
 
 // Covers returns the capabilities the docs a gap, tradeoff or decision is
@@ -237,57 +160,21 @@ func Covers(p *combine.Product, on []string) []*combine.Capability {
 	return CapabilitiesByID(p, ids)
 }
 
-// RiskOf returns a gap's risk, scored on each capability the docs it's on
+// RiskOf returns a gap's risk, counted on each capability the docs it's on
 // cover. A tradeoff has none: it's chosen.
 // docqet:implements capability:score-risk
 func RiskOf(p *combine.Product, g *combine.Gap) Risk {
-	var on []RiskOn
-	for _, c := range Covers(p, g.On) {
-		on = append(on, scoreOn(p, g, c))
-	}
-	return riskFrom(gapRated(g), on)
+	return riskOf(g.Impact, g.Likelihood, g.Reach, Covers(p, g.On))
 }
 
-// riskFrom returns a risk from how it scores on each capability it shows
-// on: its highest score, with its verdict and spread.
-func riskFrom(rt rated, on []RiskOn) Risk {
-	slices.SortStableFunc(on, func(a, b RiskOn) int {
-		if a.Score != b.Score {
-			return b.Score - a.Score
-		}
-		return int(b.Weight - a.Weight)
-	})
-	r := Risk{
-		Impact:       rt.impact,
-		Likelihood:   rt.likelihood,
-		Reach:        rt.reach,
-		On:           on,
-		Capabilities: len(on),
-	}
-	for _, o := range on {
-		r.Claim = r.Claim || o.Claim
-	}
-	if len(on) > 0 {
-		r.Score = on[0].Score
-	}
-	r.Verdict = VerdictOf(r.Score)
-	for _, o := range on {
-		if n := len(r.Spread); n > 0 && r.Spread[n-1].Score == o.Score {
-			r.Spread[n-1].Capabilities++
-		} else {
-			r.Spread = append(r.Spread, Spread{Score: o.Score, Capabilities: 1})
-		}
-	}
-	return r
-}
-
-// Scored is one gap among several, with its risk, and where it scores
-// highest among the capabilities they're scored on, nil with none, where it
-// scores 0.
+// Scored is one gap among several, with its risk, whether it Shows on any
+// of the capabilities they're looked at for, and its Score there: its
+// risk's score where it shows on a started one of them, and 0 where it
+// doesn't, since a draft claims nothing.
 type Scored struct {
 	Gap     *combine.Gap
 	Risk    Risk
-	On      *RiskOn
+	Shows   bool
 	Score   int
 	Verdict Verdict
 }
@@ -303,8 +190,10 @@ type Across struct {
 	Counts  map[Verdict]int
 }
 
-// RiskAcross returns what's at stake across some gaps: each one's highest
-// score on the capabilities within, or its risk anywhere when within is nil.
+// RiskAcross returns what's at stake across some gaps: each one's risk where
+// it shows on a started capability within, or wherever it shows on a
+// started one when within is nil. A gap showing only on drafts there scores
+// 0, since a draft claims nothing.
 func RiskAcross(p *combine.Product, gaps []*combine.Gap, within []*combine.Capability) Across {
 	var ids map[string]bool
 	if within != nil {
@@ -316,18 +205,10 @@ func RiskAcross(p *combine.Product, gaps []*combine.Gap, within []*combine.Capab
 	items := make([]Scored, 0, len(gaps))
 	for _, g := range gaps {
 		s := Scored{Gap: g, Risk: RiskOf(p, g)}
-		for i := range s.Risk.On {
-			if ids == nil || ids[s.Risk.On[i].Capability.ID] {
-				s.On = &s.Risk.On[i]
-				break
-			}
-		}
-		s.Score = s.Risk.Score
-		if ids != nil {
-			s.Score = 0
-			if s.On != nil {
-				s.Score = s.On.Score
-			}
+		in := func(c *combine.Capability) bool { return ids == nil || ids[c.ID] }
+		s.Shows = slices.ContainsFunc(s.Risk.On, in)
+		if slices.ContainsFunc(s.Risk.On, func(c *combine.Capability) bool { return in(c) && started(c.Stability) }) {
+			s.Score = s.Risk.Score
 		}
 		s.Verdict = VerdictOf(s.Score)
 		items = append(items, s)
@@ -347,23 +228,13 @@ func RiskAcross(p *combine.Product, gaps []*combine.Gap, within []*combine.Capab
 	return a
 }
 
-// byRisk orders risks riskiest first: by score, then by spread, comparing
-// each capability's score in turn, highest first. It's for
-// slices.SortStableFunc.
+// byRisk orders risks riskiest first: by score, then by how many started
+// capabilities it counts on, most first. It's for slices.SortStableFunc.
 func byRisk(a, b Risk) int {
-	for i := range max(len(a.On), len(b.On)) {
-		if d := scoreAt(b.On, i) - scoreAt(a.On, i); d != 0 {
-			return d
-		}
+	if d := cmp.Compare(b.Factors.Score, a.Factors.Score); d != 0 {
+		return d
 	}
-	return 0
-}
-
-func scoreAt(on []RiskOn, i int) int {
-	if i < len(on) {
-		return on[i].Score
-	}
-	return -1
+	return b.Started - a.Started
 }
 
 // InRiskOrder returns items in order of their risk, riskiest first, keeping

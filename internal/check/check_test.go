@@ -98,43 +98,6 @@ func TestShortDescriptionsAndQuestions(t *testing.T) {
 	}
 }
 
-// docqet:verifies capability:record-a-capability
-func TestDependsOn(t *testing.T) {
-	tests := []struct {
-		name      string
-		dependsOn []string
-		want      []string // what each invalid-frontmatter or broken-link finding's message holds
-	}{
-		{name: "none"},
-		{name: "another capability", dependsOn: []string{"capability:room-booking"}},
-		{name: "itself", dependsOn: []string{"capability:check-in"}, want: []string{"lists the capability itself"}},
-		{name: "a capability that isn't there", dependsOn: []string{"capability:room-service"}, want: []string{"capability:room-service"}},
-		{name: "something other than a capability", dependsOn: []string{"feature:front-desk"}, want: []string{"feature:front-desk"}},
-	}
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			st := &state.State{Capabilities: []state.Capability{
-				{ID: "check-in", File: "check-in.md", Name: "Check a guest in", Description: "Clerks check guests in.", Stability: "beta", DependsOn: tt.dependsOn},
-				{ID: "room-booking", File: "room-booking.md", Name: "Book a room", Description: "Clerks book rooms.", Stability: "beta"},
-			}}
-			var got []string
-			for _, f := range Check(st) {
-				if f.Subject == "capability:check-in" && f.Type != state.SolvesNoProblem {
-					got = append(got, f.Message)
-				}
-			}
-			if len(got) != len(tt.want) {
-				t.Fatalf("findings = %q, want %d holding %q", got, len(tt.want), tt.want)
-			}
-			for i, w := range tt.want {
-				if !strings.Contains(got[i], w) {
-					t.Errorf("finding %d = %q, want it to hold %q", i, got[i], w)
-				}
-			}
-		})
-	}
-}
-
 // docqet:verifies capability:record-a-decision
 func TestDecisionAffects(t *testing.T) {
 	tests := []struct {
@@ -172,6 +135,50 @@ func TestDecisionAffects(t *testing.T) {
 			var got []string
 			for _, f := range Check(st) {
 				if f.Subject == "decision:undoing-a-schema-change" && strings.Contains(f.Message, "affect") {
+					got = append(got, f.Message)
+				}
+			}
+			if len(got) != len(tt.want) {
+				t.Fatalf("findings = %q, want %d holding %q", got, len(tt.want), tt.want)
+			}
+			for i, w := range tt.want {
+				if !strings.Contains(got[i], w) {
+					t.Errorf("finding %d = %q, want it to hold %q", i, got[i], w)
+				}
+			}
+		})
+	}
+}
+
+// docqet:verifies capability:check-for-findings
+func TestWorkedOutOutcomeNeverNamed(t *testing.T) {
+	follows := state.FromFollows
+	rubric := state.Rubric{Qualities: []state.Quality{{ID: "functionality", Levels: []state.Level{{Level: "alpha", Outcomes: []state.Outcome{
+		{ID: "outcome:functionality/alpha/main-path", Level: "alpha"},
+		{ID: "outcome:functionality/alpha/holds-its-rules", Level: "alpha", From: &follows},
+	}}}}}}
+	tests := []struct {
+		name    string
+		affects []string
+		want    []string
+	}{
+		{name: "an outcome written down", affects: []string{"outcome:functionality/alpha/main-path"}},
+		{name: "the outcome worked out from the rules", affects: []string{"outcome:functionality/alpha/holds-its-rules"},
+			want: []string{"worked out from the rules and constraints a capability follows"}},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			st := &state.State{
+				Rubric:       rubric,
+				Capabilities: []state.Capability{{ID: "check-in", File: "check-in.md", Name: "Check in", Description: "A guest checks in.", Stability: "alpha"}},
+				Gaps: []state.Gap{{
+					ID: "short", File: "gap.md", Name: "Short", Description: "Falls short.", Kind: state.KindProduct,
+					On: []string{"capability:check-in"}, Affects: tt.affects, Impact: "blocking", Likelihood: "possible", Reach: "all",
+				}},
+			}
+			var got []string
+			for _, f := range Check(st) {
+				if f.Subject == "gap:short" && strings.Contains(f.Message, "affects") {
 					got = append(got, f.Message)
 				}
 			}

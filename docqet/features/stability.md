@@ -13,6 +13,7 @@ solves:
 
 A capability's [stability level](../concepts/stability-level.md) is declared
 by a person. [The rubric](../capabilities/view-the-rubric.md) says what that
-level expects, and [what its level claims](../capabilities/view-level-claims.md)
-says whether the capability lives up to it. Those claims feed
-[readiness](readiness.md): a gap that breaks one adds to its risk.
+level expects, and [seeing what its level expects](../capabilities/view-level-claims.md)
+says whether the capability lives up to it. What it meets feeds
+[readiness](readiness.md): an outcome a gap or open decision leaves unmet
+earns the capability none of its maturity.

@@ -31,5 +31,5 @@ of, it peeks there too.
 
 They can find a capability by name, to see where it stands on every
 outcome and which levels its own includes, so where it falls short shows
-against the whole rubric. [What its level claims](view-level-claims.md)
+against the whole rubric. [What its level expects](view-level-claims.md)
 leads here with that capability chosen.

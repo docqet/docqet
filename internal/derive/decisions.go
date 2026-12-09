@@ -56,13 +56,8 @@ func DecisionsOn(p *combine.Product, c *combine.Capability) []*combine.Decision 
 	return DecisionsByID(p, ids)
 }
 
-// decisionRated is a rated decision's ratings, as a gap's are.
-func decisionRated(d *combine.Decision) rated {
-	return rated{impact: *d.Impact, likelihood: *d.Likelihood, reach: *d.Reach, affects: d.Affects}
-}
-
 // DecisionRiskOf returns what's at stake in an open decision's answer
-// changing what people rely on now, scored on each capability the docs it's
+// changing what people rely on now, counted on each capability the docs it's
 // on cover, as a gap's risk is: the same scale, read about the change. It's
 // nil for a decision that isn't rated, which has no risk.
 // docqet:implements capability:score-risk
@@ -70,18 +65,14 @@ func DecisionRiskOf(p *combine.Product, d *combine.Decision) *Risk {
 	if !d.Rated() {
 		return nil
 	}
-	r := decisionRated(d)
-	var on []RiskOn
-	for _, c := range Covers(p, d.On) {
-		on = append(on, scoreRatedOn(p, r, c))
-	}
-	risk := riskFrom(r, on)
+	risk := riskOf(*d.Impact, *d.Likelihood, *d.Reach, Covers(p, d.On))
 	return &risk
 }
 
 // DecisionSpread is how the open decisions on some capabilities spread
 // across the verdicts: how many rated ones fall in each, each at its
-// highest score on those capabilities, as a gap's is in Across, and how
+// score where it shows on a started one of those capabilities, as a gap's
+// is in Across, and how
 // many aren't rated, which have no risk.
 type DecisionSpread struct {
 	Counts  map[Verdict]int
@@ -113,11 +104,8 @@ func DecisionSpreadOn(p *combine.Product, capabilities []*combine.Capability) De
 				continue
 			}
 			score := 0
-			for _, o := range risk.On {
-				if within[o.Capability.ID] {
-					score = o.Score
-					break
-				}
+			if slices.ContainsFunc(risk.On, func(c *combine.Capability) bool { return within[c.ID] && started(c.Stability) }) {
+				score = risk.Score
 			}
 			s.Counts[VerdictOf(score)]++
 		}

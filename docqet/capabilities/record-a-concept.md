@@ -10,7 +10,6 @@ within: feature:concepts
 used-by: [persona:engineer, persona:product-engineer, persona:product-owner]
 included-in: [initiative:mvp]
 uses: [concept:concept]
-depends-on: [capability:index-a-project]
 ---
 
 What a concept doc holds, and every rule about it, is the

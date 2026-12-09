@@ -5,7 +5,8 @@ name: A whole's exposure is an average, not its worst
 kind: product
 on: [capability:roll-up-exposure]
 description: >-
-  Several capabilities' exposure is their average, GA counting most, with
+  Several capabilities' exposure is the average of their shares at stake, GA
+  counting most, with
   its verdict from that average alone, not held at the verdict of the worst
   capability or gap among them.
 benefit: >-

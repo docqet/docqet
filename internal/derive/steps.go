@@ -25,8 +25,10 @@ const (
 	AnswerSeveral  StepKind = "answer-several"
 )
 
-// Promotes reports whether a step raises maturity by promoting, rather
-// than lowering exposure.
+// Promotes reports whether a step promotes, rather than closing or
+// answering. Promoting only raises maturity; closing or answering can lower
+// exposure, raise maturity where what it closes leaves an expected outcome
+// short, or both.
 func (k StepKind) Promotes() bool {
 	return k == Promote || k == PromoteFeature || k == PromoteArea
 }
@@ -64,27 +66,30 @@ type Step struct {
 }
 
 // figures are some capabilities' maturity, exposure and readiness,
-// unrounded: maturity and readiness percentages, exposure a score, 0 to
-// 100, and atStake the share it puts at stake, 0 to 1.
+// unrounded: maturity, what they earn of their levels, declared, what
+// they'd earn with every outcome met, and readiness, percentages; exposure
+// a score on risk's scale, 0 to 100; and atStake the share it puts at
+// stake, 0 to 1.
 type figures struct {
-	maturity, exposure, atStake, readiness float64
+	maturity, declared, exposure, atStake, readiness float64
 }
 
 // figuresOf returns the figures of some started capabilities' parts, or
-// false with none started.
+// false with none started. Each counts with its level's weight.
+// docqet:implements rule:readiness-is-maturity-less-at-stake rule:roll-ups-weigh-by-level
 func figuresOf(parts []capabilityShare) (figures, bool) {
-	score, matWeights, exposed, weights := 0.0, 0.0, 0.0, 0.0
+	score, declared, exposed, weights := 0.0, 0.0, 0.0, 0.0
 	for _, c := range parts {
-		score += c.score * c.matWeight
-		matWeights += c.matWeight
-		exposed += c.weight * c.exposure()
+		score += c.score() * c.weight
+		declared += c.declared() * c.weight
+		exposed += c.exposure() * c.weight
 		weights += c.weight
 	}
-	if matWeights == 0 || weights == 0 {
+	if weights == 0 {
 		return figures{}, false
 	}
-	f := figures{maturity: score / matWeights, exposure: exposed / weights * 100}
-	f.atStake = AtStake(f.exposure)
+	f := figures{maturity: score / weights, declared: declared / weights, atStake: exposed / weights}
+	f.exposure = scoreOf(f.atStake)
 	f.readiness = f.maturity * (1 - f.atStake)
 	return f, true
 }
@@ -112,32 +117,16 @@ func improve(i Step, base figures, changed []capabilityShare) (Step, bool) {
 }
 
 // promoted returns parts with each of some capabilities, by where they are
-// in parts, at its next level, and the capabilities among them that
-// depend on one of those worked out again, since a promotion can lower
-// what's at stake in depending on it. It returns, too, those that could be
-// promoted, as indexes into parts: none at GA.
+// in parts, at its next level, and those that could be promoted, as indexes
+// into parts: none at GA.
 func promoted(p *combine.Product, parts []capabilityShare, these []int) ([]capabilityShare, []int) {
-	levels := map[string]string{}
+	changed := slices.Clone(parts)
 	var up []int
 	for _, n := range these {
 		if next := NextLevel(parts[n].capability.Stability); next != "" {
-			levels[parts[n].capability.ID] = next
+			changed[n], _ = shareAt(p, parts[n].capability, next)
 			up = append(up, n)
 		}
-	}
-	changed := slices.Clone(parts)
-	if len(up) == 0 {
-		return changed, nil
-	}
-	for n, part := range parts {
-		_, promotes := levels[part.capability.ID]
-		if !promotes && !slices.ContainsFunc(part.open, func(e exposedTo) bool {
-			_, ok := levels[e.dependencyOn()]
-			return ok
-		}) {
-			continue
-		}
-		changed[n], _ = shareAt(p, part.capability, levels)
 	}
 	return changed, up
 }
@@ -159,17 +148,19 @@ func promoteSeveral(p *combine.Product, parts []capabilityShare, base figures, i
 // stepsOf returns what would raise the readiness of some started
 // capabilities, whose figures are base, one thing at a time, most first:
 //
-//   - promoting each one below GA to its next level, which raises maturity,
-//     can raise exposure where a gap or decision breaks a claim the new
-//     level makes or what it depends on is now less stable than it, and
-//     can lower the exposure of those among them that depend on it;
-//   - closing each gap, or answering each rated decision, open on any of
-//     them, which takes what it adds off their exposure. One open on several
+//   - promoting each one below GA to its next level, which raises maturity
+//     by the outcomes the new level expects that nothing open leaves short,
+//     and never changes exposure, since a capability's level isn't part of
+//     its risk;
+//   - closing each gap, or answering each decision, open on any of them,
+//     which takes what it adds off their exposure, and raises their
+//     maturity where it left an expected outcome short. One open on several
 //     is one step.
 //
-// Only what would raise readiness is listed: a gap or decision scored 0
-// everywhere raises nothing, nor does a lesser one where the riskiest is at
-// the top of its band, and an unrated decision never does.
+// Only what would raise readiness is listed: a gap or rated decision that
+// leaves no outcome short raises nothing where a riskier one leads its band
+// at the top, and an unrated decision raises it only where it leaves an
+// expected outcome open.
 // Promoting, closing or answering several at once is worked out with the
 // parts, in rolledUp.
 // docqet:implements capability:find-the-next-step
@@ -189,28 +180,34 @@ func stepsOf(p *combine.Product, parts []capabilityShare, base figures) []Step {
 		add(Step{Kind: Promote, Capability: part.capability, To: changed[n].capability.Stability, Capabilities: []*combine.Capability{part.capability}}, changed)
 	}
 
-	// Each gap or decision open somewhere, in the order first met, with
-	// where it is. An unstable dependency isn't closed or answered: it goes
-	// once what it's on is promoted.
+	// Each gap or decision open somewhere, exposing a capability or leaving
+	// one of its outcomes short, in the order first met, with where it is.
 	var keys []string
 	on := map[string][]int{}
+	of := map[string]exposedTo{}
+	note := func(n int, e exposedTo) {
+		if _, ok := of[e.key]; !ok {
+			keys = append(keys, e.key)
+			of[e.key] = e
+		}
+		if !slices.Contains(on[e.key], n) {
+			on[e.key] = append(on[e.key], n)
+		}
+	}
 	for n, part := range parts {
 		for _, e := range part.open {
-			if e.dependency != nil {
-				continue
+			note(n, e)
+		}
+		for _, s := range part.short {
+			for _, e := range s.by {
+				note(n, e)
 			}
-			if _, ok := on[e.key]; !ok {
-				keys = append(keys, e.key)
-			}
-			on[e.key] = append(on[e.key], n)
 		}
 	}
 	for _, key := range keys {
 		changed := slices.Clone(parts)
-		i := Step{}
+		i := Step{Gap: of[key].gap, Decision: of[key].decision}
 		for _, n := range on[key] {
-			e := parts[n].open[slices.IndexFunc(parts[n].open, func(e exposedTo) bool { return e.key == key })]
-			i.Gap, i.Decision = e.gap, e.decision
 			i.Capabilities = append(i.Capabilities, parts[n].capability)
 			changed[n] = changed[n].without(key)
 		}

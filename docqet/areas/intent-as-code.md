@@ -226,8 +226,8 @@ flowchart TB
 
   annotation -.-> evidence
   gap -. "impact, likelihood, reach" .-> risk
-  level -. "weight and claim factor" .-> risk
   level -. "of capabilities" .-> maturity
+  gap & decision -. "outcomes left unmet" .-> maturity
   risk -. "led by the riskiest on each capability" .-> exposure
   level -. "weight" .-> exposure
   maturity -. "less exposure" .-> readiness
@@ -483,9 +483,7 @@ In the order to read them.
 - [Tradeoff](../concepts/tradeoff.md): something we chose, knowing its benefit
   and drawback.
 - [Risk](../concepts/risk.md): what's at stake in a gap, scored
-  from its impact, likelihood and reach, the level of each capability it's
-  on, and whether it breaks a claim made there, and its spread, how that
-  spreads across them.
+  from its impact, likelihood and reach alone.
 - [Exposure](../concepts/exposure.md): what the gaps open on some
   capabilities put at stake together: to risk what maturity is to stability.
 

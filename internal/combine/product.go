@@ -146,13 +146,9 @@ type Capability struct {
 	Rules       []string // the rules it follows
 	Constraints []string // the constraints it follows
 	Concepts    []string
-	// DependsOn is the capabilities, by ID, whose results it needs to
-	// deliver its own, and DependedOnBy those that name it so.
-	DependsOn    []string
-	DependedOnBy []string
-	Gaps         []string
-	Tradeoffs    []string
-	Decisions    []string
+	Gaps        []string
+	Tradeoffs   []string
+	Decisions   []string
 	// BuiltBy is the mechanisms that apply to it and the components that list
 	// it, as mechanism:<id> or component:<id>.
 	BuiltBy []string

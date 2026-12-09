@@ -1,23 +1,23 @@
 ---
 docqet: tradeoff
 id: claims-hold-on-trust
-name: Claims hold unless a gap says otherwise
+name: What a capability promises holds unless a gap says otherwise
 kind: product
 on: [capability:view-readiness, capability:view-the-rubric, capability:check-for-findings]
 description: >-
-  A rule, constraint or outcome a capability claims holds on trust unless an
-  open gap says it doesn't. It isn't a checklist ticked off with evidence.
+  A rule, constraint or outcome a capability is expected to keep holds on
+  trust unless an open gap or decision says it doesn't. It isn't a checklist ticked off with evidence.
 benefit: >-
   It supports engineering judgment rather than gating it: calling something a
   level takes no paperwork, and the one thing anyone writes is what falls
   short and how much it matters.
 drawback: >-
   Silence counts as met. A shortfall nobody wrote leaves a capability counting
-  in full, nothing shows which claims anyone looked at, and evidence, where
+  in full, nothing shows which promises anyone looked at, and evidence, where
   there is some, never raises readiness.
 ---
 
-Readiness is lowered only by the gaps and rated decisions people write,
+Readiness is lowered only by the gaps and decisions people write,
 nothing has to be shown met before something is called a level, and having no
 evidence is never a finding.
 
@@ -34,10 +34,12 @@ evidence is never a finding.
   checklist is covered. It needs the checklist, so it goes with it.
 - **Prototypes claiming no rules**, so a rule written before it's built
   wouldn't need a gap on every Prototype that doesn't keep it yet. Every
-  level is treated the same instead: a gap on a Prototype already counts for
-  little, through its level's weight in [risk](../concepts/risk.md), and a
-  broken claim adds nothing there, so a second way of saying it isn't held
-  would only make the model harder to explain.
+  level is treated the same instead: a Prototype isn't yet expected to hold
+  to its rules, so a gap affecting one costs it no
+  [maturity](../concepts/maturity.md), and its
+  [risk](../concepts/risk.md) is what it could do wherever it is, so a
+  second way of saying it isn't held would only make the model harder to
+  explain.
 
 ## What softens it
 

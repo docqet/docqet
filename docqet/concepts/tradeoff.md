@@ -124,8 +124,9 @@ agent "fixes" it.
 
 When the choice means falling short of a [stability rubric](rubric.md)
 outcome on purpose, the tradeoff [affects](gap.md#affects) it, and the
-outcome shows as not met by choice rather than met, so it's neither claimed
-nor taken for a gap.
+outcome shows as not met by choice rather than met, so it's neither taken
+as met nor taken for a gap. It still counts as met in
+[maturity](maturity.md#what-a-capability-earns): someone chose it.
 
 A tradeoff can't affect a [rule](rule.md) or a [constraint](constraint.md).
 Each is a promise the software keeps, so not holding one can't be a choice:

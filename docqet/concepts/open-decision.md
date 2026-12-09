@@ -58,8 +58,8 @@ them with the same three ratings a [gap](gap.md#whats-at-stake) has,
 The ratings are optional, but all or none. A decision with none has no
 risk: answering it changes nothing anyone relies on, such as what the
 format is called. That's the only reason to leave one unrated: never that
-what it's on is early, or that it reaches few, since risk weighs the level
-and reach weighs the people. A decision with only one or two is
+what it's on is early, since maturity says that, or that it reaches few,
+since reach weighs the people. A decision with only one or two is
 `invalid-frontmatter`.
 
 ### Read about the change, not the question
@@ -99,12 +99,10 @@ what the software does, whenever it's given.
 
 **Reach** is a gap's, of the people the change would reach.
 
-Like a gap's, the ratings are made as if people relied on the capabilities
-it counts on, never lowered for their levels, which risk weighs already. A decision on a
-Prototype is rated as it would be on GA, and scores far lower: questions are
-what a Prototype is for, while GA promises that what people rely on stays as
-it is. One on a draft scores 0, since a draft weighs 0 and nobody relies on
-it yet.
+Like a gap's, the ratings are about what the change could do, never lowered
+or raised for the levels of what it counts on. A decision on a Prototype is
+rated, and scores, as it would on GA. One only on drafts counts toward no
+exposure, since nobody relies on a draft yet.
 
 ### Where it counts
 
@@ -122,9 +120,10 @@ counted once:
 | [Component](component.md)   | The capabilities relying on it                                                                                         |
 | [Mechanism](mechanism.md)   | Every capability it applies to                                                                                         |
 
-On each, it breaks a claim, as a gap does, where it affects an outcome that
-capability's level expects: whether the outcome is met isn't settled, so
-people relying on it are relying on something nobody can vouch for yet.
+On a capability it's on, or one built on what it's on, an outcome it
+affects that the capability's level expects is unmet, rated or not: whether
+it's met isn't settled, so nobody can vouch for it yet, and the capability
+earns none of its share of [maturity](maturity.md#what-a-capability-earns).
 
 A rated decision counts in [exposure](exposure.md)
 beside gaps, so answering it can be one of the
@@ -135,9 +134,8 @@ make something more ready.
 
 What a decision [affects](gap.md#affects) is the
 [stability rubric](rubric.md) outcomes it leaves open: whether to meet one,
-or whether it applies, isn't settled, so it's neither claimed nor short. A
-rated decision breaks a claim there, as above. Its risk comes from its own
-ratings alone.
+or whether it applies, isn't settled, so it's unmet until it's answered, as
+above. Its risk comes from its own ratings alone.
 
 A decision affects nothing else: the docs it's on are already what it's
 about, and it's never about the same thing as a gap or a tradeoff.

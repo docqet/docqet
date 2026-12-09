@@ -54,14 +54,20 @@ type checker struct {
 	st       *state.State
 	findings []state.Finding
 	outcome  map[string]bool
+	// worked is the outcomes worked out rather than written, such as
+	// whether a capability holds to its rules, which nothing names.
+	worked map[string]bool
 }
 
 func newChecker(st *state.State) *checker {
-	c := &checker{st: st, outcome: map[string]bool{}}
+	c := &checker{st: st, outcome: map[string]bool{}, worked: map[string]bool{}}
 	for _, q := range st.Rubric.Qualities {
 		for _, l := range q.Levels {
 			for _, o := range l.Outcomes {
 				c.outcome[o.ID] = true
+				if o.From != nil {
+					c.worked[o.ID] = true
+				}
 			}
 		}
 	}
@@ -168,10 +174,6 @@ func (c *checker) capabilities() {
 		c.links(s, "follows", rules, state.TypeRule)
 		c.links(s, "follows", cp.Constraints, state.TypeConstraint)
 		c.links(s, "uses", cp.Concepts, state.TypeConcept)
-		c.links(s, "depends-on", cp.DependsOn, state.TypeCapability)
-		if slices.ContainsFunc(cp.DependsOn, func(raw string) bool { return sameDoc(raw, state.TypeCapability, cp.ID) }) {
-			c.add(state.InvalidFrontmatter, s, "depends-on lists the capability itself: it lists the other capabilities whose results it needs.")
-		}
 	}
 
 	// Why a capability exists is the problems its feature solves through it.
@@ -689,8 +691,11 @@ func (c *checker) outcomes(s subject, field string, refs []string) {
 			c.add(state.InvalidFrontmatter, s, "%s lists %s, which isn't an outcome: it's outcome:<quality>/<level>/<id>.", field, raw)
 			continue
 		}
-		if !c.outcome[raw] {
+		switch {
+		case !c.outcome[raw]:
 			c.add(state.UnknownOutcome, s, "%s lists %s, which isn't an outcome in the rubric.", field, raw)
+		case c.worked[raw]:
+			c.add(state.InvalidFrontmatter, s, "%s lists %s, which is worked out from the rules and constraints a capability follows, so nothing names it: name the rule or constraint instead.", field, raw)
 		}
 	}
 }

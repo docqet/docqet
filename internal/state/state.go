@@ -12,7 +12,7 @@ import (
 )
 
 // Version is the version of the state format this docqet writes and reads.
-const Version = "0.13"
+const Version = "0.14"
 
 // State is one project's state, indexed from its docs and annotations.
 type State struct {
@@ -197,13 +197,11 @@ type Capability struct {
 	Rules       []string `json:"rules"`
 	Constraints []string `json:"constraints"`
 	Concepts    []string `json:"concepts"`
-	// DependsOn is the capabilities it depends on, as written.
-	DependsOn []string `json:"dependsOn,omitempty"`
-	Gaps      []string `json:"gaps"`
-	Tradeoffs []string `json:"tradeoffs"`
-	Decisions []string `json:"decisions"`
-	Evidence  Evidence `json:"evidence"`
-	Body      string   `json:"body"`
+	Gaps        []string `json:"gaps"`
+	Tradeoffs   []string `json:"tradeoffs"`
+	Decisions   []string `json:"decisions"`
+	Evidence    Evidence `json:"evidence"`
+	Body        string   `json:"body"`
 }
 
 // Rule is a rule doc. Its ID is one across the product.
@@ -526,14 +524,21 @@ type Level struct {
 // sentence saying what should be true, and its Name a headline labelling
 // it, for lists.
 type Outcome struct {
-	ID              string    `json:"id"`
-	Level           string    `json:"level"`
-	Name            string    `json:"name"`
-	Expectation     string    `json:"expectation"`
-	Until           *string   `json:"until"`
+	ID          string  `json:"id"`
+	Level       string  `json:"level"`
+	Name        string  `json:"name"`
+	Expectation string  `json:"expectation"`
+	Until       *string `json:"until"`
+	// From says where it's worked out from, when nobody writes it: Follows
+	// for whether the rules and constraints a capability follows hold.
+	From            *string   `json:"from"`
 	Implementation  []Example `json:"implementation"`
 	Overengineering []Example `json:"overengineering"`
 }
+
+// FromFollows marks an outcome worked out from the rules and constraints a
+// capability follows: unmet where a gap affects one of them.
+const FromFollows = "follows"
 
 // Example illustrates meeting an outcome, or overengineering it.
 type Example struct {

@@ -76,23 +76,23 @@ on the one before it.
 
 1. **[Risk](../capabilities/score-risk.md)**: what's at stake in each gap, and each
    rated open decision, scored from the impact, likelihood and reach it
-   declares, the level of each capability it shows on, and whether it breaks
-   a claim made there.
+   declares alone, the same wherever it shows.
 2. **[Exposure](../capabilities/roll-up-exposure.md)**: what the gaps and rated
    decisions on some capabilities put at stake together, led by the
    riskiest on each, on the same scale as risk and with its verdicts.
 3. **[Maturity](../capabilities/work-out-maturity.md)**: how far along each feature,
-   area, project, initiative, and what each persona uses, is, from its
-   capabilities' levels alone. Each falls in a [band](../concepts/band.md).
-   Risk never changes it.
+   area, project, initiative, and what each persona uses, is, from what its
+   capabilities earn of their levels: each expected outcome a gap or open
+   decision leaves unmet earns nothing. Each falls in a
+   [band](../concepts/band.md). Risk never changes it.
 4. **[Readiness](../capabilities/view-readiness.md)**: how ready people can rely on
    each part being, as a recommendation: maturity less exposure.
 5. **[Steps](../capabilities/find-the-next-step.md)**: what would raise readiness most, and
    by how much: a gap to close, a decision to answer, or a capability to
    promote.
 
-Levels feed both chains: they set what's claimed, weigh maturity and
-exposure, and set how much a broken claim adds to risk. None of what's
+Levels feed both chains: they set what's expected, and weigh maturity and
+exposure. They never change a risk. None of what's
 worked out is written down or in [state](../concepts/state.md), since each
 needs every project that contributes to a capability.
 

@@ -10,7 +10,4 @@ within: feature:concepts
 used-by: [persona:product-owner, persona:product-engineer, persona:engineer, persona:support, persona:newcomer]
 included-in: [initiative:mvp]
 uses: [concept:concept]
-depends-on:
-  - capability:view-a-product
-  - capability:view-readiness
 ---

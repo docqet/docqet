@@ -5,7 +5,7 @@ how much people can depend on it right now, not how good it is.
 
 | Level     | Value       | How stable  | What it means                                                                                             |
 | --------- | ----------- | ----------- | --------------------------------------------------------------------------------------------------------- |
-| Draft     | `draft`     | Not started | Declared, with no work started. Not a level: it claims nothing.                                           |
+| Draft     | `draft`     | Not started | Declared, with no work started. Not a level: nothing is expected of it.                                   |
 | Prototype | `prototype` | Exploring   | Explores an idea so we can choose a direction. Data may be fake. May change completely or be thrown away. |
 | Alpha     | `alpha`     | Developing  | Works, but still taking shape. Frequent breaking changes and bugs.                                        |
 | Beta      | `beta`      | Refining    | Settled enough for real use. Occasional breaking changes and bugs, announced ahead when we can.           |
@@ -57,11 +57,11 @@ it, where it stands for each, and what affects or meets it, and
   with outcomes unmet. What's unmet is a gap that affects the outcome, or a
   tradeoff if it's unmet on purpose. Whether to meet one at all, when nobody
   has decided, is an open decision that affects it.
-- **An outcome that applies is met unless a gap, tradeoff or decision
-  affects it.**
-  Declaring a level claims everything that level expects, except what's
-  written down. An outcome that doesn't apply, such as accessibility for an
-  API with no screens, counts as met.
+- **An outcome that applies is met unless a gap or open decision affects
+  it.** Then it's unmet, and earns the capability none of its share of
+  maturity. One a tradeoff affects falls short by choice, and counts as met.
+  An outcome that doesn't apply, such as accessibility for an API with no
+  screens, counts as met.
 - **A mechanism or component that meets an outcome** says so in `meets`. Its
   annotations are the evidence.
 - **Judgment wins over wording.** What an outcome takes, and whether it
@@ -82,14 +82,13 @@ Docqet needs:
 
 1. **The capability, its current level and the target, confirmed.** A skip,
    such as Prototype to Beta, covers each level in between.
-2. **What the target claims.** `docqet rubric --for capability:<id> --to
+2. **What the target expects.** `docqet rubric --for capability:<id> --to
    <level>` lists what the target expects that the current level doesn't,
    and for each outcome the gaps, tradeoffs and decisions that affect it and
    the mechanisms and components that meet it, on the capability and on what
-   it relies on, and for `stable-dependencies` the capabilities it depends on
-   below the target. Each outcome nothing affects is claimed once the level
-   changes, so check it against the code. A gap affecting one the target
-   expects will score higher once it's promoted.
+   it relies on. Each outcome nothing affects counts as met once the level
+   changes, so check it against the code. One a gap or decision affects
+   stays unmet at the target.
 3. **What's left unmet, written down.** Each outcome the target expects that
    the work doesn't meet is a gap, a tradeoff if it's unmet on purpose, or a
    decision. Which, and whether to meet it instead, is the person's call.

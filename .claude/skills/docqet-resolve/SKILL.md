@@ -65,7 +65,7 @@ them. Take one at a time.
   too.
 - **What it's on and what it affects**: `docqet show` each. For a capability,
   its level, rules, constraints, and its other gaps, tradeoffs and decisions.
-  For an outcome or a rule, what's claimed by it.
+  For an outcome or a rule, the capabilities it's expected of.
 - **What's next to it**: `docqet list gaps --on <reference>`, and the same
   for `tradeoffs` and `decisions`, for each doc it's on. Another may be the
   same shortfall, choice or question. A gap and a decision about the same
@@ -118,7 +118,7 @@ they can be depends on what it is:
 | A choice not written down | **Each option**, ending in a tradeoff for what it gives up, a rule when the other way would be a bug, or nothing when nothing better is given up. **Not yet**, as an open decision. |
 
 Offer "not yet" only when it's real, and say what leaving it keeps costing:
-a gap's or rated decision's risk, and the claims it leaves unvouched for.
+a gap's or rated decision's risk, and the maturity its unmet outcomes cost.
 
 For each direction, under the same headings so they can be compared:
 
@@ -131,7 +131,7 @@ For each direction, under the same headings so they can be compared:
   it means for people got sharper. The gap itself goes once the code is
   built. Some choices, such as "no", become nothing.
 - **What happens to what it touches**: each outcome, rule or constraint it
-  affects: claimed again, left open, or now short.
+  affects: met again, left open, or now short.
 - **What it means for the code**: nothing, a small change, or work to build,
   and whether the levels of the capabilities it's on allow that change, as
   [stability.md](../docqet/stability.md) says.
@@ -212,7 +212,7 @@ timing, and a gap never says how it's closed:
   nor builds past it.
 - **What the build changes in Docqet**: the gap and its `docqet:gap`
   annotations deleted, the `docqet:implements` and `docqet:verifies`
-  annotations it adds, and the outcomes it claims again.
+  annotations it adds, and the outcomes it meets again.
 
 If the project has its own way of planning or building, such as a skill for
 implementing a change, name it, and plan in its terms. Then stop: building

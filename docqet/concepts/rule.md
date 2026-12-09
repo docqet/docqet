@@ -127,6 +127,11 @@ A gap wins over evidence. A rule written before it's built is followed with a
 gap affecting it, on the capabilities that don't hold to it yet, and closing
 the gap leaves the rule in place.
 
+From Alpha, a rule not held leaves the capability's
+["Holds to its rules"](rubric.md#holds-to-its-rules) outcome unmet, which
+costs it that outcome's share of [maturity](maturity.md), once however many
+of its rules aren't held. A constraint counts the same way.
+
 ## How it's written
 
 A rule is one doc whose `docqet` is `rule`. Its frontmatter, in order, is

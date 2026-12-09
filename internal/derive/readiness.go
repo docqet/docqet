@@ -20,11 +20,11 @@ func GapsOn(p *combine.Product, c *combine.Capability) []*combine.Gap {
 
 // Readiness is how ready people can rely on some capabilities being: a
 // recommendation, 0 to 100, for people to judge by. Percent is rounded, and
-// nil with nothing started. Maturity is theirs, unrounded, each at its level
-// and weighted flat by capability, not by band: nil with nothing
-// started. AtStake is the share of it their exposure takes off, 0 to 100,
-// unrounded: the exposure turned back from risk's log scale, nil with
-// nothing started. Levels is each capability's level, Draft for a draft. Gaps is
+// nil with nothing started. Maturity is theirs, unrounded, what each earns
+// of its level, weighted by capability, not by band: nil with nothing
+// started. Declared is what it would be with every outcome their levels
+// expect met. AtStake is the share of it their exposure takes off, 0 to
+// 100, unrounded: the exposure squared, nil with nothing started. Levels is each capability's level, Draft for a draft. Gaps is
 // every gap on them, their own and those of what they're built on, each
 // scored on them, and Decisions how the open decisions on them spread
 // across the verdicts. Started is how many it's worked out from, and NotStarted
@@ -34,6 +34,7 @@ func GapsOn(p *combine.Product, c *combine.Capability) []*combine.Gap {
 type Readiness struct {
 	Percent    *int
 	Maturity   *float64
+	Declared   *float64
 	AtStake    *float64
 	Exposure   Exposure
 	Levels     []string
@@ -90,7 +91,7 @@ func ReadinessIn(p *combine.Product, capabilities, in []*combine.Capability, by 
 	}
 	if f, ok := figuresOf(parts); ok {
 		percent, atStake := int(math.Round(f.readiness)), f.atStake*100
-		r.Maturity, r.AtStake, r.Percent = &f.maturity, &atStake, &percent
+		r.Maturity, r.Declared, r.AtStake, r.Percent = &f.maturity, &f.declared, &atStake, &percent
 		r.Steps = stepsOf(p, parts, f)
 		var looked []bool
 		if in != nil {
@@ -131,6 +132,7 @@ func (r Readiness) Band() *ReadinessBand {
 }
 
 // readinessBandOf returns the quarter a rounded readiness falls in.
+// docqet:implements rule:readiness-is-maturity-less-at-stake
 func readinessBandOf(percent int) *ReadinessBand {
 	band := ReadinessBands[0]
 	for _, b := range ReadinessBands {

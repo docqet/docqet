@@ -174,9 +174,6 @@ const (
 	// StandingGap is when a gap on it, or on what it's built on, affects
 	// the outcome.
 	StandingGap Standing = "gap"
-	// StandingDependency is when it's stable-dependencies and the
-	// capability depends on one at a lower level than its own.
-	StandingDependency Standing = "dependency"
 	// StandingTradeoff is when a tradeoff on it, or on what it's built on,
 	// affects it: not met, by choice.
 	StandingTradeoff Standing = "tradeoff"
@@ -192,58 +189,129 @@ const (
 )
 
 // OutcomeStanding is where an expected outcome stands for a capability, with
-// the gaps, tradeoffs, decisions and unstable dependencies that affect it
-// and what says it meets it.
+// the gaps, tradeoffs and decisions that affect it and what says it meets
+// it.
 type OutcomeStanding struct {
-	Standing     Standing
-	Gaps         []*combine.Gap
-	Dependencies []UnstableDependency
-	Tradeoffs    []*combine.Tradeoff
-	Decisions    []*combine.Decision
-	By           []*combine.Technical
+	Standing  Standing
+	Gaps      []*combine.Gap
+	Tradeoffs []*combine.Tradeoff
+	Decisions []*combine.Decision
+	By        []*combine.Technical
+	// Unheld is, for an outcome worked out from what the capability
+	// follows, each rule or constraint a gap says doesn't hold, with its
+	// gaps, in the order it follows them.
+	Unheld []Unheld
+}
+
+// Unheld is a rule or constraint, by reference, that a capability follows
+// and the gaps that say it doesn't hold yet.
+type Unheld struct {
+	Ref  string
+	Gaps []*combine.Gap
+}
+
+// unheldOf returns the rules and constraints a capability follows that a
+// gap among some says don't hold, each with those gaps, rules first.
+func unheldOf(c *combine.Capability, gaps []*combine.Gap) []Unheld {
+	var refs []string
+	for _, id := range c.Rules {
+		refs = append(refs, state.DocRef(state.TypeRule, id))
+	}
+	for _, id := range c.Constraints {
+		refs = append(refs, state.DocRef(state.TypeConstraint, id))
+	}
+	var out []Unheld
+	for _, ref := range refs {
+		u := Unheld{Ref: ref}
+		for _, g := range gaps {
+			if slices.Contains(g.Affects, ref) {
+				u.Gaps = append(u.Gaps, g)
+			}
+		}
+		if len(u.Gaps) > 0 {
+			out = append(out, u)
+		}
+	}
+	return out
+}
+
+// affecting returns the gaps, tradeoffs and decisions among some sources
+// that say where an outcome stands for a capability. For one worked out
+// from what it follows, that's the gaps on any rule or constraint it
+// follows, each once, and never a tradeoff or decision, which can't affect
+// one; otherwise, those whose affects names it.
+func affecting(c *combine.Capability, src outcomeSources, o state.Outcome) ([]*combine.Gap, []*combine.Tradeoff, []*combine.Decision, []Unheld) {
+	if o.From != nil && *o.From == state.FromFollows {
+		unheld := unheldOf(c, src.gaps)
+		var gaps []*combine.Gap
+		for _, u := range unheld {
+			for _, g := range u.Gaps {
+				if !slices.Contains(gaps, g) {
+					gaps = append(gaps, g)
+				}
+			}
+		}
+		return gaps, nil, nil, unheld
+	}
+	var gaps []*combine.Gap
+	var tradeoffs []*combine.Tradeoff
+	var decisions []*combine.Decision
+	for _, g := range src.gaps {
+		if slices.Contains(g.Affects, o.ID) {
+			gaps = append(gaps, g)
+		}
+	}
+	for _, t := range src.tradeoffs {
+		if slices.Contains(t.Affects, o.ID) {
+			tradeoffs = append(tradeoffs, t)
+		}
+	}
+	for _, d := range src.decisions {
+		if slices.Contains(d.Affects, o.ID) {
+			decisions = append(decisions, d)
+		}
+	}
+	return gaps, tradeoffs, decisions, nil
+}
+
+// outcomeSources are the gaps, tradeoffs and decisions that can say where a
+// capability's expected outcomes stand: its own, and those of the
+// mechanisms and components it's built on, which can say they meet one.
+type outcomeSources struct {
+	gaps      []*combine.Gap
+	tradeoffs []*combine.Tradeoff
+	decisions []*combine.Decision
+	builtOn   []*combine.Technical
+}
+
+func outcomeSourcesOf(p *combine.Product, c *combine.Capability) outcomeSources {
+	on := BuiltOn(p, c)
+	gapIDs, tradeoffIDs, decisionIDs := slices.Clone(c.Gaps), slices.Clone(c.Tradeoffs), slices.Clone(c.Decisions)
+	for _, t := range on {
+		gapIDs = appendNew(gapIDs, t.Gaps...)
+		tradeoffIDs = appendNew(tradeoffIDs, t.Tradeoffs...)
+		decisionIDs = appendNew(decisionIDs, t.Decisions...)
+	}
+	return outcomeSources{gaps: gapsByID(p, gapIDs), tradeoffs: tradeoffsByID(p, tradeoffIDs), decisions: DecisionsByID(p, decisionIDs), builtOn: on}
 }
 
 // OutcomeStandingOf returns where an expected outcome stands for a
 // capability, at its level.
 // docqet:implements capability:view-level-claims
 func OutcomeStandingOf(p *combine.Product, c *combine.Capability, o state.Outcome) OutcomeStanding {
-	on := BuiltOn(p, c)
+	src := outcomeSourcesOf(p, c)
 	var s OutcomeStanding
-	gapIDs, tradeoffIDs, decisionIDs := slices.Clone(c.Gaps), slices.Clone(c.Tradeoffs), slices.Clone(c.Decisions)
-	for _, t := range on {
-		gapIDs = appendNew(gapIDs, t.Gaps...)
-		tradeoffIDs = appendNew(tradeoffIDs, t.Tradeoffs...)
-		decisionIDs = appendNew(decisionIDs, t.Decisions...)
+	for _, t := range src.builtOn {
 		if slices.Contains(t.Meets, o.ID) {
 			s.By = append(s.By, t)
 		}
 	}
-	gaps, tradeoffs, decisions := gapsByID(p, gapIDs), tradeoffsByID(p, tradeoffIDs), DecisionsByID(p, decisionIDs)
-	for _, g := range gaps {
-		if slices.Contains(g.Affects, o.ID) {
-			s.Gaps = append(s.Gaps, g)
-		}
-	}
-	for _, t := range tradeoffs {
-		if slices.Contains(t.Affects, o.ID) {
-			s.Tradeoffs = append(s.Tradeoffs, t)
-		}
-	}
-	for _, d := range decisions {
-		if slices.Contains(d.Affects, o.ID) {
-			s.Decisions = append(s.Decisions, d)
-		}
-	}
-	if o.ID == StableDependencies {
-		s.Dependencies = UnstableDependenciesOf(p, c)
-	}
+	s.Gaps, s.Tradeoffs, s.Decisions, s.Unheld = affecting(c, src, o)
 	switch {
 	case !AppliesAt(o, c.Stability):
 		s.Standing = StandingNotExpected
 	case len(s.Gaps) > 0:
 		s.Standing = StandingGap
-	case len(s.Dependencies) > 0:
-		s.Standing = StandingDependency
 	case len(s.Tradeoffs) > 0:
 		s.Standing = StandingTradeoff
 	case len(s.Decisions) > 0:

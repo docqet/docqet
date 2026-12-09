@@ -1,7 +1,7 @@
 ---
 docqet: capability
 id: view-level-claims
-name: View what a level claims
+name: See what a level expects
 description: >-
   Everyone sees, for a capability, every outcome the rubric expects at its
   level, where each stands, with what says so, and what the next level
@@ -19,5 +19,7 @@ An outcome is held, with evidence or on trust, not held, not held by choice,
 or open.
 
 What each level expects is the [rubric](view-the-rubric.md). An outcome a
-gap stops holding is a broken claim, which adds to that gap's
-[risk](score-risk.md).
+gap or open decision affects is unmet, and earns the capability none of its
+[maturity](work-out-maturity.md). "Holds to its rules" shows, beneath it, each rule and
+constraint the capability follows and whether it holds, with the gaps that
+say it doesn't.
