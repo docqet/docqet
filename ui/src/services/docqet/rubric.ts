@@ -4,7 +4,8 @@ export type RubricExampleResource = { text: string; kinds: string[] };
 export type ExpectedOutcomeResource = {
   id: string;
   level: string;
-  text: string;
+  name: string;
+  expectation: string;
   until: string | null;
   implementation: RubricExampleResource[];
   overengineering: RubricExampleResource[];

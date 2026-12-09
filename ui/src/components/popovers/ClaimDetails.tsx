@@ -49,7 +49,7 @@ function ClaimDetails({ claims }: { claims: Claim[] }) {
             href={c.outcome ? docHref("outcome", outcomeDocId(c.outcome.outcome.id)) : c.rule ? docHref("rule", c.rule.id) : undefined}
             sx={[linkSx, { fontWeight: 700 }]}
           >
-            {c.outcome ? c.outcome.outcome.text : c.rule?.name}
+            {c.outcome ? c.outcome.outcome.name : c.rule?.name}
           </Box>
           <Box component="dl" sx={{ display: "grid", gridTemplateColumns: "84px minmax(0, 1fr)", alignItems: "baseline", gap: "4px 8px", mt: 0.75 }}>
             {c.outcome ? (

@@ -66,6 +66,9 @@ it, where it stands for each, and what affects or meets it, and
   annotations are the evidence.
 - **Judgment wins over wording.** What an outcome takes, and whether it
   applies, depends on the software and who relies on it.
+- **An outcome's expectation is what it expects.** Its name is a short label
+  for lists. Judge the work against the expectation, the sentence under the
+  name.
 - **The level is a ceiling as well as a floor.** Each outcome's
   `overengineering` examples show work that's likely too much at that level.
   Don't build ahead of the level without a concrete reason, such as the

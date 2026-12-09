@@ -117,10 +117,10 @@ export function TechnicalPage({ doc, route, ...go }: DocPageProps & { doc: Techn
               href={() => undefined}
               of={{ one: "outcome", many: "outcomes" }}
               title={null}
-              search={({ outcome, quality }) => `${outcome.text} ${quality.name}`}
+              search={({ outcome, quality }) => `${outcome.name} ${outcome.expectation} ${quality.name}`}
               item={({ outcome, quality }) => ({
-                lead: <LevelMark name={outcome.text} level={outcome.level} />,
-                title: outcome.text,
+                lead: <LevelMark name={outcome.name} level={outcome.level} />,
+                title: outcome.name,
                 tags: (
                   <Box component="span" sx={tagSx}>
                     {quality.name} · {STABILITY[outcome.level].name}

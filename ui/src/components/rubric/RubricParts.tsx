@@ -170,15 +170,18 @@ export function Pill({
   );
 }
 
-/* What an outcome expects, linking to its page. */
+/* An outcome's name, linking to its page, then what it expects, which is what it's judged by. */
 export function OutcomeText({ outcome }: { outcome: ExpectedOutcome }) {
   return (
-    <Box
-      component="a"
-      href={docHref("outcome", outcomeDocId(outcome.id))}
-      sx={{ color: "inherit", textDecoration: "none", "&:hover": { color: "primary.main", textDecoration: "underline" } }}
-    >
-      {outcome.text}
-    </Box>
+    <>
+      <Box
+        component="a"
+        href={docHref("outcome", outcomeDocId(outcome.id))}
+        sx={{ fontWeight: 600, color: "inherit", textDecoration: "none", "&:hover": { color: "primary.main", textDecoration: "underline" } }}
+      >
+        {outcome.name}
+      </Box>
+      <Box sx={{ mt: 0.25, fontSize: 12.5, lineHeight: 1.5, color: "text.secondary" }}>{outcome.expectation}</Box>
+    </>
   );
 }

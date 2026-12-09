@@ -88,7 +88,7 @@ func showOutcome(p *combine.Product, ref string) (*shown, error) {
 	if o == nil {
 		return nil, notInRubric(ref)
 	}
-	s := &shown{Ref: ref, Type: typeOutcome, Name: o.Text, Fields: []field{}, Implementation: o.Implementation, Overengineering: o.Overengineering}
+	s := &shown{Ref: ref, Type: typeOutcome, Name: o.Name, Description: oneLine(o.Expectation, 2000), Fields: []field{}, Implementation: o.Implementation, Overengineering: o.Overengineering}
 	s.add("declared", builtIn)
 	s.add("quality", state.DocRef(typeQuality, q.ID))
 	level := levelName(o.Level)
@@ -173,7 +173,7 @@ func outcomeRows(p *combine.Product, level string) ([]listRow, error) {
 			if notMet > 0 {
 				detail += fmt.Sprintf(", not met by %d", notMet)
 			}
-			rows = append(rows, listRow{Ref: o.ID, Name: o.Text, Detail: detail})
+			rows = append(rows, listRow{Ref: o.ID, Name: o.Name, Detail: detail})
 		}
 	}
 	return rows, nil

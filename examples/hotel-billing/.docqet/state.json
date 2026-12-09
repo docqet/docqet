@@ -1,5 +1,5 @@
 {
-  "docqet": "0.12",
+  "docqet": "0.13",
   "project": {
     "id": "hotel-billing",
     "name": "Hotel Billing"
@@ -2081,7 +2081,8 @@
               {
                 "id": "outcome:utility/prototype/judged",
                 "level": "prototype",
-                "text": "Those judging the idea can try it, or watch it run, enough to tell whether it's worth doing and whether this is the way to do it.",
+                "name": "Idea can be judged",
+                "expectation": "Those judging the idea can try it, or watch it run, enough to tell whether it's worth doing and whether this is the way to do it.",
                 "until": null,
                 "implementation": [
                   {
@@ -2186,7 +2187,8 @@
               {
                 "id": "outcome:utility/alpha/end-to-end",
                 "level": "alpha",
-                "text": "It works end to end on the real system.",
+                "name": "Works end to end",
+                "expectation": "It works end to end on the real system.",
                 "until": null,
                 "implementation": [
                   {
@@ -2208,7 +2210,8 @@
               {
                 "id": "outcome:utility/alpha/real-use",
                 "level": "alpha",
-                "text": "It's used for real.",
+                "name": "Used for real",
+                "expectation": "It's used for real.",
                 "until": null,
                 "implementation": [
                   {
@@ -2249,7 +2252,8 @@
               {
                 "id": "outcome:utility/alpha/learning",
                 "level": "alpha",
-                "text": "What's learned from using it shapes what comes next.",
+                "name": "Use shapes what's next",
+                "expectation": "What's learned from using it shapes what comes next.",
                 "until": null,
                 "implementation": [
                   {
@@ -2275,7 +2279,8 @@
               {
                 "id": "outcome:utility/beta/confirmed",
                 "level": "beta",
-                "text": "The need and the solution are confirmed, so what changes from here is refinement.",
+                "name": "Need and solution confirmed",
+                "expectation": "The need and the solution are confirmed, so what changes from here is refinement.",
                 "until": null,
                 "implementation": [
                   {
@@ -2295,7 +2300,8 @@
               {
                 "id": "outcome:utility/beta/success-agreed",
                 "level": "beta",
-                "text": "What success looks like is agreed.",
+                "name": "Success agreed",
+                "expectation": "What success looks like is agreed.",
                 "until": null,
                 "implementation": [
                   {
@@ -2338,7 +2344,8 @@
               {
                 "id": "outcome:utility/ga/delivers",
                 "level": "ga",
-                "text": "It's shown to deliver what it's for in real use.",
+                "name": "Shown to deliver",
+                "expectation": "It's shown to deliver what it's for in real use.",
                 "until": null,
                 "implementation": [
                   {
@@ -2434,7 +2441,8 @@
               {
                 "id": "outcome:usability/alpha/main-path",
                 "level": "alpha",
-                "text": "Those trying it can use its main path without help from whoever built it.",
+                "name": "Main path without help",
+                "expectation": "Those trying it can use its main path without help from whoever built it.",
                 "until": null,
                 "implementation": [
                   {
@@ -2512,7 +2520,8 @@
               {
                 "id": "outcome:usability/beta/self-serve",
                 "level": "beta",
-                "text": "Its users can learn and use it on their own.",
+                "name": "Learnable alone",
+                "expectation": "Its users can learn and use it on their own.",
                 "until": null,
                 "implementation": [
                   {
@@ -2583,7 +2592,8 @@
               {
                 "id": "outcome:usability/beta/clear-results",
                 "level": "beta",
-                "text": "Its users can tell what happened after everything they do, and what to do next.",
+                "name": "Clear results and next steps",
+                "expectation": "Its users can tell what happened after everything they do, and what to do next.",
                 "until": null,
                 "implementation": [
                   {
@@ -2651,7 +2661,8 @@
               {
                 "id": "outcome:usability/beta/recover",
                 "level": "beta",
-                "text": "Its users can recover from mistakes.",
+                "name": "Mistakes recoverable",
+                "expectation": "Its users can recover from mistakes.",
                 "until": null,
                 "implementation": [
                   {
@@ -2682,7 +2693,8 @@
               {
                 "id": "outcome:usability/beta/everyone",
                 "level": "beta",
-                "text": "It works for everyone it's meant for.",
+                "name": "Works for everyone it's for",
+                "expectation": "It works for everyone it's meant for.",
                 "until": null,
                 "implementation": [
                   {
@@ -2743,7 +2755,8 @@
               {
                 "id": "outcome:usability/ga/all-learnable",
                 "level": "ga",
-                "text": "Everything it does can be learned without asking anyone.",
+                "name": "All of it learnable alone",
+                "expectation": "Everything it does can be learned without asking anyone.",
                 "until": null,
                 "implementation": [
                   {
@@ -2807,7 +2820,8 @@
               {
                 "id": "outcome:usability/ga/consistent",
                 "level": "ga",
-                "text": "It behaves consistently across its whole interface.",
+                "name": "Consistent throughout",
+                "expectation": "It behaves consistently across its whole interface.",
                 "until": null,
                 "implementation": [
                   {
@@ -2870,7 +2884,8 @@
               {
                 "id": "outcome:usability/ga/all-accessible",
                 "level": "ga",
-                "text": "All of it works for everyone it's meant for.",
+                "name": "All of it works for everyone",
+                "expectation": "All of it works for everyone it's meant for.",
                 "until": null,
                 "implementation": [
                   {
@@ -2973,7 +2988,8 @@
               {
                 "id": "outcome:functionality/alpha/main-path",
                 "level": "alpha",
-                "text": "The main path is known to work after every change.",
+                "name": "Main path known to work",
+                "expectation": "The main path is known to work after every change.",
                 "until": null,
                 "implementation": [
                   {
@@ -3077,7 +3093,8 @@
               {
                 "id": "outcome:functionality/alpha/errors-visible",
                 "level": "alpha",
-                "text": "Errors are visible, never silent.",
+                "name": "Errors never silent",
+                "expectation": "Errors are visible, never silent.",
                 "until": null,
                 "implementation": [
                   {
@@ -3137,7 +3154,8 @@
               {
                 "id": "outcome:functionality/beta/unusual-input",
                 "level": "beta",
-                "text": "Unusual input and error paths are handled correctly.",
+                "name": "Unusual input handled",
+                "expectation": "Unusual input and error paths are handled correctly.",
                 "until": null,
                 "implementation": [
                   {
@@ -3214,7 +3232,8 @@
               {
                 "id": "outcome:functionality/beta/stays-correct",
                 "level": "beta",
-                "text": "How it handles unusual input and errors is known to keep working as it changes.",
+                "name": "Unusual input stays handled",
+                "expectation": "How it handles unusual input and errors is known to keep working as it changes.",
                 "until": null,
                 "implementation": [
                   {
@@ -3295,7 +3314,8 @@
               {
                 "id": "outcome:functionality/ga/critical-workflows",
                 "level": "ga",
-                "text": "Every critical workflow is known to work after every change.",
+                "name": "Critical workflows known to work",
+                "expectation": "Every critical workflow is known to work after every change.",
                 "until": null,
                 "implementation": [
                   {
@@ -3346,7 +3366,8 @@
               {
                 "id": "outcome:functionality/ga/bugs-stay-fixed",
                 "level": "ga",
-                "text": "A fixed bug stays fixed.",
+                "name": "Fixed bugs stay fixed",
+                "expectation": "A fixed bug stays fixed.",
                 "until": null,
                 "implementation": [
                   {
@@ -3498,7 +3519,8 @@
               {
                 "id": "outcome:reliability/beta/data-kept",
                 "level": "beta",
-                "text": "Data that people or systems put in is kept across changes.",
+                "name": "Data kept across changes",
+                "expectation": "Data that people or systems put in is kept across changes.",
                 "until": null,
                 "implementation": [
                   {
@@ -3580,7 +3602,8 @@
               {
                 "id": "outcome:reliability/beta/undo-release",
                 "level": "beta",
-                "text": "A bad release can be undone.",
+                "name": "Releases can be undone",
+                "expectation": "A bad release can be undone.",
                 "until": null,
                 "implementation": [
                   {
@@ -3677,7 +3700,8 @@
               {
                 "id": "outcome:reliability/beta/fails-clearly",
                 "level": "beta",
-                "text": "When something it depends on is slow or down, it fails clearly or degrades gracefully instead of hanging.",
+                "name": "Fails clearly when dependencies do",
+                "expectation": "When something it depends on is slow or down, it fails clearly or degrades gracefully instead of hanging.",
                 "until": null,
                 "implementation": [
                   {
@@ -3765,7 +3789,8 @@
               {
                 "id": "outcome:reliability/ga/holds-up",
                 "level": "ga",
-                "text": "It holds up under overlapping runs, partial failures, and retries.",
+                "name": "Holds up under overlap and retries",
+                "expectation": "It holds up under overlapping runs, partial failures, and retries.",
                 "until": null,
                 "implementation": [
                   {
@@ -3840,7 +3865,8 @@
               {
                 "id": "outcome:reliability/ga/availability",
                 "level": "ga",
-                "text": "It meets its availability target.",
+                "name": "Meets its availability target",
+                "expectation": "It meets its availability target.",
                 "until": null,
                 "implementation": [
                   {
@@ -3909,7 +3935,8 @@
               {
                 "id": "outcome:reliability/ga/recovery",
                 "level": "ga",
-                "text": "Recovering from a bad release or a loss of data is known to work.",
+                "name": "Recovery known to work",
+                "expectation": "Recovering from a bad release or a loss of data is known to work.",
                 "until": null,
                 "implementation": [
                   {
@@ -4121,7 +4148,8 @@
               {
                 "id": "outcome:efficiency/beta/realistic-volumes",
                 "level": "beta",
-                "text": "It works at realistic volumes.",
+                "name": "Works at realistic volumes",
+                "expectation": "It works at realistic volumes.",
                 "until": null,
                 "implementation": [
                   {
@@ -4188,7 +4216,8 @@
               {
                 "id": "outcome:efficiency/beta/bounded",
                 "level": "beta",
-                "text": "The work it does is bounded.",
+                "name": "Bounded work",
+                "expectation": "The work it does is bounded.",
                 "until": null,
                 "implementation": [
                   {
@@ -4247,7 +4276,8 @@
               {
                 "id": "outcome:efficiency/ga/speed-targets",
                 "level": "ga",
-                "text": "It meets agreed speed targets at peak load, with headroom.",
+                "name": "Meets speed targets at peak",
+                "expectation": "It meets agreed speed targets at peak load, with headroom.",
                 "until": null,
                 "implementation": [
                   {
@@ -4323,7 +4353,8 @@
               {
                 "id": "outcome:efficiency/ga/cost",
                 "level": "ga",
-                "text": "What it costs to run is known and acceptable.",
+                "name": "Cost known and acceptable",
+                "expectation": "What it costs to run is known and acceptable.",
                 "until": null,
                 "implementation": [
                   {
@@ -4370,7 +4401,8 @@
               {
                 "id": "outcome:efficiency/ga/limits-known",
                 "level": "ga",
-                "text": "Its limits are known.",
+                "name": "Limits known",
+                "expectation": "Its limits are known.",
                 "until": null,
                 "implementation": [
                   {
@@ -4421,7 +4453,8 @@
               {
                 "id": "outcome:security/prototype/secrets",
                 "level": "prototype",
-                "text": "Secrets stay out of code, version control, and anything it ships.",
+                "name": "Secrets kept out",
+                "expectation": "Secrets stay out of code, version control, and anything it ships.",
                 "until": null,
                 "implementation": [
                   {
@@ -4485,7 +4518,8 @@
               {
                 "id": "outcome:security/prototype/real-data",
                 "level": "prototype",
-                "text": "It uses made-up data. Real data isn't copied into it, and isn't left open through it.",
+                "name": "Made-up data only",
+                "expectation": "It uses made-up data. Real data isn't copied into it, and isn't left open through it.",
                 "until": null,
                 "implementation": [
                   {
@@ -4543,7 +4577,8 @@
               {
                 "id": "outcome:security/alpha/access",
                 "level": "alpha",
-                "text": "Only those allowed can reach real systems or data, and one tenant or account never sees or changes another's.",
+                "name": "Access controlled, tenants apart",
+                "expectation": "Only those allowed can reach real systems or data, and one tenant or account never sees or changes another's.",
                 "until": null,
                 "implementation": [
                   {
@@ -4726,7 +4761,8 @@
               {
                 "id": "outcome:security/alpha/untrusted-input",
                 "level": "alpha",
-                "text": "Untrusted input can't run as code or commands.",
+                "name": "Untrusted input never runs",
+                "expectation": "Untrusted input can't run as code or commands.",
                 "until": null,
                 "implementation": [
                   {
@@ -4827,7 +4863,8 @@
               {
                 "id": "outcome:security/alpha/stable-dependencies",
                 "level": "alpha",
-                "text": "It depends on nothing less stable than itself.",
+                "name": "Depends on nothing less stable",
+                "expectation": "It depends on nothing less stable than itself.",
                 "until": null,
                 "implementation": [
                   {
@@ -4860,7 +4897,8 @@
               {
                 "id": "outcome:security/beta/misuse",
                 "level": "beta",
-                "text": "It's protected against misuse at the level it's exposed.",
+                "name": "Protected against misuse",
+                "expectation": "It's protected against misuse at the level it's exposed.",
                 "until": null,
                 "implementation": [
                   {
@@ -4996,7 +5034,8 @@
               {
                 "id": "outcome:security/beta/duties",
                 "level": "beta",
-                "text": "The legal and regulatory duties that apply to it are known and met.",
+                "name": "Legal and regulatory duties met",
+                "expectation": "The legal and regulatory duties that apply to it are known and met.",
                 "until": null,
                 "implementation": [
                   {
@@ -5060,7 +5099,8 @@
               {
                 "id": "outcome:security/beta/personal-data",
                 "level": "beta",
-                "text": "Personal data is collected only where it's needed.",
+                "name": "Personal data only where needed",
+                "expectation": "Personal data is collected only where it's needed.",
                 "until": null,
                 "implementation": [
                   {
@@ -5117,7 +5157,8 @@
               {
                 "id": "outcome:security/beta/maintained-dependencies",
                 "level": "beta",
-                "text": "Its dependencies are maintained, and licensed for how it's used.",
+                "name": "Dependencies maintained and licensed",
+                "expectation": "Its dependencies are maintained, and licensed for how it's used.",
                 "until": null,
                 "implementation": [
                   {
@@ -5175,7 +5216,8 @@
               {
                 "id": "outcome:security/ga/sound",
                 "level": "ga",
-                "text": "Its handling of credentials, payments, personal data, and permissions is known to be sound.",
+                "name": "Sensitive handling known sound",
+                "expectation": "Its handling of credentials, payments, personal data, and permissions is known to be sound.",
                 "until": null,
                 "implementation": [
                   {
@@ -5263,7 +5305,8 @@
               {
                 "id": "outcome:security/ga/least-access",
                 "level": "ga",
-                "text": "Each part has only the access it needs.",
+                "name": "Least access",
+                "expectation": "Each part has only the access it needs.",
                 "until": null,
                 "implementation": [
                   {
@@ -5318,7 +5361,8 @@
               {
                 "id": "outcome:security/ga/traceable",
                 "level": "ga",
-                "text": "Sensitive actions can be traced to who did them.",
+                "name": "Sensitive actions traceable",
+                "expectation": "Sensitive actions can be traced to who did them.",
                 "until": null,
                 "implementation": [
                   {
@@ -5400,7 +5444,8 @@
               {
                 "id": "outcome:compatibility/prototype/opt-in",
                 "level": "prototype",
-                "text": "It reaches only those who chose to try it, and from Alpha, the people the client has agreed it can reach.",
+                "name": "Reaches only those agreed",
+                "expectation": "It reaches only those who chose to try it, and from Alpha, the people the client has agreed it can reach.",
                 "until": "alpha",
                 "implementation": [
                   {
@@ -5529,7 +5574,8 @@
               {
                 "id": "outcome:compatibility/prototype/marked",
                 "level": "prototype",
-                "text": "It's marked with its stability level wherever it's used.",
+                "name": "Marked with its level",
+                "expectation": "It's marked with its stability level wherever it's used.",
                 "until": "beta",
                 "implementation": [
                   {
@@ -5587,7 +5633,8 @@
               {
                 "id": "outcome:compatibility/prototype/removable",
                 "level": "prototype",
-                "text": "It can be removed without affecting anything people rely on.",
+                "name": "Removable without harm",
+                "expectation": "It can be removed without affecting anything people rely on.",
                 "until": "alpha",
                 "implementation": [
                   {
@@ -5679,7 +5726,8 @@
               {
                 "id": "outcome:compatibility/alpha/standards",
                 "level": "alpha",
-                "text": "Its interfaces follow the common standards for what it does, so others can work with it without surprises.",
+                "name": "Follows common standards",
+                "expectation": "Its interfaces follow the common standards for what it does, so others can work with it without surprises.",
                 "until": null,
                 "implementation": [
                   {
@@ -5755,7 +5803,8 @@
               {
                 "id": "outcome:compatibility/alpha/told-of-changes",
                 "level": "alpha",
-                "text": "Those trying it are told about breaking changes, which can still be made freely.",
+                "name": "Testers told of breaking changes",
+                "expectation": "Those trying it are told about breaking changes, which can still be made freely.",
                 "until": "alpha",
                 "implementation": [
                   {
@@ -5817,7 +5866,8 @@
               {
                 "id": "outcome:compatibility/beta/available",
                 "level": "beta",
-                "text": "It's available to everyone it's meant for, without opting in, on the platforms and environments it supports.",
+                "name": "Available to everyone it's for",
+                "expectation": "It's available to everyone it's meant for, without opting in, on the platforms and environments it supports.",
                 "until": null,
                 "implementation": [
                   {
@@ -5897,7 +5947,8 @@
               {
                 "id": "outcome:compatibility/beta/changes-heard",
                 "level": "beta",
-                "text": "Those depending on it hear about changes.",
+                "name": "Dependents hear of changes",
+                "expectation": "Those depending on it hear about changes.",
                 "until": null,
                 "implementation": [
                   {
@@ -5927,7 +5978,8 @@
               {
                 "id": "outcome:compatibility/beta/breaking-rare",
                 "level": "beta",
-                "text": "Breaking changes are rare, and announced ahead of time where possible.",
+                "name": "Breaking changes rare and announced",
+                "expectation": "Breaking changes are rare, and announced ahead of time where possible.",
                 "until": "beta",
                 "implementation": [
                   {
@@ -6028,7 +6080,8 @@
               {
                 "id": "outcome:compatibility/ga/stable-interface",
                 "level": "ga",
-                "text": "Its interface is stable: a breaking change comes as a new version, and the old one keeps working for a set time.",
+                "name": "Stable, versioned interface",
+                "expectation": "Its interface is stable: a breaking change comes as a new version, and the old one keeps working for a set time.",
                 "until": null,
                 "implementation": [
                   {
@@ -6175,7 +6228,8 @@
               {
                 "id": "outcome:compatibility/ga/every-platform",
                 "level": "ga",
-                "text": "It's known to work on every platform it supports.",
+                "name": "Works on every supported platform",
+                "expectation": "It's known to work on every platform it supports.",
                 "until": null,
                 "implementation": [
                   {
@@ -6305,7 +6359,8 @@
               {
                 "id": "outcome:observability/alpha/see-errors",
                 "level": "alpha",
-                "text": "When an error happens, someone looking can see what happened.",
+                "name": "Errors can be seen",
+                "expectation": "When an error happens, someone looking can see what happened.",
                 "until": null,
                 "implementation": [
                   {
@@ -6410,7 +6465,8 @@
               {
                 "id": "outcome:observability/beta/healthy",
                 "level": "beta",
-                "text": "Whoever runs it can tell it's healthy.",
+                "name": "Health visible",
+                "expectation": "Whoever runs it can tell it's healthy.",
                 "until": null,
                 "implementation": [
                   {
@@ -6513,7 +6569,8 @@
               {
                 "id": "outcome:observability/beta/hears-of-errors",
                 "level": "beta",
-                "text": "Whoever runs it hears about errors, and failed or missed runs, without searching for them.",
+                "name": "Errors reach whoever runs it",
+                "expectation": "Whoever runs it hears about errors, and failed or missed runs, without searching for them.",
                 "until": null,
                 "implementation": [
                   {
@@ -6582,7 +6639,8 @@
               {
                 "id": "outcome:observability/ga/finds-out-first",
                 "level": "ga",
-                "text": "Whoever runs it finds out about failures that matter to its users before they're reported.",
+                "name": "Failures found before reported",
+                "expectation": "Whoever runs it finds out about failures that matter to its users before they're reported.",
                 "until": null,
                 "implementation": [
                   {
@@ -6721,7 +6779,8 @@
               {
                 "id": "outcome:observability/ga/knows-what-to-do",
                 "level": "ga",
-                "text": "Whoever runs it knows what to do about each failure.",
+                "name": "Known response to each failure",
+                "expectation": "Whoever runs it knows what to do about each failure.",
                 "until": null,
                 "implementation": [
                   {
@@ -6841,7 +6900,8 @@
               {
                 "id": "outcome:maintainability/alpha/project-way",
                 "level": "alpha",
-                "text": "It's built the way the rest of the project is, so anyone who knows the project can follow it.",
+                "name": "Built the project's way",
+                "expectation": "It's built the way the rest of the project is, so anyone who knows the project can follow it.",
                 "until": null,
                 "implementation": [
                   {
@@ -6939,7 +6999,8 @@
               {
                 "id": "outcome:maintainability/beta/structure",
                 "level": "beta",
-                "text": "Its structure matches the shape it settled on, with clear boundaries, so what a change affects is easy to see.",
+                "name": "Clear structure and boundaries",
+                "expectation": "Its structure matches the shape it settled on, with clear boundaries, so what a change affects is easy to see.",
                 "until": null,
                 "implementation": [
                   {
@@ -6988,7 +7049,8 @@
               {
                 "id": "outcome:maintainability/beta/shortcuts",
                 "level": "beta",
-                "text": "Earlier shortcuts are removed or tracked.",
+                "name": "Shortcuts removed or tracked",
+                "expectation": "Earlier shortcuts are removed or tracked.",
                 "until": null,
                 "implementation": [
                   {
@@ -7005,7 +7067,8 @@
               {
                 "id": "outcome:maintainability/beta/needed-complexity",
                 "level": "beta",
-                "text": "Every piece of complexity has a reason it needs now.",
+                "name": "Only needed complexity",
+                "expectation": "Every piece of complexity has a reason it needs now.",
                 "until": null,
                 "implementation": [
                   {
@@ -7057,7 +7120,8 @@
               {
                 "id": "outcome:maintainability/ga/others-can-change",
                 "level": "ga",
-                "text": "Another engineer can change it confidently without the author, and tell what a change will affect.",
+                "name": "Changeable without the author",
+                "expectation": "Another engineer can change it confidently without the author, and tell what a change will affect.",
                 "until": null,
                 "implementation": [
                   {
@@ -7078,7 +7142,8 @@
               {
                 "id": "outcome:maintainability/ga/clean",
                 "level": "ga",
-                "text": "There's no dead code, untracked TODOs, or unexplained complexity.",
+                "name": "No dead code or loose ends",
+                "expectation": "There's no dead code, untracked TODOs, or unexplained complexity.",
                 "until": null,
                 "implementation": [
                   {
@@ -7144,7 +7209,8 @@
               {
                 "id": "outcome:supportability/alpha/owner",
                 "level": "alpha",
-                "text": "It has an owner who decides its direction.",
+                "name": "Has an owner",
+                "expectation": "It has an owner who decides its direction.",
                 "until": null,
                 "implementation": [
                   {
@@ -7162,7 +7228,8 @@
               {
                 "id": "outcome:supportability/alpha/reporting",
                 "level": "alpha",
-                "text": "Problems can be reported, and aren't lost.",
+                "name": "Problems can be reported",
+                "expectation": "Problems can be reported, and aren't lost.",
                 "until": null,
                 "implementation": [
                   {
@@ -7206,7 +7273,8 @@
               {
                 "id": "outcome:supportability/beta/fixed",
                 "level": "beta",
-                "text": "Known problems are fixed as they're found.",
+                "name": "Known problems fixed",
+                "expectation": "Known problems are fixed as they're found.",
                 "until": null,
                 "implementation": [
                   {
@@ -7224,7 +7292,8 @@
               {
                 "id": "outcome:supportability/beta/visible",
                 "level": "beta",
-                "text": "Known problems are visible to those depending on it.",
+                "name": "Known problems visible",
+                "expectation": "Known problems are visible to those depending on it.",
                 "until": null,
                 "implementation": [
                   {
@@ -7245,7 +7314,8 @@
               {
                 "id": "outcome:supportability/ga/long-term",
                 "level": "ga",
-                "text": "The owner is responsible for it long term.",
+                "name": "Owned long term",
+                "expectation": "The owner is responsible for it long term.",
                 "until": null,
                 "implementation": [
                   {
@@ -7304,7 +7374,8 @@
               {
                 "id": "outcome:supportability/ga/help",
                 "level": "ga",
-                "text": "Those depending on it know where to get help, and what response to expect.",
+                "name": "Where to get help known",
+                "expectation": "Those depending on it know where to get help, and what response to expect.",
                 "until": null,
                 "implementation": [
                   {
@@ -7364,7 +7435,8 @@
               {
                 "id": "outcome:supportability/ga/not-only-author",
                 "level": "ga",
-                "text": "Someone other than the author can change and operate it.",
+                "name": "Operable without the author",
+                "expectation": "Someone other than the author can change and operate it.",
                 "until": null,
                 "implementation": [
                   {

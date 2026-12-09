@@ -25,6 +25,11 @@
 #   An entry without one expects nothing at that level.
 # - `outcomes` are what should be true of the work at that level, worded to
 #   fit any kind of software. An entry without outcomes expects nothing new.
+# - Each outcome has a `name`, a headline of a few words that lists and the
+#   grid show, and its `expectation`, the sentence saying what should be
+#   true. The expectation is what's expected: the name only labels it, so it
+#   tells apart outcomes that say the same at different strengths, such as
+#   "Works for everyone it's for" and "All of it works for everyone".
 # - Each outcome has two lists of examples, to help judge how to meet it at
 #   that level, or whether to at all. They're illustrations, not instructions,
 #   requirements, or complete lists:
@@ -80,7 +85,8 @@ qualities:
         summary: Just enough for someone to judge the idea.
         outcomes:
           - id: judged
-            text: >-
+            name: Idea can be judged
+            expectation: >-
               Those judging the idea can try it, or watch it run, enough to tell
               whether it's worth doing and whether this is the way to do it.
             implementation:
@@ -133,7 +139,8 @@ qualities:
         summary: Real use on the real system, to learn what it should become.
         outcomes:
           - id: end-to-end
-            text: It works end to end on the real system.
+            name: Works end to end
+            expectation: It works end to end on the real system.
             implementation:
               - Wired to real storage and services, with sample data where real
                 data isn't needed.
@@ -142,7 +149,8 @@ qualities:
                   or the real registry, not run from source.
                 kinds: [mobile-app, desktop-app, cli, library]
           - id: real-use
-            text: It's used for real.
+            name: Used for real
+            expectation: It's used for real.
             implementation:
               - A few people, teams, or systems using it for real work, or a job
                 running on a real schedule.
@@ -161,7 +169,8 @@ qualities:
               - text: Usage tracking built into what people install.
                 kinds: [mobile-app, desktop-app, cli, library]
           - id: learning
-            text: What's learned from using it shapes what comes next.
+            name: Use shapes what's next
+            expectation: What's learned from using it shapes what comes next.
             implementation:
               - Notes on what worked and what didn't, feeding the next round of
                 changes.
@@ -173,7 +182,8 @@ qualities:
           it's refinement.
         outcomes:
           - id: confirmed
-            text: >-
+            name: Need and solution confirmed
+            expectation: >-
               The need and the solution are confirmed, so what changes from here
               is refinement.
             implementation:
@@ -183,7 +193,8 @@ qualities:
                   needing a change to its shape.
                 kinds: [http-api, library]
           - id: success-agreed
-            text: What success looks like is agreed.
+            name: Success agreed
+            expectation: What success looks like is agreed.
             implementation:
               - Success measures agreed with whoever asked for it, such as
                 adoption, time saved, error rates, or jobs completed.
@@ -202,7 +213,8 @@ qualities:
         summary: Proof, from real use, that it delivers what it's for.
         outcomes:
           - id: delivers
-            text: It's shown to deliver what it's for in real use.
+            name: Shown to deliver
+            expectation: It's shown to deliver what it's for in real use.
             implementation:
               - When it's too early to show, such as for a yearly workflow, a
                 known gap with the date it will be shown by.
@@ -250,7 +262,8 @@ qualities:
         summary: The main path makes sense without the builder explaining it.
         outcomes:
           - id: main-path
-            text: >-
+            name: Main path without help
+            expectation: >-
               Those trying it can use its main path without help from whoever
               built it.
             implementation:
@@ -286,7 +299,8 @@ qualities:
         summary: People can use all of it on their own, mistakes included.
         outcomes:
           - id: self-serve
-            text: Its users can learn and use it on their own.
+            name: Learnable alone
+            expectation: Its users can learn and use it on their own.
             implementation:
               - text: In-app help, or a guide to the main tasks.
                 kinds: [web-app, mobile-app, desktop-app]
@@ -324,7 +338,8 @@ qualities:
                   webhooks.
                 kinds: [http-api]
           - id: clear-results
-            text: >-
+            name: Clear results and next steps
+            expectation: >-
               Its users can tell what happened after everything they do, and
               what to do next.
             implementation:
@@ -360,7 +375,8 @@ qualities:
                   whether that run was complete.
                 kinds: [background-job]
           - id: recover
-            text: Its users can recover from mistakes.
+            name: Mistakes recoverable
+            expectation: Its users can recover from mistakes.
             implementation:
               - Confirmation, undo, or a dry run before anything destructive.
               - text: >-
@@ -374,7 +390,8 @@ qualities:
                   what that run wrote instead of adding to it.
                 kinds: [background-job]
           - id: everyone
-            text: It works for everyone it's meant for.
+            name: Works for everyone it's for
+            expectation: It works for everyone it's meant for.
             implementation:
               - text: Keyboard access, labels, and contrast.
                 kinds: [web-app, mobile-app, desktop-app]
@@ -401,7 +418,8 @@ qualities:
           Polished and consistent everywhere, for everyone it's meant for.
         outcomes:
           - id: all-learnable
-            text: Everything it does can be learned without asking anyone.
+            name: All of it learnable alone
+            expectation: Everything it does can be learned without asking anyone.
             implementation:
               - Complete docs, updated with each release.
               - text: How to install, upgrade, and troubleshoot it.
@@ -431,7 +449,8 @@ qualities:
                   reference with any HTTP client.
                 kinds: [http-api]
           - id: consistent
-            text: It behaves consistently across its whole interface.
+            name: Consistent throughout
+            expectation: It behaves consistently across its whole interface.
             implementation:
               - text: >-
                   A shared design system, so screens look and behave the same
@@ -466,7 +485,8 @@ qualities:
                   platform's conventions.
                 kinds: [mobile-app]
           - id: all-accessible
-            text: All of it works for everyone it's meant for.
+            name: All of it works for everyone
+            expectation: All of it works for everyone it's meant for.
             implementation:
               - text: >-
                   Meets WCAG 2.2 AA, or the standard the project has adopted.
@@ -515,7 +535,8 @@ qualities:
         summary: The main path is checked, so a change can't quietly break it.
         outcomes:
           - id: main-path
-            text: The main path is known to work after every change.
+            name: Main path known to work
+            expectation: The main path is known to work after every change.
             implementation:
               - End-to-end tests of the main path's happy path, through the
                 public interface, with real dependencies.
@@ -564,7 +585,8 @@ qualities:
               - text: UI tests across a device farm or many OS versions.
                 kinds: [mobile-app]
           - id: errors-visible
-            text: Errors are visible, never silent.
+            name: Errors never silent
+            expectation: Errors are visible, never silent.
             implementation:
               - Input validated where it enters.
               - Records or files it can't process rejected with the reason, or
@@ -596,7 +618,8 @@ qualities:
         summary: Edge cases and errors are handled, and checked too.
         outcomes:
           - id: unusual-input
-            text: Unusual input and error paths are handled correctly.
+            name: Unusual input handled
+            expectation: Unusual input and error paths are handled correctly.
             implementation:
               - Data validated before it's written.
               - Empty, missing, duplicate, and oversized input handled.
@@ -641,7 +664,8 @@ qualities:
                   only ever starts one.
                 kinds: [background-job]
           - id: stays-correct
-            text: >-
+            name: Unusual input stays handled
+            expectation: >-
               How it handles unusual input and errors is known to keep working
               as it changes.
             implementation:
@@ -674,7 +698,8 @@ qualities:
         summary: Everything critical is checked on every change.
         outcomes:
           - id: critical-workflows
-            text: Every critical workflow is known to work after every change.
+            name: Critical workflows known to work
+            expectation: Every critical workflow is known to work after every change.
             implementation:
               - The critical workflows agreed with the client, usually those
                 whose failure would stop their work, lose data, or cost money.
@@ -695,7 +720,8 @@ qualities:
               - A coverage target, or end-to-end tests of every path instead of
                 the critical ones.
           - id: bugs-stay-fixed
-            text: A fixed bug stays fixed.
+            name: Fixed bugs stay fixed
+            expectation: A fixed bug stays fixed.
             implementation:
               - A regression test with each bug fix.
               - A made-up input that reproduces each bug, never the file or
@@ -769,7 +795,8 @@ qualities:
           Enough that people's data is safe and a bad release can be undone.
         outcomes:
           - id: data-kept
-            text: Data that people or systems put in is kept across changes.
+            name: Data kept across changes
+            expectation: Data that people or systems put in is kept across changes.
             implementation:
               - Versioned migrations run by the release, never by hand.
               - A down migration, or a backup taken before a risky change.
@@ -808,7 +835,8 @@ qualities:
                   config simply keeps loading.
                 kinds: [cli, library]
           - id: undo-release
-            text: A bad release can be undone.
+            name: Releases can be undone
+            expectation: A bad release can be undone.
             implementation:
               - text: A rollback to the previous release.
                 kinds: [web-app, http-api, background-job]
@@ -856,7 +884,8 @@ qualities:
               - text: Over-the-air code updates to get around store review.
                 kinds: [mobile-app]
           - id: fails-clearly
-            text: >-
+            name: Fails clearly when dependencies do
+            expectation: >-
               When something it depends on is slow or down, it fails clearly or
               degrades gracefully instead of hanging.
             implementation:
@@ -904,7 +933,8 @@ qualities:
           Enough to depend on: it rides out failures, and recovery is proven.
         outcomes:
           - id: holds-up
-            text: >-
+            name: Holds up under overlap and retries
+            expectation: >-
               It holds up under overlapping runs, partial failures, and retries.
             implementation:
               - Operations safe to repeat, such as with idempotency keys or
@@ -951,7 +981,8 @@ qualities:
                   each record and a simple rule settles conflicts.
                 kinds: [mobile-app, desktop-app]
           - id: availability
-            text: It meets its availability target.
+            name: Meets its availability target
+            expectation: It meets its availability target.
             implementation:
               - text: >-
                   An agreed availability target, such as 99.9%, that's measured.
@@ -984,7 +1015,8 @@ qualities:
                   Offline support for parts its users only use when connected.
                 kinds: [mobile-app, desktop-app]
           - id: recovery
-            text: >-
+            name: Recovery known to work
+            expectation: >-
               Recovering from a bad release or a loss of data is known to work.
             implementation:
               - text: >-
@@ -1097,7 +1129,8 @@ qualities:
         summary: Fine at realistic volumes, with no runaway work.
         outcomes:
           - id: realistic-volumes
-            text: It works at realistic volumes.
+            name: Works at realistic volumes
+            expectation: It works at realistic volumes.
             implementation:
               - Tried with realistic amounts of data and use.
               - text: Finishes well within its schedule at realistic volumes.
@@ -1129,7 +1162,8 @@ qualities:
                   problem.
                 kinds: [desktop-app]
           - id: bounded
-            text: The work it does is bounded.
+            name: Bounded work
+            expectation: The work it does is bounded.
             implementation:
               - No query or call for each item in a list, and indexes where
                 queries need them.
@@ -1155,7 +1189,8 @@ qualities:
         summary: Targets for speed and cost are set, and met with room to spare.
         outcomes:
           - id: speed-targets
-            text: It meets agreed speed targets at peak load, with headroom.
+            name: Meets speed targets at peak
+            expectation: It meets agreed speed targets at peak load, with headroom.
             implementation:
               - Measured targets for response time, throughput, or how long a
                 job takes.
@@ -1192,7 +1227,8 @@ qualities:
                   before its data is due.
                 kinds: [background-job]
           - id: cost
-            text: What it costs to run is known and acceptable.
+            name: Cost known and acceptable
+            expectation: What it costs to run is known and acceptable.
             implementation:
               - What it costs per unit of work is known.
               - Fees charged per use by what it depends on, such as per message
@@ -1212,7 +1248,8 @@ qualities:
                   services.
                 kinds: [library]
           - id: limits-known
-            text: Its limits are known.
+            name: Limits known
+            expectation: Its limits are known.
             implementation:
               - The rate limits and quotas of what it depends on fit peak use.
               - Alerts before it reaches a known capacity limit.
@@ -1238,7 +1275,8 @@ qualities:
         summary: Trying it out puts nothing real at risk.
         outcomes:
           - id: secrets
-            text: >-
+            name: Secrets kept out
+            expectation: >-
               Secrets stay out of code, version control, and anything it ships.
             implementation:
               - Secrets in the environment, or a local file version control
@@ -1271,7 +1309,8 @@ qualities:
                   can read keeps the token safe.
                 kinds: [cli, desktop-app]
           - id: real-data
-            text: >-
+            name: Made-up data only
+            expectation: >-
               It uses made-up data. Real data isn't copied into it, and isn't
               left open through it.
             implementation:
@@ -1300,7 +1339,8 @@ qualities:
         summary: Real people and their data are safe with it.
         outcomes:
           - id: access
-            text: >-
+            name: Access controlled, tenants apart
+            expectation: >-
               Only those allowed can reach real systems or data, and one tenant
               or account never sees or changes another's.
             implementation:
@@ -1412,7 +1452,8 @@ qualities:
                   before anyone relies on it.
                 kinds: [http-api]
           - id: untrusted-input
-            text: Untrusted input can't run as code or commands.
+            name: Untrusted input never runs
+            expectation: Untrusted input can't run as code or commands.
             implementation:
               - Parameterized queries, escaped output, and no shell commands
                 built from input.
@@ -1470,7 +1511,8 @@ qualities:
                   installs and updates it.
                 kinds: [cli]
           - id: stable-dependencies
-            text: It depends on nothing less stable than itself.
+            name: Depends on nothing less stable
+            expectation: It depends on nothing less stable than itself.
             implementation:
               - Nothing it relies on is at an earlier stability level, such as a
                 prototype service, or a third party's preview API.
@@ -1485,7 +1527,8 @@ qualities:
         summary: Protected against misuse, and follows the rules that apply.
         outcomes:
           - id: misuse
-            text: It's protected against misuse at the level it's exposed.
+            name: Protected against misuse
+            expectation: It's protected against misuse at the level it's exposed.
             implementation:
               - text: Rate limits and input size limits.
                 kinds: [http-api, web-app]
@@ -1557,7 +1600,8 @@ qualities:
                   enforces its own limits.
                 kinds: [cli]
           - id: duties
-            text: >-
+            name: Legal and regulatory duties met
+            expectation: >-
               The legal and regulatory duties that apply to it are known and
               met.
             implementation:
@@ -1594,7 +1638,8 @@ qualities:
               - Column-level encryption or tokenized personal data that no duty
                 or reader calls for.
           - id: personal-data
-            text: Personal data is collected only where it's needed.
+            name: Personal data only where needed
+            expectation: Personal data is collected only where it's needed.
             implementation:
               - Only the fields the work needs, with nothing kept just in case.
               - Functions and APIs take only what they need, such as a postal
@@ -1622,7 +1667,8 @@ qualities:
                 agreement with a provider that processes it, in place before the
                 first real personal data arrives.
           - id: maintained-dependencies
-            text: >-
+            name: Dependencies maintained and licensed
+            expectation: >-
               Its dependencies are maintained, and licensed for how it's used.
             implementation:
               - Licenses checked when a dependency is added, against how it's
@@ -1651,7 +1697,8 @@ qualities:
         summary: Its sensitive parts are reviewed, and actions can be traced.
         outcomes:
           - id: sound
-            text: >-
+            name: Sensitive handling known sound
+            expectation: >-
               Its handling of credentials, payments, personal data, and
               permissions is known to be sound.
             implementation:
@@ -1697,7 +1744,8 @@ qualities:
                   TLS meet the risk.
                 kinds: [http-api]
           - id: least-access
-            text: Each part has only the access it needs.
+            name: Least access
+            expectation: Each part has only the access it needs.
             implementation:
               - Where a service offers no narrower token, a separate revocable
                 token for each pipeline, with the missing scopes written down as
@@ -1724,7 +1772,8 @@ qualities:
               - text: Only the device permissions it uses.
                 kinds: [mobile-app, desktop-app]
           - id: traceable
-            text: Sensitive actions can be traced to who did them.
+            name: Sensitive actions traceable
+            expectation: Sensitive actions can be traced to who did them.
             implementation:
               - The sensitive actions agreed, such as changing permissions,
                 exporting data, or moving money.
@@ -1767,7 +1816,8 @@ qualities:
         summary: Kept apart, so it can't affect anything people rely on.
         outcomes:
           - id: opt-in
-            text: >-
+            name: Reaches only those agreed
+            expectation: >-
               It reaches only those who chose to try it, and from Alpha, the
               people the client has agreed it can reach.
             until: alpha
@@ -1836,7 +1886,8 @@ qualities:
                   it.
                 kinds: [cli]
           - id: marked
-            text: It's marked with its stability level wherever it's used.
+            name: Marked with its level
+            expectation: It's marked with its stability level wherever it's used.
             until: beta
             implementation:
               - text: The stability mark on what it adds.
@@ -1870,7 +1921,8 @@ qualities:
                   writes.
                 kinds: [background-job]
           - id: removable
-            text: It can be removed without affecting anything people rely on.
+            name: Removable without harm
+            expectation: It can be removed without affecting anything people rely on.
             until: alpha
             implementation:
               - Kept to its own code, data, and settings, so taking it out
@@ -1919,7 +1971,8 @@ qualities:
           Breaking changes are fine, as long as those trying it hear about them.
         outcomes:
           - id: standards
-            text: >-
+            name: Follows common standards
+            expectation: >-
               Its interfaces follow the common standards for what it does, so
               others can work with it without surprises.
             implementation:
@@ -1956,7 +2009,8 @@ qualities:
                   nobody trying it uses.
                 kinds: [mobile-app, desktop-app, cli, library]
           - id: told-of-changes
-            text: >-
+            name: Testers told of breaking changes
+            expectation: >-
               Those trying it are told about breaking changes, which can still
               be made freely.
             until: alpha
@@ -1989,7 +2043,8 @@ qualities:
         summary: Breaking changes are rare, and announced.
         outcomes:
           - id: available
-            text: >-
+            name: Available to everyone it's for
+            expectation: >-
               It's available to everyone it's meant for, without opting in, on
               the platforms and environments it supports.
             implementation:
@@ -2029,7 +2084,8 @@ qualities:
                   Packages for every package manager before anyone asks for one.
                 kinds: [cli]
           - id: changes-heard
-            text: Those depending on it hear about changes.
+            name: Dependents hear of changes
+            expectation: Those depending on it hear about changes.
             implementation:
               - Release notes or a changelog.
               - Those depending on it known, such as the teams or services that
@@ -2041,7 +2097,8 @@ qualities:
                   day and turned off in CI.
                 kinds: [cli]
           - id: breaking-rare
-            text: >-
+            name: Breaking changes rare and announced
+            expectation: >-
               Breaking changes are rare, and announced ahead of time where
               possible.
             until: beta
@@ -2092,7 +2149,8 @@ qualities:
           Stable: a breaking change is a new version, with time to move over.
         outcomes:
           - id: stable-interface
-            text: >-
+            name: Stable, versioned interface
+            expectation: >-
               Its interface is stable: a breaking change comes as a new version,
               and the old one keeps working for a set time.
             implementation:
@@ -2181,7 +2239,8 @@ qualities:
                   export, or integration changes.
                 kinds: [web-app]
           - id: every-platform
-            text: It's known to work on every platform it supports.
+            name: Works on every supported platform
+            expectation: It's known to work on every platform it supports.
             implementation:
               - text: Upgrading from every supported version is tested.
                 kinds: [mobile-app, desktop-app, cli, library]
@@ -2241,7 +2300,8 @@ qualities:
         summary: Someone who looks can see what went wrong.
         outcomes:
           - id: see-errors
-            text: When an error happens, someone looking can see what happened.
+            name: Errors can be seen
+            expectation: When an error happens, someone looking can see what happened.
             implementation:
               - Error logs that include the operation, the IDs of what it was
                 working on, and a request or run ID.
@@ -2293,7 +2353,8 @@ qualities:
         summary: Errors reach whoever runs it, without looking.
         outcomes:
           - id: healthy
-            text: Whoever runs it can tell it's healthy.
+            name: Health visible
+            expectation: Whoever runs it can tell it's healthy.
             implementation:
               - text: A health endpoint, with an uptime check.
                 kinds: [http-api, web-app]
@@ -2343,7 +2404,8 @@ qualities:
                   column.
                 kinds: [background-job]
           - id: hears-of-errors
-            text: >-
+            name: Errors reach whoever runs it
+            expectation: >-
               Whoever runs it hears about errors, and failed or missed runs,
               without searching for them.
             implementation:
@@ -2378,7 +2440,8 @@ qualities:
           Problems are caught before users report them, with a plan for each.
         outcomes:
           - id: finds-out-first
-            text: >-
+            name: Failures found before reported
+            expectation: >-
               Whoever runs it finds out about failures that matter to its users
               before they're reported.
             implementation:
@@ -2456,7 +2519,8 @@ qualities:
                   reports they agreed to, or built into a library.
                 kinds: [mobile-app, desktop-app, cli, library]
           - id: knows-what-to-do
-            text: Whoever runs it knows what to do about each failure.
+            name: Known response to each failure
+            expectation: Whoever runs it knows what to do about each failure.
             implementation:
               - Each alert links to a runbook.
               - text: Runbooks for deploying, rolling back, and diagnosing it.
@@ -2515,7 +2579,8 @@ qualities:
         summary: It follows the project's conventions.
         outcomes:
           - id: project-way
-            text: >-
+            name: Built the project's way
+            expectation: >-
               It's built the way the rest of the project is, so anyone who knows
               the project can follow it.
             implementation:
@@ -2566,7 +2631,8 @@ qualities:
           up.
         outcomes:
           - id: structure
-            text: >-
+            name: Clear structure and boundaries
+            expectation: >-
               Its structure matches the shape it settled on, with clear
               boundaries, so what a change affects is easy to see.
             implementation:
@@ -2591,13 +2657,15 @@ qualities:
                   part of it.
                 kinds: [library]
           - id: shortcuts
-            text: Earlier shortcuts are removed or tracked.
+            name: Shortcuts removed or tracked
+            expectation: Earlier shortcuts are removed or tracked.
             implementation:
               - Code that survived from the prototype or alpha refactored or
                 replaced.
               - Shortcuts that remain recorded as known gaps.
           - id: needed-complexity
-            text: Every piece of complexity has a reason it needs now.
+            name: Only needed complexity
+            expectation: Every piece of complexity has a reason it needs now.
             implementation:
               - Real duplication combined once there's a second real use.
             overengineering:
@@ -2621,7 +2689,8 @@ qualities:
         summary: Anyone on the team can change it confidently.
         outcomes:
           - id: others-can-change
-            text: >-
+            name: Changeable without the author
+            expectation: >-
               Another engineer can change it confidently without the author, and
               tell what a change will affect.
             implementation:
@@ -2632,7 +2701,8 @@ qualities:
               - Someone new to it can set it up and ship a small change from its
                 docs alone.
           - id: clean
-            text: >-
+            name: No dead code or loose ends
+            expectation: >-
               There's no dead code, untracked TODOs, or unexplained complexity.
             implementation:
               - Dead code, and flags left over from earlier levels, removed.
@@ -2662,13 +2732,15 @@ qualities:
         summary: Someone owns it, and problems get written down.
         outcomes:
           - id: owner
-            text: It has an owner who decides its direction.
+            name: Has an owner
+            expectation: It has an owner who decides its direction.
             implementation:
               - A named person or team.
             overengineering:
               - Support commitments, on-call.
           - id: reporting
-            text: Problems can be reported, and aren't lost.
+            name: Problems can be reported
+            expectation: Problems can be reported, and aren't lost.
             implementation:
               - Bugs recorded in the team's tracker.
               - Those trying it know where to report a problem.
@@ -2686,13 +2758,15 @@ qualities:
         summary: Known problems get fixed, and people can see them.
         outcomes:
           - id: fixed
-            text: Known problems are fixed as they're found.
+            name: Known problems fixed
+            expectation: Known problems are fixed as they're found.
             implementation:
               - Bugs triaged regularly.
             overengineering:
               - Support response times, on-call.
           - id: visible
-            text: Known problems are visible to those depending on it.
+            name: Known problems visible
+            expectation: Known problems are visible to those depending on it.
             implementation:
               - Known issues listed in the docs, the release notes, or its known
                 gaps.
@@ -2700,7 +2774,8 @@ qualities:
         summary: Long-term ownership, with clear ways to get help.
         outcomes:
           - id: long-term
-            text: The owner is responsible for it long term.
+            name: Owned long term
+            expectation: The owner is responsible for it long term.
             implementation:
               - On-call, or someone to reach outside working hours, if it's
                 critical enough.
@@ -2731,7 +2806,8 @@ qualities:
                   through its consumers during working hours.
                 kinds: [library]
           - id: help
-            text: >-
+            name: Where to get help known
+            expectation: >-
               Those depending on it know where to get help, and what response to
               expect.
             implementation:
@@ -2763,7 +2839,8 @@ qualities:
                   a handful of callers onboarded by hand.
                 kinds: [http-api]
           - id: not-only-author
-            text: Someone other than the author can change and operate it.
+            name: Operable without the author
+            expectation: Someone other than the author can change and operate it.
             implementation:
               - More than one engineer able to work on it.
               - Where one engineer works alone, a handover note and shared

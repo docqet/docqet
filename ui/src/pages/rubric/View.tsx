@@ -280,7 +280,9 @@ function Cell({
                     {s ? <StandingMark standing={s} label={OUTCOME_STANDING_WORDS[s]} /> : <KindIcon kind="outcome" />}
                   </Box>
                   <span>
-                    {o.text}
+                    <Box component="span" sx={{ fontWeight: 600 }}>
+                      {o.name}
+                    </Box>
                     {o.until ? (
                       <Box component="span" sx={{ ml: 0.75, fontSize: 11, fontWeight: 650, color: "primary.main", whiteSpace: "nowrap" }}>
                         Through {STABILITY[o.until].name}

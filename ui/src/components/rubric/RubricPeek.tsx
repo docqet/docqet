@@ -64,7 +64,7 @@ export function LevelPart({ entry, rubric }: { entry: RubricLevel; rubric: Rubri
         <Box component="ul" sx={[rowsSx, { gap: 1 }]}>
           {entry.outcomes.map((o) => (
             <Box component="li" key={o.id}>
-              <OutcomeRow id={outcomeDocId(o.id)} text={o.text} />
+              <OutcomeRow id={outcomeDocId(o.id)} name={o.name} expectation={o.expectation} />
               {o.until ? (
                 <Box component="span" sx={{ display: "block", pl: "22px", fontSize: 11, fontWeight: 650, color: "primary.main" }}>
                   Through {STABILITY[o.until].name}
@@ -85,20 +85,20 @@ export function LevelPart({ entry, rubric }: { entry: RubricLevel; rubric: Rubri
 }
 
 /*
- * An outcome as a row with its icon, opening its peek, on one line: cut
- * short with an ellipsis where it's too long for the peek, with the whole
- * of it in a tooltip then, and only then.
+ * An outcome as a row with its icon and name, opening its peek, on one line,
+ * cut short with an ellipsis where it's too long for the peek. What it
+ * expects is in a tooltip, after the whole name where it's cut short.
  */
-function OutcomeRow({ id, text }: { id: string; text: string }) {
+function OutcomeRow({ id, name, expectation }: { id: string; name: string; expectation: string }) {
   const [cut, setCut] = useState(false);
   const measure = (e: SyntheticEvent<HTMLElement>) => {
-    const name = e.currentTarget.querySelector("a > span:last-child");
-    setCut(!!name && name.scrollWidth > name.clientWidth);
+    const shown = e.currentTarget.querySelector("a > span:last-child");
+    setCut(!!shown && shown.scrollWidth > shown.clientWidth);
   };
   return (
-    <Tooltip title={cut ? text : ""} placement="top-start">
+    <Tooltip title={cut ? `${name}: ${expectation}` : expectation} placement="top-start">
       <Box component="span" onMouseEnter={measure} onFocus={measure} sx={{ display: "flex", minWidth: 0 }}>
-        <DocLink kind="outcome" id={id} name={text} sx={{ maxWidth: "100%", fontSize: 13 }} />
+        <DocLink kind="outcome" id={id} name={name} sx={{ maxWidth: "100%", fontSize: 13 }} />
       </Box>
     </Tooltip>
   );

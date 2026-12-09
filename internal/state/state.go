@@ -12,7 +12,7 @@ import (
 )
 
 // Version is the version of the state format this docqet writes and reads.
-const Version = "0.12"
+const Version = "0.13"
 
 // State is one project's state, indexed from its docs and annotations.
 type State struct {
@@ -522,11 +522,14 @@ type Level struct {
 }
 
 // Outcome is something that should be true of the work at a level. Its ID is
-// its reference: outcome:<quality>/<level>/<id>.
+// its reference: outcome:<quality>/<level>/<id>. Its Expectation is the
+// sentence saying what should be true, and its Name a headline labelling
+// it, for lists.
 type Outcome struct {
 	ID              string    `json:"id"`
 	Level           string    `json:"level"`
-	Text            string    `json:"text"`
+	Name            string    `json:"name"`
+	Expectation     string    `json:"expectation"`
 	Until           *string   `json:"until"`
 	Implementation  []Example `json:"implementation"`
 	Overengineering []Example `json:"overengineering"`

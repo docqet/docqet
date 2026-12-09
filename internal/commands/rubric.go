@@ -127,7 +127,7 @@ func printRubric(out io.Writer, r state.Rubric, level string) {
 				}
 				_, _ = fmt.Fprintf(out, "  %s: %s\n", levelName(l.Level), summary)
 				for _, o := range l.Outcomes {
-					_, _ = fmt.Fprintf(out, "    %s\n      %s\n", o.ID, oneLine(o.Text, 300))
+					_, _ = fmt.Fprintf(out, "    %s (%s)\n      %s\n", o.Name, o.ID, oneLine(o.Expectation, 300))
 				}
 				continue
 			}
@@ -141,7 +141,7 @@ func printRubric(out io.Writer, r state.Rubric, level string) {
 		}
 		for _, o := range derive.OutcomesOf(&q) {
 			if derive.AppliesAt(o, level) {
-				_, _ = fmt.Fprintf(out, "  %s\n    %s\n", o.ID, oneLine(o.Text, 300))
+				_, _ = fmt.Fprintf(out, "  %s (%s)\n    %s\n", o.Name, o.ID, oneLine(o.Expectation, 300))
 			}
 		}
 		var over []state.Example
@@ -164,11 +164,11 @@ func printRubric(out io.Writer, r state.Rubric, level string) {
 }
 
 func printOutcome(out io.Writer, q *state.Quality, o *state.Outcome) {
-	_, _ = fmt.Fprintf(out, "%s\n%s, from %s", o.ID, q.Name, levelName(o.Level))
+	_, _ = fmt.Fprintf(out, "%s\n%s\n%s, from %s", o.Name, o.ID, q.Name, levelName(o.Level))
 	if o.Until != nil {
 		_, _ = fmt.Fprintf(out, " until %s", levelName(*o.Until))
 	}
-	_, _ = fmt.Fprintf(out, "\n\n%s\n", oneLine(o.Text, 2000))
+	_, _ = fmt.Fprintf(out, "\n\n%s\n", oneLine(o.Expectation, 2000))
 	printExamples(out, o.Implementation, o.Overengineering)
 }
 
@@ -193,12 +193,13 @@ func printExamples(out io.Writer, implementation, overengineering []state.Exampl
 }
 
 type promotionRow struct {
-	Outcome   string         `json:"outcome"`
-	Text      string         `json:"text"`
-	Standing  string         `json:"standing"`
-	Gaps      []gapView      `json:"gaps"`
-	Tradeoffs []tradeoffView `json:"tradeoffs"`
-	Decisions []decisionView `json:"decisions"`
+	Outcome     string         `json:"outcome"`
+	Name        string         `json:"name"`
+	Expectation string         `json:"expectation"`
+	Standing    string         `json:"standing"`
+	Gaps        []gapView      `json:"gaps"`
+	Tradeoffs   []tradeoffView `json:"tradeoffs"`
+	Decisions   []decisionView `json:"decisions"`
 	// DependsOn is each capability it depends on at a lower level than the
 	// one it would reach, for stable-dependencies.
 	DependsOn []dependencyView `json:"dependsOn"`
@@ -265,7 +266,7 @@ func promotion(ctx context.Context, cmd *cli.Command) error {
 				continue
 			}
 			s := derive.OutcomeStandingOf(p, &at, o)
-			row := promotionRow{Outcome: o.ID, Text: o.Text, Standing: string(s.Standing), Gaps: []gapView{}, Tradeoffs: []tradeoffView{}, MetBy: []string{}}
+			row := promotionRow{Outcome: o.ID, Name: o.Name, Expectation: o.Expectation, Standing: string(s.Standing), Gaps: []gapView{}, Tradeoffs: []tradeoffView{}, MetBy: []string{}}
 			for _, g := range s.Gaps {
 				row.Gaps = append(row.Gaps, gapViewOf(p, g))
 			}

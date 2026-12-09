@@ -247,7 +247,7 @@ export function OutcomeGroup({ label, affected, claims = [] }: { label: string; 
         key: outcome.id,
         href: docHref("outcome", outcomeDocId(outcome.id)),
         icon: <KindIcon kind="outcome" />,
-        name: outcome.text,
+        name: outcome.name,
         note: `${quality.name} · ${STABILITY[outcome.level].name}${broken.length ? ` · breaks a claim on ${broken.map((c) => c.name).join(", ")}` : ""}`,
         after: (
           <Box component="span" sx={{ display: "inline-flex", alignItems: "center", gap: 0.75 }}>

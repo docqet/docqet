@@ -788,7 +788,7 @@ function summary(state: DocqetState, at: PeekAt): Summary | null {
       };
     }
     case "outcome": {
-      /* Informational: what it expects, how meeting it might look and what may be overengineering, in the open, then what meets it. */
+      /* Informational: what it expects, as its description, of which capabilities, how meeting it might look and what may be overengineering, in the open, then what meets it. */
       const o = find(state.outcomes, at.id)!;
       const { outcome } = o;
       const b = outcomeBearing(state, outcome);
@@ -797,9 +797,14 @@ function summary(state: DocqetState, at: PeekAt): Summary | null {
       return {
         ...base,
         where: [{ kind: "quality", id: o.quality.id }],
-        description: outcome.until
-          ? `Expected of every capability from ${from} through ${STABILITY[outcome.until].name}, then a later level replaces it.`
-          : `Expected of every capability at ${from} or above.`,
+        facts: [
+          {
+            label: "Expected of",
+            value: outcome.until
+              ? `Every capability from ${from} through ${STABILITY[outcome.until].name}, then a later level replaces it.`
+              : `Every capability at ${from} or above.`,
+          },
+        ],
         cards: [],
         sections: [
           ...(rubric && outcome.implementation.length

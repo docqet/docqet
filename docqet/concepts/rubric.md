@@ -72,6 +72,18 @@ level:
   met or not, worded to fit any kind of software, from a web app to a CLI,
   an HTTP API, a background job or a library.
 
+Each outcome has a `name` and an `expectation`:
+
+- **`expectation`** is the sentence saying what should be true:
+  `A bad release can be undone.` It's what the outcome expects, and what
+  it's met or not by.
+- **`name`** is a headline of a few words that labels it, `Releases can be
+  undone`, for lists and the rubric's grid, which show it where the sentence
+  wouldn't fit. It only labels the expectation, so where the work is judged,
+  the expectation is shown with it. Outcomes that say the same at different
+  strengths have names that tell them apart: Beta's "Works for everyone it's
+  for" and GA's "All of it works for everyone". No two outcomes share a name.
+
 **A level includes every outcome the levels below it expect**, unless
 `until` names the last level an outcome applies to.
 `outcome:compatibility/prototype/opt-in`, which keeps it to those who chose
@@ -150,7 +162,8 @@ reader has the version the state was indexed with. Agents read it with
       beta:
         outcomes:
           - id: undo-release
-            text: A bad release can be undone.
+            name: Releases can be undone
+            expectation: A bad release can be undone.
             implementation:
               - text: A rollback to the previous release.
                 kinds: [web-app, http-api, background-job]

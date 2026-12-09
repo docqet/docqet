@@ -477,7 +477,10 @@ export type ExpectedOutcome = {
   /* Its reference, as what affects or meets it names it: `outcome:<quality>/<level>/<id>`. */
   id: string;
   level: Level;
-  text: string;
+  /* A headline of a few words, for lists and the rubric's grid. */
+  name: string;
+  /* What should be true of the work: the sentence the name only labels, and what's expected. */
+  expectation: string;
   until: Level | null;
   /* How meeting it might look ("How it might look"), each with the kinds of software it may suit, or none where it isn't tagged. */
   implementation: RubricExample[];
@@ -779,7 +782,7 @@ const builtIn = (id: string, name: string, description?: string): Doc => ({ id, 
 export function rubricDocs(rubric: Rubric | null): { qualities: QualityDoc[]; outcomes: OutcomeDoc[] } {
   const qualities = (rubric?.qualities ?? []).map((quality) => ({ ...builtIn(quality.id, quality.name, quality.question), quality }));
   const outcomes = (rubric?.qualities ?? []).flatMap((quality) =>
-    outcomesOf(quality).map((outcome) => ({ ...builtIn(outcomeDocId(outcome.id), outcome.text), outcome, quality })),
+    outcomesOf(quality).map((outcome) => ({ ...builtIn(outcomeDocId(outcome.id), outcome.name, outcome.expectation), outcome, quality })),
   );
   return { qualities, outcomes };
 }

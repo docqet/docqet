@@ -34,7 +34,8 @@ type rawLevel struct {
 
 type rawOutcome struct {
 	ID              string       `yaml:"id"`
-	Text            string       `yaml:"text"`
+	Name            string       `yaml:"name"`
+	Expectation     string       `yaml:"expectation"`
 	Until           *string      `yaml:"until"`
 	Implementation  []rawExample `yaml:"implementation"`
 	Overengineering []rawExample `yaml:"overengineering"`
@@ -82,7 +83,8 @@ var Rubric = sync.OnceValues(func() (state.Rubric, error) {
 				level.Outcomes = append(level.Outcomes, state.Outcome{
 					ID:              fmt.Sprintf("outcome:%s/%s/%s", q.ID, name, o.ID),
 					Level:           name,
-					Text:            strings.TrimSpace(o.Text),
+					Name:            strings.TrimSpace(o.Name),
+					Expectation:     strings.TrimSpace(o.Expectation),
 					Until:           o.Until,
 					Implementation:  examples(o.Implementation),
 					Overengineering: examples(o.Overengineering),
