@@ -126,13 +126,13 @@ func runScenario(t *testing.T, agent string, sc scenario, timeout time.Duration)
 		t.Fatalf("the agent didn't finish: %v\n%s", err, tail(transcript))
 	}
 
-	docs, err := changedDocs(t, dir)
+	docs, deleted, err := changedDocs(t, dir)
 	if err != nil {
 		t.Fatal(err)
 	}
 	checkOut, checkErr := command(t.Context(), dir, nil, docqet, "check")
 
-	r := score(sc, docs, checkErr == nil, checkOut)
+	r := score(sc, docs, deleted, checkErr == nil, checkOut)
 	for _, f := range r.failures {
 		t.Error(f)
 	}
@@ -148,33 +148,39 @@ func runScenario(t *testing.T, agent string, sc scenario, timeout time.Duration)
 	return r
 }
 
-// changedDocs reads every Docqet doc the agent added or changed.
-func changedDocs(t *testing.T, dir string) ([]doc, error) {
+// changedDocs reads every Docqet doc the agent added or changed, and lists
+// the Markdown files it deleted.
+func changedDocs(t *testing.T, dir string) ([]doc, []string, error) {
 	t.Helper()
 	out := git(t, dir, "status", "--porcelain", "--untracked-files=all")
 	var docs []doc
+	var deleted []string
 	for _, line := range strings.Split(strings.TrimRight(out, "\n"), "\n") {
 		if len(line) < 4 {
 			continue
 		}
 		status, path := line[:2], line[3:]
-		if !strings.HasSuffix(path, ".md") || strings.Contains(status, "D") {
+		if !strings.HasSuffix(path, ".md") {
+			continue
+		}
+		if strings.Contains(status, "D") {
+			deleted = append(deleted, path)
 			continue
 		}
 		data, err := os.ReadFile(filepath.Join(dir, path))
 		if err != nil {
-			return nil, fmt.Errorf("reading %s: %w", path, err)
+			return nil, nil, fmt.Errorf("reading %s: %w", path, err)
 		}
 		d, ok, err := parseDoc(path, data)
 		if err != nil {
-			return nil, err
+			return nil, nil, err
 		}
 		if ok {
 			d.added = status == "??" || strings.Contains(status, "A")
 			docs = append(docs, d)
 		}
 	}
-	return docs, nil
+	return docs, deleted, nil
 }
 
 // command runs name in dir, with docqet first on PATH and none of a parent

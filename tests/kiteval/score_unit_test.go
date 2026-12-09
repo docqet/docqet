@@ -37,6 +37,7 @@ question: Do any clerks need to book without a mouse?
 		name          string
 		expect        string
 		docs          []doc
+		deleted       []string
 		passed, total int
 	}{
 		{
@@ -97,11 +98,31 @@ question: Do any clerks need to book without a mouse?
 			docs:   []doc{gap},
 			passed: 1, total: 4,
 		},
+		{
+			// deleted, type, kind, no extras, check.
+			name: "a tradeoff deleted for the decision that replaces it",
+			expect: `removed: [docqet/tradeoffs/one-room-per-booking.md]
+docs:
+  - docqet: decision
+    kind: product`,
+			docs:    []doc{decision},
+			deleted: []string{"docqet/tradeoffs/one-room-per-booking.md"},
+			passed:  5, total: 5,
+		},
+		{
+			name: "a tradeoff kept beside its decision",
+			expect: `removed: [docqet/tradeoffs/one-room-per-booking.md]
+docs:
+  - docqet: decision
+    kind: product`,
+			docs:   []doc{decision},
+			passed: 4, total: 5,
+		},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			sc := mustScenario(t, tt.expect)
-			r := score(sc, tt.docs, true, "")
+			r := score(sc, tt.docs, tt.deleted, true, "")
 			if r.passed != tt.passed || r.total != tt.total {
 				t.Errorf("score %d/%d, want %d/%d:\n%v", r.passed, r.total, tt.passed, tt.total, r.failures)
 			}

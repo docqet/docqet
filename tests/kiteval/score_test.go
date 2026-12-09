@@ -29,6 +29,9 @@ type scenario struct {
 		// Where docs are expected, open decisions and concepts always may be:
 		// see followUps.
 		AllowExtra []string `yaml:"allow-extra"`
+		// Removed lists the docs the agent should delete, by path from the
+		// example's root, such as a tradeoff that became a decision.
+		Removed []string `yaml:"removed"`
 	} `yaml:"expect"`
 }
 
@@ -82,7 +85,7 @@ func loadScenario(file string) (scenario, error) {
 	if err := dec.Decode(&sc); err != nil {
 		return scenario{}, fmt.Errorf("%s: %w", file, err)
 	}
-	if sc.Prompt == "" || (sc.Expect.Nothing == (len(sc.Expect.Docs) > 0)) {
+	if sc.Prompt == "" || (sc.Expect.Nothing && len(sc.Expect.Docs) > 0) || (!sc.Expect.Nothing && len(sc.Expect.Docs) == 0 && len(sc.Expect.Removed) == 0) {
 		return scenario{}, fmt.Errorf("%s: want a prompt, and either expect.nothing or expect.docs", file)
 	}
 	for _, e := range sc.Expect.Docs {
@@ -177,10 +180,13 @@ func (r *result) check(ok bool, format string, args ...any) {
 // counts them too.
 var followUps = []string{"decision", "concept"}
 
-// score checks the docs the agent added against what the scenario expects,
-// and that docqet check still passes.
-func score(sc scenario, docs []doc, checkPassed bool, checkOut string) result {
+// score checks the docs the agent added and deleted against what the
+// scenario expects, and that docqet check still passes.
+func score(sc scenario, docs []doc, deleted []string, checkPassed bool, checkOut string) result {
 	var r result
+	for _, path := range sc.Expect.Removed {
+		r.check(slices.Contains(deleted, path), "wanted %s deleted, and it's still there", path)
+	}
 	var added []doc
 	for _, d := range docs {
 		if d.added {
