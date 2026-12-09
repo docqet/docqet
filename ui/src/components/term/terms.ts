@@ -29,10 +29,8 @@ export type TermId =
   | "technical-gap"
   | "tradeoff"
   | "open-decision"
-  | "unstable-dependency"
   | "risk"
   | "risks"
-  | "spread"
   | "exposure"
   | "evidence"
   | "readiness"
@@ -176,7 +174,7 @@ export const TERMS: Record<TermId, TermEntry> = {
     name: "Gap",
     means:
       "A known shortfall that needs work nobody has done yet, such as building, deciding, designing or testing, written down so people see it before they depend on it. We mean to close it, and when and how is up to us.",
-    more: "A bug isn't one: fixing the code closes it, so it goes in the issue tracker. Nor is what a capability's level already says, or relying on something less stable. A product gap is one someone using the software would notice; a technical gap, one only someone working on the code would. One we'll never close is a tradeoff instead.",
+    more: "A bug isn't one: fixing the code closes it, so it goes in the issue tracker. Nor is what a capability's level already says. A product gap is one someone using the software would notice; a technical gap, one only someone working on the code would. One we'll never close is a tradeoff instead.",
   },
   "product-gap": {
     name: "Product gap",
@@ -202,17 +200,11 @@ export const TERMS: Record<TermId, TermEntry> = {
       "A question about what's intended that hasn't been settled yet, recorded so it isn't lost or quietly decided in code. Once it's answered, it's deleted, and the answer is written as whatever it became.",
     more: "Does an early arrival's stay start that day? One whose answer could change what people rely on is rated as a gap is, with impact, likelihood and reach, read about the change its answer could bring, and has a risk that counts in exposure.",
   },
-  "unstable-dependency": {
-    name: "Unstable dependency",
-    means:
-      "A capability at Alpha or later that depends on one at a lower level, so what it needs can change under it. Nobody writes it down: it's worked out from what each capability says it depends on, and goes once what it depends on reaches its level.",
-    more: "Check-in at Beta depending on room booking at Prototype. It has a risk, as a gap does, that counts in exposure: what a change would cost is always inconvenient, for most, and how likely it is comes from the level depended on, from expected on a Prototype to unlikely on a Beta.",
-  },
   risk: {
     name: "Risk",
     means:
-      "How much this one gap, or rated open decision, could cost the people relying on it, scored from 0 to 100. It weighs how bad it would be, how likely it is and how many it reaches by how much people count on each capability it's on: more the higher its stability, and more again where it breaks what that level promises. Its verdict says whether it's OK to leave open: acceptable (under 33), tolerable (33 to 66) or unacceptable (67 and up).",
-    more: "A certain damaging gap reaching everyone that breaks what GA promises is 100. Only possible, it's 76, still unacceptable; on a Beta capability, where it breaks no promise, 48, tolerable.",
+      "How much this one gap, or rated open decision, could cost the people it reaches, scored from 0 to 100: how bad it would be × how likely it is × how many it reaches. It's the same on every capability it's on, whatever their levels. Its verdict says whether it's OK to leave open: acceptable (under 33), tolerable (33 to 66) or unacceptable (67 and up).",
+    more: "A certain damaging gap reaching everyone is 100; only possible, it's 50, tolerable. What it puts at stake is its score squared, so 50 puts a quarter at stake, and a few serious gaps weigh far more than many small ones.",
   },
   risks: {
     name: "Risks",
@@ -220,17 +212,11 @@ export const TERMS: Record<TermId, TermEntry> = {
       "What's missing, undecided or given up on purpose, anywhere in the software: its gaps, open decisions and tradeoffs. Each is product or technical, as its kind says, and can be on docs on either side, so they're kept together rather than under one.",
     more: "A gap, or an open decision once it's rated, has a risk: what's at stake in leaving it open. A tradeoff has none, since nothing's left to do, but says what was given up in exchange. Each list filters by kind.",
   },
-  spread: {
-    name: "Spread",
-    means:
-      "How one gap's risk spreads across the capabilities it's on: how many have each score, highest first, such as “76 on 1 · 48 on 2”. Of two gaps with the same risk, the one on more capabilities at that score comes first.",
-    more: "A gap in something many capabilities rely on, such as a product mechanism, spreads further than one on a single capability. It orders gaps; it isn't a total. What the gaps on some capabilities put at stake together is their exposure.",
-  },
   exposure: {
     name: "Exposure",
     means:
       "How much the known problems here could cost the people relying on it. It's risk for the whole thing: the gaps and open questions on a feature, area, project or what a persona uses, scored together, with the same 0 to 100 score, bars and verdicts as a gap's risk.",
-    more: "Each capability starts from its worst gap or rated decision. Its other gaps can raise the score but never push it into a worse verdict, so a capability whose gaps are all acceptable stays acceptable. The capabilities are then averaged, GA counting most and drafts not at all. Readiness is maturity less exposure.",
+    more: "Each capability's is led by its riskiest gap or rated decision, and the others fill the rest of that one's band, never past it, so a capability whose gaps are all acceptable stays acceptable. The capabilities are then averaged by what each puts at stake, GA counting most and drafts not at all. Readiness takes what it puts at stake, its score squared, off maturity.",
   },
   evidence: {
     name: "Evidence",
@@ -241,13 +227,13 @@ export const TERMS: Record<TermId, TermEntry> = {
     name: "Readiness",
     means:
       "Whether people can rely on it today: how far along it is, less what the known problems could cost them. It's our recommendation, from what's written down beside the software, and you're the judge.",
-    more: "It's maturity less what exposure puts at stake: maturity × (1 − at stake), where an acceptable exposure takes off up to 9%, a tolerable one up to 35%, and an unacceptable one the rest. It always comes with its steps: what would raise it. A persona at 70% is Viable: most of what they need can be relied on day to day.",
+    more: "It's maturity less what exposure puts at stake: maturity × (1 − at stake), where at stake is the exposure's score squared, so an acceptable exposure takes off up to about 11%, a tolerable one up to about 44%, and an unacceptable one the rest. It always comes with its steps: what would raise it. A persona at 70% is Viable: most of what they need can be relied on day to day.",
   },
   step: {
     name: "Step",
     means:
-      "Something that would make it more ready, and by how much: promoting a capability to its next level, which raises maturity, or closing a gap or answering a rated open decision, which lowers exposure. They're grouped by kind, and rolled up by part, one level down: a feature's gaps are one step, closing them all, and so are its decisions and its promotions.",
-    more: "They're what could be done, not a finish line: software that keeps growing is never done, and whether any of it is worth doing, and when to stop, is yours to judge. A gap scored 0 everywhere raises nothing, so it isn't one.",
+      "Something that would make it more ready, and by how much: promoting a capability to its next level, which raises maturity, or closing a gap or answering an open decision, which lowers exposure where it's rated and gives back the expected outcomes it left unmet. They're grouped by kind, and rolled up by part, one level down: a feature's gaps are one step, closing them all, and so are its decisions and its promotions.",
+    more: "They're what could be done, not a finish line: software that keeps growing is never done, and whether any of it is worth doing, and when to stop, is yours to judge. A gap on nothing started raises nothing, so it isn't one.",
   },
   part: {
     name: "Part",
@@ -264,8 +250,8 @@ export const TERMS: Record<TermId, TermEntry> = {
   maturity: {
     name: "Maturity",
     means:
-      "How far along the work is: its capabilities' stability, taken together, as a percentage for a feature, area or project. Stable capabilities count for more, and drafts don't count. It falls in one of four bands.",
-    more: "Starting new work lowers it a little, even though nothing got worse. It says how far along the work is, not whether to rely on it: that's readiness.",
+      "How far along the work is: what its capabilities earn of their stability levels, taken together, as a percentage for a feature, area or project. Each earns its level's score less each expected outcome a gap or open decision leaves unmet. Stable capabilities count for more, and drafts don't count. It falls in one of four bands.",
+    more: "A tradeoff costs nothing: someone chose it. Starting new work lowers it a little, even though nothing got worse. It says how far along the work is, not whether to rely on it: that's readiness.",
   },
   rubric: {
     name: "Stability rubric",
@@ -284,7 +270,7 @@ export const TERMS: Record<TermId, TermEntry> = {
     within: "Stability rubric",
     name: "Expected outcome",
     means:
-      "What should be true of a capability at a level, for one quality, such as “A bad release can be undone” at Beta. A capability's level claims every outcome it expects, unless a gap, tradeoff or open decision affects it.",
+      "What should be true of a capability at a level, for one quality, such as “A bad release can be undone” at Beta. A capability counts as meeting every outcome its level expects unless a gap, tradeoff or open decision affects it. One a gap or open decision affects is unmet, and costs it maturity; a tradeoff costs nothing.",
     more: "It's built into Docqet, so nobody declares it, and it's named as outcome:<quality>/<level>/<id>, such as outcome:reliability/beta/undo-release. Its level is in its name, so moving it to another level renames it.",
   },
   contribution: {

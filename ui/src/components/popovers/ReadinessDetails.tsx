@@ -28,9 +28,11 @@ function Factor({ ring, name, children }: { ring: ReactNode; name: string; child
 /*
  * Readiness for its popover, laid out as maturity's and exposure's are:
  * its quarter, percentage and bar, what that recommends, then why it's
- * there: the maturity it's worked out from, as its ring, and the exposure,
+ * there: the maturity they earn, as its ring, and the exposure,
  * as risk's bars and score, and how its capabilities spread across the levels, and its gaps
- * and open decisions across the verdicts. Then what readiness is, and how it's worked out.
+ * and open decisions across the verdicts. Then what readiness is, and how it's worked out:
+ * the maturity they earn, of what their levels alone would give, less what
+ * the exposure puts at stake, its score squared.
  * What each capability still needs is on the page, not here. `from` says
  * which capabilities it counts, by how they relate to what it's of, after
  * how many there are: "Theo uses", "that solve it, whoever uses them". A
@@ -42,6 +44,8 @@ export function ReadinessDetails({ readiness, of, from }: { readiness: Readiness
   const { exposure, levels, gaps, decisions } = readiness;
   const open = VERDICTS.reduce((n, v) => n + decisions.counts[v], decisions.unrated);
   const maturity = Math.round(readiness.maturity!);
+  const declared = Math.round(readiness.declared ?? readiness.maturity!);
+  const atStake = atStakePercent(readiness.atStake ?? 0);
   const band = maturityBand(maturity);
   const color = readinessColor(readiness.percent!);
   return (
@@ -94,15 +98,15 @@ export function ReadinessDetails({ readiness, of, from }: { readiness: Readiness
       </Box>
       <DetailsWorkings>
         <Box sx={{ color: "text.primary", fontWeight: 600, fontVariantNumeric: "tabular-nums" }}>
-          {maturity}% mature × (1 − {atStakePercent(readiness.atStake ?? 0)} at stake) = {readiness.percent}%
+          {maturity}% mature × (1 − {atStake} at stake) = {readiness.percent}%
         </Box>
         <div>
-          Its maturity, less what its exposure puts at stake, both from the {plural(started, "started capability", "started capabilities")}{" "}
-          {from ?? "it counts"}. Drafts don&rsquo;t count.
+          Its maturity is what its capabilities earn of their levels: {maturity}% of the {declared}% their levels would give, less each expected outcome a gap
+          or decision leaves unmet. Exposure {exposureScore(exposure.score ?? 0)} puts {atStake} at stake, its score squared.
         </div>
         <div>
-          Exposure is on risk&rsquo;s log scale, so it&rsquo;s turned back into a share first: exposure {exposureScore(exposure.score ?? 0)} puts{" "}
-          {atStakePercent(readiness.atStake ?? 0)} at stake. Acceptable takes off up to 9%, tolerable up to 35%.
+          Both are from the {plural(started, "started capability", "started capabilities")} {from ?? "it counts"}. Drafts don&rsquo;t count. Acceptable takes
+          off up to about 11%, tolerable up to about 44%.
         </div>
         <div>Each quarter is a band: unready, partial, viable and ready.</div>
       </DetailsWorkings>

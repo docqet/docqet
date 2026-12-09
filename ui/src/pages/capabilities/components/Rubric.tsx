@@ -5,14 +5,27 @@ import type { Theme } from "@mui/material/styles";
 import type { SystemStyleObject } from "@mui/system";
 import { STABILITY } from "../../../components/stability/stability";
 import { StabilityMark } from "../../../components/stability/StabilityMark";
-import { LEFT_KINDS, LeftLabel, gapKind } from "../../../components/left/LeftMark";
+import { LEFT_KINDS, LeftLabel, LeftMark, gapKind } from "../../../components/left/LeftMark";
 import { InlineMarkdown } from "../../../components/markdown/Markdown";
 import { STANDING_COLORS, StandingMark, type Standing } from "../../../components/standing/StandingMark";
 import { TechnicalLink } from "../../../components/Technical";
-import { plural } from "../../../components/names";
+import { RULE_STANDING_LABELS, plural } from "../../../components/names";
+import { DocLink } from "../../../components/indexParts";
 import { Guidance, OutcomeText, rubricHref } from "../../../components/rubric/RubricParts";
 import { docHref } from "../../../routes";
-import { nextLevel, outcomesOf, type Capability, type ExpectedOutcome, type Level, type Rubric, type RubricQuality } from "../../../state";
+import {
+  nextLevel,
+  outcomesOf,
+  ruleOrConstraintRef,
+  type Capability,
+  type ExpectedOutcome,
+  type Level,
+  type OutcomeStanding,
+  type Rubric,
+  type RubricQuality,
+  type RuleOrConstraint,
+  type RuleStanding,
+} from "../../../state";
 
 /*
  * Where a capability stands against its own level, for its Stability tab:
@@ -20,7 +33,7 @@ import { nextLevel, outcomesOf, type Capability, type ExpectedOutcome, type Leve
  * bar, then its outcomes in groups, each a card headed by its level: those
  * not met, not met by choice and open first, each with what says so; then
  * those met; then what the next level would add, each an open circle, since
- * nothing claims it yet. What each level means, and how meeting an outcome
+ * nothing expects it yet. What each level means, and how meeting an outcome
  * might look, are on the rubric's page, which this links to; only outcomes
  * still to be met carry their guidance here, where someone is deciding what
  * to build.
@@ -29,9 +42,12 @@ import { nextLevel, outcomesOf, type Capability, type ExpectedOutcome, type Leve
  * capability or on what it's built on; not met by choice where a tradeoff
  * does; open where an open decision there is on whether to meet it; met with
  * evidence where a mechanism or component it's built on says it meets it;
- * and otherwise met on the level's word. A draft claims none.
+ * and otherwise met on the level's word. A draft is expected to meet none.
+ * The outcome worked out from the rules and constraints it follows, which
+ * nothing names, is not met where a gap affects one of them; `followed`
+ * are those, each listed under it with how it stands.
  */
-export function StabilityStanding({ rubric, capability }: { rubric: Rubric; capability: Capability }) {
+export function StabilityStanding({ rubric, capability, followed }: { rubric: Rubric; capability: Capability; followed: RuleOrConstraint[] }) {
   const own = capability.stability;
   const next = nextLevel(own);
   const all = rubric.qualities.flatMap((quality) => outcomesOf(quality).map((outcome) => ({ quality, outcome })));
@@ -41,8 +57,8 @@ export function StabilityStanding({ rubric, capability }: { rubric: Rubric; capa
   if (own === null) {
     return (
       <Box component="p" sx={leadSx}>
-        A draft, declared and not started, so it claims nothing yet. As a Prototype, it would be expected to meet {plural(adds.length, "outcome", "outcomes")}.{" "}
-        <a href={rubricHref({ level: next })}>See what each level expects</a>
+        A draft, declared and not started, so nothing is expected of it yet. As a Prototype, it would be expected to meet{" "}
+        {plural(adds.length, "outcome", "outcomes")}. <a href={rubricHref({ level: next })}>See what each level expects</a>
       </Box>
     );
   }
@@ -50,7 +66,7 @@ export function StabilityStanding({ rubric, capability }: { rubric: Rubric; capa
   const standing = (o: ExpectedOutcome): Standing => capability.outcomes[o.id]?.standing ?? "not-expected";
   const expected = all.filter(({ outcome }) => standing(outcome) !== "not-expected");
   const having = (...standings: Standing[]) => expected.filter(({ outcome }) => standings.includes(standing(outcome)));
-  const notMet = having("gap", "dependency");
+  const notMet = having("gap");
   const byChoice = having("tradeoff");
   const open = having("open");
   const evidence = having("evidence");
@@ -98,16 +114,16 @@ export function StabilityStanding({ rubric, capability }: { rubric: Rubric; capa
       </Box>
 
       <Box sx={{ display: "grid", gap: 2 }}>
-        <Group level={own} title="Not met" items={notMet} capability={capability} rubric={rubric} guidance />
-        <Group level={own} title="Not met, by choice" items={byChoice} capability={capability} rubric={rubric} />
-        <Group level={own} title="Open" items={open} capability={capability} rubric={rubric} guidance />
-        <Group level={own} title="Met" items={met} capability={capability} rubric={rubric} />
+        <Group level={own} title="Not met" followed={followed} items={notMet} capability={capability} rubric={rubric} guidance />
+        <Group level={own} title="Not met, by choice" followed={followed} items={byChoice} capability={capability} rubric={rubric} />
+        <Group level={own} title="Open" followed={followed} items={open} capability={capability} rubric={rubric} guidance />
+        <Group level={own} title="Met" followed={followed} items={met} capability={capability} rubric={rubric} />
         {next && adds.length ? (
           <Card
             level={next}
             title="What it would add"
             count={adds.length}
-            note={`Expected once it's promoted to ${STABILITY[next].name}. Nothing claims these yet.`}
+            note={`Expected once it's promoted to ${STABILITY[next].name}. Nothing expects these of it yet.`}
           >
             {adds.map(({ quality, outcome }) => (
               <Row key={outcome.id} standing="not-expected" label={`Expected from ${STABILITY[next].name}`} quality={quality}>
@@ -126,7 +142,10 @@ type Item = { quality: RubricQuality; outcome: ExpectedOutcome };
 /*
  * One standing's outcomes, as a card: those not met or open each with what
  * says so and, where `guidance`, how meeting it might look; those met with
- * what meets them, if anything does. A standing with none isn't shown.
+ * what meets them, if anything does. The outcome worked out from what it
+ * follows has, in their place, the rules and constraints it follows, each
+ * with how it stands and any gap that says it doesn't hold. A standing with
+ * none isn't shown.
  */
 function Group({
   level,
@@ -134,6 +153,7 @@ function Group({
   items,
   capability,
   rubric,
+  followed,
   guidance = false,
 }: {
   level: Level;
@@ -141,6 +161,7 @@ function Group({
   items: Item[];
   capability: Capability;
   rubric: Rubric;
+  followed: RuleOrConstraint[];
   guidance?: boolean;
 }) {
   if (!items.length) return null;
@@ -148,6 +169,14 @@ function Group({
     <Card level={level} title={title} count={items.length}>
       {items.map(({ quality, outcome }) => {
         const of = capability.outcomes[outcome.id];
+        if (outcome.from === "follows") {
+          return (
+            <Row key={outcome.id} standing={of.standing} label={STANDING_LABELS[of.standing]} quality={quality}>
+              <OutcomeText outcome={outcome} />
+              <Followed followed={followed} capability={capability} standing={of} />
+            </Row>
+          );
+        }
         return (
           <Row key={outcome.id} standing={of.standing} label={STANDING_LABELS[of.standing]} quality={quality}>
             <OutcomeText outcome={outcome} />
@@ -163,19 +192,6 @@ function Group({
                 }
               >
                 <a href={docHref("gap", g.id)}>{g.name}</a>
-              </OutcomeNote>
-            ))}
-            {of.dependencies.map((d) => (
-              <OutcomeNote
-                key={d.capability.id}
-                label={
-                  <LeftLabel kind="dependency" size={13}>
-                    Depends on
-                  </LeftLabel>
-                }
-              >
-                <a href={docHref("capability", d.capability.id)}>{d.capability.name}</a>
-                {d.capability.stability ? <> · {STABILITY[d.capability.stability].name}</> : <> · draft</>}
               </OutcomeNote>
             ))}
             {of.tradeoffs.map((t) => (
@@ -292,6 +308,60 @@ function OutcomeNote({ label, decision = false, children }: { label: ReactNode; 
   );
 }
 
+/*
+ * The rules and constraints a capability follows, under the outcome worked
+ * out from them, those not held first, then by name: each with its standing's
+ * mark, its name, and how it stands in words, with, where it isn't held, the
+ * gaps that say so. One a gap says doesn't hold leaves the outcome unmet.
+ */
+function Followed({ followed, capability, standing }: { followed: RuleOrConstraint[]; capability: Capability; standing: OutcomeStanding }) {
+  if (!followed.length) {
+    return <Box sx={{ mt: 0.5, fontSize: 12.5, color: "text.disabled" }}>It follows no rules or constraints.</Box>;
+  }
+  const rows = followed.map((f) => {
+    const unheld = standing.unheld.find((u) => ruleOrConstraintRef(u.held) === ruleOrConstraintRef(f));
+    const own: RuleStanding | undefined = f.kind === "rule" ? capability.ruleStandings[f.rule.id] : capability.constraintStandings[f.constraint.id];
+    const doc = f.kind === "rule" ? f.rule : f.constraint;
+    return { f, doc, gaps: unheld?.gaps ?? [], standing: unheld ? ("gap" as const) : (own ?? "trust") };
+  });
+  rows.sort((a, b) => Number(b.standing === "gap") - Number(a.standing === "gap") || a.doc.name.localeCompare(b.doc.name));
+  return (
+    <Box component="ul" aria-label="The rules and constraints it follows" sx={{ display: "grid", gap: 0.5, mt: 0.75 }}>
+      {rows.map(({ f, doc, gaps, standing: s }) => (
+        <Box component="li" key={ruleOrConstraintRef(f)} sx={{ display: "grid", gridTemplateColumns: "16px minmax(0, 1fr)", columnGap: 1, fontSize: 13 }}>
+          <StandingMark standing={s} label={RULE_STANDING_LABELS[s]} />
+          <Box sx={{ minWidth: 0 }}>
+            <DocLink kind={f.kind} id={doc.id} name={doc.name} sx={{ maxWidth: "100%", fontWeight: 500, verticalAlign: "top" }} />
+            <Box component="span" sx={{ ml: 1, fontSize: 12, color: s === "gap" ? "warning.main" : "text.disabled", fontWeight: s === "gap" ? 600 : 400 }}>
+              {s === "gap" ? "Not held" : RULE_STANDING_LABELS[s]}
+            </Box>
+            {gaps.map((g) => (
+              <Box
+                component="a"
+                key={g.id}
+                href={docHref("gap", g.id)}
+                sx={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: 0.75,
+                  mt: 0.25,
+                  fontSize: 12.5,
+                  color: "text.secondary",
+                  textDecoration: "none",
+                  "&:hover": { color: "primary.main", textDecoration: "underline" },
+                }}
+              >
+                <LeftMark kind={gapKind(g)} size={13} decorative />
+                {g.name}
+              </Box>
+            ))}
+          </Box>
+        </Box>
+      ))}
+    </Box>
+  );
+}
+
 /* What meets an outcome, on its line: the mechanisms and components that say so. */
 function MetBy({ by }: { by: Capability["outcomes"][string]["by"] }) {
   return (
@@ -321,7 +391,6 @@ const STANDING_LABELS: Record<Standing, string> = {
   evidence: "Met, with evidence",
   trust: "Met, on its level's word",
   gap: "Not met",
-  dependency: "Not met: it depends on a capability less stable than itself",
   tradeoff: "Not met, by choice",
   open: "Open: a decision on whether to meet it",
   "not-expected": "Not expected at its level",

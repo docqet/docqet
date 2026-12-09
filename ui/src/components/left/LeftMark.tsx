@@ -1,5 +1,4 @@
 import type { ReactNode } from "react";
-import LinkRoundedIcon from "@mui/icons-material/LinkRounded";
 import BalanceRoundedIcon from "@mui/icons-material/BalanceRounded";
 import HelpOutlineRoundedIcon from "@mui/icons-material/HelpOutlineRounded";
 import Box from "@mui/material/Box";
@@ -25,19 +24,17 @@ export const GapIcon = createSvgIcon(
   <circle cx="12" cy="12" r="8.25" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" pathLength="40" strokeDasharray="0.7 3.3" />,
   "Gap",
 );
-export type LeftKind = "product-gap" | "technical-gap" | "decision" | "tradeoff" | "dependency";
+export type LeftKind = "product-gap" | "technical-gap" | "decision" | "tradeoff";
 
 /*
  * Each kind's mark, name and color: gaps amber, open decisions cyan, and
- * tradeoffs muted, since they're decided. An unstable dependency is amber
- * too, since it falls short as a gap does, with a link for its mark.
+ * tradeoffs muted, since they're decided.
  */
 export const LEFT_KINDS: Record<LeftKind, { one: string; many: string; Icon: typeof GapIcon; color: string }> = {
   "product-gap": { one: "Product gap", many: "Product gaps", Icon: GapIcon, color: "warning.main" },
   "technical-gap": { one: "Technical gap", many: "Technical gaps", Icon: GapIcon, color: "warning.main" },
   decision: { one: "Open decision", many: "Open decisions", Icon: HelpOutlineRoundedIcon, color: "decision.main" },
   tradeoff: { one: "Tradeoff", many: "Tradeoffs", Icon: BalanceRoundedIcon, color: "text.secondary" },
-  dependency: { one: "Unstable dependency", many: "Unstable dependencies", Icon: LinkRoundedIcon, color: "warning.main" },
 };
 
 /* A gap's mark, by its kind: a technical gap, on a mechanism or component, or a product gap. */
@@ -161,7 +158,6 @@ const LEFT_TERMS: Record<LeftKind, TermId> = {
   "technical-gap": "technical-gap",
   decision: "open-decision",
   tradeoff: "tradeoff",
-  dependency: "unstable-dependency",
 };
 
 /*

@@ -7,8 +7,10 @@ import { MATURITY_BANDS, clampMaturity, maturityBand } from "./maturity";
 import { RingGlyph } from "./RingGlyph";
 
 export type MaturityRingProps = {
-  /** 0 to 100; anything outside is clamped, and fractions rounded. */
+  /** What it earns, 0 to 100; anything outside is clamped, and fractions rounded. */
   progress: number;
+  /** What its levels alone would give, for the popover, where it's known. */
+  declared?: number | null;
   /** A Feature's maturity, from its Capabilities, or a project's, from its Features. */
   subject: MaturitySubject;
   /** How many Capabilities (a Feature) or Features (a project) it's worked out from. */
@@ -38,18 +40,19 @@ const countLabel = (subject: MaturitySubject, count: number) =>
   fromCapabilities(subject) ? `${count} ${count === 1 ? "capability" : "capabilities"}` : `${count} ${count === 1 ? "feature" : "features"}`;
 
 /*
- * A Feature's or a project's maturity, always as a ring (see RingGlyph), so
- * it never looks like a stability mark, with a popover (hover, focus, or
- * tap) saying how mature it is and what that means.
+ * A Feature's or a project's maturity, what it earns, always as a ring (see
+ * RingGlyph), so it never looks like a stability mark, with a popover
+ * (hover, focus, or tap) saying how mature it is, of what its levels
+ * declare, and what that means.
  */
-export function MaturityRing({ progress, subject, count, label, size = 52, labelled = false, spread, focusable = true }: MaturityRingProps) {
+export function MaturityRing({ progress, declared, subject, count, label, size = 52, labelled = false, spread, focusable = true }: MaturityRingProps) {
   const value = clampMaturity(progress);
   const band = maturityBand(value);
   const name = label ?? `${SUBJECT_NAMES[subject]} maturity`;
   const across = count === undefined ? "" : `, across ${countLabel(subject, count)}`;
 
   return (
-    <DetailsPopover hoverOnly={!focusable} title={<MaturityDetails progress={value} subject={subject} count={count} spread={spread} />}>
+    <DetailsPopover hoverOnly={!focusable} title={<MaturityDetails progress={value} declared={declared} subject={subject} count={count} spread={spread} />}>
       <Box
         component="span"
         role="img"

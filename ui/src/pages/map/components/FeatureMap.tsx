@@ -402,6 +402,7 @@ function featureGroups(state: DocqetState, onOpen: (at: MapPick) => void, units:
                 <Box component="span" className="shows-stability" sx={areaEndSx} data-no-pan>
                   <MaturityRing
                     progress={feature.maturity}
+                    declared={feature.declared}
                     subject="feature"
                     count={capabilities.filter((c) => c.stability !== null).length}
                     label={feature.name}
@@ -530,6 +531,7 @@ function productGroups(state: DocqetState, onOpen: (at: MapPick) => void, region
             <Box component="span" className="shows-stability" sx={areaEndSx} data-no-pan>
               <MaturityRing
                 progress={area.maturity}
+                declared={area.declared}
                 subject="area"
                 count={features.filter((f) => f.maturity !== null).length}
                 label={`${area.name} maturity`}

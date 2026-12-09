@@ -60,7 +60,7 @@ const GROUPS: { title: string; ids: TermId[] }[] = [
   { title: "The solution space: technical", ids: ["solution-technical", "mechanism", "component", "archetype"] },
   {
     title: "Where intention and reality differ",
-    ids: ["open-decision", "gap", "product-gap", "technical-gap", "tradeoff", "unstable-dependency", "risks", "risk", "spread"],
+    ids: ["open-decision", "gap", "product-gap", "technical-gap", "tradeoff", "risks", "risk"],
   },
   { title: "Stability and readiness", ids: ["stability", "maturity", "exposure", "rubric", "quality", "outcome", "readiness", "step", "part"] },
   { title: "Evidence", ids: ["evidence"] },
@@ -83,7 +83,6 @@ const MORE_LINKS: Partial<Record<TermId, { href: string; text: string }>> = {
   rubric: { href: sectionHref("rubric"), text: "What each level expects, quality by quality" },
   maturity: { href: tabHref(MATURITY_TAB, "maturity"), text: "How it's worked out, and its bands" },
   risk: { href: tabHref(EXPOSURE_TAB, "risk"), text: "How it's worked out, and its verdicts" },
-  "unstable-dependency": { href: tabHref(EXPOSURE_TAB, "unstable-dependencies"), text: "How its risk is worked out" },
   exposure: { href: tabHref(EXPOSURE_TAB, "exposure"), text: "How it's worked out, and its bands" },
   readiness: { href: tabHref(READINESS_TAB, "readiness"), text: "How it's worked out, and its bands" },
 };
@@ -172,8 +171,8 @@ function MaturityAndStability() {
     <>
       <Section id="stability" title="Stability" term="stability" note={TERMS.stability.means}>
         <Box component="p" sx={noteSx}>
-          Each capability declares one level, and only people change it. A draft is declared and not started, so it claims nothing. What each level expects,
-          quality by quality, is on <a href={sectionHref("rubric")}>the rubric</a>.
+          Each capability declares one level, and only people change it. A draft is declared and not started, so nothing is expected of it. What each level
+          expects, quality by quality, is on <a href={sectionHref("rubric")}>the rubric</a>.
         </Box>
         <TableContainer sx={{ maxWidth: 760, mb: 1 }}>
           <Table aria-label="Each stability level and what it means">
@@ -200,28 +199,35 @@ function MaturityAndStability() {
       <Section
         id="maturity"
         title="Maturity"
-        note="How far along the work is: its capabilities' stability, taken together. It's about the whole, not each part, and says how far along the work is, not whether to rely on it: that's readiness."
+        note="How far along the work is: what its capabilities earn of their stability levels, taken together. It's about the whole, not each part, and says how far along the work is, not whether to rely on it: that's readiness."
       >
         <Box component="p" sx={noteSx}>
-          A feature's maturity is the average of its capabilities' scores, each weighted by its level, drafts left out. A capability counts once, at its
+          Each capability&rsquo;s level declares its score, and its expected outcomes earn it: each level&rsquo;s rise is split evenly across the outcomes first
+          expected at that level, and the capability earns each one&rsquo;s share unless a gap or open decision leaves it unmet. A tradeoff costs nothing, since
+          someone chose it. What its level would give with every outcome met is its declared maturity, shown beside what it earns.
+        </Box>
+        <Box component="p" sx={noteSx}>
+          A feature's maturity is the average of what its capabilities earn, each weighted by its level, drafts left out. A capability counts once, at its
           declared level, whichever projects contribute to it. An area's and a project's come from their features, each weighted as a capability in its band
           would be. Starting new work lowers it without anything getting worse, and 100% isn't the goal.
         </Box>
         <TableContainer sx={narrowTableSx}>
-          <Table aria-label="Each level's score and weight">
+          <Table aria-label="Each level's rise, declared score and weight">
             <TableHead>
               <TableRow>
                 <TableCell>Level</TableCell>
-                <TableCell align="right">Score</TableCell>
+                <TableCell align="right">Rise</TableCell>
+                <TableCell align="right">Declared score</TableCell>
                 <TableCell align="right">Weight</TableCell>
               </TableRow>
             </TableHead>
             <TableBody>
-              {STABILITY_LEVEL_IDS.map((id) => (
+              {STABILITY_LEVEL_IDS.map((id, i) => (
                 <TableRow key={id}>
                   <TableCell>
                     <StabilityMark level={id} statement={false} />
                   </TableCell>
+                  <TableCell align="right">{MATURITY_LEVELS[id].score - (i ? MATURITY_LEVELS[STABILITY_LEVEL_IDS[i - 1]].score : 0)}</TableCell>
                   <TableCell align="right">{MATURITY_LEVELS[id].score}</TableCell>
                   <TableCell align="right">{MATURITY_LEVELS[id].weight}</TableCell>
                 </TableRow>
@@ -256,20 +262,11 @@ function MaturityAndStability() {
   );
 }
 
-/* Each part of a gap's risk, and the steps or factors its values give, most first. */
+/* Each part of a gap's risk, and the factors its values give, most first. */
 const RISK_PARTS: { part: string; values: string }[] = [
-  { part: "Impact", values: "damaging 4, blocking 3, inconvenient 2, negligible 1" },
+  { part: "Impact", values: "damaging 1, blocking 0.7, inconvenient 0.4, negligible 0.1" },
   { part: "Likelihood", values: "certain 1, expected ¾, possible ½, unlikely ¼" },
   { part: "Reach", values: "all 1, most ¾, some ½, few ¼" },
-  { part: "Level weight", values: "GA 6, Beta 4, Alpha 3, Prototype 2, draft 0" },
-  { part: "Claim factor, where it breaks one", values: "GA 1.5, Beta 1.25, Alpha 1.125, Prototype 1" },
-];
-
-/* An unstable dependency's score, by the level of the capability that depends and the level it depends on; null where it's none. */
-const DEPENDENCY_SCORES: { level: StabilityLevelId; on: (number | null)[] }[] = [
-  { level: "alpha", on: [32, 22, null, null] },
-  { level: "beta", on: [46, 36, 22, null] },
-  { level: "ga", on: [66, 56, 42, 18] },
 ];
 
 function ExposureAndRisk() {
@@ -277,10 +274,10 @@ function ExposureAndRisk() {
     <>
       <Section id="risk" title="Risk" term="risk" note={TERMS.risk.means}>
         <Box component="p" sx={noteSx}>
-          On each capability it shows on, a gap scores what it could do, its impact, likelihood and reach, times how much people rely on what it&rsquo;s in: the
-          capability&rsquo;s level, weighed more where the gap breaks a claim that level makes. The product goes on a log scale from 0 to 100, where a certain
-          negligible gap reaching everyone on a Prototype is 0 and a certain damaging gap reaching everyone that breaks a claim on GA is 100. Its risk is its
-          highest score. A rated open decision is scored the same way, about what its answer could change.
+          A gap&rsquo;s risk is what it could do, from its ratings alone: impact × likelihood × reach × 100, rounded, so a certain damaging gap reaching
+          everyone is 100. It&rsquo;s the same on every capability it&rsquo;s on, and no level changes it: the outcomes a gap leaves unmet cost maturity
+          instead, so nothing is counted twice. It counts toward exposure only where what it&rsquo;s on is started. A rated open decision is scored the same
+          way, about what its answer could change.
         </Box>
         <TableContainer sx={{ maxWidth: 560, mb: 1 }}>
           <Table aria-label="Each part of a risk and what its values give">
@@ -304,7 +301,7 @@ function ExposureAndRisk() {
           Verdicts
         </Box>
         <Box component="p" sx={noteSx}>
-          A risk&rsquo;s verdict says whether it&rsquo;s OK to leave open at the level it&rsquo;s at, by the third of the scale its score falls in.
+          A risk&rsquo;s verdict says whether it&rsquo;s OK to leave open, by the third of the scale its score falls in.
         </Box>
         <Box sx={cardGridSx(240)}>
           {RISK_BANDS.map((b, i) => (
@@ -322,58 +319,26 @@ function ExposureAndRisk() {
             </Box>
           ))}
         </Box>
-        <Box component="h3" id="unstable-dependencies" sx={subheadSx}>
-          Unstable dependencies
+        <Box component="h3" id="at-stake" sx={subheadSx}>
+          What&rsquo;s at stake
         </Box>
         <Box component="p" sx={noteSx}>
-          {TERMS["unstable-dependency"].means} It&rsquo;s scored as a gap is: what a change would cost is always inconvenient, for most, and how likely it is
-          comes from the level depended on, certain for a draft, expected on a Prototype, possible on an Alpha and unlikely on a Beta.
+          What a risk puts at stake is its score squared, as a share: 20 puts 4% at stake, 50 puts 25%, 70 puts 49%, and 100 all of it. So a few serious gaps
+          weigh far more than many small ones.
         </Box>
-        <TableContainer sx={narrowTableSx}>
-          <Table aria-label="An unstable dependency's score, by the level that depends and the level depended on">
-            <TableHead>
-              <TableRow>
-                <TableCell>Depends at</TableCell>
-                <TableCell align="right">On a draft</TableCell>
-                {STABILITY_LEVEL_IDS.slice(0, 3).map((id) => (
-                  <TableCell key={id} align="right">
-                    {STABILITY[id].name}
-                  </TableCell>
-                ))}
-              </TableRow>
-            </TableHead>
-            <TableBody>
-              {DEPENDENCY_SCORES.map((r) => (
-                <TableRow key={r.level}>
-                  <TableCell>
-                    <StabilityMark level={r.level} statement={false} />
-                  </TableCell>
-                  {r.on.map((score, i) => (
-                    <TableCell key={i} align="right">
-                      {score ?? "–"}
-                    </TableCell>
-                  ))}
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </TableContainer>
       </Section>
 
       <Section id="exposure" title="Exposure" note={TERMS.exposure.means}>
         <Box component="p" sx={noteSx}>
-          Each gap has a risk on each capability it&rsquo;s on, from 0 to 100. Each capability starts from its worst gap or rated decision. Its other gaps can
-          raise the score but never push it into a worse verdict, so a capability whose gaps are all acceptable stays acceptable, and closing the worst lowers
-          it most. Several capabilities, as in a feature, area, project or what a persona uses, are averaged, GA counting most and drafts not at all.
-        </Box>
-        <Box component="p" sx={noteSx}>
-          A capability at Alpha or later counts each capability it depends on at a lower level too, as an{" "}
-          <a href="#unstable-dependencies">unstable dependency</a>, so promoting a capability lowers the exposure of those that depend on it.
+          Each gap has one risk, from 0 to 100, the same on every capability it&rsquo;s on. A capability&rsquo;s exposure is led by its riskiest gap or rated
+          decision, whose verdict is its band, and the others fill the rest of that band by what they put at stake, never past it, so a capability whose gaps
+          are all acceptable stays acceptable, and closing the riskiest lowers it most. Several capabilities, as in a feature, area, project or what a persona
+          uses, are averaged by what each puts at stake, GA counting most and drafts not at all, and that share is turned back into a score.
         </Box>
         <Box component="p" sx={noteSx}>
           It isn&rsquo;t stability. Stability says how much people can count on each capability, as its team declares it; exposure says what the gaps and open
-          questions could cost them, and never changes a level. Promoting a capability can raise its exposure, where its gaps break what the new level promises
-          or what it depends on is now less stable than it.
+          questions could cost them, and never changes a level. Promoting a capability never raises its own exposure, since a gap&rsquo;s risk is the same at
+          every level; across several, it weighs the promoted one more, so what&rsquo;s open on it counts for more.
         </Box>
         <Box component="h3" id="exposure-bands" sx={subheadSx}>
           Bands
@@ -397,8 +362,7 @@ function Readiness() {
         <Box component="p" sx={noteSx}>
           It's a recommendation, and you're the judge. Every page lists its steps by part, one level down, each with its potential, how ready it could be with
           all of the part settled, and its next step: promoting a capability, or a feature&rsquo;s or area&rsquo;s capabilities, to their next level, closing a
-          gap, or answering a rated open decision. Promoting one counts what it does for those that depend on it too. They're what could be done, not a finish
-          line. A draft is not started, and never counts.
+          gap, or answering an open decision. They're what could be done, not a finish line. A draft is not started, and never counts.
         </Box>
         <TableContainer sx={narrowTableSx}>
           <Table aria-label="Readiness bands">

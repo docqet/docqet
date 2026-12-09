@@ -1,5 +1,4 @@
 import CheckRoundedIcon from "@mui/icons-material/CheckRounded";
-import LinkRoundedIcon from "@mui/icons-material/LinkRounded";
 import RadioButtonUncheckedRoundedIcon from "@mui/icons-material/RadioButtonUncheckedRounded";
 import TaskAltRoundedIcon from "@mui/icons-material/TaskAltRounded";
 import { GapIcon, LEFT_KINDS } from "../left/LeftMark";
@@ -12,17 +11,15 @@ import type { Theme } from "@mui/material/styles";
  * outcome or a rule a capability follows. Not held, when a gap names it;
  * held with evidence, when something points at it; held on trust, when
  * nothing says either way, which is a lighter check, not a warning. An
- * outcome can also be not met because the capability depends on a less
- * stable one, for stable-dependencies; not met by choice, when a tradeoff names it; open,
+ * outcome can also be not met by choice, when a tradeoff names it; open,
  * when an open decision is on whether to meet it; or not expected at a
  * capability's level.
  */
-export type Standing = "gap" | "dependency" | "tradeoff" | "open" | "evidence" | "trust" | "not-expected";
+export type Standing = "gap" | "tradeoff" | "open" | "evidence" | "trust" | "not-expected";
 
 /* Where an outcome stands for a capability, in a word or two. */
 export const OUTCOME_STANDING_WORDS: Record<Standing, string> = {
   gap: "Not met",
-  dependency: "Not met: it depends on something less stable",
   tradeoff: "Not met, by choice",
   open: "Open",
   evidence: "Met, with evidence",
@@ -35,8 +32,7 @@ const DecisionIcon = LEFT_KINDS.decision.Icon;
 
 /*
  * Each standing's color: held, in the success color; held on trust, a
- * lighter check, between it and faint; not held, a gap's amber, as is
- * depending on something less stable; not met by
+ * lighter check, between it and faint; not held, a gap's amber; not met by
  * choice, a tradeoff's muted, since it's decided, not left to do; open, a
  * decision's cyan, since whether to meet it isn't settled; and not
  * expected, faint.
@@ -45,7 +41,6 @@ export const STANDING_COLORS: Record<Standing, string | ((theme: Theme) => strin
   evidence: "success.main",
   trust: (t) => `color-mix(in srgb, ${t.vars.palette.success.main} 50%, ${t.vars.palette.text.disabled})`,
   gap: "warning.main",
-  dependency: "warning.main",
   tradeoff: "text.secondary",
   open: "decision.main",
   "not-expected": "text.disabled",
@@ -62,8 +57,6 @@ export function StandingMark({ standing, label }: { standing: Standing; label: s
           <CheckRoundedIcon sx={{ fontSize: 16 }} />
         ) : standing === "gap" ? (
           <GapIcon sx={{ fontSize: 15 }} />
-        ) : standing === "dependency" ? (
-          <LinkRoundedIcon sx={{ fontSize: 16 }} />
         ) : standing === "tradeoff" ? (
           <TradeoffIcon sx={{ fontSize: 15 }} />
         ) : standing === "open" ? (

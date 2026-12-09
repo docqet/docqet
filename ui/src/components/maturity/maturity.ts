@@ -1,10 +1,12 @@
 import { STABILITY_LEVEL_IDS, type StabilityLevelId } from "../stability/stability";
 
 // Maturity: how far along a Feature or a project is, meaning how close the
-// work under way is to being stable and supported, as a percentage worked out
-// from its Capabilities' stability levels, for planning. Whether people can
-// use it is readiness, which doesn't depend on maturity.
-// The spec's "Features and maturity" has the rules.
+// work under way is to being stable and supported, as a percentage, for
+// planning: what its Capabilities earn of their stability levels, each its
+// level's score less the expected outcomes a gap or open decision leaves
+// unmet. What the levels alone give is its declared maturity. Whether people
+// can rely on it is readiness, its maturity less what's at stake.
+// The maturity concept doc has the rules.
 // The server works maturity out with these same numbers; the UI shows them, as in the glossary.
 
 /** Where maturity counts as healthy for most businesses; the last quarter is room to keep evolving. */
@@ -51,7 +53,8 @@ export const MATURITY_LEVELS: Record<StabilityLevelId, { score: number; weight: 
 };
 
 /**
- * A Feature's maturity from its Capabilities' levels, `null` for a draft:
+ * A Feature's declared maturity from its Capabilities' levels alone, `null`
+ * for a draft, as if every outcome they expect were met:
  * the weighted average of their scores in MATURITY_LEVELS, rounded. Drafts
  * are left out. `null` when none has a level yet, since a Feature shows no
  * maturity until then.

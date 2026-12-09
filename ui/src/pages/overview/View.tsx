@@ -24,7 +24,7 @@ import { MaturityRing } from "../../components/maturity/MaturityRing";
 import { MATURITY_BANDS } from "../../components/maturity/maturity";
 import type { MaturitySubject } from "../../components/popovers/MaturityDetails";
 import { ExposureMark, VerdictSpread } from "../../components/risk/RiskScore";
-import { ClaimTag, RiskLead, decisionRows, gapRows, type RiskRow } from "../../components/risk/RiskList";
+import { RiskLead, UnmetTag, decisionRows, gapRows, type RiskRow } from "../../components/risk/RiskList";
 import { levelColor } from "../../components/stability/stability";
 import { Term } from "../../components/term/Term";
 import { docHref, sectionHref, type DocKind, type Route } from "../../routes";
@@ -102,6 +102,7 @@ export default function OverviewPage({ state }: { state: DocqetState; route: Rou
             />
             <MaturityStat
               maturity={maturity}
+              declared={state.status.declared}
               band={state.status.band}
               subject="project"
               count={state.features.filter((f) => f.maturity !== null).length}
@@ -236,6 +237,7 @@ function Breakdown({ children }: { children: ReactNode }) {
 type Figures = {
   readiness: Readiness;
   maturity: number | null;
+  declared: number | null;
   band: Level | null;
   exposure: Exposure;
   risk: RiskAcross<Gap>;
@@ -286,7 +288,7 @@ function BreakdownRow({
           pending
         ) : figures.maturity !== null && figures.band ? (
           <Box component="span" sx={[{ display: "inline-flex", alignItems: "center", gap: 1, fontSize: 13.5 }, levelColor(figures.band)]}>
-            <MaturityRing progress={figures.maturity} subject={subject} size={22} label={`Maturity of ${name}`} />
+            <MaturityRing progress={figures.maturity} declared={figures.declared} subject={subject} size={22} label={`Maturity of ${name}`} />
             <strong>{MATURITY_BANDS[figures.band]}</strong>
           </Box>
         ) : (
@@ -335,7 +337,7 @@ function ProjectRow({ state, project }: { state: DocqetState; project: Project }
       href={sectionHref("overview", { project: project.id })}
       name={project.name}
       subject="project"
-      figures={s ? { readiness: s.readiness, maturity: s.maturity, band: s.band, exposure: s.exposure, risk: s.readiness.gaps } : null}
+      figures={s ? { readiness: s.readiness, maturity: s.maturity, declared: s.declared, band: s.band, exposure: s.exposure, risk: s.readiness.gaps } : null}
     />
   );
 }
@@ -352,7 +354,7 @@ function AreaRows({ state }: { state: DocqetState }) {
           name={a.name}
           subject="area"
           from="in its features"
-          figures={{ readiness: a.readiness, maturity: a.maturity, band: a.band, exposure: a.exposure, risk: a.readiness.gaps }}
+          figures={{ readiness: a.readiness, maturity: a.maturity, declared: a.declared, band: a.band, exposure: a.exposure, risk: a.readiness.gaps }}
         />
       ))}
     </Breakdown>
@@ -375,7 +377,7 @@ function PersonaRows({ state }: { state: DocqetState }) {
           name={p.name}
           subject="persona"
           from={`${p.name} uses`}
-          figures={{ readiness: p.readiness, maturity: p.maturity, band: p.band, exposure: p.exposure, risk: p.readiness.gaps }}
+          figures={{ readiness: p.readiness, maturity: p.maturity, declared: p.declared, band: p.band, exposure: p.exposure, risk: p.readiness.gaps }}
         />
       ))}
     </Breakdown>
@@ -386,7 +388,7 @@ function PersonaRows({ state }: { state: DocqetState }) {
 
 /*
  * What's open across the product: its gaps and open decisions, each spread
- * across the verdicts, how many break a claim, then the riskiest of them,
+ * across the verdicts, how many leave an expected outcome unmet, then the riskiest of them,
  * gaps and decisions together.
  */
 function ExposureSummary({ state }: { state: DocqetState }) {
@@ -401,7 +403,7 @@ function ExposureSummary({ state }: { state: DocqetState }) {
   const decisions = state.status.readiness.decisions;
   const unrated = decisions.unrated;
   const technical = state.gaps.filter((g) => g.kind === "technical").length;
-  const claims = rows.filter((r) => r.row.claim).length;
+  const unmet = rows.filter((r) => r.row.unmet).length;
   const riskiest = rows.filter((r) => r.row.risk).slice(0, 5);
   return (
     <>
@@ -445,14 +447,14 @@ function ExposureSummary({ state }: { state: DocqetState }) {
             <Box component="span" sx={{ display: "inline-flex", alignItems: "center", gap: 0.75 }}>
               <KindIcon kind="outcome" size={15} />
               <Term id="outcome" hoverOnly>
-                Breaking a claim
+                Leaving an outcome unmet
               </Term>
             </Box>
           }
-          href={sectionHref("gaps", { claim: "breaks" })}
-          tone={claims ? "warn" : "ok"}
-          value={claims}
-          note="Gaps and decisions affecting an outcome a capability's level claims"
+          href={sectionHref("gaps", { unmet: "unmet" })}
+          tone={unmet ? "warn" : "ok"}
+          value={unmet}
+          note="Gaps and decisions leaving unmet an outcome a capability's level expects"
         />
       </Box>
       <Box component="h3" sx={{ m: 0, mb: 0.5, fontSize: 14, fontWeight: 650 }}>
@@ -545,7 +547,7 @@ function RiskRowItem({ state, row, what }: { state: DocqetState; row: RiskRow; w
         <Box component="span" sx={{ gridColumn: 2, display: "inline-flex", gap: 1, fontSize: 12, color: "text.secondary" }}>
           <span>{`${row.kind === "technical" ? "Technical" : "Product"} ${what === "decision" ? "decision" : "gap"}`}</span>
           {row.project ? <span>{row.project}</span> : null}
-          {row.claim ? <ClaimTag /> : null}
+          {row.unmet ? <UnmetTag /> : null}
         </Box>
       </Box>
       <Box

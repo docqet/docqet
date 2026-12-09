@@ -7,7 +7,8 @@ import { VERDICT_COLORS, VERDICT_NAMES, VerdictSpread, riskOnScoreSx } from "../
 
 /*
  * The risk across several, for its popover. One alone is shown as it would
- * be on its own: how its risk is worked out. Several show their highest
+ * be on its own: how its risk is worked out, or, on nothing started here,
+ * that it scores 0 here. Several show their highest
  * risk, how they spread across the verdicts, as a bar split by how many fall
  * in each, and the riskiest few with their scores, out of how many. How each
  * is worked out is on the gap itself.
@@ -25,11 +26,13 @@ export function RiskDetails<T extends Gap>({ risk, of }: { risk: RiskAcross<T>; 
             <Box sx={{ color: "text.secondary", fontVariantNumeric: "tabular-nums" }}>{alone.score} of 100</Box>
           </Box>
           <Box sx={{ mt: 1, fontWeight: 600 }}>{plainText(alone.item.name)}</Box>
-          {alone.on ? (
+          {alone.score > 0 ? (
             <Box sx={{ mt: 1.25 }}>
-              <RiskWorkings risk={alone.risk} on={alone.on} />
+              <RiskWorkings risk={alone.risk} />
             </Box>
-          ) : null}
+          ) : (
+            <Box sx={{ mt: 1, color: "text.secondary" }}>Nothing it&rsquo;s on here is started, so it puts nothing at stake here.</Box>
+          )}
         </>
       ) : (
         <>

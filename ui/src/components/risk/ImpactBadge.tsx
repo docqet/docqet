@@ -1,8 +1,6 @@
 import CasinoRoundedIcon from "@mui/icons-material/CasinoRounded";
 import CrisisAlertRoundedIcon from "@mui/icons-material/CrisisAlertRounded";
 import GroupsRoundedIcon from "@mui/icons-material/GroupsRounded";
-import LinkOffRoundedIcon from "@mui/icons-material/LinkOffRounded";
-import LinkRoundedIcon from "@mui/icons-material/LinkRounded";
 import Box from "@mui/material/Box";
 import type { Theme } from "@mui/material/styles";
 import type { SystemStyleObject } from "@mui/system";
@@ -254,38 +252,6 @@ export function PartHead({ part, value, eyebrow }: { part: RiskPart; value: stri
 }
 
 /* `labelled` names the part in the badge too, where nothing around it says which it is. */
-/*
- * Whether it breaks a claim its level makes, as a tag beside impact,
- * likelihood and reach: broken, a broken link in the warning color; kept,
- * a whole one, quiet.
- */
-export function ClaimTag({ breaks, children }: { breaks: boolean; children: ReactNode }) {
-  const tone = breaks ? "warning.main" : "text.secondary";
-  return (
-    <Box
-      component="span"
-      sx={{
-        flex: "none",
-        display: "inline-flex",
-        alignItems: "center",
-        gap: 0.5,
-        pl: "5px",
-        pr: 0.75,
-        fontSize: 12,
-        fontWeight: 650,
-        lineHeight: "20px",
-        whiteSpace: "nowrap",
-        color: tone,
-        bgcolor: (t) => `color-mix(in srgb, ${breaks ? t.vars.palette.warning.main : t.vars.palette.text.secondary} ${breaks ? 14 : 10}%, transparent)`,
-        borderRadius: "4px",
-      }}
-    >
-      {breaks ? <LinkOffRoundedIcon sx={{ fontSize: 14 }} /> : <LinkRoundedIcon sx={{ fontSize: 14 }} />}
-      {children}
-    </Box>
-  );
-}
-
 export function JudgementBadge({
   part,
   value,

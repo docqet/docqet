@@ -2,34 +2,20 @@ import Box from "@mui/material/Box";
 import type { Theme } from "@mui/material/styles";
 import type { SystemStyleObject } from "@mui/system";
 import type { ReactNode } from "react";
-import { IMPACTS, LIKELIHOODS, REACHES, verdictOf, type Capability, type Risk, type RiskOn, type Verdict } from "../../state";
-import { DRAFT, STABILITY_LEVEL_IDS } from "../stability/stability";
-import { ClaimTag, ImpactBadge, JudgementBadge, PartTag, RiskPartIcon } from "../risk/ImpactBadge";
-import { StabilityMark } from "../stability/StabilityMark";
+import { IMPACTS, LIKELIHOODS, REACHES, atStakeOf, atStakePercent, type Risk, type Verdict } from "../../state";
+import { ImpactBadge, JudgementBadge, PartTag, RiskPartIcon } from "../risk/ImpactBadge";
 import { VERDICT_COLORS, riskOnScoreSx } from "../risk/RiskScore";
 import { detailsHeadSx } from "./DetailsPopover";
 
 /*
- * How a risk is worked out, on one capability: each part, what it is and
- * the factor it contributes, in two groups, what the gap could do (impact,
- * likelihood, reach) and how much people rely on what it's in (level, and
- * whether it breaks a claim that level makes, which weighs more the higher
- * the level), then what they multiply to and
- * where that falls on the 0 to 100 scale, and how the one becomes the
- * other, so a product of 1 beside a score of 0 doesn't read as a mistake.
- * Each part has a slider showing where it sits in its range, from what adds
- * least to risk on the left to what adds most on the right.
+ * How a risk is worked out: what the gap or decision could do, each part,
+ * impact, likelihood and reach, with what it is and the factor it
+ * contributes, then what they multiply to, out of 100, where that falls on
+ * the scale, and what it puts at stake. It's the same on every capability
+ * it's on: no level changes it. Each part has a slider showing where it
+ * sits in its range, from what adds least to risk on the left to what adds
+ * most on the right.
  */
-
-/*
- * The products that are 0 and 100 on the scale, as the server's
- * (internal/derive/risk.go): a certain negligible gap reaching all on a
- * Prototype, and a certain damaging gap reaching all and breaking a claim on
- * GA. It's a log scale between them, so each doubling adds the same.
- */
-const RAW_MIN = 2;
-const RAW_MAX = 36;
-const PER_DOUBLING = Math.round((Math.log(2) / Math.log(RAW_MAX / RAW_MIN)) * 100);
 
 /* The faint text color at `percent`, for a slider's track and fill. */
 const faded = (percent: number) => (t: Theme) => `color-mix(in srgb, ${t.vars.palette.text.primary} ${percent}%, transparent)`;
@@ -135,28 +121,14 @@ function Part({ label, value, slider, factor }: { label: ReactNode; value: React
  * Impact, likelihood and reach are their tags, in their colors. Where
  * there's room for them to open what they mean, as on a gap's page,
  * `interactive` makes them badges with their popovers; inside a popover
- * they stay plain tags. So does whether it breaks a claim, unless a page
- * gives `claim`, what to show there instead, such as a trigger that opens
- * the claims it breaks. It's given rather than built here, since this is
- * imported early by popovers that never open them.
- *
- * For an unstable dependency, `dependsOn` is the capability depended on:
- * nobody rated it, so its likelihood shows as that capability's level, how
- * likely it is to change under `on`, and a note says impact and reach are
- * the same for every one.
+ * they stay plain tags.
  */
 export function RiskWorkings({
   risk,
-  on,
   interactive = false,
-  claim,
-  dependsOn,
 }: {
-  risk: Pick<Risk, "impact" | "likelihood" | "reach">;
-  on: RiskOn;
+  risk: Pick<Risk, "impact" | "likelihood" | "reach" | "score" | "verdict" | "factors">;
   interactive?: boolean;
-  claim?: ReactNode;
-  dependsOn?: Capability;
 }) {
   const tag = (part: "impact" | "likelihood" | "reach") =>
     interactive ? (
@@ -168,7 +140,7 @@ export function RiskWorkings({
     ) : (
       <PartTag part={part} value={part === "impact" ? risk.impact : part === "likelihood" ? risk.likelihood : risk.reach} />
     );
-  const verdict = verdictOf(on.score);
+  const { factors, score, verdict } = risk;
   return (
     <Box
       sx={{
@@ -192,20 +164,18 @@ export function RiskWorkings({
         }
         value={tag("impact")}
         slider={<Slider stops={4} at={placeOf(IMPACTS, risk.impact)} label="Negligible, inconvenient, blocking, damaging" />}
-        factor={factor(on.impact)}
+        factor={factor(factors.impact)}
       />
       <Part
         label={
           <>
             <RiskPartIcon part="likelihood" size={13} />
-            {dependsOn ? "Changes under it" : "Likelihood"}
+            Likelihood
           </>
         }
-        value={
-          dependsOn ? <StabilityMark level={dependsOn.stability ?? DRAFT.id} feature={dependsOn.name} focusable={interactive} size="long" /> : tag("likelihood")
-        }
+        value={tag("likelihood")}
         slider={<Slider stops={4} at={placeOf(LIKELIHOODS, risk.likelihood)} label="Unlikely, possible, expected, certain" />}
-        factor={`× ${factor(on.likelihood)}`}
+        factor={`× ${factor(factors.likelihood)}`}
       />
       <Part
         label={
@@ -216,32 +186,7 @@ export function RiskWorkings({
         }
         value={tag("reach")}
         slider={<Slider stops={4} at={placeOf(REACHES, risk.reach)} label="Few, some, most, all" />}
-        factor={`× ${factor(on.reach)}`}
-      />
-
-      {dependsOn ? (
-        <Box component="span" sx={{ gridColumn: "1 / -1", fontSize: "0.85em", lineHeight: 1.45, color: "text.disabled" }}>
-          Nobody rates it. A change in {dependsOn.name} would cost a little, for most who use {on.capability.name}, the same for every unstable dependency, and
-          how likely it is comes from its level: expected on a Prototype, possible on an Alpha, unlikely on a Beta.
-        </Box>
-      ) : null}
-
-      <Box component="span" sx={detailsHeadSx}>
-        How much people rely on {on.capability.name}
-      </Box>
-      <Part
-        label="Stability"
-        value={<StabilityMark level={on.capability.stability ?? DRAFT.id} feature={on.capability.name} focusable={interactive} size="long" />}
-        slider={
-          <Slider stops={4} at={on.capability.stability ? STABILITY_LEVEL_IDS.indexOf(on.capability.stability) : -1} label="Prototype, Alpha, Beta, GA" />
-        }
-        factor={`× ${factor(on.weight)}`}
-      />
-      <Part
-        label="Claims"
-        value={claim ?? <ClaimTag breaks={on.claim}>{on.claim ? "Breaks one" : "Keeps them"}</ClaimTag>}
-        slider={<Slider stops={2} at={on.claim ? 1 : 0} label="Keeps them, breaks one" />}
-        factor={`× ${String(on.claimFactor)}`}
+        factor={`× ${factor(factors.reach)}`}
       />
 
       <Box
@@ -260,13 +205,13 @@ export function RiskWorkings({
       >
         <Box component="span" sx={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 1.5 }}>
           <Box component="span" sx={{ fontSize: "0.92em", color: "text.disabled" }}>
-            {[...[on.impact, on.likelihood, on.reach, on.weight].map(factor), String(on.claimFactor)].join(" × ")} = {factor(on.raw)}
+            {[factors.impact, factors.likelihood, factors.reach].map(factor).join(" × ")} =
           </Box>
           <Box component="span" sx={riskOnScoreSx(verdict)}>
-            {on.score} of 100
+            {score} of 100
           </Box>
         </Box>
-        <ScoreSlider score={on.score} verdict={verdict} />
+        <ScoreSlider score={score} verdict={verdict} />
         <Box
           component="span"
           aria-hidden
@@ -277,7 +222,7 @@ export function RiskWorkings({
           <span>Unacceptable</span>
         </Box>
         <Box component="span" sx={{ fontSize: "0.85em", lineHeight: 1.45, color: "text.disabled" }}>
-          The product goes on a log scale: {RAW_MIN} or less is 0, {RAW_MAX} is 100, and each doubling adds about {PER_DOUBLING}.
+          It puts {atStakePercent(atStakeOf(factors.score) * 100)} at stake, the score squared, so the worst risks weigh most.
         </Box>
       </Box>
     </Box>

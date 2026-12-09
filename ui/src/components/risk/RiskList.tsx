@@ -8,7 +8,8 @@ import { IMPACT_NAMES, ImpactBadge, JudgementBadge, LIKELIHOOD_NAMES, PartTag, R
 import { GapRiskMark, RiskBars, RiskScore, VERDICT_NAMES } from "./RiskScore";
 import { summed } from "../../model";
 import { OnLinks, SubjectLink, onShown } from "../SubjectLink";
-import { STRUCTURE_KINDS, STRUCTURE_NAMES, StructureHead, byStructure, capabilitiesOfSubject } from "../structure";
+import { STRUCTURE_KINDS, STRUCTURE_NAMES, StructureHead, byStructure, capabilitiesOfSubject, capabilitiesOn } from "../structure";
+import { unmetOutcomes } from "./RiskProfile";
 import type { ListColumn, ListFilter, ListGroup, ListItem, ListOrder, RowContext } from "../list/Listing";
 import type { SpreadPart } from "../list/ListPage";
 import { listHref } from "../list/controls";
@@ -27,8 +28,8 @@ import {
   type Reach,
   type Risk,
   type RiskAcross,
-  type RiskOn,
   type Verdict,
+  affectedBy,
   docOf,
   onOf,
   projectName,
@@ -37,34 +38,35 @@ import {
 
 /*
  * What lists of things that carry risk, gaps and open decisions, share: a
- * row for each with every part of its risk where it scores highest, filters
- * by each part of the risk model, its verdict, impact, likelihood and reach,
- * whether it breaks a claim, and by kind, and orders by any of them,
+ * row for each with every part of its risk, filters by each part of the
+ * risk model, its verdict, impact, likelihood and reach, whether it leaves
+ * an expected outcome unmet, and by kind, and orders by any of them,
  * riskiest first within each, or by what each is on or for. Gaps are a
  * table, read to compare their risk; open decisions a list, read for their
  * questions. An open decision that isn't rated has no risk, so it's "not
  * rated" in each part, and comes last. A tab on a doc's page lists only
  * what's under that doc, so it keeps the risk and what each is, riskiest
- * first, and filters only by verdict, claim and kind.
+ * first, and filters only by verdict, unmet outcomes and kind.
  */
 
 const UNRATED = "unrated";
 type Unrated = typeof UNRATED;
 
-/* One row: every part of its risk where it scores highest, what it is, and what it's on. */
+/* One row: every part of its risk, what it is, and what it's on. */
 export type RiskRow = {
   key: string;
   /* Its risk, or null for an open decision that isn't rated. */
   risk: Risk | null;
-  /* Where it scores highest, or null where it's on no capability with a level. */
-  on: RiskOn | null;
-  /* Its score there; -1 when it isn't rated, so it orders last. */
+  /* Its risk's score; -1 when it isn't rated, so it orders last. */
   score: number;
+  /* How many started capabilities it counts on, for ordering among equal scores. */
+  started: number;
   verdict: Verdict | Unrated;
   impact: Impact | Unrated;
   likelihood: Likelihood | Unrated;
   reach: Reach | Unrated;
-  claim: boolean;
+  /* Whether it leaves an outcome unmet that the level of a capability it's on expects. */
+  unmet: boolean;
   kind: "product" | "technical";
   /* The docs it's on, as references, such as `capability:room-booking`. */
   subjects: string[];
@@ -88,7 +90,7 @@ const PARTS = {
   impact: { label: "Impact", values: [...IMPACTS, UNRATED] as string[], of: (r: RiskRow) => r.impact },
   likelihood: { label: "Likelihood", values: [...LIKELIHOODS, UNRATED] as string[], of: (r: RiskRow) => r.likelihood },
   reach: { label: "Reach", values: [...REACHES, UNRATED] as string[], of: (r: RiskRow) => r.reach },
-  claim: { label: "Claim", values: ["breaks", "keeps"], of: (r: RiskRow) => (r.claim ? "breaks" : "keeps") },
+  unmet: { label: "Outcomes", values: ["unmet", "none"], of: (r: RiskRow) => (r.unmet ? "unmet" : "none") },
   kind: { label: "Kind", values: ["product", "technical"], of: (r: RiskRow) => r.kind },
 } as const;
 
@@ -107,8 +109,8 @@ function valueName(part: PartId, value: string): string {
       return LIKELIHOOD_NAMES[value as keyof typeof LIKELIHOOD_NAMES].name;
     case "reach":
       return REACH_NAMES[value as keyof typeof REACH_NAMES].name;
-    case "claim":
-      return value === "breaks" ? "Breaks a claim" : "Keeps its claims";
+    case "unmet":
+      return value === "unmet" ? "Leaves one unmet" : "Leaves none unmet";
     case "kind":
       return value === "product" ? "Product" : "Technical";
   }
@@ -141,9 +143,9 @@ function PartValue({ part, value }: { part: PartId; value: string }) {
       </Box>
     );
   if (part === "impact" || part === "likelihood" || part === "reach") return <PartTag part={part} value={value} />;
-  if (part === "claim")
+  if (part === "unmet")
     return (
-      <Box component="span" sx={value === "breaks" ? { fontWeight: 600, color: "warning.main" } : undefined}>
+      <Box component="span" sx={value === "unmet" ? { fontWeight: 600, color: "warning.main" } : undefined}>
         {valueName(part, value)}
       </Box>
     );
@@ -161,20 +163,18 @@ const partFilter = (id: PartId): ListFilter<RiskRow> => ({
   of: PARTS[id].of,
 });
 
-/* The filters, one for each part of the risk model, its kind and whether it breaks a claim. */
+/* The filters, one for each part of the risk model, its kind and whether it leaves an expected outcome unmet. */
 export const RISK_FILTERS: ListFilter<RiskRow>[] = PART_IDS.map(partFilter);
 
-/* A tab's filters: its verdict, whether it breaks a claim, and its kind. */
-export const TAB_RISK_FILTERS: ListFilter<RiskRow>[] = (["verdict", "claim", "kind"] as const).map(partFilter);
+/* A tab's filters: its verdict, whether it leaves an expected outcome unmet, and its kind. */
+export const TAB_RISK_FILTERS: ListFilter<RiskRow>[] = (["verdict", "unmet", "kind"] as const).map(partFilter);
 
-/* Rows riskiest first: by score, then by how much weight where they score highest. Unrated ones, at -1, come last. */
-export const byRisk = (a: RiskRow, b: RiskRow) => b.score - a.score || (b.on?.weight ?? 0) - (a.on?.weight ?? 0);
+/* Rows riskiest first: by score, then by how many started capabilities they count on. Unrated ones, at -1, come last. */
+export const byRisk = (a: RiskRow, b: RiskRow) => b.score - a.score || b.started - a.started;
 
 /* The capabilities a row is on: where its risk shows, or, for an open decision that isn't rated, those the docs it's on cover. */
 const capabilitiesOfRow = (state: DocqetState, r: RiskRow) =>
-  r.risk?.on.length
-    ? r.risk.on.map((o) => o.capability)
-    : [...new Set(r.subjects.flatMap((ref) => capabilitiesOfSubject(state, refParts(ref).type, refParts(ref).id)))];
+  r.risk?.on.length ? r.risk.on : [...new Set(r.subjects.flatMap((ref) => capabilitiesOfSubject(state, refParts(ref).type, refParts(ref).id)))];
 
 /* Rows grouped by what they're on, in the order they come, so rows in risk order give groups with the riskiest first. One on several docs is in each of their groups. */
 function bySubjectOf(rows: RiskRow[]): { ref: string; rows: RiskRow[] }[] {
@@ -268,23 +268,23 @@ const Dash = ({ title }: { title: string }) => (
 );
 
 /* A row's risk mark, opening how it's worked out, or a dash where it isn't rated: the first column of a table, a list item's lead. */
-export const RiskLead = ({ row }: { row: RiskRow }) => (row.risk ? <GapRiskMark risk={row.risk} on={row.on} /> : <Dash title="Not rated" />);
+export const RiskLead = ({ row }: { row: RiskRow }) => (row.risk ? <GapRiskMark risk={row.risk} /> : <Dash title="Not rated" />);
 
-/* Its kind, and whether it breaks a claim, in a quiet line. */
+/* Its kind, and whether it leaves an expected outcome unmet, in a quiet line. */
 export function KindLine({ row }: { row: RiskRow }) {
   return (
     <Box component="span" sx={{ display: "inline-flex", gap: 1, fontSize: 11.5, color: "text.disabled" }}>
       <span>{row.kind === "technical" ? "Technical" : "Product"}</span>
       {row.project ? <span>{row.project}</span> : null}
-      {row.claim ? <ClaimTag /> : null}
+      {row.unmet ? <UnmetTag /> : null}
     </Box>
   );
 }
 
-/* That it breaks a claim, in the warning color. */
-export const ClaimTag = () => (
+/* That it leaves an expected outcome unmet, in the warning color. */
+export const UnmetTag = () => (
   <Box component="span" sx={{ fontSize: 11.5, fontWeight: 600, color: "warning.main" }}>
-    Breaks a claim
+    Leaves an outcome unmet
   </Box>
 );
 
@@ -372,22 +372,21 @@ const onNames = (state: DocqetState, doc: Gap | Decision) =>
     .map(({ type, id }) => docOf(state, type, id)?.name ?? id)
     .join(" ");
 
-/* Gaps as rows, riskiest first, each scored where it scores highest, with the project that declares it when several are showing. */
+/* Gaps as rows, riskiest first, with the project that declares it when several are showing. */
 export function gapRows(state: DocqetState, gaps: Gap[]): RiskRow[] {
   const several = state.projects.length > 1;
   return gaps
     .map((gap): RiskRow => {
-      const on = gap.risk.on[0] ?? null;
       return {
         key: gap.id,
         risk: gap.risk,
-        on,
         score: gap.risk.score,
+        started: gap.risk.started,
         verdict: gap.risk.verdict,
         impact: gap.impact,
         likelihood: gap.risk.likelihood,
         reach: gap.risk.reach,
-        claim: on?.claim ?? false,
+        unmet: gap.unmet.length > 0,
         kind: gap.kind,
         subjects: gap.on,
         name: gap.name,
@@ -401,25 +400,23 @@ export function gapRows(state: DocqetState, gaps: Gap[]): RiskRow[] {
 }
 
 /*
- * Open decisions as rows, riskiest first: a rated one scored where it
- * scores highest, as the server gave it, and one that isn't rated last.
- * Each links to its own page.
+ * Open decisions as rows, riskiest first: a rated one by its risk, as the
+ * server gave it, and one that isn't rated last. Each links to its own page.
  */
 export function decisionRows(state: DocqetState, decisions: Decision[]): RiskRow[] {
   return decisions
     .map((d): RiskRow => {
       const rated = d.risk && d.impact && d.likelihood && d.reach ? d.risk : null;
-      const on = rated?.on[0] ?? null;
       return {
         key: d.id,
         risk: rated,
-        on,
         score: rated?.score ?? -1,
+        started: rated?.started ?? 0,
         verdict: rated?.verdict ?? "unrated",
         impact: (rated && d.impact) || "unrated",
         likelihood: (rated && d.likelihood) || "unrated",
         reach: (rated && d.reach) || "unrated",
-        claim: on?.claim ?? false,
+        unmet: unmetOutcomes(affectedBy(state, d), rated?.on.length ? rated.on : capabilitiesOn(state, d.on)).length > 0,
         kind: d.kind,
         subjects: d.on,
         name: d.name,
@@ -432,7 +429,7 @@ export function decisionRows(state: DocqetState, decisions: Decision[]): RiskRow
     .sort(byRisk);
 }
 
-/* An open decision as a list item: its risk, its name, whether it breaks a claim, its question, and its kind and, with `on`, what it's on, less its group's. */
+/* An open decision as a list item: its risk, its name, whether it leaves an expected outcome unmet, its question, and its kind and, with `on`, what it's on, less its group's. */
 export function decisionItem(state: DocqetState, withOn = true) {
   return (r: RiskRow, at: RowContext): ListItem => {
     const on = r.subjects.filter((ref) => ref !== at.here);
@@ -440,7 +437,7 @@ export function decisionItem(state: DocqetState, withOn = true) {
       lead: <RiskLead row={r} />,
       title: r.name,
       tip: r.tip,
-      tags: r.claim ? <ClaimTag /> : undefined,
+      tags: r.unmet ? <UnmetTag /> : undefined,
       body: r.detail,
       meta: (
         <>
@@ -463,7 +460,5 @@ export const gapOrders = (state: DocqetState) => riskOrders(state, (rows) => <Ri
 /* What's at stake across some rows' gaps, as a group's figure: their scores, riskiest first, the highest, and how many fall in each verdict. */
 function acrossRows(state: DocqetState, rows: RiskRow[]): RiskAcross<Gap> {
   const byId = new Map(state.gaps.map((g) => [g.id, g]));
-  return summed(
-    rows.flatMap((r) => (r.risk && r.verdict !== "unrated" ? [{ item: byId.get(r.key)!, risk: r.risk, on: r.on, score: r.score, verdict: r.verdict }] : [])),
-  );
+  return summed(rows.flatMap((r) => (r.risk && r.verdict !== "unrated" ? [{ item: byId.get(r.key)!, risk: r.risk, score: r.score, verdict: r.verdict }] : [])));
 }

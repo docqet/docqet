@@ -1,16 +1,20 @@
 import { getAll, productPath, type Showing } from "./client";
-import type { DecisionResource, DependencyResource, DocResource, EvidenceResource, ExposureResource, ReadinessResource, RiskSummaryResource } from "./shared";
+import type { DecisionResource, DocResource, EvidenceResource, ExposureResource, ReadinessResource, RiskSummaryResource } from "./shared";
 
-/* How a capability stands on one expected outcome of its level. */
+/*
+ * How a capability stands on one expected outcome of its level. For the one
+ * worked out from the rules and constraints it follows, `unheld` is each one
+ * a gap says doesn't hold, as `rule:x` or `constraint:y`, with those gaps,
+ * by ID, and `gaps` every gap among them; it's empty for any other.
+ */
 export type OutcomeStandingResource = {
   outcome: string;
   standing: string;
   gaps: string[];
   tradeoffs: string[];
   decisions: DecisionResource[];
-  /* For stable-dependencies, each capability depended on at a lower level. */
-  dependencies: DependencyResource[];
   by: string[];
+  unheld: { ref: string; gaps: string[] }[];
 };
 export type CapabilityResource = DocResource & {
   solves: string[];
@@ -25,9 +29,6 @@ export type CapabilityResource = DocResource & {
   rules: string[];
   constraints: string[];
   concepts: string[];
-  /* The capabilities it depends on, and those that depend on it, by ID. */
-  dependsOn: string[];
-  dependedOnBy: string[];
   /* The gaps, tradeoffs and open decisions on it, by ID. */
   gaps: string[];
   tradeoffs: string[];

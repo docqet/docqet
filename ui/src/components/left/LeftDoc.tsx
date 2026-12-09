@@ -1,23 +1,20 @@
-import type { ReactNode } from "react";
+import { Fragment, type ReactNode } from "react";
 import Box from "@mui/material/Box";
 import CodeRoundedIcon from "@mui/icons-material/CodeRounded";
 import { LeftMark, gapKind, type LeftKind } from "./LeftMark";
 import { InlineMarkdown, plainText } from "../markdown/Markdown";
-import { CapabilityStability } from "../CapabilityLabel";
-import { NAMES } from "../names";
+import { plural } from "../names";
 import { RiskBars, VERDICT_NAMES } from "../risk/RiskScore";
 import { RiskWorkings } from "../popovers/RiskWorkings";
-import { ClaimsValue } from "../popovers/ClaimDetails";
 import { KindIcon } from "../indexParts";
-import Tooltip from "@mui/material/Tooltip";
-import LinkOffRoundedIcon from "@mui/icons-material/LinkOffRounded";
 import { StabilityMark } from "../stability/StabilityMark";
 import { STABILITY } from "../stability/stability";
-import { VERDICT_COLOR, profileBoxSx, type Claim } from "../risk/RiskProfile";
+import { StandingMark } from "../standing/StandingMark";
+import { VERDICT_COLOR, profileBoxSx, type Unmet } from "../risk/RiskProfile";
 import { capabilitiesOn } from "../structure";
 import type { TermId } from "../term/terms";
 import { EvidenceList } from "../doc/EvidenceList";
-import { RelatedGroup, personasOfCapabilities, relatedCapabilities, relatedPersonas, type RelatedItem } from "../doc/Related";
+import { RelatedGroup, personasOfCapabilities, relatedCapabilities, relatedConstraints, relatedPersonas, relatedRules, type RelatedItem } from "../doc/Related";
 import { KIND_NAMES, tabHref } from "../doc/DocPage";
 import { KindMark, KindNote, PageHeader, Section, Stat } from "../shell/layout";
 import { docHref, type DocKind } from "../../routes";
@@ -26,8 +23,8 @@ import {
   onOf,
   outcomeDocId,
   riskScore,
+  ruleOrConstraintRef,
   technicalDoc,
-  verdictOf,
   type Affected,
   type Capability,
   type Constraint,
@@ -104,11 +101,11 @@ const VERDICT_RANGE: Record<Verdict, string> = {
 /*
  * A gap's or rated decision's risk, as a figure: its score and verdict, in
  * the verdict's color, and in its note what the verdict means and where it
- * sits on the 0 to 100 scale; or, when nothing it's on is started, why it
- * scores 0. It links to the tab that works it out.
+ * sits on the 0 to 100 scale; or, when nothing it's on is started, that it
+ * counts toward no exposure yet. It links to the tab that works it out.
  */
 export function RiskFigure({ risk }: { risk: Risk }) {
-  const unstarted = risk.on.every((o) => o.weight === 0);
+  const unstarted = risk.started === 0;
   return (
     <Stat
       label="Risk"
@@ -127,7 +124,7 @@ export function RiskFigure({ risk }: { risk: Risk }) {
       }
       note={
         unstarted
-          ? "Nothing it's on is started, so it scores 0 of 100"
+          ? "Nothing it's on is started, so it counts toward no exposure yet"
           : `${VERDICT_NAMES[risk.verdict].means.replace(/\.$/, "")}: ${VERDICT_RANGE[risk.verdict]}`
       }
       href={tabHref(RISK_TAB.id)}
@@ -136,32 +133,28 @@ export function RiskFigure({ risk }: { risk: Risk }) {
 }
 
 /*
- * How a gap's or rated decision's risk is worked out, on the capability it
- * scores highest on: each part as its tag, opening what it means, with where
- * it sits in its range and what it contributes, a broken claim opening
- * which. Its score on each capability is in the rail, so it isn't repeated
- * here.
+ * How a gap's or rated decision's risk is worked out, from its ratings
+ * alone: each part as its tag, opening what it means, with where it sits in
+ * its range and what it contributes. It's the same on every capability it's
+ * on, so the note says how many it counts on, and how many of those are
+ * started, the only ones it counts toward exposure on.
  */
-export function RiskWhy({ risk, claims }: { risk: Risk; claims: Claim[] }) {
-  const top = risk.on[0];
+export function RiskWhy({ risk }: { risk: Risk }) {
+  const n = risk.on.length;
+  /* Of those showing, so the two always agree, whatever the scope leaves out. */
+  const started = risk.on.filter((c) => c.stability !== null).length;
   return (
     <Section
       title="How its risk is worked out"
       term="risk"
       note={
-        top && risk.on.length > 1
-          ? `Worked out on ${top.capability.name}, where it scores highest. Its score on each is beside this, under Related.`
-          : undefined
+        n
+          ? `The same on every capability it's on. It counts on ${plural(n, "capability", "capabilities")}, ${started === n ? (n === 1 ? "started" : "all started") : `${started} started`}.`
+          : "It isn't on any capability showing."
       }
     >
       <Box sx={profileBoxSx}>
-        {top ? (
-          <RiskWorkings risk={risk} on={top} interactive claim={<ClaimsValue on={top} claims={claims} />} />
-        ) : (
-          <Box component="p" sx={{ color: "text.disabled" }}>
-            It isn&rsquo;t on any capability showing.
-          </Box>
-        )}
+        <RiskWorkings risk={risk} interactive />
       </Box>
     </Section>
   );
@@ -230,32 +223,39 @@ export const personasOn = (state: DocqetState, on: string[]): Persona[] =>
   );
 
 /*
- * The expected outcomes it affects, in the rail, as any doc is there: each
- * by what it expects, cut to a line, with its quality and level on hover,
- * peeking at it when clicked. After it, the level that expects it, and,
- * where it's one of `claims`, a broken link in the warning color, saying
- * on which capabilities it breaks that claim. With none, the group isn't
- * shown.
+ * What it affects, in the rail, as any doc is there: what's written first,
+ * then what follows from it. A rule or constraint it says doesn't hold, by
+ * its name, with, under it, the expected outcome that follows from it, on
+ * the capabilities whose levels expect it, each of which earns that much
+ * less maturity: "so Holds to its rules is unmet on Charge city tax". Only
+ * a gap can affect a rule or constraint. An expected outcome it names, by
+ * its name, cut to a line, with its quality and level on hover, peeking at
+ * it when clicked. After it, the level that expects it, and, where it's one
+ * of `unmet`, its standing's mark, a gap's or an open decision's, as `mark`
+ * says, saying on which capabilities it leaves it unmet. With none, the
+ * group isn't shown.
  */
-export function OutcomeGroup({ label, affected, claims = [] }: { label: string; affected: Affected[]; claims?: Claim[] }) {
+export function OutcomeGroup({ label, affected, unmet = [], mark = "gap" }: { label: string; affected: Affected[]; unmet?: Unmet[]; mark?: "gap" | "open" }) {
   const items = affected.flatMap((a): RelatedItem[] => {
-    if (a.kind !== "outcome") return [];
+    if (a.kind !== "outcome") {
+      const ref = ruleOrConstraintRef(a);
+      const item = a.kind === "rule" ? relatedRules([a.rule])[0] : relatedConstraints([a.constraint])[0];
+      const follows = unmet.filter((u) => u.through && ruleOrConstraintRef(u.through) === ref);
+      return [{ ...item, key: ref, under: follows.map((u) => <FollowsLine key={u.outcome.id} unmet={u} />) }];
+    }
     const { outcome, quality } = a;
-    const broken = claims.filter((c) => c.outcome?.outcome.id === outcome.id).flatMap((c) => c.by);
+    const on = unmet.filter((u) => !u.through && u.outcome.id === outcome.id).flatMap((u) => u.by);
+    const names = on.map((c) => c.name).join(", ");
     return [
       {
         key: outcome.id,
         href: docHref("outcome", outcomeDocId(outcome.id)),
         icon: <KindIcon kind="outcome" />,
         name: outcome.name,
-        note: `${quality.name} · ${STABILITY[outcome.level].name}${broken.length ? ` · breaks a claim on ${broken.map((c) => c.name).join(", ")}` : ""}`,
+        note: `${quality.name} · ${STABILITY[outcome.level].name}${on.length ? ` · unmet on ${names}` : ""}`,
         after: (
           <Box component="span" sx={{ display: "inline-flex", alignItems: "center", gap: 0.75 }}>
-            {broken.length ? (
-              <Tooltip title={`Breaks a claim on ${broken.map((c) => c.name).join(", ")}`}>
-                <LinkOffRoundedIcon aria-label="Breaks a claim" sx={{ fontSize: "15px !important", color: "warning.main" }} />
-              </Tooltip>
-            ) : null}
+            {on.length ? <StandingMark standing={mark} label={`Unmet on ${names}`} /> : null}
             <StabilityMark level={outcome.level} statement={false} focusable={false} size="short" />
           </Box>
         ),
@@ -264,6 +264,39 @@ export function OutcomeGroup({ label, affected, claims = [] }: { label: string; 
   });
   return <RelatedGroup label={label} term="outcome" items={items} />;
 }
+
+/* What follows from a rule or constraint a gap says doesn't hold, under it in the rail: the outcome it leaves unmet, and on which capabilities, each a link. */
+function FollowsLine({ unmet }: { unmet: Unmet }) {
+  return (
+    <Box component="p" sx={followsSx}>
+      <Box component="span" aria-hidden sx={{ justifySelf: "center", color: "text.disabled" }}>
+        └
+      </Box>
+      <span>
+        so <a href={docHref("outcome", outcomeDocId(unmet.outcome.id))}>{unmet.outcome.name}</a> is unmet on{" "}
+        {unmet.by.map((c, i) => (
+          <Fragment key={c.id}>
+            {i ? ", " : null}
+            <a href={docHref("capability", c.id)}>{c.name}</a>
+          </Fragment>
+        ))}
+      </span>
+    </Box>
+  );
+}
+
+/* A line under a row of the rail, its text lined up with the row's name, the links in it in the text's color until hovered. */
+const followsSx = {
+  display: "grid",
+  gridTemplateColumns: "15px minmax(0, 1fr)",
+  columnGap: 1,
+  mt: "-3px",
+  mb: "3px",
+  fontSize: 12.5,
+  lineHeight: 1.45,
+  color: "text.secondary",
+  "& a": { color: "text.primary", textDecoration: "none", "&:hover": { color: "primary.main", textDecoration: "underline" } },
+} as const;
 
 /* ——— Each kind as the rail lists it ——— */
 
@@ -281,33 +314,13 @@ export const relatedOn = (state: DocqetState, on: string[]): RelatedItem[] =>
   });
 
 /*
- * The capabilities a risk is scored on, highest first, each with its level
- * and its score there, in its verdict's color, only when it's on several:
- * on one, its score is the risk figure. A capability it's on is under "On",
- * so it's left out.
+ * The capabilities a risk counts on, each with its level, only when it's on
+ * several through the docs it's on: its risk is the same on each, and only
+ * the started ones count toward exposure. A capability it's on is under
+ * "On", so it's left out.
  */
-export const scoredOn = (risk: Risk, on: string[]): RelatedItem[] =>
-  risk.on.length < 2
-    ? []
-    : risk.on
-        .filter((o) => !on.includes(`capability:${o.capability.id}`))
-        .map((o) => ({
-          key: o.capability.id,
-          href: docHref("capability", o.capability.id),
-          icon: NAMES.capability.icon,
-          name: o.capability.name,
-          after: (
-            <>
-              <CapabilityStability level={o.capability.stability} name={o.capability.name} focusable={false} />
-              <Box
-                component="span"
-                sx={{ minWidth: "2em", textAlign: "right", fontWeight: 600, fontVariantNumeric: "tabular-nums", color: VERDICT_COLOR[verdictOf(o.score)] }}
-              >
-                {riskScore(o.score)}
-              </Box>
-            </>
-          ),
-        }));
+export const countsOn = (risk: Risk, on: string[]): RelatedItem[] =>
+  risk.on.length < 2 ? [] : relatedCapabilities(risk.on.filter((c) => !on.includes(`capability:${c.id}`)));
 
 /* What it says, short enough for the tab's title. */
 export const plainTitle = (summary: string) => (summary.length > 60 ? `${summary.slice(0, 60).trimEnd()}…` : summary);

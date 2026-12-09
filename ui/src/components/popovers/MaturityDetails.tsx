@@ -34,8 +34,10 @@ export const fromCapabilities = (subject: MaturitySubject) =>
   subject === "feature" || subject === "persona" || subject === "problem" || subject === "constraint" || subject === "initiative";
 
 export type MaturityDetailsProps = {
-  /** 0 to 100; anything outside is clamped, and fractions rounded. */
+  /** What it earns, 0 to 100; anything outside is clamped, and fractions rounded. */
   progress: number;
+  /** What its levels alone would give, with every outcome they expect met, where it's known. */
+  declared?: number | null;
   /** A Feature's maturity, from its Capabilities, or a project's, from its Features. */
   subject: MaturitySubject;
   /** How many Capabilities (a Feature) or Features (a project) it's worked out from. */
@@ -70,13 +72,17 @@ function basis(subject: MaturitySubject, count: number) {
 
 /*
  * How mature a Feature or a project is, for the client looking at it, laid
- * out as readiness's popover is: its ring and band, what that band means,
- * how what it's worked out from spreads across the levels (or bands), and
- * what maturity is. It's the content of MaturityRing's popover. Maturity is
- * always drawn as the ring, here too, never as a bar.
+ * out as readiness's popover is: its ring and band, what it earns of what
+ * its levels declare, what that band means, how what it's worked out from
+ * spreads across the levels (or bands), which are declared, and what
+ * maturity is. The ring shows what it earns: each capability its level's
+ * score less the expected outcomes a gap or open decision leaves unmet. It's
+ * the content of MaturityRing's popover. Maturity is always drawn as the
+ * ring, here too, never as a bar.
  */
-export function MaturityDetails({ progress, subject, count, spread, card = true }: MaturityDetailsProps) {
+export function MaturityDetails({ progress, declared, subject, count, spread, card = true }: MaturityDetailsProps) {
   const value = clampMaturity(progress);
+  const levels = declared == null ? null : clampMaturity(declared);
   const band = maturityBand(value);
   const capabilities = fromCapabilities(subject);
   return (
@@ -95,6 +101,11 @@ export function MaturityDetails({ progress, subject, count, spread, card = true 
         <Box sx={{ minWidth: 0 }}>
           <Box sx={[{ fontSize: "1.12em", fontWeight: 700 }, levelColor(band)]}>{MATURITY_BANDS[band]}</Box>
           {count === undefined ? null : <Box sx={{ color: "text.secondary" }}>{basis(subject, count)}</Box>}
+          {levels === null ? null : (
+            <Box sx={{ color: "text.secondary", fontVariantNumeric: "tabular-nums" }}>
+              {value}% earned of {levels}% declared
+            </Box>
+          )}
         </Box>
       </Box>
       <Box sx={{ mt: 1.25 }}>{BAND_SUMMARIES[band]}</Box>
@@ -108,21 +119,28 @@ export function MaturityDetails({ progress, subject, count, spread, card = true 
         </>
       ) : null}
       <Box sx={{ mt: 1.25, color: "text.secondary", fontSize: "0.92em" }}>
-        Maturity is how far along the work on {subjectPhrase(subject)} is: its capabilities&rsquo; stability, taken together. Whether to rely on it is its
-        readiness.
+        Maturity is how far along the work on {subjectPhrase(subject)} is: what its capabilities earn of their stability, taken together. Whether to rely on it
+        is its readiness.
       </Box>
       <DetailsWorkings>
         {capabilities ? (
           <>
-            <div>Each capability scores by its level: {STABILITY_LEVEL_IDS.map((id) => `${STABILITY[id].name} ${MATURITY_LEVELS[id].score}`).join(", ")}.</div>
+            <div>
+              Each capability&rsquo;s level declares its score:{" "}
+              {STABILITY_LEVEL_IDS.map((id) => `${STABILITY[id].name} ${MATURITY_LEVELS[id].score}`).join(", ")}.
+            </div>
+            <div>
+              It earns that less each expected outcome a gap or open decision leaves unmet, each outcome a share of its level&rsquo;s rise. A tradeoff
+              doesn&rsquo;t cost it: someone chose it.
+            </div>
             <div>
               The scores are averaged, weighted so dependable work counts most: one GA as much as 1.5 Betas, 2 Alphas or 3 Prototypes. Drafts don&rsquo;t count.
             </div>
           </>
         ) : (
           <div>
-            Each feature&rsquo;s maturity is averaged, weighted by its band as a capability at that level would be, so dependable features count most. Those not
-            started don&rsquo;t count.
+            Each feature&rsquo;s maturity, what its capabilities earn, is averaged, weighted by its band as a capability at that level would be, so dependable
+            features count most. Those not started don&rsquo;t count.
           </div>
         )}
         <div>Each quarter is a band: experimental, emerging, promising and established.</div>

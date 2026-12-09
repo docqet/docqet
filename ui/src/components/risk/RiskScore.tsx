@@ -6,13 +6,11 @@ import {
   exposureScore,
   isExposed,
   riskScore,
-  verdictOf,
   type DecisionSpread,
   type Gap,
   type Risk,
   type RiskAcross,
   type Exposure,
-  type RiskOn,
   type Verdict,
 } from "../../state";
 import { DetailsPopover } from "../popovers/DetailsPopover";
@@ -31,7 +29,7 @@ const NO_DECISIONS: DecisionSpread = { counts: { unacceptable: 0, tolerable: 0, 
  */
 
 export const VERDICT_NAMES: Record<Verdict, { name: string; means: string }> = {
-  unacceptable: { name: "Unacceptable", means: "Not OK to leave open at the level it's at." },
+  unacceptable: { name: "Unacceptable", means: "Not OK to leave open." },
   tolerable: { name: "Tolerable", means: "OK to leave for now, but worth closing." },
   acceptable: { name: "Acceptable", means: "Fine to leave open." },
 };
@@ -334,31 +332,24 @@ export function VerdictSpread({ risk, unrated = 0 }: { risk: Pick<RiskAcross<unk
 }
 
 /*
- * One gap's risk where it's shown: its bars and score, in its verdict's
- * color, opening how it's worked out on `on`, the capability it scores
- * highest on there. On none with a level, a faint dash. Inside something clickable,
- * `inButton` opens it on hover only.
+ * One gap's or rated decision's risk where it's shown: its bars and score,
+ * in its verdict's color, opening how it's worked out, the same wherever it
+ * shows. Inside something clickable, `inButton` opens it on hover only.
  */
-export function GapRiskMark({ risk, on, inButton = false }: { risk: Risk; on: RiskOn | null; inButton?: boolean }) {
-  if (!on)
-    return (
-      <Box component="span" sx={riskScoreSx("none", false)}>
-        –
-      </Box>
-    );
-  const verdict = verdictOf(on.score);
+export function GapRiskMark({ risk, inButton = false }: { risk: Risk; inButton?: boolean }) {
+  const verdict = risk.verdict;
   return (
-    <DetailsPopover hoverOnly={inButton} title={<GapRiskDetails risk={risk} on={on} />}>
+    <DetailsPopover hoverOnly={inButton} title={<GapRiskDetails risk={risk} />}>
       <Box
         component="span"
 
         tabIndex={inButton ? undefined : 0}
         role="img"
-        aria-label={`Risk ${on.score}, ${VERDICT_NAMES[verdict].name.toLowerCase()}`}
+        aria-label={`Risk ${risk.score}, ${VERDICT_NAMES[verdict].name.toLowerCase()}`}
         sx={riskScoreSx(verdict, true)}
       >
         <RiskBars verdict={verdict} size="small" />
-        {riskScore(on.score)}
+        {riskScore(risk.score)}
       </Box>
     </DetailsPopover>
   );

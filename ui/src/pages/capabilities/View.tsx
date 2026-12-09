@@ -7,15 +7,7 @@ import { Term } from "../../components/term/Term";
 import { DRAFT, levelName } from "../../components/stability/stability";
 import { outcomesOf, builtOn, find, nextLevel, type Capability, type DocqetState } from "../../state";
 import { DragFigure, EXPOSURE_TAB, ExposureTab, ReadinessFigure } from "../../components/doc/Standing";
-import {
-  DocBody,
-  RelatedGroup,
-  relatedInitiatives,
-  relatedPersonas,
-  relatedProblems,
-  relatedCapabilities,
-  relatedTechnical,
-} from "../../components/doc/Related";
+import { DocBody, RelatedGroup, relatedInitiatives, relatedPersonas, relatedProblems, relatedTechnical } from "../../components/doc/Related";
 import { type Route } from "../../routes";
 import { Section, Stat, Tabs, currentTab, type TabDef } from "../../components/shell/layout";
 import { type DocPageProps } from "../../components/doc/DocPage";
@@ -121,7 +113,7 @@ export function CapabilityPage({ capability, route, ...go }: DocPageProps & { ca
               note={
                 counts
                   ? `${met} of ${counts.count} ${levelName(level)} outcomes met${next ? ` · ${STABILITY[next].name} adds ${adds}` : ""}`
-                  : "A draft claims nothing yet"
+                  : "A draft isn't expected to meet anything yet"
               }
               tone={counts?.notMet ? "warn" : undefined}
               href={tabHref("stability")}
@@ -142,8 +134,6 @@ export function CapabilityPage({ capability, route, ...go }: DocPageProps & { ca
                 <ConceptChips concepts={concepts} onOpen={onConcept} />
               </RelatedGroup>
             ) : null}
-            <RelatedGroup label="Depends on" term="capability" items={relatedCapabilities(capabilitiesOf(state, capability.dependsOn))} />
-            <RelatedGroup label="Depended on by" term="capability" items={relatedCapabilities(capabilitiesOf(state, capability.dependedOnBy))} />
             <RelatedGroup label="Built on" term="component" items={relatedTechnical(on)} />
             <RelatedGroup label="Initiatives" term="initiative" items={relatedInitiatives(state, capability.initiatives)} />
           </>
@@ -158,7 +148,7 @@ export function CapabilityPage({ capability, route, ...go }: DocPageProps & { ca
               <Section
                 title={<Term id="rule">Rules</Term>}
                 count={rules.length}
-                note="The business rules it follows. Following one claims it holds. Evidence is optional: one with none holds on trust, unless a gap says it isn't held yet. Each one's page has its evidence."
+                note="The business rules it follows. Following one says it holds. Evidence is optional: one with none holds on trust, unless a gap says it isn't held yet. Each one's page has its evidence."
               >
                 <RuleList state={state} rules={rules} capability={capability} />
               </Section>
@@ -185,7 +175,14 @@ export function CapabilityPage({ capability, route, ...go }: DocPageProps & { ca
           </>
         ) : tab === "stability" && state.rubric ? (
           <Section title={<Term id="rubric">{level ? `What ${STABILITY[level].name} expects` : "Stability"}</Term>} id="rubric">
-            <StabilityStanding rubric={state.rubric} capability={capability} />
+            <StabilityStanding
+              rubric={state.rubric}
+              capability={capability}
+              followed={[
+                ...rules.map((rule) => ({ kind: "rule" as const, rule })),
+                ...constraints.map((constraint) => ({ kind: "constraint" as const, constraint })),
+              ]}
+            />
           </Section>
         ) : tab === "built" ? (
           <Section
@@ -215,15 +212,12 @@ export function CapabilityPage({ capability, route, ...go }: DocPageProps & { ca
   );
 }
 
-/* The capabilities showing, by ID, in the order given. */
-const capabilitiesOf = (state: DocqetState, ids: string[]) => ids.flatMap((id) => find(state.capabilities, id) ?? []);
-
 /*
  * How many outcomes a capability's level expects, how many of those a gap
  * says aren't met, how many a tradeoff says aren't met by choice, how many an
  * open decision leaves open, and how many
  * a mechanism or component it's built on says it meets; or null with no
- * rubric, or for a draft, which claims none. An outcome nothing names counts
+ * rubric, or for a draft, which is expected to meet none. An outcome nothing names counts
  * as met on its level's word.
  */
 export function rubricCounts(state: DocqetState, capability: Capability) {
@@ -233,5 +227,5 @@ export function rubricCounts(state: DocqetState, capability: Capability) {
     .map((o) => capability.outcomes[o.id]?.standing ?? "not-expected")
     .filter((s) => s !== "not-expected");
   const n = (standing: string) => standings.filter((s) => s === standing).length;
-  return { count: standings.length, notMet: n("gap") + n("dependency"), byChoice: n("tradeoff"), open: n("open"), evidence: n("evidence") };
+  return { count: standings.length, notMet: n("gap"), byChoice: n("tradeoff"), open: n("open"), evidence: n("evidence") };
 }

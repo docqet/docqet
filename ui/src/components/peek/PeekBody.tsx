@@ -343,11 +343,11 @@ function SectionList({ state, at, section: x, page }: { state: DocqetState; at: 
     return (
       <>
         <Box component="ul" sx={{ display: "flex", flexDirection: "column" }}>
-          {x.gaps.items.slice(0, PEEK_ROWS).map(({ item: g, risk: r, on }) => (
+          {x.gaps.items.slice(0, PEEK_ROWS).map(({ item: g, risk: r }) => (
             <li key={g.id}>
               <Box component="a" sx={riskRowSx} href={docHref("gap", g.id)}>
                 <Box component="span" sx={riskMarkSx}>
-                  <GapRiskMark risk={r} on={on} inButton />
+                  <GapRiskMark risk={r} inButton />
                 </Box>
                 <Box component="span" sx={clampSx}>
                   <InlineMarkdown text={g.name} />
@@ -368,7 +368,7 @@ function SectionList({ state, at, section: x, page }: { state: DocqetState; at: 
               <Box component="a" sx={riskRowSx} href={docHref("decision", d.id)}>
                 <Box component="span" sx={riskMarkSx}>
                   {d.risk ? (
-                    <GapRiskMark risk={d.risk} on={d.risk.on[0] ?? null} inButton />
+                    <GapRiskMark risk={d.risk} inButton />
                   ) : (
                     <Box component="span" sx={{ fontSize: 12, color: "text.disabled" }}>
                       Unrated

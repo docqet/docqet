@@ -86,7 +86,15 @@ function bandCells(doc: Area | Feature, kind: "area" | "feature", maturityCount:
   return {
     stability:
       doc.maturity === null ? null : (
-        <MaturityRing progress={doc.maturity} subject={kind} count={maturityCount} label={`${doc.name} maturity`} size={22} spread={spread} />
+        <MaturityRing
+          progress={doc.maturity}
+          declared={doc.declared}
+          subject={kind}
+          count={maturityCount}
+          label={`${doc.name} maturity`}
+          size={22}
+          spread={spread}
+        />
       ),
     exposure: <ExposureMark exposure={doc.exposure} risk={doc.readiness.gaps} decisions={doc.readiness.decisions} of={doc.name} />,
     steps: <StepsCell readiness={doc.readiness} href={docHref(kind, doc.id, STEPS_TAB)} />,

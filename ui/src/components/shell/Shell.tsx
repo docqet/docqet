@@ -331,7 +331,7 @@ function SideNav({ state, at, onGo }: { state: DocqetState; at: Section; onGo: (
               section: "rubric",
               label: "Stability rubric",
               icon: <StraightenRoundedIcon />,
-              question: "What each stability level means and expects: the claims every gap, tradeoff and decision is measured against",
+              question: "What each stability level means and expects: what every gap, tradeoff and decision is measured against",
             },
           ],
         },

@@ -5,19 +5,20 @@ import { RISK_FILTERS, gapOrders, gapRows, riskColumns, riskParts } from "../../
 import { Listing } from "../../components/list/Listing";
 import { CountStat, FirstStat, ListPage, SpreadStat } from "../../components/list/ListPage";
 import { listHref } from "../../components/list/controls";
+import { plural } from "../../components/names";
 import { sectionHref } from "../../routes";
 import { type DocqetState } from "../../state";
 
 /*
  * Every gap still open, through the scope: a table, read to compare their
- * risk, each scored where it scores highest, to search, filter and order.
+ * risk, to search, filter and order.
  * Which to close first is what Steps says. Product and technical gaps are
  * both here, told apart by the kind filter.
  */
 export default function GapsPage({ state }: { state: DocqetState }) {
   const rows = gapRows(state, state.gaps);
   const riskiest = rows.find((r) => r.risk) ?? null;
-  const claims = rows.filter((r) => r.claim).length;
+  const unmet = rows.filter((r) => r.unmet).length;
   const of = { one: "gap", many: "gaps", eyebrow: "What's at stake in this gap" };
   return (
     <ListPage
@@ -48,7 +49,7 @@ export default function GapsPage({ state }: { state: DocqetState }) {
           name={riskiest?.name ?? null}
           note={
             riskiest && riskiest.verdict !== "unrated"
-              ? `${VERDICT_NAMES[riskiest.verdict].name} · on ${riskiest.on?.capability.name ?? "nothing with a level"}`
+              ? `${VERDICT_NAMES[riskiest.verdict].name} · on ${riskiest.started ? plural(riskiest.started, "started capability", "started capabilities") : "nothing started"}`
               : undefined
           }
           href={riskiest?.href}
@@ -56,11 +57,11 @@ export default function GapsPage({ state }: { state: DocqetState }) {
         />,
         <CountStat
           key="count"
-          label="Breaks a claim"
-          n={claims}
-          note="Gaps on a capability whose level claims what they leave out"
-          none="No gap breaks what a level claims"
-          href={listHref(undefined, { claim: "breaks" })}
+          label="Leaves an outcome unmet"
+          n={unmet}
+          note="Gaps affecting an outcome a capability's level expects, so it earns less maturity"
+          none="No gap leaves an expected outcome unmet"
+          href={listHref(undefined, { unmet: "unmet" })}
         />,
       ]}
     >

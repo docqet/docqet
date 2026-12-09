@@ -1,6 +1,6 @@
 // docqet:implements capability:score-risk
 import { LEFT_KINDS, gapKind } from "../../components/left/LeftMark";
-import { gapClaims } from "../../components/risk/RiskProfile";
+import { gapUnmet } from "../../components/risk/RiskProfile";
 import { initiativesOf } from "../../components/Initiatives";
 import { capabilitiesOn } from "../../components/structure";
 import { STABILITY, STABILITY_LEVEL_IDS } from "../../components/stability/stability";
@@ -8,7 +8,7 @@ import { STEPS_TAB, gainText } from "../../components/steps/Steps";
 import { Stat, Tabs, currentTab, type TabDef } from "../../components/shell/layout";
 import { DocView, docGo } from "../../components/doc/DocPage";
 import { ABOUT_TAB, About, aboutIsEmpty, landingTab } from "../../components/doc/About";
-import { DocBody, RelatedGroup, relatedConstraints, relatedInitiatives, relatedPersonas, relatedRules } from "../../components/doc/Related";
+import { DocBody, RelatedGroup, relatedConstraints, relatedInitiatives, relatedPersonas } from "../../components/doc/Related";
 import { Missing } from "../../components/doc/Missing";
 import { docHref, type Route } from "../../routes";
 import { appliesAt, find, type Capability, type CapabilityLevel, type DocqetState, type Gap, type Level } from "../../state";
@@ -21,10 +21,10 @@ import {
   RiskFigure,
   RiskWhy,
   constraintsOn,
+  countsOn,
   personasOn,
   plainTitle,
   relatedOn,
-  scoredOn,
   stepFor,
 } from "../../components/left/LeftDoc";
 import { Trail } from "../../components/doc/Trail";
@@ -44,18 +44,19 @@ export default function GapPage({ state, id, route }: { state: DocqetState; id: 
  * body, which is where any workaround is written, how its risk is worked
  * out, and where the code marks it. Beside them, always in sight, what it's
  * related to: the docs it's on, the constraints and personas it threatens,
- * the capabilities it's scored on, the rules and expected outcomes it falls
- * short of and the initiatives of what it's on.
+ * the capabilities it counts on, what it leaves unmet, the rules and
+ * constraints it says don't hold, each with the outcome that follows from
+ * it under it, then the expected outcomes it names, and the initiatives of
+ * what it's on.
  */
 function GapView({ state, gap, route }: { state: DocqetState; gap: Gap; route: Route }) {
   const go = docGo(state);
   const kind = gapKind(gap);
   const { risk, affected } = gap;
-  const rules = affected.flatMap((a) => (a.kind === "rule" ? [a.rule] : []));
-  const capabilities = risk.on.length ? risk.on.map((o) => o.capability) : capabilitiesOn(state, gap.on);
+  const capabilities = risk.on.length ? risk.on : capabilitiesOn(state, gap.on);
   const initiatives = initiativesOf(state, capabilities);
 
-  const claims = gapClaims(affected, risk);
+  const unmet = gapUnmet(gap);
 
   const tabs: TabDef[] = [ABOUT_TAB, RISK_TAB, { ...EVIDENCE_TAB, count: gap.places.length || undefined }];
   const landing = landingTab(tabs, aboutIsEmpty("gap", gap, go));
@@ -89,16 +90,15 @@ function GapView({ state, gap, route }: { state: DocqetState; gap: Gap; route: R
               label="Threatens"
               items={[...relatedConstraints(constraintsOn(state, gap.on)), ...relatedPersonas(personasOn(state, gap.on))]}
             />
-            <RelatedGroup through label="Scored on" term="capability" items={scoredOn(risk, gap.on)} />
-            <RelatedGroup label="Doesn't hold to" term="rule" items={relatedRules(rules)} />
-            <OutcomeGroup label="Falls short of" affected={affected} claims={claims} />
+            <RelatedGroup through label="Counts on" term="capability" items={countsOn(risk, gap.on)} />
+            <OutcomeGroup label="Leaves unmet" affected={affected} unmet={unmet} />
             <RelatedGroup through label="Initiatives" term="initiative" items={relatedInitiatives(state, initiatives)} />
           </>
         }
       >
         <Tabs tabs={tabs} current={tab} landing={landing} />
         {tab === ABOUT_TAB.id ? <About {...go} kind="gap" doc={gap} /> : null}
-        {tab === RISK_TAB.id ? <RiskWhy risk={risk} claims={claims} /> : null}
+        {tab === RISK_TAB.id ? <RiskWhy risk={risk} /> : null}
         {tab === EVIDENCE_TAB.id ? <InTheCode state={state} places={gap.places} /> : null}
       </DocBody>
     </DocView>
@@ -109,23 +109,23 @@ function GapView({ state, gap, route }: { state: DocqetState; gap: Gap; route: R
 const rank = (level: CapabilityLevel) => (level ? STABILITY_LEVEL_IDS.indexOf(level) : -1);
 
 /*
- * What closing it would move, as a figure. Where it falls short of an
- * expected outcome, the level that holds back: one a capability it's on
- * already claims, so that level expects it now, or else the level it blocks
- * a capability from reaching. Under that, the readiness closing it adds, from
- * the step in that capability's readiness that closes it. It links to that
- * capability's steps.
+ * What closing it would move, as a figure. Where it leaves an expected
+ * outcome unmet, the level that holds back: one a capability it's on is
+ * already at, so that level expects it now, as the server works out, or
+ * else the level an outcome it names blocks a capability from reaching.
+ * Under that, the readiness closing it adds, from the step in that
+ * capability's readiness that closes it. It links to that capability's
+ * steps.
  */
 function MovesFigure({ gap, capabilities }: { gap: Gap; capabilities: Capability[] }) {
   const outcomes = gap.affected.flatMap((a) => (a.kind === "outcome" ? [a.outcome] : []));
-  const held = capabilities
-    .flatMap((capability) =>
-      outcomes.flatMap((outcome): { capability: Capability; level: Level; owed: boolean }[] => {
-        if (appliesAt(outcome, capability.stability)) return [{ capability, level: capability.stability!, owed: true }];
-        return rank(outcome.level) > rank(capability.stability) ? [{ capability, level: outcome.level, owed: false }] : [];
-      }),
-    )
-    .sort((a, b) => Number(b.owed) - Number(a.owed) || rank(a.level) - rank(b.level));
+  const owed = gap.unmet.map((u) => ({ capability: u.capability, level: u.capability.stability!, owed: true }));
+  const blocks = capabilities.flatMap((capability) =>
+    outcomes.flatMap((outcome): { capability: Capability; level: Level; owed: boolean }[] =>
+      !appliesAt(outcome, capability.stability) && rank(outcome.level) > rank(capability.stability) ? [{ capability, level: outcome.level, owed: false }] : [],
+    ),
+  );
+  const held = [...owed, ...blocks].sort((a, b) => Number(b.owed) - Number(a.owed) || rank(a.level) - rank(b.level));
   const first = held[0];
   const more = first ? new Set(held.filter((h) => h.owed === first.owed && h.level === first.level).map((h) => h.capability.id)).size - 1 : 0;
   const gain = stepFor(capabilities, (s) => s.gap?.id === gap.id);

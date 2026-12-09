@@ -1,6 +1,7 @@
 /* The shapes several of the API's resources share. */
 
-export type MaturityResource = { percent: number; band: string } | null;
+/* A maturity: what its capabilities earn of their levels, what their levels alone would give, and the level its band is named for. */
+export type MaturityResource = { percent: number; declared: number; band: string } | null;
 export type ExposureResource = {
   score: number | null;
   capabilities: number;
@@ -14,35 +15,29 @@ export type ExposedToResource = {
   score: number;
   weight: number;
 };
-export type OpenOnResource = { gap: string | null; decision: DecisionResource | null; dependency: DependencyResource | null; raw: number; score: number };
-/* A capability, by ID, depended on at a lower level than the one depending on it, scored there as a gap is, with a fixed impact and reach. */
-export type DependencyResource = { capability: string; stability: string; impact: string; likelihood: string; reach: string; risk: RiskOnResource };
-export type ScoredGapResource = { gap: string; capability: string | null; score: number; verdict: string };
+/* One gap, by ID, or rated decision on a capability, the other null, with its score, unrounded, the same wherever it shows. */
+export type OpenOnResource = { gap: string | null; decision: DecisionResource | null; score: number };
+/* A gap's score among some capabilities: whether it shows on any of them, and its risk's score where it shows on a started one, 0 where it doesn't. */
+export type ScoredGapResource = { gap: string; shows: boolean; score: number; verdict: string };
 export type RiskSummaryResource = {
   score: number | null;
   verdict: string | null;
   counts: Record<string, number>;
   gaps: ScoredGapResource[];
 };
-/* What a gap, or a rated decision, puts at stake on one capability, and how that's worked out. */
-export type RiskOnResource = {
-  capability: string;
-  impact: number;
-  likelihood: number;
-  reach: number;
-  weight: number;
-  claim: boolean;
-  claimFactor: number;
-  raw: number;
-  score: number;
-};
+/* Each rating's factor in a risk, and what they multiply to, on 0 to 100, unrounded. */
+export type FactorsResource = { impact: number; likelihood: number; reach: number; score: number };
+/*
+ * What's at stake in leaving a gap, or a rated decision, open: from its
+ * ratings alone, the same wherever it shows. `on` is every capability it
+ * counts on, by ID, and `started` how many of them are started.
+ */
 export type RiskResource = {
   score: number;
   verdict: string;
-  claim: boolean;
-  capabilities: number;
-  spread: { score: number; capabilities: number }[];
-  on: RiskOnResource[];
+  factors: FactorsResource;
+  on: string[];
+  started: number;
 };
 /*
  * An open decision, a doc of its own: its kind, the docs it's on, as
@@ -84,7 +79,10 @@ export type DecisionSpreadResource = { counts: Record<string, number>; unrated: 
 export type ReadinessResource = {
   percent: number | null;
   band: string | null;
+  /* What the capabilities earn of their levels, and what their levels alone would give, unrounded. */
   maturity: number | null;
+  declared: number | null;
+  /* The share of it their exposure takes off, 0 to 100: the exposure squared. */
   atStake: number | null;
   exposure: ExposureResource;
   levels: string[];

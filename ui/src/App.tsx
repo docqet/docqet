@@ -60,7 +60,12 @@ const showingIn = (search: string) => {
 const choiceOf = (p: ProductResource): ProductChoice => ({
   id: p.id,
   name: p.name,
-  projects: p.projects.map((x) => ({ ...x, maturity: x.maturity?.percent ?? null, band: (x.maturity?.band ?? null) as Product["projects"][number]["band"] })),
+  projects: p.projects.map((x) => ({
+    ...x,
+    maturity: x.maturity?.percent ?? null,
+    declared: x.maturity?.declared ?? null,
+    band: (x.maturity?.band ?? null) as Product["projects"][number]["band"],
+  })),
 });
 
 /*

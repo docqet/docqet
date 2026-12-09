@@ -1,4 +1,4 @@
-import { useId, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from "react";
+import { Fragment, useId, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from "react";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import Tooltip from "@mui/material/Tooltip";
@@ -122,8 +122,13 @@ function useRailMax(rail: RefObject<HTMLElement | null>): number | undefined {
 }
 
 /* One thing in the rail: a link to its page, with its icon, and anything after its name, such as a capability's level. */
-/* One related doc in the rail. `note`, shown with its name on hover, says more about the relation, such as how a feature solves a problem. */
-export type RelatedItem = { key: string; href: string; icon: ReactNode; name: string; note?: string; after?: ReactNode };
+/*
+ * One related doc in the rail. `note`, shown with its name on hover, says
+ * more about the relation, such as how a feature solves a problem. `under`
+ * is what follows from it, in a quiet line or two beneath it, such as the
+ * outcome a rule a gap affects leaves unmet; it may hold links of its own.
+ */
+export type RelatedItem = { key: string; href: string; icon: ReactNode; name: string; note?: string; after?: ReactNode; under?: ReactNode };
 
 /* How many of a relation the rail lists before "+N more". */
 export const RELATED_MAX = 5;
@@ -201,22 +206,25 @@ export function RelatedGroup({
   );
 }
 
-/* A group's rows, each a link to its page. */
+/* A group's rows, each a link to its page, with what follows from it under it, if anything does. */
 function RelatedRows({ shown }: { shown?: RelatedItem[] }) {
   return (
     <>
       {shown?.map((item) => (
-        <Box key={item.key} component="a" href={item.href} sx={rowSx}>
-          <Box component="span" sx={{ display: "inline-flex", flex: "none", "& svg": { fontSize: "15px !important" } }}>
-            {item.icon}
-          </Box>
-          <Tooltip title={item.note ? <RelatedNote name={item.name} note={item.note} /> : item.name} enterDelay={600} placement="left">
-            <Box component="span" sx={{ flex: 1, minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-              {item.name}
+        <Fragment key={item.key}>
+          <Box component="a" href={item.href} sx={rowSx}>
+            <Box component="span" sx={{ display: "inline-flex", flex: "none", "& svg": { fontSize: "15px !important" } }}>
+              {item.icon}
             </Box>
-          </Tooltip>
-          {item.after}
-        </Box>
+            <Tooltip title={item.note ? <RelatedNote name={item.name} note={item.note} /> : item.name} enterDelay={600} placement="left">
+              <Box component="span" sx={{ flex: 1, minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                {item.name}
+              </Box>
+            </Tooltip>
+            {item.after}
+          </Box>
+          {item.under}
+        </Fragment>
       ))}
     </>
   );

@@ -132,8 +132,10 @@ export type Area = Doc & {
   /* The tradeoffs and open decisions on it, by ID. */
   tradeoffs: string[];
   decisions: string[];
-  /* 0 to 100, from its features, or null with none, as the server works it out. */
+  /* 0 to 100, what its features earn, or null with none, as the server works it out. */
   maturity: number | null;
+  /* What its maturity would be with every outcome its capabilities' levels expect met: the levels alone. */
+  declared: number | null;
   band: Level | null;
   /* Every capability in its features: how ready, and how exposed. */
   readiness: Readiness;
@@ -148,8 +150,10 @@ export type Feature = Doc & {
   solves: Claim[];
   /* The capabilities that name it, by name. */
   capabilities: string[];
-  /* 0 to 100, from its capabilities, each once at its level, or null with none. */
+  /* 0 to 100, what its capabilities earn of their levels, each once, or null with none. */
   maturity: number | null;
+  /* What its maturity would be with every outcome its capabilities' levels expect met: the levels alone. */
+  declared: number | null;
   band: Level | null;
   /* Its tradeoffs, such as capabilities we've decided never to build, and the open decisions on it, by ID. */
   tradeoffs: string[];
@@ -178,9 +182,6 @@ export type Capability = Doc & {
   rules: string[];
   constraints: string[];
   concepts: string[];
-  /* The capabilities whose results it needs to deliver its own, and those that need its, by ID. */
-  dependsOn: string[];
-  dependedOnBy: string[];
   /* The product gaps, tradeoffs and open decisions on it, by ID. */
   gaps: string[];
   tradeoffs: string[];
@@ -289,6 +290,8 @@ export type Persona = Doc & {
   decisions: string[];
   /* What they use: how mature, ready and exposed it is. */
   maturity: number | null;
+  /* What its maturity would be with every outcome its capabilities' levels expect met: the levels alone. */
+  declared: number | null;
   band: Level | null;
   readiness: Readiness;
   exposure: Exposure;
@@ -315,6 +318,8 @@ export type Problem = Doc & {
   decisions: string[];
   /* What solves it: how mature, ready and exposed it is. */
   maturity: number | null;
+  /* What its maturity would be with every outcome its capabilities' levels expect met: the levels alone. */
+  declared: number | null;
   band: Level | null;
   readiness: Readiness;
   exposure: Exposure;
@@ -351,6 +356,8 @@ export type Constraint = Doc & {
   decisions: string[];
   /* What it bears on: how mature, ready and exposed it is. */
   maturity: number | null;
+  /* What its maturity would be with every outcome its capabilities' levels expect met: the levels alone. */
+  declared: number | null;
   band: Level | null;
   readiness: Readiness;
   exposure: Exposure;
@@ -374,6 +381,8 @@ export type Initiative = Doc & {
   /* The personas it names: who its work is for. */
   personas: string[];
   maturity: number | null;
+  /* What its maturity would be with every outcome its capabilities' levels expect met: the levels alone. */
+  declared: number | null;
   band: Level | null;
   readiness: Readiness;
   exposure: Exposure;
@@ -418,6 +427,8 @@ export type Gap = Doc & {
   /* What's at stake in leaving it open, and what it affects. */
   risk: Risk;
   affected: Affected[];
+  /* Every expected outcome it leaves unmet, on each capability it counts on whose level expects it, as the server works it out. */
+  unmet: LeftUnmet[];
 };
 
 /* A tradeoff: what we chose, in a few words and a sentence or two, its benefit, and its drawback. A doc of its own, on one or more docs. */
@@ -482,6 +493,12 @@ export type ExpectedOutcome = {
   /* What should be true of the work: the sentence the name only labels, and what's expected. */
   expectation: string;
   until: Level | null;
+  /*
+   * Where it's worked out from, when nobody writes it in any `affects` or
+   * `meets`: `follows` for whether the rules and constraints a capability
+   * follows hold, so a gap affecting one leaves it unmet. Null for the rest.
+   */
+  from: "follows" | null;
   /* How meeting it might look ("How it might look"), each with the kinds of software it may suit, or none where it isn't tagged. */
   implementation: RubricExample[];
   /* Work that may be more than its level needs, tagged the same way. */
@@ -540,7 +557,7 @@ export type DocqetState = {
 };
 
 /* What's showing at a glance, as the server works it out. */
-export type Status = { maturity: number | null; band: Level | null; readiness: Readiness; exposure: Exposure; risk: RiskAcross<Gap> };
+export type Status = { maturity: number | null; declared: number | null; band: Level | null; readiness: Readiness; exposure: Exposure; risk: RiskAcross<Gap> };
 
 /* A place where software is defined, with its maturity from its features alone, as the server works it out. */
 export type Project = {
@@ -555,6 +572,8 @@ export type Project = {
   source: { view: string | null; raw: string | null } | null;
   indexedAt: string;
   maturity: number | null;
+  /* What its maturity would be with every outcome its capabilities' levels expect met: the levels alone. */
+  declared: number | null;
   band: Level | null;
 };
 
@@ -747,7 +766,7 @@ export function filterBy(state: DocqetState, picks: Pick[]): MapFilter | null {
 
 const levelIndex = (level: Level) => LEVEL_ORDER.indexOf(level);
 
-/* Whether an expected outcome applies at a level: from its own level up, through `until` where it has one. A draft claims none. */
+/* Whether an expected outcome applies at a level: from its own level up, through `until` where it has one. A draft is expected to meet none. */
 export const appliesAt = (outcome: ExpectedOutcome, level: CapabilityLevel) =>
   level !== null && levelIndex(outcome.level) <= levelIndex(level) && (!outcome.until || levelIndex(outcome.until) >= levelIndex(level));
 
@@ -803,6 +822,23 @@ export function expectedOutcome(rubric: Rubric | null, id: string): { outcome: E
  */
 export type Affected =
   { kind: "outcome"; outcome: ExpectedOutcome; quality: RubricQuality } | { kind: "rule"; rule: Rule } | { kind: "constraint"; constraint: Constraint };
+
+/* A rule or a constraint, found: what a capability follows, and what a gap can say doesn't hold. */
+export type RuleOrConstraint = Exclude<Affected, { kind: "outcome" }>;
+
+/* A rule's or constraint's reference, as `rule:<id>` or `constraint:<id>`. */
+export const ruleOrConstraintRef = (r: RuleOrConstraint) => (r.kind === "rule" ? `rule:${r.rule.id}` : `constraint:${r.constraint.id}`);
+
+/*
+ * An expected outcome a gap leaves unmet on a capability it counts on, whose
+ * level expects it, with its quality; and, for the outcome worked out from
+ * the rules and constraints the capability follows, `through`, those of them
+ * the gap says don't hold there. Empty for an outcome the gap names itself.
+ */
+export type LeftUnmet = { capability: Capability; outcome: ExpectedOutcome; quality: RubricQuality; through: RuleOrConstraint[] };
+
+/* A rule or constraint a capability follows that a gap says doesn't hold, with every gap that says so. */
+export type Unheld = { held: RuleOrConstraint; gaps: Gap[] };
 
 export function affectedBy(state: DocqetState, item: { affects: string[] }): Affected[] {
   return item.affects.flatMap((ref): Affected[] => {
@@ -864,8 +900,9 @@ export const openCount = (open: Open) => open.decisions.length + open.gaps.lengt
 /*
  * Where an expected outcome stands for a capability:
  *
- * - gap: a gap on it, or on what it's built on, affects the outcome
- * - dependency: it's stable-dependencies, and it depends on a capability at a lower level than its own
+ * - gap: a gap on it, or on what it's built on, affects the outcome, or,
+ *   for the outcome worked out from the rules and constraints it follows,
+ *   affects one of them
  * - tradeoff: a tradeoff on it, or on what it's built on, affects it: not met, by choice
  * - open: an open decision on it, or on what it's built on, affects it: whether to meet it isn't settled
  * - evidence: a mechanism or component it's built on says it meets it
@@ -873,20 +910,23 @@ export const openCount = (open: Open) => open.decisions.length + open.gaps.lengt
  * - not-expected: its level doesn't expect it
  */
 export type OutcomeStanding = {
-  standing: "gap" | "dependency" | "tradeoff" | "open" | "evidence" | "trust" | "not-expected";
+  standing: "gap" | "tradeoff" | "open" | "evidence" | "trust" | "not-expected";
   gaps: Gap[];
   tradeoffs: Tradeoff[];
   decisions: Decision[];
-  dependencies: UnstableDependency[];
   by: TechnicalDoc[];
+  /* Only for the outcome worked out from the rules and constraints it follows: each of them a gap says doesn't hold. */
+  unheld: Unheld[];
 };
 
 /*
  * What bears on an expected outcome across what's showing: each capability
  * whose level expects it, with where it stands there, those not met first,
  * then not met by choice, open, met with evidence and met on trust; the
- * gaps, tradeoffs and open decisions that affect it; and the mechanisms and
- * components that meet it. A draft claims nothing, so it's left out.
+ * gaps, tradeoffs and open decisions that affect it, and for the outcome
+ * worked out from what capabilities follow, the gaps that leave it unmet;
+ * and the mechanisms and components that meet it. A draft is expected to
+ * meet nothing, so it's left out.
  */
 export type OutcomeBearing = {
   expectedBy: { capability: Capability; standing: OutcomeStanding }[];
@@ -896,7 +936,7 @@ export type OutcomeBearing = {
   metBy: TechnicalDoc[];
 };
 
-const STANDING_ORDER: OutcomeStanding["standing"][] = ["gap", "dependency", "tradeoff", "open", "evidence", "trust", "not-expected"];
+const STANDING_ORDER: OutcomeStanding["standing"][] = ["gap", "tradeoff", "open", "evidence", "trust", "not-expected"];
 
 export function outcomeBearing(state: DocqetState, outcome: ExpectedOutcome): OutcomeBearing {
   const ref = outcome.id;
@@ -908,7 +948,8 @@ export function outcomeBearing(state: DocqetState, outcome: ExpectedOutcome): Ou
         return standing && standing.standing !== "not-expected" ? [{ capability, standing }] : [];
       })
       .sort((a, b) => STANDING_ORDER.indexOf(a.standing.standing) - STANDING_ORDER.indexOf(b.standing.standing)),
-    gaps: state.gaps.filter(names),
+    /* The outcome worked out from what capabilities follow is named by none, so its gaps are those that leave it unmet. */
+    gaps: state.gaps.filter((g) => names(g) || g.unmet.some((u) => u.outcome.id === ref)),
     tradeoffs: state.tradeoffs.filter(names),
     decisions: state.decisions.filter(names),
     metBy: [...state.mechanisms, ...state.components].filter((t) => t.meets.includes(ref)),
@@ -923,33 +964,29 @@ export const VERDICT_FROM: Record<Verdict, number> = { unacceptable: 67, tolerab
 export const verdictOf = (score: number): Verdict =>
   score >= VERDICT_FROM.unacceptable ? "unacceptable" : score >= VERDICT_FROM.tolerable ? "tolerable" : "acceptable";
 
-/* How it scores on one capability: each part's factor, whether it breaks a claim and that claim's factor (1 where it breaks none), what they multiply to, and that on the scale. */
-export type RiskOn = {
-  capability: Capability;
-  impact: number;
-  likelihood: number;
-  reach: number;
-  weight: number;
-  claim: boolean;
-  claimFactor: number;
-  raw: number;
-  score: number;
-};
+/* Each rating's factor in a risk, and what they multiply to, on 0 to 100, unrounded. */
+export type RiskFactors = { impact: number; likelihood: number; reach: number; score: number };
+
+/*
+ * What's at stake in leaving a gap, or a rated decision, open: what it could
+ * do, from its ratings alone, impact × likelihood × reach on 0 to 100, the
+ * same on every capability it's on. No capability's level changes it.
+ */
 export type Risk = {
   impact: Impact;
   likelihood: Likelihood;
   reach: Reach;
-  /* Its highest score on the capabilities it shows on, 0 on none. */
+  /* What its ratings multiply to, rounded. */
   score: number;
   verdict: Verdict;
-  /* Whether it breaks a claim on any capability it shows on. */
-  claim: boolean;
-  /* Each capability it shows on, highest score first, then most stable. */
-  on: RiskOn[];
-  capabilities: number;
-  /* How many capabilities have each score, highest first: "36 on 2 · 12 on 1". */
-  spread: { score: number; capabilities: number }[];
+  factors: RiskFactors;
+  /* Every capability showing it counts on, and how many of all it counts on are started, the only ones that count toward exposure. */
+  on: Capability[];
+  started: number;
 };
+
+/* What a risk or an exposure puts at stake, as a share from 0 to 1: its score squared, so the worst weigh most. A score of 50 puts a quarter at stake. */
+export const atStakeOf = (score: number) => (Math.min(Math.max(score, 0), 100) / 100) ** 2;
 
 /* ——— Readiness ——— */
 
@@ -1012,8 +1049,8 @@ export const gapsOn = (state: DocqetState, capability: Capability) => [
 
 /*
  * The readiness of some capabilities, as of a feature, area, persona or
- * project: a recommendation, 0 to 100, for people to judge by. It's their
- * maturity, each at its level, less what their exposure puts at stake:
+ * project: a recommendation, 0 to 100, for people to judge by. It's the
+ * maturity they earn, less what their exposure puts at stake:
  * maturity × (1 − at stake). With it, the two it's worked out from, how
  * many are started, the drafts, not started, which never count, and its
  * steps, what would raise it, most first. Nothing started, it's null.
@@ -1022,15 +1059,17 @@ export type Readiness = {
   percent: number | null;
   /* The quarter it falls in, as the server says, or null with nothing started. */
   band: (typeof READINESS_BANDS)[number] | null;
+  /* What they earn of their levels, each less the expected outcomes a gap or decision leaves unmet, and what their levels alone would give, unrounded. */
   maturity: number | null;
-  /* The share of its maturity its exposure takes off, 0 to 100: the exposure turned back from risk's log scale. Null with nothing started. */
+  declared: number | null;
+  /* The share of its maturity its exposure takes off, 0 to 100: the exposure's score squared. Null with nothing started. */
   atStake: number | null;
   exposure: Exposure;
   /* Each capability's level, null for a draft: what its maturity is worked out from. */
   levels: CapabilityLevel[];
   /* Every gap on them, their own and those of what they're built on, each scored on them: what the exposure is worked out from. */
   gaps: RiskAcross<Gap>;
-  /* How the open decisions on them spread across the verdicts, each at its highest score on them, and how many aren't rated. */
+  /* How the open decisions on them spread across the verdicts, each by its risk where it's on a started one of them, and how many aren't rated. */
   decisions: DecisionSpread;
   started: number;
   notStarted: Capability[];
@@ -1046,14 +1085,11 @@ export type DecisionSpread = { counts: Record<Verdict, number>; unrated: number 
 export const ratedDecisions = (d: DecisionSpread) => VERDICTS.reduce((n, v) => n + d.counts[v], 0);
 
 /*
- * Whether some capabilities are exposed to anything: started, with a gap, a
- * rated decision or an unstable dependency on them. Unrated decisions never
- * count.
+ * Whether some capabilities are exposed to anything: started, with a gap or a
+ * rated decision on them. Unrated decisions never count.
  */
 export const isExposed = (exposure: Exposure, gaps: RiskAcross<unknown>, decisions: DecisionSpread) =>
-  exposure.score !== null &&
-  exposure.band !== null &&
-  (gaps.items.length > 0 || ratedDecisions(decisions) > 0 || exposure.exposedTo.some((x) => x.open.some((o) => o.dependency)));
+  exposure.score !== null && exposure.band !== null && (gaps.items.length > 0 || ratedDecisions(decisions) > 0);
 
 /* How many it's worked out from: the started ones. */
 export const startedOf = (r: Readiness) => r.started;
@@ -1077,16 +1113,15 @@ export const readyShare = (r: Readiness) => (r.percent === null ? null : r.perce
 
 /*
  * What's at stake across some gaps, as in a capability, feature,
- * area, persona or component: each one's risk and verdict there, its
- * highest score on the capabilities `within` where given, or its risk
- * anywhere, riskiest first; the highest of those, and its verdict; and how many fall in each
- * verdict. Its score is null with no gaps.
+ * area, persona or component: each one's risk and its score and verdict
+ * there, its risk's where it shows on a started one of them, and 0 where it
+ * doesn't, riskiest first; the highest of those, and its verdict; and how
+ * many fall in each verdict. Its score is null with no gaps.
  */
 export type RiskAcross<T> = {
   score: number | null;
   verdict: Verdict | null;
-  /* Each with where it scores highest among those capabilities, null with none, where it scores 0. */
-  items: { item: T; risk: Risk; on: RiskOn | null; score: number; verdict: Verdict }[];
+  items: { item: T; risk: Risk; score: number; verdict: Verdict }[];
   /* How many fall in each verdict. */
   counts: Record<Verdict, number>;
 };
@@ -1102,7 +1137,7 @@ export type RiskAcross<T> = {
 export const RISK_BANDS = [
   { id: "acceptable", from: 0, name: "Acceptable", says: "Little is at stake in what's open on it: fine to leave open." },
   { id: "tolerable", from: 33, name: "Tolerable", says: "What's open on it is OK to leave for now, but worth closing." },
-  { id: "unacceptable", from: 67, name: "Unacceptable", says: "What's open on it isn't OK to leave open at the levels it's at." },
+  { id: "unacceptable", from: 67, name: "Unacceptable", says: "What's open on it isn't OK to leave open." },
 ] as const satisfies readonly { id: Verdict; from: number; name: string; says: string }[];
 export type RiskBand = (typeof RISK_BANDS)[number];
 
@@ -1123,8 +1158,8 @@ export type Exposure = {
  * What one started capability is exposed to, as the server works it out:
  * every gap and rated decision open on it, riskiest first; its exposure,
  * `score`, led by the riskiest, whose verdict is its band, with the others
- * filling that band toward its top; and its weight in risk, which says how
- * much it counts among others.
+ * filling the rest of that band by their shares at stake; and its weight,
+ * its level's, which says how much it counts among others in a roll-up.
  */
 export type ExposedTo = {
   capability: Capability;
@@ -1133,34 +1168,17 @@ export type ExposedTo = {
   weight: number;
 };
 
-/* One gap, rated decision or unstable dependency on a capability, the others null, with its raw score and its score there. */
+/* One gap or rated decision on a capability, the other null, with its score, unrounded, the same wherever it shows. */
 export type OpenOn = {
   gap: Gap | null;
   decision: Decision | null;
-  dependency: UnstableDependency | null;
-  raw: number;
   score: number;
 };
-
-/*
- * An unstable dependency: `capability`, depended on at a lower level than
- * the one depending on it, which `risk` is on. Nobody rates it: what a
- * change would cost is always inconvenient, for most, and how likely it is
- * comes from `capability`'s level.
- */
-export type UnstableDependency = {
-  capability: Capability;
-  likelihood: Likelihood;
-  risk: RiskOn;
-};
-
-/* What a change in a capability depended on would cost, the same for every unstable dependency, as the server's. */
-export const DEPENDENCY_RISK = { impact: "inconvenient", reach: "most" } as const;
 
 /* An exposure's score as written: a whole number, as a risk's is. */
 export const exposureScore = (score: number) => Math.round(score);
 
-/* What an exposure puts at stake, as a percentage: under 1% but above none reads <1%. */
+/* What's at stake, given as a percentage, 0 to 100, as written: under 1% but above none reads <1%. */
 export const atStakePercent = (share: number) => (share > 0 && share < 0.5 ? "<1%" : `${Math.round(share)}%`);
 
 /* A risk score as written. */
@@ -1169,14 +1187,8 @@ export const riskScore = (score: number) => String(score);
 /* An impact's place, worst first. */
 export const impactRank = (impact: Impact) => IMPACTS.indexOf(impact);
 
-/* Riskiest first: by score, then by spread, comparing each capability's score in turn, highest first. */
-export function byRisk(a: Risk, b: Risk): number {
-  for (let i = 0; i < Math.max(a.on.length, b.on.length); i++) {
-    const d = (b.on[i]?.score ?? -1) - (a.on[i]?.score ?? -1);
-    if (d) return d;
-  }
-  return 0;
-}
+/* Riskiest first: by score, then by how many started capabilities it counts on, most first. */
+export const byRisk = (a: Risk, b: Risk): number => b.score - a.score || b.started - a.started;
 
 /* Items in order of their risk, riskiest first, keeping the given order among equals. `of` says which gap each is. */
 export function inRiskOrder<T>(items: T[], of: (item: T) => Gap): T[] {

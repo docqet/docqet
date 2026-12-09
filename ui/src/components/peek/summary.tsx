@@ -4,14 +4,12 @@ import { ExampleList, LevelPart, MetBy } from "../rubric/RubricPeek";
 import { StabilityMark } from "../stability/StabilityMark";
 import type { ReactNode } from "react";
 import Box from "@mui/material/Box";
-import Tooltip from "@mui/material/Tooltip";
 import { CapabilityStability } from "../CapabilityLabel";
 import { TradeoffSides } from "../TradeoffSides";
 import { PersonaAvatar, PersonaTitleRole } from "../Personas";
 import { InlineMarkdown, plainText } from "../markdown/Markdown";
 import { GapRiskMark, VERDICT_NAMES } from "../risk/RiskScore";
 import { VERDICT_COLOR } from "../risk/RiskProfile";
-import { IMPACT_NAMES, LIKELIHOOD_NAMES, REACH_NAMES } from "../risk/ImpactBadge";
 import { RULE_STANDING_LABELS, plural } from "../names";
 import { STABILITY, STABILITY_LEVEL_IDS, levelColor } from "../stability/stability";
 import { stepCount } from "../steps/Steps";
@@ -232,29 +230,22 @@ function Warn({ children }: { children: ReactNode }) {
 }
 
 /*
- * A gap's or decision's risk where it stands: its score and bars, whose
- * popover works it out, and its verdict. When nothing it's on is started,
- * there's no score to work out, so hovering says how it's rated instead.
+ * A gap's or decision's risk: its score and bars, whose popover works it
+ * out, and its verdict, the same wherever it shows. When nothing it's on is
+ * started, it says so, since it counts toward no exposure yet.
  */
 function RiskCell({ risk }: { risk: Risk }) {
-  const on = risk.on[0] ?? null;
-  const rated = `Rated ${IMPACT_NAMES[risk.impact].name.toLowerCase()}, ${LIKELIHOOD_NAMES[risk.likelihood].name.toLowerCase()}, reaching ${REACH_NAMES[risk.reach].name.toLowerCase()}. Nothing it's on is started, so it scores 0 of 100.`;
   return (
     <Box component="span" sx={{ display: "inline-flex", alignItems: "center", gap: 0.75, flexWrap: "wrap" }}>
-      {on ? (
-        <GapRiskMark risk={risk} on={on} />
-      ) : (
-        <Tooltip title={rated}>
-          <Box component="span" tabIndex={0} sx={{ color: "text.disabled", cursor: "help" }}>
-            Not scored
-          </Box>
-        </Tooltip>
-      )}
-      {on ? (
-        <Box component="span" sx={{ fontSize: 12.5, fontWeight: 600, color: VERDICT_COLOR[risk.verdict] }}>
-          {VERDICT_NAMES[risk.verdict].name}
+      <GapRiskMark risk={risk} />
+      <Box component="span" sx={{ fontSize: 12.5, fontWeight: 600, color: VERDICT_COLOR[risk.verdict] }}>
+        {VERDICT_NAMES[risk.verdict].name}
+      </Box>
+      {risk.started ? null : (
+        <Box component="span" sx={{ fontSize: 12.5, color: "text.disabled" }}>
+          Nothing it&rsquo;s on is started
         </Box>
-      ) : null}
+      )}
     </Box>
   );
 }
@@ -788,9 +779,16 @@ function summary(state: DocqetState, at: PeekAt): Summary | null {
       };
     }
     case "outcome": {
-      /* Informational: what it expects, as its description, of which capabilities, how meeting it might look and what may be overengineering, in the open, then what meets it. */
+      /*
+       * Informational: what it expects, as its description, of which
+       * capabilities, how meeting it might look and what may be
+       * overengineering, in the open, then what meets it. The outcome worked
+       * out from the rules and constraints a capability follows says so in
+       * place of how it might look and what meets it, since nothing names it.
+       */
       const o = find(state.outcomes, at.id)!;
       const { outcome } = o;
+      const follows = outcome.from === "follows";
       const b = outcomeBearing(state, outcome);
       const from = STABILITY[outcome.level].name;
       const rubric = state.rubric;
@@ -804,10 +802,18 @@ function summary(state: DocqetState, at: PeekAt): Summary | null {
               ? `Every capability from ${from} through ${STABILITY[outcome.until].name}, then a later level replaces it.`
               : `Every capability at ${from} or above.`,
           },
+          ...(follows
+            ? [
+                {
+                  label: "Where it comes from",
+                  value: "Worked out from the rules and constraints a capability follows: a gap affecting one leaves it unmet. Nothing names it.",
+                },
+              ]
+            : []),
         ],
         cards: [],
         sections: [
-          ...(rubric && outcome.implementation.length
+          ...(rubric && outcome.implementation.length && !follows
             ? [
                 {
                   id: "looks",
@@ -829,7 +835,7 @@ function summary(state: DocqetState, at: PeekAt): Summary | null {
                 },
               ]
             : []),
-          ...(b.metBy.length ? [{ id: "met-by", label: "Met by", count: b.metBy.length, body: <MetBy bearing={b} /> }] : []),
+          ...(b.metBy.length && !follows ? [{ id: "met-by", label: "Met by", count: b.metBy.length, body: <MetBy bearing={b} /> }] : []),
         ],
       };
     }
@@ -966,6 +972,12 @@ export function relationTo(state: DocqetState, here: PeekAt, at: PeekAt, hereNam
       const verb = other.kind === "gap" ? "says it isn't met" : other.kind === "tradeoff" ? "falls short of it on purpose" : "leaves it open";
       return say(`${capitalized(self)} ${verb}`, `It ${verb.replace(" it", ` ${self}`)}`);
     }
+    /* A gap leaves the outcome worked out from what capabilities follow unmet through a rule or constraint it says doesn't hold, without naming it. */
+    if (other.kind === "gap" && find(state.gaps, other.id)?.unmet.some((u) => u.outcome.id === theOutcome.outcome.id && u.through.length))
+      return say(
+        `${capitalized(self)} leaves it unmet, through a rule or constraint it says doesn't hold`,
+        `It leaves ${self} unmet, through a rule or constraint it says doesn't hold`,
+      );
     if (
       (other.kind === "mechanism" || other.kind === "component") &&
       find(other.kind === "mechanism" ? state.mechanisms : state.components, other.id)?.meets.includes(theOutcome.outcome.id)

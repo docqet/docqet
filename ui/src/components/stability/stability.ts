@@ -112,7 +112,7 @@ export const DRAFT = {
   name: "Draft",
   fullName: "Draft",
   stability: "Not started",
-  summary: "A placeholder for an idea, with no work started. It claims nothing, so it has no stability yet.",
+  summary: "A placeholder for an idea, with no work started. Nothing is expected of it, so it has no stability yet.",
 } as const;
 
 /** What a stability mark can show: a level, or Draft. */

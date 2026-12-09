@@ -1,7 +1,7 @@
 // docqet:implements capability:view-decisions component:decisions-page
 import Box from "@mui/material/Box";
 import { plainText } from "../../components/markdown/Markdown";
-import { decisionClaims } from "../../components/risk/RiskProfile";
+import { unmetOutcomes } from "../../components/risk/RiskProfile";
 import { initiativesOf } from "../../components/Initiatives";
 import { capabilitiesOn } from "../../components/structure";
 import { STEPS_TAB, gainText } from "../../components/steps/Steps";
@@ -12,7 +12,7 @@ import { DocBody, RelatedGroup, problemsOfCapabilities, relatedInitiatives, rela
 import { Missing } from "../../components/doc/Missing";
 import { docHref, type Route } from "../../routes";
 import { affectedBy, find, type Decision, type DocqetState } from "../../state";
-import { LeftHeader, OutcomeGroup, RISK_TAB, RiskFigure, RiskWhy, plainTitle, relatedOn, scoredOn, stepFor } from "../../components/left/LeftDoc";
+import { LeftHeader, OutcomeGroup, RISK_TAB, RiskFigure, RiskWhy, countsOn, plainTitle, relatedOn, stepFor } from "../../components/left/LeftDoc";
 import { Trail } from "../../components/doc/Trail";
 
 /* An open decision's page, at `?decision=<id>`, or what shows when it isn't showing. */
@@ -31,15 +31,15 @@ export default function DecisionPage({ state, id, route }: { state: DocqetState;
  * none. Decisions can't be marked in code, so there's no tab for that.
  * Beside them, always in sight, what it's related to: the docs it's on, the
  * problems behind them, those the capabilities it bears on solve, the
- * expected outcomes it leaves open, the capabilities it's scored on and their
- * initiatives.
+ * expected outcomes it leaves unmet, whether it's rated or not, the
+ * capabilities it counts on and their initiatives.
  */
 function DecisionView({ state, decision: d, route }: { state: DocqetState; decision: Decision; route: Route }) {
   const go = docGo(state);
   const rated = d.risk && d.impact && d.likelihood && d.reach ? d.risk : null;
   const affected = affectedBy(state, d);
-  const claims = rated ? decisionClaims(affected, rated) : [];
-  const capabilities = rated?.on.length ? rated.on.map((o) => o.capability) : capabilitiesOn(state, d.on);
+  const capabilities = rated?.on.length ? rated.on : capabilitiesOn(state, d.on);
+  const unmet = unmetOutcomes(affected, capabilities);
   const gain = stepFor(capabilities, (s) => s.decision?.id === d.id);
   /* The problems behind what it's on: those the capabilities it bears on solve, less any it's on itself, which are under On. */
   const problems = problemsOfCapabilities(state, capabilitiesOn(state, d.on)).filter((p) => !d.on.includes(`problem:${p.id}`));
@@ -80,8 +80,8 @@ function DecisionView({ state, decision: d, route }: { state: DocqetState; decis
           <>
             <RelatedGroup label="On" items={relatedOn(state, d.on)} />
             <RelatedGroup through label="Problems" term="problem" items={relatedProblems(problems)} />
-            <OutcomeGroup label="Leaves open" affected={affected} claims={claims} />
-            {rated ? <RelatedGroup through label="Scored on" term="capability" items={scoredOn(rated, d.on)} /> : null}
+            <OutcomeGroup label="Leaves unmet" affected={affected} unmet={unmet} mark="open" />
+            {rated ? <RelatedGroup through label="Counts on" term="capability" items={countsOn(rated, d.on)} /> : null}
             <RelatedGroup through label="Initiatives" term="initiative" items={relatedInitiatives(state, initiativesOf(state, capabilities))} />
           </>
         }
@@ -90,7 +90,7 @@ function DecisionView({ state, decision: d, route }: { state: DocqetState; decis
         {tab === ABOUT_TAB.id ? <About {...go} kind="decision" doc={d} /> : null}
         {tab === RISK_TAB.id ? (
           rated ? (
-            <RiskWhy risk={rated} claims={claims} />
+            <RiskWhy risk={rated} />
           ) : (
             <Section title="How its risk is worked out" term="risk">
               <Box component="p" sx={lineSx}>

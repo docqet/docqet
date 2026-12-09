@@ -5,6 +5,7 @@ import { RISK_FILTERS, decisionItem, decisionRows, riskOrders, riskParts } from 
 import { Listing } from "../../components/list/Listing";
 import { CountStat, FirstStat, ListPage, SpreadStat } from "../../components/list/ListPage";
 import { listHref } from "../../components/list/controls";
+import { plural } from "../../components/names";
 import { sectionHref } from "../../routes";
 import { type DocqetState } from "../../state";
 
@@ -50,7 +51,7 @@ export default function DecisionsPage({ state }: { state: DocqetState }) {
           name={riskiest?.name ?? null}
           note={
             riskiest && riskiest.verdict !== "unrated"
-              ? `${VERDICT_NAMES[riskiest.verdict].name} · on ${riskiest.on?.capability.name ?? "nothing with a level"}`
+              ? `${VERDICT_NAMES[riskiest.verdict].name} · on ${riskiest.started ? plural(riskiest.started, "started capability", "started capabilities") : "nothing started"}`
               : undefined
           }
           href={riskiest?.href}
