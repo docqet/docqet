@@ -21,11 +21,9 @@ import { byReadiness } from "../../components/list/cells";
 import { clickableSx, rowLink } from "../../components/list/controls";
 import { InlineMarkdown } from "../../components/markdown/Markdown";
 import { MaturityRing } from "../../components/maturity/MaturityRing";
-import { MATURITY_BANDS } from "../../components/maturity/maturity";
 import type { MaturitySubject } from "../../components/popovers/MaturityDetails";
 import { ExposureMark, VerdictSpread } from "../../components/risk/RiskScore";
 import { RiskLead, UnmetTag, decisionRows, gapRows, type RiskRow } from "../../components/risk/RiskList";
-import { levelColor } from "../../components/stability/stability";
 import { Term } from "../../components/term/Term";
 import { docHref, sectionHref, type DocKind, type Route } from "../../routes";
 import { useStatusFor } from "../../model";
@@ -287,10 +285,7 @@ function BreakdownRow({
         {!figures ? (
           pending
         ) : figures.maturity !== null && figures.band ? (
-          <Box component="span" sx={[{ display: "inline-flex", alignItems: "center", gap: 1, fontSize: 13.5 }, levelColor(figures.band)]}>
-            <MaturityRing progress={figures.maturity} declared={figures.declared} subject={subject} size={22} label={`Maturity of ${name}`} />
-            <strong>{MATURITY_BANDS[figures.band]}</strong>
-          </Box>
+          <MaturityRing progress={figures.maturity} declared={figures.declared} subject={subject} size={22} label={`Maturity of ${name}`} named />
         ) : (
           <Box component="span" sx={faintSx}>
             None yet

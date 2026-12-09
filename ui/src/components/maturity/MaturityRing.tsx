@@ -5,6 +5,7 @@ import { DetailsPopover } from "../popovers/DetailsPopover";
 import { MaturityDetails, SUBJECT_NAMES, fromCapabilities, type MaturitySubject } from "../popovers/MaturityDetails";
 import { MATURITY_BANDS, clampMaturity, maturityBand } from "./maturity";
 import { RingGlyph } from "./RingGlyph";
+import { levelColor } from "../stability/stability";
 
 export type MaturityRingProps = {
   /** What it earns, 0 to 100; anything outside is clamped, and fractions rounded. */
@@ -34,6 +35,13 @@ export type MaturityRingProps = {
    * Pass `false` inside a button or link, such as a project's card.
    */
   focusable?: boolean;
+  /**
+   * Show its band's name after the ring, in the band's color, inside what
+   * opens the popover, so hovering the name opens it too.
+   */
+  named?: boolean;
+  /** A class for the ring and its name, for a layout that styles them, such as a header's stat. */
+  className?: string;
 };
 
 const countLabel = (subject: MaturitySubject, count: number) =>
@@ -45,7 +53,19 @@ const countLabel = (subject: MaturitySubject, count: number) =>
  * (hover, focus, or tap) saying how mature it is, of what its levels
  * declare, and what that means.
  */
-export function MaturityRing({ progress, declared, subject, count, label, size = 52, labelled = false, spread, focusable = true }: MaturityRingProps) {
+export function MaturityRing({
+  progress,
+  declared,
+  subject,
+  count,
+  label,
+  size = 52,
+  labelled = false,
+  spread,
+  focusable = true,
+  named = false,
+  className,
+}: MaturityRingProps) {
   const value = clampMaturity(progress);
   const band = maturityBand(value);
   const name = label ?? `${SUBJECT_NAMES[subject]} maturity`;
@@ -58,17 +78,23 @@ export function MaturityRing({ progress, declared, subject, count, label, size =
         role="img"
         aria-label={`${name}: ${value}%${across}, ${MATURITY_BANDS[band]}`}
         tabIndex={focusable ? 0 : undefined}
-        sx={{
-          display: "inline-flex",
-          alignItems: "center",
-          gap: 1.5,
-          verticalAlign: "middle",
-          borderRadius: 999,
-          cursor: "help",
-          "&:focus-visible": { outline: 2, outlineColor: "primary.main", outlineOffset: 2 },
-        }}
+        className={className}
+        sx={[
+          {
+            display: "inline-flex",
+            alignItems: "center",
+            gap: 1.5,
+            verticalAlign: "middle",
+            borderRadius: 999,
+            cursor: "help",
+            "&:focus-visible": { outline: 2, outlineColor: "primary.main", outlineOffset: 2 },
+          },
+          named && { gap: 1, fontSize: 13.5 },
+          named && levelColor(band),
+        ]}
       >
         <RingGlyph progress={value} size={size} />
+        {named ? <strong aria-hidden>{MATURITY_BANDS[band]}</strong> : null}
         {labelled ? (
           <Box component="span" aria-hidden sx={{ display: "flex", flexDirection: "column" }}>
             <Typography component="span" variant="subtitle2" sx={{ lineHeight: 1.3 }}>

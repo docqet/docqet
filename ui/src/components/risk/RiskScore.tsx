@@ -262,25 +262,27 @@ export function ExposureMark({
   decisions: DecisionSpread;
 }) {
   if (!isExposed(exposure, risk, decisions) || !exposure.band) return null;
-  const mark = <RiskScore risk={risk} exposure={exposure} decisions={decisions} of={of} inButton={inButton} />;
-  if (!named) return mark;
+  if (!named) return <RiskScore risk={risk} exposure={exposure} decisions={decisions} of={of} inButton={inButton} />;
+  const band = exposure.band;
+  /* The name is inside what opens the popover, so hovering it opens it too, as readiness's does. */
   return (
-    /* exposure-named: a hook for a header's stat, which lays it out as maturity's and readiness's. */
-    <Box
-      component="span"
-      className="exposure-named"
-      sx={{
-        display: "inline-flex",
-        alignItems: "center",
-        gap: 1,
-        fontSize: 13.5,
-        color: VERDICT_COLORS[exposure.band.id],
-        "& [role=img]": { fontSize: "inherit" },
-      }}
-    >
-      {mark}
-      <strong>{exposure.band.name}</strong>
-    </Box>
+    <DetailsPopover hoverOnly={inButton} title={<ExposureDetails risk={risk} decisions={decisions} exposure={exposure} of={of} />}>
+      {/* exposure-named: a hook for a header's stat, which lays it out as maturity's and readiness's. */}
+      <Box
+        component="span"
+        className="exposure-named"
+        role="img"
+        aria-label={`Exposure ${exposureScore(exposure.score!)}, ${VERDICT_NAMES[band.id].name.toLowerCase()}`}
+        tabIndex={inButton ? undefined : 0}
+        sx={[riskScoreSx(band.id, true), { gap: 1, fontSize: 13.5 }]}
+      >
+        <Box component="span" sx={{ display: "inline-flex", alignItems: "center", gap: 0.75 }}>
+          <RiskBars verdict={band.id} size="small" />
+          <span>{exposureScore(exposure.score!)}</span>
+        </Box>
+        <strong>{band.name}</strong>
+      </Box>
+    </DetailsPopover>
   );
 }
 

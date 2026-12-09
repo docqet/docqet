@@ -1,8 +1,6 @@
 import Box from "@mui/material/Box";
-import { MATURITY_BANDS, maturityBand } from "./maturity";
 import { MaturityRing } from "./MaturityRing";
 import type { MaturitySubject } from "../popovers/MaturityDetails";
-import { levelColor } from "../stability/stability";
 import { type CapabilityLevel } from "../../state";
 import Tooltip from "@mui/material/Tooltip";
 
@@ -39,11 +37,5 @@ export function Maturity({
         </Tooltip>
       </Box>
     );
-  const band = maturityBand(value);
-  return (
-    <Box component="span" className="explore-level" sx={[levelSx, levelColor(band)]}>
-      <MaturityRing progress={value} subject={subject} count={count} size={22} spread={spread} />
-      <strong>{MATURITY_BANDS[band]}</strong>
-    </Box>
-  );
+  return <MaturityRing progress={value} subject={subject} count={count} size={22} spread={spread} named className="explore-level" />;
 }

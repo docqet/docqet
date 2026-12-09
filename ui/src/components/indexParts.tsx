@@ -22,8 +22,6 @@ import type { Theme } from "@mui/material/styles";
 import type { SystemStyleObject } from "@mui/system";
 import { MaturityRing } from "./maturity/MaturityRing";
 import { fromCapabilities, type MaturitySubject } from "./popovers/MaturityDetails";
-import { MATURITY_BANDS } from "./maturity/maturity";
-import { levelColor } from "./stability/stability";
 
 /* The pieces the index pages share: each kind's mark, counts of what's open, a level, personas, and a filter box. */
 
@@ -268,19 +266,18 @@ export function MaturityStat({
       term="maturity"
       value={
         /* Stat lays out .stat-maturity as it does the other figures: ring, percentage, then the band. */
-        <Box component="span" className="stat-maturity" sx={levelColor(band)}>
-          <MaturityRing
-            progress={maturity}
-            declared={declared}
-            subject={subject}
-            count={count}
-            size={22}
-            focusable={!href}
-            label={`Maturity of ${of}`}
-            spread={spread}
-          />
-          <strong>{MATURITY_BANDS[band]}</strong>
-        </Box>
+        <MaturityRing
+          progress={maturity}
+          declared={declared}
+          subject={subject}
+          count={count}
+          size={22}
+          focusable={!href}
+          label={`Maturity of ${of}`}
+          spread={spread}
+          named
+          className="stat-maturity"
+        />
       }
       note={`Across ${across}`}
       href={href}
