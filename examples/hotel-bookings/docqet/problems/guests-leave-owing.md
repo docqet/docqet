@@ -1,7 +1,7 @@
 ---
 docqet: problem
 id: guests-leave-owing
-name: Guests leave without paying for everything they had
+name: Guests leave owing
 description: >-
   An extra gets forgotten in a busy shift, a night or the city's tax doesn't
   get charged, or a guest leaves before settling up. Once they've gone, the

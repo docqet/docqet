@@ -1,7 +1,7 @@
 ---
 docqet: problem
 id: company-debts-go-unwatched
-name: Companies run up debts nobody is watching
+name: Company debts unwatched
 description: >-
   Companies pay for their staff's stays. A company can run up more than the
   hotel allows before anyone notices, and a stay can end up on its account that

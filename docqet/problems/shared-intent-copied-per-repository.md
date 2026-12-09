@@ -1,7 +1,7 @@
 ---
 docqet: problem
 id: shared-intent-copied-per-repository
-name: What it's for is repeated in every repository that builds it
+name: Intent copied per repository
 description: >-
   When my repository builds part of something another repository already
   describes, I have to copy who it's for, what it solves and what it's called

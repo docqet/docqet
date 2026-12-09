@@ -267,7 +267,7 @@
     {
       "id": "arrivals-wait-for-rooms",
       "file": "docqet/problems/arrivals-wait-for-rooms.md",
-      "name": "Arriving guests wait for a room that isn't ready",
+      "name": "Arrivals wait for rooms",
       "description": "A guest arrives and the desk doesn't know whether their room is ready, so the clerk phones housekeeping. Housekeeping didn't know that room was urgent, and gets rushed for it.",
       "personas": [
         "persona:front-desk-clerk",
@@ -286,7 +286,7 @@
     {
       "id": "full-nights-turn-guests-away",
       "file": "docqet/problems/full-nights-turn-guests-away.md",
-      "name": "Guests are turned away from nights that later have a room",
+      "name": "Turned-away guests lost",
       "description": "On full nights I turn guests away. When someone cancels, a room frees up, but the guest who wanted it has gone and nobody kept a note of who asked.",
       "personas": [
         "persona:front-desk-clerk"
@@ -301,7 +301,7 @@
     {
       "id": "groups-hard-to-keep-together",
       "file": "docqet/problems/groups-hard-to-keep-together.md",
-      "name": "A group's rooms are hard to keep together",
+      "name": "Groups hard to keep together",
       "description": "A group travelling together wants several rooms for the same nights, under one name. I book each room on its own, and change each one when the group's plans change.",
       "personas": [
         "persona:front-desk-clerk"
@@ -317,7 +317,7 @@
     {
       "id": "guests-leave-owing",
       "file": "docqet/problems/guests-leave-owing.md",
-      "name": "Guests leave without paying for everything they had",
+      "name": "Guests leave owing",
       "description": "An extra gets forgotten in a busy shift, a night or the city's tax doesn't get charged, or a guest leaves before settling up. Once they've gone, the money has gone with them.",
       "personas": [
         "persona:front-desk-clerk",
@@ -351,7 +351,7 @@
     {
       "id": "late-cancellations-leave-rooms-empty",
       "file": "docqet/problems/late-cancellations-leave-rooms-empty.md",
-      "name": "Rooms held for guests who don't come earn nothing",
+      "name": "Held rooms earn nothing",
       "description": "A guest cancels a day or two before arriving, or never turns up. Their room was held for them, and at such short notice it usually can't be sold again.",
       "personas": [
         "persona:manager"
@@ -380,7 +380,7 @@
     {
       "id": "room-given-to-two-guests",
       "file": "docqet/problems/room-given-to-two-guests.md",
-      "name": "A guest's room is given to someone else",
+      "name": "Rooms given to two guests",
       "description": "To tell a guest whether a room is free I have to check every night of their stay, and I can promise a room for a night it's already taken.",
       "personas": [
         "persona:front-desk-clerk"

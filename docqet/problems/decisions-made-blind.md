@@ -1,7 +1,7 @@
 ---
 docqet: problem
 id: decisions-made-blind
-name: Decisions about how to proceed are made blind
+name: Decisions made blind
 description: >-
   The known gaps, the risks we're carrying, and the choices made on purpose
   are spread across people's heads, tickets and chat. When I decide what to

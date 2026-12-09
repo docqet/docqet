@@ -1,7 +1,7 @@
 ---
 docqet: problem
 id: groups-hard-to-keep-together
-name: A group's rooms are hard to keep together
+name: Groups hard to keep together
 description: >-
   A group travelling together wants several rooms for the same nights, under
   one name. I book each room on its own, and change each one when the group's

@@ -1,7 +1,7 @@
 ---
 docqet: problem
 id: guests-billed-more-than-they-owe
-name: Guests are billed for more than they owe
+name: Guests overcharged
 description: >-
   A charge goes on by mistake or onto the wrong guest's bill, a child is
   charged the city's tax, or a deposit or an overpayment isn't counted. The

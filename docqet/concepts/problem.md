@@ -18,18 +18,19 @@ confused-with:
       a mistake in the docs.
 ---
 
-A guest's room being given to someone else is a problem the front desk clerk
-has: "I take bookings at the desk and on the phone, interrupted all the time,
-and I can promise a room for a night it's already taken." Reservations and
-Front desk are features that solve it: one through booking a room, the other
-through checking a guest in.
+Rooms given to two guests: a problem the front desk clerk has. "I take
+bookings at the desk and on the phone, interrupted all the time, and I can
+promise a room for a night it's already taken." Reservations and Front desk
+are features that solve it: one through booking a room, the other through
+checking a guest in.
 
 - **It never names the software**, its screens or its capabilities. Ask
   whether it would still be true if the software didn't exist. "Can't book a
   room online" fails: it's a capability with "can't" in front. "Guests are
   turned away when rooms are free" passes.
-- **It says the situation.** Its description is what goes wrong today, and
-  when, as the people who have it would say it.
+- **Its name is a headline, and its description says the situation.** The
+  name is what goes wrong, in a few words. The description is what goes wrong
+  today, and when, as the people who have it would say it.
 - **Personas share it only when it's the same pain.** Two personas who hit
   something in different situations have two problems. One problem, named by
   both, is the same situation for each.
@@ -65,8 +66,11 @@ a problem never links to the solution.
 A problem is a doc whose `docqet` is `problem`. Its frontmatter, in order, is `docqet`, `id`, `name`, `description`,
 `felt-by` (required) and `subject-to`:
 
-- **`name`** is the problem in a few words, the way a rule's name is the rule:
-  `A guest's room is given to someone else`.
+- **`name`** is the problem as a headline: two to five words or not much
+  more that say what goes wrong, with words such as "is", "are" and "the"
+  left out wherever it still reads: `Rooms given to two guests`. It's what
+  lists, the map and a feature's `solves` show, so the description carries
+  the detail.
 - **`description`** is the situation, in the words of the people who have it.
 - **`felt-by`** names the personas who have it, at least one.
 - **`subject-to`**, optional, names the [constraints](constraint.md) any way
@@ -74,6 +78,17 @@ A problem is a doc whose `docqet` is `problem`. Its frontmatter, in order, is `d
   written before anything solves it. The problem shows each of them, with
   what solving it keeps to each, and one that nothing solving it keeps to as
   unaddressed.
+
+Its name says what goes wrong in as few words as it can, and leaves the rest
+to its description:
+
+| Not                                                                   | But                       | Because                                             |
+| --------------------------------------------------------------------- | ------------------------- | --------------------------------------------------- |
+| A guest's room is given away, found out when the second guest arrives | Rooms given to two guests | When and how it bites is the description            |
+| Rooms are given to two guests                                         | Rooms given to two guests | A headline leaves out the words it can do without   |
+| Nobody can see which rooms are free                                   | Rooms given to two guests | Say what goes wrong, not the ability that's missing |
+| Double booking                                                        | Rooms given to two guests | A topic isn't a pain: say what happens              |
+| Clerks can't check availability in the calendar                       | Rooms given to two guests | It names the software                               |
 
 Its body, which can be left out, is anything more about the pain, such as
 what it costs them or the business, when it happens, how often, and what
@@ -84,7 +99,7 @@ people do about it today.
 ---
 docqet: problem
 id: room-given-to-two-guests
-name: A guest's room is given to someone else
+name: Rooms given to two guests
 description: >-
   To tell a guest whether a room is free I have to check every night of their
   stay, and I can promise a room for a night it's already taken.

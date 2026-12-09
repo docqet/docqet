@@ -1,7 +1,7 @@
 ---
 docqet: problem
 id: progress-invisible
-name: Nobody can tell if it's getting more ready, or less
+name: Progress invisible
 description: >-
   Asked whether things are improving, I can only point at features shipped,
   not at whether what people can rely on has grown.

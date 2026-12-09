@@ -142,7 +142,7 @@ export const TERMS: Record<TermId, TermEntry> = {
     name: "Problem",
     means:
       "A pain point one or more personas share, said in their words without naming the software: why the software exists. Features say which problems they solve, and how.",
-    more: "“A guest's room is given to someone else” is a problem the front desk clerk has; Reservations solves it, through booking a room. A problem would still be true if the software didn't exist, and one nothing solves yet is shown as such.",
+    more: "“Rooms given to two guests” is a problem the front desk clerk has; Reservations solves it, through booking a room. A problem would still be true if the software didn't exist, and one nothing solves yet is shown as such.",
   },
   constraint: {
     name: "Constraint",

@@ -1,7 +1,7 @@
 ---
 docqet: problem
 id: tools-use-a-persons-login
-name: Tools get in with a person's login
+name: Tools borrow a person's login
 description: >-
   CI and the tools we build on what's known about our software have to get in
   as someone, so they share one person's login, and we can't cut one tool off

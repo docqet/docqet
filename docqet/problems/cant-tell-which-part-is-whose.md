@@ -1,7 +1,7 @@
 ---
 docqet: problem
 id: cant-tell-which-part-is-whose
-name: Nobody can say which repository builds which part
+name: Unclear who builds what
 description: >-
   When a feature is built across several repositories, I can't see which of
   them builds which part of it, how far along each part is, or where to go

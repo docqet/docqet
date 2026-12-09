@@ -157,7 +157,7 @@ func TestRecordAProblem(t *testing.T) {
 	if code != 0 {
 		t.Fatalf("show exited %d, want 0:\n%s", code, out)
 	}
-	for _, want := range []string{"A guest's room is given to someone else", "persona:front-desk-clerk", "feature:reservations", "constraint:one-stay-a-room-a-night"} {
+	for _, want := range []string{"Rooms given to two guests", "persona:front-desk-clerk", "feature:reservations", "constraint:one-stay-a-room-a-night"} {
 		if !strings.Contains(out, want) {
 			t.Errorf("show problem:room-given-to-two-guests doesn't say %q:\n%s", want, out)
 		}

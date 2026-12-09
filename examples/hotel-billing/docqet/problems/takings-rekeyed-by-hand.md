@@ -1,7 +1,7 @@
 ---
 docqet: problem
 id: takings-rekeyed-by-hand
-name: Takings are re-keyed and reconciled by hand
+name: Takings re-keyed by hand
 description: >-
   I type each day's takings into the accounting software. If a day changes
   after I've entered it, I have to find the difference by hand.

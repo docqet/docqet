@@ -1,7 +1,7 @@
 ---
 docqet: problem
 id: docs-drift-from-code
-name: Docs describe code that's long gone
+name: Docs drift from code
 description: >-
   Docs about what the software does are written once and fall behind as the
   code changes, and nobody notices until someone acts on something untrue.

@@ -1,7 +1,7 @@
 ---
 docqet: problem
 id: no-shared-sense-of-enough
-name: No shared sense of how much is enough
+name: No shared sense of enough
 description: >-
   Each person decides alone how far to take a piece of work, its tests,
   monitoring and polish, so one part is gold-plated and the next is fragile,

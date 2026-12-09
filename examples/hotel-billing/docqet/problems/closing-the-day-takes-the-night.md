@@ -1,7 +1,7 @@
 ---
 docqet: problem
 id: closing-the-day-takes-the-night
-name: Closing the day takes the night shift
+name: Closing the day takes all night
 description: >-
   Overnight, alone, I work through the audit's steps: charge every guest for
   the night, then close the day. If it doesn't get done, I hand over to the

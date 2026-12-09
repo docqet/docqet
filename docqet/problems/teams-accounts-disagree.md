@@ -1,7 +1,7 @@
 ---
 docqet: problem
 id: teams-accounts-disagree
-name: Teams' accounts of one product contradict each other
+name: Teams' accounts disagree
 description: >-
   When a product spans several repositories or teams, each describes its own
   part, and the picture they add up to has gaps and contradictions nobody

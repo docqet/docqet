@@ -1,7 +1,7 @@
 ---
 docqet: problem
 id: bug-or-choice
-name: A deliberate choice gets reported as a bug
+name: Choices reported as bugs
 description: >-
   When a customer reports something the software doesn't do, I can't tell
   whether it's a bug about to be fixed, something not built yet, or a choice

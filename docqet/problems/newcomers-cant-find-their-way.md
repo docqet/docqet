@@ -1,7 +1,7 @@
 ---
 docqet: problem
 id: newcomers-cant-find-their-way
-name: Someone new can't find their way around
+name: Newcomers get lost
 description: >-
   New to the product, I can't learn what it's for, what its words mean, the
   problems it solves and how its parts fit together without asking someone,

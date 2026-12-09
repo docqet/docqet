@@ -1,7 +1,7 @@
 ---
 docqet: problem
 id: planned-and-built-drift-apart
-name: What was planned and what was built drift apart
+name: Plan and build drift apart
 description: >-
   We agree how something will be solved, and then what gets built goes its own
   way. Nobody can see where the two differ, so we find out when a customer

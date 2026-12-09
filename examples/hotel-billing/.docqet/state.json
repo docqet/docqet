@@ -284,7 +284,7 @@
     {
       "id": "closing-the-day-takes-the-night",
       "file": "docqet/problems/closing-the-day-takes-the-night.md",
-      "name": "Closing the day takes the night shift",
+      "name": "Closing the day takes all night",
       "description": "Overnight, alone, I work through the audit's steps: charge every guest for the night, then close the day. If it doesn't get done, I hand over to the morning shift with yesterday still open.",
       "personas": [
         "persona:night-auditor"
@@ -299,7 +299,7 @@
     {
       "id": "company-debts-go-unwatched",
       "file": "docqet/problems/company-debts-go-unwatched.md",
-      "name": "Companies run up debts nobody is watching",
+      "name": "Company debts unwatched",
       "description": "Companies pay for their staff's stays. A company can run up more than the hotel allows before anyone notices, and a stay can end up on its account that it never agreed to pay for.",
       "personas": [
         "persona:bookkeeper"
@@ -318,7 +318,7 @@
     {
       "id": "guests-billed-more-than-they-owe",
       "file": "docqet/problems/guests-billed-more-than-they-owe.md",
-      "name": "Guests are billed for more than they owe",
+      "name": "Guests overcharged",
       "description": "A charge goes on by mistake or onto the wrong guest's bill, a child is charged the city's tax, or a deposit or an overpayment isn't counted. The guest notices at the desk.",
       "personas": [
         "persona:front-desk-clerk",
@@ -337,7 +337,7 @@
     {
       "id": "settling-up-holds-guests-up",
       "file": "docqet/problems/settling-up-holds-guests-up.md",
-      "name": "Settling up holds guests up as they leave",
+      "name": "Settling up holds guests up",
       "description": "I'm packing, catching a train, or already home, and I still have to queue at the desk to pay, even when my company is paying for the stay.",
       "personas": [
         "persona:guest"
@@ -353,7 +353,7 @@
     {
       "id": "takings-late-and-moving",
       "file": "docqet/problems/takings-late-and-moving.md",
-      "name": "Yesterday's takings are late and still moving",
+      "name": "Takings late and still moving",
       "description": "First thing each morning I want yesterday's takings, final and broken down the way the owners ask for them. I wait for the bookkeeper, and even then the numbers can still change.",
       "personas": [
         "persona:manager"
@@ -369,7 +369,7 @@
     {
       "id": "takings-rekeyed-by-hand",
       "file": "docqet/problems/takings-rekeyed-by-hand.md",
-      "name": "Takings are re-keyed and reconciled by hand",
+      "name": "Takings re-keyed by hand",
       "description": "I type each day's takings into the accounting software. If a day changes after I've entered it, I have to find the difference by hand.",
       "personas": [
         "persona:bookkeeper"

@@ -1,7 +1,7 @@
 ---
 docqet: problem
 id: unclear-what-helps-most
-name: Nobody knows what would make it more ready
+name: Unclear what helps most
 description: >-
   I can see parts of the software aren't ready, but not which piece of work
   would make the most difference, so planning goes by whoever argues

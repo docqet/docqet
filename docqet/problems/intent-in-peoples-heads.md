@@ -1,7 +1,7 @@
 ---
 docqet: problem
 id: intent-in-peoples-heads
-name: What the software is meant to do lives in people's heads
+name: Intent in people's heads
 description: >-
   When I'm about to change code, what it's meant to do and the rules it must
   keep are in old tickets, chat threads or someone's memory, if anywhere.

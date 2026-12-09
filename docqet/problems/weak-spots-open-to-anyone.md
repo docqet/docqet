@@ -1,7 +1,7 @@
 ---
 docqet: problem
 id: weak-spots-open-to-anyone
-name: Anyone who finds it can read where the software is weak
+name: Weak spots open to anyone
 description: >-
   Where our software falls short, what's at risk and what we haven't decided
   yet: wherever we gather it for the team, anyone who can reach it can read

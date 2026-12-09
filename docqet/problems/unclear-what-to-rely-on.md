@@ -1,7 +1,7 @@
 ---
 docqet: problem
 id: unclear-what-to-rely-on
-name: Nobody can say what's safe to rely on
+name: Unclear what to rely on
 description: >-
   Before a release, a client meeting or a customer conversation, I can't tell
   which parts of the software are solid and which are still rough without

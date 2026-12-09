@@ -1,7 +1,7 @@
 ---
 docqet: problem
 id: leavers-keep-access
-name: People who've left can still read what the team shares
+name: Leavers keep access
 description: >-
   When someone leaves the team, or an engagement with a client ends, they can
   still reach what the team keeps about the software, and nobody can say who

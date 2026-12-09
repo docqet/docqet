@@ -1,7 +1,7 @@
 ---
 docqet: problem
 id: no-record-of-what-it-was-for
-name: Software already built has no record of what it's for
+name: No record of what it's for
 description: >-
   Most software I work on was built before anyone wrote down what it's meant
   to do, and writing it all down from scratch is too big to start.

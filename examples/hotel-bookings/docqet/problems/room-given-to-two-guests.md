@@ -1,7 +1,7 @@
 ---
 docqet: problem
 id: room-given-to-two-guests
-name: A guest's room is given to someone else
+name: Rooms given to two guests
 description: >-
   To tell a guest whether a room is free I have to check every night of their
   stay, and I can promise a room for a night it's already taken.

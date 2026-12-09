@@ -1,7 +1,7 @@
 ---
 docqet: problem
 id: thread-lost-switching-hats
-name: The thread is lost between deciding and building
+name: Thread lost between deciding and building
 description: >-
   On a small team, nobody's job is to remember what was decided and why. By
   the next time I'm back in a part, the reasons are gone, along with what I

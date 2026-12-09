@@ -1,7 +1,7 @@
 ---
 docqet: problem
 id: full-nights-turn-guests-away
-name: Guests are turned away from nights that later have a room
+name: Turned-away guests lost
 description: >-
   On full nights I turn guests away. When someone cancels, a room frees up,
   but the guest who wanted it has gone and nobody kept a note of who asked.

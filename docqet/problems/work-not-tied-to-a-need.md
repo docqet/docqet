@@ -1,7 +1,7 @@
 ---
 docqet: problem
 id: work-not-tied-to-a-need
-name: Nobody can tell what the work is for
+name: Work not tied to a need
 description: >-
   I can see what's being built, but not which pain each part answers, which
   pains nothing answers yet, or which parts answer no one's pain and could be

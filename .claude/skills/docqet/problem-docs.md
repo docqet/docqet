@@ -30,7 +30,7 @@ capabilities exist.
 ---
 docqet: problem
 id: room-given-to-two-guests
-name: A guest's room is given to someone else   # the problem in a few words
+name: Rooms given to two guests   # the problem as a headline: what goes wrong, in a few words
 description: >-
   I take bookings at the desk and on the phone, interrupted all the time, and
   I can promise a room for a night it's already taken. I find out when the
@@ -43,8 +43,14 @@ subject-to: [constraint:one-stay-a-room-a-night]   # optional: what any solution
 - **It never names the software**, its screens or its capabilities. Ask
   whether it would still be true if the software didn't exist. "Can't book
   online" is a capability with "can't" in front, not a problem.
+- **Its name is a headline**: two to five words or not much more saying what
+  goes wrong, with words such as "is", "are" and "the" left out wherever it
+  still reads, such as "Rooms given to two guests". Not "Nobody can see which
+  rooms are free", which is the ability that's missing, or "Double booking",
+  which is a topic.
 - **Its description is the situation**, as the people who have it would say
-  it. Its body can say more, such as what it costs them.
+  it, with the detail the name leaves out. Its body can say more, such as
+  what it costs them.
 - **Personas share one only when it's the same pain**: the same situation.
   Otherwise it's two problems.
 

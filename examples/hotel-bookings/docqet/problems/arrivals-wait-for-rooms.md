@@ -1,7 +1,7 @@
 ---
 docqet: problem
 id: arrivals-wait-for-rooms
-name: Arriving guests wait for a room that isn't ready
+name: Arrivals wait for rooms
 description: >-
   A guest arrives and the desk doesn't know whether their room is ready, so the
   clerk phones housekeeping. Housekeeping didn't know that room was urgent, and

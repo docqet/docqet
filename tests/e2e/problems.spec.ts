@@ -11,7 +11,7 @@ test("lists each problem with who has it, what solves it and how ready that is",
   expect(response.status()).toBe(200);
   const list: Problem[] = await response.json();
   const given = list.find((p) => p.id === "room-given-to-two-guests");
-  expect(given).toMatchObject({ name: "A guest's room is given to someone else", personas: ["front-desk-clerk"] });
+  expect(given).toMatchObject({ name: "Rooms given to two guests", personas: ["front-desk-clerk"] });
   expect(given?.features).toContainEqual({ feature: "reservations", how: expect.any(String) });
   expect(given?.capabilities).toContain("room-booking");
   expect(given?.readiness.percent).toEqual(expect.any(Number));

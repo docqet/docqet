@@ -1,7 +1,7 @@
 ---
 docqet: problem
 id: words-mean-different-things
-name: The same word means different things to different people
+name: Words mean different things
 description: >-
   Product, engineering and support each read a word, or a rule, their own
   way, and nobody notices until something is built or promised wrong.
