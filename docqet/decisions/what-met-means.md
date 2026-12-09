@@ -4,7 +4,6 @@ id: what-met-means
 name: What met means
 kind: product
 on: [capability:view-the-rubric]
-affects: [tradeoff:claims-hold-on-trust]
 question: >-
   What should the docs record about going through a capability's outcomes, and
   should a review against a level go through them one by one?

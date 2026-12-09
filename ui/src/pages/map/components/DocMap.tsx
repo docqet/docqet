@@ -254,7 +254,7 @@ const isMapKind = (kind: DocKind): kind is MapKind => (MAP_KINDS as string[]).in
  * within or holds, which the map shows by where cards sit rather than by
  * lines, and the gaps, tradeoffs and open decisions on it, which the map
  * doesn't show. A gap, tradeoff or decision is related to what it's on, and
- * to what waits on what.
+ * a gap to the rules and constraints it falls short of.
  */
 function relationsOf(state: DocqetState, at: DocMapAt): Relation[] {
   const { kind, id } = at;
@@ -285,8 +285,7 @@ function relationsOf(state: DocqetState, at: DocMapAt): Relation[] {
       ),
     );
   };
-  const affected = (affects: string[], type: "gap" | "tradeoff" | "constraint") =>
-    affects.filter((ref) => ref.startsWith(`${type}:`)).map((ref) => refParts(ref).id);
+  const constraintsAffected = (affects: string[]) => affects.filter((ref) => ref.startsWith("constraint:")).map((ref) => refParts(ref).id);
 
   let relations: Relation[] = [];
   if (isMapKind(kind)) relations = KINDS[kind].relationships.map((r) => of(r.id, r.verb, r.target, r.of(state, id)));
@@ -335,38 +334,18 @@ function relationsOf(state: DocqetState, at: DocMapAt): Relation[] {
         relations = [
           ...onIt(gap.on),
           of("rules", "falls short of", "rule", rulesAffected(gap)),
-          of("constraints", "falls short of", "constraint", affected(gap.affects, "constraint")),
-          of(
-            "decisions",
-            "waits on",
-            "decision",
-            gap.decisions.map((d) => d.id),
-          ),
+          of("constraints", "falls short of", "constraint", constraintsAffected(gap.affects)),
         ];
       break;
     }
     case "tradeoff": {
       const tradeoff = find(state.tradeoffs, id);
-      if (tradeoff)
-        relations = [
-          ...onIt(tradeoff.on),
-          of(
-            "decisions",
-            "waits on",
-            "decision",
-            tradeoff.decisions.map((d) => d.id),
-          ),
-        ];
+      if (tradeoff) relations = onIt(tradeoff.on);
       break;
     }
     case "decision": {
       const decision = find(state.decisions, id);
-      if (decision)
-        relations = [
-          ...onIt(decision.on),
-          of("gaps", "holds up", "gap", affected(decision.affects, "gap")),
-          of("tradeoffs", "holds up", "tradeoff", affected(decision.affects, "tradeoff")),
-        ];
+      if (decision) relations = onIt(decision.on);
       break;
     }
     case "quality": {

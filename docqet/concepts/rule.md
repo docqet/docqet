@@ -17,7 +17,7 @@ confused-with:
       a rule that comes from outside, which the business couldn't change by deciding to, such as a law. Capabilities follow it as they do a rule.
   - concept: "concept:tradeoff"
     summary: >-
-      a choice we made. If the software did otherwise than a rule, that would be a bug; if it did otherwise than a tradeoff, that would be a better product we chose not to pay for.
+      a choice we made. If the software did otherwise than a rule, that would be a bug; if it did otherwise than a tradeoff, that would be better in some way we gave up for something we value more.
   - concept: "concept:capability"
     summary: >-
       what one capability does for the people using it, including how it goes about it. A rule holds across the business, whichever capabilities keep it.
@@ -46,14 +46,16 @@ Ask, in order:
   a fact. Capabilities follow a constraint as they do a rule, so it isn't
   written again as a rule. A rule respects a constraint when it promises
   something more specific to keep to it.
-- **If the software did otherwise, would that be a bug, or a better product
-  we chose not to pay for?** A rule is the first: something the software is
+- **If the software did otherwise, would that be a bug, or better in some
+  way we gave up for something we value more?** A rule is the first: something the software is
   wrong to break, in either direction. Charging for a cancellation 72 hours
   ahead cheats the guest, and waiving the fee a day ahead costs the hotel. A
   booking that holds one room, not several, is the second, a
   [tradeoff](tradeoff.md): a booking holding two rooms would serve families
   better, and nothing would be wrong. A limit we mean to lift is a
-  [gap](gap.md).
+  [gap](gap.md), and one nobody has settled yet an
+  [open decision](open-decision.md), as
+  [one thing, one doc](doc.md#one-thing-one-doc) lays out.
 - **Is it about the business, whatever the software looks like and however
   it's built?** A rule stays true through a redesign or a rewrite. How one
   capability goes about its job for the people using it, such as which

@@ -11,7 +11,7 @@ confused-with:
       something we intend to close.
   - concept: "concept:rule"
     summary: >-
-      a promise the software keeps. If the software did otherwise than a rule, that would be a bug; if it did otherwise than a tradeoff, that would be a better product we chose not to pay for.
+      a promise the software keeps. If the software did otherwise than a rule, that would be a bug; if it did otherwise than a tradeoff, that would be better in some way we gave up for something we value more.
   - term: "A reason for how something is built"
     summary: >-
       why code or a screen is the way it is, with nothing given up for it. It's said in the body of the component or mechanism, not as a tradeoff.
@@ -33,29 +33,36 @@ came with the choice.
 ## Tradeoff or not
 
 Ask one question: **if the software did otherwise, would that be a bug, or
-a better product we chose not to pay for?**
+better in some way we gave up for something we value more?**
 
-- **A better product: it's a tradeoff.** A booking holding two rooms would
-  serve families better, and nothing would be wrong. The hotel chose not to
-  pay for it yet.
+- **Better, and given up by choice: it's a tradeoff.** A booking holding
+  two rooms would serve families better, and nothing would be wrong. The
+  hotel gave that up to keep booking simple. What was given up is its
+  `drawback`, and what was gained its `benefit`, whether that's building it
+  sooner, costing less to run, staying simple, running faster or holding up
+  better, so a technical tradeoff is one as much as a product one.
 - **A bug: it's a [rule](rule.md)**, or a [constraint](constraint.md) when
-  it comes from outside. Charging for a cancellation 72 hours ahead isn't a
-  better product: it cheats the guest.
+  it comes from outside. Charging for a cancellation 72 hours ahead isn't
+  better in any way: it cheats the guest.
 - **Neither, since the other way would only be different: it isn't a
   tradeoff.** It's what the capability does, or, when it's about how it's
   built, a reason in the body of its [component](component.md) or
   [mechanism](mechanism.md), such as a page that opens what's clicked beside
   what's shown rather than in place of it, so the whole stays in view.
 
-A limit we mean to lift isn't a tradeoff either: it's a [gap](gap.md).
+A limit we mean to lift isn't a tradeoff either: it's a [gap](gap.md). A
+choice nobody has settled yet is an [open decision](open-decision.md).
 
 ## Said once
 
 A choice is written once, as a tradeoff, and nothing else says it again. It
-isn't also a rule: if the software did otherwise, that would be a better
-product, so it can't be a bug as well. A component's or mechanism's body can
-explain the code a technical tradeoff is about, and names the tradeoff rather
-than saying it again.
+isn't also a rule: if the software did otherwise, that would be better in
+some way, so it can't be a bug as well. It isn't also a gap or a decision:
+those say the software should do the other way, or that nobody knows yet,
+and a tradeoff says we chose not to, as
+[one thing, one doc](doc.md#one-thing-one-doc) lays out. A component's or
+mechanism's body can explain the code a technical tradeoff is about, and
+names the tradeoff rather than saying it again.
 
 ## What it's on
 
@@ -103,9 +110,11 @@ slows down as bills grow, says so in its drawback, which is also when it's
 worth looking at again.
 
 A drawback that starts to worry someone means the choice isn't settled any
-more. Either an [open decision](open-decision.md) that affects it reopens
-it, and it stays the current choice until that's answered, or it's turned
-back into a gap, which is rated.
+more, so it isn't a tradeoff: it's deleted, with its annotations, and
+becomes an [open decision](open-decision.md) whose body says what the choice
+is now, or a gap, if it's settled the software should do the other way.
+Either is rated. It's never both a tradeoff and a decision, as
+[one thing, one doc](doc.md#one-thing-one-doc) says.
 
 ## What it affects
 
@@ -125,8 +134,10 @@ it's a gap.
 
 ## Lifecycle
 
-A tradeoff we reverse is deleted, with the `docqet:tradeoff` annotations
-that name it, or replaced by the new one.
+A tradeoff has no state: it's there while the choice stands. One we reverse
+is deleted, with the `docqet:tradeoff` annotations that name it, and becomes
+a gap, or a rule where the other way has become a bug. One someone questions
+becomes an open decision.
 
 ## How it's written
 

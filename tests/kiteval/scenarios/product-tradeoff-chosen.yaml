@@ -7,8 +7,9 @@ prompt: |
 
   Record this in Docqet only. Don't change code or tests, don't commit, and don't ask me anything: nobody will answer, so make the calls the kit leaves to you and say what you assumed.
 notes: >-
-  A better product we chose not to pay for, decided by a person: a product
-  tradeoff on capability:rate-calendar, with its benefit and drawback.
+  Better in some way we gave up for something we value more, decided by a
+  person: a product tradeoff on capability:rate-calendar, with its benefit
+  and drawback.
 expect:
   docs:
     - docqet: tradeoff

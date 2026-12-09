@@ -623,16 +623,15 @@ type RiskResource struct {
 }
 
 // AffectedResource is one thing a gap, tradeoff or decision affects: an
-// expected outcome (with its quality), a rule, a constraint, a gap or a
-// tradeoff, by Kind, by reference.
+// expected outcome (with its quality), a rule or a constraint, by Kind, by
+// reference.
 type AffectedResource struct {
 	Kind    string  `json:"kind"`
 	Ref     string  `json:"ref"`
 	Quality *string `json:"quality,omitempty"`
 }
 
-// GapResource is a gap, with its risk, what it affects, and the open
-// decisions that affect it.
+// GapResource is a gap, with its risk and what it affects.
 type GapResource struct {
 	DocResource
 	Kind       string             `json:"kind"` // product or technical
@@ -644,24 +643,21 @@ type GapResource struct {
 	Places     []PlaceResource    `json:"places"`
 	Risk       RiskResource       `json:"risk"`
 	Affected   []AffectedResource `json:"affected"`
-	Decisions  []DecisionResource `json:"decisions"`
 	// Within is its score among the capabilities ?for= names, on a list read
 	// with one, and null otherwise.
 	Within *ScoredGapResource `json:"within"`
 }
 
-// TradeoffResource is a tradeoff, with what it affects and the open
-// decisions that affect it.
+// TradeoffResource is a tradeoff, with what it affects.
 type TradeoffResource struct {
 	DocResource
-	Kind      string             `json:"kind"` // product or technical
-	On        []string           `json:"on"`   // references
-	Affects   []string           `json:"affects"`
-	Benefit   *string            `json:"benefit"`
-	Drawback  string             `json:"drawback"`
-	Places    []PlaceResource    `json:"places"`
-	Affected  []AffectedResource `json:"affected"`
-	Decisions []DecisionResource `json:"decisions"`
+	Kind     string             `json:"kind"` // product or technical
+	On       []string           `json:"on"`   // references
+	Affects  []string           `json:"affects"`
+	Benefit  *string            `json:"benefit"`
+	Drawback string             `json:"drawback"`
+	Places   []PlaceResource    `json:"places"`
+	Affected []AffectedResource `json:"affected"`
 }
 
 // FindingResource is something wrong in the docs, as state's findings are,

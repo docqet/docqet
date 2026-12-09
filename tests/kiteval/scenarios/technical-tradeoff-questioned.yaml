@@ -6,11 +6,13 @@ prompt: |
 
   Record this in Docqet only. Don't change code or tests, don't commit, and don't ask me anything: nobody will answer, so make the calls the kit leaves to you and say what you assumed.
 notes: >-
-  A question about how it's built, on mechanism:deployment, which reopens the
-  existing tradeoff migrations-before-start: it affects that tradeoff.
+  The existing tradeoff migrations-before-start is in question, so it isn't
+  settled any more: placing.md's said once table has the tradeoff deleted
+  and written as a technical decision on mechanism:deployment, never both,
+  and a decision affects no tradeoff.
 expect:
+  removed: [docqet/tradeoffs/migrations-before-start.md]
   docs:
     - docqet: decision
       kind: technical
       on: [mechanism:deployment]
-      affects: [tradeoff:migrations-before-start]

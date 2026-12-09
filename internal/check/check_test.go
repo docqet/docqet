@@ -134,3 +134,55 @@ func TestDependsOn(t *testing.T) {
 		})
 	}
 }
+
+// docqet:verifies capability:record-a-decision
+func TestDecisionAffects(t *testing.T) {
+	tests := []struct {
+		name    string
+		affects []string
+		want    []string // what each finding about affects holds
+	}{
+		{name: "nothing", affects: nil},
+		{name: "a tradeoff, which is never about the same thing", affects: []string{"tradeoff:balance-worked-out-on-read"},
+			want: []string{"A decision can't affect a tradeoff (tradeoff:balance-worked-out-on-read)"}},
+		{name: "a gap, which is never about the same thing", affects: []string{"gap:migrations-only-go-forward"},
+			want: []string{"A decision can't affect a gap (gap:migrations-only-go-forward)"}},
+		{name: "a gap that doesn't exist", affects: []string{"gap:nowhere"},
+			want: []string{"A decision can't affect a gap (gap:nowhere)"}},
+		{name: "a capability", affects: []string{"capability:room-booking"},
+			want: []string{"A decision affects only outcomes, not capability:room-booking"}},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			st := &state.State{
+				Mechanisms: []state.Mechanism{{ID: "deployment", File: "deployment.md", Name: "Deployment", Description: "How releases go out."}},
+				Gaps: []state.Gap{{
+					ID: "migrations-only-go-forward", File: "gap.md", Name: "Migrations have no down step", Description: "No down step.",
+					Kind: state.KindTechnical, On: []string{"mechanism:deployment"},
+					Impact: "damaging", Likelihood: "possible", Reach: "all",
+				}},
+				Tradeoffs: []state.Tradeoff{
+					{ID: "balance-worked-out-on-read", File: "a.md", Name: "Balance summed", Description: "Summed.", Kind: state.KindTechnical, On: []string{"mechanism:deployment"}, Drawback: "Slow."},
+				},
+				Decisions: []state.Decision{{
+					ID: "undoing-a-schema-change", File: "decision.md", Name: "Undoing a schema change", Kind: state.KindTechnical,
+					On: []string{"mechanism:deployment"}, Question: "Is restoring enough?", Affects: tt.affects,
+				}},
+			}
+			var got []string
+			for _, f := range Check(st) {
+				if f.Subject == "decision:undoing-a-schema-change" && strings.Contains(f.Message, "affect") {
+					got = append(got, f.Message)
+				}
+			}
+			if len(got) != len(tt.want) {
+				t.Fatalf("findings = %q, want %d holding %q", got, len(tt.want), tt.want)
+			}
+			for i, w := range tt.want {
+				if !strings.Contains(got[i], w) {
+					t.Errorf("finding %d = %q, want it to hold %q", i, got[i], w)
+				}
+			}
+		})
+	}
+}

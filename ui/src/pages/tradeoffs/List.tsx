@@ -14,15 +14,14 @@ import { byOn, docOf, type DocqetState, type Tradeoff } from "../../state";
  * Every tradeoff showing: what was chosen on purpose, each with its
  * drawback, none of it left to do, so none of it carries risk. A list,
  * since each is read for what was chosen and what it gave up: by what each
- * is on, to search, narrow by kind, by whether an open decision has
- * reopened it and by whether its benefit is written down, and group by kind
- * or by the area, feature, initiative or persona it's for. All of it is in
- * the address. Product and technical tradeoffs are both here, told apart
+ * is on, to search, narrow by kind and by whether its benefit is written
+ * down, and group by kind or by the area, feature, initiative or persona
+ * it's for. All of it is in the address. Product and technical tradeoffs are both here, told apart
  * by the kind filter.
  */
 export default function TradeoffsPage({ state }: { state: DocqetState }) {
   const all = state.tradeoffs;
-  const reopened = all.filter((t) => t.decisions.length).length;
+  const product = all.filter((t) => t.kind === "product").length;
   const noBenefit = all.filter((t) => !t.benefit).length;
   const most = [...byOn(all)].sort((a, b) => b.items.length - a.items.length)[0];
   const mostDoc = most ? docOf(state, most.type, most.id) : undefined;
@@ -45,8 +44,8 @@ export default function TradeoffsPage({ state }: { state: DocqetState }) {
           }
           value={all.length}
           parts={[
-            { key: "settled", name: "settled", n: all.length - reopened, color: "text.disabled", href: listHref(undefined, { standing: "settled" }) },
-            { key: "reopened", name: "reopened by an open decision", n: reopened, color: "decision.main", href: listHref(undefined, { standing: "reopened" }) },
+            { key: "product", name: "product", n: product, color: "text.secondary", href: listHref(undefined, { kind: "product" }) },
+            { key: "technical", name: "technical", n: all.length - product, color: "text.disabled", href: listHref(undefined, { kind: "technical" }) },
           ]}
           none="Nothing chosen on purpose written down"
         />,

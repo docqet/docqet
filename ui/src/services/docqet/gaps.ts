@@ -1,9 +1,9 @@
 import { getAll, productPath, type Showing } from "./client";
-import type { AffectedResource, DecisionResource, DocResource, PlaceResource, RiskResource, ScoredGapResource } from "./shared";
+import type { AffectedResource, DocResource, PlaceResource, RiskResource, ScoredGapResource } from "./shared";
 
 export type { RiskOnResource, RiskResource } from "./shared";
 
-/* A gap, a doc of its own: its kind, the docs it's on, as references, its ratings and risk, what it affects, and the open decisions affecting it. */
+/* A gap, a doc of its own: its kind, the docs it's on, as references, its ratings and risk, and what it affects. */
 export type GapResource = DocResource & {
   kind: "product" | "technical";
   on: string[];
@@ -14,7 +14,6 @@ export type GapResource = DocResource & {
   places: PlaceResource[];
   risk: RiskResource;
   affected: AffectedResource[];
-  decisions: DecisionResource[];
   /* With `for`: its score on the capabilities that names. */
   within: ScoredGapResource | null;
 };

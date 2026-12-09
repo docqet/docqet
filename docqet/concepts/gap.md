@@ -24,9 +24,13 @@ confused-with:
       Docqet doesn't say when or how a gap is closed. Planning that is a task tracker's job. [Risk](risk.md) says what's at stake, not what to do first.
 ---
 
-It's written down rather than hidden, so people see it before they depend on
-what it's in. When and how we close it is up to us: Docqet lists it so we
-know about it.
+It's something the software should do, and doesn't yet: a capability
+says so, a rule or constraint it follows does, or the level it's at expects
+it. It's written down as it's found, usually while building, rather than
+hidden, so people see it before they depend on what it's in. When and how we
+close it is up to us: Docqet lists it so we know about it. Whether
+something is a gap, a tradeoff or an open decision, and never two of them,
+is [one thing, one doc](doc.md#one-thing-one-doc).
 
 A gap is a doc of its own, with its own file, ID and body. It names the
 docs it's on, and they never list it.
@@ -211,36 +215,35 @@ The docs make claims by being written: declaring a
 [stability rubric](rubric.md) expects at it, and following a rule claims
 the rule holds. A gap, a tradeoff and an
 [open decision](open-decision.md) are the three ways of saying "except
-here", and `affects` is how each says which claim, or which other item, it's
-about. What it means comes from what's doing the affecting:
+here", and `affects` is how each says which claim it's about. What it
+means comes from what's doing the affecting:
 
-| `affects` → | An outcome | A rule | A constraint | A gap | A tradeoff |
-| --- | --- | --- | --- | --- | --- |
-| **Gap** | Not met yet | Not held yet | Not kept to yet | | |
-| **Tradeoff** | Not met, by choice | | | | |
-| **Decision** | Open: neither claimed nor short | | | Waits on it | Reopened |
+| `affects` → | An outcome | A rule | A constraint |
+| --- | --- | --- | --- |
+| **Gap** | Not met yet | Not held yet | Not kept to yet |
+| **Tradeoff** | Not met, by choice | | |
+| **Decision** | Open: neither claimed nor short | | |
 
 What each means for a tradeoff and a decision is on
-[Tradeoff](tradeoff.md) and [Open decision](open-decision.md). A decision's
-`affects` shows what's waiting on its answer and never gives it risk, which
-comes from its own ratings. For all three:
+[Tradeoff](tradeoff.md) and [Open decision](open-decision.md). For all
+three:
 
 - **It's a list of references**: `outcome:<quality>/<level>/<id>`,
-  `rule:<id>`, `constraint:<id>`, `gap:<id>` or `tradeoff:<id>`, of the
-  types the table allows. Any other target, such as a capability, a persona,
-  or a gap affecting a gap, is `invalid-frontmatter`: the docs it's on are
-  already what it's about, and which gap to close first is for a task
-  tracker. A reference to something that doesn't exist is `unknown-id`, or
+  `rule:<id>` or `constraint:<id>`, of the types the table allows. Any other
+  target, such as a capability, a persona, or another gap, tradeoff or
+  decision, is `invalid-frontmatter`: the docs it's on are already what it's
+  about, which gap to close first is for a task tracker, and one thing is
+  never two docs, as [one thing, one doc](doc.md#one-thing-one-doc) says. A
+  reference to something that doesn't exist is `unknown-id`, or
   `unknown-outcome` for an outcome.
-- **It stays on its kind's side.** A product gap, tradeoff or decision
-  affects outcomes, rules, and product gaps and tradeoffs. A technical one
-  affects outcomes, and technical gaps and tradeoffs. A gap of either kind
-  can affect a constraint, since a constraint is in the problem space, toward
-  why from both. Product docs never link to technical docs.
+- **A technical one affects outcomes and constraints**, never a rule: a rule
+  is the business's, so a capability that doesn't hold to it yet has a
+  product gap that affects it. A constraint is in the problem space, toward
+  why from both sides.
 - **The link is held by what's deleted first.** Closing a gap, reversing a
   tradeoff or answering a decision deletes its file with its `affects`, and
-  what it affected goes back to how it was: an outcome to met, a gap or
-  tradeoff to waiting on nothing.
+  what it affected goes back to how it was: an outcome to met, a rule to
+  held.
 
 For a gap:
 
@@ -260,11 +263,12 @@ For a gap:
 
 ## Lifecycle
 
-Open → Closed
-
-A closed gap's file is deleted, with the `docqet:gap` annotations that name
-it, and git has its history. A gap we decide never to close is deleted too,
-and written as a [tradeoff](tradeoff.md), with its drawback.
+A gap has no state: it's open while its file exists. A closed gap's file is
+deleted, with the `docqet:gap` annotations that name it, and git has its
+history. A gap we decide never to close is deleted too, and written as a
+[tradeoff](tradeoff.md), with its drawback. One that turns out to be
+unsettled, since nobody knows whether the software should do it, is deleted
+and written as an [open decision](open-decision.md), never kept beside one.
 
 ## How it's written
 

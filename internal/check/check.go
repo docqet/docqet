@@ -438,13 +438,6 @@ func (c *checker) tradeoffs() {
 
 // docqet:implements capability:record-a-decision
 func (c *checker) decisions() {
-	gaps, tradeoffs := map[string]string{}, map[string]string{}
-	for _, g := range c.st.Gaps {
-		gaps[g.ID] = g.Kind
-	}
-	for _, t := range c.st.Tradeoffs {
-		tradeoffs[t.ID] = t.Kind
-	}
 	for _, d := range c.st.Decisions {
 		s := c.openSubject(state.TypeDecision, d.ID, d.File, d.On)
 		c.common(s, d.ID, d.Name, "", false)
@@ -460,22 +453,11 @@ func (c *checker) decisions() {
 				continue
 			}
 			ref, ok := state.ParseRef(raw)
-			var kinds map[string]string
 			switch {
-			case ok && ref.Key == "" && ref.Type == state.TypeGap:
-				kinds = gaps
-			case ok && ref.Key == "" && ref.Type == state.TypeTradeoff:
-				kinds = tradeoffs
+			case ok && (ref.Type == state.TypeGap || ref.Type == state.TypeTradeoff):
+				c.add(state.InvalidFrontmatter, s, "A decision can't affect a %s (%s): one thing is one doc. If it's settled that the software should do it and it doesn't, it's the gap alone; if it's settled that it shouldn't, the tradeoff alone; if not settled, the decision alone.", ref.Type, raw)
 			default:
-				c.add(state.InvalidFrontmatter, s, "A decision affects outcomes, gaps and tradeoffs, not %s.", raw)
-				continue
-			}
-			kind, exists := kinds[ref.ID]
-			switch {
-			case !exists:
-				c.links(s, "affects", []string{raw}, ref.Type)
-			case kind != d.Kind && (d.Kind == state.KindProduct || d.Kind == state.KindTechnical):
-				c.add(state.InvalidFrontmatter, s, "A %s decision affects %s %ss, and %s is %s: its answer is about what %s.", d.Kind, d.Kind, ref.Type, raw, kind, sideOf(d.Kind))
+				c.add(state.InvalidFrontmatter, s, "A decision affects only outcomes, not %s.", raw)
 			}
 		}
 	}

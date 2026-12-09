@@ -34,9 +34,10 @@ export type Decision = Doc & {
   on: string[];
   question: string;
   /*
-   * What waits on its answer: expected outcomes, as `outcome:<quality>/<level>/<id>`,
-   * and gaps and tradeoffs, as `gap:<id>` and `tradeoff:<id>`. It never
-   * gives the decision risk.
+   * The expected outcomes it leaves open until it's answered, as
+   * `outcome:<quality>/<level>/<id>`. Never a gap or a tradeoff: a gap and
+   * a decision are never about the same thing, and a tradeoff in question
+   * is replaced by a decision.
    */
   affects: string[];
   /*
@@ -414,10 +415,9 @@ export type Gap = Doc & {
   reach: Reach;
   /* Where it shows in the code, from `docqet:gap` annotations. */
   places: EvidencePlace[];
-  /* What's at stake in leaving it open, what it affects, and the open decisions that affect it. */
+  /* What's at stake in leaving it open, and what it affects. */
   risk: Risk;
   affected: Affected[];
-  decisions: Decision[];
 };
 
 /* A tradeoff: what we chose, in a few words and a sentence or two, its benefit, and its drawback. A doc of its own, on one or more docs. */
@@ -435,7 +435,6 @@ export type Tradeoff = Doc & {
   /* The code it explains, from `docqet:tradeoff` annotations. */
   places: EvidencePlace[];
   affected: Affected[];
-  decisions: Decision[];
 };
 
 /* The expected outcomes a gap, tradeoff or decision affects, as `outcome:<quality>/<level>/<id>`. */
@@ -796,15 +795,11 @@ export function expectedOutcome(rubric: Rubric | null, id: string): { outcome: E
 
 /*
  * What a gap, tradeoff or decision affects, each found: an expected outcome,
- * with its quality; a rule; a constraint; a gap; or a tradeoff. Anything
+ * with its quality; a rule; or a constraint. Anything
  * that isn't there is left out.
  */
 export type Affected =
-  | { kind: "outcome"; outcome: ExpectedOutcome; quality: RubricQuality }
-  | { kind: "rule"; rule: Rule }
-  | { kind: "constraint"; constraint: Constraint }
-  | { kind: "gap"; gap: Gap }
-  | { kind: "tradeoff"; tradeoff: Tradeoff };
+  { kind: "outcome"; outcome: ExpectedOutcome; quality: RubricQuality } | { kind: "rule"; rule: Rule } | { kind: "constraint"; constraint: Constraint };
 
 export function affectedBy(state: DocqetState, item: { affects: string[] }): Affected[] {
   return item.affects.flatMap((ref): Affected[] => {
@@ -817,16 +812,8 @@ export function affectedBy(state: DocqetState, item: { affects: string[] }): Aff
       const rule = find(state.rules, id);
       return rule ? [{ kind: "rule", rule }] : [];
     }
-    if (type === "constraint") {
-      const constraint = find(state.constraints, id);
-      return constraint ? [{ kind: "constraint", constraint }] : [];
-    }
-    if (type === "gap") {
-      const gap = find(state.gaps, id);
-      return gap ? [{ kind: "gap", gap }] : [];
-    }
-    const tradeoff = type === "tradeoff" ? find(state.tradeoffs, id) : undefined;
-    return tradeoff ? [{ kind: "tradeoff", tradeoff }] : [];
+    const constraint = type === "constraint" ? find(state.constraints, id) : undefined;
+    return constraint ? [{ kind: "constraint", constraint }] : [];
   });
 }
 

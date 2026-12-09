@@ -53,32 +53,65 @@ Ask them in order, about whatever you're about to write:
 ## Said once
 
 What must hold, what's chosen, what's missing and what's unsettled are each
-written once, as one kind of doc. Before writing a rule, tradeoff, gap,
-decision or constraint, ask in order, and stop at the first yes:
+written once, as one kind of doc. One thing is never two docs.
 
-1. **Is it unsettled?** An open decision, on what its answer would change.
-2. **Does it come from outside?** A constraint.
-3. **Do we mean to change it?** A gap.
-4. **If the software did otherwise, would that be a better product we chose
-   not to pay for?** A tradeoff.
-5. **Would it be a bug, in the business's words, whatever the software looks
-   like and however it's built?** A rule.
-6. **Otherwise**, it's what a capability does, in its description or body,
-   or how something is built, in a mechanism's or component's body. It's not
-   a doc of its own.
+**What must hold** is a rule, or a constraint when it comes from outside:
+something nobody deciding the product's rules can change by deciding to,
+such as a law. If the software did otherwise, it would be a bug, in the
+business's words, whatever it looks like and however it's built.
 
-So a choice is a tradeoff or a rule, never both, and nothing restates
-another doc in other words. Before writing one, `docqet list` the others on
-the same docs, such as `docqet list tradeoffs --on capability:<id>`, and
-`docqet show` the rules its capabilities follow: if one already says it,
-change that one instead. Docs of different kinds link rather than repeat:
-a rule respects a constraint only by promising something more specific, a
-gap affects a rule a capability doesn't hold yet, and a decision affects the
-gap or tradeoff it would reopen.
+**What's missing, chosen or unsettled** is a gap, a tradeoff or a decision,
+and they're three answers to one question. Say once what the software would
+do, such as "an organization's data is deleted after a set time", then ask
+whether it should, and whether it does:
 
-Most choices made while building, such as how a page is laid out, aren't
-tradeoffs at all: nothing is given up, so the other way would only be
-different. Say why in the component's body, if the code doesn't show it.
+| Should it? | Does it? | It's |
+| --- | --- | --- |
+| **Not sure**, whether or how | Either | An open decision |
+| **Yes**: a capability says so, a rule or constraint it follows does, or its level expects it | No | A gap |
+| **No, by choice**: doing it would be better in some way, and we gave that up for something we value more | No | A tradeoff |
+| Yes | Yes | Nothing to write down: it's what a capability does, in its description or body, or how something is built, in a mechanism's or component's body |
+
+- **Ask it of the thing as a whole**, never of its parts, such as a
+  question and its consequence. "Data is kept forever" and "how long data
+  is kept" are one thing. If forever could still be the answer, it's a
+  decision alone. If a rule or a law rules forever out, it's a gap alone.
+- **How to close a gap belongs to the gap.** Once it's settled that the
+  software should and it doesn't, every answer closes the same gap, so
+  what's still unsure about how goes in the gap's body. A decision about how
+  is for something the software already does, or for a draft capability.
+- **A tradeoff names both halves**: what was given up, its drawback, and
+  what was gained, its benefit, such as building it sooner, costing less to
+  run, staying simple, running faster, holding up better, or giving people
+  more. When nothing is given up, the other way would only be different, so
+  it isn't a tradeoff: most choices made while building, such as how a page
+  is laid out, are like this. Say why in the component's body, if the code
+  doesn't show it.
+- **A bug usually isn't a gap.** When the software is meant to do something
+  and simply doesn't, fixing the code closes it, so it belongs in the issue
+  tracker. It's a gap only when it won't be fixed soon and changes what
+  people can rely on.
+
+None of them has a state: each is open while its file exists. When the
+answer changes, delete the one that no longer fits and write what it became,
+in the same change:
+
+| What happened | Delete | Write |
+| --- | --- | --- |
+| A decision is answered | The decision | What the answer became, or nothing |
+| A gap is accepted | The gap and its `docqet:gap` annotations | A tradeoff, with `docqet:tradeoff` where they were |
+| A gap turns out to be unsettled | The gap and its annotations | A decision |
+| A tradeoff is reversed | The tradeoff and its `docqet:tradeoff` annotations | A gap, or a rule where the other way has become a bug |
+| A tradeoff is questioned | The tradeoff and its annotations | A decision, whose body says what the choice is now |
+
+Before writing one, `docqet list` the others on the same docs, such as
+`docqet list tradeoffs --on capability:<id>`, and `docqet show` the rules
+its capabilities follow: if one already says it, change that one instead.
+Docs of different kinds link rather than repeat: a rule respects a
+constraint only by promising something more specific, a gap affects a rule
+or constraint a capability doesn't hold to yet, and a decision affects an
+outcome it leaves open. A decision never affects a gap or a tradeoff:
+`docqet check` reports it.
 
 ## Feature, capability or neither
 

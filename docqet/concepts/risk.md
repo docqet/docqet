@@ -196,8 +196,11 @@ nobody relies on what it does, and a lot on GA, which promises that what
 people rely on stays as it is. A decision's verdict reads as a gap's does:
 whether it's OK to leave the question open at the level it's at.
 
-What a decision affects, such as a gap waiting on its answer, never gives it
-risk, and the gap keeps its own. How to rate a decision is on
+An outcome a decision leaves open never gives it risk beyond breaking a
+claim. A gap, a tradeoff and a decision are never about the same thing, so
+nothing is counted twice: see
+[one thing, one doc](doc.md#one-thing-one-doc). How to rate a decision is
+on
 [open decision](open-decision.md#whats-at-stake).
 
 ## Unstable dependencies

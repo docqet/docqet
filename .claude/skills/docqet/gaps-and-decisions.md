@@ -228,9 +228,10 @@ add, and say in your report how you rated it, so a person can correct it.
 A tradeoff is something chosen over an alternative and lived with. One
 tradeoff is one choice.
 
-Ask: **if the software did otherwise, would that be a bug, or a better
-product we chose not to pay for?** Only a better product makes it a
-tradeoff. A bug makes it a rule, or a constraint when it comes from outside,
+Ask: **if the software did otherwise, would that be a bug, or better in
+some way we gave up for something we value more?** Only better, given up by
+choice, makes it a tradeoff: what was given up is its drawback, and what was
+gained its benefit. A bug makes it a rule, or a constraint when it comes from outside,
 and never also a tradeoff. When the other way would only be different, with
 nothing given up, it isn't a tradeoff at all: it's what the capability does,
 or a reason in its component's or mechanism's body.
@@ -274,9 +275,11 @@ drawback: >-
   product tradeoff is a person's choice: record it once they've made it.
 - **A tradeoff isn't rated.** It carries no risk: someone already weighed its
   drawback and chose to live with it. A drawback that's worth worrying about
-  means the choice isn't settled: record an open decision that affects it,
-  which reopens it, or turn it back into a gap.
-- **Reversing it** deletes its file and its `docqet:tradeoff` annotations.
+  means the choice isn't settled, so it isn't a tradeoff any more: delete it
+  and its `docqet:tradeoff` annotations, and write the open decision, saying
+  in its body what the choice is now. Never keep both.
+- **Reversing it** deletes its file and its `docqet:tradeoff` annotations,
+  and writes the gap, or the rule, it became.
 
 ## Decisions
 
@@ -287,16 +290,15 @@ capability is a prototype.
 ```yaml
 ---
 docqet: decision
-id: undoing-a-schema-change
-name: Undoing a schema change       # what it's about, in a few words
+id: second-instance
+name: Second instance               # what it's about, in a few words
 kind: technical
 on: [mechanism:deployment]
-affects:                            # optional: what's waiting on the answer
+affects:                            # optional: the outcomes it leaves open
   - outcome:reliability/ga/recovery
-  - gap:migrations-only-go-forward
 question: >-
-  Is restoring the night before's database enough to undo a release that
-  changed the schema, or does every migration need a down step?
+  Once there's a second server, do releases switch over all at once, or one
+  server at a time?
 ---
 ```
 
@@ -306,6 +308,13 @@ three or none: see below.
 - **Its reference is `decision:<id>`.** Nothing in the code annotates one.
 - **Every decision written down is open**, and shows with the gaps as
   what's open.
+- **Never a gap or a tradeoff too.** A decision is not knowing whether the
+  software should do something, or how. Once it's settled that it should and
+  it doesn't, it's a gap, and what's unsure about how to close it goes in
+  the gap's body. Once it's settled that it shouldn't, it's a tradeoff. The
+  test is in [placing.md](placing.md#said-once). Writing two counts what's
+  at stake twice, so a decision never affects a gap or a tradeoff, and
+  `docqet check` says so.
 - **Record one** when a question about intention comes up that nobody has
   answered and you didn't need answered to go on. Put it on what the answer
   would change. Write the question so that someone without your context can
@@ -334,11 +343,8 @@ would raise readiness. The ratings are optional, but all three or none:
   and its level keeps its risk low. Only a decision on drafts alone, which
   nobody can rely on, scores nothing whether rated or not. An unrated
   decision has no risk. Never leave one unrated to keep it out of exposure.
-- **What it `affects` never gives it risk.** It shows what's waiting on the
-  answer, and a gap it affects keeps its own risk. A gap that's really an
-  unsettled question is still written as both, each rated for itself: the
-  gap as what the software does while it's open, the decision as what its
-  answer could change.
+- **What it `affects` never gives it risk**, beyond breaking a claim where
+  it leaves an outcome open.
 
 The scales are a gap's, with the same values, but **read about the change
 its answer could bring, not about something biting**:
@@ -396,15 +402,15 @@ question in the list that says yes, and the reasons say which one.
 
 Declaring a level claims every outcome the rubric lists at it, and
 following a rule claims the rule holds. A gap, a tradeoff and a decision are
-the three ways of saying "except here", and `affects` says which claim, or
-which other gap or tradeoff, each is about. Its meaning comes from what's
+the three ways of saying "except here", and `affects` says which claim each
+is about. Its meaning comes from what's
 doing the affecting:
 
-| `affects` → | An outcome | A rule | A constraint | A gap | A tradeoff |
-| --- | --- | --- | --- | --- | --- |
-| **Gap** | Not met yet | Not held yet | Not kept to yet | | |
-| **Tradeoff** | Not met, by choice | | | | |
-| **Decision** | Open: neither claimed nor short | | | Waits on its answer | Reopened |
+| `affects` → | An outcome | A rule | A constraint |
+| --- | --- | --- | --- |
+| **Gap** | Not met yet | Not held yet | Not kept to yet |
+| **Tradeoff** | Not met, by choice | | |
+| **Decision** | Open: neither claimed nor short | | |
 
 What each kind may name:
 
@@ -412,27 +418,23 @@ What each kind may name:
 | --- | --- | --- |
 | Gap | outcomes, rules, constraints | outcomes, constraints |
 | Tradeoff | outcomes | outcomes |
-| Decision | outcomes, product gaps and tradeoffs | outcomes, technical gaps and tradeoffs |
+| Decision | outcomes | outcomes |
 
 - **Write references**: `outcome:<quality>/<level>/<id>` (`docqet rubric`
-  lists them), `rule:<id>`, `constraint:<id>`, `gap:<id>` or
-  `tradeoff:<id>`.
+  lists them), `rule:<id>` or `constraint:<id>`.
 - **A gap affecting a constraint** says where the software doesn't keep to it
   yet. It shows on the constraint; its risk is its own, from what it's on.
 - **Never anything else.** What an item is on is already what it's about, so
-  it never affects a capability, feature or persona. A gap never affects a
-  gap: which to close first is for a task tracker. A tradeoff never affects a
-  rule: a rule can't be broken by choice, so either the rule changes or it's
-  a gap.
+  it never affects a capability, feature or persona. Nothing affects a gap,
+  a tradeoff or a decision: which to close first is for a task tracker, and
+  one thing is never two docs. A tradeoff never affects a rule: a rule can't
+  be broken by choice, so either the rule changes or it's a gap.
 - **A gap affecting a claim raises its risk** on each capability where the
   claim is made: one whose level expects the outcome, or that follows the
   rule. It raises it more the higher the level, and not at all on a
   Prototype.
 - **A rated decision affecting an outcome breaks a claim** on each capability
   whose level expects it, as a gap does, since nobody can vouch for it while
-  it's open. Its risk comes from its own ratings, never from a gap or
-  tradeoff it affects.
-- **A gap that's really an unsettled question** is written as both: the
-  consequence as the gap, and the question as a decision that affects it.
+  it's open. Its risk comes from its own ratings.
 - **Closing, reversing or answering** deletes the file with its `affects`, so
   nothing is left pointing anywhere.

@@ -220,7 +220,6 @@ flowchart TB
   gap -- "affects: not held yet" --> rule
   tradeoff -- "affects: not met, by choice" --> outcome
   decision -- "affects: open" --> outcome
-  decision -- "affects: waits on it, reopens" --> gap & tradeoff
 
   annotation -- "verifies, implements" --> rule & capability & technical
   annotation -- "marks where it shows" --> gap & tradeoff
@@ -307,22 +306,23 @@ Four questions place a doc:
 ### Each thing is said once
 
 What must hold, what's chosen, what's missing and what's unsettled are each
-written once, as one kind of doc, and never said again as another. Ask in
-order, and stop at the first yes:
+written once, as one kind of doc, and never said again as another.
 
-1. **Is it unsettled?** It's an [open decision](../concepts/open-decision.md)
-   on what its answer would change.
-2. **Does it come from outside?** It's a
-   [constraint](../concepts/constraint.md).
-3. **Do we mean to change it?** It's a [gap](../concepts/gap.md).
-4. **If the software did otherwise, would that be a better product we chose
-   not to pay for?** It's a [tradeoff](../concepts/tradeoff.md).
-5. **Would it be a bug, in the business's words, whatever the software looks
-   like and however it's built?** It's a [rule](../concepts/rule.md).
-6. **Otherwise** it's what a capability does, said in its description or
-   body, or how something is built, said in the body of its
-   [mechanism](../concepts/mechanism.md) or
-   [component](../concepts/component.md).
+- **What must hold** is a [rule](../concepts/rule.md), or a
+  [constraint](../concepts/constraint.md) when it comes from outside: if the
+  software did otherwise, it would be a bug, whatever it looks like and
+  however it's built.
+- **What's missing, chosen or unsettled** is one answer to one question about
+  what the software would do: should it, and does it? Not sure is an
+  [open decision](../concepts/open-decision.md), yes but it doesn't is a
+  [gap](../concepts/gap.md), and no, by choice, is a
+  [tradeoff](../concepts/tradeoff.md). One thing never has two answers, so
+  it's never two of them: [one thing, one doc](../concepts/doc.md#one-thing-one-doc)
+  lays out the test.
+- **Otherwise** it's what a capability does, said in its description or
+  body, or how something is built, said in the body of its
+  [mechanism](../concepts/mechanism.md) or
+  [component](../concepts/component.md).
 
 What and how stay apart. Areas, features, capabilities and rules, and the
 product gaps, tradeoffs and decisions on them, say what the software does,
@@ -332,7 +332,7 @@ and decisions on them.
 
 Docs of different kinds can still link: a rule respects a constraint by
 promising something more specific, a gap affects a rule a capability doesn't
-hold yet, and a decision affects the gap or tradeoff it would reopen. A link
+hold yet, and a decision affects an outcome it leaves open. A link
 says how two things relate, without either saying the other again.
 
 ## Agnostic of implementation

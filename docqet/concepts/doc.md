@@ -299,8 +299,8 @@ Each field is defined by the concept it's about:
   [open decision](open-decision.md) is `product` or `technical`, and **`on`**
   lists the docs it's on, of the types its kind allows. The docs it's on
   never list it.
-- **`affects`** lists what a gap, tradeoff or decision is an exception to,
-  or what's waiting on a decision, as [affects](gap.md#affects) describes.
+- **`affects`** lists the claims a gap, tradeoff or decision is an
+  exception to, as [affects](gap.md#affects) describes.
 - **`impact`**, **`likelihood`** and **`reach`** say what's at stake in a gap
   or a rated decision, **`benefit`** and **`drawback`** what a tradeoff weighs,
   and **`question`** what a decision asks.
@@ -308,3 +308,56 @@ Each field is defined by the concept it's about:
 - **`confused-with`** lists what a [concept](concept.md) is easily mistaken
   for.
 - **`role`**, **`title`** and **`image`** describe a [persona](persona.md).
+
+## One thing, one doc
+
+Each thing is written once, as one kind of doc. A
+[gap](gap.md), a [tradeoff](tradeoff.md) and an
+[open decision](open-decision.md) are three answers to one question about
+what the software does, so one thing is never two of them. To tell which,
+say once what the software would do, such as "an organization's data is
+deleted after a set time", then ask whether it should, and whether it does:
+
+| Should it? | Does it? | It's |
+| --- | --- | --- |
+| **Not sure**, whether or how | Either | An open decision |
+| **Yes**: a capability says so, a rule or constraint it follows does, or its level expects it | No | A gap |
+| **No, by choice**: doing it would be better in some way, and we gave that up for something we value more | No | A tradeoff |
+| Yes | Yes | Nothing to write down: it's what a capability does, or a [rule](rule.md) where doing otherwise would be a bug |
+
+- **Ask it of the thing as a whole**, never of its parts, such as a
+  question and its consequence. "Data is kept forever" and "how long data
+  is kept" are one thing. If forever could still be the answer, it's a
+  decision alone. If a rule or a law rules forever out, it's a gap alone.
+- **How to close a gap belongs to the gap.** Once it's settled that the
+  software should and it doesn't, every answer closes the same gap, so what's
+  still unsure about how goes in the gap's body. A decision about how is for
+  something the software already does, which people rely on now, or for a
+  draft capability, which claims nothing yet.
+- **A tradeoff names both halves**: what was given up is its `drawback`, and
+  what was gained its `benefit`, such as building it sooner, costing less to
+  run, staying simple, running faster, holding up better, or giving people
+  more. Where nothing is given up, the other way would only be different, so
+  it isn't a tradeoff: it's what a capability does, or a reason in a
+  [component's](component.md) or [mechanism's](mechanism.md) body.
+- **What it should do is written once too.** A rule or
+  [constraint](constraint.md) says what must hold, and a gap affects it
+  where the software doesn't hold to it yet. That's two things, what's
+  intended and where it falls short, linked rather than said twice.
+- **A bug usually isn't a gap**: see [what isn't a gap](gap.md#what-isnt-a-gap).
+
+A gap, a tradeoff or a decision has no state: it's open while its file
+exists, and it's gone once it's deleted. When the answer changes, the one
+that no longer fits is deleted, and what it became is written, in the same
+change:
+
+| What happened | Delete | Write |
+| --- | --- | --- |
+| A decision is answered | The decision | What the answer became: a gap, a tradeoff, a rule, a capability, or nothing |
+| A gap is accepted | The gap, with its annotations | A tradeoff, annotated where the gap was |
+| A gap is closed | The gap, with its annotations | Nothing: the code is the record |
+| A tradeoff is reversed | The tradeoff, with its annotations | A gap, or a rule where the other way has become a bug |
+| A tradeoff is questioned | The tradeoff, with its annotations | A decision, whose body says what the choice is now |
+
+So a decision never affects a gap or a tradeoff: its `affects` names only
+the outcomes it leaves open.

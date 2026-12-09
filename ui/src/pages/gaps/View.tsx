@@ -1,19 +1,17 @@
 // docqet:implements capability:score-risk
 import { LEFT_KINDS, gapKind } from "../../components/left/LeftMark";
-import { plainText } from "../../components/markdown/Markdown";
 import { gapClaims } from "../../components/risk/RiskProfile";
 import { initiativesOf } from "../../components/Initiatives";
 import { capabilitiesOn } from "../../components/structure";
 import { STABILITY, STABILITY_LEVEL_IDS } from "../../components/stability/stability";
 import { STEPS_TAB, gainText } from "../../components/steps/Steps";
-import { decisionHref } from "../../components/Fields";
 import { Stat, Tabs, currentTab, type TabDef } from "../../components/shell/layout";
 import { DocView, docGo } from "../../components/doc/DocPage";
 import { ABOUT_TAB, About, aboutIsEmpty, landingTab } from "../../components/doc/About";
 import { DocBody, RelatedGroup, relatedConstraints, relatedInitiatives, relatedPersonas, relatedRules } from "../../components/doc/Related";
 import { Missing } from "../../components/doc/Missing";
 import { docHref, type Route } from "../../routes";
-import { appliesAt, find, type Capability, type CapabilityLevel, type Decision, type DocqetState, type Gap, type Level } from "../../state";
+import { appliesAt, find, type Capability, type CapabilityLevel, type DocqetState, type Gap, type Level } from "../../state";
 import {
   EVIDENCE_TAB,
   InTheCode,
@@ -25,7 +23,6 @@ import {
   constraintsOn,
   personasOn,
   plainTitle,
-  relatedDecisions,
   relatedOn,
   scoredOn,
   stepFor,
@@ -48,8 +45,7 @@ export default function GapPage({ state, id, route }: { state: DocqetState; id: 
  * out, and where the code marks it. Beside them, always in sight, what it's
  * related to: the docs it's on, the constraints and personas it threatens,
  * the capabilities it's scored on, the rules and expected outcomes it falls
- * short of, the initiatives of what it's on and the open decisions it waits
- * on.
+ * short of and the initiatives of what it's on.
  */
 function GapView({ state, gap, route }: { state: DocqetState; gap: Gap; route: Route }) {
   const go = docGo(state);
@@ -79,7 +75,7 @@ function GapView({ state, gap, route }: { state: DocqetState; gap: Gap; route: R
           <>
             <RiskFigure risk={risk} />
             <MovesFigure gap={gap} capabilities={capabilities} />
-            <PlannedFigure state={state} decisions={gap.decisions} initiatives={initiatives} />
+            <PlannedFigure state={state} initiatives={initiatives} />
           </>
         }
       />
@@ -97,7 +93,6 @@ function GapView({ state, gap, route }: { state: DocqetState; gap: Gap; route: R
             <RelatedGroup label="Doesn't hold to" term="rule" items={relatedRules(rules)} />
             <OutcomeGroup label="Falls short of" affected={affected} claims={claims} />
             <RelatedGroup through label="Initiatives" term="initiative" items={relatedInitiatives(state, initiatives)} />
-            <RelatedGroup label="Waits on" term="open-decision" items={relatedDecisions(gap.decisions)} />
           </>
         }
       >
@@ -165,21 +160,17 @@ function MovesFigure({ gap, capabilities }: { gap: Gap; capabilities: Capability
 
 /*
  * Whether anything plans for it, as a figure: the initiatives of what it's
- * on, or that nothing's planned, and under that the open decisions it waits
- * on. It links to the first initiative, or else to what it waits on.
+ * on, or that nothing's planned. It links to the first initiative.
  */
-function PlannedFigure({ state, decisions, initiatives }: { state: DocqetState; decisions: Decision[]; initiatives: string[] }) {
+function PlannedFigure({ state, initiatives }: { state: DocqetState; initiatives: string[] }) {
   const named = initiatives.flatMap((id) => find(state.initiatives, id) ?? []);
-  const waits = decisions.length
-    ? `Waits on ${decisions.length === 1 ? plainText(decisions[0].name) : `${decisions.length} open decisions`}`
-    : "Waits on no open decision";
   return (
     <Stat
       label="Planned?"
       term="initiative"
       value={named.length ? <span className="stat-name">In {named.map((i) => i.name).join(", ")}</span> : "Nothing planned"}
-      note={waits}
-      href={named.length ? docHref("initiative", named[0].id) : decisions.length ? decisionHref(decisions[0]) : undefined}
+      note={named.length ? undefined : "No initiative includes what it's on"}
+      href={named.length ? docHref("initiative", named[0].id) : undefined}
     />
   );
 }

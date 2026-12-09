@@ -19,7 +19,6 @@ import type { TermId } from "../term/terms";
 import { EvidenceList } from "../doc/EvidenceList";
 import { RelatedGroup, personasOfCapabilities, relatedCapabilities, relatedPersonas, type RelatedItem } from "../doc/Related";
 import { KIND_NAMES, tabHref } from "../doc/DocPage";
-import { decisionHref, tradeoffHref } from "../Fields";
 import { KindMark, KindNote, PageHeader, Section, Stat } from "../shell/layout";
 import { docHref, type DocKind } from "../../routes";
 import {
@@ -32,14 +31,12 @@ import {
   type Affected,
   type Capability,
   type Constraint,
-  type Decision,
   type DocqetState,
   type EvidencePlace,
   type Gap,
   type Persona,
   type Risk,
   type Step,
-  type Tradeoff,
   type Verdict,
 } from "../../state";
 
@@ -272,12 +269,6 @@ export function OutcomeGroup({ label, affected, claims = [] }: { label: string; 
 
 export const relatedGaps = (gaps: Gap[]): RelatedItem[] =>
   gaps.map((g) => ({ key: g.id, href: docHref("gap", g.id), icon: <LeftMark kind={gapKind(g)} size={15} decorative />, name: plainText(g.name) }));
-
-export const relatedTradeoffs = (tradeoffs: Tradeoff[]): RelatedItem[] =>
-  tradeoffs.map((t) => ({ key: t.id, href: tradeoffHref(t), icon: <LeftMark kind="tradeoff" size={15} decorative />, name: plainText(t.name) }));
-
-export const relatedDecisions = (decisions: Decision[]): RelatedItem[] =>
-  decisions.map((d) => ({ key: d.id, href: decisionHref(d), icon: <LeftMark kind="decision" size={15} decorative />, name: plainText(d.name) }));
 
 /* The docs it's on, each with its icon, and a capability with its level. Any not showing are left out. */
 export const relatedOn = (state: DocqetState, on: string[]): RelatedItem[] =>

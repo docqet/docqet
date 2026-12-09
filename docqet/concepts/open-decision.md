@@ -14,8 +14,9 @@ confused-with:
       a decision already made.
 ---
 
-An open decision is a doc of its own, with its own file, ID and body. It
-names the docs it's on, and they never list it. Questions that building
+It's not knowing whether the software should do something, or how it should
+do it. An open decision is a doc of its own, with its own file, ID and body.
+It names the docs it's on, and they never list it. Questions that building
 something is meant to answer, such as a prototype's, are open decisions too.
 
 ## What it's on
@@ -132,29 +133,37 @@ make something more ready.
 
 ## What it affects
 
-What a decision [affects](gap.md#affects) is what's waiting on its answer.
-It's there to show the relationship, and never gives the decision risk: a
-decision's risk comes from its own ratings alone, and what it affects keeps
-its own.
+What a decision [affects](gap.md#affects) is the
+[stability rubric](rubric.md) outcomes it leaves open: whether to meet one,
+or whether it applies, isn't settled, so it's neither claimed nor short. A
+rated decision breaks a claim there, as above. Its risk comes from its own
+ratings alone.
 
-- **A gap** waits on it: it can't be closed until it's answered. A gap
-  that's really an unsettled question is written as both: the consequence
-  as the gap, rated as what the software does while it's open, and the
-  question as the decision, rated as what its answer could change.
-- **A [tradeoff](tradeoff.md)** is reopened by it: the choice is in question
-  again, and stays as it is, the current one, until the decision is answered.
-- **A [stability rubric](rubric.md) outcome** is open: whether to meet
-  it, or whether it applies, isn't settled, so it's neither claimed nor
-  short. A rated decision breaks a claim there, as above.
+A decision affects nothing else: the docs it's on are already what it's
+about, and it's never about the same thing as a gap or a tradeoff.
 
-A decision affects nothing else: the docs it's on are already what it's about.
+## Never a gap or tradeoff too
+
+A decision, a gap and a tradeoff are three answers to one question, whether
+the software should do something: not sure, yes and it doesn't, or no by
+choice. So one thing is only ever one of them, as
+[one thing, one doc](doc.md#one-thing-one-doc) lays out:
+
+- **If it's settled the software should, it's a gap**, and what's still
+  unsure about how to close it goes in the gap's body: every answer closes
+  the same gap. A decision about how is for something the software already
+  does, which people rely on now, or for a draft capability.
+- **If it's settled the software shouldn't, it's a tradeoff.** A tradeoff
+  someone questions is deleted, and becomes the decision, whose body says
+  what the choice is now.
+
+Writing both would count what's at stake twice, once as what falls short
+and once as the answer changing it, though only one can happen.
 
 ## Lifecycle
 
-Open → Answered
-
-Every decision written down is open, and shows with the gaps as what's
-open. Once it's answered, it's deleted, and git has its history. Its answer
+A decision has no state: every decision written down is open, and shows
+with the gaps as what's open. Once it's answered, it's deleted, and git has its history. Its answer
 is written where it belongs, as whatever it became, written as any other
 is, with no link back to the question.
 
@@ -178,12 +187,11 @@ An open decision is a doc whose `docqet` is `decision`, recommended in
 
 - **`docqet`** and **`id`**: its ID, one across the product, as a product
   doc's is, so its reference is `decision:<id>`. It's declared in one
-  project, and its `on` and `affects` name that project's components,
-  mechanisms, gaps and tradeoffs.
+  project, and its `on` names that project's components and mechanisms.
 - **`name`**: what it's about, in a few words, such as `Early arrivals`.
 - **`kind`**: `product` or `technical`.
 - **`on`**: the docs its answer would change, one or more.
-- **Optionally, `affects`**: what's waiting on its answer.
+- **Optionally, `affects`**: the outcomes it leaves open.
 - **Optionally, `impact`, `likelihood` and `reach`**: all three or none.
 - **`question`**: the question itself, in a sentence or two of at most 200
   characters, like a description. A longer one is `invalid-frontmatter`.
@@ -234,24 +242,6 @@ question: >-
   When some of a group's rooms are cancelled, are the rest still held at the
   group's rate?
 ```
-
-On [deployment](../../examples/hotel-bookings/docqet/mechanisms/deployment.md),
-a technical question that a gap waits on, and that leaves an outcome open:
-
-```yaml
-docqet: decision
-id: undoing-a-schema-change
-name: Undoing a schema change
-kind: technical
-on: [mechanism:deployment]
-affects: [outcome:reliability/ga/recovery, gap:migrations-only-go-forward]
-question: >-
-  Is restoring the night before's database enough to undo a release that
-  changed the schema, or does every migration need a down step?
-```
-
-If restoring is enough, the gap becomes a tradeoff that affects the outcome.
-If not, the gap stays, and the decision is deleted.
 
 None of those is rated, so none has risk. A rated one says what its answer
 could change for the people relying on what's there now. On a group

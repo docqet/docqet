@@ -116,10 +116,10 @@ says it:
 - **It's something done, not a limit on doing it.** An item that says
   "only", "never", "can't", "without" or "before they can" is a limit, and
   goes where limits go. Ask: if the software did otherwise, would that be a
-  bug, or a better product we chose not to pay for? A bug, in the business's
-  words, is a [rule](rule.md): the capability lists it, writing it if there
-  isn't one. A better product is a [tradeoff](tradeoff.md). One we mean to
-  lift is a [gap](gap.md). Whichever it is, the item goes, so the limit is
+  bug, or better in some way we gave up for something we value more? A bug,
+  in the business's words, is a [rule](rule.md): the capability lists it,
+  writing it if there isn't one. Better, given up by choice, is a
+  [tradeoff](tradeoff.md). One we mean to lift is a [gap](gap.md). Whichever it is, the item goes, so the limit is
   said once.
 - **It's what, never how.** It says what people can do and what they get,
   never the screen, layout or code that delivers it. How it's shown or built

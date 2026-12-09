@@ -479,7 +479,6 @@ func showOpen(p *combine.Product, r state.Ref) (*shown, error) {
 			for _, on := range derive.RiskOf(p, g).On {
 				s.add("scores", fmt.Sprintf("%d on capability:%s (%s)", on.Score, on.Capability.ID, on.Capability.Stability))
 			}
-			s.Decisions = decisionViews(p, derive.DecisionsAffecting(p, ref))
 			s.Places = v.Places
 			s.Gaps = []gapView{v}
 			return s, nil
@@ -496,7 +495,6 @@ func showOpen(p *combine.Product, r state.Ref) (*shown, error) {
 			}
 			s.add("drawback", oneLine(t.Drawback, 1000))
 			s.add("affects", v.Affects...)
-			s.Decisions = decisionViews(p, derive.DecisionsAffecting(p, ref))
 			s.Places = v.Places
 			s.Tradeoffs = []tradeoffView{v}
 			return s, nil

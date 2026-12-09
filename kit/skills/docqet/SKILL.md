@@ -137,10 +137,11 @@ changed, not docs to fill in the structure.
 | A capability was asked for and not started                                 | A capability with `stability: draft`                                                                                                      |
 | Something about the business must always or never happen, and the user said so | A rule, linked from every capability that follows it                                                                            |
 | A rule or constraint is followed but not held yet                          | A product gap `on` the capabilities that don't hold it, with it in its `affects` |
-| Something is missing that you or the user mean to fix                      | A gap, a doc of its own with its `kind` and the docs it's `on`: product, on the capabilities, if people using them would notice, however it's shown; technical, on the component or mechanism, if only someone working on the code would |
-| Something was chosen that gives up a better product                       | A tradeoff, a doc of its own with its `kind`, the docs it's `on`, its `benefit` and `drawback`, and `docqet:tradeoff` on the code where it shows |
-| A question about intention came up that nobody has answered                | An open decision, a doc of its own with its `kind` and the docs it's `on`. Ask first if the answer changes what you build |
+| Something the software should do, by a capability, rule, constraint or its level, and doesn't yet | A gap, a doc of its own with its `kind` and the docs it's `on`: product, on the capabilities, if people using them would notice, however it's shown; technical, on the component or mechanism, if only someone working on the code would |
+| Something better was given up, by choice, for something valued more       | A tradeoff, a doc of its own with its `kind`, the docs it's `on`, its `benefit` and `drawback`, and `docqet:tradeoff` on the code where it shows |
+| Nobody knows whether the software should do something, or how              | An open decision, a doc of its own with its `kind` and the docs it's `on`. Ask first if the answer changes what you build |
 | A decision was made                                                        | Delete its file, and write the answer as whatever it became |
+| A tradeoff is questioned, or a gap turns out to be unsettled               | Delete it and its annotations, and write the open decision in its place, its body saying what the software does now |
 | A gap was closed                                                           | Delete its file and its `docqet:gap` annotations, which `docqet show gap:<id>` lists |
 | Code now implements or verifies a rule, capability, mechanism or component | A `docqet:implements` or `docqet:verifies` annotation on it. See [annotations.md](annotations.md)                                         |
 | A new area of code has something the code can't say                        | A component, with `docqet:implements` on its entry points, `within` the bigger component it's part of, if any. Most code needs no doc        |
@@ -154,10 +155,11 @@ changed, not docs to fill in the structure.
 Before writing a new doc, place it: [placing.md](placing.md) says which
 space and type it belongs in, and what words keep out of each. Whether
 something is a rule, constraint, gap, tradeoff or decision, or none of
-them, is settled by its [said once](placing.md#said-once) steps, in their
-order, not by the table above. Each thing is said once: a choice is a
-tradeoff or a rule, never both, and nothing restates a constraint, gap,
-tradeoff or decision as another kind. Check what's already on the same docs
+them, is settled by [said once](placing.md#said-once), not by the table
+above. Each thing is said once, as one kind of doc: a gap, a tradeoff and a
+decision are three answers to whether the software should do something, so
+one thing is never two of them, and a choice is a tradeoff or a rule, never
+both. Check what's already on the same docs
 before adding one.
 [gaps-and-decisions.md](gaps-and-decisions.md) covers gaps, tradeoffs and
 decisions, including how to rate a gap's or decision's impact, likelihood and

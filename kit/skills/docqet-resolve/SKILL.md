@@ -1,6 +1,6 @@
 ---
 name: docqet-resolve
-description: Help a person resolve a repository's Docqet gap, tradeoff or open decision, or a choice in the work that would become one. Gather what it's on and what it affects, lay out the directions they could take and what each would change (the docs it becomes, the code, what it closes, opens or reopens, what it rules out, how hard it is to undo, who it reaches), and recommend one. Once they've chosen, write what it became, in one change, and help plan the building it needs, but never build it. Use when someone asks how to close a gap or whether to, whether a tradeoff still stands, to answer or think through an open decision, to weigh a choice before making it, or which of these to take on next.
+description: Help a person resolve a repository's Docqet gap, tradeoff or open decision, or a choice in the work that would become one. Gather what it's on and what it affects, lay out the directions they could take and what each would change (the docs it becomes, the code, what it closes or opens, what it rules out, how hard it is to undo, who it reaches), and recommend one. Once they've chosen, write what it became, in one change, and help plan the building it needs, but never build it. Use when someone asks how to close a gap or whether to, whether a tradeoff still stands, to answer or think through an open decision, to weigh a choice before making it, or which of these to take on next.
 ---
 
 # Resolving a gap, tradeoff or decision
@@ -61,17 +61,17 @@ them. Take one at a time.
 - **The item itself**: `docqet show <reference>`, for what it's `on` and
   `affects`, a gap's or decision's ratings and what its risk counts on, a
   tradeoff's `benefit` and `drawback`, the `docqet:gap` or `docqet:tradeoff`
-  annotations that mark it in the code, and what names it. A decision that
-  affects a gap means the gap waits on its answer. One that affects a
-  tradeoff has reopened it. Read its body too.
+  annotations that mark it in the code, and what names it. Read its body
+  too.
 - **What it's on and what it affects**: `docqet show` each. For a capability,
   its level, rules, constraints, and its other gaps, tradeoffs and decisions.
-  For an outcome, what the level claims by it. For a gap or tradeoff it
-  affects, what it says.
+  For an outcome or a rule, what's claimed by it.
 - **What's next to it**: `docqet list gaps --on <reference>`, and the same
   for `tradeoffs` and `decisions`, for each doc it's on. Another may be the
-  same shortfall, choice or question, or wait on this one. A tradeoff may
-  already assume an answer.
+  same shortfall, choice or question. A gap and a decision about the same
+  thing are one doc too many: settle which it is first, as
+  [gaps-and-decisions.md](../docqet/gaps-and-decisions.md#decisions) says. A
+  tradeoff may already assume an answer.
 - **The code**: the evidence `docqet show` lists for what it's on, the code
   its annotations mark, and the code where the choice would land.
 - **Why it was written**: `git log --format='%h %ad %s' -- <its file>`, and
@@ -112,8 +112,8 @@ they can be depends on what it is:
 
 | It's | Its directions |
 | --- | --- |
-| A gap | **Close it**, one direction for each approach that differs in what it rules out or what it costs. **Accept it**, as a tradeoff with its benefit and drawback. **Narrow it** to the part that's really meant to be closed, with the rest accepted or dropped. **Not a gap**: a bug to fix, or only what its level says, and deleted. **Not yet**. |
-| A tradeoff | **Keep it**, as it is, or reworded where its benefit or drawback no longer reads true. **Reverse it**, as a gap to close, or a rule when doing otherwise has become a bug. **Reopen it**, as a decision that affects it, when it isn't settled and isn't decided either. |
+| A gap | **Close it**, one direction for each approach that differs in what it rules out or what it costs. **Accept it**, as a tradeoff with its benefit and drawback. **Narrow it** to the part that's really meant to be closed, with the rest accepted or dropped. **Not a gap**: a bug to fix, or only what its level says, and deleted. **A question, not a gap**: nobody knows what it should do, so it becomes a decision, and the gap is deleted. **Not yet**. |
+| A tradeoff | **Keep it**, as it is, or reworded where its benefit or drawback no longer reads true. **Reverse it**, as a gap to close, or a rule when doing otherwise has become a bug. **Question it**, as a decision in its place, when it isn't settled any more. |
 | A decision | **Answer it**, one direction for each answer. **Narrow it** to what can be answered now. **Not yet**. |
 | A choice not written down | **Each option**, ending in a tradeoff for what it gives up, a rule when the other way would be a bug, or nothing when nothing better is given up. **Not yet**, as an open decision. |
 
@@ -130,10 +130,8 @@ For each direction, under the same headings so they can be compared:
   settles that the code can't say, such as a mechanism, or a rule when what
   it means for people got sharper. The gap itself goes once the code is
   built. Some choices, such as "no", become nothing.
-- **What happens to what it touches**: each gap or tradeoff it affects, or
-  that a decision being answered affects: closed, kept, reworded, turned into
-  the other, or reopened. Each outcome or rule it affects: claimed again, or
-  now short.
+- **What happens to what it touches**: each outcome, rule or constraint it
+  affects: claimed again, left open, or now short.
 - **What it means for the code**: nothing, a small change, or work to build,
   and whether the levels of the capabilities it's on allow that change, as
   [stability.md](../docqet/stability.md) says.
@@ -160,8 +158,8 @@ choose, and whether the wording of anything new is right.
   what's left: its question or description, `on`, `affects` and ratings.
 - **They need time**: leave it. If the conversation sharpened it or found
   its options, offer to carry them: a decision's question and body, or a gap's
-  or tradeoff's description and body. A gap or tradeoff that's turned out to
-  hang on a question can get a decision that affects it.
+  or tradeoff's description and body. A gap or tradeoff that's turned out
+  to be a question becomes that decision, and is deleted: never both.
 
 ## 6. Write what it became
 
@@ -185,20 +183,21 @@ In one change:
      its file and its `docqet:tradeoff` annotations, and write the gap or
      rule it became, a gap rated as
      [gaps-and-decisions.md](../docqet/gaps-and-decisions.md) says.
-     **Reopened**: keep it, and write a decision that affects it.
+     **Questioned**: delete its file and its `docqet:tradeoff` annotations,
+     and write the decision in its place, its body saying what the choice is
+     now.
+   - **A gap found to be a question**: delete its file and its `docqet:gap`
+     annotations, and write the decision in its place.
    - **A choice not written down**: write the tradeoff or rule it became,
      with `docqet:tradeoff` on the code where it shows, once there's code.
-3. **Update what it affected**: a gap a decision affected is closed, kept or
-   turned into a tradeoff, and a tradeoff it reopened is kept, reworded or
-   reversed, as the answer says, each as in step 2.
-4. **Annotate code that already holds to it**, such as
+3. **Annotate code that already holds to it**, such as
    `docqet:implements constraint:<id>`, where it's true, as
    [annotations.md](../docqet/annotations.md) says. Code the choice needs
    that nobody has built yet is a gap, or the gap that's already there.
-5. **Record the questions it opened**, with their agreement, each a decision
+4. **Record the questions it opened**, with their agreement, each a decision
    of its own, rated as [gaps-and-decisions.md](../docqet/gaps-and-decisions.md)
    says.
-6. **Run `docqet check --changed`**, and fix what fails it.
+5. **Run `docqet check --changed`**, and fix what fails it.
 
 ## 7. Help plan the building, if they ask
 

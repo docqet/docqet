@@ -4,8 +4,8 @@ id: view-decisions
 name: View decisions
 description: >-
   Everyone sees every question about intention nobody has answered yet,
-  together, each with what it's on, what's waiting on its answer and the risk
-  it carries while it's open.
+  together, each with what it's on, what its answer settles and the risk it
+  carries while it's open.
 stability: prototype
 within: feature:decisions
 used-by: [persona:product-owner, persona:product-engineer, persona:engineer, persona:support, persona:newcomer]

@@ -144,7 +144,6 @@ is in one of these standings:
 | **Held, on trust**      | Nothing affects it, which is the usual case                                               |
 
 A gap wins over a tradeoff, a tradeoff over a decision, and all three over
-evidence. A decision can also affect a gap, which then waits on its answer,
-or a tradeoff, which it reopens. Evidence is always optional: it shows how
+evidence. Evidence is always optional: it shows how
 we know something holds, and its absence is never open. A
 draft capability claims nothing yet.

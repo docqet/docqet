@@ -4,7 +4,6 @@ id: code-from-private-repositories
 name: Code from private repositories
 kind: technical
 on: [component:ui]
-affects: [tradeoff:code-fetched-by-the-browser]
 question: >-
   For a private repository's code, should the browser sign the reader in to
   the host itself, or take a token the reader gives it, or should the code

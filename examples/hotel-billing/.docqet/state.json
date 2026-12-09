@@ -28,7 +28,7 @@
     "gaps": 5,
     "findings": 15,
     "tradeoffs": 4,
-    "decisions": 7,
+    "decisions": 6,
     "mechanisms": 0,
     "components": 2,
     "archetypes": 0
@@ -1569,9 +1569,7 @@
           }
         ]
       },
-      "decisions": [
-        "long-company-stays"
-      ],
+      "decisions": [],
       "body": "Everything that changes what a guest owes goes through `post`: room nights,\nextras, deposits, payments and corrections. A correction is a new line for\nthe opposite amount, pointing at the line it corrects with `corrects`.\n\nAmounts are whole cents, never fractions of a unit, so totals add up exactly.\nThey're converted at the edges, when reading input and showing amounts.\n\n`post` refuses a closed bill, so anything that closes a bill posts everything\nfirst, deposits included."
     },
     {
@@ -1836,23 +1834,6 @@
       ],
       "question": "Do guests split evenly, or charge by charge?",
       "affects": [],
-      "impact": null,
-      "likelihood": null,
-      "reach": null,
-      "body": ""
-    },
-    {
-      "id": "long-company-stays",
-      "file": "docqet/decisions/long-company-stays.md",
-      "name": "Long company stays",
-      "kind": "technical",
-      "on": [
-        "component:ledger"
-      ],
-      "question": "Now that company stays of several months are being booked, should a bill's balance be stored and kept in step as lines are added, rather than summed every time?",
-      "affects": [
-        "tradeoff:balance-worked-out-on-read"
-      ],
       "impact": null,
       "likelihood": null,
       "reach": null,

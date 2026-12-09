@@ -19,19 +19,6 @@ func DecisionsByID(p *combine.Product, ids []string) []*combine.Decision {
 	return out
 }
 
-// DecisionsAffecting returns the open decisions that affect a gap or
-// tradeoff, by its reference: what it waits on, or what reopens it.
-// Affecting it never gives a decision risk.
-func DecisionsAffecting(p *combine.Product, ref string) []*combine.Decision {
-	var out []*combine.Decision
-	for _, d := range p.Decisions {
-		if slices.Contains(d.Affects, ref) {
-			out = append(out, d)
-		}
-	}
-	return out
-}
-
 // DecisionsOn returns the open decisions scored on a capability: its own,
 // its feature's, its feature's area's, those of the mechanisms and
 // components it's built on, and those of the personas, problems and
@@ -138,8 +125,7 @@ func DecisionSpreadOn(p *combine.Product, capabilities []*combine.Capability) De
 	return s
 }
 
-// GapRef and TradeoffRef are a gap's and a tradeoff's references, as a
-// decision's affects names them.
+// GapRef is a gap's reference.
 func GapRef(g *combine.Gap) string { return state.DocRef(state.TypeGap, g.ID) }
 
 // TradeoffRef is a tradeoff's reference.

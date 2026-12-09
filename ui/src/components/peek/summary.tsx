@@ -20,6 +20,7 @@ import { gapsAcross } from "../../model";
 import { capabilitiesOn } from "../structure";
 import type { PeekAt } from "../../routes";
 import {
+  affectedBy,
   areaCapabilities,
   decisionsById,
   featuresServing,
@@ -735,21 +736,18 @@ function summary(state: DocqetState, at: PeekAt): Summary | null {
         cards: [
           { label: "On", value: on.length, section: "on" },
           { label: "Falls short of", value: short.length + outcomes.length, section: "short" },
-          { label: "Waits on", value: g.decisions.length, section: "decisions" },
+          { label: "In the code", value: g.places.length, section: "code" },
         ],
         sections: [
           rowsSection("on", "On", undefined, onRows(state, on)),
           { id: "short", label: "Falls short of", count: short.length + outcomes.length, rows: [...short, ...outcomes] },
-          decisionsSection(g.decisions),
           placesSection(g.places, "code"),
         ],
       };
     }
     case "decision": {
       const d = find(state.decisions, at.id)!;
-      const affected = (type: "gap" | "tradeoff") => d.affects.filter((ref) => ref.startsWith(`${type}:`)).map((ref) => refParts(ref).id);
-      const gaps = gapsAcross(gapsById(state, affected("gap")));
-      const tradeoffs = ats(state, "tradeoff", affected("tradeoff"));
+      const outcomes = outcomeRows(affectedBy(state, d));
       const on = refsOf(state, d.on);
       return {
         ...base,
@@ -767,12 +765,10 @@ function summary(state: DocqetState, at: PeekAt): Summary | null {
             ),
           },
           { label: "Side", value: side(d.kind) },
-          { label: "Holds up", value: gaps.items.length + tradeoffs.length },
         ],
         cards: [
           { label: "On", value: on.length, section: "on" },
-          { label: "Gaps held up", value: gaps.items.length, section: "gaps" },
-          { label: "Tradeoffs held up", value: tradeoffs.length, section: "tradeoffs" },
+          { label: "Leaves open", value: outcomes.length, section: "outcomes" },
         ],
         sections: [
           rowsSection("on", "On", undefined, onRows(state, on)),
@@ -787,8 +783,7 @@ function summary(state: DocqetState, at: PeekAt): Summary | null {
               .filter((p) => !d.on.includes(`problem:${p.id}`))
               .map((p) => ({ at: { kind: "problem", id: p.id }, after: <ReadyText readiness={p.readiness} /> })),
           ),
-          { ...gapsSection(gaps), label: "Gaps it holds up" },
-          { ...rowsSection("tradeoffs", "Tradeoffs it holds up", "tradeoff", rows(tradeoffs)) },
+          rowsSection("outcomes", "Leaves open", "outcome", outcomes),
         ],
       };
     }
@@ -864,18 +859,15 @@ function summary(state: DocqetState, at: PeekAt): Summary | null {
         sides: <TradeoffSides tradeoff={t} stacked />,
         status: [
           { label: "Side", value: side(t.kind) },
-          { label: "Waits on", value: plural(t.decisions.length, "decision", "decisions") },
           { label: "In the code", value: placesText(t.places.length) },
         ],
         cards: [
           { label: "On", value: on.length, section: "on" },
-          { label: "Waits on", value: t.decisions.length, section: "decisions" },
           { label: "In the code", value: t.places.length, section: "code" },
         ],
         sections: [
           rowsSection("on", "On", undefined, onRows(state, on)),
           rowsSection("outcomes", "Falls short of on purpose", "outcome", outcomes),
-          decisionsSection(t.decisions),
           placesSection(t.places, "code"),
         ],
       };
@@ -986,7 +978,7 @@ export function relationTo(state: DocqetState, here: PeekAt, at: PeekAt, hereNam
     if (r) return { line: `It ${r.verb} ${self}${suffix()}`, note: note() };
   }
 
-  /* A gap, tradeoff or decision and what it's on, and what waits on what. */
+  /* A gap, tradeoff or decision and what it's on, and the rules and constraints a gap affects: what any of them affects of the rubric is above. */
   const open = (x: PeekAt) =>
     x.kind === "gap"
       ? find(state.gaps, x.id)
@@ -995,14 +987,12 @@ export function relationTo(state: DocqetState, here: PeekAt, at: PeekAt, hereNam
         : x.kind === "decision"
           ? find(state.decisions, x.id)
           : undefined;
-  const atOpen = open(at);
-  const hereOpen = open(here);
-  if (atOpen?.on.includes(hereRef)) return { line: `It's on ${self}` };
-  if (hereOpen?.on.includes(ref)) return { line: `${capitalized(self)} is on ${pronoun(at)}` };
-  if (atOpen && "affects" in atOpen && atOpen.affects.includes(hereRef))
-    return { line: at.kind === "decision" ? `It holds up ${self}` : `It says ${self} isn't held yet` };
-  if (hereOpen && "affects" in hereOpen && hereOpen.affects.includes(ref))
-    return { line: here.kind === "decision" ? `${capitalized(self)} holds it up` : `${capitalized(self)} says it isn't held yet` };
+  const openAt = open(at);
+  const openHere = open(here);
+  if (openAt?.on.includes(hereRef)) return { line: `It's on ${self}` };
+  if (openHere?.on.includes(ref)) return { line: `${capitalized(self)} is on ${pronoun(at)}` };
+  if (openAt && "affects" in openAt && openAt.affects.includes(hereRef)) return { line: `It says ${self} isn't held yet` };
+  if (openHere && "affects" in openHere && openHere.affects.includes(ref)) return { line: `${capitalized(self)} says it isn't held yet` };
   /* What a doc has on it, as its rail lists it, when it's on what it's on through something else, such as a capability's gaps through what it's built on. */
   const lists = (x: PeekAt) => {
     const d = peekDoc(state, x) as { gaps?: string[]; tradeoffs?: string[]; decisions?: string[] } | undefined;

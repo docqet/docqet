@@ -64,7 +64,7 @@ opens what they are. Each page shows every kind, and filters by it as
 | Technical | Components  | The parts of the code and what relies on each, worst gap first                                                                                                                                                         | `/components`  |
 | Risks     | Gaps        | Every open gap, product or technical, to search, filter and order by any part of its risk                                                                                                                              | `/gaps`        |
 | Risks     | Decisions   | Every open decision, product or technical, on any doc it's on, to search, filter and order by any part of its risk                                                                                                     | `/decisions`   |
-| Risks     | Tradeoffs   | Every tradeoff, product or technical: what was chosen on purpose, to search, filter by whether it's reopened, and group by what it's on                                                                                | `/tradeoffs`   |
+| Risks     | Tradeoffs   | Every tradeoff, product or technical: what was chosen on purpose, to search, filter by kind and by whether its benefit is written down, and group by what it's on                                                      | `/tradeoffs`   |
 
 Every area, feature, capability, persona, problem, constraint, initiative, concept, rule,
 mechanism, component, gap, open decision and tradeoff has a page of its own, such as
@@ -389,8 +389,8 @@ decisions and tradeoffs.
   its impact, likelihood, reach and stability, whether it breaks a claim
   and why, and its score on each capability it's on. Then its links: what
   it threatens (the constraints and personas behind what it's on), the
-  rules and expected outcomes it affects, the open decisions it waits on,
-  what it shows on, and where the code marks it.
+  rules and expected outcomes it affects, what it shows on, and where the
+  code marks it.
 - **Steps** are what would make something more ready, by how much
   each would raise its readiness, most first: promoting a capability,
   closing a gap or answering a rated open decision. Every page, list row and
@@ -413,18 +413,17 @@ decisions and tradeoffs.
   under each. All of it is in the address.
 - **Open decisions** each have a page: its name, the docs it's on, its
   question, its risk profile as a gap's when it's rated, or that
-  it isn't rated and what it holds up, never that it carries no risk; how
-  much answering it would add, then the gaps waiting on its answer, the
-  tradeoffs it reopens and the expected outcomes it leaves open. Wherever a
+  it isn't rated, never that it carries no risk; how much answering it
+  would add, then the expected outcomes it leaves open. Wherever a
   decision is named, its name or question opens that page.
 - **Tradeoffs** are listed by what they're on, with no risk, since each is
   chosen: on the pages of what they're on, each line opening in place, and
-  all together on the Tradeoffs page, to search, narrow by kind, by
-  whether it's reopened and by whether its benefit is written down, and
-  group by kind or by what it's for. A
+  all together on the Tradeoffs page, to search, narrow by kind and by
+  whether its benefit is written down, and group by kind or by what it's
+  for. A
   tradeoff's page shows its benefit beside its drawback, above its tabs,
-  or that no benefit is written down, the expected outcomes it falls short of on purpose, any
-  open decision that reopens it, and where the code marks it.
+  or that no benefit is written down, the expected outcomes it falls short
+  of on purpose, and where the code marks it.
 - **Drafts** are placeholders for ideas, marked Draft with none of the
   stability mark's four squares filled, in muted text. They count toward no
   maturity or readiness.

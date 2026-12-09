@@ -31,8 +31,8 @@ person asks for it.
   is, and whether it's really one.
 - Two to four directions, from those each kind can take: closing a gap by
   one approach or another, accepting it, narrowing it, or finding it isn't
-  one; keeping, reversing or reopening a tradeoff; answering or narrowing a
-  decision; and not yet, with what that keeps costing. Each with the docs it
+  one, or finding it's an open question; keeping, reversing or questioning a
+  tradeoff; answering or narrowing a decision; and not yet, with what that keeps costing. Each with the docs it
   becomes, what happens to what it affects, what it means for the code, what
   it rules out and how hard it is to undo, who it reaches, and the questions
   it opens, then a recommendation.

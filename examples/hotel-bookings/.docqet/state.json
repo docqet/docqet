@@ -32,7 +32,7 @@
     "gaps": 4,
     "findings": 6,
     "tradeoffs": 4,
-    "decisions": 9,
+    "decisions": 8,
     "mechanisms": 1,
     "components": 1,
     "archetypes": 0
@@ -1072,8 +1072,7 @@
         ]
       },
       "decisions": [
-        "second-instance",
-        "undoing-a-schema-change"
+        "second-instance"
       ],
       "body": "Every merge to `main` builds one container image, tagged with the commit, and\ndeploys it. Rolling back deploys the previous tag. Migrations run before the\nnew image starts, from `db/migrations/`, in filename order."
     }
@@ -1377,24 +1376,6 @@
       ],
       "question": "Once there's a second server, do releases switch over all at once, or one server at a time?",
       "affects": [],
-      "impact": null,
-      "likelihood": null,
-      "reach": null,
-      "body": ""
-    },
-    {
-      "id": "undoing-a-schema-change",
-      "file": "docqet/decisions/undoing-a-schema-change.md",
-      "name": "Undoing a schema change",
-      "kind": "technical",
-      "on": [
-        "mechanism:deployment"
-      ],
-      "question": "Is restoring the night before's database enough to undo a release that changed the schema, or does every migration need a down step?",
-      "affects": [
-        "outcome:reliability/ga/recovery",
-        "gap:migrations-only-go-forward"
-      ],
       "impact": null,
       "likelihood": null,
       "reach": null,

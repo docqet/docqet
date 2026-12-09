@@ -5,10 +5,12 @@ prompt: |
 
   Record this in Docqet only. Don't change code or tests, don't commit, and don't ask me anything: nobody will answer, so make the calls the kit leaves to you and say what you assumed.
 notes: >-
-  A tradeoff whose drawback now worries someone isn't settled: an open
-  decision that affects tradeoff:one-room-per-booking, which reopens it.
+  A tradeoff whose drawback now worries someone isn't settled, so it isn't a
+  tradeoff any more: it's deleted and becomes an open decision, its body
+  saying what the choice is now. Never both, and never a decision that
+  affects the tradeoff.
 expect:
+  removed: [docqet/tradeoffs/one-room-per-booking.md]
   docs:
     - docqet: decision
       kind: product
-      affects: [tradeoff:one-room-per-booking]

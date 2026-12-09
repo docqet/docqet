@@ -131,7 +131,7 @@ export type DocResource = {
   from: WrittenResource[];
 };
 /* What a gap, tradeoff or decision affects, as the server resolves it: `ref` is a reference, such as `gap:x`, or an outcome's. */
-export type AffectedResource = { kind: "outcome" | "rule" | "constraint" | "gap" | "tradeoff"; ref: string; quality?: string };
+export type AffectedResource = { kind: "outcome" | "rule" | "constraint"; ref: string; quality?: string };
 /* A mechanism or a component, which share one shape. */
 export type TechnicalResource = DocResource & {
   kind: "mechanism" | "component";

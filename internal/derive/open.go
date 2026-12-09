@@ -13,21 +13,16 @@ const (
 	AffectsOutcome    = "outcome"
 	AffectsRule       = "rule"
 	AffectsConstraint = "constraint"
-	AffectsGap        = "gap"
-	AffectsTradeoff   = "tradeoff"
 )
 
 // Affected is one thing a gap, tradeoff or decision affects, found: an
-// expected outcome with its quality, a rule, a constraint, a gap or a
-// tradeoff, by Kind.
+// expected outcome with its quality, a rule or a constraint, by Kind.
 type Affected struct {
 	Kind       string
 	Outcome    *state.Outcome
 	Quality    *state.Quality
 	Rule       *combine.Rule
 	Constraint *combine.Constraint
-	Gap        *combine.Gap
-	Tradeoff   *combine.Tradeoff
 }
 
 // AffectedBy returns what a gap's, tradeoff's or decision's affects name,
@@ -50,14 +45,6 @@ func AffectedBy(p *combine.Product, affects []string) []Affected {
 		case state.TypeConstraint:
 			if cn := p.Constraint(id); cn != nil {
 				out = append(out, Affected{Kind: AffectsConstraint, Constraint: cn})
-			}
-		case state.TypeGap:
-			if g := p.Gap(id); g != nil {
-				out = append(out, Affected{Kind: AffectsGap, Gap: g})
-			}
-		case state.TypeTradeoff:
-			if t := p.Tradeoff(id); t != nil {
-				out = append(out, Affected{Kind: AffectsTradeoff, Tradeoff: t})
 			}
 		}
 	}

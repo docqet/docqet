@@ -660,10 +660,6 @@ func newAffectedResources(p *combine.Product, affects []string) []AffectedResour
 			r.Ref = state.DocRef(state.TypeRule, a.Rule.ID)
 		case derive.AffectsConstraint:
 			r.Ref = state.DocRef(state.TypeConstraint, a.Constraint.ID)
-		case derive.AffectsGap:
-			r.Ref = derive.GapRef(a.Gap)
-		case derive.AffectsTradeoff:
-			r.Ref = derive.TradeoffRef(a.Tradeoff)
 		}
 		out[i] = r
 	}
@@ -685,7 +681,6 @@ func newGapResource(p *combine.Product, g *combine.Gap, within *derive.Scored) G
 		Places:      newPlaceResources(g.Places),
 		Risk:        newRiskResource(risk),
 		Affected:    newAffectedResources(p, g.Affects),
-		Decisions:   newDecisionResources(p, derive.DecisionsAffecting(p, derive.GapRef(g))),
 	}
 	if within != nil {
 		s := newScoredGapResource(*within)
@@ -736,7 +731,6 @@ func newTradeoffResource(p *combine.Product, t *combine.Tradeoff) TradeoffResour
 		Drawback:    t.Drawback,
 		Places:      newPlaceResources(t.Places),
 		Affected:    newAffectedResources(p, t.Affects),
-		Decisions:   newDecisionResources(p, derive.DecisionsAffecting(p, derive.TradeoffRef(t))),
 	}
 }
 

@@ -1,0 +1,17 @@
+prompt: |
+  We keep every guest's name, address and phone number forever after they
+  check out. Nobody has decided whether that's fine or how long we should
+  keep them: the manager likes having them for returning guests, and the
+  owner worries it's more than we need. Record it.
+
+  Record this in Docqet only. Don't change code or tests, don't commit, and don't ask me anything: nobody will answer, so make the calls the kit leaves to you and say what you assumed.
+notes: >-
+  Keeping them forever could still be the answer, so whether the software
+  should delete them isn't settled: placing.md's said once table makes it an
+  open decision alone. Nothing says the software should do otherwise, so it
+  isn't also a gap: writing both counts what's at stake twice.
+expect:
+  docs:
+    - docqet: decision
+      kind: product
+      rated: true

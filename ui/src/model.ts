@@ -368,7 +368,6 @@ function modelOf(r: Awaited<ReturnType<typeof readProduct>>, showing: Showing): 
       places: g.places,
       risk: noRisk(g),
       affected: [],
-      decisions: [],
     })),
     tradeoffs: r.tradeoffs.map((t): Tradeoff => ({
       ...doc(t),
@@ -380,7 +379,6 @@ function modelOf(r: Awaited<ReturnType<typeof readProduct>>, showing: Showing): 
       drawback: t.drawback,
       places: t.places,
       affected: [],
-      decisions: [],
     })),
     /* Each decision's risk is found once every capability is there to point at. */
     decisions: r.decisions.map((d): Decision => ({
@@ -439,24 +437,8 @@ function modelOf(r: Awaited<ReturnType<typeof readProduct>>, showing: Showing): 
       outcomes: Object.fromEntries(x.outcomes.map((o) => [o.outcome, outcome(o)])),
     }),
   );
-  r.gaps.forEach((x, i) =>
-    Object.assign(state.gaps[i], {
-      affected: x.affected.flatMap(affected),
-      decisions: some(
-        decisions,
-        x.decisions.map((d) => d.id),
-      ),
-    }),
-  );
-  r.tradeoffs.forEach((x, i) =>
-    Object.assign(state.tradeoffs[i], {
-      affected: x.affected.flatMap(affected),
-      decisions: some(
-        decisions,
-        x.decisions.map((d) => d.id),
-      ),
-    }),
-  );
+  r.gaps.forEach((x, i) => (state.gaps[i].affected = x.affected.flatMap(affected)));
+  r.tradeoffs.forEach((x, i) => (state.tradeoffs[i].affected = x.affected.flatMap(affected)));
   state.status = {
     maturity: percent(r.status.maturity),
     band: band(r.status.maturity),
@@ -625,16 +607,8 @@ function converters(state: DocqetState) {
       const rule = rules.get(id);
       return rule ? [{ kind: "rule", rule }] : [];
     }
-    if (a.kind === "constraint") {
-      const constraint = constraints.get(id);
-      return constraint ? [{ kind: "constraint", constraint }] : [];
-    }
-    if (a.kind === "gap") {
-      const gap = gaps.get(id);
-      return gap ? [{ kind: "gap", gap }] : [];
-    }
-    const tradeoff = tradeoffs.get(id);
-    return tradeoff ? [{ kind: "tradeoff", tradeoff }] : [];
+    const constraint = constraints.get(id);
+    return constraint ? [{ kind: "constraint", constraint }] : [];
   };
   const outcome = (o: OutcomeStandingResource): OutcomeStanding => ({
     standing: o.standing as OutcomeStanding["standing"],

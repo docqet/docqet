@@ -658,8 +658,8 @@ components:
               example: Should a late cancellation be charged a night?
             affects:
               description: >-
-                What its answer could change, as references: outcomes, and
-                gaps and tradeoffs of its kind.
+                The expected outcomes it leaves open, as references. Never a
+                gap or a tradeoff: one thing is one doc.
               allOf:
                 - $ref: "#/components/schemas/StringList"
             impact:
@@ -1584,13 +1584,12 @@ components:
       type: object
       description: >-
         One thing a gap, tradeoff or decision affects, by reference: an
-        expected outcome, with its quality, a rule, a constraint, a gap or a
-        tradeoff.
+        expected outcome, with its quality, a rule or a constraint.
       required: [kind, ref]
       properties:
         kind:
           type: string
-          enum: [outcome, rule, constraint, gap, tradeoff]
+          enum: [outcome, rule, constraint]
           example: outcome
         ref:
           type: string
@@ -1602,12 +1601,11 @@ components:
 
     Gap:
       description: >-
-        A gap, with the docs it's on, its risk, what it affects, and the open
-        decisions that affect it.
+        A gap, with the docs it's on, its risk and what it affects.
       allOf:
         - $ref: "#/components/schemas/Doc"
         - type: object
-          required: [kind, "on", affects, impact, likelihood, reach, places, risk, affected, decisions, within]
+          required: [kind, "on", affects, impact, likelihood, reach, places, risk, affected, within]
           properties:
             kind:
               type: string
@@ -1646,11 +1644,6 @@ components:
               type: array
               items:
                 $ref: "#/components/schemas/Affected"
-            decisions:
-              type: array
-              description: The open decisions that affect it.
-              items:
-                $ref: "#/components/schemas/Decision"
             within:
               description: >-
                 Its score among the capabilities `?for=` names, on a list read
@@ -1662,12 +1655,11 @@ components:
 
     Tradeoff:
       description: >-
-        A tradeoff, with the docs it's on, what it affects, and the open
-        decisions that affect it.
+        A tradeoff, with the docs it's on and what it affects.
       allOf:
         - $ref: "#/components/schemas/Doc"
         - type: object
-          required: [kind, "on", affects, benefit, drawback, places, affected, decisions]
+          required: [kind, "on", affects, benefit, drawback, places, affected]
           properties:
             kind:
               type: string
@@ -1699,11 +1691,6 @@ components:
               type: array
               items:
                 $ref: "#/components/schemas/Affected"
-            decisions:
-              type: array
-              description: The open decisions that affect it.
-              items:
-                $ref: "#/components/schemas/Decision"
 
     SearchResult:
       type: object

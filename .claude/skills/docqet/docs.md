@@ -89,7 +89,7 @@ gap        on           capabilities, or mechanisms and components
 tradeoff   on           capabilities, features and areas, or mechanisms and components
            affects      an outcome
 decision   on           any of those, and personas, problems and constraints
-           affects      an outcome, a gap or a tradeoff
+           affects      an outcome
 contribution to         a capability another project of the product declares
 ```
 
