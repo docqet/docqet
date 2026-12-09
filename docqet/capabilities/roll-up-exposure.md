@@ -13,16 +13,19 @@ follows:
   - rule:drafts-claim-nothing
   - rule:at-stake-is-risk-squared
   - rule:riskiest-leads-exposure
-  - rule:roll-ups-weigh-by-level
+  - rule:risk-weighs-more-on-stable-work
+  - rule:roll-ups-come-from-capabilities
+  - rule:lowering-risk-raises-readiness
 uses: [concept:exposure, concept:risk]
 ---
 
 Exposure is risk one level up: each capability's led by its riskiest gap or
-rated decision, on the same scale and banded by the same verdicts, with the
-rest filling that band, then weighted by level.
+rated decision, on the same scale and banded by the same verdicts, with
+every one taking its share of what's left of that band, then weighed by what
+each capability's level declares, so risk on dependable work counts most.
 
-Exposure is what [readiness](view-readiness.md) takes off
-[maturity](work-out-maturity.md). It comes from [risk](score-risk.md).
+What it puts at stake is taken off what each capability earns in
+[readiness](view-readiness.md). It comes from [risk](score-risk.md).
 
 ## Includes
 

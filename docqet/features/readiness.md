@@ -3,9 +3,9 @@ docqet: feature
 id: readiness
 name: Readiness
 description: >-
-  How ready the software is to rely on, and why: the risk of each gap and
-  decision, rolled up into exposure, against maturity from its levels, and
-  the step that would raise it most.
+  How ready the software is to rely on, and why: each gap's and decision's
+  risk, rolled up into exposure, against maturity from its levels, and what
+  would raise it, all the way to 100%.
 within: area:understanding-state
 solves:
   - problem:unclear-what-helps-most
@@ -21,10 +21,13 @@ Its capabilities are one chain, each building on the one before it:
 2. [Roll up exposure](../capabilities/roll-up-exposure.md): what everything
    open on some capabilities puts at stake together.
 3. [Work out maturity](../capabilities/work-out-maturity.md): how far along the
-   same capabilities are, from their levels alone.
-4. [View readiness](../capabilities/view-readiness.md): maturity less exposure.
+   same capabilities are, from what their levels earn.
+4. [View readiness](../capabilities/view-readiness.md): 100% less what's
+   missing.
 5. [Find the next step](../capabilities/find-the-next-step.md): what would
    raise readiness most, and by how much.
+6. [See the way to full readiness](../capabilities/see-the-way-to-ready.md):
+   everything between it and 100%.
 
 How each is worked out is in the [risk](../concepts/risk.md),
 [exposure](../concepts/exposure.md), [maturity](../concepts/maturity.md) and

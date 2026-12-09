@@ -176,7 +176,6 @@ func EarnedScore(p *combine.Product, c *combine.Capability) float64 {
 // weighted as a capability in its band would be, however many capabilities
 // it has, rounded. Each comes in already rounded. Those with none are left
 // out, and it's nil when none has one.
-// docqet:implements rule:roll-ups-weigh-by-level
 func bandWeighted(maturities []*Maturity) *Maturity {
 	total, declared, weights := 0, 0, 0
 	for _, m := range maturities {
@@ -198,7 +197,7 @@ func bandWeighted(maturities []*Maturity) *Maturity {
 // feature, a persona or an initiative: the weighted average of what each
 // earns of its level's score, weighted by its level, in MaturityLevels.
 // Drafts are left out, and it's nil when nothing is started.
-// docqet:implements capability:work-out-maturity rule:roll-ups-weigh-by-level
+// docqet:implements capability:work-out-maturity
 func CapabilitiesMaturity(p *combine.Product, capabilities []*combine.Capability) *Maturity {
 	total, declared, weights := 0.0, 0.0, 0.0
 	for _, c := range capabilities {

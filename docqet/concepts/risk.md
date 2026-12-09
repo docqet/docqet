@@ -15,7 +15,7 @@ confused-with:
       how much you can depend on a capability, as declared. Risk says what a gap could do, the same on every capability it's on, and never changes a level.
   - concept: "concept:readiness"
     summary: >-
-      how ready people can rely on the software being. It's maturity less the exposure.
+      how ready people can rely on the software being. It's maturity less what's at stake.
   - term: "A priority"
     summary: >-
       Docqet doesn't say when a gap is closed. Risk says what's at stake; deciding what to do first is up to the people doing it.
@@ -98,9 +98,10 @@ everyone, is `unacceptable`.
 
 What a risk puts at stake is its score squared, as a share, as
 [at stake is risk squared](../rules/at-stake-is-risk-squared.md) says: 20
-puts 4% at stake, 50 puts 25%, 70 puts 49%, and 100 all of it. So a few
-serious gaps weigh far more than many small ones, and that share is what
-[readiness](readiness.md) takes off maturity.
+puts 4% at stake, 50 puts 25%, 70 puts 49%, and 100 counts as 99.5, so it
+puts 99%: no single risk takes everything. So a few serious gaps weigh far
+more than many small ones, and that share is what
+[readiness](readiness.md) takes off what each capability earns.
 
 ## Exposure
 

@@ -15,14 +15,16 @@ confused-with:
       what the gaps open on the same capabilities put at stake. It's to risk what maturity is to stability.
   - concept: "concept:readiness"
     summary: >-
-      maturity less the same capabilities' exposure, with its steps.
+      maturity less what's at stake in the same capabilities, with its steps.
 ---
 
 It's a percentage, derived from capabilities'
 [stability levels](stability-level.md) and the expected outcomes they meet,
 and nobody writes it down. It's for seeing where the work is heading. How
 ready people can rely on it being, with what's at stake in its gaps taken
-into account, is [readiness](readiness.md).
+into account, is [readiness](readiness.md): maturity is readiness before
+what's at stake, 100% less the levels still to go and the outcomes left
+unmet.
 
 Maturity says how close the work under way is to being stable and supported.
 Higher means more of it is stable and supported: 75% or more, Established, is
@@ -33,38 +35,44 @@ says what to expect from it.
 
 - **It's about the whole, not each part.** It's an indication, not a verdict.
   Before depending on something, check its [readiness](readiness.md).
-- **New work shows on its feature.** Starting a new capability lowers that
-  feature's maturity, without anything having got worse. An established
-  area moves only a little, because what's already stable counts most.
+- **New work shows by its share.** Starting a new capability lowers the
+  maturity of what counts it, without anything having got worse: one new
+  capability among ten moves it a tenth as much as one alone would.
+- **Promoting always raises it**, as
+  [promoting raises maturity and readiness](../rules/promoting-raises-readiness.md)
+  says, by less where gaps or decisions leave the new level's outcomes
+  unmet.
 - **It isn't a finish line, and 100% isn't the goal.** 100% means everything
-  under way is GA. Software that keeps growing usually has newer parts
-  settling in, and stays Established as it does.
+  under way is GA with every outcome met. Software that keeps growing
+  usually has newer parts settling in, and stays Established as it does.
 
 ## How it's worked out
 
-Each capability has a score for how far along it is, and a weight for how
-much it counts. Its level declares the score, and its outcomes earn it:
+Each capability's level declares how far along it is, and its outcomes earn
+it:
 
-| Level     | Rise | Declared score | Weight |
-| --------- | ---- | -------------- | ------ |
-| Prototype | 15%  | 15%            | 2      |
-| Alpha     | 20%  | 35%            | 3      |
-| Beta      | 25%  | 60%            | 4      |
-| GA        | 40%  | 100%           | 6      |
+| Level     | Rise | Declared | Each outcome first expected there |
+| --------- | ---- | -------- | --------------------------------- |
+| Prototype | 15%  | 15%      | 1/6, of 6                         |
+| Alpha     | 20%  | 35%      | 3.6%, of 16                       |
+| Beta      | 25%  | 60%      | 1.5%, of 27                       |
+| GA        | 40%  | 100%     | 1.7%, of 24                       |
 
 ### What a capability earns
 
-As [maturity is earned](../rules/maturity-is-earned.md) says, each level's
-rise is split evenly across the [outcomes](rubric.md) first expected at that
-level that the capability's level still expects, and the capability earns
-each outcome's share unless it's unmet:
+As [maturity is earned](../rules/maturity-is-earned.md) says, a capability
+earns what its level declares, less each unmet outcome's share of what's
+left. An outcome's share is its level's rise, split evenly across every
+[outcome](rubric.md) first expected at that level, out of what that level
+declares:
 
 - **An outcome is unmet** when a [gap](gap.md) or
   [open decision](open-decision.md) on the capability, or on what it's built
   on, [affects](gap.md#affects) it, rated or not. It earns nothing until
   that's closed or answered.
 - **An outcome a [tradeoff](tradeoff.md) affects counts as met.** Someone
-  weighed it and chose. So does one held on trust.
+  weighed it and chose. So does one held on trust, and one the capability's
+  level no longer expects.
 - **The rules and constraints it follows count as one outcome**, "Holds to
   its rules" (`outcome:functionality/alpha/holds-its-rules`), first expected
   at Alpha. Nobody names it: it's unmet when a gap affects any rule or
@@ -72,80 +80,78 @@ each outcome's share unless it's unmet:
   there are. A tradeoff or decision can't affect a rule, so only a gap can
   leave it unmet.
 
-So a GA capability with every outcome met earns 100%, and one with a gap
-leaving GA's recovery unmet earns 100% less that outcome's share of GA's
-40%. What its level would give with every outcome met is its declared
-maturity, shown beside what it earns. Readers draw the earned one, as a
-ring, and the levels behind it as bars.
+An unmet outcome's share comes off what the capability's level declares, so
+the same shortfall costs more the further along it is: "Holds to its rules"
+unmet costs 1.25 points on Alpha, 2.1 on Beta and 3.6 on GA. A GA capability
+with GA's recovery unmet earns 100% × (1 − 1.7%) = 98.3%. Each unmet outcome
+takes only part of what's left, so nothing ever earns 0, and promoting
+always earns something. What its level would give with every outcome met is
+its declared maturity, shown beside what it earns. Readers draw the earned
+one, as a ring, and the levels behind it as bars.
 
-As [roll-ups weigh by level](../rules/roll-ups-weigh-by-level.md) says, the
-more stable a capability is, the more it counts: one GA capability counts
-as much as 1.5 Betas, 2 Alphas or 3 Prototypes. That's enough that dependable
-work lifts a feature, but not so much that a little of it carries a feature
-that's mostly early work. Drafts are left out, since no work has started on
-them.
+### Several capabilities
+
+As [a roll-up's maturity is the average of its capabilities'](../rules/maturity-averages-capabilities.md)
+says, several capabilities' maturity is the plain average of what each
+earns, rounded to a whole percentage. What makes dependable work count for
+more is what its level declares, 100% against a Prototype's 15%, not a
+weight. Each capability counts once, however many projects build it, and
+drafts are left out, since no work has started on them. As
+[a roll-up is worked out from its capabilities alone](../rules/roll-ups-come-from-capabilities.md)
+says, every maturity comes from the capabilities it counts, never from its
+parts' figures, so the same capabilities read the same wherever they're
+shown.
 
 ### A feature
 
-A feature's maturity is the weighted average of what its capabilities earn,
-rounded to a whole percentage. Each capability counts once, at its level,
-however many projects build it. Each score sits inside
-its level's band, so a feature never shows as more mature than it is. A
-feature with no capabilities but drafts has no maturity.
-
 Reservations has room booking at Beta, cancellations at Alpha, group bookings
-at Prototype, and the waitlist as a draft:
+at Prototype, and the waitlist as a draft. Their levels declare:
 
 ```text
-(60 × 4 + 35 × 3 + 15 × 2) ÷ (4 + 3 + 2) = 375 ÷ 9 ≈ 42%
+(60 + 35 + 15) ÷ 3 ≈ 37%
 ```
 
-That's what its levels declare. Book a room's calendar needing a mouse
-leaves one of Beta's outcomes unmet, so it earns 41%, Emerging. Without group bookings it would be 345 ÷ 7 ≈ 49%. Starting
-group bookings lowered it, but nothing got worse: something new started.
+Book a room's calendar needing a mouse and clashes logged as unknown leave
+two of Beta's outcomes unmet, so it earns 58.2%, and late cancellations
+refunded in full leave Cancel a booking not holding to its rules, so it
+earns 33.8%. Reservations earns (58.2 + 33.8 + 15) ÷ 3 ≈ 36%, Emerging.
+Without group bookings it would be 46%. Starting group bookings lowered it,
+but nothing got worse: something new started.
 
 ### An area
 
-An area's maturity is the weighted average of its features' maturities,
-worked out the same way:
-
-- **Each feature counts as a capability in its band would**, so an
-  Established feature counts for a lot and an Experimental one for little,
-  however many capabilities it has.
-- **Features with no maturity don't count.**
-- **An area with no feature that has a maturity has none.**
-- **Each feature's maturity is rounded first**, to a whole percentage, and
-  the area's average is rounded again.
-
-Shown on its own, Hotel Bookings puts Reservations (41%, Emerging), which
-weighs 3, and Front desk (83%, Established), which weighs 6, in Guest stays:
+An area's maturity is the average of the capabilities in its features,
+directly. Shown on its own, Hotel Bookings puts Reservations' three and
+Front desk's two, check-in at Beta earning 59.1% and check-out at GA
+earning 98.3%, in Guest stays:
 
 ```text
-(41 × 3 + 83 × 6) ÷ (3 + 6) = 621 ÷ 9 = 69%
+(58.2 + 33.8 + 15 + 59.1 + 98.3) ÷ 5 ≈ 53%
 ```
 
-That's Promising. Property has only Housekeeping, so it's 15%, Experimental.
+That's Promising. Reservations (35.6%, three capabilities) and Front desk
+(78.7%, two) give the same, each weighted by how many it counts. Property
+has only Housekeeping's two Prototypes, so it's 15%, Experimental.
 
-Front desk's 83% counts check-in at Beta and check-out at GA, which earns
-all but GA's recovery, left unmet by deployment's migrations going only
-forward. Shown with Hotel Billing, check-out is still GA: Hotel Billing
-contributes to it rather than declaring a level of its own, and its part's
-gaps count on check-out, in [exposure](exposure.md), and in maturity where
-they leave an outcome unmet.
+Check-out earns all but GA's recovery, left unmet by deployment's migrations
+going only forward. Shown with Hotel Billing, check-out is still GA: Hotel
+Billing contributes to it rather than declaring a level of its own, and its
+part's gaps count on check-out, in [exposure](exposure.md), and in maturity
+where they leave an outcome unmet.
 
 ### A project or a product
 
-A project's maturity is worked out the same way from its features, each
-rounded first. Hotel
-Bookings has Reservations (41%), Front desk (83%) and Housekeeping (15%):
+A project's maturity is the average of every started capability it shows,
+in a feature or not. Hotel Bookings has eight, setting nightly rates among
+them, which is in no feature yet:
 
 ```text
-(41 × 3 + 83 × 6 + 15 × 2) ÷ (3 + 6 + 2) = 651 ÷ 11 ≈ 59%
+(58.2 + 33.8 + 15 + 59.1 + 98.3 + 15 + 15 + 15) ÷ 8 ≈ 39%
 ```
 
-That's Promising. Several projects shown together, such as a
+That's Emerging. Several projects shown together, such as a
 [product's](product.md), have a maturity too, worked out from all their
-features the same way, as if they were one project. Showing only some
+capabilities the same way, as if they were one project. Showing only some
 projects works out each feature's and area's maturity from the capabilities
 those projects declare.
 
@@ -153,8 +159,7 @@ those projects declare.
 
 What a [persona](persona.md) uses has a maturity
 worked out as a feature's is, from the capabilities they use, each
-counted once, at its level. An
-[initiative's](initiative.md) is worked out the same
+counted once. An [initiative's](initiative.md) is worked out the same
 way, from the capabilities that list it.
 
 Showing one initiative narrows every capability showing to its own, the way

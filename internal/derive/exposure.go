@@ -202,7 +202,6 @@ func ExposureOf(p *combine.Product, capabilities []*combine.Capability) Exposure
 	return exposureOf(sharesOf(p, capabilities))
 }
 
-// docqet:implements rule:roll-ups-weigh-by-level
 func exposureOf(parts []capabilityShare) Exposure {
 	e := Exposure{Capabilities: len(parts)}
 	exposed, weights := 0.0, 0.0

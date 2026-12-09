@@ -9,13 +9,13 @@ description: >-
 confused-with:
   - concept: "concept:maturity"
     summary: >-
-      how far along the work is, for planning. Readiness is maturity less the exposure.
+      how far along the work is, for planning. Readiness is maturity less what's at stake.
   - concept: "concept:stability-level"
     summary: >-
       how much people can depend on one capability, declared.
   - concept: "concept:exposure"
     summary: >-
-      what the open gaps and rated decisions put at stake. Readiness takes it off maturity.
+      what the open gaps and rated decisions put at stake. Readiness takes it off what each capability earns.
 ---
 
 That judgement is each capability's [stability level](stability-level.md),
@@ -23,43 +23,77 @@ the expected outcomes its [gaps](gap.md) and
 [open decisions](open-decision.md) leave unmet, and the [risk](risk.md) of
 those that are rated. Nobody writes it down.
 
-Readiness is the [maturity](maturity.md) of some capabilities less what
-their [exposure](exposure.md) puts at stake: how far along the work is, less
-what the gaps and decisions still open on it could cost. As
+## What's missing from 100%
+
+Readiness starts from 100% and takes off what's missing, as
 [readiness is maturity less what's at stake](../rules/readiness-is-maturity-less-at-stake.md)
-says:
+says. What's missing is three things, each averaged across the started
+capabilities it counts, and they add up to it:
+
+| Part           | What it is                                                                            | What gives it back                                         |
+| -------------- | ------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
+| Levels to go   | 100 less what each capability's level declares: Prototype 85, Alpha 65, Beta 40, GA 0 | Promoting                                                  |
+| Outcomes unmet | What each level declares, less what the capability earns                              | Closing gaps and answering decisions                       |
+| At stake       | What each capability earns × its share at stake                                       | Closing gaps, answering rated decisions, rating them lower |
+
+So one capability's readiness is what it earns, less its share at stake:
 
 ```text
-at stake  = (exposure ÷ 100)²
-readiness = maturity × (1 − at stake)
+readiness = earned × (1 − share at stake)
 ```
 
-So each verdict takes off what it says: an `acceptable` exposure, fine to
-leave open, takes off at most 11%, a `tolerable` one from 11% to 44%, and an
-`unacceptable` one from 44% up to all of it:
+Several capabilities' is the average of theirs, worked out from the
+capabilities themselves, never from their parts' figures, as
+[a roll-up is worked out from its capabilities alone](../rules/roll-ups-come-from-capabilities.md)
+says. 100% is every started capability at GA, every outcome met and nothing
+open. [Maturity](maturity.md) is readiness before what's at stake: 100% less
+levels to go and outcomes unmet.
 
-| Exposure | 0  | 20 | 32  | 50  | 66  | 70  | 85  | 100  |
-| -------- | -- | -- | --- | --- | --- | --- | --- | ---- |
-| At stake | 0% | 4% | 10% | 25% | 44% | 49% | 72% | 100% |
+## Risk counts for more on more stable work
 
-A feature 60% mature with an exposure of 50, `tolerable`, has 25% at stake,
-and is 45% ready. Both are worked out from the same capabilities, each
-counted once, at its level, with the same weights and drafts left out, so
-readiness can be read from the two numbers shown beside it, and what's at
-stake from the exposure.
+What's at stake takes a share of what each capability earns, so the same
+gap can take up to 100 points off a GA capability and up to 15 off a
+Prototype. Each verdict takes off what it says: an `acceptable` exposure,
+fine to leave open, takes at most 11% of what's earned, a `tolerable` one
+from 11% to 44%, and an `unacceptable` one from 44% up to 99%. No single
+risk takes everything:
 
-For an area, a project or a product, that's the maturity of its
-capabilities themselves, each weighted by its level, not the area's or
-project's own [maturity](maturity.md), which weighs features by their
-bands. The two can differ.
+| Exposure | 0  | 20 | 32  | 50  | 66  | 70  | 85  | 100 |
+| -------- | -- | -- | --- | --- | --- | --- | --- | --- |
+| At stake | 0% | 4% | 10% | 25% | 44% | 49% | 72% | 99% |
+
+Exposure itself weighs each capability by what its level declares, as
+[risk weighs more on more stable work](../rules/risk-weighs-more-on-stable-work.md)
+says, while what's at stake in readiness comes off what each earns. So a
+roll-up's readiness is its maturity × (1 − its exposure's share) only when
+every outcome is met, and close to it otherwise. The three parts always add
+up.
+
+## Doing the work always raises it
+
+As [promoting raises maturity and readiness](../rules/promoting-raises-readiness.md)
+and [lowering risk raises readiness](../rules/lowering-risk-raises-readiness.md)
+say, with nothing else changed:
+
+- **Promoting** a started capability raises it, by less where what's open
+  on it leaves the new level's outcomes unmet, or takes a share of what it
+  earns.
+- **Closing a gap, answering a decision or rating one lower** raises it,
+  and lowers exposure where it's rated.
+
+Each raises it by some amount, however small, before rounding: no outcome
+takes all of what's earned, and no risk takes all of it, a risk of 100
+included. A new gap lowers it, and so can starting a draft, since a new
+Prototype counts from then on.
 
 Gaps and open decisions lower it two ways, each counted once:
 
-- **Through maturity**, by each expected outcome they leave unmet, rated or
-  not. A tradeoff never does: someone chose it.
-- **Through exposure**, by what the rated ones could do, from their impact,
-  likelihood and reach alone, the riskiest on each capability most. An
-  acceptable gap or decision barely lowers it, a tolerable one a little,
+- **Through outcomes unmet**, by each expected outcome they leave unmet,
+  rated or not, costing more the further along the capability is. A
+  tradeoff never does: someone chose it.
+- **Through what's at stake**, by what the rated ones could do, from their
+  impact, likelihood and reach alone, the riskiest on each capability most.
+  An acceptable gap or decision barely lowers it, a tolerable one a little,
   and an unacceptable one a lot.
 
 A gap lowers it because something falls short; a decision because its
@@ -96,7 +130,7 @@ mistaken for maturity.
 | Ready     | 75%  | What they need is mostly stable, and little is at stake in what's still open.             |
 
 The quarter comes from the percentage alone. An unacceptable gap or
-decision lowers it a lot, through exposure, but doesn't cap it.
+decision lowers it a lot, through what's at stake, but doesn't cap it.
 
 ## Its steps
 
@@ -105,9 +139,8 @@ its [steps](../capabilities/find-the-next-step.md). Each is one thing
 that could be done:
 
 - **Promoting** a started capability to its next level, which raises
-  maturity by the outcomes the new level expects that nothing leaves
-  unmet. Across several capabilities it weighs the promoted one more, so
-  what's open on it counts for more too.
+  what it earns by the outcomes the new level expects, less what's open on
+  it takes.
 - **Promoting several**: every capability in a feature or an area, where
   that's more than one, each to its own next level, the same way.
 - **Closing** a gap, which takes its risk out of the exposure of every
@@ -126,49 +159,54 @@ them done at once, and a part with one of a kind shows that one. A gap or
 decision on capabilities in more than one part stays a step of its own.
 
 Three features of ten capabilities each, all at Prototype with no gaps, are
-15% ready. Promoting any one capability adds about 1%:
+15% ready. Promoting any one capability adds about 0.7%:
 
 ```text
-(29 × 15 × 2 + 35 × 3) ÷ (29 × 2 + 3) = 975 ÷ 61 ≈ 16%
+(29 × 15 + 35) ÷ 30 = 470 ÷ 30 ≈ 15.7%
 ```
 
 So each feature shows one promotion, its ten to Alpha, which would make it
-24%, adding 9%, rather than ten that add about 1% each:
+21.7%, ten times what one adds, since promotions of different capabilities
+add up exactly:
 
 ```text
-(20 × 15 × 2 + 10 × 35 × 3) ÷ (20 × 2 + 10 × 3) = 1650 ÷ 70 ≈ 24%
+(20 × 15 + 10 × 35) ÷ 30 = 650 ÷ 30 ≈ 21.7%
 ```
 
-What a rolled-up step adds is worked out with all of it done at once, not
-added up, since steps overlap. Opening one looks into its part: its steps
-one level down, each still adding what it adds to what was being looked
-at, and so on down to the single steps.
+What a rolled-up step adds is worked out with all of it done at once, since
+gaps and decisions overlap: one can be on several capabilities, and several
+on one. Opening one looks into its part: its steps one level down, each
+still adding what it adds to what was being looked at, and so on down to
+the single steps.
 
-Only what would raise it is listed. A gap or decision that leaves no
-outcome unmet and puts nothing at stake isn't one, nor is a lesser one
-where the riskiest is already at the top of its band. One on several
-capabilities is one step, counting all of them.
+Every gap and decision on a started capability raises it by something,
+however little. Only one that counts on drafts alone, or a decision with no
+ratings that leaves no outcome unmet, raises nothing, so isn't a step. One
+on several capabilities is one step, counting all of them.
 
-There's no finish line. Software that keeps growing is never done, and an
-step says what could be done, not what has to be: whether it's
-worth doing, and when to stop, is for people to judge. Something with no
-steps shows none, without saying it's done. Drafts are listed as
-not started.
+Steps are one at a time, from where things stand. Everything between
+something and 100%, each capability's promotions all the way to GA and
+every gap and decision, with what each would give back, largest first, is
+[the way to full readiness](../capabilities/see-the-way-to-ready.md). Its
+first is what drags readiness down most.
+
+100% isn't a finish line. Software that keeps growing has newer parts
+settling in, and a step or the way to 100% says what could be done, not
+what has to be: whether it's worth doing, and when to stop, is for people
+to judge. Something with nothing left shows none, without saying it's done.
+Drafts are listed as not started.
 
 ## Reading it
 
 - **It's a recommendation, not a verdict.** A persona at 60% who can do
   without the one capability whose gaps put most at stake can start using
   the rest. That's for people to judge.
-- **Promoting never lowers a capability's own.** A gap's risk is the same
-  at every level, so promoting only adds what the new level earns, as
-  [promoting never lowers readiness](../rules/promoting-never-lowers-readiness.md)
-  says. Across several capabilities it can, for now: promoting one that's
-  less mature than the rest, or with a lot open on it, weighs it more. That's
-  [a known gap](../gaps/promoting-can-lower-a-roll-up.md).
-- **New work lowers it a little.** A new capability at Prototype weighs
-  least, so starting one lowers readiness slightly without taking it away:
-  five GA capabilities with no gaps and a new Prototype are 95%.
+- **Doing the work never reads as worse.** Promoting, closing a gap or
+  answering a decision always raises it, by a little or a lot.
+- **New work lowers it by its share.** A new capability at Prototype
+  counts from then on, with 85 levels to go, so starting one lowers
+  readiness without anything having got worse: five GA capabilities with no
+  gaps and a new Prototype are (5 × 100 + 15) ÷ 6 ≈ 86%.
 - **It's as good as what's written down.** A gap nobody wrote, or rated too
   low, leaves a capability counting in full. We live with that.
 
@@ -178,45 +216,47 @@ In Hotel Bookings, the front desk clerk uses room booking and check-in at
 Beta, cancellations at Alpha, check-out at GA, and group bookings at
 Prototype. Room status serves them, since they see which rooms are ready
 from it, but the housekeeper is who uses it, so it isn't counted. Their
-levels would make them 64% mature:
+levels declare (60 + 60 + 35 + 100 + 15) ÷ 5 = 54%, and they earn 52.9%:
+the calendar needing a mouse and clashes logged as unknown leave two of
+Beta's outcomes unmet on room booking, the clashes leave one on check-in,
+late cancellations refunded in full leave cancellations not holding to its
+rules, and deployment's migrations going only forward leave GA's recovery
+unmet on check-out.
+
+Each capability's share at stake is led by its riskiest gap, with the rest
+taking their shares of what's left of its band. The migrations, damaging
+but possible, 50, are on all five:
 
 ```text
-(60 × 4 + 60 × 4 + 35 × 3 + 100 × 6 + 15 × 2) ÷ 19 = 1215 ÷ 19 ≈ 64%
+                earned  at stake                                                         readiness
+room booking     58.2%    63%   calendar needs a mouse, 70; migrations, 50; clashes, 20     21.4%
+check-in         59.1%    27%   migrations, 50; clashes, 20                                 43.3%
+cancellations    33.8%    99%   late cancellations refunded in full, 100; migrations, 50     0.3%
+check-out        98.3%    25%   migrations, 50                                              73.8%
+group bookings   15.0%    27%   migrations, 50; clashes, 20                                 11.0%
+
+readiness   (21.4 + 43.3 + 0.3 + 73.8 + 11.0) ÷ 5 ≈ 30%
+            = 100 − 46.0 levels to go − 1.1 outcomes unmet − 22.9 at stake
+exposure    (60 × 63% + 60 × 27% + 35 × 99% + 100 × 25% + 15 × 27%) ÷ 270 ≈ 44% at stake, 66
 ```
 
-They earn 62.8%: deployment's migrations going only forward leave GA's
-recovery unmet on check-out, and the calendar needing a mouse leaves one of
-Beta's outcomes unmet on room booking.
-
-Each capability's exposure is led by its riskiest gap, with the rest filling
-its verdict's band. The migrations, damaging but possible, 50, are on all
-five, the same on each:
+That's Partial, with a tolerable exposure. Its steps one at a time, most
+first, are:
 
 ```text
-room booking    80   calendar needs a mouse, 70; migrations, 50; clashes logged as unknown, 20
-cancellations  100   late cancellations refunded in full, 100; migrations, 50
-check-in        51   migrations, 50; clashes logged as unknown, 20
-check-out       50   migrations
-group bookings  51   migrations, 50; clashes logged as unknown, 20
-
-at stake        (63% × 4 + 100% × 3 + 26% × 4 + 25% × 6 + 26% × 2) ÷ 19 ≈ 45%, an exposure of 67
-readiness       62.8% × (1 − 45%) ≈ 34%
-```
-
-That's Partial. Its steps one at a time, most first, are:
-
-```text
- +11%  close deployment's migrations-only-go-forward   exposure 67 → 53, on 5, recovery met
-  +7%  close late-cancellations-refunded-in-full       exposure 67 → 58
-  +7%  check-in reaching GA                            maturity 63% → 73%
-  +5%  close calendar-needs-a-mouse                    exposure 67 → 61
-  +4%  room booking reaching GA                        maturity 63% → 73%
+ +10.1%  close deployment's migrations-only-go-forward   exposure 66 → 50, on 5, recovery met
+  +5.5%  check-in reaching GA                            maturity 53% → 60%
+  +5.2%  close late-cancellations-refunded-in-full       exposure 66 → 58
+  +4.4%  close calendar-needs-a-mouse                    exposure 66 → 60
+  +2.9%  group bookings reaching Alpha                   maturity 53% → 57%
 ```
 
 Closing deployment's gap counts on all five capabilities, and gives back
-check-out's recovery. Promoting cancellations to Beta adds very little,
-since all of it is at stake while late cancellations are refunded in full,
-and Beta weighs it more.
+check-out's recovery. Promoting cancellations to Beta adds only 0.04%:
+almost all of it is at stake while late cancellations are refunded in full.
+Closed first, that gap would make the same promotion worth 3.8%. On the way
+to 100%, levels to go is the largest part, and group bookings reaching GA,
+12%, gives back the most of anything.
 
 ## How it's written
 

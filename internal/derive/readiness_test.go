@@ -149,7 +149,7 @@ func TestCapabilityExposure(t *testing.T) {
 	}
 }
 
-// docqet:verifies capability:view-readiness rule:roll-ups-weigh-by-level rule:readiness-is-maturity-less-at-stake
+// docqet:verifies capability:view-readiness rule:readiness-is-maturity-less-at-stake
 func TestRollUp(t *testing.T) {
 	// A Prototype with a gap at 70, which puts 49% at stake, and a GA with
 	// nothing open, weighing 2 and 6.
@@ -234,7 +234,7 @@ func TestEarnedMaturity(t *testing.T) {
 	}
 }
 
-// docqet:verifies capability:find-the-next-step rule:promoting-never-lowers-readiness
+// docqet:verifies capability:find-the-next-step
 func TestPromotingNeverLowersReadiness(t *testing.T) {
 	open := map[string]string{
 		"g.md":  gap("g", "capability:check-in", "damaging", "expected", "all", gaOutcome),

@@ -5,10 +5,9 @@ name: A whole's exposure is an average, not its worst
 kind: product
 on: [capability:roll-up-exposure]
 description: >-
-  Several capabilities' exposure is the average of their shares at stake, GA
-  counting most, with
-  its verdict from that average alone, not held at the verdict of the worst
-  capability or gap among them.
+  Several capabilities' exposure is the weighted average of their shares at
+  stake, with its verdict from that average alone, not held at the verdict
+  of the worst capability or gap among them.
 benefit: >-
   The score and the verdict always agree, so anyone reading an exposure can
   trust that the number and its verdict say the same thing. It says how much
@@ -22,7 +21,8 @@ drawback: >-
 ---
 
 A single capability's exposure is never in a better verdict than its worst
-gap or rated decision. Across several, it's their average, banded as risk is.
+gap or rated decision. Across several, it's their average, each weighed by
+what its level declares, banded as risk is.
 
 ## What we weighed
 

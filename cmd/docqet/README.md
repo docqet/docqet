@@ -342,8 +342,8 @@ areas and personas, with each project first when there are several; a
 project's areas; the features of an area, persona, problem, constraint or
 initiative; a feature's capabilities; and none for a capability. Each part
 is least ready first, and its figures are of the capabilities it shares
-with what `--for` names. An area of the whole product has its maturity
-weighted by its features' bands, as the Overview's area rows do.
+with what `--for` names, worked out from those capabilities alone, so a
+part reads the same here as it does on its own.
 
 `--initiative` and `--for` narrow it as the UI does:
 `--initiative any` and `--initiative none` show what's part of any

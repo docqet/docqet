@@ -12,7 +12,9 @@ used-by: [persona:product-owner, persona:product-engineer, persona:engineer, per
 included-in: [initiative:mvp]
 follows:
   - rule:drafts-claim-nothing
-  - rule:promoting-never-lowers-readiness
+  - rule:roll-ups-come-from-capabilities
+  - rule:promoting-raises-readiness
+  - rule:lowering-risk-raises-readiness
 uses: [concept:readiness, concept:maturity, concept:exposure, concept:risk]
 ---
 
@@ -22,10 +24,9 @@ one capability, a feature, an area, a project or the whole product, what
 serves a persona, or an initiative, and the steps count the same
 capabilities its readiness does.
 
-It replaces what was shown as what's left everywhere: a list of every open
-gap and decision says what's open, not what would help, and what's left
-read as a finish line. Every open gap and decision is still listed with
-what it's on.
+Steps are one at a time, from where things stand. Everything between
+something and 100% is [seeing the way to full readiness](see-the-way-to-ready.md).
+Every open gap and decision is still listed with what it's on.
 
 It's not a finish line or a to-do list. Software that keeps growing is never
 done, and readiness is a recommendation that people judge. Steps say
@@ -37,7 +38,8 @@ doing, and when to stop, is for people to decide.
 - Everyone sees, for each step, how much it would raise readiness,
   and whether it does that by lowering exposure or raising maturity.
 - Promoting a capability to its next level is a step, raising
-  maturity by what the outcomes its new level expects earn.
+  maturity by what the outcomes its new level expects earn, less what's
+  open on it takes. It always adds something.
 - Closing a gap or answering a decision raises maturity by the outcomes it
   leaves unmet, and lowers exposure by what a rated one puts at stake.
 - Promoting every capability in a feature or an area to its next level is
@@ -66,7 +68,8 @@ doing, and when to stop, is for people to decide.
 - A gap or decision on capabilities in more than one part stays a step of
   its own, so it isn't hidden in any one.
 - What a rolled-up step would add is worked out with all of it done at
-  once, not added up, since steps overlap.
+  once, not added up. Promotions of different capabilities add up exactly;
+  gaps and decisions overlap.
 - Opening a rolled-up step looks into its part, under the step: its steps
   of that kind one level down, each adding what it adds to what was being
   looked at, so they read the same as the step that was opened, and anyone
@@ -88,11 +91,11 @@ doing, and when to stop, is for people to decide.
 - Answering a rated open decision is a step too, lowering exposure the same
   way. It says what's at stake in the answer changing what people rely on,
   not something falling short, and what the answer becomes, such as a new
-  gap, would count on its own. A decision with no ratings raises nothing,
-  so it's never a step.
-- A gap or decision that would raise nothing isn't listed: one scored 0
-  everywhere, or a lesser one where the riskiest is already at the top of
-  its band.
+  gap, would count on its own. A decision with no ratings is a step only
+  where it leaves an outcome unmet.
+- Every gap and decision on a started capability raises something, however
+  little. Only one that counts on drafts alone, or a decision with no
+  ratings that leaves no outcome unmet, isn't listed.
 - One gap or decision on several capabilities, such as one on a mechanism
   they're built on, or a decision on a feature or area, is one step,
   counting all of them.

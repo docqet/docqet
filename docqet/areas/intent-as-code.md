@@ -229,8 +229,8 @@ flowchart TB
   level -. "of capabilities" .-> maturity
   gap & decision -. "outcomes left unmet" .-> maturity
   risk -. "led by the riskiest on each capability" .-> exposure
-  level -. "weight" .-> exposure
-  maturity -. "less exposure" .-> readiness
+  level -. "weighs, by what it declares" .-> exposure
+  maturity -. "less what's at stake" .-> readiness
   exposure -.-> readiness
   project -. "its docs" .-> finding
 

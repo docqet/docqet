@@ -86,13 +86,16 @@ on the one before it.
    decision leaves unmet earns nothing. Each falls in a
    [band](../concepts/band.md). Risk never changes it.
 4. **[Readiness](../capabilities/view-readiness.md)**: how ready people can rely on
-   each part being, as a recommendation: maturity less exposure.
+   each part being, as a recommendation: 100% less what's missing, the
+   levels still to go, the outcomes left unmet and what's at stake.
 5. **[Steps](../capabilities/find-the-next-step.md)**: what would raise readiness most, and
    by how much: a gap to close, a decision to answer, or a capability to
    promote.
+6. **[The way to full readiness](../capabilities/see-the-way-to-ready.md)**:
+   everything between each part and 100%, and what each would give back.
 
-Levels feed both chains: they set what's expected, and weigh maturity and
-exposure. They never change a risk. None of what's
+Levels feed both chains: they set what's expected, declare maturity, and
+weigh what's at stake in exposure. They never change a risk. None of what's
 worked out is written down or in [state](../concepts/state.md), since each
 needs every project that contributes to a capability.
 

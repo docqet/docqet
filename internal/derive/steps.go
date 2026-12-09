@@ -76,7 +76,7 @@ type figures struct {
 
 // figuresOf returns the figures of some started capabilities' parts, or
 // false with none started. Each counts with its level's weight.
-// docqet:implements rule:readiness-is-maturity-less-at-stake rule:roll-ups-weigh-by-level
+// docqet:implements rule:readiness-is-maturity-less-at-stake
 func figuresOf(parts []capabilityShare) (figures, bool) {
 	score, declared, exposed, weights := 0.0, 0.0, 0.0, 0.0
 	for _, c := range parts {

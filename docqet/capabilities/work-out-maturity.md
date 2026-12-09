@@ -13,13 +13,16 @@ included-in: [initiative:mvp]
 follows:
   - rule:drafts-claim-nothing
   - rule:maturity-is-earned
-  - rule:roll-ups-weigh-by-level
+  - rule:maturity-averages-capabilities
+  - rule:roll-ups-come-from-capabilities
+  - rule:promoting-raises-readiness
 uses: [concept:maturity, concept:band, concept:stability-level]
 ---
 
-Maturity is half of [readiness](view-readiness.md), which takes
-[exposure](roll-up-exposure.md) off it. Each expected outcome a gap or open
-decision leaves unmet costs it; a tradeoff never does.
+Maturity is [readiness](view-readiness.md) before what's at stake: 100% less
+the levels still to go and the outcomes left unmet. Each expected outcome a
+gap or open decision leaves unmet costs it, more the further along the
+capability is; a tradeoff never does.
 
 ## Includes
 
