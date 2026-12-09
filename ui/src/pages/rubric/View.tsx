@@ -2,6 +2,8 @@
 import Box from "@mui/material/Box";
 import type { Theme } from "@mui/material/styles";
 import type { SystemStyleObject } from "@mui/system";
+import { KindIcon } from "../../components/indexParts";
+import { Term } from "../../components/term/Term";
 import { plural } from "../../components/names";
 import { Empty, PageHeader, View } from "../../components/shell/layout";
 import { GuidelineNote } from "../../components/rubric/RubricParts";
@@ -132,9 +134,11 @@ function LevelBand({ state, level }: { state: DocqetState; level: Level }) {
 const QUALITY_COLUMN = 210;
 
 /*
- * The grid: a header row of levels, each showing what it expects; then a
- * row per quality, its name opening its peek, and a cell per level, each
- * outcome there opening its own. On a phone each quality stacks its
+ * The grid: a header row of levels, each headed as a quality's peek heads
+ * its levels (the name, its mark, and how many outcomes it adds), and
+ * showing what it expects; then a row per quality, marked as one, its name
+ * opening its peek, and a cell per level, each outcome there marked as one
+ * and opening its own. On a phone each quality stacks its
  * levels, each cell naming its own.
  */
 function Grid({
@@ -151,6 +155,7 @@ function Grid({
   peeked: Set<string>;
 }) {
   const included = (l: Level) => upTo !== null && STABILITY_LEVEL_IDS.indexOf(l) <= STABILITY_LEVEL_IDS.indexOf(upTo);
+  const adds = (l: Level) => qualities.reduce((n, q) => n + (q.levels.find((e) => e.level === l)?.outcomes.length ?? 0), 0);
   return (
     <Box
       role="table"
@@ -166,8 +171,8 @@ function Grid({
       }}
     >
       <Box role="row" sx={{ display: { xs: "none", md: "contents" } }}>
-        <Box role="columnheader" sx={[headSx, { px: 1.75, py: 1, borderRight: 1, borderColor: "divider" }]}>
-          Quality
+        <Box role="columnheader" sx={[headSx, levelHeadSx, { px: 1.75, py: 1.25, borderRight: 1, borderColor: "divider" }]}>
+          <Term id="quality">Quality</Term>
         </Box>
         {STABILITY_LEVEL_IDS.map((l) => (
           <Box role="columnheader" key={l} sx={[headSx, included(l) && includedSx]}>
@@ -177,9 +182,15 @@ function Grid({
               href={withParam("level", level === l ? null : l)}
               aria-label={`What ${STABILITY[l].name} expects`}
               aria-current={level === l ? "true" : undefined}
-              sx={[blockLinkSx, { display: "flex", alignItems: "center", width: "100%", height: "100%", px: 1.5, py: 1 }]}
+              sx={[blockLinkSx, levelHeadSx, { width: "100%", height: "100%", px: 1.5, py: 1.25 }]}
             >
-              <StabilityMark level={l} statement={false} focusable={false} />
+              <span>{STABILITY[l].name}</span>
+              <Box component="span" sx={{ display: "inline-flex", alignSelf: "center" }}>
+                <StabilityMark level={l} size="short" statement={false} focusable={false} />
+              </Box>
+              <Box component="span" sx={countSx}>
+                {adds(l)}
+              </Box>
             </Box>
           </Box>
         ))}
@@ -191,10 +202,16 @@ function Grid({
               component="a"
               href={docHref("quality", q.id)}
               aria-current={peeked.has(`quality:${q.id}`) ? "true" : undefined}
-              sx={[blockLinkSx, { display: "block", height: "100%", px: 1.75, py: 1.5 }]}
+              sx={[
+                blockLinkSx,
+                { display: "grid", gridTemplateColumns: "16px minmax(0, 1fr)", columnGap: 1, alignContent: "start", height: "100%", px: 1.75, py: 1.5 },
+              ]}
             >
+              <Box component="span" sx={{ display: "inline-flex", alignSelf: "center" }}>
+                <KindIcon kind="quality" />
+              </Box>
               <Box sx={{ fontSize: 14, fontWeight: 650 }}>{q.name}</Box>
-              <Box sx={{ mt: 0.25, fontSize: 12, lineHeight: 1.45, color: "text.secondary" }}>{q.question}</Box>
+              <Box sx={{ gridColumn: 2, mt: 0.25, fontSize: 12, lineHeight: 1.45, color: "text.secondary" }}>{q.question}</Box>
             </Box>
           </Box>
           {STABILITY_LEVEL_IDS.map((l) => (
@@ -207,9 +224,10 @@ function Grid({
 }
 
 /*
- * One quality at one level: the outcomes it first expects there, each
- * opening its peek, with where the capability chosen stands on it, if one
- * is; or, where it expects nothing new, how much it asks, quietly.
+ * One quality at one level: the outcomes it first expects there, each a
+ * row of its own, its name opening its peek, which says what it expects,
+ * marked as an outcome, or by where the
+ * capability chosen stands on it, if one is; or, where it expects nothing new, how much it asks, quietly.
  */
 function Cell({
   quality,
@@ -232,7 +250,7 @@ function Cell({
         <StabilityMark level={level} size="short" statement={false} focusable={false} />
       </Box>
       {outcomes.length ? (
-        <Box component="ul" sx={{ display: "grid", gap: "2px" }}>
+        <Box component="ul" sx={{ display: "grid", gap: "6px" }}>
           {outcomes.map((o) => {
             const s = capability ? standingIn(capability, o.id) : null;
             const id = outcomeDocId(o.id);
@@ -246,8 +264,8 @@ function Cell({
                     blockLinkSx,
                     {
                       display: "grid",
-                      gridTemplateColumns: s ? "16px minmax(0, 1fr)" : "minmax(0, 1fr)",
-                      gap: 0.75,
+                      gridTemplateColumns: "16px minmax(0, 1fr)",
+                      gap: 1,
                       px: 0.75,
                       py: 0.5,
                       borderRadius: "6px",
@@ -257,7 +275,10 @@ function Cell({
                     },
                   ]}
                 >
-                  {s ? <StandingMark standing={s} label={OUTCOME_STANDING_WORDS[s]} /> : null}
+                  {/* On the first line's middle, as it would sit beside one line of text. */}
+                  <Box component="span" sx={{ display: "inline-flex", height: "1.45em", alignItems: "center" }}>
+                    {s ? <StandingMark standing={s} label={OUTCOME_STANDING_WORDS[s]} /> : <KindIcon kind="outcome" />}
+                  </Box>
                   <span>
                     {o.text}
                     {o.until ? (
@@ -291,6 +312,19 @@ const headSx: SystemStyleObject<Theme> = {
   borderBottom: 1,
   borderColor: "divider",
 };
+
+/* A level's head, as a quality's peek heads it: its name, bold, then its mark, then how many outcomes it adds, quietly. The qualities' head is in the same type. */
+const levelHeadSx: SystemStyleObject<Theme> = {
+  display: "flex",
+  alignItems: "baseline",
+  gap: 1,
+  fontSize: 14.5,
+  fontWeight: 700,
+  lineHeight: 1.35,
+  color: "text.primary",
+};
+
+const countSx: SystemStyleObject<Theme> = { fontSize: 12.5, fontWeight: 500, color: "text.disabled", fontVariantNumeric: "tabular-nums" };
 
 const cellSx: SystemStyleObject<Theme> = { borderBottom: 1, borderColor: "divider" };
 

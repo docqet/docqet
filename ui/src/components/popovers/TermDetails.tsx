@@ -23,6 +23,8 @@ const KIND_OF_TERM: Partial<Record<TermId, DocKind>> = {
   gap: "gap",
   tradeoff: "tradeoff",
   "open-decision": "decision",
+  quality: "quality",
+  outcome: "outcome",
 };
 
 const ICON_SIZE = 18;
