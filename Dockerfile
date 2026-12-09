@@ -36,7 +36,7 @@ RUN --mount=type=cache,id=gomod,target=/go/pkg/mod \
     --mount=type=cache,id=gobuild,target=/root/.cache/go-build \
     go install -trimpath -ldflags "-s -w -X main.version=${VERSION}" ./cmd/docqet
 
-FROM alpine:3.24 AS runner
+FROM alpine:3.25 AS runner
 
 RUN apk add --no-cache ca-certificates \
  && adduser -S -D -H -u 10001 appuser
