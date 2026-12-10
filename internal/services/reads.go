@@ -159,7 +159,8 @@ func (s *ReadService) View(ctx context.Context, product string, scope Scope) (*V
 }
 
 // ProjectMaturity returns one project's maturity, as if it were shown on its
-// own: from what it declares, and the capabilities it contributes to.
+// own: a plain average over the capabilities it declares and those it
+// contributes to, each once.
 func (v *View) ProjectMaturity(project string) *derive.Maturity {
 	if len(v.States) == 1 && v.States[0].Project.ID == project {
 		return derive.ProductMaturity(v.Product)

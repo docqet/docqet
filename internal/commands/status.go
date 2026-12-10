@@ -32,8 +32,9 @@ func StatusCommand() *cli.Command {
 		Category:     reading,
 		ArgValidator: maxArgs(0),
 		Usage:        "Maturity, readiness and its steps, at a glance (Prototype)",
-		Description: `Prototype. Shows readiness, maturity and exposure, then the same for each part one
-level below: areas and personas, an area's or a persona's features, or a
+		Description: `Prototype. Shows readiness, with its three parts in points (levels to go,
+outcomes unmet and what's at stake) and what drags it most, maturity and
+exposure, then the same for each part one level below: areas and personas, an area's or a persona's features, or a
 feature's capabilities. Then the steps that would raise readiness most, and
 the riskiest gaps and open decisions. --for narrows it to what a reference
 names, as the UI's pages do, such as --for feature:room-search, and several
@@ -82,17 +83,34 @@ type statusView struct {
 }
 
 // figuresView is readiness, maturity and exposure, as the server works them
-// out. Each is nil with nothing started.
+// out. Each is nil with nothing started. LevelsToGo, OutcomesUnmet and
+// AtStake are what's missing from 100% readiness, in points, unrounded, and
+// Drag what drags it down most, nil with nothing missing.
 type figuresView struct {
-	Readiness *int     `json:"readiness"`
-	Band      string   `json:"band,omitempty"`
-	Maturity  *int     `json:"maturity"`
-	Level     string   `json:"maturityBand,omitempty"`
-	AtStake   *float64 `json:"atStake"`
-	Exposure  *int     `json:"exposure"`
-	Verdict   string   `json:"exposureVerdict,omitempty"`
+	Readiness     *int      `json:"readiness"`
+	Band          string    `json:"band,omitempty"`
+	LevelsToGo    *float64  `json:"levelsToGo"`
+	OutcomesUnmet *float64  `json:"outcomesUnmet"`
+	AtStake       *float64  `json:"atStake"`
+	Drag          *dragView `json:"drag"`
+	Maturity      *int      `json:"maturity"`
+	Level         string    `json:"maturityBand,omitempty"`
+	Exposure      *int      `json:"exposure"`
+	Verdict       string    `json:"exposureVerdict,omitempty"`
 	// Capabilities is how many it counts, drafts among them.
 	Capabilities int `json:"capabilities"`
+}
+
+// dragView is what drags a readiness down most: the largest of its three
+// parts (levels-to-go, outcomes-unmet or at-stake), its size in points, and
+// within it the capability, gap or decision that would give back most on its
+// own, by reference, with the readiness it would give back. Ref is empty
+// when nothing in the part would give anything back.
+type dragView struct {
+	Part      string  `json:"part"`
+	Points    float64 `json:"points"`
+	Ref       string  `json:"ref,omitempty"`
+	GivesBack float64 `json:"givesBack"`
 }
 
 // breakdown is the same figures for each part of one kind, least ready first.
@@ -134,7 +152,7 @@ type findingCounts struct {
 // with ref "", the way the server's status read does.
 func statusOf(v *services.View, ref string) (statusView, error) {
 	p := v.Product
-	capabilities, maturity := p.Capabilities, derive.ProductMaturity(p)
+	capabilities := p.Capabilities
 	if ref != "" {
 		within, err := v.Within(ref)
 		if err != nil {
@@ -143,12 +161,12 @@ func statusOf(v *services.View, ref string) (statusView, error) {
 			}
 			return statusView{}, err
 		}
-		capabilities, maturity = within, derive.CapabilitiesMaturity(p, within)
+		capabilities = within
 	}
 	readiness := derive.ReadinessOf(p, capabilities, derive.ByStep)
 	s := statusView{
 		For:         ref,
-		figuresView: figuresOf(readiness, maturity, len(capabilities)),
+		figuresView: figuresOf(p, capabilities, readiness),
 		Levels:      map[string]int{combine.Draft: 0},
 		Breakdowns:  []breakdown{},
 		Steps:       []stepView{},
@@ -192,12 +210,21 @@ func statusOf(v *services.View, ref string) (statusView, error) {
 	return s, nil
 }
 
-func figuresOf(r derive.Readiness, m *derive.Maturity, capabilities int) figuresView {
-	f := figuresView{Readiness: r.Percent, AtStake: r.AtStake, Capabilities: capabilities}
+// figuresOf is the figures of some capabilities, whose readiness is r: each
+// a plain average over them, as everywhere else.
+func figuresOf(p *combine.Product, capabilities []*combine.Capability, r derive.Readiness) figuresView {
+	f := figuresView{
+		Readiness:     r.Percent,
+		LevelsToGo:    r.LevelsToGo,
+		OutcomesUnmet: r.OutcomesUnmet,
+		AtStake:       r.AtStake,
+		Drag:          dragViewOf(r.Drag),
+		Capabilities:  len(capabilities),
+	}
 	if b := r.Band(); b != nil {
 		f.Band = b.Name
 	}
-	if m != nil {
+	if m := derive.CapabilitiesMaturity(p, capabilities); m != nil {
 		f.Maturity, f.Level = &m.Percent, m.Band.Name
 	}
 	if r.Exposure.Score != nil {
@@ -208,6 +235,22 @@ func figuresOf(r derive.Readiness, m *derive.Maturity, capabilities int) figures
 		}
 	}
 	return f
+}
+
+func dragViewOf(d *derive.Drag) *dragView {
+	if d == nil {
+		return nil
+	}
+	v := &dragView{Part: string(d.Part), Points: d.Points, GivesBack: d.GivesBack}
+	switch {
+	case d.Capability != nil:
+		v.Ref = state.DocRef(state.TypeCapability, d.Capability.ID)
+	case d.Gap != nil:
+		v.Ref = derive.GapRef(d.Gap)
+	case d.Decision != nil:
+		v.Ref = state.DocRef(state.TypeDecision, d.Decision.ID)
+	}
+	return v
 }
 
 func verdictCounts(counts map[derive.Verdict]int) map[string]int {
@@ -256,31 +299,28 @@ func partsBelow(v *services.View, ref string) []string {
 // and the part share. Parts sharing none are left out.
 func breakdownOf(v *services.View, ref, by string) (breakdown, error) {
 	p := v.Product
-	type part struct {
-		ref, name string
-		area      *combine.Area
-	}
+	type part struct{ ref, name string }
 	var parts []part
 	switch by {
 	case "project":
 		for _, pr := range v.Projects {
-			parts = append(parts, part{"project:" + pr.ID, pr.Name, nil})
+			parts = append(parts, part{"project:" + pr.ID, pr.Name})
 		}
 	case "area":
 		for _, a := range p.Areas {
-			parts = append(parts, part{state.DocRef(state.TypeArea, a.ID), a.Name, a})
+			parts = append(parts, part{state.DocRef(state.TypeArea, a.ID), a.Name})
 		}
 	case state.TypePersona:
 		for _, x := range p.Personas {
-			parts = append(parts, part{state.DocRef(state.TypePersona, x.ID), x.Name, nil})
+			parts = append(parts, part{state.DocRef(state.TypePersona, x.ID), x.Name})
 		}
 	case state.TypeFeature:
 		for _, f := range p.Features {
-			parts = append(parts, part{state.DocRef(state.TypeFeature, f.ID), f.Name, nil})
+			parts = append(parts, part{state.DocRef(state.TypeFeature, f.ID), f.Name})
 		}
 	case state.TypeCapability:
 		for _, c := range p.Capabilities {
-			parts = append(parts, part{state.DocRef(state.TypeCapability, c.ID), c.Name, nil})
+			parts = append(parts, part{state.DocRef(state.TypeCapability, c.ID), c.Name})
 		}
 	}
 	b := breakdown{By: by, Rows: []breakdownRow{}}
@@ -296,14 +336,7 @@ func breakdownOf(v *services.View, ref, by string) (breakdown, error) {
 		if len(caps) == 0 {
 			continue
 		}
-		// An area of the whole product is band-weighted over its features, as
-		// the Overview's area rows are; anything narrower is weighted by
-		// capability, as the server's status read is.
-		maturity := derive.CapabilitiesMaturity(p, caps)
-		if x.area != nil && ref == "" {
-			maturity = derive.AreaMaturity(p, x.area)
-		}
-		b.Rows = append(b.Rows, breakdownRow{Ref: x.ref, Name: x.name, figuresView: figuresOf(derive.ReadinessOf(p, caps, derive.ByStep), maturity, len(caps))})
+		b.Rows = append(b.Rows, breakdownRow{Ref: x.ref, Name: x.name, figuresView: figuresOf(p, caps, derive.ReadinessOf(p, caps, derive.ByStep))})
 	}
 	// Least ready first, and those with nothing started last.
 	slices.SortStableFunc(b.Rows, func(a, c breakdownRow) int {
@@ -391,7 +424,10 @@ func (s statusView) print(out io.Writer, own func(io.Writer) io.Writer) error {
 		_, _ = fmt.Fprintln(text)
 	}
 	tw, w := table()
-	_, _ = fmt.Fprintf(w, "Readiness\t%s\n", s.readinessText())
+	_, _ = fmt.Fprintf(w, "Readiness\t%s\n", s.missingText())
+	if s.Drag != nil {
+		_, _ = fmt.Fprintf(w, "Drags most\t%s\n", s.Drag.text())
+	}
 	_, _ = fmt.Fprintf(w, "Maturity\t%s\n", s.maturityText())
 	_, _ = fmt.Fprintf(w, "Exposure\t%s\n", s.exposureText())
 	_, _ = fmt.Fprintf(w, "Capabilities\t%s\n", s.levelsText())
@@ -451,15 +487,49 @@ func (s statusView) print(out io.Writer, own func(io.Writer) io.Writer) error {
 	return tw.Flush()
 }
 
+// readinessText is the readiness, with what's at stake, in points, as a
+// breakdown's row shows it.
 func (f figuresView) readinessText() string {
 	if f.Readiness == nil {
 		return "nothing started"
 	}
 	text := fmt.Sprintf("%d%% %s", *f.Readiness, f.Band)
 	if f.AtStake != nil {
-		text += fmt.Sprintf(", %.0f%% at stake", *f.AtStake)
+		text += fmt.Sprintf(", %.0f at stake", *f.AtStake)
 	}
 	return text
+}
+
+// missingText is the readiness, with its three parts, in points.
+func (f figuresView) missingText() string {
+	if f.Readiness == nil || f.LevelsToGo == nil || f.OutcomesUnmet == nil || f.AtStake == nil {
+		return f.readinessText()
+	}
+	return fmt.Sprintf("%d%% %s: %.0f levels to go, %.0f unmet, %.0f at stake", *f.Readiness, f.Band, *f.LevelsToGo, *f.OutcomesUnmet, *f.AtStake)
+}
+
+// text is the part that drags a readiness most, and what in it would give
+// back most: a capability promoted to GA, a gap closed or a decision
+// answered.
+func (d dragView) text() string {
+	part, does := "levels to go", d.Ref+" to GA"
+	switch derive.DragPart(d.Part) {
+	case derive.DragOutcomesUnmet:
+		part = "unmet"
+	case derive.DragAtStake:
+		part = "at stake"
+	}
+	if derive.DragPart(d.Part) != derive.DragLevelsToGo {
+		does = "closing " + d.Ref
+		if strings.HasPrefix(d.Ref, state.TypeDecision+":") {
+			does = "answering " + d.Ref
+		}
+	}
+	text := fmt.Sprintf("%.0f %s", d.Points, part)
+	if d.Ref == "" {
+		return text
+	}
+	return fmt.Sprintf("%s: %s gives back %.1f", text, does, d.GivesBack)
 }
 
 func (f figuresView) maturityText() string {

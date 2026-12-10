@@ -1,32 +1,34 @@
 package derive
 
 import (
-	"slices"
-
 	"math"
+	"slices"
 
 	"github.com/docqet/docqet/internal/combine"
 	"github.com/docqet/docqet/internal/state"
 )
 
-// LevelScore is what a capability at a level adds to a maturity: its score,
-// and how much weight that score carries in the average.
-type LevelScore struct {
-	Score  int
-	Weight int
-}
+// Declared is the maturity each level declares: what a capability at it
+// earns with every outcome it expects met. Each sits inside its level's
+// band, so something whose capabilities are all at one level, meeting what
+// it expects, lands in that level's band. Drafts declare nothing: they
+// don't count.
+// docqet:implements rule:maturity-is-earned
+var Declared = map[string]float64{"prototype": 15, "alpha": 35, "beta": 60, "ga": 100}
 
-// MaturityLevels is each level's score and weight. Higher levels weigh more,
-// one GA as much as 1.5 Betas, 2 Alphas or 3 Prototypes, in maturity and in
-// exposure alike, and each score sits inside its level's band, so
-// something whose capabilities are all at one level, meeting what it
-// expects, lands in that level's band. Drafts have neither: they don't
-// count.
-var MaturityLevels = map[string]LevelScore{
-	"prototype": {Score: 15, Weight: 2},
-	"alpha":     {Score: 35, Weight: 3},
-	"beta":      {Score: 60, Weight: 4},
-	"ga":        {Score: 100, Weight: 6},
+// rise is how much a level declares beyond the level below it: Prototype's
+// 15, Alpha's 20, Beta's 25 and GA's 40.
+func rise(level string) float64 {
+	below := 0.0
+	for _, l := range state.Levels {
+		if l == level {
+			return Declared[l] - below
+		}
+		if d, ok := Declared[l]; ok {
+			below = d
+		}
+	}
+	return 0
 }
 
 // Band is a quarter of the maturity scale, named for the level it's closest
@@ -112,137 +114,103 @@ func shortfallsOf(p *combine.Product, c *combine.Capability) []shortfall {
 	return out
 }
 
-// expectedAt returns, for each level, how many outcomes the rubric first
-// expects at it that a capability at level still does.
-func expectedAt(r *state.Rubric, level string) map[string]int {
+// firstExpected returns, for each level, how many outcomes the rubric first
+// expects at it, whether or not a later level still does: an outcome's
+// share is fixed by its level alone.
+// docqet:implements rule:maturity-is-earned
+func firstExpected(r *state.Rubric) map[string]int {
 	counts := map[string]int{}
 	if r == nil {
 		return counts
 	}
 	for qi := range r.Qualities {
 		for _, o := range OutcomesOf(&r.Qualities[qi]) {
-			if AppliesAt(o, level) {
-				counts[o.Level]++
-			}
+			counts[o.Level]++
 		}
 	}
 	return counts
 }
 
-// earnedScore is what a capability at level earns of its level's score,
-// with some outcomes short: each level up to its own adds its rise in
-// MaturityLevels, Prototype's 15, Alpha's 20, Beta's 25 and GA's 40, in the
-// share of the outcomes it first expects, and the capability's level still
-// does, that nothing open leaves short. With every outcome met, it's the
-// level's score. A draft earns nothing.
-// docqet:implements rule:maturity-is-earned
-func earnedScore(level string, expected map[string]int, short []shortfall) float64 {
-	score, below := 0.0, 0.0
-	for _, l := range state.Levels {
-		if combine.Rank(l) > combine.Rank(level) {
-			break
-		}
-		top := float64(MaturityLevels[l].Score)
-		rise := top - below
-		below = top
-		n := expected[l]
-		if n == 0 {
-			score += rise
+// earned is what a capability at level earns of what its level declares,
+// with some outcomes short: each unmet outcome takes its share of what's
+// left, Π(1 − share). An outcome's share is its level's rise, split across
+// the outcomes the rubric first expects at that level, of what that level
+// declares: a fixed share, so the same shortfall costs more points on a
+// higher level, and promoting still always earns more.
+// With every outcome met, it's what the level declares. A draft earns
+// nothing.
+// docqet:implements rule:maturity-is-earned rule:promoting-raises-readiness
+func earned(level string, first map[string]int, short []shortfall) float64 {
+	declared, ok := Declared[level]
+	if !ok {
+		return 0
+	}
+	score := declared
+	for _, s := range short {
+		if !s.open() {
 			continue
 		}
-		unmet := 0
-		for _, s := range short {
-			if s.outcome.Level == l && s.open() {
-				unmet++
-			}
+		n := first[s.outcome.Level]
+		if n == 0 {
+			continue
 		}
-		score += rise * float64(n-unmet) / float64(n)
+		score *= 1 - rise(s.outcome.Level)/float64(n)/Declared[s.outcome.Level]
 	}
 	return score
 }
 
-// EarnedScore returns what a capability earns of its level's score, 0 to
-// 100, as earnedScore says, or 0 for a draft.
+// EarnedScore returns what a capability earns of what its level declares,
+// 0 to 100, as earned says, or 0 for a draft.
 // docqet:implements capability:work-out-maturity
 func EarnedScore(p *combine.Product, c *combine.Capability) float64 {
 	if !started(c.Stability) {
 		return 0
 	}
-	return earnedScore(c.Stability, expectedAt(p.Rubric, c.Stability), shortfallsOf(p, c))
-}
-
-// bandWeighted returns the maturity of some maturities, as of an area or a
-// product from its features: their weighted average, each
-// weighted as a capability in its band would be, however many capabilities
-// it has, rounded. Each comes in already rounded. Those with none are left
-// out, and it's nil when none has one.
-func bandWeighted(maturities []*Maturity) *Maturity {
-	total, declared, weights := 0, 0, 0
-	for _, m := range maturities {
-		if m == nil {
-			continue
-		}
-		w := MaturityLevels[m.Band.Level].Weight
-		total += m.Percent * w
-		declared += m.Declared * w
-		weights += w
-	}
-	if weights == 0 {
-		return nil
-	}
-	return maturity(float64(total)/float64(weights), float64(declared)/float64(weights))
+	return earned(c.Stability, firstExpected(p.Rubric), shortfallsOf(p, c))
 }
 
 // CapabilitiesMaturity returns the maturity of some capabilities, as of a
-// feature, a persona or an initiative: the weighted average of what each
-// earns of its level's score, weighted by its level, in MaturityLevels.
-// Drafts are left out, and it's nil when nothing is started.
-// docqet:implements capability:work-out-maturity
+// feature, an area, a project, a persona or an initiative: the plain average
+// of what each earns, each counting once, whatever its level. Drafts are left
+// out, and it's nil when nothing is started. It's worked out from the
+// capabilities alone, never from the figures of what they're in, and rounded
+// last.
+// docqet:implements capability:work-out-maturity rule:maturity-averages-capabilities rule:roll-ups-come-from-capabilities
 func CapabilitiesMaturity(p *combine.Product, capabilities []*combine.Capability) *Maturity {
-	total, declared, weights := 0.0, 0.0, 0.0
+	first := firstExpected(p.Rubric)
+	total, declared, n := 0.0, 0.0, 0
 	for _, c := range capabilities {
-		s, ok := MaturityLevels[c.Stability]
+		d, ok := Declared[c.Stability]
 		if !ok {
 			continue
 		}
-		w := float64(s.Weight)
-		total += EarnedScore(p, c) * w
-		declared += float64(s.Score) * w
-		weights += w
+		total += earned(c.Stability, first, shortfallsOf(p, c))
+		declared += d
+		n++
 	}
-	if weights == 0 {
+	if n == 0 {
 		return nil
 	}
-	return maturity(total/weights, declared/weights)
+	return maturity(total/float64(n), declared/float64(n))
 }
 
-// FeatureMaturity returns a feature's maturity: each capability counts once,
-// at what it earns of its level.
+// FeatureMaturity returns a feature's maturity, from its capabilities.
 func FeatureMaturity(p *combine.Product, f *combine.Feature) *Maturity {
 	return CapabilitiesMaturity(p, CapabilitiesByID(p, f.Capabilities))
 }
 
-// AreaMaturity returns an area's maturity: band-weighted over its features.
+// AreaMaturity returns an area's maturity, from its capabilities, each once,
+// so it reads the same wherever it shows.
 func AreaMaturity(p *combine.Product, a *combine.Area) *Maturity {
-	var features []*Maturity
-	for _, id := range a.Features {
-		if f := p.Feature(id); f != nil {
-			features = append(features, FeatureMaturity(p, f))
-		}
-	}
-	return bandWeighted(features)
+	return CapabilitiesMaturity(p, AreaCapabilities(p, a))
 }
 
 // ProductMaturity returns the maturity of everything showing, one project or
-// several: band-weighted over its features, so a capability written in
-// several projects counts once. A project's own maturity is this, of the product
-// combined from that project alone.
+// several: from every capability, in a feature or not, so a capability
+// written in several projects counts once. A project's own maturity is this,
+// of the product combined from that project alone.
 func ProductMaturity(p *combine.Product) *Maturity {
-	features := make([]*Maturity, len(p.Features))
-	for i, f := range p.Features {
-		features[i] = FeatureMaturity(p, f)
-	}
-	return bandWeighted(features)
+	return CapabilitiesMaturity(p, p.Capabilities)
 }
 
 // Unmet is an expected outcome a gap leaves unmet on a capability, and, for

@@ -16,6 +16,6 @@ leaves unmet is earned once it's closed. Accepting a gap as a tradeoff
 counts as closing it. When an answer becomes something new, such as a gap,
 something else has changed.
 
-A GA capability earning 100% with gaps at 50 and 20 is 72% ready. Closing
+A GA capability earning 100% with gaps at 50 and 20 is 73% ready. Closing
 the 20 makes it 75%, and closing the 50 makes it 96%. Beside a gap at 100,
 closing a gap at 50 still adds 0.25 points.

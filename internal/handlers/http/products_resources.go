@@ -60,7 +60,7 @@ func newExposureResource(p *combine.Product, e derive.Exposure) ExposureResource
 		r.Band = &band
 	}
 	for i, x := range e.ExposedTo {
-		to := ExposedToResource{Capability: x.Capability.ID, Open: make([]OpenOnResource, len(x.Open)), Score: x.Score, Weight: x.Weight}
+		to := ExposedToResource{Capability: x.Capability.ID, Open: make([]OpenOnResource, len(x.Open)), Share: x.Share, Score: x.Score, Declared: x.Declared}
 		for j, o := range x.Open {
 			open := OpenOnResource{Score: o.Score}
 			if o.Gap != nil {
@@ -134,18 +134,21 @@ func newDecisionResources(p *combine.Product, ds []*combine.Decision) []Decision
 
 func newReadinessResource(p *combine.Product, r derive.Readiness) ReadinessResource {
 	res := ReadinessResource{
-		Percent:    r.Percent,
-		Maturity:   r.Maturity,
-		Declared:   r.Declared,
-		AtStake:    r.AtStake,
-		Exposure:   newExposureResource(p, r.Exposure),
-		Levels:     list(r.Levels),
-		Gaps:       newRiskSummaryResource(r.Gaps),
-		Decisions:  newDecisionSpreadResource(r.Decisions),
-		Started:    r.Started,
-		NotStarted: capabilityIDs(r.NotStarted),
-		Steps:      make([]StepResource, len(r.Steps)),
-		Parts:      make([]PartResource, len(r.Parts)),
+		Percent:       r.Percent,
+		Maturity:      r.Maturity,
+		Declared:      r.Declared,
+		LevelsToGo:    r.LevelsToGo,
+		OutcomesUnmet: r.OutcomesUnmet,
+		AtStake:       r.AtStake,
+		Drag:          newDragResource(r.Drag),
+		Exposure:      newExposureResource(p, r.Exposure),
+		Levels:        list(r.Levels),
+		Gaps:          newRiskSummaryResource(r.Gaps),
+		Decisions:     newDecisionSpreadResource(r.Decisions),
+		Started:       r.Started,
+		NotStarted:    capabilityIDs(r.NotStarted),
+		Steps:         make([]StepResource, len(r.Steps)),
+		Parts:         make([]PartResource, len(r.Parts)),
 	}
 	if b := r.Band(); b != nil {
 		res.Band = &b.Name
@@ -157,6 +160,23 @@ func newReadinessResource(p *combine.Product, r derive.Readiness) ReadinessResou
 		res.Parts[i] = newPartResource(p, a)
 	}
 	return res
+}
+
+func newDragResource(d *derive.Drag) *DragResource {
+	if d == nil {
+		return nil
+	}
+	r := &DragResource{Part: string(d.Part), Points: d.Points, GivesBack: d.GivesBack}
+	if d.Capability != nil {
+		r.Capability = &d.Capability.ID
+	}
+	if d.Gap != nil {
+		r.Gap = &d.Gap.ID
+	}
+	if d.Decision != nil {
+		r.Decision = &d.Decision.ID
+	}
+	return r
 }
 
 func newPartResource(p *combine.Product, a derive.Part) PartResource {
@@ -300,12 +320,11 @@ func newProductResource(v *services.View) ProductResource {
 // always what's showing in the product.
 func newStatusResource(v *services.View, within, in []*combine.Capability, by derive.Grouping) StatusResource {
 	p := v.Product
-	maturity := derive.ProductMaturity(p)
 	capabilities := p.Capabilities
 	if within != nil {
-		maturity = derive.CapabilitiesMaturity(p, within)
 		capabilities = within
 	}
+	maturity := derive.CapabilitiesMaturity(p, capabilities)
 	readiness := derive.ReadinessIn(p, capabilities, in, by)
 	listed := v.ListGaps(within, nil, false)
 	gaps := make([]*combine.Gap, len(listed))

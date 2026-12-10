@@ -82,14 +82,16 @@ type ExposureResource struct {
 }
 
 // ExposedToResource is what one started capability is exposed to: every gap
-// and rated decision open on it, riskiest first; its exposure, Score, led
-// by the riskiest, on risk's scale, unrounded; and the capability's weight
-// among others, its level's.
+// and rated decision open on it, riskiest first; Share, the share of what it
+// earns they put at stake together, 0 to 1, led by the riskiest; Score, that
+// share on risk's scale, unrounded; and Declared, what its level declares,
+// which is what it weighs among others in exposure.
 type ExposedToResource struct {
 	Capability string           `json:"capability"`
 	Open       []OpenOnResource `json:"open"`
+	Share      float64          `json:"share"`
 	Score      float64          `json:"score"`
-	Weight     float64          `json:"weight"`
+	Declared   float64          `json:"declared"`
 }
 
 // OpenOnResource is one gap, by ID, or rated decision on a capability, the
@@ -135,27 +137,49 @@ type DecisionSpreadResource struct {
 // first, and its parts: where it could rise, one level below what it's of,
 // by how far, most first. Percent is
 // rounded and Band is Unready, Partial, Viable or Ready, both null with
-// nothing started. Maturity is what the capabilities earn of their levels,
-// unrounded, weighted by level, and Declared what it would be with every
-// outcome their levels expect met. AtStake is the share of it their
-// exposure takes off, 0 to 100, unrounded: the exposure squared, null with
-// nothing started. Decisions is how the open decisions on them spread across the
-// verdicts. Started is how many it's worked out from, and NotStarted the
+// nothing started. Maturity is the plain average of what each capability
+// earns, unrounded, and Declared the plain average of what their levels
+// declare. What's missing from 100% comes in three parts, in points,
+// unrounded, null with nothing started, adding up to 100 less readiness:
+// LevelsToGo, what their levels don't yet declare; OutcomesUnmet, what the
+// outcomes left unmet cost; and AtStake, what the gaps and rated decisions
+// put at stake of what they earn. Drag is what drags it down most, null with
+// nothing missing. Decisions is how the open decisions on them spread across
+// the verdicts. Started is how many it's worked out from, and NotStarted the
 // drafts, which never count.
 type ReadinessResource struct {
-	Percent    *int                   `json:"percent"`
-	Band       *string                `json:"band"`
-	Maturity   *float64               `json:"maturity"`
-	Declared   *float64               `json:"declared"`
-	AtStake    *float64               `json:"atStake"`
-	Exposure   ExposureResource       `json:"exposure"`
-	Levels     []string               `json:"levels"`
-	Gaps       RiskSummaryResource    `json:"gaps"`
-	Decisions  DecisionSpreadResource `json:"decisions"`
-	Started    int                    `json:"started"`
-	NotStarted []string               `json:"notStarted"`
-	Steps      []StepResource         `json:"steps"`
-	Parts      []PartResource         `json:"parts"`
+	Percent       *int                   `json:"percent"`
+	Band          *string                `json:"band"`
+	Maturity      *float64               `json:"maturity"`
+	Declared      *float64               `json:"declared"`
+	LevelsToGo    *float64               `json:"levelsToGo"`
+	OutcomesUnmet *float64               `json:"outcomesUnmet"`
+	AtStake       *float64               `json:"atStake"`
+	Drag          *DragResource          `json:"drag"`
+	Exposure      ExposureResource       `json:"exposure"`
+	Levels        []string               `json:"levels"`
+	Gaps          RiskSummaryResource    `json:"gaps"`
+	Decisions     DecisionSpreadResource `json:"decisions"`
+	Started       int                    `json:"started"`
+	NotStarted    []string               `json:"notStarted"`
+	Steps         []StepResource         `json:"steps"`
+	Parts         []PartResource         `json:"parts"`
+}
+
+// DragResource is what drags a readiness down most: Part, the largest of its
+// three parts (levels-to-go, outcomes-unmet or at-stake), Points, its size,
+// unrounded, and within it what would give back most on its own, by ID, the
+// others null: for levels to go the Capability that would give back most at
+// GA, and otherwise the Gap or Decision. GivesBack is the readiness it would
+// give back, unrounded. Capability, Gap and Decision are all null when
+// nothing in the part would give anything back.
+type DragResource struct {
+	Part       string  `json:"part"`
+	Points     float64 `json:"points"`
+	Capability *string `json:"capability"`
+	Gap        *string `json:"gap"`
+	Decision   *string `json:"decision"`
+	GivesBack  float64 `json:"givesBack"`
 }
 
 // PartResource is somewhere a readiness could rise: an area, feature or
@@ -280,7 +304,8 @@ type DocResource struct {
 }
 
 // ProductProjectResource is one of a product's projects, from its state,
-// with its maturity from its own features alone.
+// with its maturity as if it were shown alone: a plain average over the
+// capabilities it declares or takes part in.
 type ProductProjectResource struct {
 	ID        string            `json:"id"`
 	Name      string            `json:"name"`
@@ -329,8 +354,8 @@ type CountsResource struct {
 }
 
 // StatusResource is the product at a glance, or what serves a ?for=:
-// maturity (the product's, band-weighted, or with ?for= that of its
-// capabilities), readiness and exposure, every gap's risk there, and counts,
+// maturity (of every capability showing, or with ?for= of those it names,
+// a plain average over them), readiness and exposure, every gap's risk there, and counts,
 // which are always the product's, as shown, whatever ?for= names.
 type StatusResource struct {
 	Maturity  *MaturityResource   `json:"maturity"`
@@ -340,8 +365,8 @@ type StatusResource struct {
 	Counts    CountsResource      `json:"counts"`
 }
 
-// AreaResource is an area, with its maturity from its features, and the
-// readiness and exposure of every capability in them.
+// AreaResource is an area, with the maturity, readiness and exposure of
+// every capability in its features, each a plain average over them.
 type AreaResource struct {
 	DocResource
 	Features     []string          `json:"features"`

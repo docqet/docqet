@@ -3,8 +3,9 @@ get:
   x-stability: prototype
   summary: Get an area
   description: >-
-    An area, put together across the product's projects, with its features
-    and their maturity, readiness and exposure.
+    An area, put together across the product's projects, with its features,
+    and the maturity, readiness and exposure of every capability in them,
+    each a plain average over those capabilities.
   tags:
     - Products
   parameters:

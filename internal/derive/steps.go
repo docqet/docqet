@@ -66,31 +66,52 @@ type Step struct {
 }
 
 // figures are some capabilities' maturity, exposure and readiness,
-// unrounded: maturity, what they earn of their levels, declared, what
-// they'd earn with every outcome met, and readiness, percentages; exposure
-// a score on risk's scale, 0 to 100; and atStake the share it puts at
-// stake, 0 to 1.
+// unrounded. maturity is the average of what they earn, declared of what
+// their levels declare, and readiness of what each earns less what's at
+// stake of it, all percentages. Readiness is also 100% less what's
+// missing, in three parts, each an average over the capabilities, in
+// points: levelsToGo, what their levels don't yet declare; outcomesUnmet,
+// what the outcomes left unmet cost of what they declare; and atStake, what
+// what's open puts at stake of what they earn. share is the share at stake,
+// each capability's weighed by what its level declares, 0 to 1, and
+// exposure that on risk's scale, 0 to 100.
 type figures struct {
-	maturity, declared, exposure, atStake, readiness float64
+	maturity, declared, readiness      float64
+	levelsToGo, outcomesUnmet, atStake float64
+	share, exposure                    float64
 }
 
 // figuresOf returns the figures of some started capabilities' parts, or
-// false with none started. Each counts with its level's weight.
-// docqet:implements rule:readiness-is-maturity-less-at-stake
+// false with none started. Each counts once, whatever its level, in maturity
+// and readiness, and by what its level declares in exposure, worked out
+// from the capabilities alone.
+// docqet:implements rule:readiness-is-maturity-less-at-stake rule:maturity-averages-capabilities rule:risk-weighs-more-on-stable-work rule:roll-ups-come-from-capabilities
 func figuresOf(parts []capabilityShare) (figures, bool) {
-	score, declared, exposed, weights := 0.0, 0.0, 0.0, 0.0
-	for _, c := range parts {
-		score += c.score() * c.weight
-		declared += c.declared() * c.weight
-		exposed += c.exposure() * c.weight
-		weights += c.weight
-	}
-	if weights == 0 {
+	if len(parts) == 0 {
 		return figures{}, false
 	}
-	f := figures{maturity: score / weights, declared: declared / weights, atStake: exposed / weights}
-	f.exposure = scoreOf(f.atStake)
-	f.readiness = f.maturity * (1 - f.atStake)
+	var f figures
+	exposed, declared := 0.0, 0.0
+	for _, c := range parts {
+		e, d, s := c.earned(), c.declared(), c.share()
+		f.maturity += e
+		f.declared += d
+		f.readiness += e * (1 - s)
+		f.levelsToGo += 100 - d
+		f.outcomesUnmet += d - e
+		f.atStake += e * s
+		exposed += d * s
+		declared += d
+	}
+	n := float64(len(parts))
+	f.maturity /= n
+	f.declared /= n
+	f.readiness /= n
+	f.levelsToGo /= n
+	f.outcomesUnmet /= n
+	f.atStake /= n
+	f.share = exposed / declared
+	f.exposure = scoreOf(f.share)
 	return f, true
 }
 
@@ -148,19 +169,15 @@ func promoteSeveral(p *combine.Product, parts []capabilityShare, base figures, i
 // stepsOf returns what would raise the readiness of some started
 // capabilities, whose figures are base, one thing at a time, most first:
 //
-//   - promoting each one below GA to its next level, which raises maturity
-//     by the outcomes the new level expects that nothing open leaves short,
-//     and never changes exposure, since a capability's level isn't part of
-//     its risk;
+//   - promoting each one below GA to its next level, which always raises
+//     what it earns, and so its readiness, whatever is unmet on it; its
+//     exposure weighs more, since it declares more;
 //   - closing each gap, or answering each decision, open on any of them,
-//     which takes what it adds off their exposure, and raises their
-//     maturity where it left an expected outcome short. One open on several
-//     is one step.
+//     which takes what it adds off what's at stake, and gives back what it
+//     cost where it left an expected outcome short. One open on several is
+//     one step. Every gap and rated decision raises something, and an
+//     unrated decision is a step where it leaves an expected outcome open.
 //
-// Only what would raise readiness is listed: a gap or rated decision that
-// leaves no outcome short raises nothing where a riskier one leads its band
-// at the top, and an unrated decision raises it only where it leaves an
-// expected outcome open.
 // Promoting, closing or answering several at once is worked out with the
 // parts, in rolledUp.
 // docqet:implements capability:find-the-next-step

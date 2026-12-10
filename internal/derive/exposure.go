@@ -11,8 +11,9 @@ import (
 
 // Exposure is aggregated risk: what the gaps and rated decisions still open
 // on some capabilities put at stake together. Score is on risk's scale, 0 to
-// 100, unrounded, or nil with nothing started: the average share at stake,
-// turned back onto the scale, so AtStake of it is that share. Capabilities
+// 100, unrounded, or nil with nothing started: the share at stake of each
+// capability, weighed by what its level declares, turned back onto the
+// scale. Capabilities
 // is how many started ones it's worked out from. Band is the verdict it
 // falls in, nil with nothing started. Unacceptable is whether any gap or
 // decision is unacceptable on one of them, for readers to point out: it
@@ -27,14 +28,16 @@ type Exposure struct {
 }
 
 // CapabilityExposure is what one started capability is exposed to: every
-// gap and rated decision on it, Open, riskiest first; Score, its exposure,
-// led by the riskiest, on risk's scale, unrounded; and Weight, its weight
-// among others, which is its level's.
+// gap and rated decision on it, Open, riskiest first; Share, the share of
+// what it earns they put at stake together, 0 to 1, led by the riskiest;
+// Score, that share on risk's scale, unrounded; and Declared, what its level
+// declares, which is what it weighs among others.
 type CapabilityExposure struct {
 	Capability *combine.Capability
 	Open       []OpenOn
 	Score      float64
-	Weight     float64
+	Share      float64
+	Declared   float64
 }
 
 // OpenOn is one gap or rated decision on a capability, Gap or Decision,
@@ -74,46 +77,46 @@ func exposedOn(p *combine.Product, c *combine.Capability) []exposedTo {
 func decisionRef(d *combine.Decision) string { return state.DocRef(state.TypeDecision, d.ID) }
 
 // capabilityShare is what one started capability adds to its group's
-// maturity and exposure: its weight among them, its level's, every gap and
-// rated decision open on it, riskiest first, and the outcomes its level
-// expects that what's open on it leaves short, with how many outcomes each
-// level first expects that its own still does.
+// maturity, exposure and readiness: every gap and rated decision open on it,
+// riskiest first, the outcomes its level expects that what's open on it
+// leaves short, and how many outcomes the rubric first expects at each
+// level.
 type capabilityShare struct {
 	capability *combine.Capability
-	weight     float64
 	open       []exposedTo
 	short      []shortfall
-	expected   map[string]int
+	first      map[string]int
 }
 
-// score is the capability's earned maturity score, 0 to 100.
-func (c capabilityShare) score() float64 {
-	return earnedScore(c.capability.Stability, c.expected, c.short)
+// earned is what the capability earns of what its level declares, 0 to 100.
+func (c capabilityShare) earned() float64 {
+	return earned(c.capability.Stability, c.first, c.short)
 }
 
-// declared is the score of the capability's level, as if every outcome it
+// declared is what the capability's level declares, as if every outcome it
 // expects were met.
 func (c capabilityShare) declared() float64 {
-	return float64(MaturityLevels[c.capability.Stability].Score)
+	return Declared[c.capability.Stability]
 }
 
-// exposure is the share of the capability that what's open on it puts at
-// stake, 0 to 1, led by its riskiest gap or decision: that one's share, with
-// the others filling the rest of its verdict's band toward its top, each
-// taking its share of what the rest leave, 1 − Π(1 − share), and never past
-// it. One alone is its own share, and it's never in a worse verdict than
-// the riskiest, so however many small risks there are, they stay small.
-// docqet:implements rule:riskiest-leads-exposure
-func (c capabilityShare) exposure() float64 {
+// share is the share of what the capability earns that what's open on it
+// puts at stake, 0 to 1, led by its riskiest gap or decision: every one of
+// them, the riskiest too, takes its share of what's left of the riskiest's
+// verdict's band, top × (1 − Π(1 − share ÷ top)). One alone is its own
+// share, it never reaches the band's top, so it's never in a worse verdict
+// than the riskiest, and each one adds something, so closing any of them
+// takes something off.
+// docqet:implements rule:riskiest-leads-exposure rule:lowering-risk-raises-readiness
+func (c capabilityShare) share() float64 {
 	if len(c.open) == 0 {
 		return 0
 	}
-	riskiest := AtStake(c.open[0].score)
+	top := bandTop(c.open[0].score)
 	left := 1.0
-	for _, e := range c.open[1:] {
-		left *= 1 - AtStake(e.score)
+	for _, e := range c.open {
+		left *= 1 - AtStake(e.score)/top
 	}
-	return riskiest + max(0, bandTop(c.open[0].score)-riskiest)*(1-left)
+	return top * (1 - left)
 }
 
 // bandTop returns the share at stake where the verdict a score falls in
@@ -163,16 +166,14 @@ func shareAt(p *combine.Product, c *combine.Capability, level string) (capabilit
 		at.Stability = level
 		c = &at
 	}
-	s, ok := MaturityLevels[c.Stability]
-	if !ok {
+	if _, ok := Declared[c.Stability]; !ok {
 		return capabilityShare{}, false
 	}
 	return capabilityShare{
 		capability: c,
-		weight:     float64(s.Weight),
 		open:       exposedOn(p, c),
 		short:      shortfallsOf(p, c),
-		expected:   expectedAt(p.Rubric, c.Stability),
+		first:      firstExpected(p.Rubric),
 	}, true
 }
 
@@ -191,9 +192,10 @@ func sharesOf(p *combine.Product, capabilities []*combine.Capability) []capabili
 // area, project or persona. A capability's exposure is led by the riskiest
 // gap or rated decision on it, its own, one that counts on it, or one on
 // what it's built on: that one's share at stake, with the others filling
-// its verdict's band toward its top, never past it. It counts with its
-// level's weight. Drafts don't count. Several capabilities' shares are
-// averaged, and turned back onto risk's scale, and the band is the verdict
+// its verdict's band toward its top, never reaching it. Drafts don't count.
+// Several capabilities' shares are averaged, each weighed by what its level
+// declares, so risk counts for more on stable work, and turned back onto
+// risk's scale, and the band is the verdict
 // the rounded score falls in, so it always agrees with the score: one bad
 // capability among many is a small share, which Unacceptable and ExposedTo
 // still point out.
@@ -202,17 +204,18 @@ func ExposureOf(p *combine.Product, capabilities []*combine.Capability) Exposure
 	return exposureOf(sharesOf(p, capabilities))
 }
 
+// docqet:implements rule:risk-weighs-more-on-stable-work rule:roll-ups-come-from-capabilities
 func exposureOf(parts []capabilityShare) Exposure {
 	e := Exposure{Capabilities: len(parts)}
 	exposed, weights := 0.0, 0.0
 	for _, c := range parts {
-		share := c.exposure()
-		exposed += c.weight * share
-		weights += c.weight
+		share, declared := c.share(), c.declared()
+		exposed += declared * share
+		weights += declared
 		if len(c.open) == 0 {
 			continue
 		}
-		x := CapabilityExposure{Capability: c.capability, Score: scoreOf(share), Weight: c.weight}
+		x := CapabilityExposure{Capability: c.capability, Score: scoreOf(share), Share: share, Declared: declared}
 		for _, o := range c.open {
 			if VerdictOf(int(math.Round(o.score))) == Unacceptable {
 				e.Unacceptable = true
@@ -222,7 +225,7 @@ func exposureOf(parts []capabilityShare) Exposure {
 		e.ExposedTo = append(e.ExposedTo, x)
 	}
 	slices.SortStableFunc(e.ExposedTo, func(a, b CapabilityExposure) int {
-		return cmp.Compare(b.Weight*AtStake(b.Score), a.Weight*AtStake(a.Score))
+		return cmp.Compare(b.Declared*b.Share, a.Declared*a.Share)
 	})
 	if weights == 0 {
 		return e

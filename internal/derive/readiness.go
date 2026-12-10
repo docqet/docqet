@@ -19,12 +19,16 @@ func GapsOn(p *combine.Product, c *combine.Capability) []*combine.Gap {
 }
 
 // Readiness is how ready people can rely on some capabilities being: a
-// recommendation, 0 to 100, for people to judge by. Percent is rounded, and
-// nil with nothing started. Maturity is theirs, unrounded, what each earns
-// of its level, weighted by capability, not by band: nil with nothing
-// started. Declared is what it would be with every outcome their levels
-// expect met. AtStake is the share of it their exposure takes off, 0 to
-// 100, unrounded: the exposure squared, nil with nothing started. Levels is each capability's level, Draft for a draft. Gaps is
+// recommendation, 0 to 100, for people to judge by: the average of what
+// each earns less what's at stake of it. Percent is rounded, and nil with
+// nothing started. Maturity is theirs, unrounded, the average of what each
+// earns: nil with nothing started. Declared is the average of what their
+// levels declare. What's missing from 100% comes in three parts, unrounded
+// points, nil with nothing started, adding up to 100 less readiness:
+// LevelsToGo, what their levels don't yet declare; OutcomesUnmet, what the
+// outcomes left unmet cost; and AtStake, what the gaps and rated decisions
+// put at stake of what they earn. Drag is what drags it down most, nil with
+// nothing missing. Levels is each capability's level, Draft for a draft. Gaps is
 // every gap on them, their own and those of what they're built on, each
 // scored on them, and Decisions how the open decisions on them spread
 // across the verdicts. Started is how many it's worked out from, and NotStarted
@@ -32,24 +36,26 @@ func GapsOn(p *combine.Product, c *combine.Capability) []*combine.Gap {
 // thing at a time, most first, and Parts where it could rise, one level
 // below what it's of, by how far, most first.
 type Readiness struct {
-	Percent    *int
-	Maturity   *float64
-	Declared   *float64
-	AtStake    *float64
-	Exposure   Exposure
-	Levels     []string
-	Gaps       Across
-	Decisions  DecisionSpread
-	Started    int
-	NotStarted []*combine.Capability
-	Steps      []Step
-	Parts      []Part
+	Percent       *int
+	Maturity      *float64
+	Declared      *float64
+	LevelsToGo    *float64
+	OutcomesUnmet *float64
+	AtStake       *float64
+	Drag          *Drag
+	Exposure      Exposure
+	Levels        []string
+	Gaps          Across
+	Decisions     DecisionSpread
+	Started       int
+	NotStarted    []*combine.Capability
+	Steps         []Step
+	Parts         []Part
 }
 
 // ReadinessOf returns the readiness of some capabilities, as of a
-// capability, feature, area, persona or product: their maturity less what
-// their exposure puts at stake, maturity × (1 − at stake), with what would
-// raise it, and the
+// capability, feature, area, persona or product: 100% less levels to go,
+// outcomes unmet and what's at stake, with what would raise it, and the
 // drafts, not started, which never count. by is what its areas are: the
 // parts one level below what it's of.
 // docqet:implements capability:view-readiness
@@ -90,9 +96,11 @@ func ReadinessIn(p *combine.Product, capabilities, in []*combine.Capability, by 
 		}
 	}
 	if f, ok := figuresOf(parts); ok {
-		percent, atStake := int(math.Round(f.readiness)), f.atStake*100
-		r.Maturity, r.Declared, r.AtStake, r.Percent = &f.maturity, &f.declared, &atStake, &percent
+		percent := int(math.Round(f.readiness))
+		r.Percent, r.Maturity, r.Declared = &percent, &f.maturity, &f.declared
+		r.LevelsToGo, r.OutcomesUnmet, r.AtStake = &f.levelsToGo, &f.outcomesUnmet, &f.atStake
 		r.Steps = stepsOf(p, parts, f)
+		r.Drag = dragOf(p, parts, f, r.Steps)
 		var looked []bool
 		if in != nil {
 			looked = make([]bool, len(parts))

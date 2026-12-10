@@ -4,8 +4,8 @@ get:
   summary: List a product's areas
   description: >-
     The product's areas that are showing, each put together across its
-    projects, with its maturity from its features, and the readiness and
-    exposure of every capability in them.
+    projects, with the maturity, readiness and exposure of every capability
+    in its features, each a plain average over those capabilities.
   tags:
     - Products
   parameters:

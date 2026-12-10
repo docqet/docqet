@@ -4,7 +4,8 @@ get:
   summary: List a product's projects
   description: >-
     The product's projects that are showing, each from its latest state, with
-    its maturity from its own features alone.
+    its maturity as if it were shown alone: a plain average over the
+    capabilities it declares or takes part in.
   tags:
     - Products
   parameters:

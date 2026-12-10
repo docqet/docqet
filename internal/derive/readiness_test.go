@@ -142,8 +142,10 @@ func TestCapabilityExposure(t *testing.T) {
 			if s := r.Exposure.Score; s == nil || *s < tt.from || *s >= tt.to {
 				t.Fatalf("exposure = %v, want from %v up to %v", s, tt.from, tt.to)
 			}
-			if want := derive.AtStake(*r.Exposure.Score) * 100; math.Abs(*r.AtStake-want) > 1e-9 {
-				t.Errorf("at stake = %v, want %v, its exposure squared", *r.AtStake, want)
+			// A Beta with nothing unmet earns 60, and its exposure's share
+			// of that is at stake.
+			if want := 60 * derive.AtStake(*r.Exposure.Score); math.Abs(*r.AtStake-want) > 1e-9 {
+				t.Errorf("at stake = %v, want %v, its share of what it earns", *r.AtStake, want)
 			}
 		})
 	}
@@ -152,7 +154,7 @@ func TestCapabilityExposure(t *testing.T) {
 // docqet:verifies capability:view-readiness rule:readiness-is-maturity-less-at-stake
 func TestRollUp(t *testing.T) {
 	// A Prototype with a gap at 70, which puts 49% at stake, and a GA with
-	// nothing open, weighing 2 and 6.
+	// nothing open, each counting once.
 	p := project(t, map[string]string{
 		"early.md":  capability("early", "prototype"),
 		"stable.md": capability("stable", "ga"),
@@ -160,15 +162,18 @@ func TestRollUp(t *testing.T) {
 		"g.md":      gap("g", "capability:early", "blocking", "certain", "all"),
 	})
 	r := derive.ReadinessOf(p, []*combine.Capability{p.Capability("early"), p.Capability("stable"), p.Capability("draft")}, derive.ByFeature)
-	maturity, atStake := (15.0*2+100*6)/8, 49.0*2/8
+	maturity, atStake := (15.0+100)/2, 15*0.49/2
 	if math.Abs(*r.Maturity-maturity) > 1e-9 {
-		t.Errorf("maturity = %v, want %v, weighted by level, the draft left out", *r.Maturity, maturity)
+		t.Errorf("maturity = %v, want %v, the plain average, the draft left out", *r.Maturity, maturity)
 	}
 	if math.Abs(*r.AtStake-atStake) > 1e-9 {
-		t.Errorf("at stake = %v, want %v, weighted by level", *r.AtStake, atStake)
+		t.Errorf("at stake = %v, want %v, the average of what each puts at stake of what it earns", *r.AtStake, atStake)
 	}
-	if want := int(math.Round(maturity * (1 - atStake/100))); *r.Percent != want {
-		t.Errorf("readiness = %d, want %d, maturity less what's at stake", *r.Percent, want)
+	if want := int(math.Round((15*0.51 + 100) / 2)); *r.Percent != want {
+		t.Errorf("readiness = %d, want %d, the average of each one's", *r.Percent, want)
+	}
+	if want := 100 * math.Sqrt(15*0.49/115); math.Abs(*r.Exposure.Score-want) > 1e-9 {
+		t.Errorf("exposure = %v, want %v, weighed by what each declares", *r.Exposure.Score, want)
 	}
 	if b := r.Band(); b == nil || b.From != 50 {
 		t.Errorf("band = %+v, want the quarter from 50", b)
@@ -182,14 +187,14 @@ func merge(a, b map[string]string) map[string]string {
 	return out
 }
 
-// expectedFirstAt returns how many outcomes the rubric first expects at a
-// level that a capability at another, at, still does.
-func expectedFirstAt(t *testing.T, p *combine.Product, level, at string) int {
+// firstAt returns how many outcomes the rubric first expects at a level,
+// whether or not later levels still do.
+func firstAt(t *testing.T, p *combine.Product, level string) int {
 	t.Helper()
 	n := 0
 	for qi := range p.Rubric.Qualities {
 		for _, o := range derive.OutcomesOf(&p.Rubric.Qualities[qi]) {
-			if o.Level == level && derive.AppliesAt(o, at) {
+			if o.Level == level {
 				n++
 			}
 		}
@@ -200,7 +205,7 @@ func expectedFirstAt(t *testing.T, p *combine.Product, level, at string) int {
 // docqet:verifies capability:work-out-maturity rule:maturity-is-earned
 func TestEarnedMaturity(t *testing.T) {
 	short := func(t *testing.T, p *combine.Product) float64 {
-		return 100 - 40/float64(expectedFirstAt(t, p, "ga", "ga"))
+		return 100 - 40/float64(firstAt(t, p, "ga"))
 	}
 	tests := []struct {
 		name string
@@ -216,7 +221,7 @@ func TestEarnedMaturity(t *testing.T) {
 		{name: "a gap costs it beside a tradeoff", docs: map[string]string{"t.md": tradeoff("t", "capability:check-in", gaOutcome), "g.md": gap("g", "capability:check-in", "negligible", "certain", "all", gaOutcome)}, want: short},
 		{name: "two on one outcome cost its share once", docs: map[string]string{"g.md": gap("g", "capability:check-in", "negligible", "certain", "all", gaOutcome), "d.md": decision("d", "capability:check-in", gaOutcome)}, want: short},
 		{name: "a lower level's outcome costs its own level's share", docs: map[string]string{"g.md": gap("g", "capability:check-in", "negligible", "certain", "all", betaOutcome)}, want: func(t *testing.T, p *combine.Product) float64 {
-			return 100 - 25/float64(expectedFirstAt(t, p, "beta", "ga"))
+			return 100 * (1 - 25/float64(firstAt(t, p, "beta"))/60)
 		}},
 	}
 	for _, tt := range tests {
@@ -234,23 +239,23 @@ func TestEarnedMaturity(t *testing.T) {
 	}
 }
 
-// docqet:verifies capability:find-the-next-step
-func TestPromotingNeverLowersReadiness(t *testing.T) {
+// docqet:verifies capability:find-the-next-step rule:promoting-raises-readiness
+func TestPromotingRaisesACapability(t *testing.T) {
 	open := map[string]string{
 		"g.md":  gap("g", "capability:check-in", "damaging", "expected", "all", gaOutcome),
 		"g2.md": gap("g2", "capability:check-in", "blocking", "possible", "most", betaOutcome, alphaOutcome),
 		"d.md":  decision("d", "capability:check-in", gaOutcome),
 	}
 	for _, docs := range []map[string]string{{}, open} {
-		previous := -1.0
+		previous, previousMaturity := -1.0, -1.0
 		for _, level := range state.Levels {
 			p := project(t, merge(docs, map[string]string{"check-in.md": capability("check-in", level)}))
 			r := readinessOf(t, p, "check-in")
-			got := *r.Maturity * (1 - *r.AtStake/100)
-			if got < previous {
-				t.Errorf("with %d open, readiness at %s = %v, below %v at the level before", len(docs), level, got, previous)
+			got := 100 - *r.LevelsToGo - *r.OutcomesUnmet - *r.AtStake
+			if got <= previous || *r.Maturity <= previousMaturity {
+				t.Errorf("with %d open, readiness at %s = %v and maturity %v, not above %v and %v at the level before", len(docs), level, got, *r.Maturity, previous, previousMaturity)
 			}
-			previous = got
+			previous, previousMaturity = got, *r.Maturity
 		}
 	}
 }
@@ -297,7 +302,7 @@ func TestHoldsItsRules(t *testing.T) {
 		"tax-owed.md":      "docqet: constraint\nid: tax-owed\nname: City tax is owed\ndescription: The city taxes stays.\nsource: The city\n",
 	}
 	share := func(t *testing.T, p *combine.Product) float64 {
-		return 100 - 20/float64(expectedFirstAt(t, p, "alpha", "ga"))
+		return 100 * (1 - 20/float64(firstAt(t, p, "alpha"))/35)
 	}
 	full := func(*testing.T, *combine.Product) float64 { return 100 }
 	tests := []struct {
@@ -390,9 +395,11 @@ func TestLowerOutcomesStayExpected(t *testing.T) {
 				"g2.md":            gap("g2", "capability:tax", "negligible", "certain", "all", "rule:children-free"),
 			})
 			declared := map[string]float64{"alpha": 35, "beta": 60, "ga": 100}[level]
-			// Two of Alpha's outcomes unmet, each costing Alpha's 20 split
-			// across the Alpha outcomes this level still expects.
-			want := declared - 2*20/float64(expectedFirstAt(t, p, "alpha", level))
+			// Two of Alpha's outcomes unmet, each taking its share, Alpha's
+			// 20 split across the outcomes Alpha first expects, of Alpha's
+			// 35, off what's left.
+			each := 1 - 20/float64(firstAt(t, p, "alpha"))/35
+			want := declared * each * each
 			if got := derive.EarnedScore(p, p.Capability("tax")); math.Abs(got-want) > 1e-9 {
 				t.Errorf("earned at %s = %v, want %v", level, got, want)
 			}

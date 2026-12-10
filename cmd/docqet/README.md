@@ -334,9 +334,10 @@ docqet list tradeoffs --on component:ledger
 
 ### `docqet status`
 
-**Prototype.** The overview, in the terminal: readiness, maturity and exposure, the same
-three for each part one level below, the steps that would raise readiness
-most, how its gaps and open decisions spread across the verdicts, the
+**Prototype.** The overview, in the terminal: readiness, with its three
+parts in points (levels to go, outcomes unmet and what's at stake) and what
+drags it most, then maturity and exposure, the same three for each part one
+level below, the steps that would raise readiness most, how its gaps and open decisions spread across the verdicts, the
 riskiest few, and, for the whole product, its findings. The parts are its
 areas and personas, with each project first when there are several; a
 project's areas; the features of an area, persona, problem, constraint or
@@ -361,20 +362,21 @@ hotel-bookings · working tree (4f2c9e1)
 
 For area:guest-stays
 
-Readiness     34% Partial, 45% at stake
-Maturity      63% Promising
-Exposure      67 unacceptable
+Readiness     30% Partial: 46 levels to go, 1 unmet, 23 at stake
+Drags most    46 levels to go: capability:group-bookings to GA gives back 12.0
+Maturity      53% Promising
+Exposure      66 tolerable
 Capabilities  1 GA, 2 Beta, 1 Alpha, 1 Prototype, 1 Draft
 
 By feature, least ready first
-                        Readiness                  Maturity         Exposure         Capabilities
-  feature:reservations  13% Unready, 67% at stake  40% Emerging     82 unacceptable  4
-  feature:front-desk    62% Viable, 25% at stake   83% Established  50 tolerable     2
+                        Readiness                 Maturity         Exposure         Capabilities
+  feature:reservations  11% Unready, 25 at stake  36% Emerging     84 unacceptable  4
+  feature:front-desk    59% Viable, 20 at stake   79% Established  51 tolerable     2
 
 Steps, most first
-  +11.2  Close gap:migrations-only-go-forward
-  +7.5   Close gap:late-cancellations-refunded-in-full
-  +7.2   Promote capability:check-in to GA
+  +10.1  Close gap:migrations-only-go-forward
+  +5.5   Promote capability:check-in to GA
+  +5.2   Close gap:late-cancellations-refunded-in-full
   and 5 more
 
 Exposure

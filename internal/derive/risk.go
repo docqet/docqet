@@ -33,10 +33,12 @@ func severity(impact, likelihood, reach string) float64 {
 // AtStake turns a score on risk's scale, such as a risk or an exposure,
 // into the share of what's relied on that it puts at stake, 0 to 1: its
 // square, so a small risk puts very little at stake and a large one a lot.
-// A risk of 50 puts a quarter at stake.
-// docqet:implements rule:at-stake-is-risk-squared
+// A risk of 50 puts a quarter at stake. 100 counts as 99.5, so no one risk
+// puts everything at stake, and closing any other still gives back
+// something.
+// docqet:implements rule:at-stake-is-risk-squared rule:lowering-risk-raises-readiness
 func AtStake(score float64) float64 {
-	s := min(max(score, 0), 100) / 100
+	s := min(max(score, 0), 99.5) / 100
 	return s * s
 }
 

@@ -212,13 +212,21 @@ components:
       type: object
       nullable: true
       description: >-
-        A maturity: a whole percentage, and the level its band is named for.
-        Null where there's none.
-      required: [percent, band]
+        A maturity: a whole percentage, the plain average of what its
+        capabilities earn, what it would be with every outcome their levels
+        expect met, and the level its band is named for. Null where there's
+        none.
+      required: [percent, declared, band]
       properties:
         percent:
           type: integer
-          example: 62
+          example: 53
+        declared:
+          type: integer
+          description: >-
+            The plain average of what the capabilities' levels declare:
+            Prototype 15, Alpha 35, Beta 60, GA 100.
+          example: 54
         band:
           type: string
           enum: [prototype, alpha, beta, ga]
@@ -228,9 +236,10 @@ components:
       type: object
       description: >-
         Aggregated risk: what the gaps and rated decisions open on some
-        capabilities, and the less stable capabilities they depend on, put at
-        stake together, a score on the same scale as a
-        gap's risk, with the same verdicts.
+        capabilities put at stake together, a score on the same scale as a
+        gap's risk, with the same verdicts: each capability's share at stake,
+        weighed by what its level declares, so risk counts for more on
+        stable work, averaged and turned back onto risk's scale.
       required: [score, capabilities, band, unacceptable, exposedTo]
       properties:
         score:
@@ -262,97 +271,65 @@ components:
     ExposedTo:
       type: object
       description: >-
-        What one started capability is exposed to: every gap, rated decision
-        and unstable dependency on it, riskiest first, and its exposure, led by the
-        riskiest, with the others filling its verdict's band.
-      required: [capability, open, score, weight]
+        What one started capability is exposed to: every gap and rated
+        decision on it, riskiest first, the share of what it earns they put
+        at stake together, led by the riskiest, and what its level declares,
+        which is what it weighs among others.
+      required: [capability, open, share, score, declared]
       properties:
         capability:
           type: string
           example: room-booking
         open:
           type: array
-          description: Every gap, rated decision and unstable dependency on it, riskiest first.
+          description: Every gap and rated decision on it, riskiest first.
           items:
             $ref: "#/components/schemas/OpenOn"
+        share:
+          type: number
+          description: >-
+            The share of what it earns that they put at stake together, 0 to
+            1, unrounded: top × (1 − Π(1 − shareᵢ ÷ top)) over every one of
+            them, where shareᵢ is each one's share at stake, its score ÷ 100
+            squared, and top is where the riskiest's verdict's band ends. One
+            alone is its own share, and it never reaches the band's top, so
+            it's never in a worse verdict than the riskiest.
+          example: 0.49
         score:
           type: number
           description: >-
-            The capability's exposure, 0 to 100, from unrounded scores: the
-            riskiest's score, plus what's left of its verdict's band times 1 −
-            Π(1 − score ÷ 100) over the others.
-          example: 84.2
-        weight:
+            The capability's exposure, its share turned back onto risk's
+            scale, 0 to 100, unrounded: √share × 100.
+          example: 70
+        declared:
           type: number
-          description: The capability's weight in risk, which says how much it counts among others.
-          example: 4
+          description: >-
+            What its level declares, Prototype 15, Alpha 35, Beta 60 or GA
+            100, which is what it weighs in exposure among others.
+          example: 60
 
     OpenOn:
       type: object
       description: >-
-        One gap, rated decision or unstable dependency on a capability, the
-        others null, with its raw score and its score there.
-      required: [gap, decision, dependency, raw, score]
+        One gap or rated decision on a capability, the other null, with its
+        score, the same wherever it shows.
+      required: [gap, decision, score]
       properties:
         gap:
           type: string
           nullable: true
-          description: The gap's ID, or null when it's a decision or a dependency.
+          description: The gap's ID, or null when it's a decision.
           example: calendar-needs-a-mouse
         decision:
-          description: The rated decision, or null when it's a gap or a dependency.
+          description: The rated decision, or null when it's a gap.
           type: object
           nullable: true
           allOf:
             - $ref: "#/components/schemas/Decision"
-        dependency:
-          description: The unstable dependency, or null when it's a gap or a decision.
-          type: object
-          nullable: true
-          allOf:
-            - $ref: "#/components/schemas/Dependency"
-        raw:
-          type: number
-          description: Its raw score on the capability.
-          example: 15
         score:
-          type: integer
-          description: Its score on the capability, 0 to 100.
+          type: number
+          description: Its score, 0 to 100, unrounded.
           example: 70
-
-    Dependency:
-      type: object
-      description: >-
-        An unstable dependency: a capability depended on at a lower level
-        than the one depending on it, scored there as a gap is, with a fixed
-        impact and reach and the likelihood of its level.
-      required: [capability, stability, impact, likelihood, reach, risk]
-      properties:
-        capability:
-          type: string
-          description: The ID of the capability depended on.
-          example: room-booking
-        stability:
-          type: string
-          description: Its level, or draft.
-          example: prototype
-        impact:
-          type: string
-          description: Always inconvenient.
-          example: inconvenient
-        likelihood:
-          type: string
-          description: >-
-            How likely it is to change, by its level: certain for a draft,
-            expected for a Prototype, possible for an Alpha, unlikely for a
-            Beta.
-          enum: [certain, expected, possible, unlikely]
-        reach:
-          type: string
-          description: Always most.
-          example: most
-        risk:
-          $ref: "#/components/schemas/RiskOn"
 
     ScoredGap:
       type: object
@@ -433,15 +410,17 @@ components:
     Readiness:
       type: object
       description: >-
-        How ready people can rely on some capabilities being, with its
-        steps: what would raise it, most first.
-      required: [percent, band, maturity, atStake, exposure, levels, gaps, decisions, started, notStarted, steps, parts]
+        How ready people can rely on some capabilities being: 100% less
+        what's missing, which comes in three parts, levels to go, outcomes
+        unmet and what's at stake, with what drags it most and its steps,
+        what would raise it, most first.
+      required: [percent, band, maturity, declared, levelsToGo, outcomesUnmet, atStake, drag, exposure, levels, gaps, decisions, started, notStarted, steps, parts]
       properties:
         percent:
           type: integer
           nullable: true
           description: Rounded, and null with nothing started.
-          example: 45
+          example: 30
         band:
           type: string
           nullable: true
@@ -451,16 +430,48 @@ components:
         maturity:
           type: number
           nullable: true
-          description: The capabilities' own maturity, unrounded, weighted by level.
-          example: 51.2
+          description: >-
+            The plain average of what each capability earns, unrounded: 100
+            less levels to go and outcomes unmet. Null with nothing started.
+          example: 53.4
+        declared:
+          type: number
+          nullable: true
+          description: >-
+            The plain average of what the capabilities' levels declare,
+            unrounded: 100 less levels to go. Null with nothing started.
+          example: 54
+        levelsToGo:
+          type: number
+          nullable: true
+          description: >-
+            Points, unrounded: the plain average of what each capability's
+            level doesn't yet declare, 100 less Prototype 15, Alpha 35, Beta
+            60 or GA 100. Promoting takes it off. Null with nothing started.
+          example: 46
+        outcomesUnmet:
+          type: number
+          nullable: true
+          description: >-
+            Points, unrounded: the plain average of what each capability's
+            level declares less what it earns, for the outcomes the gaps and
+            open decisions on it leave unmet. Null with nothing started.
+          example: 0.6
         atStake:
           type: number
           nullable: true
           description: >-
-            The share of its maturity its exposure takes off, 0 to 100,
-            unrounded: the exposure turned back from risk's log scale. Null
-            with nothing started.
-          example: 12.4
+            Points, unrounded: the plain average of what each capability
+            earns times its share at stake. With levels to go and outcomes
+            unmet, it adds up to 100 less readiness. Null with nothing
+            started.
+          example: 23.4
+        drag:
+          description: What drags it down most, null with nothing missing.
+          type: object
+          nullable: true
+          allOf:
+            - $ref: "#/components/schemas/Drag"
         exposure:
           $ref: "#/components/schemas/Exposure"
         levels:
@@ -493,6 +504,50 @@ components:
             than one of them. Only what would raise it is listed.
           items:
             $ref: "#/components/schemas/Part"
+
+    Drag:
+      type: object
+      description: >-
+        What drags a readiness down most: the largest of its three parts,
+        its size, and within it the capability, gap or decision that would
+        give back most on its own, the others null. All three are null when
+        nothing in the part would give anything back.
+      required: [part, points, capability, gap, decision, givesBack]
+      properties:
+        part:
+          type: string
+          enum: [levels-to-go, outcomes-unmet, at-stake]
+          example: levels-to-go
+        points:
+          type: number
+          description: The part's size, in points, unrounded.
+          example: 46
+        capability:
+          type: string
+          nullable: true
+          description: >-
+            For levels to go, the ID of the capability that would give back
+            most promoted to GA, with what's open on it still open. Null
+            otherwise.
+          example: group-bookings
+        gap:
+          type: string
+          nullable: true
+          description: >-
+            For outcomes unmet or what's at stake, the ID of the gap that
+            would give back most closed. Null otherwise.
+          example: null
+        decision:
+          type: string
+          nullable: true
+          description: >-
+            For outcomes unmet or what's at stake, the ID of the decision
+            that would give back most answered. Null otherwise.
+          example: null
+        givesBack:
+          type: number
+          description: The readiness it would give back on its own, unrounded.
+          example: 12.1
 
     Part:
       type: object
@@ -824,8 +879,9 @@ components:
     ProductProject:
       type: object
       description: >-
-        One of a product's projects, from its state, with its maturity from
-        its own features alone.
+        One of a product's projects, from its state, with its maturity as if
+        it were shown alone: a plain average over the capabilities it
+        declares or takes part in.
       required: [id, name, product, commit, branch, source, indexedAt, maturity]
       properties:
         id:
@@ -981,8 +1037,9 @@ components:
 
     Area:
       description: >-
-        An area, a grouping of features, with its maturity from its features,
-        and the readiness and exposure of every capability in them.
+        An area, a grouping of features, with the maturity, readiness and
+        exposure of every capability in them, each a plain average over
+        those capabilities.
       allOf:
         - $ref: "#/components/schemas/Doc"
         - type: object
@@ -1105,17 +1162,14 @@ components:
       description: >-
         How a capability stands on one of the rubric's expected outcomes, with
         what says so.
-      required: [outcome, standing, gaps, tradeoffs, decisions, dependencies, by]
+      required: [outcome, standing, gaps, tradeoffs, decisions, by]
       properties:
         outcome:
           type: string
           example: outcome:security/alpha/secrets-kept
         standing:
           type: string
-          description: >-
-            dependency is for stable-dependencies, when the capability
-            depends on one at a lower level than its own.
-          enum: [not-expected, gap, dependency, tradeoff, open, evidence, trust]
+          enum: [not-expected, gap, tradeoff, open, evidence, trust]
         gaps:
           $ref: "#/components/schemas/StringList"
         tradeoffs:
@@ -1124,11 +1178,6 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/Decision"
-        dependencies:
-          type: array
-          description: For stable-dependencies, each capability depended on at a lower level.
-          items:
-            $ref: "#/components/schemas/Dependency"
         by:
           type: array
           description: The mechanisms and components that meet it.
@@ -1540,64 +1589,50 @@ components:
             capabilities:
               $ref: "#/components/schemas/StringList"
 
-    RiskOn:
+    Factors:
       type: object
-      description: How a gap scores on one capability, and why.
-      required: [capability, impact, likelihood, reach, weight, claim, claimFactor, raw, score]
+      description: Each rating's factor in a risk, and what they multiply to.
+      required: [impact, likelihood, reach, score]
       properties:
-        capability:
-          type: string
         impact:
           type: number
+          example: 0.7
         likelihood:
           type: number
+          example: 1
         reach:
           type: number
-        weight:
-          type: number
-        claim:
-          type: boolean
-        claimFactor:
-          type: number
-        raw:
-          type: number
+          example: 1
         score:
-          type: integer
-
-    Spread:
-      type: object
-      description: How many capabilities a gap has one score on.
-      required: [score, capabilities]
-      properties:
-        score:
-          type: integer
-        capabilities:
-          type: integer
+          type: number
+          description: What the factors multiply to, 0 to 100, unrounded.
+          example: 70
 
     Risk:
       type: object
       description: >-
-        What's at stake in leaving a gap, or a rated decision, open, on every
-        capability it shows on. Score is 0 where it shows on none.
-      required: [score, verdict, claim, capabilities, spread, "on"]
+        What's at stake in leaving a gap, or a rated decision, open: what it
+        could do, from its ratings alone, the same wherever it shows.
+      required: [score, verdict, factors, "on", started]
       properties:
         score:
           type: integer
+          example: 70
         verdict:
           type: string
           enum: [unacceptable, tolerable, acceptable]
-        claim:
-          type: boolean
-        capabilities:
-          type: integer
-        spread:
-          type: array
-          items:
-            $ref: "#/components/schemas/Spread"
+          example: unacceptable
+        factors:
+          $ref: "#/components/schemas/Factors"
         "on":
-          type: array
-          items:
-            $ref: "#/components/schemas/RiskOn"
+          description: Every capability it counts on, by ID.
+          allOf:
+            - $ref: "#/components/schemas/StringList"
+          example: [room-booking]
+        started:
+          type: integer
+          description: How many of them are started, the only ones that count toward exposure.
+          example: 1
 
     Affected:
       type: object
