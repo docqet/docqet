@@ -94,6 +94,7 @@ Docqet needs:
 3. **What's left unmet, written down.** Each outcome the target expects that
    the work doesn't meet is a gap, a tradeoff if it's unmet on purpose, or a
    decision. Which, and whether to meet it instead, is the person's call.
+   Write it as `docqet guide <type> --writing` says.
 4. **`stability` changed last**, once the docs say what's true at the target.
 
 Moving down is fine before GA. A level never changes as a side effect of

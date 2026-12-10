@@ -55,6 +55,12 @@ follow the `docqet-shape` skill, in `.claude/skills/docqet-shape/`.
   non-breaking unless the user says otherwise. Ask before breaking GA.
 - **Update Docqet in the same change as the code.** Change an ID together
   with every reference to it.
+- **Decide what to write, and how, with `docqet guide`**: whether to write a
+  doc and which type, `docqet guide <type> --choosing`; each field and rating,
+  `docqet guide <type> <field>`; and whether a doc your change touches still
+  stands, `docqet guide <type> --revisiting`. Ask for only the part you
+  need, never the whole type. Follow its answer, and ask the person where it
+  can't be known from the docs or code.
 - **Don't invent intention, or change a stability level.** People decide
   those. Ask when the answer changes what you build. Otherwise take the
   simplest path and record an open decision.

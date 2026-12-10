@@ -23,3 +23,6 @@ follows: [rule:nothing-only-an-agent-can-do, rule:inferred-intent-needs-a-person
 - Seeing which agents it's installed for, and whether it's the kit the
   installed Docqet would write.
 - Checking, in CI, that the installed kit is current.
+- Sending the agent to [Docqet's guide](decide-what-to-write.md) whenever it
+  decides whether to write a doc, which, how to write it, or whether one
+  still stands. The kit says how to work, and the guide what to write.

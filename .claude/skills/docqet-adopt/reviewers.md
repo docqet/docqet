@@ -14,8 +14,16 @@ Pass: <map or deep>
 Already declared, don't propose again: <IDs from docqet list, or "nothing">
 Other reviewers have: <the other parts, so you leave them alone>
 
-First read placing.md, in the docqet skill's folder.
-Everything you return has to pass it. Then read this brief's rules below.
+First read placing.md, in the docqet skill's folder, for the map of
+spaces and types. Then decide each candidate's type with the docqet
+command's guide, which only reads: run `docqet guide --choosing` for where
+choosing starts, then `docqet guide <type> --choosing` for the type it leads to, such
+as `docqet guide capability --choosing`. Ask its numbered questions in order,
+and the first yes decides: it may lead to another type, or say to write
+nothing. Word each candidate as `docqet guide <type> --writing` says. Ask
+for only the part you need. Where you can't answer one of its questions
+from what you read, list it under Questions rather than guessing. Then
+read this brief's rules below.
 ```
 
 ## What to look at
@@ -59,10 +67,8 @@ Everything you return has to pass it. Then read this brief's rules below.
 - **Problem candidates never name the software.** They'd still be true if it
   didn't exist. If you can't say one without naming the software, it's a
   capability, or a question for the person.
-- **Features are nouns and capabilities verb phrases.** Name a feature
-  candidate for the part of the product it is, such as Reservations, and a
-  capability candidate for what's done there, as an imperative, such as Book
-  a room, with a description of how it's used.
+- **Features are nouns and capabilities verb phrases**, as
+  `docqet guide feature name` and `docqet guide capability name` say.
 - **Personas and problems come only from what people wrote**: the README,
   docs, issues, or comments quoting users. Never invent one from code.
 - **Most code needs no technical doc.** Propose a component or mechanism only
@@ -95,23 +101,17 @@ low):
   what, the feature it's in, a proposed level
   (draft, prototype, alpha, beta or ga) and what that rests on, such as tests,
   flags, warnings in the README, or how much is unfinished.
-- **Rules**: the rule in a few words, said as something that must be true,
-  its kind, the first of authority, formula, consequence, lifecycle,
-  eligibility, limit and invariant that fits, its description stating it
-  exactly, with the reason if anything says it, the edges the code settles,
-  such as what happens at exactly a bound, the capabilities that follow it,
-  and whether the code holds it everywhere. A formula is a rule, never a
-  capability, even when the code has a function or service for it. A
-  rule the business couldn't change by deciding to is a constraint, followed
-  by those capabilities, and a technical limit is a gap or tradeoff, not a
-  rule. A rule is one where the software doing otherwise would be a bug, in
-  the business's words: a limit where doing otherwise would be a better
-  product is a tradeoff, and how one screen behaves is only what its
-  capability does.
+- **Rules**: the rule's name, kind and description, as
+  `docqet guide rule --writing` says, with the reason if anything says it, the
+  edges the code settles, such as what happens at exactly a bound, the
+  capabilities that follow it, and whether the code holds it everywhere.
+  Take each through `docqet guide rule --choosing`: what it says is a
+  constraint, a tradeoff, a gap or nothing goes there instead.
 - **Concepts**: the word, what it means here, and any other word or meaning
   it's confused with.
 - **Gaps**: what falls short, as people using it would notice, and where it
-  shows in the code.
+  shows in the code, only those that get to "Every no" in
+  `docqet guide gap --choosing`.
 - **Tradeoffs**: what was chosen over what, its benefit and its drawback, and
   where it shows.
 - **Evidence for annotations**: which code implements and which tests verify

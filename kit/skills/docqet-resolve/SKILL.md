@@ -14,9 +14,12 @@ choice became in the docs, and when it needs building, you can help plan
 that work. You don't do it.
 
 Read the `docqet` skill first, in the folder beside this one: its
-[SKILL.md](../docqet/SKILL.md), [gaps-and-decisions.md](../docqet/gaps-and-decisions.md),
-which says what each of the three is and what resolving one deletes, and
-[placing.md](../docqet/placing.md), which says where each outcome belongs.
+[SKILL.md](../docqet/SKILL.md), with its
+[Deciding with the guide](../docqet/SKILL.md#deciding-with-the-guide), and
+[gaps-and-decisions.md](../docqet/gaps-and-decisions.md), what the format
+holds for each of the three. `docqet guide gap`, `tradeoff` and `decision`
+say what each is, and their `revisiting` sections say what each can
+become.
 
 ## What you can't decide
 
@@ -74,8 +77,8 @@ them. Take one at a time.
 - **What's next to it**: `docqet list gaps --on <reference>`, and the same
   for `tradeoffs` and `decisions`, for each doc it's on. Another may be the
   same shortfall, choice or question. A gap and a decision about the same
-  thing are one doc too many: settle which it is first, as
-  [gaps-and-decisions.md](../docqet/gaps-and-decisions.md#decisions) says. A
+  thing are one doc too many: settle which it is first, with
+  `docqet guide gap --choosing` and `docqet guide decision --choosing`. A
   tradeoff may already assume an answer.
 - **The code**: the evidence `docqet show` lists for what it's on, the code
   its annotations mark, and the code where the choice would land.
@@ -100,11 +103,11 @@ Before any options, tell them:
   its reference, and which way. When something written already takes an
   answer, such as a tradeoff whose benefit rests on it, resolving may just
   be confirming that.
-- **Whether it's what it says it is.** Take it through the
-  [said once](../docqet/placing.md#said-once) steps. A gap that's only what
-  its level says, or a bug that fixing the code closes, isn't a gap. A
-  tradeoff where doing otherwise would be a bug is a rule. Say so: that's a
-  direction of its own.
+- **Whether it's what it says it is.** Take it through
+  `docqet guide <type> --choosing` again, such as `docqet guide gap --choosing`.
+  When a yes leads elsewhere, or says not to write it, say so: that's a
+  direction of its own. A question you can't answer from the docs and code
+  is one to put to them.
 - **Whether it's really one.** A gap may be two shortfalls, a tradeoff two
   choices, a decision two questions. A gap that's really an unsettled
   question is a gap and a decision. If so, say so, and propose splitting it.
@@ -121,6 +124,9 @@ they can be depends on what it is:
 | A tradeoff | **Keep it**, as it is, or reworded where its benefit or drawback no longer reads true. **Reverse it**, as a gap to close, or a rule when doing otherwise has become a bug. **Question it**, as a decision in its place, when it isn't settled any more. |
 | A decision | **Answer it**, one direction for each answer. **Narrow it** to what can be answered now. **Not yet**. |
 | A choice not written down | **Each option**, ending in a tradeoff for what it gives up, a rule when the other way would be a bug, or nothing when nothing better is given up. **Not yet**, as an open decision. |
+
+Each item's `docqet guide <type> --revisiting` lists what it can become, and
+what to delete and write when it does.
 
 Offer "not yet" only when it's real, and say what leaving it keeps costing:
 a gap's or rated decision's risk, and the maturity its unmet outcomes cost.
@@ -148,9 +154,9 @@ For each direction, under the same headings so they can be compared:
 - **Who it reaches**: the personas it's for, and the other projects of the
   product.
 - **What it opens**: new questions it would raise, and new gaps it would
-  leave. Count each against the direction, and only those
-  [worth writing down](../docqet/gaps-and-decisions.md#whats-worth-writing-down):
-  what's left of a gap that's closed in part is the same gap, narrowed, not
+  leave. Count each against the direction, and only those that get to
+  "Every no" in `docqet guide gap --choosing` or `decision --choosing`: what's
+  left of a gap that's closed in part is the same gap, narrowed, not
   a new one. A question it opens becomes a decision of its own, and isn't
   answered here.
 
@@ -176,8 +182,10 @@ choose, and whether the wording of anything new is right.
 
 In one change:
 
-1. **Write what it became**, as [docs.md](../docqet/docs.md) and the file for
-   its space say, placed with [placing.md](../docqet/placing.md). Check
+1. **Write what it became.** Take the choice through the guide's choosing
+   from the top, `docqet guide --choosing`, as `docqet guide <type> --revisiting` says,
+   and write each new doc as [docs.md](../docqet/docs.md) and the file for
+   its space say, each field as `docqet guide <type> --writing` says. Check
    what's already on the same docs first: each thing is said once.
 2. **Change or delete the item**, as the choice says:
    - **A decision answered**: delete its file. Nothing annotates a decision,
@@ -192,8 +200,8 @@ In one change:
      were.
    - **A tradeoff kept**: reword it if they asked to. **Reversed**: delete
      its file and its `docqet:tradeoff` annotations, and write the gap or
-     rule it became, a gap rated as
-     [gaps-and-decisions.md](../docqet/gaps-and-decisions.md) says.
+     rule it became, a gap rated with `docqet guide gap impact`,
+     `likelihood` and `reach`.
      **Questioned**: delete its file and its `docqet:tradeoff` annotations,
      and write the decision in its place, its body saying what the choice is
      now.
@@ -206,8 +214,8 @@ In one change:
    [annotations.md](../docqet/annotations.md) says. Code the choice needs
    that nobody has built yet is a gap, or the gap that's already there.
 4. **Record the questions it opened**, with their agreement, each a decision
-   of its own, rated as [gaps-and-decisions.md](../docqet/gaps-and-decisions.md)
-   says.
+   of its own, rated with `docqet guide decision impact`, `likelihood` and
+   `reach`.
 5. **Run `docqet check --changed`**, and fix what fails it.
 
 ## 7. Help plan the building, if they ask

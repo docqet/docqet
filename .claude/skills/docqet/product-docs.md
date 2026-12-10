@@ -1,7 +1,11 @@
 # Product docs
 
 Written in the business's words, for anyone with a stake in the software.
-They never name the implementation.
+They never name the implementation. This file says what the format holds for
+each type. Whether something is one, and which, is
+`docqet guide product-docs`, then `docqet guide <type> --choosing`. How to
+write each field and the body is `docqet guide <type> --writing`, or one
+field, such as `docqet guide capability name`.
 
 ## Area: `docqet: area`
 
@@ -24,15 +28,9 @@ concept, is a decision on it. A choice across all of it is a tradeoff on it.
 ## Feature: `docqet: feature`
 
 A part of what the product offers, such as Reservations: what someone comes
-to the software for, and would name. It keeps its identity as capabilities
-come and go. If work produces a new result in a part the product already has,
-it's a capability of that feature. If it gives the product a new part, it's a
-new feature. Work that only changes how something is built is neither.
-
-Name it with a noun: the part of the product it is, the concept or job
-people know it by, such as Reservations, Housekeeping or Payments. A verb
-phrase, such as "Take bookings", is one of its capabilities, and "the booking
-screen" is how something's delivered.
+to the software for, and would name, with a noun. It keeps its identity as
+capabilities come and go. Whether something is a feature, a capability of
+one, or neither, is `docqet guide feature --choosing`.
 
 ```yaml
 ---
@@ -71,25 +69,11 @@ none, and readers show them by name.
 One result the product produces, part of how its feature solves its
 problems, and the only doc with a stability level.
 
-- **Name it with a verb phrase**, an imperative saying what someone can do in
-  its feature, or what the software does there: Book a room, Cancel a
-  booking, Run the night audit. Its feature is the noun, so the two read
-  together: Reservations: Book a room. Not a noun ("Room booking"), a step
-  ("Pick dates"), a screen ("Booking page") or a quality ("Fast booking").
-- **Make it one action.** Booking a room, moving a booking and cancelling
-  one are three capabilities, never "Manage bookings": adding, changing and
-  removing something are usually three. The steps toward the action, such
-  as seeing which rooms are free, are part of it. When two personas would
-  take different parts of it, or the software does a part on its own, such
-  as working out what a finished job earns, each part is a capability of
-  its own, and the software's names nobody in `used-by`. Lumped, a
-  capability hides who does what, under which rules, and how ready each part
-  is.
-- **Its description says in more detail how it's used**, in a sentence or
-  two: who does what ("Clerks book a free room for a guest's stay, picking the
-  dates and seeing which rooms are free"), what can be done with it ("Gaps can
-  be viewed together, searched, and sorted by their risk"), or what the
-  software does ("The software closes each business day overnight").
+Its name is a verb phrase that reads with its feature, such as
+Reservations: Book a room, and it's one action: `docqet guide capability`
+says how to tell, and how to write each field. A part the software does on
+its own, such as working out what a finished job earns, is a capability of
+its own too, with nobody in `used-by`.
 
 ```yaml
 ---
@@ -124,20 +108,14 @@ a room is ready is served by the housekeeper marking it clean, and the
 client waiting on a job by the engineer finishing it. Never name someone in
 `used-by` to make them look served.
 
-What a capability doesn't do goes elsewhere: what must always or never happen
-is a rule or a constraint, what's missing for now is a gap, what it gives up on
-purpose is a tradeoff, and a whole result it doesn't produce yet is another capability, as
-a draft. Gaps, tradeoffs and decisions are docs of their own that name the
-capability in `on`, and it never lists them. Following a rule or constraint
-claims the capability holds to it, unless one of its gaps affects it.
-
-Its body says what else people do with it, the same action in another
-situation and never another action, never how it's shown or built:
-that's its component's body. An item that's a limit, saying "only",
-"never", "can't" or "without", goes where [placing.md](placing.md#said-once)
-sends it, a rule, tradeoff or gap, and leaves the body, so it's said once.
-Don't write a rule for every limit: most are tradeoffs, or only what the
-capability does.
+What a capability doesn't do goes elsewhere: a rule or constraint, a gap, a
+tradeoff, or another capability, as a draft, as
+`docqet guide capability --choosing` says. Gaps, tradeoffs and decisions are
+docs of their own that name the capability in `on`, and it never lists
+them. Following a rule or constraint claims the capability holds to it,
+unless one of its gaps affects it. Its body says what else people do with
+it, never how it's shown or built, as `docqet guide capability --writing`
+says.
 
 A capability never lists `solves` or `personas`: the problems it solves are
 those of its feature's claims that rely on it, and the personas it serves
@@ -151,20 +129,13 @@ stood for, and name in `used-by` those of them who use it.
 ## Rule: `docqet: rule`
 
 A business rule: how the business runs, which the software must keep, and
-which the business decided, one rule per file. What must or mustn't happen,
-how an amount is worked out, what follows when something happens and who
-may do what are all rules. One the business couldn't change by deciding to,
-such as tax law, is a constraint, in [problem-docs.md](problem-docs.md). If
-the software broke a rule, that would be a bug. Where doing otherwise would
-be a better product we chose not to pay for, such as a booking holding
-several rooms, it's a tradeoff. A rule is about the business, whatever the
-software looks like and however it's built: how one capability shows things
-is what that capability does, and how the code enforces a rule is its
-component's, pointing at the rule with `docqet:implements`. What a word means
-is a concept, which rules use. Rules can be kept in folders of their own,
-such as one per part of the business, like `rules/booking/`, never one per
-capability or feature. The folders mean nothing to tools. A rule's ID
-doesn't change as capabilities start or stop following it.
+which the business decided, one rule per file. If the software broke a
+rule, that would be a bug. Whether something is a rule, or a constraint,
+tradeoff, concept or nothing, is `docqet guide rule --choosing`. Rules can be
+kept in folders of their own, such as one per part of the business, like
+`rules/booking/`, never one per capability or feature. The folders mean
+nothing to tools. A rule's ID doesn't change as capabilities start or stop
+following it.
 
 ```yaml
 ---
@@ -182,22 +153,12 @@ uses: [concept:booking]
 A booking cancelled exactly 48 hours before check-in is refunded in full.
 ```
 
-- **Its name is a claim**, in a few words: it finishes "It must always be
-  true that…" as a sentence, and keeps the words a claim needs, unlike a
-  problem's headline. Not "Double booking", a topic, "Prevent double
-  bookings", an instruction, "The system rejects overlapping reservations",
-  the enforcement, or "Rooms should not be double-booked", a preference,
-  but "A room can't be double-booked". Keep a number in it where the number
-  is the rule, such as 48 hours.
-- **Its description states it exactly**, in at most 200 characters: what the
-  name's words mean here, its condition and its numbers, and why it holds
-  where that isn't obvious. "Card numbers are never kept" needs its reason;
-  "moving charges keeps the total" doesn't.
-- **Its body** says what the description can't: a word only it needs, the
-  edge cases it settles, worked examples, and a long reason.
-- **It's testable.** If no test could fail when the software broke it, it's
-  too vague to be a rule. Settle its edges, such as which side of 48 hours
-  exactly 48 hours falls on, since those are the cases its evidence checks.
+Its name is a claim that finishes "It must always be true that…", and its
+description states it exactly, in at most 200 characters:
+`docqet guide rule --writing` says how to write each, and its body. Settle its
+edges, such as which side of 48 hours exactly 48 hours falls on, since
+those are the cases its evidence checks.
+
 - **Its test waits for its level.** A rule makes a good test, but writing
   the rule doesn't call for one. Write it only once a capability that
   follows the rule is at a level that expects tests. The rule holds to the
@@ -209,20 +170,20 @@ Every rule needs at least one capability that follows it.
 
 ### Kinds of rule
 
-Ask in order. A rule's `kind` is the first that fits, so a rule that seems to
-be two is the earlier one:
+Choose a rule's `kind` with `docqet guide rule kind`: the first that fits,
+so a rule that seems to be two is the earlier one. What each kind's body
+gives, and its test checks:
 
-| Kind | It says | Such as | Its body gives, and its test checks |
-| --- | --- | --- | --- |
-| `authority` | Who may do something, approve it or decide it | Only a manager can waive a cancellation fee | Who may, and what everyone else gets: one allowed, one refused |
-| `formula` | How an amount, date, count or score is worked out, with its rates, caps and exemptions | A deposit is the first night's rate; Children pay no city tax | The formula and a worked example, its edges included |
-| `consequence` | When something happens, what must follow, and by when | A late cancellation costs the first night | What sets it off and what follows: one case either side of its condition |
-| `lifecycle` | What may happen to something at a stage of its life | A closed bill can't change | The stages and what ends them: what's allowed and refused at each |
-| `eligibility` | Who or what qualifies for something, or is left out of it | Only named guests' bills go to a company | What qualifies: one in, one out |
-| `limit` | A bound on how much, how many or how long | A company can't go over its credit limit | The bound, and which side is allowed: at it and just past it |
-| `invariant` | Something always or never true of the business, whatever happens | A room can't be double-booked; Moving charges keeps the total | What it covers, and the cases most likely to break it |
+| Kind | Such as | Its body gives, and its test checks |
+| --- | --- | --- |
+| `authority` | Only a manager can waive a cancellation fee | Who may, and what everyone else gets: one allowed, one refused |
+| `formula` | A deposit is the first night's rate; Children pay no city tax | The formula and a worked example, its edges included |
+| `consequence` | A late cancellation costs the first night | What sets it off and what follows: one case either side of its condition |
+| `lifecycle` | A closed bill can't change | The stages and what ends them: what's allowed and refused at each |
+| `eligibility` | Only named guests' bills go to a company | What qualifies: one in, one out |
+| `limit` | A company can't go over its credit limit | The bound, and which side is allowed: at it and just past it |
+| `invariant` | A room can't be double-booked; Moving charges keeps the total | What it covers, and the cases most likely to break it |
 
-A cap or exemption inside a sum is a formula, not a limit or an eligibility.
 An edge case isn't a kind: every kind has them, in its body. An exception
 with a reason of its own is a rule of its own; one that's part of how a rule
 is defined stays in its body.
@@ -230,11 +191,9 @@ is defined stays in its body.
 ### Rule or capability
 
 A capability is a result someone gets; a rule is what must be true of that
-result, in every capability that produces it. "Calculate tax" isn't a
-capability: nobody comes to the software for it, they bill a stay or refund
-a cancellation, and its formula holds in each of them. Write the capability,
-such as Bill a guest for their stay, and the formulas as rules it follows. A
-capability's body never holds a formula or a threshold.
+result, in every capability that produces it, such as a formula. Which it
+is: `docqet guide capability --choosing`. A capability's body never holds a
+formula or a threshold.
 
 ## Concept: `docqet: concept`
 
@@ -258,8 +217,8 @@ confused-with:
 ---
 ```
 
-The body holds its details: what it's made of, how it relates to other
-concepts, and the states it moves through.
+Whether it's a concept or a rule, and how to write `confused-with` and its
+body, is `docqet guide concept`.
 
 ## Initiative: `docqet: initiative`
 

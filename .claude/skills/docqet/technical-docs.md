@@ -1,16 +1,17 @@
 # Technical docs
 
 Written in the code's words, for the engineer or agent about to change it.
-They hold only what the code can't say. Leave out what a competent reader
-learns from the code in a few minutes, such as lists of endpoints, tables or
-functions. Most code has no doc. Neither type has a level, and
-neither lists paths: the code points at the doc with `docqet:implements`.
+They hold only what the code can't say, and most code has no doc. Whether
+something needs one, and which, is `docqet guide technical-docs`, then
+`docqet guide <type> --choosing`. How to write each field and the body is
+`docqet guide <type> --writing`. Neither type has a level, and neither lists
+paths: the code points at the doc with `docqet:implements`.
 
 ## Mechanism: `docqet: mechanism`
 
 How something works across the whole project, such as deployment or
-authentication. It describes how something works, not a convention to follow.
-It applies to every capability the project serves, so it lists none.
+authentication. It applies to every capability the project serves, so it
+lists none.
 
 ```yaml
 ---
@@ -74,14 +75,10 @@ description: A program that runs on a server and answers requests over the netwo
 ---
 ```
 
-Its body, optional, says what being one means here, such as what's expected
-of every one. Write one when a component first needs it, and keep the set
-small: a handful per product.
+Keep the set small: a handful per product.
 
-The body of either is how it works, including what's correct but would
-surprise whoever changes it. It's where the how goes that product docs never
-say: how a capability is shown or built, and why, such as a page opening
-what's clicked beside the rest rather than in place of it. A reason like that
-gives nothing up, so it isn't a tradeoff. A choice that does give something
-up is a technical tradeoff on the doc, which the body names rather than
-saying again.
+A mechanism's or component's body is where the how goes that product docs
+never say: how a capability is shown or built, and why.
+`docqet guide mechanism --writing` and `docqet guide component --writing` say
+what goes in it, and when a choice is a tradeoff rather than a reason in
+the body.

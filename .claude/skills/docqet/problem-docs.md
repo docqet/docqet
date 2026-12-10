@@ -1,5 +1,10 @@
 # Problem docs
 
+What the format holds for personas, problems and constraints. Whether
+something is one, and which, is `docqet guide problem-docs`, then
+`docqet guide <type> --choosing`. How to write each field and the body is
+`docqet guide <type> --writing`.
+
 ## Persona: `docqet: persona`
 
 A type of person the software serves, written as one invented person, for the
@@ -11,15 +16,14 @@ docqet: persona
 id: front-desk-clerk
 name: Maria                        # the invented person's name
 description: Runs the front desk: takes bookings, and checks guests in and out.
-role: Front desk                   # how they use the software; null if none
-title: Front desk clerk            # their job title; null if none
+role: Front desk                   # optional: how they use the software
+title: Front desk clerk            # optional: their job title
 image: https://randomuser.me/api/portraits/women/68.jpg   # optional
 ---
 ```
 
-The body says what they know, their context, and what makes them trust the
-software or give up on it. What they need goes in their problems. Never base
-a persona on a real person's details.
+What they need goes in their problems. Never base a persona on a real
+person's details.
 
 ## Problem: `docqet: problem`
 
@@ -40,19 +44,9 @@ subject-to: [constraint:one-stay-a-room-a-night]   # optional: what any solution
 ---
 ```
 
-- **It never names the software**, its screens or its capabilities. Ask
-  whether it would still be true if the software didn't exist. "Can't book
-  online" is a capability with "can't" in front, not a problem.
-- **Its name is a headline**: two to five words or not much more saying what
-  goes wrong, with words such as "is", "are" and "the" left out wherever it
-  still reads, such as "Rooms given to two guests". Not "Nobody can see which
-  rooms are free", which is the ability that's missing, or "Double booking",
-  which is a topic.
-- **Its description is the situation**, as the people who have it would say
-  it, with the detail the name leaves out. Its body can say more, such as
-  what it costs them.
-- **Personas share one only when it's the same pain**: the same situation.
-  Otherwise it's two problems.
+It never names the software, its screens or its capabilities.
+`docqet guide problem name` says how its headline is written, and
+`docqet guide problem --choosing` when personas share one.
 
 A problem is a person's call, like any intention: propose it, and write it
 once they confirm it. The features solving it, those whose `solves` names
@@ -79,24 +73,12 @@ references:                       # optional: the documents or clauses it comes 
 ---
 ```
 
-**Rule or constraint?** Could whoever decides the product's rules change it
-just by deciding to? Then it's a rule. If changing it needs someone outside,
-a lawmaker, a client, a provider, whoever set the policy, or the world, it's
-a constraint. The hotel's own cancellation terms are a rule, since the hotel
-can rewrite them; tax law is a constraint. A technical limit, a budget, a
-deadline or a technology the team chose is never one: a technical limit is a
-tradeoff or a gap. Like a problem, a constraint is a person's call, and it
-can be written before anything solves the problem.
+Whether it's a constraint or a rule, a tradeoff or a gap, is
+`docqet guide constraint --choosing`. Like a problem, a constraint is a
+person's call, and it can be written before anything solves the problem. It
+has no kind: it's a constraint because of where it comes from, whatever it
+says.
 
-- **It's written like a rule:** its name is the constraint in a few words,
-  said as something that must be true, its description states it exactly,
-  with why whoever imposes it requires it where that isn't obvious, and its
-  body says what the description can't. It has no kind: it's a constraint
-  because of where it comes from, whatever it says. A standard or contract with many clauses is one constraint, with
-  the parts that bind the product summarized in its body. A part that needs
-  links of its own, because different capabilities keep to it or it has its
-  own evidence or gaps, becomes a constraint of its own with the same
-  `source`.
 - **A capability follows it**, in `follows` beside its rules, and holds to it
   the way it holds to a rule. A rule, mechanism or component `respects` it
   when it keeps to it in a way of its own: a rule only when it promises

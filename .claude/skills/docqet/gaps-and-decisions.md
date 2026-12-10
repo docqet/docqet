@@ -9,10 +9,14 @@ answering a decision deletes one file, and its links go with it. To help a
 person choose what becomes of one, follow the
 [`docqet-resolve` skill](../docqet-resolve/SKILL.md).
 
-Whether something is a gap, a tradeoff, a decision, or a rule or constraint
-instead, is decided once, by the steps in
-[placing.md](placing.md#said-once). This file says when each is worth
-writing, and how to write it.
+Whether something is a gap, a tradeoff, a decision, a rule or constraint
+instead, or nothing, is decided by the guide: `docqet guide gap --choosing`,
+`docqet guide tradeoff --choosing` and `docqet guide decision --choosing`, each
+leading to the others when it's one of them. How to write each field is
+`docqet guide <type> --writing`, or one field, such as
+`docqet guide gap impact`. What to change or delete when things change is
+`docqet guide <type> --revisiting`. This file says what the format holds for
+each, and how they fit with the rest of Docqet.
 
 Their fields, in order:
 
@@ -36,36 +40,14 @@ orders what's written, and never decides whether to write it, so a gap
 whose risk is acceptable is still written when someone would assume
 otherwise.
 
-**Write a gap** only when all four hold:
-
-1. **Someone would assume otherwise.** A person relying on what it's on,
-   changing its code, or deciding about it would reasonably expect it to
-   work. What nobody would expect isn't worth writing down.
-2. **Closing it takes work nobody has done**: building, designing, deciding
-   or testing. A bug you'd simply fix, or what its level already says,
-   isn't a gap: see [Gaps](#gaps).
-3. **It bites as things stand**: for the people and uses the personas,
-   problems and constraints describe, never for ones the software might
-   have one day, such as many more people, a public audience, or a duty
-   nobody has declared. When that day comes, it's a gap then.
-4. **It's in your work.** A gap you leave in what you built or changed is
-   yours to write. One you only noticed elsewhere goes in your report as a
-   candidate, and the person decides.
-
-Never a gap: a preference for how the code could be better, a hypothetical,
-an outcome only a higher level expects, which promoting shows as unmet, or a
-second gap for a limit one already says, which is widened instead. Work on a
-gap that leaves part of it open narrows its description: what's left is the
-same gap, never new ones.
-
-**Write a decision** when a question about intention came up in your work,
-you went on with the simplest answer, and another answer would change what
-people rely on. A question thought of while exploring, or whether it should
-do something one day, isn't one.
-
-**Write a tradeoff** when someone would otherwise "fix" what was chosen, or a
-reader would reasonably ask why it isn't done the obvious way. A choice where
-the other way would only be different isn't one.
+Whether one is worth writing is the guide's choosing: run
+`docqet guide --choosing`, then `docqet guide gap --choosing`, `tradeoff --choosing` or
+`decision --choosing`, and write it only when it gets to "Every no". Among its
+questions: whether you only noticed it outside your work, whether fixing the
+code would close it soon, whether anyone would assume otherwise, and whether
+it bites only for people or uses the software might have one day. One you
+only noticed elsewhere goes in your report as a candidate, and the person
+decides.
 
 **One thing is one doc**: one of the three, of one kind. Before writing one,
 list the gaps, tradeoffs and decisions already on the same docs, such as
@@ -85,12 +67,8 @@ and `on` names docs of that kind only:
 - **A technical one** is written in the code's words, for engineers. It's on
   mechanisms and components.
 
-**What people see is product, however it's shown.** A gap anyone using the
-software would notice is product, even when it's in how things are shown:
-what they need is a step further than it should be, one thing is said in
-two places, or a choice made in one view has to be made again in another.
-Write it by its effect, "clerks hunt for today's arrivals every morning",
-never by the screen, page or control.
+Which kind it is: `docqet guide <type> kind`. What people see is product,
+however it's shown.
 
 The kind is declared, not worked out from `on`, so the audience is stated up
 front, and `docqet check` can say what's wrong when `on` names the wrong side.
@@ -164,7 +142,7 @@ it. When and how it's closed is up to them, so a gap never says.
 ```yaml
 ---
 docqet: gap
-id: calendar-needs-a-mouse          # one across the product, like every doc ID
+id: calendar-needs-a-mouse          # kebab case, and the file is named after it
 name: Calendar needs a mouse        # what falls short, in a few words
 kind: product                       # product or technical
 on: [capability:room-booking]       # the docs it's about, of its kind
@@ -178,109 +156,49 @@ description: >-
 ---
 ```
 
-Its reference is `gap:calendar-needs-a-mouse`. The same ID in another
-project of the product is the same gap, written in both, so check what's
-there before choosing one: `docqet list gaps` lists them, and
-`--on <reference>` and `--kind product` or `technical` narrow it, as for
-tradeoffs and decisions.
+Its reference is `gap:calendar-needs-a-mouse`. Check what's there before
+writing one: `docqet list gaps` lists them, and `--on <reference>` and
+`--kind product` or `technical` narrow it, as for tradeoffs and decisions.
+Write its fields as `docqet guide gap --writing` says: which docs it's `on`,
+what it `affects`, and its description.
 
-- **Put it where it would be noticed.** On the capabilities if people using
-  them would notice, as a product gap. On the component or mechanism if only
-  someone working on the code would, as a technical gap, which shows on every
-  capability relying on it.
-- **Most gaps affect nothing.** They're limits on what the capability does.
-  A gap affects an outcome only when it's the reason the capability's level
-  falls short of it, a rule only when the capability follows it and
-  doesn't hold to it yet, or a constraint only when what it's on follows or
-  respects it and doesn't keep to it yet. See [What `affects` says](#what-affects-says).
-- **A rule written before it's built** is followed by its capabilities, with
-  a gap on those that don't hold to it yet that affects it, since following a
-  rule otherwise claims it holds.
-- **Relying on another capability in the product isn't a gap**, however
-  early it is: its own maturity already shows how far along it is. Relying
-  on something less stable from outside the product, such as a third party's
-  preview API or another team's service, is from Alpha a gap on the
-  capability that affects `outcome:security/alpha/stable-dependencies`. At
-  Prototype it isn't a gap: the level expects nothing of what it relies on.
-- **A gap is never just what its own level already says.** Being behind a
-  flag, opt-in, not yet in production, or still changing is what Prototype
-  and Alpha mean, so don't write it as a gap. It's a gap only once the level
-  says otherwise, such as a Beta capability still not available to the people
-  it serves.
-- **A bug usually isn't a gap.** When the software is meant to do something
-  and simply doesn't, fixing the code closes it, so it goes in the issue
-  tracker. A gap needs work nobody has done yet: building, deciding,
-  designing or testing. Write a known bug as a gap only when it won't be fixed
-  soon and changes what people can rely on.
+- **Relying on something less stable from outside the product**, such as a
+  third party's preview API or another team's service, is from Alpha a gap
+  on the capability that affects
+  `outcome:security/alpha/stable-dependencies`. At Prototype it isn't a gap:
+  the level expects nothing of what it relies on. Relying on another
+  capability in the product is never a gap.
 - **Mark where it shows in the code** with `docqet:gap gap:<id>` when there's
   a clear place, instead of a bare TODO.
-- **Closing a gap** deletes its file and its `docqet:gap` annotations, which
-  `docqet show gap:<id>` lists.
-- **A gap we decide never to close** becomes a tradeoff, with its drawback.
-  That's a person's decision.
+- **When it's closed, accepted or found to be unsettled**,
+  `docqet guide gap --revisiting` says what to delete and write. Closing it
+  deletes its file and its `docqet:gap` annotations, which
+  `docqet show gap:<id>` lists. A gap we decide never to close becomes a
+  tradeoff, and that's a person's decision.
 
 ### Rating impact, likelihood and reach
 
 Three ratings say what a gap could do, each by judgement about this
-software's circumstances, as its docs declare them. Every gap has all three: none has a default, and
-leaving one out is a finding `docqet check` reports. None needs to be exact: they make the judgement
-visible, so a person can see it and correct it. Rate what the gap could do
-itself, as if people relied on the capability: never lower because it's
-early, or higher because it's GA. Its level already shows in maturity, and
-nobody re-rates them when it's promoted.
+software's circumstances, as its docs declare them. Every gap has all three:
+none has a default, and leaving one out is a finding `docqet check` reports.
+None needs to be exact: they make the judgement visible, so a person can see
+it and correct it.
 
-**Rate only on what's declared.** A rating counts only conditions the docs
-show, through the personas, problems and constraints and what the gap is on,
-or that a person has said. That holds for every gap alike, whether it's
-about security, the law, load or anything else: misuse is likely only if
-someone who would misuse it can reach it, legal exposure counts only where a
-constraint or a person says the duty applies, and load only at the use the
-docs describe. A condition nobody has declared is a question to ask, never a
-reason to rate higher. When a rating rests on an assumption, the description
+Choose each with the guide, one field at a time:
+
+```sh
+docqet guide gap impact       # how bad it is for those it reaches, if it bit
+docqet guide gap likelihood   # how likely it is to bite within the next year
+docqet guide gap reach        # how many of the people the software serves it would reach
+```
+
+Walk each list in order and stop at the first yes. Its first question for
+impact is whether it only bites in conditions nobody has declared: rate only
+on what the docs show, or a person has said, and ask about the rest. Read
+the personas before rating reach: the same gap can reach differently in
+different software. When a rating rests on an assumption, the description
 says what it is, so a person can correct the assumption, not just the
 rating.
-
-**Impact** is how bad it is for those it reaches, if it bit. Never lower it
-for being unlikely or reaching few: that's what the other two are for. Ask in
-order, and stop at the first yes:
-
-1. Could it leave something wrong that can't be fully put right, or that
-   someone acts on without knowing, at a cost? Data lost or kept wrong, money
-   moved wrongly, legal or financial exposure, someone able to do what they
-   shouldn't. **`damaging`**
-2. Could it stop someone from getting done what they rely on it for, by any
-   route, until it's closed? **`blocking`**
-3. Does it cost time, a step by hand, or a workaround, while the result still
-   comes out right? **`inconvenient`**
-4. Otherwise, **`negligible`**: nothing anyone relies on changes.
-
-A wrong result someone notices and puts right is `inconvenient`. When torn
-between two, pick the lower unless the higher one's test is plainly met.
-
-**Likelihood** is how likely it is to bite within the next year. When torn,
-pick the lower, and say in its description why it could be higher:
-
-- `certain`: it's happening, or it definitely will within a year.
-- `expected`: you'd bet on it happening within a year.
-- `possible`: it could happen, but you wouldn't bet on it.
-- `unlikely`: it would surprise you.
-
-A gap that only bites in some conditions, such as untested code, says what
-they are in its description, and its likelihood says how likely they are.
-
-**Reach** is how many of the people the software serves it would reach, if it
-bit: who its capabilities' personas stand for, and whoever runs it, builds on
-it, or depends on what it produces. When torn, pick the lower, and say in
-its description why it could be higher:
-
-- `all`: everyone the software serves.
-- `most`: most of them, the usual case.
-- `some`: a real share of them, but not the usual case.
-- `few`: a small group with a particular need or situation.
-
-Read the personas before rating anything about who can use it: the same gap
-can reach differently in different software. Reach is who it would really
-reach, worked out the same way whatever the gap is about.
 
 `docqet` orders gaps by risk, worked out from the three ratings alone, from
 0 to 100: `acceptable` below 33, `tolerable` from 33 to 66, and
@@ -291,15 +209,8 @@ add, and say in your report how you rated it, so a person can correct it.
 ## Tradeoffs
 
 A tradeoff is something chosen over an alternative and lived with. One
-tradeoff is one choice.
-
-Ask: **if the software did otherwise, would that be a bug, or better in
-some way we gave up for something we value more?** Only better, given up by
-choice, makes it a tradeoff: what was given up is its drawback, and what was
-gained its benefit. A bug makes it a rule, or a constraint when it comes from outside,
-and never also a tradeoff. When the other way would only be different, with
-nothing given up, it isn't a tradeoff at all: it's what the capability does,
-or a reason in its component's or mechanism's body.
+tradeoff is one choice. Whether something is one, rather than a rule, a gap,
+a decision or nothing, is `docqet guide tradeoff --choosing`.
 
 ```yaml
 ---
@@ -321,31 +232,19 @@ drawback: >-
 ---
 ```
 
-- **Always write the `benefit`.** A choice whose reason isn't written down
-  can't be weighed against its drawback.
-- **The description says what was chosen, and instead of what.**
-- **On a feature or area**, it's a capability we've decided not to build, or
-  a choice across all of it. On a capability, it's something it gives up on
-  purpose. On a mechanism or component, what how it's built gives up.
-- **A product tradeoff says what people get, never how.** "A booking holds
-  one room", not "the booking form has one room field". A choice about how
-  it's built, or how a screen is laid out, is a technical tradeoff on the
-  component or mechanism.
-- **Say it once.** Never write a rule that says what a tradeoff says, or a
-  tradeoff and a gap for the same limit: one we mean to lift is a gap, one
-  we've accepted is a tradeoff.
+Write its fields, `benefit` always among them, as
+`docqet guide tradeoff --writing` says.
+
 - **Mark the code** with `docqet:tradeoff tradeoff:<id>` where it looks wrong
   on purpose, so nobody "fixes" it.
 - **A technical tradeoff you made while building is yours to record**, when
-  it's [worth writing down](#whats-worth-writing-down). A product tradeoff
-  is a person's choice: record it once they've made it.
+  the guide's choosing says to write it. A product tradeoff is a person's
+  choice: record it once they've made it.
 - **A tradeoff isn't rated.** It carries no risk: someone already weighed its
-  drawback and chose to live with it. A drawback that's worth worrying about
-  means the choice isn't settled, so it isn't a tradeoff any more: delete it
-  and its `docqet:tradeoff` annotations, and write the open decision, saying
-  in its body what the choice is now. Never keep both.
-- **Reversing it** deletes its file and its `docqet:tradeoff` annotations,
-  and writes the gap, or the rule, it became.
+  drawback and chose to live with it.
+- **When it's reversed or questioned**, `docqet guide tradeoff --revisiting`
+  says what to delete and write. Never keep a tradeoff and the decision
+  that questions it.
 
 ## Decisions
 
@@ -374,24 +273,15 @@ three or none: see below.
 - **Its reference is `decision:<id>`.** Nothing in the code annotates one.
 - **Every decision written down is open**, and shows with the gaps as
   what's open.
-- **Never a gap or a tradeoff too.** A decision is not knowing whether the
-  software should do something, or how. Once it's settled that it should and
-  it doesn't, it's a gap, and what's unsure about how to close it goes in
-  the gap's body. Once it's settled that it shouldn't, it's a tradeoff. The
-  test is in [placing.md](placing.md#said-once). Writing two counts what's
-  at stake twice, so a decision never affects a gap or a tradeoff, and
-  `docqet check` says so.
-- **Record one** when a question about intention comes up in your work that
-  nobody has answered, you didn't need it answered to go on, and another
-  answer would change what people rely on, as
-  [what's worth writing down](#whats-worth-writing-down) says. Put it on
-  what the answer would change. Write the question so that someone without your context can
-  answer it, and put any options in it.
-- **Answer one** only with a person's answer: delete its file, and write the
-  answer where it belongs, as a rule, concept, capability, gap, tradeoff or
-  whatever it became, in the same change. A decision answered with
-  nothing to write down, such as "no", is just deleted. To help a person
-  get to an answer, follow the
+- **Never a gap or a tradeoff too.** Writing two counts what's at stake
+  twice, so a decision never affects a gap or a tradeoff, and
+  `docqet check` says so. Whether it's a decision at all is
+  `docqet guide decision --choosing`. Put it on what the answer would change,
+  and write its fields as `docqet guide decision --writing` says.
+- **Answer one** only with a person's answer.
+  `docqet guide decision --revisiting` says what follows: delete its file,
+  and take the answer through choosing from the top, in the same change. To help a person get
+  to an answer, follow the
   [`docqet-resolve` skill](../docqet-resolve/SKILL.md).
 - **Stay on the decision's side.** A product decision becomes product docs,
   or product gaps or tradeoffs. A technical one becomes mechanisms,
@@ -403,60 +293,26 @@ three or none: see below.
 A decision uses a gap's three ratings, `impact`, `likelihood` and `reach`,
 and has a risk worked out from them the same way, which counts in exposure
 and so lowers readiness. Answering it is then one of the steps that
-would raise readiness. The ratings are optional, but all three or none:
+would raise readiness. The ratings are optional, but all three or none.
 
-- **Rate it unless its answer couldn't change anything people would rely
-  on**, such as what something is called. Ask that as if people relied on
-  what it's on: a question on a Prototype is rated as it would be on GA,
-  and its risk is the same on both. Only a decision on drafts alone, which
-  nobody can rely on, scores nothing whether rated or not. An unrated
-  decision has no risk. Never leave one unrated to keep it out of exposure.
+- **Whether to rate it, and each rating**, is the guide's:
+  `docqet guide decision impact`, `likelihood` and `reach`. Read them about
+  the change its answer could bring, not about something biting. Never leave
+  one unrated to keep it out of exposure.
 - **What it `affects` never gives it risk.** An outcome it leaves open is
   unmet, which costs maturity instead, so answering it is a step too,
   rated or not.
 
-The scales are a gap's, with the same values, but **read about the change
-its answer could bring, not about something biting**:
-
-**Impact** is how bad it is for those it reaches if the answer changes what
-they rely on. Ask a gap's questions in order of that change, and stop at the
-first yes:
-
-1. Could it leave something wrong that can't be fully put right, or that
-   someone acted on without knowing, at a cost, such as data kept in a shape
-   the answer rules out, or money worked out on terms it reverses?
-   **`damaging`**
-2. Could it stop someone getting done what they relied on it for, until
-   something else is built? **`blocking`**
-3. Would people adapt, with extra time, a new step or a new way of working,
-   while what they get still comes out right? **`inconvenient`**
-4. Otherwise, **`negligible`**. A decision that's `negligible` is usually
-   better left unrated.
-
-**Likelihood** is how likely it is that the answer changes what the software
-does now, whenever it's given, with no year. When torn, pick the lower, and
-say in its body why it could be higher:
-
-- `certain`: whatever the answer, what it does now changes, such as a
-  placeholder or a stopgap.
-- `expected`: you'd bet the answer changes what it does now.
-- `possible`: it could go either way.
-- `unlikely`: you'd expect the answer to confirm what it does now.
-
-**Reach** is a gap's, of the people the change would reach.
-
-As with a gap, rate as if people relied on the capability, never lower or
-higher for its level: the same question has the same risk on a Prototype and
-on GA, and the level already shows in maturity. Rate only on what's
-declared, as for a gap. Say in your report how you rated each decision you
-add, so a person can correct it.
+Say in your report how you rated each decision you add, so a person can
+correct it.
 
 ## Ratings, worked
 
-For a hotel's front-desk software, whose clerks book rooms and take
-payments, at one hotel or several of a group's, used only by the hotels'
-staff. Each answer is the first question in the list that says yes, and the
-reasons say which one. The last rows aren't written at all.
+Where the guide's questions land for one piece of software: a hotel's
+front-desk software, whose clerks book rooms and take payments, at one hotel
+or several of a group's, used only by the hotels' staff. Each answer is the
+first question in the guide's list that says yes, and the reasons say which
+one. The last rows aren't written at all.
 
 | Item | Impact, likelihood, reach | Why |
 | --- | --- | --- |

@@ -14,9 +14,11 @@ the code can't say it, how it's built. You translate, and ask what's missing.
 They decide what it means, and accept what's written.
 
 Read the `docqet` skill first, in the folder beside this one: its
-[SKILL.md](../docqet/SKILL.md), [placing.md](../docqet/placing.md), which
-says which space and type each part belongs in, and [docs.md](../docqet/docs.md),
-which says how each type is written.
+[SKILL.md](../docqet/SKILL.md), with its
+[Deciding with the guide](../docqet/SKILL.md#deciding-with-the-guide),
+[placing.md](../docqet/placing.md), the map of spaces and types, and
+[docs.md](../docqet/docs.md), what the format holds for each type.
+`docqet guide` decides where each part goes and how it's written.
 
 ## What you can't decide
 
@@ -108,10 +110,10 @@ Most ideas are some of each.
 
 ## 4. Say it back in Docqet's terms
 
-Place each part with the four questions in
-[placing.md](../docqet/placing.md), and each rule, constraint, gap, tradeoff
-and decision with its [said once](../docqet/placing.md#said-once) steps.
-Then show them a sketch, before any wording: the docs it would be, in story
+Place each part with the guide: `docqet guide --choosing`, then the space and
+`docqet guide <type> --choosing` it leads to, the first yes deciding each
+time. A question in it you can't answer from what they said, or from the
+docs and code, goes to step 5 for them. Then show them a sketch, before any wording: the docs it would be, in story
 order, from who to how.
 
 ```text
@@ -154,10 +156,10 @@ haven't said:
   How the business runs, a rule: what must or mustn't happen, how an amount
   is worked out, what follows when something happens, who may do what, what
   qualifies, a bound, what a stage allows. Ask about each kind of rule the
-  idea could hold, and about its edges: "is anything calculated?", "is
-  anyone exempt?", "what happens at exactly 48 hours?". Each rule gets its
-  kind, and a description stating it exactly, with why where that isn't
-  obvious. Words they use in
+  idea could hold, which `docqet guide rule kind` lists, and about its
+  edges: "is anything calculated?", "is anyone exempt?", "what happens at
+  exactly 48 hours?". Each rule's kind and description are written as
+  `docqet guide rule --writing` says. Words they use in
   a particular sense, concepts. What they've chosen not to do, a tradeoff,
   and what they mean to do later, a gap or a draft capability.
 - **How**, only where the code can't say it: a component, a mechanism, or a
@@ -188,11 +190,11 @@ read as one story, something is missing or in the wrong place. Then check:
 - Every new capability is within a feature. Every feature solves a problem,
   or they know it doesn't yet. Every problem names the personas who have it.
 - Problem docs never name the software, and product docs never name the
-  code: see [words that don't belong](../docqet/placing.md#words-that-dont-belong).
+  code, as `docqet guide problem-docs` and `product-docs` say.
 - Each thing is said once: nothing new restates a doc that's there, and no
   choice is both a rule and a tradeoff.
-- Features are named with nouns, and capabilities with verb phrases, as
-  [product-docs.md](../docqet/product-docs.md) says.
+- Each field is written as `docqet guide <type> --writing` says, such as a
+  feature's name, a noun, and a capability's, a verb phrase.
 - Nothing contradicts what's declared, unless it's one of the changes they
   asked for. A new capability doesn't do what one beside it already does.
 
@@ -212,15 +214,17 @@ They answer in one message: "accept 1 to 5, drop 6, 7 should say…".
 ## 8. Write what they accept
 
 1. **Write each doc** as [docs.md](../docqet/docs.md) and the file for its
-   space say, with their edits, where the project keeps docs of its type,
+   space say, each field as `docqet guide <type> --writing` says, with their
+   edits, where the project keeps docs of its type,
    named after its ID. Change docs that exist in place. A changed ID changes
    every reference to it, which `docqet show` lists.
 2. **Annotate code** only where it already does what a doc declares, as
    [annotations.md](../docqet/annotations.md) says. Most of what's shaped
    isn't built yet, so there's usually nothing to annotate.
 3. **Record the questions left open** that they agreed to, each an open
-   decision on what its answer would change, rated as
-   [gaps-and-decisions.md](../docqet/gaps-and-decisions.md) says.
+   decision on what its answer would change, written as
+   `docqet guide decision --writing` says, and rated with
+   `docqet guide decision impact`, `likelihood` and `reach`.
 4. **Run `docqet check --changed`**, and fix what fails it.
 5. **Show them the result as Docqet reads it**: `docqet show` the doc at the
    top of the story, such as the feature or area, so they see what it now

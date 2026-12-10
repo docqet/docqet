@@ -31,6 +31,8 @@ Every command takes `--json`.
 | Finding docs of a type           | `docqet list <kind>`, such as `docqet list capabilities --area guest-stays`   |
 | Where something stands, and what would help it most | `docqet status`, or `--for <reference>`, such as `--for feature:room-search` |
 | What a level expects             | `docqet rubric`                                                            |
+| Deciding what to write, and how  | `docqet guide --choosing`, then `docqet guide <type> --choosing`, `--writing`, `--revisiting` or `<field>`: see [Deciding with the guide](#deciding-with-the-guide) |
+| What a Docqet word means         | `docqet guide <term> --term`, such as `docqet guide reach --term`             |
 | Changing an ID                   | `docqet show <old>` for what names it, then change them all                   |
 | Before finishing                 | `docqet check --changed`                                                      |
 
@@ -123,7 +125,69 @@ nothing reads. [docs.md](docs.md) says which file has each type's fields.
    it.
 
 When `touches` finds nothing, the change may still create something that
-belongs in Docqet. Keep going and see the next section.
+belongs in Docqet. Keep going and see the sections below.
+
+## Deciding with the guide
+
+`docqet guide` is the authority on what Docqet's words mean, and on deciding
+what to write: whether to write a doc at all, which type it is, how to write
+each field and choose its value, and whether a doc still stands. It's built
+into `docqet`, the same for every project. Its answer is the one to follow.
+This skill says how to work: when to run it, what to ask, and what to report.
+
+Run it:
+
+| When                                                            | Run                                                                                            |
+| --------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| Before writing any doc, or unsure whether to write anything     | `docqet guide --choosing`: where choosing starts                                               |
+| Unsure which type it is                                         | `docqet guide <type> --choosing`, such as `docqet guide gap --choosing`                        |
+| Writing the first doc of a type                                 | `docqet guide <type> --writing`: whose words, how docs link, each field, the body, which docs name it |
+| Writing another doc of a type you've written                    | `docqet guide <type> --fields`, or only the field you're unsure of                             |
+| Writing one field, and always for a gap's or decision's ratings | `docqet guide <type> <field>`, such as `docqet guide gap impact`, `likelihood` and `reach`     |
+| Choosing only a field's value                                   | `docqet guide <type> <field> --choosing`, such as `docqet guide gap impact --choosing`         |
+| A new doc is written                                            | `docqet guide <type> --named-by`: which docs should link to it                                 |
+| A change touches a doc, or makes it untrue                      | `docqet guide <type> --revisiting`: whether it still stands, then each field                   |
+| Unsure what a word means                                        | `docqet guide <term> --term`, such as `docqet guide product-docs --term`                       |
+| Unsure what a value means                                       | `docqet guide <term>/<value>`, such as `docqet guide impact/blocking`                          |
+| Looking for a word's ID                                         | `docqet guide --term`: every word, by category, with its summary                               |
+
+Keep what you read small. The whole of one type runs to well over a thousand
+words; the part you need is usually a tenth of that.
+
+- **Ask for the narrowest part that answers your question.** Never run
+  `docqet guide <type>` with no flags, or `docqet guide` with nothing named,
+  to answer one question.
+- **The flags combine**: `--term`, `--choosing`, `--writing`, `--fields`,
+  `--body`, `--named-by` and `--revisiting` each show one part, so ask for
+  two in one run, such as `docqet guide gap --choosing --fields`, rather
+  than the whole. `--writing` is `--fields`, `--body` and `--named-by`, with
+  whose words to use and how docs link. After a field, `--choosing` or
+  `--revisiting` shows only that part of it.
+- **Don't run the same one twice** in a piece of work: what it said still
+  holds. Run it again for each new type, field or question.
+- **Read it as text.** Piped, it's plain, with no colour. `--json` gives the
+  same as JSON and is longer, so use it only when a tool needs it.
+
+How to walk it:
+
+- **Ask its numbered questions in order. The first yes decides**, and you
+  stop there. A yes may lead somewhere else, such as "Yes → it's a tradeoff
+  (docqet guide tradeoff)": run that with `--choosing`, and start its
+  choosing from the top. It
+  may say to write nothing, or delete what's there, say what to do, or set
+  the field's value. "Every no" or "Otherwise" is the answer when nothing
+  said yes.
+- **"Ask a person"** means it's a person's call, as
+  [what you decide, and what you ask](#what-you-decide-and-what-you-ask)
+  says. **"Leave it out"** means leave the field out.
+- **When the docs and code can't tell you a question's answer, ask the
+  person.** Never guess, and never answer it from what the code happens to
+  do. Group such questions with the rest you have.
+- **When the guide seems wrong, or says nothing about your case**, follow it
+  where it speaks, ask the person where it doesn't, and say so in your
+  report.
+- **Say in your report where an answer rested on a judgement**, such as each
+  rating, so a person can correct it.
 
 ## Keeping it current
 
@@ -156,35 +220,21 @@ changed, not docs to fill in the structure.
 Write only what someone relying on the software, changing it or deciding
 about it should know of, as it stands, and only from your own work: what you
 notice elsewhere goes in your report. Software always falls short somewhere,
-and a short list of real gaps is worth more than a complete one.
-[What's worth writing down](gaps-and-decisions.md#whats-worth-writing-down)
-has the tests.
+and a short list of real gaps is worth more than a complete one. The table
+above says what usually follows from a change. Whether to write anything,
+and which type it is, is settled by the guide, not by the table: run
+`docqet guide --choosing`, and follow it to `docqet guide <type> --choosing`. Each thing
+is said once, as one kind of doc, so check what's already on the same docs
+before adding one, such as `docqet list gaps --on capability:<id>`.
 
-Before writing a new doc, place it: [placing.md](placing.md) says which
-space and type it belongs in, and what words keep out of each. Whether
-something is a rule, constraint, gap, tradeoff or decision, or none of
-them, is settled by [said once](placing.md#said-once), not by the table
-above. Each thing is said once, as one kind of doc: a gap, a tradeoff and a
-decision are three answers to whether the software should do something, so
-one thing is never two of them, and a choice is a tradeoff or a rule, never
-both. Check what's already on the same docs
-before adding one.
-[gaps-and-decisions.md](gaps-and-decisions.md) covers gaps, tradeoffs and
-decisions, including how to rate a gap's or decision's impact, likelihood and
-reach. [docs.md](docs.md) covers what every doc keeps to, and which file has
-the fields for its type.
-
-Product docs, and the product gaps, tradeoffs and decisions on them, never
-name pages, buttons, endpoints, tables or functions, so a redesign doesn't
-make them wrong. They may name a surface the people served choose and would
-name, such as the API or the command line of a tool for engineers. A
-shortfall people see in how something is shown is still a product gap,
-written by its effect on them. How it's built and shown, and why, goes in
-mechanisms' and components' bodies. Technical docs use the code's names. A shortfall
-with a visible effect and a technical cause is still one doc: a product gap,
-with `docqet:gap` on the code that causes it, or, when it comes from a choice
-about how it's built, a technical tradeoff or gap that says in words what
-people see.
+Write each doc's fields as `docqet guide <type> --writing` says, and when a
+change touches a doc that's there, take it through
+`docqet guide <type> --revisiting`. In short, product docs, and the product
+gaps, tradeoffs and decisions on them, never name pages, buttons, endpoints,
+tables or functions, and technical docs use the code's names:
+`docqet guide product-docs` and `docqet guide technical-docs` say more.
+[docs.md](docs.md) covers what every doc keeps to, and which file has the
+fields for its type.
 
 ## What you decide, and what you ask
 
@@ -230,28 +280,18 @@ person has stated or confirmed it.
      enforces it.
    - Nothing is in both the frontmatter and the body.
    - No doc holds a secret, a real person's details, or real client data.
-3. **Look again at each doc you added**, as someone who didn't write it:
-   - Take each gap, tradeoff and decision through
-     [what's worth writing down](gaps-and-decisions.md#whats-worth-writing-down)
-     again. One nobody would be misled by, one that bites only in
-     circumstances the software doesn't have, or one outside your work,
-     comes out, and goes in your report if it's worth a person's look.
-   - Take it through the [said once](placing.md#said-once) steps again,
-     from the first. A gap that's only what its level says, or a bug you'll
-     fix, comes out, and so does a second doc for something one already
-     says. A rule where doing otherwise would be a better product
-     is a tradeoff.
-   - Read a product doc, or a product gap, tradeoff or decision, for the
-     [words that don't belong](placing.md#words-that-dont-belong): no
-     screen, page, button, endpoint, table or function.
-   - Ask each rating's questions again, in order, for every gap and
-     decision, and compare it with the
-     [worked ratings](gaps-and-decisions.md#ratings-worked). Nothing is
-     lowered because what it's on is early, nothing is raised for a
-     condition nobody has declared, and a decision is unrated only if its
-     answer couldn't change anything people would rely on.
-   - Check a feature's name is a noun, a capability's a verb phrase, and a
-     problem says nothing about the software.
+3. **Look again at each doc you added**, as someone who didn't write it,
+   with the guide:
+   - Take it through `docqet guide --choosing` and
+     `docqet guide <type> --choosing` again, from the first question. One the guide says not to write comes
+     out, and goes in your report if it's worth a person's look. So does a
+     second doc for something one already says.
+   - Check each field against `docqet guide <type> --writing`. A product doc,
+     or a product gap, tradeoff or decision, names no screen, page, button,
+     endpoint, table or function.
+   - Choose each rating again, for every gap and decision, with
+     `docqet guide <type> impact --choosing`, `likelihood` and `reach`, and compare it
+     with the [worked ratings](gaps-and-decisions.md#ratings-worked).
 
 Then tell the user, in a short **Docqet** section at the end of your report:
 
@@ -269,12 +309,15 @@ Don't commit unless you're asked to.
 
 ## More
 
-Read only the file the work needs:
+Read or run only what the work needs:
 
-| When                                                    | Read                                                                      |
+| When                                                    | Read or run                                                               |
 | ------------------------------------------------------- | ------------------------------------------------------------------------- |
+| Deciding whether to write a doc, and which type          | `docqet guide --choosing`, then `docqet guide <type> --choosing`, as [Deciding with the guide](#deciding-with-the-guide) says |
+| Writing a doc's fields, or rating a gap or decision     | `docqet guide <type> --writing`, or `docqet guide <type> <field>`           |
+| Revisiting a doc a change touches                       | `docqet guide <type> --revisiting`                                          |
 | Writing or changing any doc                             | [docs.md](docs.md), then the file for the doc's space that it names       |
-| Deciding which space and type something belongs in      | [placing.md](placing.md)                                                  |
+| How the spaces and types fit together                   | [placing.md](placing.md)                                                  |
 | Adding or closing a gap, tradeoff or decision           | [gaps-and-decisions.md](gaps-and-decisions.md)                            |
 | Adding or moving an annotation                          | [annotations.md](annotations.md)                                          |
 | Deciding what a level allows, or promoting a capability | [stability.md](stability.md)                                              |

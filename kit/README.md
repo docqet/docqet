@@ -17,8 +17,18 @@ capability: where it touches one, it says only what Docqet needs recorded.
 It needs the [`docqet` command](../cmd/docqet/). Agents use it for everything
 the skill asks of them: `docqet touches` before a change, to see what it's
 about and what its level allows, `docqet show` and `docqet list` to read docs,
-and `docqet check --changed` before finishing. The kit doesn't describe how to do any
-of that by hand, so an agent without `docqet` asks for it to be installed.
+`docqet guide` to decide what to write and how, and `docqet check --changed`
+before finishing. The kit doesn't describe how to do any of that by hand, so
+an agent without `docqet` asks for it to be installed.
+
+The kit doesn't replace the guide built into `docqet`. The guide is the
+authority on what Docqet's words mean, and on deciding what to write:
+whether to write a doc at all and which type it is (choosing), how to write
+each field and choose its value, such as a gap's impact, likelihood and reach
+(writing), and whether a doc still stands (revisiting). The kit says how to
+work, and tells agents to run `docqet guide` at each of those decisions,
+asking for only the part they need, such as `docqet guide gap --choosing` or
+`docqet guide gap impact`.
 
 It isn't written for one agent. It's plain Markdown, in the two forms most
 agents now read:
@@ -29,8 +39,9 @@ agents now read:
 - **Four [Agent Skills](https://agentskills.io) skills**, which agents load
   when the work calls for them:
   - `docqet` has the details of everyday work: which command to run when,
-    what to update when, what to ask, and how to place and write each doc,
-    gap, tradeoff, decision and annotation.
+    what to update when, what to ask, how to decide with `docqet guide`,
+    what the format holds for each doc, gap, tradeoff and decision, and how
+    to write annotations.
   - `docqet-adopt` brings Docqet to code that has no docs yet, when someone
     asks for it. It reviews the repository, or the part it's scoped to, with
     read-only subagents, proposes personas, problems, capabilities, rules and
@@ -52,13 +63,13 @@ kit/
 ├── AGENTS.md                    # the always-on part, written into a project's AGENTS.md
 └── skills/
     ├── docqet/
-    │   ├── SKILL.md             # the commands, before a change, keeping it current, what to ask, finishing, committing
+    │   ├── SKILL.md             # the commands, before a change, deciding with the guide, keeping it current, what to ask, finishing, committing
     │   ├── docs.md              # what every doc keeps to, links, several projects, and which file has each type
-    │   ├── placing.md           # placing a doc in its space and type, the words that keep out of each, and rewrites
-    │   ├── problem-docs.md      # personas, problems and constraints: their fields and how to write them
+    │   ├── placing.md           # the spaces and types, said once, and the words that keep out of each, pointing to the guide
+    │   ├── problem-docs.md      # personas, problems and constraints: their fields
     │   ├── product-docs.md      # areas, features, capabilities, rules, concepts and initiatives
     │   ├── technical-docs.md    # mechanisms, components and archetypes
-    │   ├── gaps-and-decisions.md  # gaps, tradeoffs, decisions, and rating them, with worked ratings
+    │   ├── gaps-and-decisions.md  # gaps, tradeoffs, decisions: where they can be, what affects says, risk, worked ratings
     │   ├── annotations.md       # docqet:implements, verifies, gap and tradeoff
     │   └── stability.md         # levels, what a change may break, the rubric, promoting
     ├── docqet-adopt/
@@ -190,9 +201,12 @@ the project's technical docs.
 
 The kit restates the format for agents, and names `docqet`'s commands and
 flags. A change to either that changes what an agent writes, reads or runs
-changes the kit in the same commit. The rubric isn't copied into
-the kit: it's part of the format, built into `docqet`, and agents read it with
-`docqet rubric`.
+changes the kit in the same commit. The rubric and the guide aren't copied
+into the kit: both are built into `docqet`, and agents read them with
+`docqet rubric` and `docqet guide`. The kit points to the guide wherever an
+agent decides what to write, so a change to the guide's choosing, writing or
+revisiting doesn't need the kit changed with it, unless it changes a command
+or section the kit names.
 
 ## Measuring it
 

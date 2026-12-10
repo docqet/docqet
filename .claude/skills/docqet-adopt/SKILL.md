@@ -10,8 +10,11 @@ tests and docs, proposing the intention they suggest, and writing down only
 what a person confirms. You find and propose. They decide.
 
 Read the `docqet` skill first, in the folder beside this one: its
-[SKILL.md](../docqet/SKILL.md), and [placing.md](../docqet/placing.md),
-which says which space and type each thing belongs in. Everything you propose has to pass it.
+[SKILL.md](../docqet/SKILL.md), with its
+[Deciding with the guide](../docqet/SKILL.md#deciding-with-the-guide), and
+[placing.md](../docqet/placing.md), the map of spaces and types.
+Everything you propose has to pass `docqet guide`'s choosing, and is worded
+as its writing says.
 
 ## What you can't decide
 
@@ -126,24 +129,18 @@ showing anything:
 1. **Merge duplicates.** The same capability, rule or concept found in two
    parts of the code is one doc. Choose one ID, check it against what's
    declared, and keep the evidence from both.
-2. **Place each candidate** with the four questions in
-   [placing.md](../docqet/placing.md), and each rule, gap, tradeoff, decision
-   and constraint with its [said once](../docqet/placing.md#said-once) steps.
-   Move what's in the wrong
-   space or type: a "problem" that names the software is a capability or
-   nothing, a "capability" that's a screen is part of another capability, a
-   "rule" that's how something is enforced is an annotation on the rule, a
-   "rule" where doing otherwise would be a better product is a tradeoff, and
-   a "rule" about how one screen behaves is part of its capability, and a
-   "capability" that's a calculation, such as calculating tax, is a rule
-   the capabilities that use it follow. Keep
-   each thing once: never a rule and a tradeoff for the same choice.
-   Name each feature with a noun and each capability with a verb phrase, as
-   [product-docs.md](../docqet/product-docs.md) says.
+2. **Place each candidate with the guide**: `docqet guide --choosing`, then the
+   space and `docqet guide <type> --choosing` it leads to, the first yes
+   deciding each time. Move what it says is in the wrong space or type, and
+   drop what it says not to write. Keep each thing once: never a rule and a
+   tradeoff for the same choice. Name each feature and capability as
+   `docqet guide feature name` and `docqet guide capability name` say.
+   Where you can't tell a question's answer from the code and docs, it's a
+   question for the person, with the rest of the batch's.
 3. **Rewrite leaks.** Problem docs never name the software. Product docs
    never name screens, endpoints, services, tables or anything else in the
-   code. Rewrite the wording, and leave the code's names for annotations and
-   technical docs.
+   code, as `docqet guide problem-docs` and `product-docs` say. Rewrite the
+   wording, and leave the code's names for annotations and technical docs.
 4. **Turn disagreements into questions**: code that contradicts the docs,
    two parts of the code that behave differently, and every suspected bug.
 
@@ -156,21 +153,20 @@ Show one batch at a time, in this order, since each builds on the last:
 2. **Areas, features and capabilities**: each feature with the problems it
    solves and how, each capability with a proposed level, what that
    level rests on, and the personas who take its action. Each capability
-   is one action: code that manages something usually holds several, such
-   as adding, changing and removing it. Capabilities wanted but not started
-   are drafts.
-3. **Rules**, each with its kind and a description stating it exactly, with
-   why where that isn't obvious. A rule nobody can give a reason for, when
-   it needs one, is worth asking about.
+   is one action, as `docqet guide capability --choosing` says: code that
+   manages something usually holds several. Capabilities wanted but not
+   started are drafts.
+3. **Rules**, each with its kind and description, as
+   `docqet guide rule --writing` says. A rule nobody can give a reason for,
+   when it needs one, is worth asking about.
 4. **Concepts**: the business's words, and any that mean two things.
 5. **Gaps and tradeoffs** people would notice, each a product doc of its own
-   `on` the capabilities, features or areas it's about, and each gap rated,
-   as [gaps-and-decisions.md](../docqet/gaps-and-decisions.md) says. One
-   shortfall in several capabilities is one gap on all of them. Propose only
-   what's [worth writing down](../docqet/gaps-and-decisions.md#whats-worth-writing-down):
-   the scope you're adopting is the work, so what's in it counts, but not
-   what only bites in circumstances the software doesn't have, or what
-   nobody would be misled by.
+   `on` the capabilities, features or areas it's about. Propose only what
+   gets to "Every no" in `docqet guide gap --choosing` or
+   `docqet guide tradeoff --choosing`: the scope you're adopting is the work,
+   so what's in it counts. Rate each gap with `docqet guide gap impact`,
+   `likelihood` and `reach`, and say what each rating rests on. One
+   shortfall in several capabilities is one gap on all of them.
 
 For each item, show its proposed ID, its wording as it would be written, and
 its sources: `file:line`, a doc, an issue, or "you said". Number the items so
@@ -183,8 +179,8 @@ Keep batches small enough to read properly: a dozen items, not fifty.
 ## 8. Write the confirmed batch
 
 1. Write each confirmed doc as [docs.md](../docqet/docs.md) and the file for
-   its space say, with the person's edits, where the project keeps docs of
-   its type.
+   its space say, each field as `docqet guide <type> --writing` says, with the
+   person's edits, where the project keeps docs of its type.
 2. Add annotations on the code and tests that implement or verify what the
    batch declared, as [annotations.md](../docqet/annotations.md) says. Only
    where they're true.
@@ -205,7 +201,8 @@ own `on` what its answer would change, with the person's agreement.
 Once the product batches are done, offer a last batch of technical docs. Only
 where the code can't say something: a choice made on purpose, something that
 would surprise whoever changes it, or a gap only someone working on the code
-would notice. Most code needs none.
+would notice. Most code needs none. Take each through
+`docqet guide technical-docs` and the type's choosing it leads to.
 
 - **Components** for the few big parts that run, such as a CLI, a server and
   a web app, and parts within them that need saying, each serving its

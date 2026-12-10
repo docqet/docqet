@@ -1,8 +1,11 @@
 # Writing Docqet docs
 
-Read this, then the file for the space of the doc you're writing. Before
-writing a new doc, place it with [placing.md](placing.md): which space and
-type it belongs in, and what words keep out of each.
+Read this, then the file for the space of the doc you're writing. This file
+and those say what the format holds. Before writing a new doc, decide
+whether to write it, and which type it is, with `docqet guide`, as
+[Deciding with the guide](SKILL.md#deciding-with-the-guide) says. Then write
+each field as `docqet guide <type> --writing` says, or one field, as
+`docqet guide <type> <field>` does.
 
 | Docs                          | Types                                                       | File                                           |
 | ----------------------------- | ----------------------------------------------------------- | ---------------------------------------------- |
