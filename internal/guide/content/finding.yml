@@ -1,0 +1,44 @@
+term:
+  name: Finding
+  summary: >-
+    Something the indexer, or settling a product, found wrong in the docs,
+    such as a link to a doc that doesn't exist, or a doc declared in two
+    projects.
+  expanded: |
+    Findings are about the docs, never the software: Docqet checks that the
+    docs hold together, since they're only useful if they do. They're always
+    derived. A [gap](gap) is something the software doesn't do yet, declared
+    on purpose; a finding is a mistake in the docs. A rule or capability no
+    [evidence](evidence) points at isn't one either: it holds on trust.
+
+    - **unknown-id:** a link, annotation or `affects` names a doc that
+      doesn't exist.
+    - **invalid-frontmatter:** a required field is missing, a field its type
+      doesn't have is written, or a value isn't allowed.
+    - **duplicate-id:** a project has two docs of one type with the same ID,
+      or two projects of a product declare the same product doc.
+    - **defined-elsewhere:** a link or annotation names a product doc
+      another project of the product is to declare.
+    - **broken-link:** a relative link in a doc's body or a text value
+      doesn't resolve.
+    - **unlinked-rule:** no capability follows a rule.
+    - **invalid-annotation:** an annotation names something it can't.
+    - **unknown-outcome:** an outcome named in `affects` or `meets` isn't in
+      [the rubric](rubric).
+    - **solves-no-problem:** a feature solves no problem yet, or a
+      capability solves none.
+    - **kept-by-nothing:** nothing keeps to a constraint yet.
+
+    **Advisory** ones, defined-elsewhere, solves-no-problem and
+    kept-by-nothing, are shown and counted like any other, but never fail
+    `docqet check`, so a project can adopt what they ask for one doc at a
+    time. Never invent a problem to clear one: propose it to a person, or
+    propose taking out the part nothing seems to need.
+
+    Fix every finding that fails `docqet check --changed` in what you
+    changed. Leave those that were there before alone, unless the task is to
+    fix them.
+  example: >-
+    Hotel Billing's rule that overpayments are refunded was an unlinked-rule
+    until the refunds draft started following it.
+  see: [evidence, annotation, gap]

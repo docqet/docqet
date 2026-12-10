@@ -1,0 +1,109 @@
+term:
+  name: Open decision
+  summary: >-
+    A question about what's intended that hasn't been settled yet, recorded
+    so it isn't lost or quietly decided in code.
+  expanded: >-
+    Once it's answered, it's deleted, and the answer is written as whatever
+    it became. One whose answer could change what people rely on is rated as
+    a gap is, and its risk counts in exposure. Only a person answers one.
+  example: Does an early arrival's stay start that day?
+  see: [gap, tradeoff, risk]
+
+doc:
+  choosing:
+    - ask: Is it settled that the software should, and it doesn't?
+      instead: gap
+      why: What's unsure about how goes in the gap's body.
+      examples:
+        - wrong: A decision, should the 48-hour cancellation rule be enforced? (a rule exists)
+          right: A gap on the capabilities that don't hold the rule yet, affecting it.
+          why: The rule is decided.
+    - ask: Did it only come up while exploring, or is it whether to do something one day?
+      instead: nothing
+    - ask: Did you need it answered to go on?
+      instead: nothing
+      why: Ask the person now, rather than writing it down.
+    - ask: Would every answer leave what people rely on the same?
+      instead: nothing
+    - ask: Does a decision already ask it?
+      instead: nothing
+  writing:
+    fields:
+      name:
+        writing: What it's about, in a few words.
+        examples: [Early arrivals]
+      kind:
+        term: product-or-technical
+        as: gap
+      on: What its answer would change.
+      affects: The outcomes it leaves open, if any. Never a gap or a tradeoff.
+      question:
+        writing: >-
+          The question, so someone without your context could answer it,
+          with the options in it where there are some.
+        examples:
+          - wrong: Which approach?
+            right: When some of a group's rooms are cancelled, are the rest still held at the group's rate?
+            why: It needed the asker's context.
+      impact:
+        writing: >-
+          Read about the change its answer could bring, never about the
+          question itself. All three ratings, or none.
+        choosing:
+          - ask: Could no answer change what people rely on?
+            value: none
+            why: Leave out all three ratings. It isn't rated, and has no risk.
+          - ask: Would it only bite in conditions nobody has declared, in the docs or to you?
+            do: Leave them out, and ask about them. They're never a reason to rate higher.
+          - ask: >-
+              Could the change leave something wrong that can't be fully put
+              right, or that someone acted on without knowing, at a cost, such
+              as data kept in a shape the answer rules out, or money worked
+              out on terms it reverses?
+            value: damaging
+          - ask: >-
+              Could it stop someone getting done what they relied on it for,
+              until something else is built?
+            value: blocking
+          - ask: >-
+              Would people adapt, with extra time, a new step or a new way of
+              working, while what they get still comes out right?
+            value: inconvenient
+          - otherwise: negligible
+            why: >-
+              Nothing anyone relies on changes. A decision that would be
+              negligible, unlikely and few is usually one with no ratings at
+              all.
+        revisiting:
+          - ask: Has what its answer could change shifted, such as the data or the people it would reach?
+            do: Choose it again.
+        examples:
+          - wrong: Who may see other hotels' guests? Unrated, since it's a Prototype
+            right: Rated as if people relied on it, since its level already shows in maturity.
+      likelihood:
+        writing: >-
+          How likely the answer is to mean changing what the software does,
+          whenever it's given. It has no year, unlike a gap's.
+        choosing:
+          - ask: Whatever the answer, does what it does now change, such as a placeholder or a stopgap?
+            value: certain
+          - ask: Would you bet the answer changes what it does now?
+            value: expected
+          - ask: Could it go either way?
+            value: possible
+          - otherwise: unlikely
+            why: You'd expect the answer to confirm what it does now.
+      reach:
+        as: gap
+        writing: Of the people the change would reach.
+    body: >-
+      The options, what each would mean for the people relying on it, and
+      what the software does meanwhile.
+  revisiting:
+    - ask: Has a person answered it?
+      do: >-
+        Delete it, and take the answer through choosing from the top: it
+        becomes a rule, a capability, a gap, a tradeoff or whatever it is,
+        or nothing, in the same change.
+      instead: nothing

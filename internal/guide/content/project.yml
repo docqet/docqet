@@ -1,0 +1,23 @@
+term:
+  name: Project
+  summary: >-
+    One piece of software that describes itself to Docqet, as part of a
+    software product: a folder marked by a docqet.yaml, with everything in
+    it.
+  expanded: >-
+    Its docs say what the software can do and the rules it follows, and its
+    code and tests, when it has them, do it and prove it. To Docqet, it's a
+    source of state, indexed on its own. It isn't a repository: a
+    repository can hold one project or several, such as one per package. It's
+    metadata, not a boundary: it says where each part of the picture comes
+    from, and doesn't decide what words mean. It declares some of its
+    [product's](product) docs and links to the rest, and its components,
+    mechanisms, gaps and tradeoffs are its own. Moving docs between
+    projects, or giving a service a `docqet.yaml` of its own, creates,
+    removes or renames no [area](area), feature or capability. It has no
+    stability level.
+  example: >-
+    Hotel Bookings, the hotel's booking app, where guests' stays are booked,
+    changed and checked in. Hotel Billing, its billing service, is another
+    project in the same product.
+  see: [product, contribution, area]

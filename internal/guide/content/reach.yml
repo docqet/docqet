@@ -1,0 +1,18 @@
+term:
+  within: risk
+  name: Reach
+  summary: How many of the people the software serves a gap would reach, if it bit.
+  see: [impact, likelihood, risk]
+  values:
+    all:
+      name: All
+      summary: Everyone the software serves.
+    most:
+      name: Most
+      summary: Most of them, the usual case.
+    some:
+      name: Some
+      summary: A real share of them, but not the usual case.
+    few:
+      name: Few
+      summary: A small group with a particular need or situation.

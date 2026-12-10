@@ -1,0 +1,15 @@
+term:
+  within: risk
+  name: Verdict
+  summary: Whether what's open is OK to leave open, from its risk or exposure.
+  see: [risk, exposure]
+  values:
+    acceptable:
+      name: Acceptable
+      summary: "Little is at stake in what's open on it: fine to leave open."
+    tolerable:
+      name: Tolerable
+      summary: What's open on it is OK to leave for now, but worth closing.
+    unacceptable:
+      name: Unacceptable
+      summary: What's open on it isn't OK to leave open.

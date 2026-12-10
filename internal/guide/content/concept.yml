@@ -1,0 +1,73 @@
+term:
+  name: Concept
+  summary: >-
+    What a word in the business means: what it is, what it's made of, how it
+    relates to other concepts and what states it moves through.
+  expanded: >-
+    [Capabilities](capability) list the concepts they work with, and
+    [rules](rule) the ones they're written in. Unlike a rule, it only says
+    what something is, never what must or can't happen to it. Its ID is one
+    across the product, so `concept:booking` means the same thing in every
+    doc, annotation and project. Docqet keeps no language boundaries: where a
+    word means two things in two parts of the business, they're two
+    concepts, with different IDs, and each says in `confused-with` how it
+    differs from the other.
+  example: >-
+    A booking, a guest's hold on one room for a stay. To billing, what a
+    guest is charged for a stay is a billed stay, a concept of its own.
+  see: [rule, capability, area]
+
+doc:
+  choosing:
+    - ask: Does it say what must or can't happen to something?
+      instead: rule
+      why: A concept only says what it is.
+    - ask: Does a concept already say it, in this project or another of the product?
+      instead: nothing
+      why: Change that one, or link to it by ID.
+  writing:
+    named-by:
+      - ask: Does a capability work with it?
+        to: [capability.uses]
+      - ask: Is a rule written in its words?
+        to: [rule.uses]
+    fields:
+      description:
+        writing: >-
+          Its definition, in the business's words, in a sentence or two that
+          fit under its name. What more the definition needs, such as how
+          it's worked out, goes in the body.
+        examples:
+          - A guest's hold on one room for a stay, from a check-in date to a check-out date.
+      confused-with:
+        writing: >-
+          What it's easily mistaken for. Each entry is either `concept:`, a
+          link to another concept, or `term:`, a word the business uses that
+          isn't a concept in the docs, with a `summary` saying how they
+          differ: the sentence or two that is the thing itself.
+        examples:
+          - right: >-
+              On billed stay, concept:booking, "a guest's hold on a room.
+              Billing doesn't keep rooms free or taken, only what each stay
+              costs."
+          - right: On bill, `term:` Invoice, "what a company is sent for a month of its staff's bills."
+        choosing:
+          - ask: Does the same word mean something else in another part of the business?
+            do: Add that concept, and add this one to its confused-with, so each lists the other.
+          - ask: Is it easily mistaken for another concept?
+            do: Add it.
+          - ask: Is it easily mistaken for a word the business uses that isn't a concept in the docs?
+            do: Add an entry with `term:` and that word.
+    body:
+      writing: >-
+        Its details, in whatever shape suits it: what it's made of, how it
+        relates to other concepts, and the states it moves through.
+      examples:
+        - >-
+          A booking is for one room. Its nights run from the check-in date up
+          to, but not including, the check-out date.
+  revisiting:
+    - ask: Has what the word means changed?
+      do: Change its description and body.
+    - ask: Is the word now used in another sense, in another part of the business?
+      do: Write that sense as a concept of its own, each confused with the other.

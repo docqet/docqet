@@ -1,0 +1,86 @@
+term:
+  name: Annotation
+  summary: >-
+    A comment in the repository, the same in any language or framework, that
+    says what a place is about.
+  expanded: |
+    It ties code, tests or config to a rule, capability, mechanism, component
+    or constraint as [evidence](evidence), or marks where a [gap](gap) or
+    [tradeoff](tradeoff) shows. It's written in whatever comment syntax the
+    file uses: `docqet:`, its verb, then one or more references, such as
+    `docqet:implements capability:room-booking component:bookings`.
+
+    - **Where it goes:** directly above the function, test, constraint or
+      step it's about. It's on the first line below it that isn't blank or
+      another annotation, and runs to the end of that line's block, worked
+      out from indentation. Nobody writes a line number down.
+    - **A whole file:** one at the top of a file stands for the whole file.
+      Where only part of a file is about something, annotate only that part.
+    - **Several:** one can name several things of the types its verb takes,
+      and several can stack on one place, one per line.
+    - **Never in a Docqet doc:** code, tests, migrations, workflows and
+      config can all have them. A doc says what it links to in its
+      frontmatter instead.
+    - **Claims:** add one only where it's true. `docqet check` catches one
+      naming something that doesn't exist, never one that's missing or left
+      on code that's no longer about what it names. Whoever changes the code
+      keeps them true: moving or deleting one with its code, and changing it
+      with any ID it names.
+    - **None is fine:** something with no evidence holds on trust. Nothing
+      annotates an open decision, since a question has no place in the code.
+
+    The indexer records the file and lines of what each is on, never the
+    code. `docqet touches <file>` shows what each annotation in a file names,
+    and where it lands.
+  example: >-
+    `docqet:implements rule:no-double-booking component:bookings`, above the
+    bookings table's exclusion constraint.
+  see: [evidence, gap, tradeoff, finding]
+  values:
+    implements:
+      name: docqet:implements
+      summary: This place makes it so.
+      expanded: >-
+        It names a rule, capability, mechanism, component or constraint, and
+        is [evidence](evidence) for it. Put it above the code that enforces
+        or builds it, only where it really does. A mechanism's or
+        component's are where it is in the code: annotate its entry points,
+        where someone changing it should start reading, and whatever else is
+        part of it, such as a migration or a workflow.
+      example: >-
+        `docqet:implements capability:room-booking component:bookings`,
+        above `saveBooking`.
+    verifies:
+      name: docqet:verifies
+      summary: >-
+        This place checks that the rule holds, the capability works, the
+        mechanism or component does what it says, or the constraint is kept
+        to.
+      expanded: >-
+        It names a rule, capability, mechanism, component or constraint, and
+        is [evidence](evidence) for it. Put it above the test, Gherkin
+        `Rule:` or job that checks it, only where it really checks it.
+      example: >-
+        `docqet:verifies rule:no-double-booking`, above the Gherkin rule A
+        room can't be double-booked.
+    gap:
+      name: docqet:gap
+      summary: A known gap shows here, tracked in place of a bare TODO.
+      expanded: >-
+        It names a [gap](gap). Put it above the code where the gap can be
+        seen, such as the code that causes a product gap. A gap with none is
+        fine. When the gap is closed, its annotations are deleted with it,
+        and `docqet show gap:<id>` lists them. When it's accepted,
+        docqet:tradeoff goes where they were.
+      example: >-
+        `docqet:gap gap:clashes-logged-as-unknown`, above `saveBooking`.
+    tradeoff:
+      name: docqet:tradeoff
+      summary: This is deliberate, though it may look wrong, so nobody "fixes" it.
+      expanded: >-
+        It names a [tradeoff](tradeoff). Put it above the code where the
+        choice shows. Code it marks stays as it is unless the task is to
+        change that choice. A tradeoff with none is fine.
+      example: >-
+        `docqet:tradeoff tradeoff:constraint-not-lock`, above the bookings
+        table's exclusion constraint.

@@ -92,3 +92,13 @@ func Scoped(typ string) bool {
 
 // Stability levels, in order, after draft.
 var Levels = []string{"prototype", "alpha", "beta", "ga"}
+
+// The values a gap's ratings take, and a rated decision's, each in the order
+// a finding lists them.
+var (
+	Impacts     = []string{"negligible", "inconvenient", "blocking", "damaging"}
+	Likelihoods = []string{"certain", "expected", "possible", "unlikely"}
+	Reaches     = []string{"all", "most", "some", "few"}
+	// Applies is what a mechanism can apply to: its project, or its product.
+	Applies = []string{"project", "product"}
+)

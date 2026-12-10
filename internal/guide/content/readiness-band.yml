@@ -1,0 +1,25 @@
+term:
+  within: readiness
+  name: Readiness band
+  summary: A quarter of the readiness scale, named for what it recommends.
+  expanded: >-
+    It comes from the readiness alone, and has names of its own, so it's
+    never mistaken for a [maturity band](maturity-band). An unacceptable gap
+    or decision lowers readiness a lot, through what's at stake, but doesn't
+    cap its band. Something with no started capabilities has no readiness,
+    and so no band.
+  values:
+    unready:
+      name: Unready
+      summary: >-
+        Most of what they need is still being explored, or what's open on it
+        puts a lot at stake.
+    partial:
+      name: Partial
+      summary: Some of it can be used, but much of what they need is still taking shape.
+    viable:
+      name: Viable
+      summary: Enough is settled for them to rely on day to day.
+    ready:
+      name: Ready
+      summary: What they need is mostly stable, and little is at stake in what's still open.

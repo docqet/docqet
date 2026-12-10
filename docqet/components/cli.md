@@ -15,6 +15,8 @@ serves:
   - capability:set-up-a-project
   - capability:guide-an-agent
   - capability:view-the-rubric
+  - capability:look-up-a-docqet-word
+  - capability:decide-what-to-write
   - capability:apply-states
   - capability:index-a-project
 ---
@@ -36,6 +38,7 @@ Each capability it serves is a command, or a few:
 | Guide an agent's change | `docqet kit`, with `agents`, `status` and `check` for CI |
 | View readiness, find the next step | `docqet status`, the Overview in the terminal |
 | View the rubric | `docqet rubric` |
+| Look up a Docqet word, decide what to write | `docqet guide` |
 | Apply states | `docqet apply` |
 | Index a project | `docqet index` |
 

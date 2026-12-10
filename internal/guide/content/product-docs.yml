@@ -1,0 +1,64 @@
+term:
+  within: solution-space
+  name: Product docs · What
+  summary: >-
+    What the software does, seen from outside, in the business's words: its
+    areas, features, capabilities, rules, concepts and initiatives, and the
+    product gaps, tradeoffs and decisions on them.
+  expanded: >-
+    They'd be the same if the software were rebuilt any other way. They
+    differ from technical docs by what can be seen, not by detail: "a room
+    is never booked twice for one night" is detailed, and still product.
+  see: [problem-docs, technical-docs]
+
+doc:
+  includes: [area, feature, capability, rule, concept, initiative]
+  kind: product
+  choosing:
+    - ask: Does nothing say yet whether the software should do it, or is that in question?
+      instead: decision
+    - ask: Should it do it, and it doesn't yet?
+      instead: gap
+      why: >-
+        A shortfall with a visible effect and a technical cause is one
+        product gap, written by its effect, with docqet:gap on the code that
+        causes it, never a product doc and a technical one.
+      examples:
+        - wrong: A product gap, search is slow because availability scans every booking
+          right: >-
+            A product gap, finding a free room takes too long on a full
+            night, with docqet:gap on the scan.
+          why: It mixed the effect and its cause.
+    - ask: Doesn't it, by choice?
+      instead: tradeoff
+    - ask: If the software did otherwise, would that be a bug?
+      instead: rule
+    - ask: Is it what a word means?
+      instead: concept
+      examples:
+        - wrong: A rule, guests under 16 are children
+          right: A concept, child, which rules such as "children pay no city tax" use.
+    - ask: Is it a named body of work, such as the MVP?
+      instead: initiative
+    - ask: Is it a part of the product someone comes to, and would name?
+      instead: feature
+    - ask: Is it a group of features that belong together?
+      instead: area
+    - otherwise: capability
+  writing:
+    prose: >-
+      The business's words, the way the people served would say it. Never
+      screens, pages, buttons, forms, fields, endpoints, commands, services,
+      databases, tables, queues, jobs, functions, files, languages,
+      frameworks, libraries or vendors, so a rewrite doesn't make it wrong.
+      The one exception is a surface the people served choose between and
+      would name, such as the API of a tool for engineers; what's inside it
+      never is. A shortfall in how something is shown is written by its
+      effect on people.
+    examples:
+      - wrong: The bookings API creates a reservation row
+        right: Clerks book a free room for a guest's stay.
+        why: It named an endpoint and a table.
+      - wrong: The arrivals list is two clicks from the home page
+        right: Clerks hunt for today's arrivals every morning.
+        why: Seen by people, so written by its effect, not its screen.

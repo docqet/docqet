@@ -1,0 +1,26 @@
+term:
+  name: Maturity
+  summary: >-
+    How far along the work is: what its capabilities earn of their stability
+    levels, taken together.
+  expanded: |
+    It's about the whole, not each part, and says how far along the work
+    is, not whether to rely on it: that's [readiness](readiness).
+
+    Each capability's level declares its score, and its expected outcomes
+    earn it: each level's rise is split evenly across the outcomes first
+    expected at that level, and each outcome a gap or open decision leaves
+    unmet, rated or not, takes its share of what's left. So a capability
+    earns its score × (1 − share) for every unmet outcome, never 0, and the
+    same shortfall costs more the further along it is. A tradeoff costs
+    nothing, since someone chose it. What its level would give with every
+    outcome met is its declared maturity, shown beside what it earns.
+
+    Every maturity is the plain average of what its capabilities earn,
+    drafts left out: a feature's own, an area's those in its features, and
+    a project's every started one it shows, never their features' figures.
+    Dependable work counts for more by its declared score alone, never by a
+    weight. A capability counts once, at its declared level, whichever
+    projects contribute to it. Starting new work lowers it without anything
+    getting worse, and 100% isn't the goal.
+  see: [stability, readiness, maturity-band]

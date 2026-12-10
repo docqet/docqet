@@ -1,0 +1,46 @@
+term:
+  name: Readiness
+  summary: >-
+    Whether people can rely on the software today: how far along it is,
+    less what the known problems could cost them.
+  expanded: |
+    It's our recommendation, from the engineering judgement written down
+    beside the software, and you're the judge. That judgement is each
+    capability's [stability](stability), the expected [outcomes](outcome)
+    its [gaps](gap) and [open decisions](decision) leave unmet, and the
+    [risk](risk) of those that are rated. Nobody writes it down.
+
+    It's 100% less what's missing, in three parts: how far its capabilities
+    are short of GA, which promoting gives back; outcomes the gaps and open
+    decisions leave unmet, which closing and answering give back; and what
+    the rated ones put at stake of what each capability earns, which
+    closing, answering or rating them lower gives back. So
+    [maturity](maturity) is readiness before what's at stake. Several
+    capabilities' readiness is the average of theirs, worked out from the
+    capabilities themselves, never from their parts' figures, and drafts
+    never count.
+
+    What's at stake takes a share of what each capability earns, so the
+    same gap takes more off a GA capability than off a Prototype. An
+    acceptable gap or decision barely lowers it, a tolerable one a little,
+    and an unacceptable one a lot. [Exposure](exposure) says what's at
+    stake across the whole.
+
+    It always comes with its [steps](step): what would raise it, and by how
+    much, by [part](part), one level down. Doing the work never reads as
+    worse: promoting, closing a gap or answering a decision always raises
+    it, by a little or a lot. New work lowers it by its share: a new
+    Prototype counts from then on, so starting one lowers readiness without
+    anything having got worse.
+
+    It's a recommendation, not a verdict. A persona who can do without the
+    one capability whose gaps put most at stake can start using the rest.
+    It's as good as what's written down: a gap nobody wrote, or rated too
+    low, leaves a capability counting in full. Its
+    [bands](readiness-band) are its own, named for what each recommends, so
+    it's never mistaken for maturity.
+  example: >-
+    The front desk clerk's readiness is Partial, with a tolerable exposure:
+    closing deployment's migrations that only go forward would raise it
+    most.
+  see: [maturity, exposure, readiness-band, step, part, stability]

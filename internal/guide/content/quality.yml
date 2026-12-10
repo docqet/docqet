@@ -1,0 +1,16 @@
+term:
+  within: rubric
+  name: Quality
+  summary: >-
+    One of the questions the stability rubric asks before someone depends on
+    a capability, such as security's “Is it protected, and does it follow
+    the rules?”.
+  expanded: >-
+    Each level expects more of it, as expected [outcomes](outcome): lower
+    levels ask for little, enough to learn whether the work is worth doing,
+    and each adds to the ones below it as more people come to rely on the
+    work. It's built into Docqet, the same for every project, so nobody
+    declares it, and it's named as `quality:<id>`, such as
+    `quality:reliability`. Tests, docs and logs aren't qualities: they're
+    ways one might be met.
+  see: [rubric, outcome, stability]

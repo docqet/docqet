@@ -1,0 +1,55 @@
+term:
+  name: Stability
+  summary: How much people can count on a capability today, as its team declares it.
+  expanded: |
+    Each capability declares one level, and only people change it. A draft
+    is declared and not started, so nothing is expected of it. What each
+    level expects, quality by quality, is on [the rubric](rubric).
+  see: [maturity, rubric]
+  values:
+    draft:
+      name: Draft
+      summary: An idea declared, with no work started.
+      expanded: It isn't a level, so it changes nothing and counts toward no figure.
+    prototype:
+      name: Prototype
+      summary: Explores an idea so we can choose a direction.
+      expanded: |
+        Its data may be fake, and it may change completely or be thrown away.
+
+        - **Changes:** Anything can change, or it may be thrown away.
+        - **Bugs:** Only what's being shown is expected to work, and its data may be fake.
+        - **For people using it:** React to it and help choose the direction. Don't use it for real work, or trust the data it shows.
+        - **For engineers:** Don't build on it. Expect it to be rewritten.
+    alpha:
+      name: Alpha
+      summary: Works, but is still taking shape.
+      expanded: |
+        Expect frequent breaking changes and bugs.
+
+        - **Changes:** Frequent breaking changes, with no promise of notice.
+        - **Bugs:** Expected, even in the main workflow.
+        - **For people using it:** Try it with real work and share feedback. Keep your current way of working as a fallback, and don't keep the only copy of anything there.
+        - **For engineers:** Build on it only to experiment. Expect its interfaces to change.
+    beta:
+      name: Beta
+      summary: Settled enough for real use.
+      expanded: |
+        Breaking changes and bugs are occasional. We aim to announce breaking
+        changes ahead of time, but can't always.
+
+        - **Changes:** Occasional breaking changes, announced ahead of time when we can.
+        - **Bugs:** Occasional, mostly at the edges, and fixed as they're found.
+        - **For people using it:** Use it for real work, with a fallback for anything critical.
+        - **For engineers:** Build on it, and watch for changes. We aim to announce them ahead of time.
+    ga:
+      name: GA
+      summary: Generally available and stable.
+      expanded: |
+        It keeps working as it does today. Breaking changes are rare,
+        announced ahead of time, and come with time to move over.
+
+        - **Changes:** Rare. When one is needed, we aim to announce it well ahead, with a deprecation window.
+        - **Bugs:** Rare, and fixed first.
+        - **For people using it:** Depend on it, including for business-critical work.
+        - **For engineers:** Build on it. Its interfaces are stable, and changes come with notice and time to move.

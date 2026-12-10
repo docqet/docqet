@@ -1,0 +1,121 @@
+term:
+  name: Component
+  summary: >-
+    One part of the code, and what to know before changing it, named the way
+    the code names it.
+  expanded: >-
+    Its scope follows the code, not the [capability](capability), so one
+    component can serve several, and it lists those that rely on it.
+    Something many capabilities share is still a component if it's one place
+    in the code. It can be within one bigger component, so someone new can
+    start from the few big parts that run, such as a CLI, a server and a web
+    app, and go down into the parts inside each, and what's missing in its
+    parts shows on it. It says which [archetype](archetype) it is.
+    Something that works across the whole project is a
+    [mechanism](mechanism) instead. Most parts of the code need none.
+  example: >-
+    Bookings, where a room is held for a stay and where no double-booking is
+    enforced, which room booking, group bookings and check-in rely on.
+  see: [mechanism, archetype, capability]
+
+doc:
+  choosing:
+    - ask: Would it be within several bigger components, cutting across many parts?
+      instead: mechanism
+      why: How it's built is a tree, so each component is within one bigger component, or none.
+    - ask: Is it a kind of part many components are, such as a CLI or a job?
+      instead: archetype
+    - ask: >-
+        Would a competent reader learn it from the code in a few minutes, such
+        as a list of endpoints, tables or functions?
+      instead: nothing
+      why: Most parts of the code need none.
+    - ask: Does a component already cover that part of the code?
+      instead: nothing
+      why: Change that one, or its body.
+  writing:
+    named-by:
+      - ask: Is a smaller component part of it?
+        to: [component.within]
+    fields:
+      name:
+        writing: What the code calls it, so whoever opens the code recognizes it.
+        examples: [Bookings, Ledger]
+      description:
+        examples:
+          - Where a room is held for a stay, and where no double-booking is enforced.
+      within:
+        writing: >-
+          The one bigger component it's part of, if any, such as
+          component:server for a part of the server. Nesting is optional: a
+          component within nothing is a big part of its own, and a small
+          project needs no big parts at all.
+      is:
+        writing: The archetype it is, such as archetype:service.
+        choosing:
+          - ask: Is it within a bigger component, and the same kind of thing?
+            value: none
+            why: A part is its bigger component's archetype unless it names its own.
+          - ask: Does no archetype name its kind yet, such as the first job?
+            do: Write the archetype, and name it here.
+      serves:
+        writing: >-
+          The capabilities that rely on it. It's the only link from technical
+          docs to the product. Its scope follows the code, so it often serves
+          several, and rarely lines up with one.
+        examples:
+          - capability:room-booking, capability:group-bookings and capability:check-in, for Bookings
+        revisiting:
+          - ask: Has a capability started or stopped relying on it?
+            do: Add it, or take it out.
+      respects:
+        writing: >-
+          The constraints it's built to keep to, such as a database that
+          refuses two stays in one room on one night.
+        examples: [constraint:one-stay-a-room-a-night]
+      meets:
+        writing: >-
+          The outcomes the rubric expects that it meets. Its
+          docqet:implements and docqet:verifies annotations are the evidence.
+        examples:
+          - outcome:reliability/beta/data-kept, for Ledger
+        choosing:
+          - ask: Does it meet an outcome the rubric expects?
+            do: Add the outcome.
+        revisiting:
+          - ask: Does it no longer meet an outcome it lists?
+            do: Take it out.
+    body:
+      writing: >-
+        How it works, including what's correct but would surprise whoever
+        changes it: the how that capabilities, features and rules never say,
+        such as how a capability is shown or built, and why. Never what the
+        code says in a few minutes, and never a list of its paths: put
+        docqet:implements on its entry points, where someone changing it
+        should start reading, and on whatever else is part of it. A reason
+        that gives nothing up isn't a tradeoff. A choice that does is a
+        technical tradeoff on it, which the body names rather than saying
+        again.
+      examples:
+        - >-
+          The app checks the room is free (`assertRoomFree`) so it can tell
+          the clerk why it can't be booked. The bookings table's exclusion
+          constraint is what actually guarantees it, since two clerks can
+          pass the app's check at the same moment.
+        - wrong: A tradeoff, the room list opens in a side panel so the calendar stays visible
+          right: A sentence in the component's body, if the code doesn't show why.
+          why: "Nothing was given up: it's a design reason."
+  revisiting:
+    - ask: Has its code been deleted?
+      instead: nothing
+      do: >-
+        Delete it, with the gaps, tradeoffs and decisions on it alone, and
+        its docqet:implements and docqet:verifies annotations, which docqet
+        show lists. Take it out of the within of its parts.
+    - ask: Does it now cut across many parts, rather than being one?
+      instead: mechanism
+      do: >-
+        Delete it, and write the mechanism, with its annotations and the
+        gaps, tradeoffs and decisions on it naming the mechanism instead.
+    - ask: Is there a new place someone changing it should start reading, such as a new entry point?
+      do: Put docqet:implements on it.

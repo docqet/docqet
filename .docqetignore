@@ -10,3 +10,7 @@
 /.claude/skills/docqet-adopt/**/*.md
 /.claude/skills/docqet-shape/**/*.md
 /.claude/skills/docqet-resolve/**/*.md
+
+# The guide's terms and docs, built into docqet, which show example
+# annotations about the hotel examples too. The guide's Go code stays in.
+/internal/guide/content/*.yml

@@ -1,0 +1,18 @@
+term:
+  within: persona
+  name: Uses
+  summary: >-
+    A persona uses a capability when they take its action themselves, as the
+    capability names them in its used-by.
+  expanded: >-
+    It's a direct relationship. They use a [feature](feature) when they use
+    any of its [capabilities](capability). A capability the software runs on
+    its own is used by nobody. It isn't being [served](serves): whoever gets
+    its result is served by it, whether or not they take its action. A
+    persona's [readiness](readiness) counts only what they use, and a
+    persona no capability says is used by them has none. A capability's or
+    rule's `uses` is another link: the [concepts](concept) it works with.
+  example: >-
+    The housekeeper uses Mark rooms clean, and the clerk, who sees from it
+    which rooms are ready, is served by it.
+  see: [serves, persona, capability]

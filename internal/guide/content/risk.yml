@@ -1,0 +1,10 @@
+term:
+  name: Risk
+  summary: >-
+    How much one gap, or rated open decision, could cost the people it
+    reaches, scored from 0 to 100 from its impact, likelihood and reach.
+  expanded: >-
+    It orders what's written, and never decides whether to write it. Its
+    verdict says whether it's OK to leave open: acceptable, tolerable or
+    unacceptable.
+  see: [impact, likelihood, reach, exposure]

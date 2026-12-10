@@ -1,0 +1,22 @@
+term:
+  within: maturity
+  name: Maturity band
+  summary: A quarter of the maturity scale, named for the level it's closest to.
+  expanded: A band says what to expect from the whole, never from every part.
+  values:
+    prototype:
+      name: Experimental
+      summary: Early days.
+      expanded: Much of it is still being explored, and could change completely or be dropped.
+    alpha:
+      name: Emerging
+      summary: Taking shape.
+      expanded: Some of it works, but much is still changing often, so expect bugs and breaking changes.
+    beta:
+      name: Promising
+      summary: Firming up.
+      expanded: Enough of it is settled or stable for real use, while other parts are still changing.
+    ga:
+      name: Established
+      summary: Well established.
+      expanded: Most of it is stable and supported, while any newer parts settle in.

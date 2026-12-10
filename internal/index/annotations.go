@@ -16,6 +16,11 @@ const (
 	verbTradeoff   = "tradeoff"
 )
 
+// AnnotationVerbs is every verb an annotation can have.
+func AnnotationVerbs() []string {
+	return []string{verbImplements, verbVerifies, verbGap, verbTradeoff}
+}
+
 // annotation is one docqet:<verb> comment, with the place it's on.
 type annotation struct {
 	verb  string

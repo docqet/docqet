@@ -1,0 +1,33 @@
+term:
+  within: risk
+  name: Impact
+  summary: How bad a gap is for those it reaches, if it bit.
+  expanded: >-
+    Rated as if people relied on it, never lower because it's early, and
+    never lower for being unlikely or reaching few: that's what likelihood
+    and reach are for. An open [decision](decision) rated for risk has an
+    impact too, of the change its answer could bring.
+  see: [likelihood, reach, risk]
+  values:
+    damaging:
+      name: Damaging
+      summary: >-
+        It could leave something wrong that can't be fully put right, or
+        that someone acts on without knowing, at a cost: data lost or kept
+        wrong, money moved wrongly, legal exposure, someone able to do what
+        they shouldn't.
+    blocking:
+      name: Blocking
+      summary: >-
+        It could stop someone getting done what they rely on it for, by any
+        route, until it's closed.
+      example: A clerk who can't use a mouse can't book a room at all.
+    inconvenient:
+      name: Inconvenient
+      summary: >-
+        It costs time, a step by hand or a workaround, and the result still
+        comes out right.
+      expanded: A wrong result someone notices and puts right is inconvenient.
+    negligible:
+      name: Negligible
+      summary: Nothing anyone relies on changes.

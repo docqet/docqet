@@ -1,0 +1,126 @@
+term:
+  name: Constraint
+  summary: >-
+    A rule that comes from outside: one whoever decides the product's rules
+    couldn't change just by deciding to, such as a law or a contract.
+  expanded: |
+    It can also be a policy set elsewhere, or a fact of the world. Changing
+    it means someone outside changing it: the lawmaker, the client, the
+    provider, whoever set the policy, or the world itself. Whoever decides
+    the product's rules is the business that owns it, not only the people
+    building it, so a policy the hotel sets for itself is a [rule](rule), and
+    one set by the company above it is a constraint.
+
+    | Rule: the business decided it | Constraint: it comes from outside |
+    | --- | --- |
+    | Cancelling 48 hours ahead is free, under the hotel's own terms | Invoice numbers run in sequence, under tax law |
+    | Card numbers are never kept, the hotel's way of avoiding audits | Keeping card numbers brings the card schemes' audits |
+    | A room can't be double-booked | A room holds one stay a night, a fact of the building |
+
+    It behaves as a rule does: [capabilities](capability) follow it, and a
+    [gap](gap) affects it where one doesn't hold it yet. It never names the
+    software, and it can be written before anything solves the
+    [problems](problem) it bounds, which name it. A rule, mechanism or
+    component respects it when it keeps to it its own way. One nothing keeps
+    to is shown as one, so nobody assumes the software keeps to it. Something
+    the software would be better without, if lifting it cost nothing, isn't
+    a constraint: a technical limit is a [tradeoff](tradeoff) or a gap.
+  example: >-
+    Invoice numbers run in sequence, under tax law, which the invoices
+    capability follows as it would a rule.
+  see: [rule, problem, tradeoff, gap]
+
+doc:
+  choosing:
+    - ask: Could the business that owns the product change it on its own, even if the people building it can't?
+      instead: rule
+      why: >-
+        It's a business rule, even when it was decided for a good reason and
+        nobody means to change it.
+      examples:
+        - wrong: A constraint, cancelling 48 hours ahead is free
+          right: A rule, under the hotel's own terms, which the hotel can rewrite.
+    - ask: Is it a technical limit that was chosen, for something valued more?
+      instead: tradeoff
+      examples:
+        - wrong: A constraint, an export stops at 10,000 rows
+          right: A tradeoff, a limit accepted with a choice the team made.
+    - ask: Is it a technical limit still to fix?
+      instead: gap
+    - ask: Is it a budget, a deadline or a technology the team picked?
+      instead: nothing
+      why: It's a limit on the project, not something the software keeps to.
+    - ask: Has no person stated or confirmed it?
+      do: Propose it, and write it once they confirm it.
+      instead: nothing
+      why: Like a problem, a constraint is a person's call.
+    - ask: Is it a standard, a contract or a law with many clauses?
+      do: >-
+        Write it as one constraint, with the parts that bind the product
+        summarized in its body, and those that don't said not to. A part
+        becomes a constraint of its own, with the same source, only when it
+        needs links of its own: different capabilities keep to it, or it has
+        evidence or gaps of its own.
+    - ask: Does a constraint already say it, in this project or another of the product?
+      instead: nothing
+      why: Its ID is one across the product, so projects bound by the same constraint share it.
+  writing:
+    named-by:
+      - ask: Does a rule keep to it by promising something more specific?
+        to: [rule.respects]
+      - ask: Does a capability have to keep to it?
+        to: [capability.follows]
+      - ask: Must any way of solving a problem keep to it?
+        to: [problem.subject-to]
+      - ask: Does how a mechanism or component is built keep to it?
+        to: [mechanism.respects, component.respects]
+    fields:
+      name:
+        writing: The constraint in a few words, said as something that must be true, as a rule's is.
+        examples: [Invoice numbers run in sequence]
+      description:
+        writing: >-
+          It, exactly: what it requires, and why whoever imposes it requires
+          it where that isn't obvious, so whoever meets a case it didn't
+          foresee can judge it.
+        examples:
+          - >-
+            Each invoice's number is one more than the last, with none skipped
+            or used twice, so the tax office can tell that no invoice is
+            missing.
+      source:
+        writing: >-
+          Where it comes from: a law, a contract, a policy and who sets it, or
+          a fact. It's what makes it a constraint, so every constraint has
+          one. It says what kind of thing binds the product, and references
+          which texts say so.
+        examples: [Tax law]
+      references:
+        writing: >-
+          The documents or clauses it comes from, if any, so whoever doubts it
+          can read them. Each has a name, and a url where it can be read,
+          always http or https, left out for a document with no public link,
+          such as a contract. Cite a standard's clauses here rather than
+          copying them.
+        examples:
+          - "VAT Directive 2006/112/EC, Article 226, at https://eur-lex.europa.eu/eli/dir/2006/112/oj"
+    body: >-
+      What the description can't say, such as what its clauses require, or
+      what happens if it's broken. For a standard, a contract or a law, the
+      parts that bind the product, summarized rather than copied, and those
+      that don't said not to.
+  revisiting:
+    - ask: Could whoever decides the product's rules now change it just by deciding to?
+      instead: rule
+      do: Delete it, and write the rule, followed by the same capabilities.
+    - ask: Is it unclear whether or how it binds the product?
+      do: Write a product decision on it.
+    - ask: Does a capability that follows it not hold to it, as things stand?
+      do: Write a product gap on that capability, affecting it.
+    - ask: Does a rule that respects it only say what it says?
+      do: >-
+        Delete the rule, and have its capabilities follow the constraint
+        instead. A rule respects a constraint only when it promises something
+        more specific of its own.
+    - ask: Does a part of it now need links of its own, because different capabilities keep to it, or it has evidence or gaps of its own?
+      do: Make that part a constraint of its own, with the same source.

@@ -1,0 +1,132 @@
+term:
+  name: Capability
+  summary: >-
+    The software's ability to produce one particular result of value, by
+    itself or by letting someone produce it, as part of a feature.
+  expanded: >-
+    Each has its own stability level. The only doc with a stability level.
+    Who it serves is worked out, never written: the personas with a problem
+    its feature solves through it. What it doesn't do goes elsewhere: what
+    must hold is a rule, what's missing a gap, what it gives up a tradeoff,
+    and a result it doesn't produce yet another capability, as a draft.
+  example: Book a room, in Reservations, whose result is a guest with a room held for their stay.
+  see: [feature, rule, gap, stability]
+
+doc:
+  choosing:
+    - ask: Is it a screen, page, endpoint, command or service?
+      instead: nothing
+      why: That's how a capability is delivered. The same result through an app and the web is one capability.
+      examples:
+        - wrong: A capability, booking form with a date picker
+          right: Book a room, and the date picking is part of it.
+    - ask: Is it a quality, such as being fast, accessible or secure?
+      instead: gap
+      why: A quality is how well capabilities do their job. Where one falls short, it's a gap on the capability.
+      examples:
+        - wrong: A capability, fast search
+          right: A gap on the capability where it falls short, such as search taking too long for a full hotel.
+    - ask: Is it how an amount is worked out, the same in several capabilities?
+      instead: rule
+      examples:
+        - wrong: A capability, calculate tax
+          right: Bill a guest for their stay, following the city-tax rules.
+          why: Nobody comes to the software to calculate tax.
+    - ask: Is it a step toward a result, with no result of its own, such as picking dates?
+      instead: nothing
+      why: It's part of the capability it leads to.
+    - ask: Is it another way to reach a result a capability already produces, or doing it better?
+      instead: nothing
+      why: It's a change to that capability, often closing one of its gaps.
+    - ask: Is it several actions, such as adding, changing and removing something, or parts different people take?
+      do: Split it, one capability for each, and go on with each.
+      examples:
+        - wrong: Manage bookings
+          right: Book a room, Move a booking and Cancel a booking.
+    - ask: >-
+        Does another project of the product declare it, and this project
+        builds part of it?
+      instead: contribution
+      why: Each product doc is declared in exactly one project.
+    - ask: Does a capability already produce it, in this project or another of the product?
+      instead: nothing
+      why: Change that one.
+  writing:
+    named-by:
+      - ask: Does a component's code build it, so it relies on that component?
+        to: [component.serves]
+      - ask: Does a feature solve a problem through it?
+        to: [feature.solves]
+        why: It goes in that problem's through.
+    fields:
+      name:
+        writing: >-
+          A verb phrase for what someone can do in its feature, or what the
+          software does there, so it reads with its feature. Never a noun, a
+          step, a screen or a quality.
+        examples:
+          - right: Book a room
+          - wrong: Room booking
+            right: Book a room
+            why: A noun for a result is turned into the verb phrase.
+      description:
+        writing: >-
+          How it's used, in more detail: who does what, what can be done
+          with it, or what the software does.
+        examples:
+          - Clerks book a free room for a guest's stay.
+          - The software closes each business day overnight.
+      stability:
+        choosing:
+          - ask: Has it been asked for, and not started?
+            value: draft
+          - otherwise: ask
+            why: A level is a person's to give, never yours to choose.
+        revisiting:
+          - ask: Has a person promoted or demoted it, or started it?
+            do: Change it to the level they gave.
+          - ask: Does it fall short of what its level expects, as docqet rubric says?
+            do: Say so in your report. Never change its level yourself.
+      within: The feature it's in.
+      used-by:
+        writing: >-
+          The personas who take its action themselves, usually those its
+          description names. One the software runs on its own names none.
+          Never name someone to make them look served.
+        examples:
+          - wrong: The front desk clerk, on Mark rooms clean, since she sees which rooms are ready
+            right: The housekeeper, who marks them. The clerk is served by it, and nothing writes that.
+      included-in: The initiatives it's part of, if any.
+      follows:
+        writing: >-
+          The rules and constraints it keeps to. Following one claims it
+          holds, so where it doesn't yet, a gap on it affects that rule.
+        choosing:
+          - ask: Must it keep a rule or constraint that a doc already says?
+            do: Add that rule or constraint.
+          - ask: Does it fall short of one it should keep?
+            do: Keep it in follows, and write a gap on the capability, affecting it.
+      uses: The concepts it works with.
+    body:
+      writing: >-
+        What else people do with it: the same action in another situation,
+        never another action, and never how it's shown or built, which is
+        its component's. An item saying "only", "never", "can't" or
+        "without" isn't for the body: it's a rule, a tradeoff or a gap.
+      examples:
+        - Clerks book a room for a guest on the phone, as they would at the desk.
+  revisiting:
+    - ask: Has a person decided never to build it?
+      instead: tradeoff
+      do: Delete it, and write a product tradeoff on its feature.
+    - ask: Does it now hold two actions, or parts different people take?
+      do: Split it, one capability for each.
+    - ask: Has the software stopped producing it?
+      instead: nothing
+      do: >-
+        Delete it, with the gaps, tradeoffs and decisions on it alone, and
+        its docqet:implements and docqet:verifies annotations.
+    - ask: Is it declared in another project of the product too, a duplicate-id finding?
+      do: Delete one of them, or make it a contribution to the other.
+    - ask: Does a rule or constraint it follows no longer hold in it?
+      do: Write a gap on it, affecting that rule.

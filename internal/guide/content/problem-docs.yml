@@ -1,0 +1,37 @@
+term:
+  name: Problem docs · Why
+  summary: >-
+    Why the software exists: its personas, problems and constraints.
+  expanded: >-
+    The pain, who has it, and what any solution must keep to. They'd still
+    be true if the software didn't exist, so they stay true whatever solves
+    them. Links only point toward why, so a problem never names what solves
+    it.
+  see: [product-docs, technical-docs]
+
+doc:
+  includes: [persona, problem, constraint]
+  choosing:
+    - ask: Does it read as "can't" or "no way to", followed by something the software would do?
+      instead: capability
+      why: It's a capability with "can't" in front.
+      examples:
+        - wrong: A problem, no online booking
+          right: A problem, guests who call after hours book with another hotel, solved by a capability to book online.
+    - ask: Is it a type of person?
+      instead: persona
+    - ask: Is it something nobody deciding the product's rules can change by deciding to, such as a law?
+      instead: constraint
+      examples:
+        - wrong: A constraint, invoices use a Postgres sequence
+          right: A constraint, the tax office requires invoices numbered in one sequence, with none missing or used twice.
+          why: The first is a choice the team made.
+    - otherwise: problem
+  writing:
+    prose: >-
+      The persona's words, or the world's. Never the software's name, its
+      screens, features or capabilities, or anything it does.
+    examples:
+      - wrong: Clerks can't see room availability in the booking screen
+        right: I can promise a room for a night it's already taken, and find out when the second guest arrives.
+        why: The first names the software and its screen.

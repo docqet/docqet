@@ -1,0 +1,47 @@
+term:
+  name: Archetype
+  summary: >-
+    A kind of thing components are, such as a CLI, a service, a web app or a
+    job, as the project names its own kinds.
+  expanded: >-
+    Each [component](component) says which it is, so anyone can see what
+    kinds of thing build each [capability](capability). A part within a
+    bigger component is that component's kind unless it names its own.
+    Docqet defines none, and expects nothing of any one: what being one
+    means, and what's expected of every one, is the project's to say. It's
+    only ever a kind of component, never a doc type, a kind of software the
+    rubric names or a kind of finding, and says nothing about how anything
+    works. Two projects that both have one can share it, by its ID.
+  example: >-
+    Service, a program that runs on a server and answers requests over the
+    network, which Bookings is.
+  see: [component, mechanism]
+
+doc:
+  choosing:
+    - ask: Is it a doc type, a kind of software the rubric names, or a kind of finding?
+      instead: nothing
+      why: An archetype is only ever a kind of component.
+    - ask: Is no component that kind yet?
+      instead: nothing
+      why: Write one when a component first needs it, and keep the set small, a handful per product.
+    - ask: Does an archetype already name that kind, in this project or another of the product?
+      instead: nothing
+      why: Name that one in the component's is.
+  writing:
+    named-by:
+      - ask: Is a component this kind of thing?
+        to: [component.is]
+    fields:
+      name:
+        writing: The kind, as the project names it.
+        examples: [CLI, Service, Web app, Job]
+      description:
+        examples:
+          - A program that runs on a server and answers requests over the network.
+    body:
+      writing: What being one means here, such as what every one is expected to do.
+      examples:
+        - >-
+          What it shows has to make sense to people who don't read code, in
+          light and dark, on a phone as well as a desk.

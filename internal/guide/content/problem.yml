@@ -1,0 +1,107 @@
+term:
+  name: Problem
+  summary: >-
+    A pain point one or more personas share, said in their words without
+    naming the software.
+  expanded: >-
+    It's why the software exists, and it would still be true if the software
+    didn't exist. [Features](feature) say which problems they solve, and how,
+    and the features solving it, and the capabilities they rely on,
+    [serve](serves) the [personas](persona) who have it. A problem names none
+    of them, since links only point toward why. One problem often needs
+    several features, and one feature can solve several problems. A problem
+    nothing solves is one the software doesn't answer yet, and it's shown, so
+    the work it's waiting on can be weighed. It's written once across the
+    product, not per area. It isn't a [gap](gap): a gap is in the software,
+    and a problem is in the world.
+  example: >-
+    Rooms given to two guests, a problem the front desk clerk has, which
+    Reservations solves through booking a room, and Front desk through
+    checking a guest in.
+  see: [persona, constraint, feature, serves, gap]
+
+doc:
+  choosing:
+    - ask: Do the personas who have it hit it in different situations?
+      do: Split it, one problem for each situation, and go on with each.
+      why: Personas share a problem only when it's the same pain.
+    - ask: Has no person stated or confirmed it?
+      do: Propose it, and write it once they confirm it.
+      instead: nothing
+      why: A problem is a person's call, like any intention.
+    - ask: Does a problem already say it, in this project or another of the product?
+      do: >-
+        Add whoever else has it to that one's felt-by, if it's the same
+        situation for them.
+      instead: nothing
+      why: Projects that solve the same problem share its ID.
+  writing:
+    named-by:
+      - ask: Does a feature solve it?
+        to: [feature.solves]
+        why: One that nothing solves yet shows as unaddressed, which is worth seeing.
+    fields:
+      name:
+        writing: >-
+          The problem as a headline: what goes wrong, in two to five words or
+          not much more, with words such as "is", "are" and "the" left out
+          wherever it still reads. Lists, the map and a feature's solves show
+          it, so the description carries the detail.
+        examples:
+          - Rooms given to two guests
+          - wrong: A guest's room is given away, found out when the second guest arrives
+            right: Rooms given to two guests
+            why: When and how it bites is the description.
+          - wrong: Rooms are given to two guests
+            right: Rooms given to two guests
+            why: A headline leaves out the words it can do without.
+          - wrong: Nobody can see which rooms are free
+            right: Rooms given to two guests
+            why: Say what goes wrong, not the ability that's missing.
+          - wrong: Double booking
+            right: Rooms given to two guests
+            why: A topic isn't a pain. Say what happens.
+          - wrong: Clerks can't check availability in the calendar
+            right: Rooms given to two guests
+            why: It names the software.
+      description:
+        writing: >-
+          The situation: what goes wrong today, and when, as the people who
+          have it would say it.
+        examples:
+          - >-
+            To tell a guest whether a room is free I have to check every night
+            of their stay, and I can promise a room for a night it's already
+            taken.
+      felt-by:
+        writing: >-
+          The personas who have it, at least one, from those the project
+          defines. More than one only when it's the same situation for each.
+        revisiting:
+          - ask: Does a persona it names hit it in a different situation from the others?
+            do: Take them out, and write a problem of their own for it.
+      subject-to:
+        writing: >-
+          The constraints any way of solving it must keep to, such as a law
+          that bounds it, if any. They can be named before anything solves
+          it.
+        examples: ["constraint:one-stay-a-room-a-night"]
+    body:
+      writing: >-
+        Anything more about the pain: what it costs them or the business,
+        when it happens, how often, and what people do about it today.
+      examples:
+        - >-
+          I take bookings at the desk and on the phone, interrupted all the
+          time. I find out when the second guest is standing in front of me.
+  revisiting:
+    - ask: Does it name the software, its screens, features or capabilities?
+      do: >-
+        Say it again in the words of the people who have it, so it would
+        still be true if the software didn't exist.
+    - ask: Has it become unclear what the pain really costs, or who has it?
+      do: Write a product decision on it.
+    - ask: Does something solving it fall short?
+      do: >-
+        Write a gap on a capability that solves it, never on the problem: a
+        gap is in the software, and nothing in a problem is chosen.

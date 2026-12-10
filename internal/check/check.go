@@ -345,7 +345,7 @@ func (c *checker) mechanisms() {
 		s := subject{ref: state.DocRef(state.TypeMechanism, m.ID), file: m.File}
 		c.common(s, m.ID, m.Name, m.Description, true)
 		c.links(s, "respects", m.Respects, state.TypeConstraint)
-		if m.Applies != "project" && m.Applies != "product" {
+		if !slices.Contains(state.Applies, m.Applies) {
 			c.add(state.InvalidFrontmatter, s, "applies is %q: it's project or product.", m.Applies)
 		}
 		c.outcomes(s, "meets", m.Meets)
@@ -405,9 +405,9 @@ func (c *checker) gaps() {
 		s := c.openSubject(state.TypeGap, g.ID, g.File, g.On)
 		c.common(s, g.ID, g.Name, g.Description, true)
 		c.on(s, state.TypeGap, g.Kind, g.On)
-		c.oneOf(s, "impact", g.Impact, "negligible", "inconvenient", "blocking", "damaging")
-		c.oneOf(s, "likelihood", g.Likelihood, "certain", "expected", "possible", "unlikely")
-		c.oneOf(s, "reach", g.Reach, "all", "most", "some", "few")
+		c.oneOf(s, "impact", g.Impact, state.Impacts...)
+		c.oneOf(s, "likelihood", g.Likelihood, state.Likelihoods...)
+		c.oneOf(s, "reach", g.Reach, state.Reaches...)
 		for _, raw := range g.Affects {
 			if state.IsOutcomeRef(raw) {
 				c.outcomes(s, "affects", []string{raw})
@@ -614,9 +614,9 @@ func (c *checker) decisionRatings(s subject, d state.Decision) {
 		value   *string
 		allowed []string
 	}{
-		{"impact", d.Impact, []string{"negligible", "inconvenient", "blocking", "damaging"}},
-		{"likelihood", d.Likelihood, []string{"certain", "expected", "possible", "unlikely"}},
-		{"reach", d.Reach, []string{"all", "most", "some", "few"}},
+		{"impact", d.Impact, state.Impacts},
+		{"likelihood", d.Likelihood, state.Likelihoods},
+		{"reach", d.Reach, state.Reaches},
 	}
 	var missing []string
 	for _, r := range ratings {

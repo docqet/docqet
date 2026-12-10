@@ -1,0 +1,47 @@
+term:
+  name: Exposure
+  summary: >-
+    How much the known problems on a feature, area, project, initiative or
+    what a persona uses could cost the people relying on it: risk for the
+    whole thing.
+  expanded: |
+    It's the gaps and rated open decisions on some capabilities, scored
+    together, on the same scale as [risk](risk), never a percentage, with
+    the same bars and [verdicts](verdict). It's to risk what
+    [maturity](maturity) is to [stability](stability): one gap's risk is
+    about a part, and exposure is about the whole. Nobody writes it down.
+
+    Each gap has one risk, the same on every capability it's on. A
+    capability's exposure is led by the riskiest gap or rated decision on
+    it: its own, one on its feature or area or on what it's built on, or,
+    for a decision, one on a persona it serves, a problem it solves or a
+    constraint that bears on it. That one's verdict is its band. Every one, the riskiest
+    included, takes its share of what's left of that band, never past it,
+    so a capability whose gaps are all acceptable stays acceptable, and
+    closing the riskiest lowers it most. Several capabilities, as in a
+    feature, area, project or what a persona uses, have their shares
+    averaged, each weighed by what its level declares, so risk counts for
+    more on more stable work. Drafts don't count, and nor does a decision
+    with no ratings. That share is turned back into a score on risk's scale.
+
+    A gap and a rated decision are scored the same way, so they combine as
+    they are, but they're read differently. A gap's risk is what's at stake
+    while something falls short. A decision's is what's at stake in its
+    answer changing what people rely on now, so exposure counts how
+    unsettled what people rely on is, as well as how short it falls.
+
+    It isn't stability. Stability says how much people can count on each
+    capability, as its team declares it; exposure says what the gaps and
+    open questions could cost them, and never changes a level. Promoting a
+    capability never raises its own exposure, since a gap's risk is the
+    same at every level; across several, it weighs the promoted one more, so
+    what's open on it counts for more. [Readiness](readiness) takes each
+    capability's share at stake off what it earns.
+
+    Its bands are risk's verdicts, from its score alone, so the two always
+    agree. Across several capabilities it's an average, so one unacceptable
+    gap among many is a smaller share: what drags it most still names it.
+  example: >-
+    The gaps on Reservations' capabilities give it an unacceptable exposure,
+    with late cancellations refunded in full the riskiest among them.
+  see: [risk, verdict, readiness, maturity, stability]

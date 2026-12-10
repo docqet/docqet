@@ -1,0 +1,182 @@
+# The guide: what Docqet's words mean, and how to decide what to write. It's
+# guidance on using Docqet, not part of the format: no doc refers to it, and
+# nothing checks a project against it. ../README.md says how the two differ.
+# It's built into docqet, so `docqet guide` and the UI, through
+# GET /api/v1/guide, read these files, the version the binary was built with.
+#
+# It never declares the format. Which fields a doc type has, their order,
+# which are required and the values they allow are the format's, in the code
+# `docqet check` uses. The guide says how to fill them in, and its test fails
+# if it names a field or a value the format doesn't have, or leaves one out.
+#
+# This file holds the categories and what holds for every doc. Every other
+# file is one ID, named for it, such as gap.yml, with its `term`, and, for a
+# doc type or a group of docs, its `doc`.
+#
+# ——— Categories ———
+#
+# `categories` are the Guide's sections, in the order it shows them, each
+# with its `id`, `name` and the `ids` in it, in order. Every file is in
+# exactly one.
+#
+# ——— Terms ———
+#
+# `term` says what a word is and how it's meant to be used. It has `name`
+# and `summary`, what it is in one sentence, and can have:
+#
+# - `within`: the ID of the term it's part of, whose name is shown above its
+#   own, and under which it's nested.
+# - `expanded`: whatever else helps to understand it and use it well, shown
+#   under the summary wherever there's room, never in a popover. It's
+#   Markdown, and links to another term by its ID, as [the rubric](rubric).
+#   It never repeats a number the code works out, such as a level's score:
+#   whatever shows the guide shows those from the code itself.
+# - `example`: one, from the hotel the examples use.
+# - `see`: related IDs.
+# - `values`: for a term for a field that takes one of a set of values, such
+#   as likelihood, every one the format allows, each with its own `name`,
+#   `summary`, and optional `expanded` and `example`. A value is referred to
+#   as <term>/<value>, such as likelihood/certain.
+#
+# ——— Docs ———
+#
+# `doc` says how to decide about a doc. It has the same three sections at
+# every level, `choosing`, `writing` and `revisiting`, the more specific
+# adding to the more general: here, for every doc; on a group of docs, for
+# every doc type it `includes`, and for gaps, tradeoffs and decisions of its
+# `kind`; on a doc type; and on each of its `fields`, for what goes in it
+# once the doc is written.
+#
+# - `choosing` and `revisiting` are steps, asked in order. Each is an `ask`,
+#   and what a yes does:
+#   - `instead`: it's another doc, whose choosing you go on with, or
+#     `nothing`: write nothing, or delete it.
+#   - `value`: the field's value. Stop there.
+#   - `do`: something to do, then go on to the next step.
+#   A step can have `do` with `instead` or `value`, and can say `why`. A no
+#   goes on to the next step. Two answers are never a value, and can end any
+#   field's steps: `ask`, ask a person, since it's theirs to choose; and
+#   `none`, leave the field out.
+# - Reaching the end of a doc's choosing, it's this doc: write it. Reaching
+#   the end of its revisiting, it still stands. Where the last step is
+#   `otherwise`, that's what it is: a group's leads to a doc, since a group
+#   isn't one, and a field's is its value when no step said yes.
+# - Choosing starts here, and once it reaches a doc, goes on with each of its
+#   fields' choosing, in the format's order. Revisiting asks the steps here,
+#   then the doc's own, then each field's.
+# - A field is its writing alone, a string, where there's nothing to choose
+#   or revisit. Its term is the one it names in `term`, such as a rule's
+#   kind, `rule-kind`, or, for a field with values, the term with its own
+#   name, such as impact. A field never takes a term by its name alone
+#   otherwise, since the same name can mean something else, as a
+#   component's serves and a persona's do. One with values has steps
+#   whose `value`s are the format's, every one, unless one leads to `ask`,
+#   and its term says what each value is. A step with a `value` and no `ask`
+#   asks whether that value's summary holds. One that takes another's steps,
+#   such as a decision's ratings, which are a gap's, says `as`, the doc type
+#   whose same field it takes them from, after any steps of its own. A field
+#   that holds several, such as `on`, has steps that `do` add each.
+# - `writing` says how to write it: `prose`, whose words to use and which
+#   never belong; `links`, here only, how docs link; `fields`; `body`, what's
+#   worth writing in the Markdown under the frontmatter, a suggestion, not a
+#   structure; and, on a doc type, `named-by`. A field written on a doc type
+#   replaces what a more general level says of it.
+# - `named-by` is which other docs should link to one, once it's written,
+#   since a link is written in the more concrete doc: steps, each an `ask`
+#   whose yes adds it `to` one or more link fields, as <type>.<field>, such
+#   as capability.follows, and can say `why`.
+# - The steps guide judgment, they don't replace it. Going round in a circle,
+#   or a step you can't answer, means it isn't settled: ask a person, or
+#   write an open decision.
+#
+# ——— Examples ———
+#
+# A step, a field, `prose` and `body` can each have `examples`. An example is
+# `right`, what to write, and can have `wrong`, what's often written instead,
+# and `why`. One that's a string is its `right` alone. On a step, an example
+# is something that answers yes, and `right` is where it ends up.
+
+categories:
+  - id: products
+    name: Products and projects
+    ids: [product, project, contribution]
+  - id: problem-space
+    name: The problem space
+    ids: [problem-docs, persona, serves, uses, problem, constraint]
+  - id: solution-space
+    name: The solution space
+    ids: [solution-space, product-docs, area, feature, capability, rule, rule-kind, concept, initiative, technical-docs, mechanism, applies, component, archetype]
+  - id: risk
+    name: Where intention and reality differ
+    ids: [decision, gap, tradeoff, product-or-technical, affects, risks, risk, impact, likelihood, reach, verdict]
+  - id: readiness
+    name: Stability and readiness
+    ids: [stability, maturity, maturity-band, exposure, readiness, readiness-band, step, part, rubric, quality, outcome]
+  - id: evidence
+    name: Evidence and findings
+    ids: [annotation, evidence, finding]
+
+doc:
+  choosing:
+    - ask: >-
+        Would the code, its tests or the issue tracker already tell whoever
+        relies on the software, changes it or decides about it?
+      instead: nothing
+      why: Most code needs no doc, and a bug that fixing the code closes belongs in the issue tracker.
+      examples:
+        - wrong: A gap, the confirmation shows yesterday's date; the fix is one line
+          right: Nothing in Docqet. Fix it, or put it in the issue tracker.
+          why: It's a bug, fixed by fixing the code.
+    - ask: Did you only notice it, outside the work you're doing?
+      instead: nothing
+      why: Say it in your report, and a person decides whether it's written.
+    - ask: Would it still be true if the software didn't exist?
+      instead: problem-docs
+    - ask: Could only someone working on the code notice it?
+      instead: technical-docs
+    - otherwise: product-docs
+
+  writing:
+    prose: >-
+      Plain words, in short sentences, for someone who wasn't there. Say
+      what's true now, never what's planned, what changed or who wrote it:
+      the history is in git.
+    links: >-
+      Every link points one way, and is written once, in the more concrete
+      doc, naming the more general one: toward why across the spaces, from
+      code to technical to product to problem, and up within a space, a
+      capability to its feature and a feature to its area. Docqet works out
+      every reverse link, so never write one both ways.
+    fields:
+      docqet: The doc's type, as choosing reached it.
+      id:
+        writing: >-
+          Kebab case. A product doc's ID names it across the whole product,
+          so check nothing in another project already has it. A technical
+          doc's, a component's, mechanism's, gap's or tradeoff's, is its
+          project's own, and another project can have the same one. Name the
+          file after it. Changing it later breaks every link to it, so choose one
+          that won't need to.
+        examples: [room-booking, late-cancellation-fee]
+        revisiting:
+          - ask: Does it need to change?
+            do: >-
+              Change it, and every link and annotation that names it, which
+              docqet show lists, in the same change.
+      name: What it's called, in a few words. Readers show it everywhere the doc appears.
+      description: >-
+        What it is, in a sentence or two that fit under its name wherever it's
+        shown. Anything longer goes in the body.
+    body: >-
+      Only what the description can't say. Most docs need little or none, and
+      a body that repeats the frontmatter is worse than none.
+
+  revisiting:
+    - ask: Does its body say something that's no longer true?
+      do: Change it, in the same change as whatever made it untrue.
+    - ask: Was code that one of its annotations names deleted or moved?
+      do: Move or remove the annotation with it.
+    - ask: Has a doc it links to been deleted, or does it no longer say what this one relies on it for?
+      do: Take the link out, or change it to the doc that does say it.
+    - ask: Has a doc been written that it should name, or that should name it?
+      do: Add the link, on the more concrete side.

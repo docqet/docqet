@@ -1,0 +1,35 @@
+term:
+  within: solution-space
+  name: Technical docs · How
+  summary: >-
+    How the software is built, seen from inside, in the code's words: its
+    mechanisms and components, and the technical gaps, tradeoffs and
+    decisions on them.
+  expanded: >-
+    Any of it could be rebuilt completely without changing the product docs.
+    The code points back at it.
+  see: [product-docs]
+
+doc:
+  includes: [mechanism, component, archetype]
+  kind: technical
+  choosing:
+    - ask: Is how to build it unsettled?
+      instead: decision
+    - ask: Is it meant to change, and hasn't?
+      instead: gap
+    - ask: Was it chosen over a better way, for something we value more?
+      instead: tradeoff
+    - ask: Does it work across the whole project, so changing it needs the whole picture?
+      instead: mechanism
+    - ask: Is it a kind of thing components are?
+      instead: archetype
+    - ask: Is it one part of the code someone should know about before changing it?
+      instead: component
+    - otherwise: nothing
+      why: Say it in a comment, or a component's body.
+  writing:
+    prose: >-
+      The code's own names, so whoever opens the code recognizes them.
+      Nothing is out of bounds. Where it costs people something, say what
+      they see in their words too.

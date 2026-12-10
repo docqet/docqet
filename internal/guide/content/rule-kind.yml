@@ -1,0 +1,38 @@
+term:
+  within: rule
+  name: Kind of rule
+  summary: What a rule says.
+  expanded: A rule is the first kind that fits, so one that seems to be two is the earlier.
+  see: [rule]
+  values:
+    authority:
+      name: Authority
+      summary: Who may do something, approve it or decide it.
+      example: Only a manager can waive a cancellation fee.
+    formula:
+      name: Formula
+      summary: >-
+        How an amount, date, count or score is worked out, with its rates,
+        caps and exemptions.
+      expanded: A cap or exemption inside a sum is a formula too.
+      example: A deposit is the first night's rate.
+    consequence:
+      name: Consequence
+      summary: When something happens, what must follow, and by when.
+      example: A late cancellation costs the first night.
+    lifecycle:
+      name: Lifecycle
+      summary: What may happen to something at a stage of its life.
+      example: A closed bill can't change.
+    eligibility:
+      name: Eligibility
+      summary: Who or what qualifies for something, or is left out of it.
+      example: Only named guests' bills go to a company.
+    limit:
+      name: Limit
+      summary: A bound on how much, how many or how long.
+      example: A company can't go over its credit limit.
+    invariant:
+      name: Invariant
+      summary: Something always or never true of the business, whatever happens.
+      example: A room can't be double-booked.

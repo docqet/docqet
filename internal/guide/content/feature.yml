@@ -1,0 +1,101 @@
+term:
+  name: Feature
+  summary: >-
+    A part of what the software offers its users or the business, with an
+    identity that lasts: the part of the software someone comes to, and
+    would name.
+  expanded: >-
+    It offers what its [capabilities](capability) can do there, and keeps
+    its identity as they come, go and change: adding group bookings means
+    Reservations offers more, and it's still Reservations. Capabilities name
+    it, and it lists none. It says which [problems](problem) it solves, and
+    how, since a problem is solved by a feature's capabilities together, not
+    by one of them, and it serves the [personas](persona) who have those
+    problems. It's in at most one [area](area). What it should do but
+    doesn't yet is a draft capability, and what it won't do a
+    [tradeoff](tradeoff) on it. It has no stability level: its
+    [maturity](maturity) and [readiness](readiness) are worked out from its
+    capabilities.
+  example: Reservations, taking bookings and handling changes to them, before the guest arrives.
+  see: [capability, area, problem]
+
+doc:
+  choosing:
+    - ask: Does it only change how something is built?
+      instead: nothing
+      why: >-
+        It's neither a feature nor a capability, and nothing in product docs.
+        It may be a mechanism's or component's gap.
+    - ask: Is it a new result in a part of the product that's already there?
+      instead: capability
+      why: It's a capability of that feature, a draft until it's started.
+      examples:
+        - wrong: A feature, Waitlist
+          right: A draft capability in Reservations, Waitlist a guest.
+    - ask: Does it offer nothing of its own, only group other features?
+      instead: area
+    - ask: Does a feature already say it, in this project or another of the product?
+      instead: nothing
+      why: Its new results are capabilities of that one, naming it in their within.
+  writing:
+    named-by:
+      - ask: Is a capability part of it?
+        to: [capability.within]
+    fields:
+      name:
+        writing: >-
+          A noun: the part of the product it is, the concept or job people
+          know it by. Never a verb phrase, which is one of its capabilities,
+          or how it's delivered.
+        examples:
+          - Reservations
+          - wrong: Take bookings
+            right: Reservations
+            why: A verb phrase is one of its capabilities.
+          - wrong: The bookings service
+            right: Reservations
+            why: It named how it's delivered.
+      within: The one area it's in, if any. A feature in no area is allowed, and shows on its own.
+      solves:
+        writing: >-
+          The problems it solves, each a claim. Its `how` is a sentence on
+          how the feature solves the problem, what a reader of the problem
+          sees beside the feature, so several features solving one problem
+          read as one answer. Its `through` names the capabilities the answer
+          relies on, when it's not all of them: the one that answers the
+          problem, and those it needs. Just the problem's reference will do
+          when there's nothing more to say. A feature declared in one
+          project can solve a problem with any project's capabilities.
+        examples:
+          - right: >-
+              Full nights turning guests away, through Waitlist a guest and
+              Book a room, since a waitlisted guest is offered a room by
+              booking it.
+          - Clerks see every night of a stay at once before they book a room.
+        choosing:
+          - ask: Does it solve a problem the docs already have, in any project of the product?
+            do: Add it, with how, and through if the answer doesn't rely on all its capabilities.
+          - ask: Does it answer a pain the docs don't have yet, and a person has confirmed it?
+            do: Write the problem, naming the personas who have it, and add it.
+          - ask: Does it solve none?
+            do: >-
+              Ask a person why it exists, and write that problem, or take the
+              feature out if nothing needs it. Until it solves one, it serves
+              nobody, and docqet check reports it.
+        revisiting:
+          - ask: Has a capability the answer relies on come or gone?
+            do: Change through to name the ones it relies on now, or leave it out when that's all of them.
+          - ask: Does it no longer solve one of its problems?
+            do: Take that problem out.
+    body: >-
+      Anything more about what it offers. Never its capabilities, rules,
+      tradeoffs or decisions: its capabilities name it, its rules are
+      theirs, and the rest are docs of their own on it.
+  revisiting:
+    - ask: Have its capabilities come, gone or changed?
+      do: Leave its ID and name. It keeps its identity as they do.
+    - ask: Has a person decided never to build something it was to offer?
+      do: Write a product tradeoff on it.
+    - ask: Does it solve no problem, and nothing needs it?
+      instead: nothing
+      do: Delete it, and take it out of its capabilities' within.

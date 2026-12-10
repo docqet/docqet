@@ -343,6 +343,12 @@ var fieldsOf = map[string][]string{
 	state.TypeContribution: {"docqet", "to"},
 }
 
+// FieldsOf is the fields a doc of type typ has, in the order they're
+// written, or nil for a type there isn't.
+func FieldsOf(typ string) []string {
+	return slices.Clone(fieldsOf[typ])
+}
+
 // embedded is the fields a doc once held its gaps, tradeoffs and decisions
 // in, by type. They're still read, for old commits, each as the doc it
 // became, with a finding saying to write it as a doc of its own.

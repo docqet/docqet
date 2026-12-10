@@ -1,0 +1,8 @@
+term:
+  name: Affects
+  summary: >-
+    The claims a gap, tradeoff or decision is an exception to: a rule or
+    constraint what it's on doesn't hold to yet, or an outcome its level
+    expects and doesn't meet.
+  expanded: Most gaps affect nothing. They're limits on what a capability does.
+  see: [gap, outcome]

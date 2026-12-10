@@ -1,0 +1,22 @@
+term:
+  within: risk
+  name: Likelihood
+  summary: How likely a gap is to bite within the next year.
+  expanded: >-
+    An open [decision](decision) rated for risk has a likelihood too, with no
+    year: how likely its answer is to mean changing what the software does,
+    whenever it's given.
+  see: [impact, reach, risk]
+  values:
+    certain:
+      name: Certain
+      summary: It's happening, or it definitely will within a year.
+    expected:
+      name: Expected
+      summary: You'd bet on it happening within a year.
+    possible:
+      name: Possible
+      summary: It could happen, but you wouldn't bet on it.
+    unlikely:
+      name: Unlikely
+      summary: It would surprise you.

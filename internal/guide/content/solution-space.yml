@@ -1,0 +1,7 @@
+term:
+  name: Solution space
+  summary: >-
+    What the software does about the why, and how that's built: product
+    docs, seen from outside, and technical docs, seen from inside.
+  expanded: The what never names the how, and both point back toward the why, never the other way.
+  see: [problem-docs, product-docs, technical-docs]

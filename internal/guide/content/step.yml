@@ -1,0 +1,26 @@
+term:
+  name: Step
+  summary: One thing that could be done to raise readiness, with how much it would raise it.
+  expanded: |
+    It's promoting a capability to its next level, which raises
+    [maturity](maturity), or closing a gap or answering an open decision,
+    which lowers [exposure](exposure) where it's rated and gives back the
+    expected [outcomes](outcome) it left unmet. Steps are one at a time, from
+    where things stand, most first.
+
+    They're grouped by kind, gaps, decisions and promotions, and rolled up
+    by [part](part), one level down: a feature's gaps are one step, closing
+    them all, and so are its decisions and its promotions. What a rolled-up
+    step adds is worked out with all of it done at once, since gaps and
+    decisions overlap.
+
+    They're what could be done, not a finish line: software that keeps
+    growing is never done, and whether any of it is worth doing, and when to
+    stop, is yours to judge. A gap on nothing started raises nothing, so it
+    isn't one, and nor is a decision with no ratings that leaves no outcome
+    unmet.
+  example: >-
+    For the front desk clerk, closing deployment's migrations that only go
+    forward raises readiness most: it counts on every capability they use,
+    and gives back check-out's recovery.
+  see: [readiness, part]

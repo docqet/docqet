@@ -1,0 +1,13 @@
+term:
+  name: Risks
+  summary: >-
+    What's missing, undecided or given up on purpose, anywhere in the
+    software: its gaps, open decisions and tradeoffs.
+  expanded: >-
+    Each is [product or technical](product-or-technical), as its kind says,
+    and can be on docs on either side, so they're kept together rather than
+    under one. A [gap](gap), or an [open decision](decision) once it's rated,
+    has a [risk](risk): what's at stake in leaving it open. A
+    [tradeoff](tradeoff) has none, since nothing's left to do, but says what
+    was given up in exchange.
+  see: [gap, decision, tradeoff, risk, product-or-technical]

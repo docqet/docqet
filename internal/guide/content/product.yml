@@ -1,0 +1,21 @@
+term:
+  name: Software product
+  summary: >-
+    The end result of one or more pieces of software working together to
+    accomplish a high-level goal, such as a web app, a mobile app and the API
+    behind them.
+  expanded: >-
+    Each piece is a [project](project), which says which product it's part
+    of in its `docqet.yaml`, and Docqet shows a product's projects together,
+    as one picture. It's called "product", for short. There's no product
+    file: the product is every project that names its ID, in one repository
+    or many. Each product doc is declared in one of its projects, and the
+    others link to it by ID, or add to a capability with a
+    [contribution](contribution). Projects in different products are never
+    combined, since the same ID can mean different things in each. A
+    project that names no product is a product of its own. It has no
+    stability level: its [maturity](maturity) and [readiness](readiness)
+    are worked out from everything its projects show, as if they were one
+    project.
+  example: The hotel's booking app and its billing service are two projects in one product, Hotel.
+  see: [project, contribution, area]

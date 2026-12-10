@@ -1,0 +1,64 @@
+term:
+  name: Area
+  summary: >-
+    A part of the product that groups the features belonging together, so a
+    large product can be seen a part at a time.
+  expanded: >-
+    It's a plain grouping. [Features](feature) name it, and it lists none.
+    It holds features, never other areas, and offers nothing but what they
+    offer, so one with no features is a part of the business the software
+    doesn't serve yet. It doesn't follow how the software is packaged:
+    several [projects](project) can have features in one area, and one
+    project in several. It has no language of its own, so [rules](rule) and
+    [concepts](concept) are the product's, whatever area uses them. A
+    [tradeoff](tradeoff) or [open decision](decision) can be on it, about
+    that part of the business as a whole, but a gap can't: a shortfall
+    across an area is a gap on each of its capabilities that falls short.
+    It has no stability level: its [maturity](maturity) and
+    [readiness](readiness) are worked out from its features and their
+    capabilities.
+  example: >-
+    Guest stays, looking after guests from their booking to their
+    check-out, with Reservations and Front desk in it.
+  see: [feature, project, concept]
+
+doc:
+  choosing:
+    - ask: Is it a piece of software, such as an app, a service or a repository?
+      instead: nothing
+      why: >-
+        That's a project, which its docqet.yaml says. An area doesn't follow
+        how the software is packaged.
+    - ask: Is it a part of the business where a word means something of its own?
+      instead: concept
+      why: >-
+        Docqet keeps no language boundaries. A word that means two things in
+        two parts of the business is two concepts, with different IDs, each
+        confused with the other.
+      examples:
+        - wrong: An area, Billing, in which a booking is what a guest is charged for a stay
+          right: A concept, billed stay, confused with the booking app's booking.
+    - ask: Is the product small enough to be seen whole?
+      instead: nothing
+      why: A feature in no area is allowed, and shows on its own.
+    - ask: Does an area already group them, in this project or another of the product?
+      instead: nothing
+      why: Name it in each feature's within. An area is declared in one project, and any project links to it by ID.
+  writing:
+    named-by:
+      - ask: Does a feature belong in it?
+        to: [feature.within]
+    fields:
+      name:
+        writing: >-
+          A noun for the part of the business it serves. Never an app, a
+          service or a team.
+        examples:
+          - Guest stays
+          - wrong: The guest app
+            right: Guest stays
+            why: It named an app, not the part of the business.
+    body: Anything more about the part of the business.
+  revisiting:
+    - ask: Has the software been repackaged, or the teams that build it reorganized?
+      do: Leave it. That never creates, removes or splits an area.

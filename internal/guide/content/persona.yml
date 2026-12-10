@@ -1,0 +1,95 @@
+term:
+  name: Persona
+  summary: >-
+    A type of person the software serves, written as one invented person so
+    it's easy to picture.
+  expanded: >-
+    It says who they are, what they know, the context they work in, what
+    they expect, and what they care about. What they need is in the
+    [problems](problem) they have, each its own doc, so more than one persona
+    can share it. It has a role and a title, but isn't a role: it's who
+    someone is and what they need, not what they may do in the software.
+    It's written once across the product, not per area, since people work
+    across the parts of the business. It has no stability level. What
+    [serves](serves) them and what they [use](uses) are two different things,
+    and their [readiness](readiness) counts only what they use.
+  example: >-
+    Maria, front desk clerk, who runs the front desk: takes bookings, and
+    checks guests in and out.
+  see: [problem, serves, uses, capability]
+
+doc:
+  choosing:
+    - ask: Is it only what someone may do in the software, a role or a permission?
+      do: Put it in the role of the persona who has it.
+      instead: nothing
+      why: A persona has a role, but is who they are and what they need.
+    - ask: Is it what someone needs, rather than who they are?
+      instead: problem
+      why: >-
+        What they need is in the problems they have, each its own doc, so
+        more than one persona can share it.
+    - ask: Is it drawn from a real person's details?
+      do: Leave them out, and invent the person.
+      why: Docs are checked in, so they never hold a real person's details.
+    - ask: Does a persona already describe these people, in this project or another of the product?
+      instead: nothing
+      why: >-
+        A persona is written once, not per area, and projects that serve the
+        same people share its ID.
+  writing:
+    named-by:
+      - ask: Do they take a capability's action themselves?
+        to: [capability.used-by]
+        why: Never name someone to make them look served.
+      - ask: Do they have a problem the docs already say?
+        to: [problem.felt-by]
+        why: Only where it's the same situation for them.
+      - ask: Has a person said an initiative's work is for them?
+        to: [initiative.for]
+    fields:
+      name:
+        writing: The invented person's name, never a real person's.
+        examples: [Maria]
+      description:
+        writing: A sentence on who they are.
+        examples:
+          - "Runs the front desk: takes bookings, and checks guests in and out."
+      role:
+        writing: >-
+          How they use the software: the role it gives them, as it relates to
+          what they may do, or the part they play in it.
+        examples: [Front desk, Client Admin]
+        choosing:
+          - ask: Is there none?
+            value: none
+      title:
+        writing: The job title they hold.
+        examples: [Front desk clerk, Controller]
+        choosing:
+          - ask: Do they hold none, as a hotel guest doesn't?
+            value: none
+      image:
+        writing: >-
+          An http or https URL of their picture, if there's one. Any image a
+          browser can show works, and readers show their initials without
+          one. The examples use randomuser.me's free placeholder portraits.
+        examples: ["https://randomuser.me/api/portraits/women/68.jpg"]
+    body:
+      writing: >-
+        Anything more about who they are: their knowledge of the business and
+        technical skill, their device, how often and under what pressure they
+        do the work, the words and tools they already know, and what makes
+        them trust the software or give up on it. What they need goes in
+        their problems, not here.
+      examples:
+        - At the desk all shift, on a shared desktop, with a guest or the phone waiting most of the time.
+  revisiting:
+    - ask: Does it say what they need, rather than who they are?
+      do: >-
+        Move it into the problems they have, a problem for each pain, naming
+        them in felt-by.
+    - ask: Has it become unclear who they are or what they need?
+      do: >-
+        Write a product decision on it. Never a gap or a tradeoff: nothing in
+        the problem space is built or chosen.

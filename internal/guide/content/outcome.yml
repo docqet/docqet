@@ -1,0 +1,26 @@
+term:
+  within: rubric
+  name: Expected outcome
+  summary: >-
+    What should be true of a capability at a level, for one quality, such as
+    “A bad release can be undone” at Beta.
+  expanded: |
+    A capability counts as meeting every outcome its level expects unless a
+    [gap](gap), [tradeoff](tradeoff) or [open decision](decision)
+    [affects](affects) it, so only what isn't met is written down. One a gap
+    or open decision affects is unmet, and costs it [maturity](maturity); a
+    tradeoff costs nothing, since someone chose it. One that doesn't apply,
+    such as accessibility for an API with no screens, counts as met too. A
+    mechanism or component that meets it, for the capabilities it applies
+    to, is the proof, through its [evidence](evidence). A level includes
+    every outcome the levels below it expect, unless one names the last
+    level it applies to.
+
+    It's built into Docqet, so nobody declares it, and it's named as
+    `outcome:<quality>/<level>/<id>`, such as
+    `outcome:reliability/beta/undo-release`. Its level is in its name, so
+    moving it to another level renames it.
+  example: >-
+    Hotel Bookings' deployment meets “A bad release can be undone” for every
+    capability it applies to.
+  see: [rubric, quality, affects, maturity]

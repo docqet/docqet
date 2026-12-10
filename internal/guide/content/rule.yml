@@ -1,0 +1,101 @@
+term:
+  name: Rule
+  summary: >-
+    A business rule: how the business runs, which the software must keep,
+    and the business decided and could decide differently, in the product's
+    words, never how the code enforces it.
+  expanded: >-
+    Capabilities follow it, and every rule needs at least one. It's
+    testable: if no test could fail when the software broke it, it's too
+    vague to be a rule. Its test waits for a level that expects one.
+  example: A late cancellation costs the first night.
+  see: [constraint, concept, capability, tradeoff]
+
+doc:
+  choosing:
+    - ask: Could nobody deciding the product's rules change it by deciding to?
+      instead: constraint
+    - ask: Would doing otherwise be a better product we chose not to pay for?
+      instead: tradeoff
+      examples:
+        - wrong: A rule, a booking holds only one room
+          right: A product tradeoff on room booking, one room per booking, and families make two bookings.
+          why: Doing otherwise would be a better product, not a bug.
+    - ask: Is it how one capability shows things, or how the code enforces it?
+      instead: nothing
+      why: >-
+        It's that capability's body, or the component's, which points at the
+        rule with docqet:implements.
+      examples:
+        - wrong: A rule, the calendar shows today's arrivals first
+          right: Nothing of its own. The capability's body says clerks see today's arrivals first, if it matters.
+        - wrong: A rule, a unique index on room and night stops duplicate rows
+          right: A room is never booked twice for one night, with docqet:implements on the index.
+    - ask: Could no test fail if the software broke it?
+      instead: nothing
+      why: It's too vague to be a rule yet.
+    - ask: Does a rule already say it?
+      instead: nothing
+      why: Change that one.
+  writing:
+    named-by:
+      - ask: Does a capability have to keep it?
+        to: [capability.follows]
+        examples:
+          - wrong: A rule, late cancellation fee, that no capability names
+            right: Cancel a booking follows rule:late-cancellation-fee.
+            why: A rule nothing follows governs nothing, and check reports it as an unlinked-rule.
+    fields:
+      name:
+        writing: >-
+          The rule, as a claim that finishes "It must always be true
+          that…". Never a topic, an instruction, the enforcement or a
+          preference. Keep a number in it where the number is the rule.
+        examples:
+          - A room can't be double-booked
+          - wrong: Prevent double bookings
+            right: A room can't be double-booked
+            why: An instruction to the software, not a claim.
+          - wrong: The system rejects overlapping reservations
+            right: A room can't be double-booked
+            why: The enforcement, not the rule.
+      kind:
+        term: rule-kind
+        choosing:
+          - value: authority
+          - value: formula
+          - value: consequence
+          - value: lifecycle
+          - value: eligibility
+          - value: limit
+            examples:
+              - wrong: Limit, children under 12 pay no city tax
+                right: Formula. An exemption inside a sum is part of the formula.
+          - otherwise: invariant
+      description:
+        writing: >-
+          It, exactly: what the name's words mean here, its condition and
+          its numbers, and why it holds where that isn't obvious.
+        examples:
+          - >-
+            A booking cancelled less than 48 hours before check-in is
+            refunded all but its first night, since the room usually can't
+            be rebooked so late.
+      uses: The concepts its words are.
+      respects: The constraints it keeps to by promising something more specific.
+    body:
+      writing: >-
+        What the description can't say: a word only it needs, the edge
+        cases it settles, worked examples, and a long reason. A formula's
+        body gives the formula and a worked example.
+      examples:
+        - A booking cancelled exactly 48 hours before check-in is refunded in full.
+  revisiting:
+    - ask: Has the business stopped holding to it?
+      instead: nothing
+      do: Delete it, and take it out of every capability's follows.
+    - ask: Is it now something the business can't change by deciding to, such as a new law?
+      instead: constraint
+      do: Delete it, and write the constraint, followed by the same capabilities.
+    - ask: Does a capability that follows it not hold to it, as things stand?
+      do: Write a gap on that capability, affecting it.

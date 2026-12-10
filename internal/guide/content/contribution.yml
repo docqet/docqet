@@ -1,0 +1,74 @@
+term:
+  name: Contribution
+  summary: >-
+    What one project of a product says about its part of a capability
+    another project declares, as a doc of its own, with a body and nothing
+    else.
+  expanded: >-
+    Every product doc is declared once, in one [project](project) of a
+    [product](product). When others build part of a
+    [capability](capability), each says what its part is with a
+    contribution, in its own repository, rather than declaring the
+    capability again. Readers show the declaration, then each contribution,
+    labelled with its project. Only a capability takes one, and a project
+    contributes once to a capability, never to one it declares itself. It
+    has no ID, name, description, links or level: those are the
+    capability's. Where its part falls short of the capability's level, its
+    project writes a [gap](gap) on the capability, beside it. Its project's
+    annotations are the capability's [evidence](evidence), whether or not
+    it writes one.
+  example: >-
+    Hotel Billing's to check-out, which Hotel Bookings declares: it settles
+    the guest's bill as they leave.
+  see: [capability, project, product, gap]
+
+doc:
+  choosing:
+    - ask: Is it another project's doc other than a capability, such as a feature, rule or concept?
+      instead: nothing
+      why: Other product docs are said once, by the project that declares them, and any project links to them by ID.
+    - ask: Does this project declare the capability itself?
+      instead: nothing
+      why: A project never contributes to a capability it declares. Change the capability.
+    - ask: Does no project of the product declare the capability?
+      instead: capability
+    - ask: Is it a link the capability needs, such as a rule its part follows?
+      instead: nothing
+      do: Tell the person, so the project that declares the capability adds it.
+    - ask: Is it only that its part falls short of the capability's level?
+      instead: gap
+      why: >-
+        The capability's level is the product's promise. Where a project's
+        part doesn't meet it yet, that project writes a gap on the
+        capability, never a lower level.
+    - ask: Is it only which of this project's code builds or tests the capability?
+      instead: nothing
+      do: Annotate the code with docqet:implements or docqet:verifies.
+      why: Its annotations are the capability's evidence, whether or not it writes a contribution.
+    - ask: Has this project already contributed to it?
+      instead: nothing
+      why: A project contributes once to a capability. Change that contribution.
+  writing:
+    fields:
+      to:
+        writing: >-
+          The capability it's to, as a reference, declared by another project
+          of the product. The project's own docqet check can't see it, so
+          only docqet check --product checks it.
+        examples: [capability:check-out]
+        revisiting:
+          - ask: Has the capability's ID changed?
+            do: Change it to the new one.
+    body:
+      writing: >-
+        The project's part of the capability, in the capability's own
+        sections where they fit. It's all a contribution says, so it can't
+        be empty.
+      examples:
+        - Clerks take payment for the balance, and close the bill.
+  revisiting:
+    - ask: Does its project no longer build any part of the capability?
+      instead: nothing
+      do: Delete it.
+    - ask: Does its part no longer meet the capability's level?
+      do: Write a gap on the capability, in this project.

@@ -1,0 +1,157 @@
+term:
+  name: Gap
+  summary: >-
+    A known shortfall that needs work nobody has done yet, such as building,
+    deciding, designing or testing, written down so people see it before
+    they depend on it.
+  expanded: >-
+    We mean to close it, and when and how is up to us. Docqet lists the
+    shortfalls someone relying on the software, changing it or deciding
+    about it should know of, so they see them in time. It isn't a log of
+    every defect: a short list of real gaps is worth more than a complete
+    one. Its risk orders what's written, and never decides whether to write
+    it.
+  example: A room calendar that can't be used from the keyboard.
+  see: [tradeoff, decision, risk]
+
+doc:
+  choosing:
+    - ask: >-
+        Does nothing say the software should do it: no capability, no rule
+        or constraint it follows, nor its level?
+      instead: decision
+      why: >-
+        Until something says it should, whether it should is unsettled. If
+        only how to close it is unsure, it's still a gap, and that goes in
+        its body.
+    - ask: Has it been chosen not to, for something we value more?
+      instead: tradeoff
+    - ask: Is it a whole result nobody has started?
+      instead: capability
+      why: A draft capability says it.
+      examples:
+        - wrong: A gap on Reservations, no waitlist
+          right: A draft capability in Reservations, Join the waitlist.
+    - ask: Is it only what its level already allows, such as being flagged or still changing on a Prototype?
+      instead: nothing
+      examples:
+        - wrong: A gap, group bookings are behind a flag, on a Prototype
+          right: Nothing. Prototype and Alpha may be flagged, unfinished and changing.
+    - ask: Is it only an outcome a higher level expects?
+      instead: nothing
+      why: Promoting shows it as unmet.
+    - ask: Is it only relying on another capability in the product?
+      instead: nothing
+      why: That capability's own maturity already shows how far along it is.
+    - ask: Would fixing the code close it soon?
+      instead: nothing
+      why: >-
+        It's a bug, for the issue tracker. A known bug is a gap only when it
+        won't be fixed soon and changes what people can rely on.
+    - ask: Would nobody relying on it, changing it or deciding about it assume it works?
+      instead: nothing
+    - ask: Does it only bite for people or uses the software might have one day?
+      instead: nothing
+      why: When that day comes, it's a gap then.
+    - ask: Does a gap already say it, or most of it?
+      instead: nothing
+      why: Change that one, widening it if it must.
+  writing:
+    fields:
+      name:
+        writing: What falls short, in a few words.
+        examples: [Calendar needs a mouse]
+      kind:
+        term: product-or-technical
+        writing: >-
+          A product gap is written by its effect, with docqet:gap on the code
+          that causes it.
+        choosing:
+          - value: product
+          - otherwise: technical
+      on:
+        choosing:
+          - ask: Would people using a capability notice it?
+            do: Add the capability.
+          - ask: Does it come from a mechanism or component, and only someone working on the code would notice?
+            do: Add that mechanism or component.
+          - ask: Does the same shortfall show on another doc too?
+            do: Add that doc, so one shortfall is one gap.
+            examples:
+              - wrong: Two gaps, card payments can't be split across two cards, and refunds can't either
+                right: One gap, on both capabilities.
+                why: One shortfall written twice is counted twice.
+        revisiting:
+          - ask: Has a doc it's on been deleted, or does the shortfall no longer show there?
+            do: Take it out. With nothing left, the gap is closed.
+      affects:
+        choosing:
+          - ask: Is the gap why the capability's level falls short of an outcome it expects?
+            do: Add the outcome.
+            examples: [outcome:usability/beta/everyone, for a calendar that needs a mouse]
+          - ask: Does what it's on follow a rule or constraint it doesn't hold to yet, because of it?
+            do: Add the rule or constraint.
+        revisiting:
+          - ask: Is a rule, constraint or outcome it names now met, or no longer expected?
+            do: Take it out.
+      description:
+        writing: >-
+          The shortfall by its effect on the people it reaches, and when it
+          bites. When a rating rests on an assumption, say what it is, so a
+          person can correct the assumption, not just the rating.
+        examples:
+          - >-
+            The room calendar can't be used from the keyboard, so a clerk who
+            can't use a mouse can't pick dates. None of the clerks needs to
+            today.
+        revisiting:
+          - ask: Is part of it closed?
+            do: Narrow it. What's left is the same gap, never new ones.
+      impact:
+        choosing:
+          - ask: Would it only bite in conditions nobody has declared, in the docs or to you?
+            do: Leave them out, and ask about them. They're never a reason to rate higher.
+          - value: damaging
+          - value: blocking
+          - value: inconvenient
+            why: When torn between two, pick the lower unless the higher one plainly fits.
+          - otherwise: negligible
+        revisiting:
+          - ask: Has what it could do changed, such as the data it can lose or who can reach it?
+            do: Choose it again, and say why in the description.
+      likelihood:
+        choosing:
+          - value: certain
+          - value: expected
+          - value: possible
+            why: When torn, pick the lower, and say in the description why it could be higher.
+          - otherwise: unlikely
+        revisiting:
+          - ask: Has it started happening, or have the conditions it needs changed?
+            do: Choose it again, and say why in the description.
+      reach:
+        choosing:
+          - value: all
+          - value: most
+          - value: some
+            why: When torn, pick the lower, and say in the description why it could be higher.
+          - otherwise: few
+        revisiting:
+          - ask: Have the personas it reaches, or how many rely on what it's on, changed?
+            do: Choose it again, and say why in the description.
+    body: >-
+      Anything more: when it bites, who has run into it, and what closing it
+      would take, including what's unsure about how. Never when it'll be
+      closed: that's up to whoever closes it.
+  revisiting:
+    - ask: Is it closed?
+      instead: nothing
+      do: Delete it, with its docqet:gap annotations, which docqet show lists.
+    - ask: Has a person accepted it, to live with for good?
+      instead: tradeoff
+      do: >-
+        Delete it, and write the tradeoff, with docqet:tradeoff where its
+        docqet:gap annotations were.
+    - ask: Has it turned out nobody's sure the software should?
+      instead: decision
+      do: Delete it and its annotations, and write the decision.

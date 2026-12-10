@@ -1,0 +1,109 @@
+term:
+  name: Mechanism
+  summary: >-
+    How something works across a whole project, such as deployment,
+    authentication or tenant isolation, so you need the whole picture to
+    change it safely.
+  expanded: >-
+    It applies to every [capability](capability) its project serves, or with
+    `applies: product`, every one its product serves. It lists none, so a new
+    capability is covered as soon as it's declared, and the technical gaps on
+    it and the [outcomes](outcome) it meets show on each of them. It says how
+    something already works, never a convention to follow. A
+    [component](component) is one part of the code; a mechanism is built once
+    and relied on everywhere. Expect a handful per repository.
+  example: Deployment, how a change gets from the main branch to the hotel's server, and back off it again.
+  see: [component, technical-docs, outcome]
+
+doc:
+  choosing:
+    - ask: Is it how code should be written, such as a convention or standard?
+      instead: nothing
+      why: A mechanism says how something already works.
+    - ask: Is it one place in the code, however many capabilities rely on it?
+      instead: component
+      examples:
+        - wrong: A mechanism, the ledger, since several capabilities rely on it
+          right: A component, Ledger, serving each of them.
+          why: It's one place in the code.
+    - ask: >-
+        Would a competent reader learn it from the code in a few minutes, such
+        as a list of endpoints, tables or functions?
+      instead: nothing
+      why: Most code has no doc.
+    - ask: Does a mechanism already say it?
+      instead: nothing
+      why: Change that one.
+  writing:
+    fields:
+      name:
+        examples: [Deployment, Authentication, Tenant isolation]
+      description:
+        examples:
+          - How a change gets from the main branch to the hotel's server, and back off it again.
+      applies:
+        writing: >-
+          What it applies to. It lists no capabilities: they're worked out,
+          so a new one is covered as soon as it's declared.
+        choosing:
+          - ask: >-
+              Does one project run it for every project in the product, such
+              as authentication in an API gateway that every service sits
+              behind?
+            value: product
+          - otherwise: project
+            why: >-
+              Every capability its project serves: the ones it declares,
+              other than drafts, and the ones its components list. It's
+              project when left out.
+        revisiting:
+          - ask: Has it started, or stopped, being run by one project for every project in the product?
+            do: Choose it again.
+      respects: >-
+        The constraints how it's built keeps to, such as guests' data staying
+        in one country.
+      meets:
+        writing: >-
+          The outcomes the rubric expects that it meets, for every capability
+          it applies to. Each of them then shows the outcome as met, and the
+          mechanism's evidence, its docqet:implements and docqet:verifies
+          annotations, is the proof.
+        examples: [outcome:reliability/beta/undo-release]
+        choosing:
+          - ask: Does it meet an outcome the rubric expects, for every capability it applies to?
+            do: Add the outcome.
+        revisiting:
+          - ask: Does it no longer meet an outcome it lists?
+            do: Take it out.
+    body:
+      writing: >-
+        How it works, including what's correct but would surprise whoever
+        changes it, in whatever shape explains it best: the how that
+        capabilities, features and rules never say. Never what the code says
+        in a few minutes, and never a list of its paths: put
+        docqet:implements on its entry points, where someone changing it
+        should start reading, and on whatever else is part of it, such as a
+        migration or a workflow. A choice that gives something up is a
+        technical tradeoff on it, which the body names rather than saying
+        again.
+      examples:
+        - >-
+          Every merge to `main` builds one container image, tagged with the
+          commit, and deploys it. Rolling back deploys the previous tag.
+          Migrations run before the new image starts, from `db/migrations/`,
+          in filename order.
+  revisiting:
+    - ask: Does nothing in the project work that way any more?
+      instead: nothing
+      do: >-
+        Delete it, with the gaps, tradeoffs and decisions on it alone, and
+        its docqet:implements and docqet:verifies annotations, which docqet
+        show lists.
+    - ask: Is it now one place in the code, rather than working across the project?
+      instead: component
+      do: >-
+        Delete it, and write the component, listing the capabilities that
+        rely on it, with its annotations and the gaps, tradeoffs and
+        decisions on it naming the component instead.
+    - ask: Is there a new place someone changing it should start reading, such as a new workflow?
+      do: Put docqet:implements on it.

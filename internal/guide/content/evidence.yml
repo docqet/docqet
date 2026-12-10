@@ -1,0 +1,26 @@
+term:
+  name: Evidence
+  summary: >-
+    Places in the repository that say they verify or implement a rule,
+    capability, mechanism or component, found from annotations in the code.
+  expanded: |
+    There are two kinds: **verifies**, this place checks that it holds,
+    works or does what it says, and **implements**, this place makes it so.
+    A place is evidence when an [annotation](annotation) says it is. Nobody
+    writes evidence down: the indexer finds it.
+
+    It doesn't matter what a place is, a test, code, a migration, a workflow
+    or anything else, or what language it's in. Docqet doesn't run anything,
+    so evidence says where the checks are, never whether they pass.
+
+    - **It's optional at every level.** A rule or capability with none still
+      holds, on trust, unless a [gap](gap) says it doesn't. Missing evidence
+      is neither a [finding](finding) nor something left to do.
+    - **A rule's evidence is about every capability that follows it.**
+    - **A mechanism's or component's** is also the evidence for the
+      [outcomes](outcome) it meets.
+  example: >-
+    No double-booking is implemented by the bookings table's exclusion
+    constraint and by `assertRoomFree`, and verified by a Gherkin rule in the
+    booking feature.
+  see: [annotation, rule, outcome]

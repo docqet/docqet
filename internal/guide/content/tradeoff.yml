@@ -1,0 +1,84 @@
+term:
+  name: Tradeoff
+  summary: >-
+    Something chosen over an alternative on purpose, with its benefit and
+    drawback, that we've decided to live with.
+  expanded: >-
+    It's a decision, not something left to do. It has no risk, since
+    nothing's left to do, and costs no maturity: someone chose it. A
+    technical tradeoff made while building is yours to write; a product one
+    is a person's choice, written once they've made it.
+  example: A booking holds one room, so a family that needs two makes two bookings.
+  see: [gap, decision, rule]
+
+doc:
+  choosing:
+    - ask: Has nobody settled the choice?
+      instead: decision
+    - ask: Would doing otherwise be a bug?
+      instead: rule
+    - ask: Do we mean to do it the other way one day?
+      instead: gap
+    - ask: Would the other way only be different, with nothing given up?
+      instead: nothing
+      why: >-
+        It's what a capability does, or a reason in a component's or
+        mechanism's body, if the code doesn't show it.
+      examples:
+        - wrong: A tradeoff, the room list opens in a side panel so the calendar stays visible
+          right: A sentence in the component's body, if the code doesn't show why.
+          why: "Nothing was given up: it's a design reason."
+    - ask: >-
+        Would nobody "fix" what was chosen, or ask why it isn't done the
+        obvious way?
+      instead: nothing
+    - ask: Does a tradeoff already say it?
+      instead: nothing
+      why: Change that one.
+  writing:
+    fields:
+      name:
+        writing: What we chose, in a few words.
+        examples:
+          - Balance summed on read, not stored
+          - wrong: The booking form has one room field
+            right: A booking holds one room
+            why: A product tradeoff never names a screen.
+      kind:
+        term: product-or-technical
+        as: gap
+      on: >-
+        On a capability, something it gives up on purpose. On a feature or
+        area, a capability we've decided not to build, or a choice across
+        all of it. On a mechanism or component, what how it's built gives
+        up.
+      affects: The outcomes it falls short of on purpose, if any.
+      description: What was chosen, and instead of what.
+      benefit:
+        writing: >-
+          What was gained, such as building it sooner, costing less to run,
+          staying simple, running faster or holding up better. Always write
+          it: a choice whose reason isn't written can't be weighed.
+        examples:
+          - >-
+            The balance can never disagree with the lines, and there's
+            nothing to keep in step when a line is added.
+      drawback:
+        writing: What was given up, in the words of whoever it costs.
+        examples:
+          - >-
+            Opening a bill gets slower as lines are added to it, which shows
+            once a bill grows to thousands of lines, as on a long company
+            stay.
+    body: The alternatives weighed, and why this one won, where the benefit can't say it all.
+  revisiting:
+    - ask: Has a person reversed it?
+      instead: gap
+      do: >-
+        Delete it and its docqet:tradeoff annotations, and write the gap, or
+        a rule where the other way has become a bug.
+    - ask: Is its drawback now worth worrying about, or is the choice questioned?
+      instead: decision
+      do: >-
+        Delete it and its annotations, and write the decision, its body
+        saying what the choice is now. Never keep both.

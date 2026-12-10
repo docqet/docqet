@@ -1,0 +1,23 @@
+term:
+  name: Stability rubric
+  summary: >-
+    What each stability level generally expects, grouped by quality such as
+    usability, reliability and security, so the people depending on a
+    capability and the people building it share the same picture of its
+    level.
+  expanded: |
+    A [stability](stability) level says in one word how stable something
+    is. The rubric says what that word means, [quality](quality) by
+    quality, as expected [outcomes](outcome). It's built into Docqet, so
+    it's the same for every project and every tool that reads Docqet, and a
+    project doesn't copy, change or configure it. Agents read it with
+    `docqet rubric`.
+
+    It's a guideline, not a gate: nothing fails when an outcome isn't met.
+    Work can be called a level, GA included, with outcomes unmet, written
+    down as a known [gap](gap) or a [tradeoff](tradeoff) so everyone can see
+    it. It doesn't replace engineering judgment, which wins over the wording
+    of any outcome, and what an outcome takes, and whether it applies at
+    all, depends on the software, who uses it and the circumstances.
+  example: "“A bad release can be undone” is one of Beta's outcomes."
+  see: [stability, quality, outcome, maturity]

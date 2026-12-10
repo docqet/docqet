@@ -1,0 +1,21 @@
+term:
+  within: persona
+  name: Serves
+  summary: >-
+    A feature or capability serves a persona when it solves one of their
+    problems, directly or indirectly, whoever takes its action.
+  expanded: >-
+    Getting its result is being served by it. Directly, a [feature](feature)
+    serves the personas of the [problems](problem) it says it solves.
+    Indirectly, so does a [capability](capability) that feature's answer
+    relies on. Nobody writes it: it's worked out from what each feature
+    solves and who has each problem. It isn't [uses](uses): what serves a
+    persona and what they use are two different things. A problem's
+    [readiness](readiness) counts everything that serves it, but a persona's
+    counts only what they use. A [component's](component) `serves` is
+    another link: the capabilities that rely on it.
+  example: >-
+    Housekeeping solves arriving guests waiting for a room that isn't ready,
+    a problem the clerk at the desk and the housekeeper on the floor both
+    have, so it serves both.
+  see: [uses, persona, problem, feature]

@@ -1,0 +1,72 @@
+term:
+  name: Initiative
+  summary: >-
+    A named body of work the product is taking on, so it can be seen on its
+    own, such as the MVP, or what comes after it.
+  expanded: >-
+    It's work, not a part of the product: a [feature](feature) is a part of
+    the product for good, and an initiative groups
+    [capabilities](capability) for a stretch of work. Capabilities link to
+    it, and it names the [personas](persona) its work is for. Its features,
+    areas, rules, gaps and problems are worked out from its capabilities.
+    It cuts across features and [areas](area), so it's written once for the
+    whole product, and a capability or persona can be part of several, or
+    none. Showing one, only its capabilities and personas show, and every
+    figure counts only those. It has no stability level, no gaps, tradeoffs
+    or open decisions, and no dates or order. It isn't a flag: being behind
+    one is what Prototype and Alpha mean, and the two often line up, but
+    neither implies the other.
+  example: >-
+    Busy season, handling full nights: groups, a waitlist, and turning rooms
+    over faster, for the front desk clerk and the housekeeper.
+  see: [capability, persona, feature]
+
+doc:
+  choosing:
+    - ask: Is it a lasting part of the product someone comes to?
+      instead: feature
+    - ask: Does it group features for good?
+      instead: area
+    - ask: Is it only that some capabilities are behind a flag?
+      instead: nothing
+      why: Being behind a flag is what Prototype and Alpha mean.
+    - ask: Is it only when work happens, such as a date or an order?
+      instead: nothing
+      why: An initiative has no dates and no order, just as a gap doesn't say when it'll be closed.
+    - ask: Would nobody need to see the work on its own?
+      instead: nothing
+    - ask: Has no person asked for it?
+      instead: nothing
+      do: Ask them.
+      why: An initiative is a person's call.
+    - ask: Does an initiative already say it, in this project or another of the product?
+      instead: nothing
+      why: Add its capabilities to that one, with included-in.
+  writing:
+    named-by:
+      - ask: Is a capability part of the work?
+        to: [capability.included-in]
+    fields:
+      description:
+        writing: >-
+          What the work is, in a sentence or two that fit under its name.
+          Anything longer goes in the body.
+        examples:
+          - "Handling full nights: groups, a waitlist, and turning rooms over faster."
+      for:
+        writing: >-
+          The personas its work is for, so showing it shows only its people.
+          Ask a person before adding one. A persona who uses one of its
+          capabilities, and isn't named here, doesn't show in it.
+        examples:
+          - The front desk clerk and the housekeeper, for Busy season.
+        revisiting:
+          - ask: Has a person added a persona to its work, or taken one out?
+            do: Add or remove them.
+    body: Anything more about the work, such as what's in it and why.
+  revisiting:
+    - ask: Does its work no longer need seeing on its own?
+      instead: nothing
+      do: Remove it from its capabilities' included-in, and delete it.
+    - ask: Has a person added work to it, or taken some out?
+      do: Add or remove it in each capability's included-in.

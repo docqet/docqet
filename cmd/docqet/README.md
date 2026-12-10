@@ -6,7 +6,8 @@ flags drafted here, and the global `--json` and `-C`. Built so far, over the
 working tree: what the [agent kit](../../kit/) needs,
 [`init`](#docqet-init), [`kit`](#docqet-kit), [`index`](#docqet-index),
 [`check`](#docqet-check), [`touches`](#docqet-touches),
-[`show`](#docqet-show), [`list`](#docqet-list) and [`rubric`](#docqet-rubric); and
+[`show`](#docqet-show), [`list`](#docqet-list), [`rubric`](#docqet-rubric) and
+[`guide`](#docqet-guide); and
 [`apply`](#docqet-apply), [`serve`](#docqet-serve), the new `docqet migrate`,
 which brings the server's database up to date before it serves,
 [`login`](#docqet-login) and `logout`, and [`ui`](#docqet-ui), which shows a project's `.docqet/state.json` without
@@ -69,6 +70,7 @@ the server are separate, since they aren't reads.
 | [`docqet list`](#docqet-list) | Docs, gaps, decisions or tradeoffs, filtered and ordered | Read |
 | [`docqet status`](#docqet-status) | Maturity, readiness and its steps, at a glance, at Prototype | Read |
 | [`docqet rubric`](#docqet-rubric) | What each stability level expects, or what a promotion needs | Read |
+| [`docqet guide`](#docqet-guide) | What Docqet's words mean, and how to choose, write and revisit a doc | Read |
 | [`docqet diff`](#docqet-diff) | How the docs changed between two commits, at Prototype | Read |
 | [`docqet login`](#docqet-login) | Sign in to a server, as a person | Server |
 | [`docqet apply`](#docqet-apply) | Send the main branch's new commits to the server | Server |
@@ -432,6 +434,69 @@ outcome:compatibility/ga/stable-interface  —     nothing affects it, so it cou
 Only `--for` reads the project, so only then does it take the
 [source flags](#where-a-read-comes-from). It never changes a level: that's a
 person's call, made in the capability's doc.
+
+### `docqet guide`
+
+Docqet's guide: what its words mean, and how to decide what to write. It's
+Docqet's own, not part of the format, so it's built into the binary, the same
+for every project, and reads nothing from one. It's in
+[`internal/guide/content`](../../internal/guide/content/), one file for each
+word, and `guide.yml` says how a file is written.
+
+```sh
+docqet guide                          # where choosing what to write starts, then every word with its summary
+docqet guide --choosing               # only where choosing starts
+docqet guide --term                   # only every word, with its summary
+docqet guide gap                      # what a gap is, then choosing, writing and revisiting one
+docqet guide gap --choosing           # only choosing
+docqet guide gap --choosing --fields  # parts combine
+docqet guide gap impact               # one field: how to write it, choose its value and revisit it
+docqet guide gap impact --choosing    # only choosing its value
+docqet guide impact/blocking          # one value of a word
+```
+
+| Flag | Shows |
+| --- | --- |
+| `--term` | What it means |
+| `--choosing` | Whether it's this doc, something else, or nothing |
+| `--writing` | Whose words to use, how docs link, each field, the body and which docs name it |
+| `--fields` | Only its fields: how to write each, and choose its value |
+| `--body` | Only what goes in its body |
+| `--named-by` | Only which docs should name it once it's written |
+| `--revisiting` | Whether it still stands, then each field |
+| `--color=auto` | Styled in a terminal, unless `NO_COLOR` is set; `always` or `never` |
+
+With none of the parts, it shows them all. With nothing named, only
+`--choosing` and `--term` apply. Piped, as agents read it, it's
+plain text, in the same words and layout.
+
+Choosing is a list of questions asked in order. The first yes says where it
+goes instead, sets a field's value or says what to do; every no means it's
+the doc asked about:
+
+```text
+Gap  gap
+
+── Choosing · is it a gap? ─────────────────────────────────────────────────────
+   1. Does nothing say the software should do it: no capability, no rule or
+      constraint it follows, nor its level?
+      Yes → it's an open decision (docqet guide decision). Until something says
+              it should, whether it should is unsettled.
+   2. Has it been chosen not to, for something we value more?
+      Yes → it's a tradeoff (docqet guide tradeoff)
+  …
+  Every no: it's a gap. Write it, choosing its fields as Writing says.
+```
+
+In a terminal, each part's heading, the step numbers, each yes and where it
+leads are in colour, the reasons dimmed, and examples marked ✗ for what's
+often written and ✓ for what to write instead.
+
+Writing gathers the prose for every doc, for its kind and for its type, the
+linking rule, then each field in the order it's written, the body, and which
+docs should name it. Revisiting asks whether the doc still stands, then whether
+each field does. A word that isn't a doc, such as readiness, has only its
+meaning.
 
 ### `docqet diff`
 

@@ -1,0 +1,28 @@
+term:
+  name: Applies
+  summary: >-
+    What a mechanism applies to: every capability its project serves, or
+    every one its product serves.
+  within: mechanism
+  expanded: >-
+    A [mechanism](mechanism) lists no capabilities. What it applies to is
+    worked out: by the indexer for a project, and when projects are combined
+    for a [product](product), since no one repository can see the others.
+    Its technical gaps and the outcomes it meets show on every capability it
+    applies to.
+  see: [mechanism, project, product]
+  values:
+    project:
+      name: Project
+      summary: >-
+        Every capability its project serves: the ones it declares, other than
+        drafts, and the ones its components list.
+      expanded: It's project when left out.
+    product:
+      name: Product
+      summary: >-
+        Every capability any project in its product serves, worked out the
+        same way.
+      expanded: >-
+        It's for something one project runs for all of them.
+      example: Authentication in an API gateway that every service sits behind.
