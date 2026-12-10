@@ -11,7 +11,8 @@ person choose what becomes of one, follow the
 
 Whether something is a gap, a tradeoff, a decision, or a rule or constraint
 instead, is decided once, by the steps in
-[placing.md](placing.md#said-once). This file says how to write each.
+[placing.md](placing.md#said-once). This file says when each is worth
+writing, and how to write it.
 
 Their fields, in order:
 
@@ -24,6 +25,53 @@ Their fields, in order:
 `affects` is optional for all three, and so is a tradeoff's `benefit`, though
 you always write one. A decision's ratings are all three or none. The rest
 are required.
+
+## What's worth writing down
+
+Software always falls short somewhere. Docqet lists the shortfalls, choices
+and questions that someone relying on the software, changing it or deciding
+about it should know of, so they see them in time. It isn't a log of every
+defect: a short list of real ones is worth more than a complete one. Risk
+orders what's written, and never decides whether to write it, so a gap
+whose risk is acceptable is still written when someone would assume
+otherwise.
+
+**Write a gap** only when all four hold:
+
+1. **Someone would assume otherwise.** A person relying on what it's on,
+   changing its code, or deciding about it would reasonably expect it to
+   work. What nobody would expect isn't worth writing down.
+2. **Closing it takes work nobody has done**: building, designing, deciding
+   or testing. A bug you'd simply fix, or what its level already says,
+   isn't a gap: see [Gaps](#gaps).
+3. **It bites as things stand**: for the people and uses the personas,
+   problems and constraints describe, never for ones the software might
+   have one day, such as many more people, a public audience, or a duty
+   nobody has declared. When that day comes, it's a gap then.
+4. **It's in your work.** A gap you leave in what you built or changed is
+   yours to write. One you only noticed elsewhere goes in your report as a
+   candidate, and the person decides.
+
+Never a gap: a preference for how the code could be better, a hypothetical,
+an outcome only a higher level expects, which promoting shows as unmet, or a
+second gap for a limit one already says, which is widened instead. Work on a
+gap that leaves part of it open narrows its description: what's left is the
+same gap, never new ones.
+
+**Write a decision** when a question about intention came up in your work,
+you went on with the simplest answer, and another answer would change what
+people rely on. A question thought of while exploring, or whether it should
+do something one day, isn't one.
+
+**Write a tradeoff** when someone would otherwise "fix" what was chosen, or a
+reader would reasonably ask why it isn't done the obvious way. A choice where
+the other way would only be different isn't one.
+
+**One thing is one doc**: one of the three, of one kind. Before writing one,
+list the gaps, tradeoffs and decisions already on the same docs, such as
+`docqet list gaps --on capability:<id>`: if one already says it, change that
+one. A candidate you report goes through the same test, so it's never a
+second doc for something already written.
 
 ## Product or technical
 
@@ -42,18 +90,25 @@ software would notice is product, even when it's in how things are shown:
 what they need is a step further than it should be, one thing is said in
 two places, or a choice made in one view has to be made again in another.
 Write it by its effect, "clerks hunt for today's arrivals every morning",
-never by the screen, page or control. A technical gap on the component goes
-beside it only when the code has a cause of its own to fix.
+never by the screen, page or control.
 
 The kind is declared, not worked out from `on`, so the audience is stated up
 front, and `docqet check` can say what's wrong when `on` names the wrong side.
 Mixing kinds in one `on` list is a finding.
 
-**Product and technical stay separate.** A shortfall with a visible effect
-and a technical cause is two docs: a product gap on the capability for the
-effect, and a technical gap or tradeoff on the component or mechanism for the
-cause. Nothing links the two yet, so the technical one says in its
-description what it causes.
+**One thing is one doc, on the side where it's decided.** A shortfall with
+a visible effect and a technical cause is never two docs, which would count
+it twice and leave two to close:
+
+- **People should get something and don't**: one product gap, written by
+  its effect, with `docqet:gap` on the code that causes it. The annotation
+  is its link to the code, so no technical gap goes beside it.
+- **A choice about how it's built costs people something**: one technical
+  tradeoff, or a technical gap if it's meant to change, whose description or
+  drawback says in people's words what they see. It shows on every
+  capability its component or mechanism serves.
+- **Only someone working on the code would notice**: one technical gap or
+  tradeoff.
 
 ## What each can be on
 
@@ -167,12 +222,23 @@ tradeoffs and decisions.
 ### Rating impact, likelihood and reach
 
 Three ratings say what a gap could do, each by judgement about this
-software's circumstances. Every gap has all three: none has a default, and
+software's circumstances, as its docs declare them. Every gap has all three: none has a default, and
 leaving one out is a finding `docqet check` reports. None needs to be exact: they make the judgement
 visible, so a person can see it and correct it. Rate what the gap could do
 itself, as if people relied on the capability: never lower because it's
 early, or higher because it's GA. Its level already shows in maturity, and
 nobody re-rates them when it's promoted.
+
+**Rate only on what's declared.** A rating counts only conditions the docs
+show, through the personas, problems and constraints and what the gap is on,
+or that a person has said. That holds for every gap alike, whether it's
+about security, the law, load or anything else: misuse is likely only if
+someone who would misuse it can reach it, legal exposure counts only where a
+constraint or a person says the duty applies, and load only at the use the
+docs describe. A condition nobody has declared is a question to ask, never a
+reason to rate higher. When a rating rests on an assumption, the description
+says what it is, so a person can correct the assumption, not just the
+rating.
 
 **Impact** is how bad it is for those it reaches, if it bit. Never lower it
 for being unlikely or reaching few: that's what the other two are for. Ask in
@@ -192,7 +258,7 @@ A wrong result someone notices and puts right is `inconvenient`. When torn
 between two, pick the lower unless the higher one's test is plainly met.
 
 **Likelihood** is how likely it is to bite within the next year. When torn,
-pick the higher:
+pick the lower, and say in its description why it could be higher:
 
 - `certain`: it's happening, or it definitely will within a year.
 - `expected`: you'd bet on it happening within a year.
@@ -200,12 +266,12 @@ pick the higher:
 - `unlikely`: it would surprise you.
 
 A gap that only bites in some conditions, such as untested code, says what
-they are in its description, in terms of the design, not of how the system is
-used, and its likelihood says how likely they are.
+they are in its description, and its likelihood says how likely they are.
 
 **Reach** is how many of the people the software serves it would reach, if it
 bit: who its capabilities' personas stand for, and whoever runs it, builds on
-it, or depends on what it produces. When torn, pick the higher:
+it, or depends on what it produces. When torn, pick the lower, and say in
+its description why it could be higher:
 
 - `all`: everyone the software serves.
 - `most`: most of them, the usual case.
@@ -213,9 +279,8 @@ it, or depends on what it produces. When torn, pick the higher:
 - `few`: a small group with a particular need or situation.
 
 Read the personas before rating anything about who can use it: the same gap
-can reach differently in different software. Legal or contractual exposure
-the business really has, and anyone able to do what they shouldn't, are
-always `all`.
+can reach differently in different software. Reach is who it would really
+reach, worked out the same way whatever the gap is about.
 
 `docqet` orders gaps by risk, worked out from the three ratings alone, from
 0 to 100: `acceptable` below 33, `tolerable` from 33 to 66, and
@@ -271,8 +336,9 @@ drawback: >-
   we've accepted is a tradeoff.
 - **Mark the code** with `docqet:tradeoff tradeoff:<id>` where it looks wrong
   on purpose, so nobody "fixes" it.
-- **A technical tradeoff you made while building is yours to record.** A
-  product tradeoff is a person's choice: record it once they've made it.
+- **A technical tradeoff you made while building is yours to record**, when
+  it's [worth writing down](#whats-worth-writing-down). A product tradeoff
+  is a person's choice: record it once they've made it.
 - **A tradeoff isn't rated.** It carries no risk: someone already weighed its
   drawback and chose to live with it. A drawback that's worth worrying about
   means the choice isn't settled, so it isn't a tradeoff any more: delete it
@@ -315,9 +381,11 @@ three or none: see below.
   test is in [placing.md](placing.md#said-once). Writing two counts what's
   at stake twice, so a decision never affects a gap or a tradeoff, and
   `docqet check` says so.
-- **Record one** when a question about intention comes up that nobody has
-  answered and you didn't need answered to go on. Put it on what the answer
-  would change. Write the question so that someone without your context can
+- **Record one** when a question about intention comes up in your work that
+  nobody has answered, you didn't need it answered to go on, and another
+  answer would change what people rely on, as
+  [what's worth writing down](#whats-worth-writing-down) says. Put it on
+  what the answer would change. Write the question so that someone without your context can
   answer it, and put any options in it.
 - **Answer one** only with a person's answer: delete its file, and write the
   answer where it belongs, as a rule, concept, capability, gap, tradeoff or
@@ -366,7 +434,8 @@ first yes:
    better left unrated.
 
 **Likelihood** is how likely it is that the answer changes what the software
-does now, whenever it's given, with no year. When torn, pick the higher:
+does now, whenever it's given, with no year. When torn, pick the lower, and
+say in its body why it could be higher:
 
 - `certain`: whatever the answer, what it does now changes, such as a
   placeholder or a stopgap.
@@ -378,25 +447,29 @@ does now, whenever it's given, with no year. When torn, pick the higher:
 
 As with a gap, rate as if people relied on the capability, never lower or
 higher for its level: the same question has the same risk on a Prototype and
-on GA, and the level already shows in maturity. Say in your report how
-you rated each decision you add, so a person can correct it.
+on GA, and the level already shows in maturity. Rate only on what's
+declared, as for a gap. Say in your report how you rated each decision you
+add, so a person can correct it.
 
 ## Ratings, worked
 
 For a hotel's front-desk software, whose clerks book rooms and take
-payments, at one hotel or several of a group's. Each answer is the first
-question in the list that says yes, and the reasons say which one.
+payments, at one hotel or several of a group's, used only by the hotels'
+staff. Each answer is the first question in the list that says yes, and the
+reasons say which one. The last rows aren't written at all.
 
 | Item | Impact, likelihood, reach | Why |
 | --- | --- | --- |
-| Gap: a clerk at one hotel can open and cancel another hotel's bookings | `damaging`, `possible`, `all` | Someone can do what they shouldn't, which is `damaging` and always reaches `all`. Nobody has yet, and you wouldn't bet on it: `possible`. |
+| Gap: a clerk at one hotel can open and cancel another hotel's bookings | `damaging`, `possible`, `all` | Someone can do what they shouldn't, which is `damaging`. Every hotel's bookings are open to every other hotel's clerks: `all`. Nobody has yet, and you wouldn't bet on it: `possible`. |
 | Gap: a booking saved as the server restarts can be lost, and nothing tests it | `damaging`, `unlikely`, `few` | Data lost, and the clerk may not know. Restarts mid-save are rare, and reach only the guest being booked. Rare and few lower likelihood and reach, never impact. |
-| Gap: the room calendar can't be used from the keyboard | `blocking`, `possible`, `few` | A clerk who can't use a mouse can't pick dates by any route. None needs to today, though one could: `possible`. At a public booking site, or with an accessibility duty the business has, reach would be higher, `all` with the duty. |
+| Gap: the room calendar can't be used from the keyboard | `blocking`, `possible`, `few` | A clerk who can't use a mouse can't pick dates by any route. None needs to today, though one could: `possible`. Were an accessibility duty a declared constraint, the gap would affect it, and leaving it unmet would be legal exposure: `damaging`. |
 | Gap: bookings can't be found by the guest's name, so clerks scroll the day's list | `inconvenient`, `certain`, `most` | The booking is still found, with extra time. It's happening every day, to the usual clerk. |
-| Gap: cancelled bookings are never cleared out, though nobody sees them | `negligible`, `certain`, `all` | Nothing anyone relies on changes yet, however untidy. It's true today, of every guest's records. |
 | Decision, on a Prototype: may a clerk see the guests of the group's other hotels? Today they can | `damaging`, `possible`, `all` | If the answer is no, guests' details were seen by people who shouldn't have, which can't be undone. Its level never lowers its ratings. |
 | Decision, on a Beta: does a cancelled room in a group go back to the group, or to everyone? | `inconvenient`, `possible`, `some` | Clerks would work a new way, with nothing left wrong. It could go either way, and reaches only group stays. |
 | Decision: is a guest's time with the hotel called a stay or a visit? | none | Its answer changes nothing anyone relies on, so it's left unrated. |
+| Cancelled bookings are never cleared out, though nobody sees them | Not written | Nobody relying on it or changing it would be misled, and nothing anyone relies on changes, however untidy. |
+| Signing in can be tried without limit | Not written | Only the hotels' staff can reach it, so it bites only in circumstances the software doesn't have. Once guests can reach it, it's a gap. |
+| An error message could say more | Not written | Nobody would assume otherwise, and what people get still comes out right. |
 
 ## What `affects` says
 

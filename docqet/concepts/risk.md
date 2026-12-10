@@ -116,7 +116,9 @@ bands.
 Risk is worked out from each gap's `impact`, `likelihood` and `reach`. How to
 rate each, with the tests and where the lines fall, is on
 [gap](gap.md#whats-at-stake). Rate what the gap could do, never higher
-because of the level of what it's on.
+because of the level of what it's on, or for a condition nobody has
+declared. Risk orders what's written, and never decides whether something is
+[worth writing down](gap.md#whats-worth-writing-down).
 
 ## Decisions
 

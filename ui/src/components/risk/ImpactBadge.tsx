@@ -119,7 +119,7 @@ export const PARTS_INFO: Record<RiskPart, PartInfo> = {
     order: ["certain", "expected", "possible", "unlikely"],
     names: LIKELIHOOD_NAMES,
     means:
-      "How likely the gap is to bite within the next year, by judgement. When torn between two, pick the higher. Each step down takes a quarter off its risk.",
+      "How likely the gap is to bite within the next year, by judgement. When torn between two, pick the lower, and say why it could be higher. Each step down takes a quarter off its risk.",
   },
   reach: {
     eyebrow: "How many it would reach",
@@ -127,7 +127,7 @@ export const PARTS_INFO: Record<RiskPart, PartInfo> = {
     order: ["all", "most", "some", "few"],
     names: { ...REACH_NAMES, all: { name: "All", test: "Everyone the software serves." } },
     means:
-      "How many of the people this software serves it would reach if it bit, by who they are and what they do, not a count. When torn between two, pick the higher. Each step down takes a quarter off its risk.",
+      "How many of the people this software serves it would reach if it bit, by who they are and what they do, not a count. When torn between two, pick the lower, and say why it could be higher. Each step down takes a quarter off its risk.",
   },
 };
 

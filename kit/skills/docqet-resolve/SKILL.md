@@ -147,8 +147,12 @@ For each direction, under the same headings so they can be compared:
   not.
 - **Who it reaches**: the personas it's for, and the other projects of the
   product.
-- **What it opens**: new questions it would raise. Each becomes a decision of
-  its own, and isn't answered here.
+- **What it opens**: new questions it would raise, and new gaps it would
+  leave. Count each against the direction, and only those
+  [worth writing down](../docqet/gaps-and-decisions.md#whats-worth-writing-down):
+  what's left of a gap that's closed in part is the same gap, narrowed, not
+  a new one. A question it opens becomes a decision of its own, and isn't
+  answered here.
 
 Then recommend one, and say why, from what the repository shows. When torn,
 recommend the one that's cheapest to undo.

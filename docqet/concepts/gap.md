@@ -27,7 +27,9 @@ confused-with:
 It's something the software should do, and doesn't yet: a capability
 says so, a rule or constraint it follows does, or the level it's at expects
 it. It's written down as it's found, usually while building, rather than
-hidden, so people see it before they depend on what it's in. When and how we
+hidden, so people see it before they depend on what it's in. Not every
+shortfall is one: software always falls short somewhere, and only what's
+[worth writing down](#whats-worth-writing-down) is written. When and how we
 close it is up to us: Docqet lists it so we know about it. Whether
 something is a gap, a tradeoff or an open decision, and never two of them,
 is [one thing, one doc](doc.md#one-thing-one-doc).
@@ -81,13 +83,18 @@ effect, such as "clerks hunt for today's arrivals every morning", never by
 the screen, page or control it's on. How the screen is laid out, and why,
 is the component's.
 
-**Product and technical stay separate.** A shortfall with a visible effect
-and a technical cause is two docs: a product gap on the capability for the
-effect, and a technical gap or tradeoff on the component or mechanism for the
-cause. Each is written for its own readers and closed on its own, since the
-cause can be fixed while the effect still needs work, or the other way
-round. Nothing links them for now, so the technical one says in words
-what it causes.
+**One thing is one doc, on the side where it's decided.** A shortfall with
+a visible effect and a technical cause is never two docs, which would count
+its risk twice on the same capabilities and leave two docs to close:
+
+- **People should get something and don't**: one product gap, written by
+  its effect, with an [annotation](annotation.md) on the code that causes
+  it. The annotation is its link to the code.
+- **A choice about how it's built costs people something**: one technical
+  [tradeoff](tradeoff.md), or a technical gap if it's meant to change, whose
+  description says in people's words what they see. It shows on every
+  capability its component or mechanism serves.
+- **Only someone working on the code would notice**: one technical gap.
 
 ## What isn't a gap
 
@@ -111,6 +118,37 @@ What a level already says becomes a gap only where the level says otherwise,
 such as a Beta capability that still isn't available to the people it
 serves.
 
+## What's worth writing down
+
+Docqet lists what someone relying on the software, changing it or deciding
+about it should know of, so they see it in time. It isn't a log of every
+defect: a short list of real gaps is worth more than a complete one. A gap
+is written only when all four hold:
+
+1. **Someone would assume otherwise**: a person relying on what it's on,
+   changing its code, or deciding about it would reasonably expect it to
+   work.
+2. **Closing it takes work nobody has done**, as above.
+3. **It bites as things stand**: for the people and uses its
+   [personas](persona.md), [problems](problem.md) and
+   [constraints](constraint.md) describe, never for ones the software might
+   have one day, such as many more people, a public audience, or a duty
+   nobody has declared. When that day comes, it's a gap then.
+4. **It's in the work being done**: an agent writes the gaps it leaves in
+   what it built or changed, and reports what it noticed elsewhere for a
+   person to decide on.
+
+So a preference for how the code could be better, a hypothetical, or an
+outcome only a higher level expects, which promoting shows as unmet, is
+never a gap. Nor is a second gap for a limit one already says: that one is
+widened. Work that closes part of a gap narrows it, and what's left is the
+same gap, never new ones.
+
+[Risk](risk.md) orders what's written, and never decides whether to write
+it. A gap whose risk is `acceptable` is still written when someone would
+assume otherwise: the calendar needing a mouse is worth knowing however few
+it reaches.
+
 ## What's at stake
 
 A gap says what's at stake with its `impact`, `likelihood` and `reach`.
@@ -125,6 +163,17 @@ All three ratings are judgement, in that software's circumstances, and none
 of them needs to be exact. Where in
 the code a gap is doesn't change them, so a gap in a background job, a
 library or a deploy script is rated the same way as one on a screen.
+
+**Rated only on what's declared.** The circumstances are the ones the docs
+show, through the personas, problems and constraints and what the gap is
+on, or that a person has said. That holds for every gap alike, whether it's
+about security, the law, load or anything else: misuse is likely only if
+someone who would misuse it can reach it, legal exposure counts only where a
+constraint or a person says the duty applies, and load only at the use the
+docs describe. A condition nobody has declared is a question to ask, never a
+reason to rate higher. When a rating rests on an assumption, the description
+says what it is, so a person can correct the assumption, not just the
+rating.
 
 ### Impact
 
@@ -178,7 +227,8 @@ How likely it is to bite within the next year:
 A gap that's biting today is `certain`. One that bites only in some
 condition, such as untested corrections that matter only when someone changes
 them, is rated by how likely that condition is, and its description says what
-the condition is. When torn between two, pick the higher.
+the condition is. When torn between two, pick the lower, and say in its
+description why it could be higher.
 
 ### Reach
 
@@ -198,12 +248,11 @@ It's who they are and what they do, not a count anyone has to know. So the
 same gap can reach differently in different software: a calendar that needs a
 mouse reaches `some` of a public booking site's guests, and `few` of an
 office tool's staff. When it's unclear, or when torn between two, pick the
-higher, and say why in its description.
+lower, and say in its description why it could be higher.
 
-Two kinds of gap always reach `all`, since one case lands on everyone: legal
-or contractual exposure the business really has, such as an accessibility
-duty, and someone able to do what they shouldn't, such as seeing another
-tenant's data.
+Reach is who it would really reach, worked out the same way whatever the
+gap is about. Someone able to see another tenant's data reaches `all` when
+every tenant's data is open to it, not because of what kind of gap it is.
 
 ## Affects
 
@@ -297,8 +346,8 @@ deleted first, and closing a gap deletes one file, with nothing left behind
 on the docs it was on.
 
 Book a room's calendar falls short of an outcome Beta expects. It's
-`certain`, since it's true today, and reaches `all`, since it's an
-accessibility duty the hotel has.
+`certain`, since it's true today, and reaches `all`, since every clerk picks
+dates with it.
 [`calendar-needs-a-mouse.md`](../../examples/hotel-bookings/docqet/gaps/calendar-needs-a-mouse.md):
 
 ```markdown

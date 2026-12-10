@@ -114,7 +114,9 @@ can be shown the same way and nothing is hidden:
 Each declared one is a doc of its own, written once, that names the docs
 it's on, and it's shown on everything it affects. One about several things is
 one doc on all of them. Each is product or technical, and only on docs of its
-kind: a shortfall with a visible effect and a technical cause is two docs.
+kind: a shortfall with a visible effect and a technical cause is still one
+doc, on the side where it's decided. Only what's worth writing down is
+written: what someone would assume otherwise of, as things stand.
 Nothing is on a project or an initiative: theirs are worked out.
 
 | On                             | Open decisions                                                           | Gaps                                               | Tradeoffs                                     |

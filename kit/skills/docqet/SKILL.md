@@ -153,6 +153,13 @@ changed, not docs to fill in the structure.
 | A doc's ID needs to change                                                 | The new ID, and every link and annotation `docqet show` lists naming the old one, changed in the same change                              |
 | Code that an annotation names was deleted or moved                         | Move or remove the annotation with it                                                                                                     |
 
+Write only what someone relying on the software, changing it or deciding
+about it should know of, as it stands, and only from your own work: what you
+notice elsewhere goes in your report. Software always falls short somewhere,
+and a short list of real gaps is worth more than a complete one.
+[What's worth writing down](gaps-and-decisions.md#whats-worth-writing-down)
+has the tests.
+
 Before writing a new doc, place it: [placing.md](placing.md) says which
 space and type it belongs in, and what words keep out of each. Whether
 something is a rule, constraint, gap, tradeoff or decision, or none of
@@ -174,9 +181,10 @@ name, such as the API or the command line of a tool for engineers. A
 shortfall people see in how something is shown is still a product gap,
 written by its effect on them. How it's built and shown, and why, goes in
 mechanisms' and components' bodies. Technical docs use the code's names. A shortfall
-with a visible effect and a technical cause is two docs: a product gap for the
-effect, and a technical gap or tradeoff for the cause. Nothing links them yet,
-so the technical one says in words what it causes.
+with a visible effect and a technical cause is still one doc: a product gap,
+with `docqet:gap` on the code that causes it, or, when it comes from a choice
+about how it's built, a technical tradeoff or gap that says in words what
+people see.
 
 ## What you decide, and what you ask
 
@@ -186,7 +194,7 @@ person has stated or confirmed it.
 | Who decides | What                                                                                                                                                                                                                                          |
 | ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | A person    | What the software should do, its rules, the problems it solves and who has them, each capability's level, which feature a capability is in, which initiatives it's part of, whether a gap is closed later or accepted as a tradeoff                                     |
-| You         | Annotations, what a technical doc says about how the code works, gaps you found or left and each one's impact, likelihood and reach, the ratings of decisions you record, and tradeoffs in how you built something, all listed in your report |
+| You         | Annotations, what a technical doc says about how the code works, gaps you left in your work and each one's impact, likelihood and reach, the ratings of decisions you record, and tradeoffs in how you built something, all listed in your report |
 
 - **The user's request is a decision.** When they say what the software should
   do, write it down. When they say a rule, write the rule.
@@ -223,9 +231,15 @@ person has stated or confirmed it.
    - Nothing is in both the frontmatter and the body.
    - No doc holds a secret, a real person's details, or real client data.
 3. **Look again at each doc you added**, as someone who didn't write it:
+   - Take each gap, tradeoff and decision through
+     [what's worth writing down](gaps-and-decisions.md#whats-worth-writing-down)
+     again. One nobody would be misled by, one that bites only in
+     circumstances the software doesn't have, or one outside your work,
+     comes out, and goes in your report if it's worth a person's look.
    - Take it through the [said once](placing.md#said-once) steps again,
      from the first. A gap that's only what its level says, or a bug you'll
-     fix, comes out. A rule where doing otherwise would be a better product
+     fix, comes out, and so does a second doc for something one already
+     says. A rule where doing otherwise would be a better product
      is a tradeoff.
    - Read a product doc, or a product gap, tradeoff or decision, for the
      [words that don't belong](placing.md#words-that-dont-belong): no
@@ -233,8 +247,9 @@ person has stated or confirmed it.
    - Ask each rating's questions again, in order, for every gap and
      decision, and compare it with the
      [worked ratings](gaps-and-decisions.md#ratings-worked). Nothing is
-     lowered because what it's on is early, and a decision is unrated only
-     if its answer couldn't change anything people would rely on.
+     lowered because what it's on is early, nothing is raised for a
+     condition nobody has declared, and a decision is unrated only if its
+     answer couldn't change anything people would rely on.
    - Check a feature's name is a noun, a capability's a verb phrase, and a
      problem says nothing about the software.
 
@@ -243,7 +258,10 @@ Then tell the user, in a short **Docqet** section at the end of your report:
 - What you changed in the docs and annotations.
 - What's waiting on them: intention you inferred that needs confirming,
   questions you recorded as open decisions, and gaps and tradeoffs you added,
-  each with its impact, likelihood and reach.
+  each with its impact, likelihood and reach, and any assumption a rating
+  rests on.
+- Candidates: what you noticed outside your work that might be worth a gap,
+  tradeoff or decision, each in a line, written only if they say so.
 
 ## Committing
 

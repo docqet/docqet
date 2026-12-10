@@ -91,6 +91,12 @@ whether it should, and whether it does:
   and simply doesn't, fixing the code closes it, so it belongs in the issue
   tracker. It's a gap only when it won't be fixed soon and changes what
   people can rely on.
+- **One side, too.** A shortfall with a visible effect and a technical cause
+  is one doc, never a product one and a technical one: see
+  [product or technical](gaps-and-decisions.md#product-or-technical).
+- **Only what's worth writing down.** Whichever of the three it is, it's
+  written only when it passes
+  [what's worth writing down](gaps-and-decisions.md#whats-worth-writing-down).
 
 None of them has a state: each is open while its file exists. When the
 answer changes, delete the one that no longer fits and write what it became,

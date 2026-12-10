@@ -166,7 +166,11 @@ Show one batch at a time, in this order, since each builds on the last:
 5. **Gaps and tradeoffs** people would notice, each a product doc of its own
    `on` the capabilities, features or areas it's about, and each gap rated,
    as [gaps-and-decisions.md](../docqet/gaps-and-decisions.md) says. One
-   shortfall in several capabilities is one gap on all of them.
+   shortfall in several capabilities is one gap on all of them. Propose only
+   what's [worth writing down](../docqet/gaps-and-decisions.md#whats-worth-writing-down):
+   the scope you're adopting is the work, so what's in it counts, but not
+   what only bites in circumstances the software doesn't have, or what
+   nobody would be misled by.
 
 For each item, show its proposed ID, its wording as it would be written, and
 its sources: `file:line`, a doc, an issue, or "you said". Number the items so
@@ -211,8 +215,7 @@ would notice. Most code needs none.
 - **Archetypes** when a component first needs one.
 - **Technical gaps and tradeoffs**, each a doc of its own `on` its components
   or mechanisms. Where a product gap from batch 5 has a technical cause, the
-  cause is a technical gap or tradeoff of its own, saying in words what it
-  causes.
+  cause isn't a second doc: propose `docqet:gap` on the code that causes it.
 
 ## 10. Finish
 

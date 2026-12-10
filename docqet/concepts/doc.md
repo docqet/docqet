@@ -343,6 +343,9 @@ deleted after a set time", then ask whether it should, and whether it does:
   where the software doesn't hold to it yet. That's two things, what's
   intended and where it falls short, linked rather than said twice.
 - **A bug usually isn't a gap**: see [what isn't a gap](gap.md#what-isnt-a-gap).
+- **One side, too.** A shortfall with a visible effect and a technical cause
+  is one doc, never a product one and a technical one: see
+  [product or technical](gap.md#product-or-technical).
 
 A gap, a tradeoff or a decision has no state: it's open while its file
 exists, and it's gone once it's deleted. When the answer changes, the one

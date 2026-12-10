@@ -19,6 +19,12 @@ do it. An open decision is a doc of its own, with its own file, ID and body.
 It names the docs it's on, and they never list it. Questions that building
 something is meant to answer, such as a prototype's, are open decisions too.
 
+One is written when a question about intention came up in the work, the
+work went on with the simplest answer, and another answer would change what
+people rely on. A question thought of while exploring, or whether the
+software should do something one day, isn't one, as a gap is only what's
+[worth writing down](gap.md#whats-worth-writing-down).
+
 ## What it's on
 
 A question goes on the docs its answer would change. Does an early arrival's

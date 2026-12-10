@@ -53,6 +53,11 @@ better in some way we gave up for something we value more?**
 A limit we mean to lift isn't a tradeoff either: it's a [gap](gap.md). A
 choice nobody has settled yet is an [open decision](open-decision.md).
 
+Not every choice that passes is written down: only one someone would
+otherwise "fix", or where a reader would reasonably ask why it isn't done the
+obvious way. The rest is plain from the code, or a line in a component's
+body.
+
 ## Said once
 
 A choice is written once, as a tradeoff, and nothing else says it again. It
@@ -83,8 +88,8 @@ the types its kind allows:
 | [Concept](concept.md), [archetype](archetype.md) | None | Nothing is built in them to choose about. |
 
 A doc in `on` that its kind doesn't allow, or an `on` that mixes kinds, is
-`invalid-frontmatter`. Product and technical stay separate, as they do for
-[gaps](gap.md#product-or-technical).
+`invalid-frontmatter`. One choice is one tradeoff, on one side, as one
+shortfall is one [gap](gap.md#product-or-technical).
 
 **A product tradeoff says what, never how.** Areas, features and
 capabilities stay the same however they're built and whatever they look
@@ -93,8 +98,9 @@ the business's words: "a booking holds one room", not "the booking form has
 one room field". A choice about how the software is built, or how a screen
 is laid out, is a technical tradeoff on the component or mechanism, in the
 code's words. When a choice about how it's built changes what people get,
-the product tradeoff says what they get, and the technical one, if it needs
-one, says how it's built and what it causes.
+it's still one tradeoff: the technical one, on what's built that way, whose
+drawback says in people's words what they get, and it shows on every
+capability that relies on it.
 
 ## No risk
 
