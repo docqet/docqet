@@ -35,6 +35,7 @@ The UI, and any other tool or agent, reads REST resources: never a state file.
 
 ```text
 GET /api/v1/version
+GET /api/v1/guide
 GET /api/v1/products
 GET /api/v1/products/{product}
 GET /api/v1/products/{product}/status?initiative=mvp&for=persona:front-desk-clerk
@@ -63,6 +64,11 @@ route and resource.
   is declared by one of them, and findings only the product can settle, such
   as a doc declared twice, appear across them. A project is a resource of its
   own, saying what it contributed and the last commit applied.
+- **The guide isn't a product's.** `/guide` is Docqet's own guide, built
+  into the binary, the same for every product and unchanged while the server
+  runs, so the UI reads it once when it starts. It's guidance on using the
+  format, never the format: [`internal/guide`](../../internal/guide/README.md)
+  says how the two differ.
 - **They carry what's derived.** A capability comes with its maturity,
   readiness and gaps scored by risk, worked out by `derive`, so the UI works
   nothing out.

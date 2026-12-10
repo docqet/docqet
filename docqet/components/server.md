@@ -29,6 +29,8 @@ serves:
   - capability:view-components
   - capability:view-findings
   - capability:view-the-rubric
+  - capability:look-up-a-docqet-word
+  - capability:decide-what-to-write
 ---
 
 How it works is in [Storage](../../docs/architecture/storage.md) and

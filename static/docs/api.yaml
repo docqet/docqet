@@ -91,6 +91,9 @@ tags:
     description: Service availability checks.
   - name: Version
     description: Which docqet is running.
+  - name: Guide
+    description: >-
+      Docqet's guide: what its words mean, and how to decide what to write.
   - name: Projects
     description: >-
       Each project's states, one per commit on its main branch, as
@@ -113,6 +116,8 @@ paths:
     $ref: "./paths/health/readyz.yml"
   /version:
     $ref: "./paths/version/version.yml"
+  /guide:
+    $ref: "./paths/guide/guide.yml"
   /projects/{project}:
     $ref: "./paths/projects/project.yml"
   /projects/{project}/state:

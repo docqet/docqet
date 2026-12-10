@@ -16,6 +16,7 @@ import (
 
 	"github.com/docqet/docqet/internal/auth"
 	"github.com/docqet/docqet/internal/database"
+	"github.com/docqet/docqet/internal/guide"
 	httphandlers "github.com/docqet/docqet/internal/handlers/http"
 	"github.com/docqet/docqet/internal/logs"
 	"github.com/docqet/docqet/internal/repositories/sqlite"
@@ -111,6 +112,10 @@ func router(logger *slog.Logger, version string, source services.StateSource, db
 	if err != nil {
 		return nil, err
 	}
+	g, err := guide.Load()
+	if err != nil {
+		return nil, err
+	}
 	docsHandler, err := httphandlers.NewDocsHandler()
 	if err != nil {
 		return nil, err
@@ -139,6 +144,7 @@ func router(logger *slog.Logger, version string, source services.StateSource, db
 		// healthcheck, reach it without a token.
 		health.RegisterRoutes(api)
 		httphandlers.NewVersionHandler(version).RegisterRoutes(api)
+		httphandlers.NewGuideHandler(g).RegisterRoutes(api)
 		if projects != nil {
 			projects.RegisterRoutes(api)
 		}

@@ -14,6 +14,7 @@ import "github.com/docqet/docqet/internal/state"
 // only what's part of one, or, as any or none, of any or of none. Every list is a bare JSON array, paged with
 // ?page= and ?size=, with Link and X-Total-Count headers.
 //
+//	GET /guide                                      GuideResource, the same for every product
 //	GET /products                                   []ProductResource
 //	GET /products/{product}                         ProductResource
 //	GET /products/{product}/status?for=             StatusResource

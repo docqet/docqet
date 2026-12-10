@@ -1,0 +1,20 @@
+get:
+  operationId: getGuide
+  x-stability: prototype
+  summary: Read Docqet's guide
+  description: >-
+    What Docqet's words mean, and, for each doc type and group of doc types,
+    how to decide whether to write one, how to write each of its fields and
+    when to change or delete one. It's built into docqet and the same for
+    every product, so it never changes while the server runs. It's guidance
+    on using the format, never the format itself. The UI reads it once, for
+    its Guide page and the popovers on Docqet's words.
+  tags:
+    - Guide
+  responses:
+    "200":
+      description: The guide.
+      content:
+        application/json:
+          schema:
+            $ref: "../../schemas.yml#/components/schemas/Guide"

@@ -1798,6 +1798,243 @@ components:
           enum: [name, description, body]
           description: Where it matched.
 
+    Guide:
+      type: object
+      description: >-
+        Docqet's guide, built into docqet: what its words mean, and how to
+        choose, write and revisit each doc.
+      required: [choosing, categories, terms]
+      properties:
+        choosing:
+          type: array
+          description: Where choosing what to write, if anything, starts.
+          items:
+            $ref: "#/components/schemas/GuideStep"
+        categories:
+          type: array
+          description: Every term's ID, in order, by what it's about. Every term is in exactly one.
+          items:
+            type: object
+            required: [id, name, ids]
+            properties:
+              id:
+                type: string
+                example: risk
+              name:
+                type: string
+                example: Where intention and reality differ
+              ids:
+                type: array
+                items:
+                  type: string
+                example: [decision, gap, tradeoff]
+        terms:
+          type: object
+          description: Every term, by ID.
+          additionalProperties:
+            $ref: "#/components/schemas/GuideTerm"
+
+    GuideTerm:
+      type: object
+      description: >-
+        One of Docqet's words: what it means, and, for a doc type or a group
+        of them, how to choose, write and revisit one.
+      required: [id, name, summary]
+      properties:
+        id:
+          type: string
+          example: gap
+        name:
+          type: string
+          example: Gap
+        summary:
+          type: string
+          description: What it is, in one sentence.
+        within:
+          type: string
+          description: The ID of the term it's part of.
+        expanded:
+          type: string
+          description: >-
+            Whatever else helps to understand it, in Markdown. A link's
+            target is a term's ID, or <term>/<value>.
+        example:
+          type: string
+        see:
+          type: array
+          description: Related terms' IDs.
+          items:
+            type: string
+        values:
+          type: array
+          description: >-
+            For a term for a field that takes one of a set of values, each
+            of them, in order, referred to as <term>/<value>.
+          items:
+            $ref: "#/components/schemas/GuideValue"
+        doc:
+          $ref: "#/components/schemas/GuideDoc"
+
+    GuideValue:
+      type: object
+      required: [id, name, summary]
+      properties:
+        id:
+          type: string
+          example: blocking
+        name:
+          type: string
+          example: Blocking
+        summary:
+          type: string
+        expanded:
+          type: string
+        example:
+          type: string
+
+    GuideDoc:
+      type: object
+      description: >-
+        How to choose, write and revisit a doc type, with what holds for
+        every doc and for the groups it's in already applied. A group of doc
+        types has only its choosing.
+      required: [id, choosing]
+      properties:
+        id:
+          type: string
+          example: gap
+        includes:
+          type: array
+          description: For a group, the doc types in it.
+          items:
+            type: string
+        choosing:
+          type: array
+          description: >-
+            Whether it's this doc: the first yes says where it goes instead,
+            and every no means it's this doc.
+          items:
+            $ref: "#/components/schemas/GuideStep"
+        prose:
+          type: array
+          description: How to write it, from every doc, then its groups, then its own.
+          items:
+            type: object
+            required: [from, text]
+            properties:
+              from:
+                type: string
+                description: The ID it's from, or "every doc".
+              kind:
+                type: string
+                enum: [product, technical]
+                description: For a group's, the kind of gap, tradeoff or decision it's for.
+              text:
+                type: string
+              examples:
+                type: array
+                items:
+                  $ref: "#/components/schemas/GuideExample"
+        fields:
+          type: array
+          description: Each of its fields, in the order they're written.
+          items:
+            $ref: "#/components/schemas/GuideField"
+        body:
+          $ref: "#/components/schemas/GuideField"
+        links:
+          type: string
+          description: How docs link, which holds for every doc.
+        namedBy:
+          type: array
+          description: >-
+            Which other docs should link to it once it's written, since a
+            link is written in the more concrete doc. Each step's yes adds it
+            to the link fields in its `to`.
+          items:
+            $ref: "#/components/schemas/GuideStep"
+        revisiting:
+          type: array
+          description: Whether it still stands, and what to change or delete if not.
+          items:
+            $ref: "#/components/schemas/GuideStep"
+
+    GuideField:
+      type: object
+      properties:
+        name:
+          type: string
+          example: impact
+        term:
+          type: string
+          description: The term that says what it and its values mean.
+        writing:
+          type: string
+        examples:
+          type: array
+          items:
+            $ref: "#/components/schemas/GuideExample"
+        choosing:
+          type: array
+          description: Its value, or what to add to it. The first yes decides.
+          items:
+            $ref: "#/components/schemas/GuideStep"
+        revisiting:
+          type: array
+          items:
+            $ref: "#/components/schemas/GuideStep"
+        values:
+          type: array
+          items:
+            $ref: "#/components/schemas/GuideValue"
+
+    GuideStep:
+      type: object
+      description: >-
+        One step of a flowchart. An `ask` is a yes-or-no question, and a yes
+        leads `instead` to another doc or `nothing`, sets the field's
+        `value`, or says what to `do`. A step with a value and no ask asks
+        whether that value's summary holds. `otherwise` ends a list. The
+        answers `ask`, ask a person, and `none`, leave the field out, are
+        never values.
+      properties:
+        ask:
+          type: string
+        otherwise:
+          type: string
+        instead:
+          type: string
+        value:
+          type: string
+        do:
+          type: string
+        to:
+          type: array
+          description: >-
+            In named-by, the link fields a yes adds the doc to, as
+            <type>.<field>.
+          items:
+            type: string
+          example: [capability.follows]
+        why:
+          type: string
+        examples:
+          type: array
+          items:
+            $ref: "#/components/schemas/GuideExample"
+
+    GuideExample:
+      type: object
+      description: What to write, and, where it's often got wrong, what's written instead and why.
+      required: [right]
+      properties:
+        right:
+          type: string
+        wrong:
+          type: string
+        why:
+          type: string
+
     Rubric:
       type: object
       description: >-
