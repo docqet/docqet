@@ -68,7 +68,7 @@ function DecisionView({ state, decision: d, route }: { state: DocqetState; decis
               label="Gain if answered"
               term="step"
               value={gain ? `${gainText(gain.step.gain)} readiness` : <span className="stat-name">No readiness gain written down</span>}
-              note={gain ? `For ${gain.capability.name}` : rated ? undefined : "Only rated decisions count toward readiness"}
+              note={gain ? `For ${gain.capability.name}` : rated ? undefined : "Unrated, it counts only through the outcomes it leaves unmet"}
               href={gain ? docHref("capability", gain.capability.id, STEPS_TAB) : undefined}
             />
           </>

@@ -2,7 +2,7 @@ import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
 import type { CapabilityLevel } from "../../state";
 import { DetailsPopover } from "../popovers/DetailsPopover";
-import { MaturityDetails, SUBJECT_NAMES, fromCapabilities, type MaturitySubject } from "../popovers/MaturityDetails";
+import { MaturityDetails, SUBJECT_NAMES, type MaturitySubject } from "../popovers/MaturityDetails";
 import { MATURITY_BANDS, clampMaturity, maturityBand } from "./maturity";
 import { RingGlyph } from "./RingGlyph";
 import { levelColor } from "../stability/stability";
@@ -12,9 +12,9 @@ export type MaturityRingProps = {
   progress: number;
   /** What its levels alone would give, for the popover, where it's known. */
   declared?: number | null;
-  /** A Feature's maturity, from its Capabilities, or a project's, from its Features. */
+  /** What it's the maturity of: a Feature, an area, a project, or what a persona uses, and so on. */
   subject: MaturitySubject;
-  /** How many Capabilities (a Feature) or Features (a project) it's worked out from. */
+  /** How many started Capabilities it's worked out from. */
   count?: number;
   /** What it's the maturity of, for screen readers, e.g. a Feature's name in a list. */
   label?: string;
@@ -25,10 +25,7 @@ export type MaturityRingProps = {
   size?: number;
   /** Show "Maturity" and the count beside the ring, as at the top of a project's page. */
   labelled?: boolean;
-  /**
-   * What it's worked out from, for the popover's spread: each Capability's
-   * level, null for a draft, or each Feature's band, null for one not started.
-   */
+  /** What it's worked out from, for the popover's spread: each Capability's level, null for a draft. */
   spread?: CapabilityLevel[];
   /**
    * Let the ring take keyboard focus, so its popover opens from the keyboard.
@@ -44,8 +41,7 @@ export type MaturityRingProps = {
   className?: string;
 };
 
-const countLabel = (subject: MaturitySubject, count: number) =>
-  fromCapabilities(subject) ? `${count} ${count === 1 ? "capability" : "capabilities"}` : `${count} ${count === 1 ? "feature" : "features"}`;
+const countLabel = (count: number) => `${count} ${count === 1 ? "capability" : "capabilities"}`;
 
 /*
  * A Feature's or a project's maturity, what it earns, always as a ring (see
@@ -69,7 +65,7 @@ export function MaturityRing({
   const value = clampMaturity(progress);
   const band = maturityBand(value);
   const name = label ?? `${SUBJECT_NAMES[subject]} maturity`;
-  const across = count === undefined ? "" : `, across ${countLabel(subject, count)}`;
+  const across = count === undefined ? "" : `, across ${countLabel(count)}`;
 
   return (
     <DetailsPopover hoverOnly={!focusable} title={<MaturityDetails progress={value} declared={declared} subject={subject} count={count} spread={spread} />}>
@@ -102,7 +98,7 @@ export function MaturityRing({
             </Typography>
             {count === undefined ? null : (
               <Typography component="span" variant="caption" sx={{ color: "text.secondary" }}>
-                {countLabel(subject, count)}
+                {countLabel(count)}
               </Typography>
             )}
           </Box>

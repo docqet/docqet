@@ -2,11 +2,12 @@ import { STABILITY_LEVEL_IDS, type StabilityLevelId } from "../stability/stabili
 
 // Maturity: how far along a Feature or a project is, meaning how close the
 // work under way is to being stable and supported, as a percentage, for
-// planning: what its Capabilities earn of their stability levels, each its
-// level's score less the expected outcomes a gap or open decision leaves
-// unmet. What the levels alone give is its declared maturity. Whether people
-// can rely on it is readiness, its maturity less what's at stake.
-// The maturity concept doc has the rules.
+// planning: the plain average of what its Capabilities earn. Each earns its
+// level's score less each unmet outcome's share of what's left, an outcome
+// being unmet while a gap or open decision affects it:
+// score × Π(1 − share). What the levels alone give is its declared maturity.
+// Whether people can rely on it is readiness, its maturity less what's at
+// stake. The maturity concept doc has the rules.
 // The server works maturity out with these same numbers; the UI shows them, as in the glossary.
 
 /** Where maturity counts as healthy for most businesses; the last quarter is room to keep evolving. */
@@ -36,58 +37,29 @@ export function maturityBand(progress: number): StabilityLevelId {
 }
 
 /**
- * What a Capability at each level adds to its Feature's maturity: its score,
- * and how much weight that score carries in the average. Higher levels weigh
- * more, one GA as much as 1.5 Betas, 2 Alphas, or 3 Prototypes: enough that
- * dependable work lifts a Feature, not so much that a little of it carries a
- * Feature that's mostly early work. Each score sits inside its level's band,
- * so a Feature whose
- * Capabilities are all at one level shows in that level's band. Drafts have
- * neither: they're ideas that may never be built, so they don't count.
+ * What a Capability at each level declares: its level's score, the most it
+ * can earn there. Each score sits inside its level's band, so a Feature whose
+ * Capabilities are all at one level, every outcome met, shows in that level's
+ * band. Dependable work counts for more by its score, 100 against a
+ * Prototype's 15, not by a weight. Drafts have none: they're ideas that may
+ * never be built, so they don't count.
  */
-export const MATURITY_LEVELS: Record<StabilityLevelId, { score: number; weight: number }> = {
-  prototype: { score: 15, weight: 2 },
-  alpha: { score: 35, weight: 3 },
-  beta: { score: 60, weight: 4 },
-  ga: { score: 100, weight: 6 },
+export const MATURITY_LEVELS: Record<StabilityLevelId, { score: number }> = {
+  prototype: { score: 15 },
+  alpha: { score: 35 },
+  beta: { score: 60 },
+  ga: { score: 100 },
 };
 
 /**
- * A Feature's declared maturity from its Capabilities' levels alone, `null`
- * for a draft, as if every outcome they expect were met:
- * the weighted average of their scores in MATURITY_LEVELS, rounded. Drafts
- * are left out. `null` when none has a level yet, since a Feature shows no
- * maturity until then.
+ * A Feature's declared maturity from its Capabilities' levels alone, as if
+ * every outcome they expect were met: the plain average of their scores in
+ * MATURITY_LEVELS, rounded. Drafts are left out. `null` when none has a level
+ * yet, since a Feature shows no maturity until then.
  */
 export function featureMaturity(levels: (StabilityLevelId | null)[]): number | null {
   const started = levels.filter((level): level is StabilityLevelId => level !== null);
   if (started.length === 0) return null;
-  let total = 0;
-  let weights = 0;
-  for (const level of started) {
-    const { score, weight } = MATURITY_LEVELS[level];
-    total += score * weight;
-    weights += weight;
-  }
-  return Math.round(total / weights);
-}
-
-/**
- * A project's maturity from its Features' maturities, `null` for one nobody
- * has started on: their weighted average, each Feature weighted as a
- * Capability in its band would be (MATURITY_LEVELS), however many
- * Capabilities it has. Unstarted Features are left out, like drafts. Bugs
- * have no maturity, so leave them out. `null` when no Feature has started.
- */
-export function projectMaturity(features: (number | null)[]): number | null {
-  const started = features.filter((progress): progress is number => progress !== null);
-  if (started.length === 0) return null;
-  let total = 0;
-  let weights = 0;
-  for (const progress of started) {
-    const { weight } = MATURITY_LEVELS[maturityBand(progress)];
-    total += progress * weight;
-    weights += weight;
-  }
-  return Math.round(total / weights);
+  const total = started.reduce((sum, level) => sum + MATURITY_LEVELS[level].score, 0);
+  return Math.round(total / started.length);
 }

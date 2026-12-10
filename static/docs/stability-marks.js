@@ -86,31 +86,24 @@
   // The level's position, 1 (Prototype) to 4 (GA), or 0 if it's unknown.
   const stepOf = (id) => LEVELS.findIndex((l) => l.id === id) + 1;
 
-  // What an operation at each level adds to its tag's maturity: its score,
-  // and how much weight that score carries in the average. One GA weighs as
-  // much as 1.5 Betas, 2 Alphas, or 3 Prototypes, and each score sits inside its
-  // level's band, so a tag whose operations are all at one level shows in that
-  // level's band. Matches MATURITY_LEVELS in the UI's maturity.ts.
+  // What an operation at each level declares, its score. Each sits inside
+  // its level's band, so a tag whose operations are all at one level shows in
+  // that level's band. Kept in step with MATURITY_LEVELS in the UI's
+  // maturity.ts and the server's Go.
   const MATURITY_LEVELS = {
-    prototype: { score: 15, weight: 2 },
-    alpha: { score: 35, weight: 3 },
-    beta: { score: 60, weight: 4 },
-    ga: { score: 100, weight: 6 },
+    prototype: 15,
+    alpha: 35,
+    beta: 60,
+    ga: 100,
   };
 
-  // A tag's maturity: the weighted average of its operations' scores,
-  // rounded. Every operation has a level; the docs bundler rejects one
-  // without, so a level this doesn't know is skipped rather than counted.
+  // A tag's maturity: the plain average of its operations' scores, rounded,
+  // as maturity is the plain average of what capabilities declare. Every
+  // operation has a level; the docs bundler rejects one without, so a level
+  // this doesn't know is skipped rather than counted.
   function maturity(levels) {
-    let total = 0;
-    let weights = 0;
-    for (const id of levels) {
-      const level = MATURITY_LEVELS[id];
-      if (!level) continue;
-      total += level.score * level.weight;
-      weights += level.weight;
-    }
-    return weights === 0 ? 0 : Math.round(total / weights);
+    const scores = levels.map((id) => MATURITY_LEVELS[id]).filter((score) => score !== undefined);
+    return scores.length === 0 ? 0 : Math.round(scores.reduce((sum, score) => sum + score, 0) / scores.length);
   }
 
   // The level whose band a maturity is in, a quarter of the scale each:

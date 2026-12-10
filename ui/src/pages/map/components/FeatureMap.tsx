@@ -354,7 +354,7 @@ function leafCards(state: DocqetState, id: string): string[] {
 /*
  * Each area as a region behind its features' cards, labelled on one line
  * with its name, the projects that write it when several are showing, and
- * its maturity, worked out from its features. Then, when there's any, a
+ * its maturity, worked out from the capabilities in its features. Then, when there's any, a
  * region of what's in no area: features that name none, and capabilities in
  * no feature. A region wraps whichever of its cards are on the map, so one
  * with none drawn has none. Clicking an area's calls `onOpen` with it.
@@ -502,7 +502,6 @@ function productGroups(state: DocqetState, onOpen: (at: MapPick) => void, region
           </Box>
         ),
       };
-    const features = area.features.flatMap((id) => find(state.features, id) ?? []);
     return {
       id: r.id,
       ...regionItems(r),
@@ -533,10 +532,10 @@ function productGroups(state: DocqetState, onOpen: (at: MapPick) => void, region
                 progress={area.maturity}
                 declared={area.declared}
                 subject="area"
-                count={features.filter((f) => f.maturity !== null).length}
+                count={area.readiness.started}
                 label={`${area.name} maturity`}
                 size={24}
-                spread={features.map((f) => f.band)}
+                spread={area.readiness.levels}
               />
             </Box>
           ) : null}

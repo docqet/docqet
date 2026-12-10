@@ -21,7 +21,7 @@ import Box from "@mui/material/Box";
 import type { Theme } from "@mui/material/styles";
 import type { SystemStyleObject } from "@mui/system";
 import { MaturityRing } from "./maturity/MaturityRing";
-import { fromCapabilities, type MaturitySubject } from "./popovers/MaturityDetails";
+import type { MaturitySubject } from "./popovers/MaturityDetails";
 
 /* The pieces the index pages share: each kind's mark, counts of what's open, a level, personas, and a filter box. */
 
@@ -218,11 +218,11 @@ export const byName = (a: { name: string }, b: { name: string }) => a.name.local
 
 /*
  * A maturity as a figure in a page's header: its ring and band, opening how
- * what it's worked out from spreads across the levels (or bands) and how
- * it's worked out. It's how aggregated stability shows on every page, as
- * ExposureStat is for aggregated risk and ReadinessMark for readiness: in a
- * card, never beside the page's title. `count` is how many capabilities (or,
- * for an area or project, features) it's from; `of` names what it's of.
+ * its capabilities spread across the levels and how it's worked out. It's
+ * how aggregated stability shows on every page, as ExposureStat is for
+ * aggregated risk and ReadinessMark for readiness: in a card, never beside
+ * the page's title. `count` is how many started capabilities it's from;
+ * `of` names what it's of.
  */
 export function MaturityStat({
   maturity,
@@ -245,7 +245,7 @@ export function MaturityStat({
   of: string;
   href?: string;
 }) {
-  const across = fromCapabilities(subject) ? (count === 1 ? "1 capability" : `${count} capabilities`) : count === 1 ? "1 feature" : `${count} features`;
+  const across = count === 1 ? "1 capability" : `${count} capabilities`;
   if (maturity === null || band === null)
     return (
       <Stat

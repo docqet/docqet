@@ -203,22 +203,23 @@ function MaturityAndStability() {
       >
         <Box component="p" sx={noteSx}>
           Each capability&rsquo;s level declares its score, and its expected outcomes earn it: each level&rsquo;s rise is split evenly across the outcomes first
-          expected at that level, and the capability earns each one&rsquo;s share unless a gap or open decision leaves it unmet. A tradeoff costs nothing, since
-          someone chose it. What its level would give with every outcome met is its declared maturity, shown beside what it earns.
+          expected at that level, and each outcome a gap or open decision leaves unmet, rated or not, takes its share of what&rsquo;s left. So a capability
+          earns its score × (1 − share) for every unmet outcome, never 0, and the same shortfall costs more the further along it is. A tradeoff costs nothing,
+          since someone chose it. What its level would give with every outcome met is its declared maturity, shown beside what it earns.
         </Box>
         <Box component="p" sx={noteSx}>
-          A feature's maturity is the average of what its capabilities earn, each weighted by its level, drafts left out. A capability counts once, at its
-          declared level, whichever projects contribute to it. An area's and a project's come from their features, each weighted as a capability in its band
-          would be. Starting new work lowers it without anything getting worse, and 100% isn't the goal.
+          Every maturity is the plain average of what its capabilities earn, drafts left out: a feature&rsquo;s own, an area&rsquo;s those in its features, and
+          a project&rsquo;s every started one it shows, never their features&rsquo; figures. Dependable work counts for more by its score alone, 100 against a
+          Prototype&rsquo;s 15. A capability counts once, at its declared level, whichever projects contribute to it. Starting new work lowers it without
+          anything getting worse, and 100% isn&rsquo;t the goal.
         </Box>
         <TableContainer sx={narrowTableSx}>
-          <Table aria-label="Each level's rise, declared score and weight">
+          <Table aria-label="Each level's rise and declared score">
             <TableHead>
               <TableRow>
                 <TableCell>Level</TableCell>
                 <TableCell align="right">Rise</TableCell>
                 <TableCell align="right">Declared score</TableCell>
-                <TableCell align="right">Weight</TableCell>
               </TableRow>
             </TableHead>
             <TableBody>
@@ -229,7 +230,6 @@ function MaturityAndStability() {
                   </TableCell>
                   <TableCell align="right">{MATURITY_LEVELS[id].score - (i ? MATURITY_LEVELS[STABILITY_LEVEL_IDS[i - 1]].score : 0)}</TableCell>
                   <TableCell align="right">{MATURITY_LEVELS[id].score}</TableCell>
-                  <TableCell align="right">{MATURITY_LEVELS[id].weight}</TableCell>
                 </TableRow>
               ))}
             </TableBody>
@@ -323,17 +323,18 @@ function ExposureAndRisk() {
           What&rsquo;s at stake
         </Box>
         <Box component="p" sx={noteSx}>
-          What a risk puts at stake is its score squared, as a share: 20 puts 4% at stake, 50 puts 25%, 70 puts 49%, and 100 all of it. So a few serious gaps
-          weigh far more than many small ones.
+          What a risk puts at stake is its score squared, as a share: 20 puts 4% at stake, 50 puts 25%, 70 puts 49%, and 100, counted as 99.5, puts 99%, so no
+          risk takes everything. So a few serious gaps weigh far more than many small ones.
         </Box>
       </Section>
 
       <Section id="exposure" title="Exposure" note={TERMS.exposure.means}>
         <Box component="p" sx={noteSx}>
           Each gap has one risk, from 0 to 100, the same on every capability it&rsquo;s on. A capability&rsquo;s exposure is led by its riskiest gap or rated
-          decision, whose verdict is its band, and the others fill the rest of that band by what they put at stake, never past it, so a capability whose gaps
-          are all acceptable stays acceptable, and closing the riskiest lowers it most. Several capabilities, as in a feature, area, project or what a persona
-          uses, are averaged by what each puts at stake, GA counting most and drafts not at all, and that share is turned back into a score.
+          decision, whose verdict is its band, and every one, the riskiest included, takes its share of what&rsquo;s left of that band, never past it, so a
+          capability whose gaps are all acceptable stays acceptable, and closing the riskiest lowers it most. Several capabilities, as in a feature, area,
+          project or what a persona uses, have their shares averaged, each weighed by what its level declares, Prototype 15 to GA 100, so risk counts for more
+          on more stable work. Drafts don&rsquo;t count. That share is turned back into a score: 100 × its square root.
         </Box>
         <Box component="p" sx={noteSx}>
           It isn&rsquo;t stability. Stability says how much people can count on each capability, as its team declares it; exposure says what the gaps and open
@@ -352,6 +353,17 @@ function ExposureAndRisk() {
   );
 }
 
+/* The three parts of what's missing from 100% readiness, each averaged across the started capabilities it counts. */
+const READINESS_PARTS: { part: string; is: string; back: string }[] = [
+  {
+    part: "Levels to go",
+    is: `100 less what each capability's level declares: ${STABILITY_LEVEL_IDS.map((id) => `${STABILITY[id].name} ${100 - MATURITY_LEVELS[id].score}`).join(", ")}`,
+    back: "Promoting",
+  },
+  { part: "Outcomes unmet", is: "What each level declares, less what the capability earns", back: "Closing gaps and answering decisions" },
+  { part: "At stake", is: "What each capability earns × its share at stake", back: "Closing gaps, answering rated decisions, rating them lower" },
+];
+
 function Readiness() {
   return (
     <>
@@ -364,6 +376,26 @@ function Readiness() {
           all of the part settled, and its next step: promoting a capability, or a feature&rsquo;s or area&rsquo;s capabilities, to their next level, closing a
           gap, or answering an open decision. They're what could be done, not a finish line. A draft is not started, and never counts.
         </Box>
+        <TableContainer sx={{ maxWidth: 640, mb: 1 }}>
+          <Table aria-label="What's missing from 100% readiness">
+            <TableHead>
+              <TableRow>
+                <TableCell>Part</TableCell>
+                <TableCell>What it is</TableCell>
+                <TableCell>What gives it back</TableCell>
+              </TableRow>
+            </TableHead>
+            <TableBody>
+              {READINESS_PARTS.map((r) => (
+                <TableRow key={r.part}>
+                  <TableCell>{r.part}</TableCell>
+                  <TableCell>{r.is}</TableCell>
+                  <TableCell>{r.back}</TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </TableContainer>
         <TableContainer sx={narrowTableSx}>
           <Table aria-label="Readiness bands">
             <TableHead>

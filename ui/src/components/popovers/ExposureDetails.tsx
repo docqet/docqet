@@ -69,16 +69,18 @@ export function ExposureDetails<T extends Gap>({
       </Box>
       <DetailsWorkings>
         <div>
-          Each capability&rsquo;s exposure is led by its riskiest gap or rated decision. The others fill the rest of that one&rsquo;s band, each by what it puts
-          at stake, but never push it into a worse verdict, so a capability whose gaps are all acceptable stays acceptable. Decisions that aren&rsquo;t rated
-          don&rsquo;t count.
+          Each gap or rated decision puts its risk squared at stake, so the worst weigh most. A capability&rsquo;s share is led by its riskiest: its verdict is
+          the capability&rsquo;s band, and every one, the riskiest included, takes its share of what&rsquo;s left of that band. More open adds to it but never
+          pushes it into a worse verdict. Decisions that aren&rsquo;t rated don&rsquo;t count.
         </div>
         <div>
           {n === 1
-            ? "With one capability, that's its exposure."
-            : `Its ${n} capabilities are then averaged by what each puts at stake, with GA counting most and drafts not at all.`}
+            ? "With one capability, that's its share."
+            : `Its ${n} capabilities' shares are then averaged, each weighed by what its level declares, Prototype 15 to GA 100, so risk counts for more on more stable work. Drafts don't count.`}
         </div>
-        <div>It puts {atStakePercent(atStakeOf(exposure.score!) * 100)} at stake, its score squared, so the worst weigh most.</div>
+        <div>
+          It puts {atStakePercent(atStakeOf(exposure.score!) * 100)} at stake, and its score is that share back on risk&rsquo;s scale: 100 × its square root.
+        </div>
       </DetailsWorkings>
     </DetailsCard>
   );

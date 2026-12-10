@@ -8,7 +8,11 @@ import { READINESS_BANDS } from "../../../state";
  */
 export type Coloring = "readiness" | "stability" | "risk";
 export const COLORINGS: { id: Coloring; label: string; tip: string }[] = [
-  { id: "readiness", label: "Readiness", tip: "How ready each capability, feature and area is to rely on: its maturity less its exposure" },
+  {
+    id: "readiness",
+    label: "Readiness",
+    tip: "How ready each capability, feature and area is to rely on: 100% less the levels to go, outcomes unmet and what's at stake",
+  },
   { id: "stability", label: "Maturity", tip: "Each capability's stability level, and each feature's and area's maturity" },
   { id: "risk", label: "Exposure", tip: "What the open gaps on each capability, feature and area put at stake: their exposure" },
 ];

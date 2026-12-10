@@ -135,12 +135,7 @@ function orders(state: DocqetState): ListOrder<Capability, ListGroup<Capability>
           return {
             key: `area:${a.id}`,
             head: <DocLink kind="area" id={a.id} name={a.name} sx={{ fontWeight: 700 }} />,
-            cells: bandCells(
-              a,
-              "area",
-              features.filter((f) => f.maturity !== null).length,
-              features.map((f) => f.band),
-            ),
+            cells: bandCells(a, "area", a.readiness.started, a.readiness.levels),
             rows: [],
             groups: features.map((f) => featureGroup(state, f, rows)),
             empty: "No feature names it yet.",

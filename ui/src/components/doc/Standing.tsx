@@ -194,8 +194,8 @@ type ExposureRow = {
  * Every gap and rated decision open on some started capabilities, their own
  * and those of what they're built on, each once, riskiest first, with the
  * capability it weighs most on: the first it's open on, since those adding
- * most to the exposure come first. The riskiest on a capability leads its exposure, and the
- * rest fill that one's band.
+ * most to the exposure come first. The riskiest on a capability leads its
+ * exposure, and every one takes its share of what's left of that one's band.
  */
 function exposureRows(state: DocqetState, exposure: Exposure): ExposureRow[] {
   const rows = new Map<string, ExposureRow>();
@@ -259,8 +259,8 @@ export function ExposureTab({
       title={<Term id="exposure">Exposure</Term>}
       note={
         own
-          ? "Each gap and rated decision on it, its own and those of what it's built on, riskiest first. The riskiest leads its exposure and sets its band, and the others fill the rest of that band toward the top, by what each puts at stake, never past it, so closing the riskiest lowers it most."
-          : "Each gap and rated decision on its capabilities, riskiest first, its risk the same on each. Each capability's exposure is led by the riskiest on it, with the others filling that one's band, and each counts by its level, GA most, as in maturity."
+          ? "Each gap and rated decision on it, its own and those of what it's built on, riskiest first. The riskiest leads its exposure and sets its band, and every one takes its share of what's left of that band, never past it, so closing the riskiest lowers it most."
+          : "Each gap and rated decision on its capabilities, riskiest first, its risk the same on each. Each capability's exposure is led by the riskiest on it, with every one taking its share of what's left of that one's band, and each capability counts by what its level declares, so risk counts for more on more stable work."
       }
     >
       <Listing

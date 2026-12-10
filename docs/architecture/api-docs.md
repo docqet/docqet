@@ -31,10 +31,13 @@ it references, `static/docs/stability-marks.js` and `.css`.
 
 ## Gotchas
 
-- The levels, their colors and wording, and how maturity is weighted are
-  Docqet's own, defined in the UI's `stability.ts` and `maturity.ts` and in
-  the server's Go. `stability-marks.js` and `api.yaml` repeat them, so a
-  change to one is a change to all of them.
+- The levels, their colors and wording, and each level's maturity score
+  (Prototype 15, Alpha 35, Beta 60, GA 100) are Docqet's own, defined in the
+  UI's `stability.ts` and `maturity.ts` and in the server's Go.
+  `stability-marks.js` repeats the levels and their wording, and works out a
+  group's maturity as the plain average of its endpoints' scores, so a change
+  to any of them is a change to it too. `api.yaml`'s introduction repeats
+  the levels' wording, but no scores.
 - Scalar's markdown styles start with `.scalar-app .markdown`, and are loaded
   after ours. Styles for anything we add inside the introduction must start
   the same way, or Scalar's list and link styles win.

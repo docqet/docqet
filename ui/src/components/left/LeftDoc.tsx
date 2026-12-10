@@ -179,7 +179,8 @@ export function InTheCode({ state, places }: { state: DocqetState; places: Evide
  * The step in some capabilities' readiness that closes a gap or answers a
  * decision, on its own, with the capability it raises most: the readiness
  * closing or answering it would add. None when nothing it's on is started,
- * or when it doesn't count, as an unrated decision doesn't.
+ * or when it raises nothing, as an unrated decision that leaves no outcome
+ * unmet doesn't.
  */
 export function stepFor(capabilities: Capability[], match: (s: Step) => boolean): { step: Step; capability: Capability } | null {
   let best: { step: Step; capability: Capability } | null = null;

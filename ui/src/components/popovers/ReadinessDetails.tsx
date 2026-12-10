@@ -2,14 +2,15 @@ import Box from "@mui/material/Box";
 import { KindIcon } from "../indexParts";
 import type { ReactNode } from "react";
 import { DetailsCard, DetailsEyebrow, DetailsHead, DetailsWorkings } from "./DetailsPopover";
-import { levelColor } from "../stability/stability";
+import { STABILITY, STABILITY_LEVEL_IDS, levelColor } from "../stability/stability";
 import { LevelSpread } from "../stability/StabilitySpread";
 import { RingGlyph } from "../maturity/RingGlyph";
-import { MATURITY_BANDS, maturityBand } from "../maturity/maturity";
+import { MATURITY_BANDS, MATURITY_LEVELS, maturityBand } from "../maturity/maturity";
 import { RiskBars, VERDICT_COLORS, VerdictSpread } from "../risk/RiskScore";
 import { Pie } from "../ring/Pie";
-import { VERDICTS, atStakePercent, exposureScore, readinessBand, startedOf, type Readiness } from "../../state";
+import { VERDICTS, exposureScore, readinessBand, startedOf, type Drag, type DragPart, type Readiness } from "../../state";
 import { readinessColor } from "../Readiness";
+import { InlineMarkdown } from "../markdown/Markdown";
 import { plural } from "../names";
 
 /* One of the two figures readiness is worked out from: its ring, then its name over its band. */
@@ -25,14 +26,61 @@ function Factor({ ring, name, children }: { ring: ReactNode; name: string; child
   );
 }
 
+/* The three parts of what's missing from 100%, in order, each named on its own and as it reads in a sentence. */
+const PARTS: { id: DragPart; title: string; name: string }[] = [
+  { id: "levels-to-go", title: "Levels to go", name: "levels to go" },
+  { id: "outcomes-unmet", title: "Outcomes unmet", name: "outcomes unmet" },
+  { id: "at-stake", title: "At stake", name: "at stake" },
+];
+
+/* Points of readiness, to one place. */
+const points = (n: number) => n.toFixed(1);
+
+/* Readiness given back, as a step's gain reads: under 1% but above none reads <1%. */
+const givesBackText = (n: number) => (n < 0.5 ? "<1%" : `${Math.round(n)}%`);
+
+/* What would give back most within the part that drags readiness most, in a sentence, or null when nothing in it would. */
+function GivesBack({ drag }: { drag: Drag }) {
+  const by = ` would give back ${givesBackText(drag.givesBack)}.`;
+  if (drag.capability)
+    return (
+      <>
+        <strong>{drag.capability.name}</strong> reaching GA{by}
+      </>
+    );
+  if (drag.gap)
+    return (
+      <>
+        Closing{" "}
+        <strong>
+          <InlineMarkdown text={drag.gap.name} />
+        </strong>
+        {by}
+      </>
+    );
+  if (drag.decision)
+    return (
+      <>
+        Answering{" "}
+        <strong>
+          <InlineMarkdown text={drag.decision.name} />
+        </strong>
+        {by}
+      </>
+    );
+  return null;
+}
+
 /*
  * Readiness for its popover, laid out as maturity's and exposure's are:
  * its quarter, percentage and bar, what that recommends, then why it's
- * there: the maturity they earn, as its ring, and the exposure,
- * as risk's bars and score, and how its capabilities spread across the levels, and its gaps
- * and open decisions across the verdicts. Then what readiness is, and how it's worked out:
- * the maturity they earn, of what their levels alone would give, less what
- * the exposure puts at stake, its score squared.
+ * there: the maturity they earn, as its ring, and the exposure, as risk's
+ * bars and score; what's missing from 100%, in its three parts, levels to
+ * go, outcomes unmet and what's at stake, each in points; what drags it
+ * most, the largest part and what within it would give back most; how its
+ * capabilities spread across the levels, and its gaps and open decisions
+ * across the verdicts. Then what readiness is, and how it's worked out:
+ * 100% less the three parts.
  * What each capability still needs is on the page, not here. `from` says
  * which capabilities it counts, by how they relate to what it's of, after
  * how many there are: "Theo uses", "that solve it, whoever uses them". A
@@ -45,7 +93,12 @@ export function ReadinessDetails({ readiness, of, from }: { readiness: Readiness
   const open = VERDICTS.reduce((n, v) => n + decisions.counts[v], decisions.unrated);
   const maturity = Math.round(readiness.maturity!);
   const declared = Math.round(readiness.declared ?? readiness.maturity!);
-  const atStake = atStakePercent(readiness.atStake ?? 0);
+  const missing: Record<DragPart, number> = {
+    "levels-to-go": readiness.levelsToGo ?? 0,
+    "outcomes-unmet": readiness.outcomesUnmet ?? 0,
+    "at-stake": readiness.atStake ?? 0,
+  };
+  const { drag } = readiness;
   const band = maturityBand(maturity);
   const color = readinessColor(readiness.percent!);
   return (
@@ -78,6 +131,20 @@ export function ReadinessDetails({ readiness, of, from }: { readiness: Readiness
           </Factor>
         ) : null}
       </Box>
+      <DetailsHead>What&rsquo;s missing from 100%</DetailsHead>
+      <Box component="dl" sx={{ m: 0, display: "grid", gridTemplateColumns: "1fr auto", columnGap: 2, rowGap: 0.25, fontVariantNumeric: "tabular-nums" }}>
+        {PARTS.map(({ id, title }) => (
+          <Box key={id} sx={{ display: "contents", fontWeight: drag?.part === id ? 700 : 400, "& dd": { m: 0, textAlign: "right" } }}>
+            <dt>{title}</dt>
+            <dd>{points(missing[id])} points</dd>
+          </Box>
+        ))}
+      </Box>
+      {drag ? (
+        <Box sx={{ mt: 1 }}>
+          {PARTS.find((p) => p.id === drag.part)!.title} drags it most, at {points(drag.points)} points. <GivesBack drag={drag} />
+        </Box>
+      ) : null}
       <DetailsHead icon={<KindIcon kind="capability" size={13} />}>{plural(levels.length, "capability", "capabilities")} by level</DetailsHead>
       <LevelSpread levels={levels} />
       {gaps.items.length ? (
@@ -98,15 +165,22 @@ export function ReadinessDetails({ readiness, of, from }: { readiness: Readiness
       </Box>
       <DetailsWorkings>
         <Box sx={{ color: "text.primary", fontWeight: 600, fontVariantNumeric: "tabular-nums" }}>
-          {maturity}% mature × (1 − {atStake} at stake) = {readiness.percent}%
+          100% − {PARTS.map(({ id, name }) => `${points(missing[id])} ${name}`).join(" − ")} ≈ {readiness.percent}%
         </Box>
         <div>
-          Its maturity is what its capabilities earn of their levels: {maturity}% of the {declared}% their levels would give, less each expected outcome a gap
-          or decision leaves unmet. Exposure {exposureScore(exposure.score ?? 0)} puts {atStake} at stake, its score squared.
+          Levels to go is 100 less what each capability&rsquo;s level declares:{" "}
+          {STABILITY_LEVEL_IDS.map((id) => `${STABILITY[id].name} ${100 - MATURITY_LEVELS[id].score}`).join(", ")}. Promoting gives it back.
         </div>
         <div>
-          Both are from the {plural(started, "started capability", "started capabilities")} {from ?? "it counts"}. Drafts don&rsquo;t count. Acceptable takes
-          off up to about 11%, tolerable up to about 44%.
+          Outcomes unmet is what each level declares less what the capability earns, {maturity}% of {declared}% here: each expected outcome a gap or decision
+          leaves unmet, rated or not. Closing gaps and answering decisions give it back.
+        </div>
+        <div>
+          At stake is what each capability earns × its share at stake, led by its riskiest gap or rated decision, the risk squared. Acceptable takes up to about
+          11%, tolerable up to about 44%. Closing, answering or rating lower gives it back.
+        </div>
+        <div>
+          Each is averaged across the {plural(started, "started capability", "started capabilities")} {from ?? "it counts"}. Drafts don&rsquo;t count.
         </div>
         <div>Each quarter is a band: unready, partial, viable and ready.</div>
       </DetailsWorkings>

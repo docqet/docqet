@@ -27,6 +27,7 @@ import type {
   AffectedResource,
   DecisionResource,
   DocResource,
+  DragResource,
   EvidenceResource,
   ExposureResource,
   PartResource,
@@ -54,6 +55,7 @@ import {
   type Decision,
   type Doc,
   type DocqetState,
+  type Drag,
   type Area,
   type Evidence,
   type Exposure,
@@ -135,7 +137,10 @@ const noReadiness = (): Readiness => ({
   band: null,
   maturity: null,
   declared: null,
+  levelsToGo: null,
+  outcomesUnmet: null,
   atStake: null,
+  drag: null,
   exposure: noExposure,
   levels: [],
   gaps: noAcross(),
@@ -519,7 +524,7 @@ function converters(state: DocqetState) {
         const decision = o.decision ? (decisions.get(o.decision.id) ?? null) : null;
         return gap || decision ? [{ gap, decision, score: o.score }] : [];
       });
-      return [{ capability, open, score: x.score, weight: x.weight }];
+      return [{ capability, open, score: x.score, declared: x.declared, share: x.share }];
     }),
   });
   const readiness = (x: ReadinessResource): Readiness => ({
@@ -527,7 +532,10 @@ function converters(state: DocqetState) {
     band: READINESS_BANDS.find((b) => b.name === x.band) ?? null,
     maturity: x.maturity,
     declared: x.declared,
+    levelsToGo: x.levelsToGo ?? null,
+    outcomesUnmet: x.outcomesUnmet ?? null,
     atStake: x.atStake,
+    drag: x.drag ? drag(x.drag) : null,
     exposure: exposure(x.exposure),
     levels: x.levels.map(level),
     gaps: across(x.gaps),
@@ -543,6 +551,15 @@ function converters(state: DocqetState) {
     notStarted: some(capabilities, x.notStarted),
     steps: x.steps.flatMap(step),
     parts: x.parts.flatMap(part),
+  });
+  /* What drags a readiness most, with what would give back most left null when it isn't showing. */
+  const drag = (x: DragResource): Drag => ({
+    part: x.part,
+    points: x.points,
+    capability: x.capability ? (capabilities.get(x.capability) ?? null) : null,
+    gap: x.gap ? (gaps.get(x.gap) ?? null) : null,
+    decision: x.decision ? (decisions.get(x.decision) ?? null) : null,
+    givesBack: x.givesBack,
   });
   const step = (x: StepResource): Step[] => {
     const capability = x.capability ? (capabilities.get(x.capability) ?? null) : null;

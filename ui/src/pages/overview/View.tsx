@@ -94,7 +94,7 @@ export default function OverviewPage({ state }: { state: DocqetState; route: Rou
               }
               note={
                 startedOf(readiness)
-                  ? `Its maturity less its exposure, from ${plural(startedOf(readiness), "started capability", "started capabilities")}${readiness.notStarted.length ? `, ${readiness.notStarted.length} not started` : ""}`
+                  ? `100% less what's missing, from ${plural(startedOf(readiness), "started capability", "started capabilities")}${readiness.notStarted.length ? `, ${readiness.notStarted.length} not started` : ""}`
                   : "Drafts don't count"
               }
             />
@@ -103,8 +103,8 @@ export default function OverviewPage({ state }: { state: DocqetState; route: Rou
               declared={state.status.declared}
               band={state.status.band}
               subject="project"
-              count={state.features.filter((f) => f.maturity !== null).length}
-              spread={state.features.map((f) => f.band)}
+              count={startedOf(readiness)}
+              spread={readiness.levels}
               of={of}
             />
             <ExposureStat exposure={state.status.exposure} risk={state.status.risk} decisions={state.status.readiness.decisions} of={of} />

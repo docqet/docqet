@@ -4,7 +4,6 @@ import type { SystemStyleObject } from "@mui/system";
 import type { ReactNode } from "react";
 import type { CapabilityLevel, Level } from "../../state";
 import { DetailsPopover } from "../popovers/DetailsPopover";
-import { MATURITY_BANDS } from "../maturity/maturity";
 import { STABILITY_LEVEL_IDS, levelName } from "./stability";
 import { StabilitySpreadDetails } from "../popovers/StabilitySpreadDetails";
 
@@ -132,17 +131,16 @@ export function SpreadCount({ color, n, children }: { color?: (theme: Theme) => 
  * How several spread across the levels, for a popover, as risk's spread
  * across the verdicts is drawn: the wide bar, with each count under it in
  * the bar's order, each with its part's swatch and its number in that
- * color. With `bands`, they're features' maturity bands, named for them,
- * and null is one not started; otherwise null is a draft.
+ * color. Null is a draft.
  */
-export function LevelSpread({ levels, bands = false }: { levels: CapabilityLevel[]; bands?: boolean }) {
+export function LevelSpread({ levels }: { levels: CapabilityLevel[] }) {
   return (
     <Box sx={spreadSx}>
       <StabilitySpreadBar levels={levels} wide />
       <Box component="span" sx={spreadCountsSx}>
         {spreadOf(levels).map(({ level, n }) => (
           <SpreadCount key={level ?? "none"} color={level ? levelTone(level) : undefined} n={n}>
-            {level ? (bands ? MATURITY_BANDS[level].toLowerCase() : levelName(level)) : bands ? "not started" : n === 1 ? "draft" : "drafts"}
+            {level ? levelName(level) : n === 1 ? "draft" : "drafts"}
           </SpreadCount>
         ))}
       </Box>

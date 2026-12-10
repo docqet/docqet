@@ -131,8 +131,8 @@ list pages pared down: each one's risk and what it is, riskiest first,
 filtered only by risk, claim and kind, since what they're on is the page's
 own. Then, on a
 page with a readiness, last, Exposure: each gap and rated decision behind
-it, most exposure first, as its share of the most the capability it's on
-could be exposed to, those that drive it tagged. A gap's, an open decision's and a
+it, riskiest first, with its risk, on the same scale as exposure, and the
+capability it weighs most on. A gap's, an open decision's and a
 tradeoff's page has the same three layers: About, with its body, then its
 risk or its evidence, where the code marks it. Its trail is its list, such as Gaps,
 and the docs it's on, one or more, are the rail's first
@@ -325,25 +325,31 @@ a sheet across the bottom.
 
 Three questions about the same capabilities, each worked out by the server.
 Readiness is the headline wherever something is made of capabilities.
-Maturity and exposure are the two parts it's worked out from, and its two
-levers: promoting raises maturity, and closing a gap or answering a decision
-lowers exposure. Each shows in its own right only where the question is its
+Maturity and exposure are what it's worked out from, and its levers:
+promoting raises maturity, closing a gap or answering a decision gives back
+the outcomes it left unmet, and, where it's rated, lowers exposure. Each shows in its own right only where the question is its
 own: maturity where the work is planned, exposure where risk is triaged.
 Everywhere else they're in readiness's popover. A single capability has no
 maturity: it shows its declared level beside its own exposure.
 
-- **Maturity** is how far along the work is, for planning: a weighted average
-  of capabilities' level scores, drafts left out, in one of four bands. Each
-  capability counts once, at the level its declaration gives it, whichever
-  projects contribute to it: a feature from its capabilities, and an area, a
-  project, or everything showing, from its features. It shows in its own
+- **Maturity** is how far along the work is, for planning: the plain average
+  of what capabilities earn, drafts left out, in one of four bands. Each
+  earns its level's score, Prototype 15, Alpha 35, Beta 60 or GA 100, less
+  each unmet outcome's share of what's left. Each capability counts once, at
+  the level its declaration gives it, whichever projects contribute to it,
+  and every maturity comes from capabilities, never from its parts' figures:
+  a feature's from its own, an area's from those in its features, and a
+  project's, or everything showing, from every started one. It shows in its own
   right on the map's Maturity coloring, on the Features list's area and
   feature bands, and on the overview, in its header and beside readiness in
   its breakdowns by project, area and persona.
 - **Readiness** is how ready people can rely on it being, as a
-  recommendation: its maturity less what its exposure puts at stake,
-  maturity × (1 − at stake), the exposure turned back from risk's log scale.
-  It's a percentage in one of four quarters, Unready, Partial, Viable and
+  recommendation: 100% less what's missing, in three parts, each in points
+  and averaged across the started capabilities: levels still to go, outcomes
+  the gaps and open decisions leave unmet, and what the rated ones put at
+  stake of what each earns. Its popover shows the three and what drags it
+  most: the largest, and the capability, gap or decision within it that
+  would give back most. It's a percentage in one of four quarters, Unready, Partial, Viable and
   Ready, drawn as a pie, never a ring, which is maturity's. Drafts are listed
   apart, as not started, and never count. It leads wherever something is
   made of capabilities, on its page, in its list, in its peek and on the
@@ -351,7 +357,8 @@ maturity: it shows its declared level beside its own exposure.
   the readiness of its answer: a problem is addressed or unaddressed, never
   "solved", since what addresses it may be far from ready.
 - **Exposure** is what the gaps and rated decisions still open put at
-  stake. It shows in its own right beside a capability's level, on the
+  stake: each capability's share led by its riskiest, averaged weighed by
+  what each level declares, so risk counts for more on more stable work. It shows in its own right beside a capability's level, on the
   map's Exposure coloring, on the overview, in its header and its
   breakdowns, and on every page's Exposure tab, last.
 - **Stability spread** is how many capabilities are at each level, as a

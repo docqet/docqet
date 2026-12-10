@@ -8,10 +8,11 @@ import { STABILITY, STABILITY_LEVEL_IDS, levelColor, type StabilityLevelId } fro
 import { LevelSpread } from "../stability/StabilitySpread";
 
 /*
- * A feature's maturity comes from its capabilities, and an area's and a
- * project's from their features. A persona's is of what
- * they use, from the capabilities that say so, as a feature's is, and
- * a problem's of what solves it, and a constraint's of what keeps to it.
+ * Every maturity comes from capabilities, never from its parts' figures: a
+ * feature's from its own, an area's from those in its features, and a
+ * project's from every started one it shows. A persona's is of what they
+ * use, from the capabilities that say so, a problem's of what solves it, a
+ * constraint's of what keeps to it, and an initiative's of what lists it.
  */
 export type MaturitySubject = "feature" | "area" | "project" | "persona" | "problem" | "constraint" | "initiative";
 
@@ -29,23 +30,27 @@ export const SUBJECT_NAMES: Record<MaturitySubject, string> = {
 export const subjectPhrase = (subject: MaturitySubject) =>
   subject === "persona" ? "what they use" : subject === "problem" ? "what solves it" : subject === "constraint" ? "what keeps to it" : `this ${subject}`;
 
-/* Whether it's worked out from capabilities, rather than from features. */
-export const fromCapabilities = (subject: MaturitySubject) =>
-  subject === "feature" || subject === "persona" || subject === "problem" || subject === "constraint" || subject === "initiative";
+/* Which capabilities it's worked out from, in a phrase: "its capabilities", "the capabilities in its features". */
+const COUNTS: Record<MaturitySubject, string> = {
+  feature: "its capabilities",
+  area: "the capabilities in its features",
+  project: "every started capability it shows",
+  persona: "the capabilities they use",
+  problem: "the capabilities that solve it",
+  constraint: "the capabilities that keep to it",
+  initiative: "the capabilities that list it",
+};
 
 export type MaturityDetailsProps = {
   /** What it earns, 0 to 100; anything outside is clamped, and fractions rounded. */
   progress: number;
   /** What its levels alone would give, with every outcome they expect met, where it's known. */
   declared?: number | null;
-  /** A Feature's maturity, from its Capabilities, or a project's, from its Features. */
+  /** What it's the maturity of: a Feature, an area, a project, or what a persona uses, and so on. */
   subject: MaturitySubject;
-  /** How many Capabilities (a Feature) or Features (a project) it's worked out from. */
+  /** How many started Capabilities it's worked out from. */
   count?: number;
-  /**
-   * What it's worked out from, for its spread: each Capability's level, null
-   * for a draft, or each Feature's band, null for one not started.
-   */
+  /** What it's worked out from, for its spread: each Capability's level, null for a draft. */
   spread?: CapabilityLevel[];
   /** Draw the popover's card. `card={false}` leaves it out, for a card of your own. */
   card?: boolean;
@@ -65,26 +70,23 @@ const BAND_SUMMARIES: Record<StabilityLevelId, string> = {
 };
 
 function basis(subject: MaturitySubject, count: number) {
-  return fromCapabilities(subject)
-    ? `Based on ${subject === "persona" || subject === "problem" || subject === "constraint" ? "the" : "its"} ${count} ${count === 1 ? "capability" : "capabilities"}`
-    : `The weighted average of its ${count} ${count === 1 ? "feature" : "features"}`;
+  return `Based on ${subject === "persona" || subject === "problem" || subject === "constraint" ? "the" : "its"} ${count} ${count === 1 ? "capability" : "capabilities"}`;
 }
 
 /*
  * How mature a Feature or a project is, for the client looking at it, laid
  * out as readiness's popover is: its ring and band, what it earns of what
- * its levels declare, what that band means, how what it's worked out from
- * spreads across the levels (or bands), which are declared, and what
- * maturity is. The ring shows what it earns: each capability its level's
- * score less the expected outcomes a gap or open decision leaves unmet. It's
- * the content of MaturityRing's popover. Maturity is always drawn as the
- * ring, here too, never as a bar.
+ * its levels declare, what that band means, how its capabilities spread
+ * across the levels, which are declared, and what maturity is. The ring
+ * shows what it earns: the plain average of what each capability earns, its
+ * level's score less each unmet outcome's share of what's left. It's the
+ * content of MaturityRing's popover. Maturity is always drawn as the ring,
+ * here too, never as a bar.
  */
 export function MaturityDetails({ progress, declared, subject, count, spread, card = true }: MaturityDetailsProps) {
   const value = clampMaturity(progress);
   const levels = declared == null ? null : clampMaturity(declared);
   const band = maturityBand(value);
-  const capabilities = fromCapabilities(subject);
   return (
     <DetailsCard card={card} width={320}>
       <DetailsEyebrow>
@@ -111,11 +113,10 @@ export function MaturityDetails({ progress, declared, subject, count, spread, ca
       <Box sx={{ mt: 1.25 }}>{BAND_SUMMARIES[band]}</Box>
       {spread?.length ? (
         <>
-          <DetailsHead icon={<KindIcon kind={capabilities ? "capability" : "feature"} size={13} />}>
-            {spread.length} {capabilities ? (spread.length === 1 ? "capability" : "capabilities") : spread.length === 1 ? "feature" : "features"} by{" "}
-            {capabilities ? "level" : "maturity"}
+          <DetailsHead icon={<KindIcon kind="capability" size={13} />}>
+            {spread.length} {spread.length === 1 ? "capability" : "capabilities"} by level
           </DetailsHead>
-          <LevelSpread levels={spread} bands={!capabilities} />
+          <LevelSpread levels={spread} />
         </>
       ) : null}
       <Box sx={{ mt: 1.25, color: "text.secondary", fontSize: "0.92em" }}>
@@ -123,26 +124,14 @@ export function MaturityDetails({ progress, declared, subject, count, spread, ca
         is its readiness.
       </Box>
       <DetailsWorkings>
-        {capabilities ? (
-          <>
-            <div>
-              Each capability&rsquo;s level declares its score:{" "}
-              {STABILITY_LEVEL_IDS.map((id) => `${STABILITY[id].name} ${MATURITY_LEVELS[id].score}`).join(", ")}.
-            </div>
-            <div>
-              It earns that less each expected outcome a gap or open decision leaves unmet, each outcome a share of its level&rsquo;s rise. A tradeoff
-              doesn&rsquo;t cost it: someone chose it.
-            </div>
-            <div>
-              The scores are averaged, weighted so dependable work counts most: one GA as much as 1.5 Betas, 2 Alphas or 3 Prototypes. Drafts don&rsquo;t count.
-            </div>
-          </>
-        ) : (
-          <div>
-            Each feature&rsquo;s maturity, what its capabilities earn, is averaged, weighted by its band as a capability at that level would be, so dependable
-            features count most. Those not started don&rsquo;t count.
-          </div>
-        )}
+        <div>
+          Each capability&rsquo;s level declares its score: {STABILITY_LEVEL_IDS.map((id) => `${STABILITY[id].name} ${MATURITY_LEVELS[id].score}`).join(", ")}.
+        </div>
+        <div>
+          It earns that less each unmet outcome&rsquo;s share of what&rsquo;s left: an outcome is unmet while a gap or open decision affects it, rated or not,
+          and its share is its level&rsquo;s rise split across the outcomes first expected there. A tradeoff doesn&rsquo;t cost it: someone chose it.
+        </div>
+        <div>What {COUNTS[subject]} earn is averaged, each counted once, so dependable work counts for more by its score alone. Drafts don&rsquo;t count.</div>
         <div>Each quarter is a band: experimental, emerging, promising and established.</div>
       </DetailsWorkings>
     </DetailsCard>

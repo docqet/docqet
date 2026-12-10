@@ -10,8 +10,9 @@ import { ReadinessDetails } from "./popovers/ReadinessDetails";
 
 /*
  * Readiness: how ready people can rely on it being, as a recommendation for
- * them to judge. What would raise it is its steps (see Steps). It's the maturity of its
- * capabilities less their exposure. It's drawn as maturity and exposure
+ * them to judge. What would raise it is its steps (see Steps). It's 100%
+ * less what's missing: the levels its capabilities still have to go, the
+ * outcomes left unmet, and what's at stake of what they earn. It's drawn as maturity and exposure
  * are, at their sizes, but as a pie (see Pie) rather than a ring, in its
  * own color scale (readinessColor) rather than a band's: it isn't a level.
  * Its band's name takes the same color, as maturity's and exposure's take theirs.

@@ -222,7 +222,8 @@ export function RiskWorkings({
           <span>Unacceptable</span>
         </Box>
         <Box component="span" sx={{ fontSize: "0.85em", lineHeight: 1.45, color: "text.disabled" }}>
-          It puts {atStakePercent(atStakeOf(factors.score) * 100)} at stake, the score squared, so the worst risks weigh most.
+          It puts {atStakePercent(atStakeOf(factors.score) * 100)} at stake, the score squared, so the worst risks weigh most
+          {factors.score > 99.5 ? ". A risk of 100 counts as 99.5, so none puts all of it at stake" : ""}.
         </Box>
       </Box>
     </Box>

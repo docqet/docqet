@@ -9,11 +9,13 @@ export type ExposureResource = {
   unacceptable: boolean;
   exposedTo: ExposedToResource[];
 };
+/* What one started capability is exposed to: its share at stake, 0 to 1, that share on risk's scale, and what its level declares, which weighs it in a roll-up's exposure. */
 export type ExposedToResource = {
   capability: string;
   open: OpenOnResource[];
+  share: number;
   score: number;
-  weight: number;
+  declared: number;
 };
 /* One gap, by ID, or rated decision on a capability, the other null, with its score, unrounded, the same wherever it shows. */
 export type OpenOnResource = { gap: string | null; decision: DecisionResource | null; score: number };
@@ -55,7 +57,7 @@ export type DecisionResource = DocResource & {
   risk: RiskResource | null;
   affected: AffectedResource[];
 };
-/* Something that would raise a readiness: promoting a capability, or every capability in a feature or an area, closing a gap, or answering a rated decision. */
+/* Something that would raise a readiness: promoting a capability, or every capability in a feature or an area, closing a gap, or answering a decision. */
 export type StepResource = {
   kind: "promote" | "promote-feature" | "promote-area" | "close" | "answer" | "close-several" | "answer-several";
   capability: string | null;
@@ -82,8 +84,12 @@ export type ReadinessResource = {
   /* What the capabilities earn of their levels, and what their levels alone would give, unrounded. */
   maturity: number | null;
   declared: number | null;
-  /* The share of it their exposure takes off, 0 to 100: the exposure squared. */
+  /* What's missing from 100, in points, unrounded, null with nothing started: levels to go, outcomes unmet and what's at stake of what they earn. */
+  levelsToGo: number | null;
+  outcomesUnmet: number | null;
   atStake: number | null;
+  /* What drags it down most, null with nothing missing. */
+  drag: DragResource | null;
   exposure: ExposureResource;
   levels: string[];
   gaps: RiskSummaryResource;
@@ -92,6 +98,19 @@ export type ReadinessResource = {
   notStarted: string[];
   steps: StepResource[];
   parts: PartResource[];
+};
+/*
+ * What drags a readiness down most: the largest of its three parts, its size
+ * in points, and within it what would give back most on its own, by ID, the
+ * others null: a capability for levels to go, otherwise a gap or decision.
+ */
+export type DragResource = {
+  part: "levels-to-go" | "outcomes-unmet" | "at-stake";
+  points: number;
+  capability: string | null;
+  gap: string | null;
+  decision: string | null;
+  givesBack: number;
 };
 /* Somewhere a readiness could rise: an area, feature or capability, or one step, with the steps that would raise it there, each kind rolled up into one. */
 export type PartResource = {

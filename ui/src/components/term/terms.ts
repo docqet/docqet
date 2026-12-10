@@ -204,7 +204,7 @@ export const TERMS: Record<TermId, TermEntry> = {
     name: "Risk",
     means:
       "How much this one gap, or rated open decision, could cost the people it reaches, scored from 0 to 100: how bad it would be × how likely it is × how many it reaches. It's the same on every capability it's on, whatever their levels. Its verdict says whether it's OK to leave open: acceptable (under 33), tolerable (33 to 66) or unacceptable (67 and up).",
-    more: "A certain damaging gap reaching everyone is 100; only possible, it's 50, tolerable. What it puts at stake is its score squared, so 50 puts a quarter at stake, and a few serious gaps weigh far more than many small ones.",
+    more: "A certain damaging gap reaching everyone is 100; only possible, it's 50, tolerable. What it puts at stake is its score squared, so 50 puts a quarter at stake, and a few serious gaps weigh far more than many small ones. A risk of 100 counts as 99.5, putting 99% at stake, so no risk takes everything.",
   },
   risks: {
     name: "Risks",
@@ -216,7 +216,7 @@ export const TERMS: Record<TermId, TermEntry> = {
     name: "Exposure",
     means:
       "How much the known problems here could cost the people relying on it. It's risk for the whole thing: the gaps and open questions on a feature, area, project or what a persona uses, scored together, with the same 0 to 100 score, bars and verdicts as a gap's risk.",
-    more: "Each capability's is led by its riskiest gap or rated decision, and the others fill the rest of that one's band, never past it, so a capability whose gaps are all acceptable stays acceptable. The capabilities are then averaged by what each puts at stake, GA counting most and drafts not at all. Readiness takes what it puts at stake, its score squared, off maturity.",
+    more: "Each capability's is led by its riskiest gap or rated decision, whose verdict is its band, and every one takes its share of what's left of that band, never past it, so a capability whose gaps are all acceptable stays acceptable. The capabilities' shares are then averaged, each weighed by what its level declares, so risk counts for more on more stable work, and drafts don't count. Readiness takes each capability's share at stake off what it earns.",
   },
   evidence: {
     name: "Evidence",
@@ -227,7 +227,7 @@ export const TERMS: Record<TermId, TermEntry> = {
     name: "Readiness",
     means:
       "Whether people can rely on it today: how far along it is, less what the known problems could cost them. It's our recommendation, from what's written down beside the software, and you're the judge.",
-    more: "It's maturity less what exposure puts at stake: maturity × (1 − at stake), where at stake is the exposure's score squared, so an acceptable exposure takes off up to about 11%, a tolerable one up to about 44%, and an unacceptable one the rest. It always comes with its steps: what would raise it. A persona at 70% is Viable: most of what they need can be relied on day to day.",
+    more: "It's 100% less what's missing, in three parts, each in points: levels still to go, which promoting gives back; outcomes the gaps and open decisions leave unmet, which closing and answering give back; and what the rated ones put at stake of what each capability earns. An acceptable exposure takes up to about 11% of what's earned, a tolerable one up to about 44%, and an unacceptable one more. It always comes with its steps: what would raise it. A persona at 70% is Viable: most of what they need can be relied on day to day.",
   },
   step: {
     name: "Step",
@@ -250,7 +250,7 @@ export const TERMS: Record<TermId, TermEntry> = {
   maturity: {
     name: "Maturity",
     means:
-      "How far along the work is: what its capabilities earn of their stability levels, taken together, as a percentage for a feature, area or project. Each earns its level's score less each expected outcome a gap or open decision leaves unmet. Stable capabilities count for more, and drafts don't count. It falls in one of four bands.",
+      "How far along the work is: what its capabilities earn of their stability levels, taken together, as a percentage for a feature, area or project. Each earns its level's score less each unmet outcome's share of what's left, an outcome being unmet while a gap or open decision affects it. It's the plain average of what they earn, so stable work counts for more only by its higher score, and drafts don't count. It falls in one of four bands.",
     more: "A tradeoff costs nothing: someone chose it. Starting new work lowers it a little, even though nothing got worse. It says how far along the work is, not whether to rely on it: that's readiness.",
   },
   rubric: {

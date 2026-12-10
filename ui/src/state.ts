@@ -563,7 +563,7 @@ export type DocqetState = {
 /* What's showing at a glance, as the server works it out. */
 export type Status = { maturity: number | null; declared: number | null; band: Level | null; readiness: Readiness; exposure: Exposure; risk: RiskAcross<Gap> };
 
-/* A place where software is defined, with its maturity from its features alone, as the server works it out. */
+/* A place where software is defined, with its maturity from every started capability it shows, as the server works it out. */
 export type Project = {
   id: string;
   name: string;
@@ -989,8 +989,13 @@ export type Risk = {
   started: number;
 };
 
-/* What a risk or an exposure puts at stake, as a share from 0 to 1: its score squared, so the worst weigh most. A score of 50 puts a quarter at stake. */
-export const atStakeOf = (score: number) => (Math.min(Math.max(score, 0), 100) / 100) ** 2;
+/*
+ * What a risk or an exposure puts at stake, as a share from 0 to 1: its score
+ * squared, so the worst weigh most, a score above 99.5 counting as 99.5 so
+ * nothing ever puts all of it at stake. A score of 50 puts a quarter at
+ * stake, and one of 100 puts 99%.
+ */
+export const atStakeOf = (score: number) => (Math.min(Math.max(score, 0), 99.5) / 100) ** 2;
 
 /* ——— Readiness ——— */
 
@@ -998,8 +1003,9 @@ export const atStakeOf = (score: number) => (Math.min(Math.max(score, 0), 100) /
  * Something that would raise a readiness, and by how much, as the server
  * works it out: promoting a capability to its next level, or every
  * capability in a feature (`feature`) or an area (`area`) to its own next
- * level, which raises maturity, or closing a gap or answering a rated
- * decision, which lowers exposure, or closing or answering several of a
+ * level, which raises maturity, or closing a gap or answering a decision,
+ * which gives back the outcomes it leaves unmet and, where it's rated, lowers
+ * exposure, or closing or answering several of a
  * feature's or an area's at once, each of them in `steps`, worked out as
  * if they were all done together. `capabilities` is where it changes
  * something among those counted: for a promotion of several, those promoted. Readiness, maturity and exposure are what they'd be after it,
@@ -1053,11 +1059,13 @@ export const gapsOn = (state: DocqetState, capability: Capability) => [
 
 /*
  * The readiness of some capabilities, as of a feature, area, persona or
- * project: a recommendation, 0 to 100, for people to judge by. It's the
- * maturity they earn, less what their exposure puts at stake:
- * maturity × (1 − at stake). With it, the two it's worked out from, how
- * many are started, the drafts, not started, which never count, and its
- * steps, what would raise it, most first. Nothing started, it's null.
+ * project: a recommendation, 0 to 100, for people to judge by. It's 100 less
+ * what's missing, in three parts, each in points and averaged across the
+ * started capabilities: levels still to go, outcomes left unmet and what's at
+ * stake. Each capability's is what it earns × (1 − its share at stake), and
+ * this is their average. With it, what drags it most, how many are started,
+ * the drafts, not started, which never count, and its steps, what would raise
+ * it, most first. Nothing started, it's null.
  */
 export type Readiness = {
   percent: number | null;
@@ -1066,8 +1074,18 @@ export type Readiness = {
   /* What they earn of their levels, each less the expected outcomes a gap or decision leaves unmet, and what their levels alone would give, unrounded. */
   maturity: number | null;
   declared: number | null;
-  /* The share of its maturity its exposure takes off, 0 to 100: the exposure's score squared. Null with nothing started. */
+  /*
+   * What's missing from 100, in points, unrounded, adding up to 100 less the
+   * readiness: levels still to go, the average of 100 less what each level
+   * declares; outcomes unmet, the average of what each declares less what it
+   * earns; and at stake, the average of what each earns × its share at stake.
+   * Null with nothing started.
+   */
+  levelsToGo: number | null;
+  outcomesUnmet: number | null;
   atStake: number | null;
+  /* What drags it down most, or null with nothing missing. */
+  drag: Drag | null;
   exposure: Exposure;
   /* Each capability's level, null for a draft: what its maturity is worked out from. */
   levels: CapabilityLevel[];
@@ -1081,6 +1099,25 @@ export type Readiness = {
   /* Where it could rise, one level below what it's of, by how far, most first. */
   parts: Part[];
 };
+
+/*
+ * What drags a readiness down most: the largest of its three parts, `points`
+ * its size, and within it the capability (for levels to go), gap or decision
+ * (for outcomes unmet or at stake) that would give back most on its own, with
+ * how much readiness, `givesBack`. For levels to go, that's the capability
+ * reaching GA with what's open on it still open. Any of the three may be null
+ * when nothing in the part would give anything back.
+ */
+export type Drag = {
+  part: DragPart;
+  points: number;
+  capability: Capability | null;
+  gap: Gap | null;
+  decision: Decision | null;
+  givesBack: number;
+};
+
+export type DragPart = "levels-to-go" | "outcomes-unmet" | "at-stake";
 
 /* How some open decisions spread: how many rated ones fall in each verdict, and how many aren't rated, which have no risk. */
 export type DecisionSpread = { counts: Record<Verdict, number>; unrated: number };
@@ -1160,16 +1197,19 @@ export type Exposure = {
 
 /*
  * What one started capability is exposed to, as the server works it out:
- * every gap and rated decision open on it, riskiest first; its exposure,
- * `score`, led by the riskiest, whose verdict is its band, with the others
- * filling the rest of that band by their shares at stake; and its weight,
- * its level's, which says how much it counts among others in a roll-up.
+ * every gap and rated decision open on it, riskiest first; its share at
+ * stake, `share`, 0 to 1, led by the riskiest, whose verdict is its band, with
+ * every one taking its share of what's left of that band; its exposure,
+ * `score`, that share back on risk's scale; and what its level declares,
+ * `declared` (15, 35, 60 or 100), which weighs its share among others in a
+ * roll-up's exposure, so risk counts for more on more stable work.
  */
 export type ExposedTo = {
   capability: Capability;
   open: OpenOn[];
   score: number;
-  weight: number;
+  declared: number;
+  share: number;
 };
 
 /* One gap or rated decision on a capability, the other null, with its score, unrounded, the same wherever it shows. */
