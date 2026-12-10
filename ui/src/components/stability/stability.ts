@@ -18,8 +18,6 @@ export type StabilityLevel = {
   fullName: string;
   /** How stable it is, in a word or two, e.g. "Refining". The extra-long mark and the popover show it. */
   stability: string;
-  /** GitHub label for issues and pull requests that target this level. */
-  label: { name: string; color: string; description: string };
 };
 
 export const STABILITY: Record<StabilityLevelId, StabilityLevel> = {
@@ -28,48 +26,26 @@ export const STABILITY: Record<StabilityLevelId, StabilityLevel> = {
     name: "Prototype",
     fullName: "Prototype",
     stability: "Exploring",
-    label: {
-      name: "stability: prototype",
-      color: "6f6982",
-      description: "Prototype: exploring an idea; expect it to change completely or be thrown away",
-    },
   },
   alpha: {
     id: "alpha",
     name: "Alpha",
     fullName: "Alpha",
     stability: "Developing",
-    label: {
-      name: "stability: alpha",
-      color: "db2777",
-      description: "Alpha: works but still taking shape; expect frequent breaking changes and bugs",
-    },
   },
   beta: {
     id: "beta",
     name: "Beta",
     fullName: "Beta",
     stability: "Refining",
-    label: {
-      name: "stability: beta",
-      color: "2563eb",
-      description: "Beta: refining; occasional breaking changes, announced ahead of time when we can",
-    },
   },
   ga: {
     id: "ga",
     name: "GA",
     fullName: "General Availability",
     stability: "Stable",
-    label: {
-      name: "stability: ga",
-      color: "047857",
-      description: "GA: generally available and stable; rare breaking changes, announced with a deprecation window",
-    },
   },
 };
-
-export const STABILITY_LEVELS: StabilityLevel[] = STABILITY_LEVEL_IDS.map((id) => STABILITY[id]);
 
 /*
  * Draft comes before the levels: a placeholder for an idea, declared with no
