@@ -130,11 +130,14 @@ Markdown as GitHub shows it, a ```mermaid block drawn as its diagram. An
 image, diagram, code block or table fits the column, and opens large in an
 overlay, from a button on it or, for an image or diagram, a click, where a
 picture fits the window or, clicked, shows at its own size. One
-with two headings or more has Contents beside it, its headings nested as
-written: each a link to its place, which becomes the address, the one being
-read marked as the page scrolls, and a section's headings folded under it
-until it's reached or opened. Where there's no room beside it, Contents is
-folded above it. A page lands
+with two headings or more has Contents: a small button at its top right,
+which stays in sight as the page scrolls, its edge filling as the reader
+gets through the headings. It sits beside the text where there's room, and
+over the ends of the lines, mostly see-through, where there isn't. It opens
+the headings over the body, nested as written: each a link to its place,
+which becomes the address, the one being read marked, and a section's
+headings folded under it until it's reached or opened. A long outline can be
+filtered, and is never taller than the window. A page lands
 on About unless that's all it would say, and then on the tab after it.
 Then the tabs listing what's under it, its steps, its gaps and its open
 decisions, each a tab of its own, in that order. The gaps and decisions tabs are their

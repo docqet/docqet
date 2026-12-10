@@ -3,7 +3,7 @@ import Box from "@mui/material/Box";
 import type { Theme } from "@mui/material/styles";
 import type { SystemStyleObject } from "@mui/system";
 import { Facets, facets } from "../Fields";
-import { Contents, WIDE } from "../markdown/Contents";
+import { Contents } from "../markdown/Contents";
 import { Body, headingCount, type From } from "../markdown/Markdown";
 import { ProjectIcon } from "../shell/ProductPicker";
 import { projectName, type Doc, type DocqetState, type Written } from "../../state";
@@ -68,13 +68,14 @@ export const hasBody = (doc: Doc) => doc.from.some((f) => f.body.trim());
 /* On a tab of its own, a body is shown nearly whole: only a very long one is cut short. */
 export const BODY_LIMIT = 2400;
 
-/* A body with at least this many headings is outlined beside it. */
+/* A body with at least this many headings is outlined. */
 const OUTLINED = 2;
 
 /*
- * One body, outlined in Contents beside it when it has headings enough to
- * find your way by. Outlined, it's shown whole, since Contents is how a long
- * one is read, and its headings are anchored, so a section has an address.
+ * One body, outlined in Contents when it has headings enough to find your
+ * way by: a button at its top right that opens the outline over it.
+ * Outlined, it's shown whole, since Contents is how a long one is read, and
+ * its headings are anchored, so a section has an address.
  */
 function OneBody({ from, go }: { from: From; go: DocGo }) {
   const body = useRef<HTMLDivElement>(null);
@@ -85,13 +86,15 @@ function OneBody({ from, go }: { from: From; go: DocGo }) {
       </Box>
     );
   return (
-    <Box sx={{ containerType: "inline-size" }}>
-      <Box sx={{ display: "grid", gap: 2, [WIDE]: { gridTemplateColumns: "minmax(0, 1fr) 200px", gap: 4 } }}>
-        <Box ref={body} sx={sourceSx}>
-          <Body from={from} go={go} limit={Infinity} anchors />
-        </Box>
-        <Contents body={body} />
+    /*
+     * Contents comes after the body, so the body is there when Contents
+     * reads its headings, and is shown first, at its top.
+     */
+    <Box sx={{ containerType: "inline-size", display: "flex", flexDirection: "column" }}>
+      <Box ref={body} sx={sourceSx}>
+        <Body from={from} go={go} limit={Infinity} anchors />
       </Box>
+      <Contents body={body} />
     </Box>
   );
 }
@@ -100,8 +103,7 @@ function OneBody({ from, go }: { from: From; go: DocGo }) {
  * A doc's body, as written, or, where other projects contribute to it, its
  * declaration's and each contribution's side by side, each headed by the
  * project that writes it, even when only a contribution has one. Side by
- * side, they aren't outlined: there's no room for Contents beside each, and
- * their headings could share ids.
+ * side, they aren't outlined: their headings could share ids.
  */
 export function Bodies({ doc, ...go }: DocGo & { doc: Doc }) {
   const written = doc.from.filter((f) => f.body.trim());

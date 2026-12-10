@@ -214,6 +214,21 @@ const theme = createTheme({
       },
     },
     /*
+     * Popovers, such as a doc's Contents: a card like a menu's, without the
+     * grey MUI lays over raised paper in dark mode.
+     */
+    MuiPopover: {
+      styleOverrides: {
+        paper: ({ theme }) => ({
+          backgroundColor: theme.vars.palette.background.paper,
+          backgroundImage: "none",
+          border: `1px solid ${theme.vars.palette.divider}`,
+          borderRadius: 10,
+          boxShadow: theme.shadows[8],
+        }),
+      },
+    },
+    /*
      * Dialogs, such as a doc's map: a card like a menu's, without the grey
      * MUI lays over raised paper in dark mode, over the page dimmed well
      * down. Full screen, on a phone, it has no edge.
