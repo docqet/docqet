@@ -72,7 +72,9 @@ it, where it stands for each, and what affects or meets it, and
 - **The level is a ceiling as well as a floor.** Each outcome's
   `overengineering` examples show work that's likely too much at that level.
   Don't build ahead of the level without a concrete reason, such as the
-  user's request, the project's own rules, or a security need.
+  user's request, the project's own rules, or a security need. Tests are
+  the common case: a rule that only Prototype capabilities follow gets no
+  test yet, however well it would suit one.
 
 ## Promoting a capability
 

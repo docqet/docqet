@@ -198,8 +198,12 @@ A booking cancelled exactly 48 hours before check-in is refunded in full.
 - **It's testable.** If no test could fail when the software broke it, it's
   too vague to be a rule. Settle its edges, such as which side of 48 hours
   exactly 48 hours falls on, since those are the cases its evidence checks.
-  When you write a rule, find or write the test for it and annotate it, as
-  [annotations.md](annotations.md) says.
+- **Its test waits for its level.** A rule makes a good test, but writing
+  the rule doesn't call for one. Write it only once a capability that
+  follows the rule is at a level that expects tests. The rule holds to the
+  strictest of their levels. Draft and Prototype expect none, and
+  `docqet rubric --level <level>` says what the others expect. Annotate any
+  test that checks it, as [annotations.md](annotations.md) says.
 
 Every rule needs at least one capability that follows it.
 
