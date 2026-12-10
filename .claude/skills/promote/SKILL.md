@@ -7,10 +7,18 @@ disable-model-invocation: true
 # Promote a Capability
 
 The user's request is the input. It names the capability and the target
-level, and may name an effort, for example "promote room-booking to alpha" or
-"promote room-booking to beta, high effort". The effort is `low`, `medium`, or
+level, and may name an effort and when to review, for example "promote
+room-booking to alpha", "promote room-booking to beta, high effort", or
+"promote room-booking to alpha, no review". The effort is `low`, `medium`, or
 `high`, and sets how much the stability reviews cover, as the
 `stability-review` skill describes. Without one, use `medium`.
+
+The review choice is `review both`, `review before`, `review after`, or
+`no review`. Without one, use `review both`: a review before the work finds
+what the target needs, including shortfalls nobody has written down, and one
+after verifies they're fixed. The rubric alone counts any outcome nothing
+written affects as met, so a review that skips the code before the work sees
+only the gaps already recorded.
 
 Promotion increases engineering investment only enough to satisfy the next
 deliberate commitment. It happens only when a person asks for it.
@@ -41,9 +49,14 @@ said they have, note it in the delta.
 
 ## 2. Review against the target
 
-Run the `stability-review` skill, in a subagent if your agent can run one,
-otherwise yourself. Give it the capability, the current level, the effort,
-and tell it to review against the **target** level, using
+With `review after` or `no review`, skip this review. The delta comes from
+`docqet rubric --for capability:<id> --to <target>` alone: the outcomes the
+gaps, tradeoffs, and decisions it lists affect, including those on the
+components and mechanisms the capability relies on.
+
+Otherwise, run the `stability-review` skill, in a subagent if your agent can
+run one, otherwise yourself. Give it the capability, the current level, the
+effort, and tell it to review against the **target** level, using
 `docqet rubric --for capability:<id> --to <target>`. At low effort, a
 smaller, cheaper model is fine for it, if your agent lets you choose. Its
 REQUIRED NOW findings are what the target requires. Its UNNECESSARY NOW
@@ -73,6 +86,9 @@ What we are intentionally NOT doing yet:
 Gaps that remain acceptable at <target>:
 - <gap already written in Docqet>
 ```
+
+Without a review in step 2, say the delta covers only what's written in
+Docqet, so it can miss shortfalls nobody recorded.
 
 The rubric is a guideline, not a gate. Each REQUIRED NOW finding is either in
 "What changes are required" or, where closing it now isn't worth it, proposed
@@ -107,23 +123,34 @@ Otherwise, proceed.
 
 - Run the relevant tests, linters, and type checks. Fix failures your changes
   caused.
-- Run `stability-review` again to verify the fixes, not to review from
-  scratch. Give it the target level and the first review's findings you set
-  out to fix. Resolve whatever it reports NOT RESOLVED, or explain why you
-  can't.
+- Review as the choice says:
+  - **`review both`**: run `stability-review` again to verify the fixes, not
+    to review from scratch. Give it the target level and the first review's
+    findings you set out to fix. Resolve whatever it reports NOT RESOLVED, or
+    explain why you can't.
+  - **`review after`**: run `stability-review` as step 2 describes, now on
+    the finished work. Treat its findings as step 2's: fix each REQUIRED NOW
+    finding or propose it as a gap, and remove what the delta added that it
+    flags UNNECESSARY NOW. Anything it adds to the delta, say so.
+  - **`review before`** or **`no review`**: no review. Check the delta
+    yourself against the security and privacy baseline.
 
 ## 6. Record
 
-Below high effort, the first review didn't check everything the target
+Below high effort, a full review didn't check everything the target
 expects. Show its NOT REVIEWED list and ask before recording the new level.
+With `no review`, nothing read the code against the target: say so and ask
+before recording it.
 
-Only when the verification passes for the target: record the agreed gaps the
-kit's way, then change the capability's `stability` last, and finish as the
-`docqet` skill's "Before you finish" describes. If it doesn't pass, leave the
+Only when the last review passes for the target, or with `review before` or
+`no review` once the checks pass: record the agreed gaps the kit's way, then
+change the capability's `stability` last, and finish as the `docqet` skill's
+"Before you finish" describes. If it doesn't pass, leave the
 level unchanged.
 
 ## 7. Report
 
 Finish with the same format as step 3, reflecting what was actually done. Add
-the checks you ran with their results, the Docqet section from `docqet diff`,
-and, if the promotion is incomplete, what is still outstanding.
+which reviews ran and their verdicts, the checks you ran with their results,
+the Docqet section from `docqet diff`, and, if the promotion is incomplete,
+what is still outstanding.

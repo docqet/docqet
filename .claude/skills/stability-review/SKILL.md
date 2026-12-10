@@ -35,10 +35,12 @@ Don't modify files. Use only read-only commands: `docqet touches`,
 linters or type checkers. Never run commands that change the working tree,
 install packages, or touch external systems.
 
-The usual flow has two runs, with fixes made outside the review between them:
+The caller decides when it runs. Changes at a capability's current level
+usually get one review, after the work. A promotion usually gets two, with
+fixes made outside the review between them:
 
-1. **First review**: what does this capability need to meet its level, and
-   where are the gaps? Follow "Process" through "Report" below.
+1. **Review**: what does this capability need to meet its level, and where
+   are the gaps? Follow "Process" through "Report" below.
 2. **Verification**: are the flagged findings resolved? Follow "Verification"
    at the end, not the full review.
 

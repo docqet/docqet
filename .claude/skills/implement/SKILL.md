@@ -8,9 +8,10 @@ disable-model-invocation: true
 
 The user's request is the input. It names the task, and may name an effort
 (`low`, `medium`, or `high`), a target level (`prototype`, `alpha`, `beta`, or
-`ga`), and ask for a worktree, for
-example "implement alpha: add reconnecting by email to conversations" or
-"implement beta in a worktree: add CSV export to invoices". A bug fix takes no
+`ga`), when to review, and ask for a worktree, for
+example "implement alpha: add reconnecting by email to conversations",
+"implement beta in a worktree: add CSV export to invoices", or "implement
+alpha, no review: rename the invoice column". A bug fix takes no
 level, as in "implement: fix the conversation popout overflowing on phones".
 If no task is given, ask. If the task isn't a bug fix and the level is
 missing, the target is the capability's current level, found in step 1. Tell
@@ -21,11 +22,19 @@ The level is the one the change is aiming for. It sets how much the work does
 and what review holds it to: enough to meet that level, and nothing that
 belongs to a later one.
 
-The effort sets how much the review in step 5 covers, as the
+The effort sets how much each review in step 5 covers, as the
 `stability-review` skill describes. Without one, use `medium`. It doesn't
 change how much the work does, which is the level's job, and a bug fix has no
 review for it to set. If it could be read as part of the task, as in
 "implement high contrast mode", ask.
+
+The review choice sets when the stability review runs: `review before`,
+`review after`, `review both`, or `no review`. Without one, work at the
+capability's current level, refactoring included, is reviewed once, after.
+A move up a level is reviewed before and after, as `../promote/SKILL.md`
+describes. A bug fix has no review, so leave a review choice for one off and
+say so, as with a level. If the choice could be read as part of the task, as
+in "implement review before publishing", ask.
 
 ## Where the work goes
 
@@ -74,9 +83,10 @@ from. Then compare the target against each one:
   case.
 - **Above the current level**: this moves the capability up. Confirm that's
   intended. If it is, do the work in step 5 as `../promote/SKILL.md` (from
-  this skill's directory) describes: only the delta, then a second review,
-  then recording the new level. Promotion needs Docqet. Without it there's no
-  recorded level to move: do the work at the level the user gave.
+  this skill's directory) describes, passing it the effort and the review
+  choice: only the delta, reviewed as that choice says, then recording the
+  new level. Promotion needs Docqet. Without it there's no recorded level to
+  move: do the work at the level the user gave.
 - **Below the current level**: changes to an existing capability have to hold
   up to its level, so work on a GA capability is GA work. The exception is a
   task that creates a new capability, or a new version of a GA one, which gets
@@ -160,6 +170,13 @@ project's when the product spans several. Work with their tradeoffs, and the
 code their `docqet:tradeoff` comments mark. If the task means undoing one, say
 so. Without Docqet, nothing like this is written down: read the code.
 
+With `review before` or `review both`, and Docqet, review first: run the
+`stability-review` skill on the capabilities the task touches, against the
+target level, at the effort the user asked for, or `medium`, in a subagent if
+your agent can run one, before changing anything. Plan the work with its
+findings on the code this task changes. Put the rest in the report, not in the
+change. For a move, `../promote/SKILL.md` has this review.
+
 Do the task the way the project's instructions and forge's `AGENTS.md`
 describe, sized to the target level: meet what it expects, and leave out what
 first appears at a later level. With Docqet, don't close the capability's gaps
@@ -176,7 +193,9 @@ When the work is done:
 
 - Run the project's checks (lint, format, build, tests, as its `AGENTS.md` or
   other instructions list them) and fix what fails.
-- Except for a bug fix, review the change against the target level:
+- Review the change against the target level, except for a bug fix, a move
+  (`../promote/SKILL.md` has its reviews), or when the user asked for
+  `review before` or `no review`:
   - **With Docqet**, run the `stability-review` skill on this task's changes
     against the target level, at the effort the user asked for, or `medium`,
     in a subagent if your agent can run one, otherwise yourself. At low, a
@@ -187,12 +206,14 @@ When the work is done:
     its REQUIRED NOW and SECURITY/PRIVACY findings. A REQUIRED NOW finding
     can instead be recorded as a gap the Docqet kit's way, if the user agrees. Remove work this change
     added that it flags UNNECESSARY NOW. Findings about code this change
-    didn't touch go in the report, not in the change. For a move,
-    `../promote/SKILL.md` already has this review.
+    didn't touch go in the report, not in the change.
   - **Without Docqet**, there's no level to review against. Check the change
     yourself against the user's request, the security and privacy baseline,
     and forge's engineering philosophy, and remove what the request doesn't
     need.
+- When no review runs after the work, still check the change yourself against
+  the security and privacy baseline, and that the user approved any
+  acceptance tests or rule docs it adds, changes, or removes.
 
 ## 6. Finish
 
@@ -201,9 +222,9 @@ describes: `docqet check --changed` clean for what you changed, `docqet diff`,
 and a short Docqet section in the report.
 
 **By default**, leave the changes uncommitted on the current branch. Report what
-changed, the checks and the stability review's outcome, and that nothing was
-committed. The user can follow up with the `commit` skill, or the `pr` skill
-from a branch other than the default.
+changed, the checks, each stability review's outcome or that none ran at the
+user's request, and that nothing was committed. The user can follow up with
+the `commit` skill, or the `pr` skill from a branch other than the default.
 
 **When a pull request was asked for**, including with a worktree, follow
 `../pr/SKILL.md` from this skill's directory, with the target level and

@@ -127,8 +127,8 @@ What changes and why, in a few sentences or bullets.
 
 ## Verification
 
-Each check run and its result, the stability review's outcome if there was
-one, and anything not verified.
+Each check run and its result, each stability review's outcome or that none
+ran and why, and anything not verified.
 
 ## Deploying
 
