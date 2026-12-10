@@ -14,14 +14,24 @@ import { InitiativeIcon } from "./shell/Scope";
 import { LEFT_KINDS, LeftMark, type LeftKind } from "./left/LeftMark";
 import Tooltip from "@mui/material/Tooltip";
 import { docHref, type DocKind } from "../routes";
-import { isExposed, type CapabilityLevel, type DecisionSpread, type Exposure, type Gap, type Level, type Persona, type RiskAcross } from "../state";
+import {
+  isExposed,
+  type CapabilityLevel,
+  type DecisionSpread,
+  type Exposure,
+  type Gap,
+  type Level,
+  type Persona,
+  type Readiness,
+  type RiskAcross,
+} from "../state";
 import { ExposureMark } from "./risk/RiskScore";
 import { Stat } from "./shell/layout";
 import Box from "@mui/material/Box";
 import type { Theme } from "@mui/material/styles";
 import type { SystemStyleObject } from "@mui/system";
 import { MaturityRing } from "./maturity/MaturityRing";
-import type { MaturitySubject } from "./popovers/MaturityDetails";
+import type { FigureOf } from "./popovers/FigureParts";
 
 /* The pieces the index pages share: each kind's mark, counts of what's open, a level, personas, and a filter box. */
 
@@ -227,10 +237,10 @@ export const byName = (a: { name: string }, b: { name: string }) => a.name.local
 export function MaturityStat({
   maturity,
   declared,
-  subject,
   count,
   spread,
   of,
+  readiness,
   href,
   band,
 }: {
@@ -239,10 +249,11 @@ export function MaturityStat({
   declared?: number | null;
   /* Its band, as the server gives it with the maturity. */
   band: Level | null;
-  subject: MaturitySubject;
   count: number;
   spread: CapabilityLevel[];
-  of: string;
+  of: FigureOf;
+  /* Its readiness, for the popover's step that would lift maturity most. */
+  readiness?: Readiness;
   href?: string;
 }) {
   const across = count === 1 ? "1 capability" : `${count} capabilities`;
@@ -269,11 +280,11 @@ export function MaturityStat({
         <MaturityRing
           progress={maturity}
           declared={declared}
-          subject={subject}
+          of={of}
           count={count}
+          readiness={readiness}
           size={22}
           focusable={!href}
-          label={`Maturity of ${of}`}
           spread={spread}
           named
           className="stat-maturity"
@@ -296,8 +307,11 @@ export function ExposureStat({
   exposure,
   risk,
   decisions,
+  readiness,
 }: {
-  of: string;
+  of: FigureOf;
+  /* Its readiness, for the popover's step that would lower exposure most. */
+  readiness?: Readiness;
   /* Some capabilities' exposure, the risk across their gaps, and how their open decisions spread, as the server works them out. */
   exposure: Exposure;
   risk: RiskAcross<Gap>;
@@ -308,7 +322,7 @@ export function ExposureStat({
     <Stat
       label="Exposure"
       term="exposure"
-      value={atRisk ? <ExposureMark exposure={exposure} risk={risk} decisions={decisions} of={of} named /> : "None"}
+      value={atRisk ? <ExposureMark exposure={exposure} risk={risk} decisions={decisions} of={of} readiness={readiness} named /> : "None"}
       tone={atRisk ? undefined : "ok"}
       note={
         exposure.score === null

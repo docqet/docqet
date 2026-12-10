@@ -21,9 +21,17 @@ const ORDER: CapabilityLevel[] = [null, ...STABILITY_LEVEL_IDS];
 /* A level's color, in the shade for the color scheme. */
 export const levelTone = (level: Level) => (theme: Theme) => theme.vars.palette.stability[level];
 
-/* A draft's hatch, for its part of a bar or its swatch, at `strength` percent of the faint text color: also an unrated decision's, since neither has a score. */
-export const hatch = (strength: number) => (theme: Theme) =>
-  `repeating-linear-gradient(135deg, color-mix(in srgb, ${theme.vars.palette.text.disabled} ${strength}%, transparent) 0 2px, transparent 2px 4px)`;
+/*
+ * A draft's part of a bar, or its swatch: empty, outlined in the faint text
+ * color, since a draft isn't counted. Also an unrated decision's, since
+ * neither has a score. It isn't hatched, as hatching is kept for what takes
+ * away from a figure.
+ */
+export const hollowSx: SystemStyleObject<Theme> = {
+  background: "transparent",
+  borderRadius: "2px",
+  boxShadow: (t: Theme) => `inset 0 0 0 1px color-mix(in srgb, ${t.vars.palette.text.disabled} 85%, transparent)`,
+};
 
 /*
  * A bar split into parts by how many fall in each, unlabeled: 44px beside a
@@ -67,7 +75,7 @@ export function StabilitySpreadBar({ levels, wide = false }: { levels: Capabilit
   return (
     <Box component="span" aria-hidden sx={spreadBarSx(wide)}>
       {spreadOf(levels).map(({ level, n }) => (
-        <Box key={level ?? "draft"} component="span" sx={{ background: level ? levelTone(level) : hatch(45) }} style={{ flexGrow: n }} />
+        <Box key={level ?? "draft"} component="span" sx={level ? { background: levelTone(level) } : hollowSx} style={{ flexGrow: n }} />
       ))}
     </Box>
   );
@@ -96,18 +104,9 @@ export function StabilitySpread({ levels, of, wide = false, inButton = false }: 
   );
 }
 
-/* A part's color, as a small square beside its count, the same as its part of the bar: `color`, or a draft's hatch. */
+/* A part's color, as a small square beside its count, the same as its part of the bar: `color`, or a draft's empty outline. */
 export function SpreadSwatch({ color, draft = false }: { color?: (theme: Theme) => string; draft?: boolean }) {
-  return (
-    <Box
-      component="span"
-      aria-hidden
-      sx={[
-        { flex: "none", width: 8, height: 8, borderRadius: "2px", background: color },
-        draft && { background: hatch(70), boxShadow: (t) => `inset 0 0 0 1px color-mix(in srgb, ${t.vars.palette.text.disabled} 45%, transparent)` },
-      ]}
-    />
-  );
+  return <Box component="span" aria-hidden sx={[{ flex: "none", width: 8, height: 8, borderRadius: "2px", background: color }, draft && hollowSx]} />;
 }
 
 /* A spread's bar, then its counts under it in the bar's order. */

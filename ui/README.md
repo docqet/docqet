@@ -329,7 +329,7 @@ Maturity and exposure are what it's worked out from, and its levers:
 promoting raises maturity, closing a gap or answering a decision gives back
 the outcomes it left unmet, and, where it's rated, lowers exposure. Each shows in its own right only where the question is its
 own: maturity where the work is planned, exposure where risk is triaged.
-Everywhere else they're in readiness's popover. A single capability has no
+Everywhere else they're parts of how readiness adds up, in its popover. A single capability has no
 maturity: it shows its declared level beside its own exposure.
 
 - **Maturity** is how far along the work is, for planning: the plain average
@@ -345,11 +345,19 @@ maturity: it shows its declared level beside its own exposure.
   its breakdowns by project, area and persona.
 - **Readiness** is how ready people can rely on it being, as a
   recommendation: 100% less what's missing, in three parts, each in points
-  and averaged across the started capabilities: levels still to go, outcomes
+  and averaged across the started capabilities: short of GA, outcomes
   the gaps and open decisions leave unmet, and what the rated ones put at
-  stake of what each earns. Its popover shows the three and what drags it
-  most: the largest, and the capability, gap or decision within it that
-  would give back most. It's a percentage in one of four quarters, Unready, Partial, Viable and
+  stake of what each earns. Its popover shows how it adds up, as a bar under
+  maturity's bracket, every part its own segment, readiness included: what
+  it keeps solid, what takes away from it hatched in its own color (outcomes
+  unmet in maturity's band, leaning one way, at stake in exposure's, leaning
+  the other), and short of GA left as empty track, since it isn't lost, just
+  not claimed yet. Stripes are kept for what takes away, and an empty
+  outline for what isn't counted, as drafts and unrated decisions are in the
+  spreads. Then a
+  key of the three, each as the percentage it takes off, to a tenth where
+  it isn't whole, so they add up to what's missing and no part the bar draws
+  reads as nothing. It's a percentage in one of four quarters, Unready, Partial, Viable and
   Ready, drawn as a pie, never a ring, which is maturity's. Drafts are listed
   apart, as not started, and never count. It leads wherever something is
   made of capabilities, on its page, in its list, in its peek and on the
@@ -363,13 +371,32 @@ maturity: it shows its declared level beside its own exposure.
   breakdowns, and on every page's Exposure tab, last.
 - **Stability spread** is how many capabilities are at each level, as a
   short bar split by how many there are of each, in each level's color, with
-  no number. It goes wherever maturity does, since maturity is worked out
+  no number, and drafts as an empty outline, since they aren't counted. It
+  goes wherever maturity does, since maturity is worked out
   from it, and wherever capabilities are counted together. Its popover counts
   each level.
 - **Risk spread** is how several gaps fall across the verdicts, as a short
   bar split by how many there are of each, with no number, since no one score
-  stands for them all. Its popover counts each verdict and names the riskiest
-  few. A single gap shows its own score, and its popover how it's worked out.
+  stands for them all. Open decisions not yet rated are an empty outline at
+  its end. Its popover counts each verdict and names the riskiest few. A single gap shows its own score, and its popover how it's worked out.
+
+Readiness's, maturity's and exposure's popovers share one layout, in
+`src/components/popovers/FigureParts.tsx`: what the figure is of, as a tag
+with its kind's icon and name; the figure, its band and which capabilities
+it counts; what the band means, then what the concept is; how it adds up;
+what it's made of, in a panel of its own, its rows shared from
+`MadeOfRows.tsx` (readiness's capabilities by level, the outcomes left unmet
+by the level that first expects each, its gaps and its open decisions;
+maturity's capabilities and unmet outcomes; exposure's gaps and open
+decisions, its riskiest gap or decision closing how it adds up instead, as
+what sets its band), each row only with something to
+count and the panel only with a row; the
+next step, the one that would lift it most, drawn as a small step row, in the figure's own
+measure, with a link to all its steps; and a link to the glossary's tab on
+how it's worked out. A popover is a tooltip, which the keyboard can't move
+into, so its links are only shortcuts to what's reachable elsewhere, and in
+one that opens on hover only, where the pointer passes through, they're
+plain text.
 
 ### How things are shown
 

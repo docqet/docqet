@@ -30,6 +30,7 @@ import {
 } from "../../state";
 import { plural } from "../names";
 import { tabHref } from "./DocPage";
+import type { FigureOf } from "../popovers/FigureParts";
 
 /*
  * Where something stands, the same on every page that has a readiness: in
@@ -94,7 +95,7 @@ export function ReadinessFigure({
   levels = true,
 }: {
   readiness: Readiness;
-  of: string;
+  of: FigureOf;
   from?: string;
   href: string;
   levels?: boolean;

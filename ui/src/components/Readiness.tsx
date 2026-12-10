@@ -7,11 +7,12 @@ import Tooltip from "@mui/material/Tooltip";
 import { Pie } from "./ring/Pie";
 import { readinessBand, startedOf, type Readiness } from "../state";
 import { ReadinessDetails } from "./popovers/ReadinessDetails";
+import type { FigureOf } from "./popovers/FigureParts";
 
 /*
  * Readiness: how ready people can rely on it being, as a recommendation for
  * them to judge. What would raise it is its steps (see Steps). It's 100%
- * less what's missing: the levels its capabilities still have to go, the
+ * less what's missing: how far its capabilities are short of GA, the
  * outcomes left unmet, and what's at stake of what they earn. It's drawn as maturity and exposure
  * are, at their sizes, but as a pie (see Pie) rather than a ring, in its
  * own color scale (readinessColor) rather than a band's: it isn't a level.
@@ -45,8 +46,8 @@ const markSx: SystemStyleObject<Theme> = {
  * Ready"; `bare`, as on a persona's card on the map, just the pie and the
  * percentage. `size` is the pie's diameter, 22 by default, as theirs is
  * beside a name. Its popover (hover, focus, or tap) breaks it down. With
- * nothing started, it says so. `of` heads the popover: "Readiness for
- * Maria". Inside something clickable, `inButton` opens the popover on hover
+ * nothing started, it says so. `of` is what it's of, the tag its popover
+ * opens with. Inside something clickable, `inButton` opens the popover on hover
  * only, so a tap still reaches what it's in.
  */
 export function ReadinessMark({
@@ -58,7 +59,7 @@ export function ReadinessMark({
   size = 22,
 }: {
   readiness: Readiness;
-  of: string;
+  of: FigureOf;
   /* Which capabilities it counts, by how they relate to what it's of, as ReadinessDetails says. */
   from?: string;
   inButton?: boolean;
@@ -83,9 +84,9 @@ export function ReadinessMark({
         component="span"
         className="readiness"
         role="img"
-        aria-label={`${of}: ${label}`}
+        aria-label={`Readiness of ${of.name}: ${label}`}
         tabIndex={inButton ? undefined : 0}
-        sx={[markSx, !inButton && { borderRadius: 999, cursor: "help", "&:focus-visible": { outline: "2px solid currentColor", outlineOffset: 2 } }]}
+        sx={[markSx, { borderRadius: 999, cursor: "help" }, !inButton && { "&:focus-visible": { outline: "2px solid currentColor", outlineOffset: 2 } }]}
       >
         <Pie percent={readiness.percent} size={size} figure={`${readiness.percent}%`} sx={{ color }} />
         {bare ? null : (

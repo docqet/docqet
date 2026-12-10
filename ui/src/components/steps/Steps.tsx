@@ -13,6 +13,7 @@ import { keyframes, type Theme } from "@mui/material/styles";
 import type { SystemStyleObject } from "@mui/system";
 import { forwardRef, useState, type ReactNode } from "react";
 import { useStatusFor } from "../../model";
+import { usePopoverLinks } from "../popovers/DetailsPopover";
 import { docHref } from "../../routes";
 import { docOf, nextLevel, onOf, type Capability, type Doc, type DocqetState, type Level, type Readiness, type Step } from "../../state";
 import { decisionHref } from "../Fields";
@@ -90,7 +91,7 @@ export function stepWords(s: Step): string {
  * same wherever a step shows: as a section's heading, or as a tag on a row
  * among other kinds.
  */
-type StepGroup = "gap" | "promotion" | "decision";
+export type StepGroup = "gap" | "promotion" | "decision";
 const groupOf = (s: Step): StepGroup =>
   s.kind === "close" || s.kind === "close-several" ? "gap" : s.kind === "answer" || s.kind === "answer-several" ? "decision" : "promotion";
 const GROUPS: Record<StepGroup, { title: string; name: string; one: string; many: string }> = {
@@ -142,6 +143,13 @@ function rowsOf(state: DocqetState, readiness: Readiness): Row[] {
 /* How many rows a readiness's steps make: each part's, rolled up, and each that spans parts, once each. */
 export function stepCount(readiness: Readiness): number {
   return new Set(readiness.parts.flatMap((part) => part.steps.map(keyOf))).size;
+}
+
+/* The step that would lift something most by `lift`, such as what it adds to maturity, rolled up or not, if any lifts it at all. */
+export function bestStepBy(readiness: Readiness, lift: (s: Step) => number): Step | null {
+  let best: Step | null = null;
+  for (const part of readiness.parts) for (const s of part.steps) if (lift(s) > 0 && (!best || lift(s) > lift(best))) best = s;
+  return best;
 }
 
 /* The step that would add most, rolled up or not, if any. */
@@ -268,7 +276,7 @@ function GroupMark({ group, size = 16 }: { group: StepGroup; size?: number }) {
 const TAG_COLOR: Record<StepGroup, "warning" | "decision" | "text"> = { gap: "warning", decision: "decision", promotion: "text" };
 
 /* A step's kind as a tag, for a row among other kinds: its mark and name, "Gap", on a tint of its color; "3 Gaps" for several rolled into one. */
-function KindTag({ group, count }: { group: StepGroup; count: number }) {
+export function KindTag({ group, count }: { group: StepGroup; count: number }) {
   const { name, title } = GROUPS[group];
   const color = TAG_COLOR[group];
   return (
@@ -980,5 +988,74 @@ export function StepsFigure({ readiness }: { readiness: Readiness }) {
         {gainText(top.gain)}
       </Box>
     </Tooltip>
+  );
+}
+
+/* ——— In a popover ——— */
+
+/*
+ * One step as a figure's popover shows it, what lifts the figure most, drawn
+ * as a small step row: its kind's tag and a promotion's move, what it's
+ * about, and `figure`, what it would do to the figure, with `caption` under
+ * it where that figure isn't readiness. It opens what it's about, or, for
+ * several rolled into one, `opens`, where they're listed; in a popover that
+ * can't be clicked, it's plain.
+ */
+export function StepLift({ step: s, figure, caption, opens }: { step: Step; figure: string; caption?: string; opens: string | null }) {
+  const links = usePopoverLinks();
+  const of = s.feature ?? s.area;
+  const its = of ? `${of.name}’s` : "its";
+  let name: ReactNode;
+  let href = opens;
+  if (s.kind === "promote" && s.capability) {
+    name = s.capability.name;
+    href = docHref("capability", s.capability.id);
+  } else if (s.kind === "close" && s.gap) {
+    name = <InlineMarkdown text={s.gap.name} />;
+    href = docHref("gap", s.gap.id);
+  } else if (s.kind === "answer" && s.decision) {
+    name = <InlineMarkdown text={s.decision.name} />;
+    href = decisionHref(s.decision);
+  } else if (s.kind === "close-several") name = `Close ${its} ${s.steps.length} gaps`;
+  else if (s.kind === "answer-several") name = `Answer ${its} ${s.steps.length} decisions`;
+  else name = `Promote ${its} ${s.capabilities.length} capabilities`;
+  const linked = links && href ? href : null;
+  return (
+    <Box
+      component={linked ? "a" : "div"}
+      href={linked ?? undefined}
+      sx={{
+        mt: 0.5,
+        display: "grid",
+        gridTemplateColumns: "minmax(0, 1fr) auto auto",
+        columnGap: 1.25,
+        rowGap: 0.5,
+        alignItems: "center",
+        px: 1.25,
+        py: 1,
+        borderRadius: "8px",
+        color: "text.primary",
+        textDecoration: "none",
+        bgcolor: (t) => `color-mix(in srgb, ${t.vars.palette.text.primary} 5%, transparent)`,
+        transition: "background-color 150ms",
+        "&:hover": linked ? { bgcolor: (t) => `color-mix(in srgb, ${t.vars.palette.primary.main} 9%, transparent)` } : undefined,
+        "&:hover .step-open": { color: "primary.main", transform: "translateX(2px)" },
+      }}
+    >
+      <Box sx={{ display: "flex", alignItems: "center", gap: 1, minWidth: 0 }}>
+        <KindTag group={groupOf(s)} count={countOf(s)} />
+        {s.kind === "promote" && s.to ? <LevelMove from={s.from} to={s.to} /> : null}
+      </Box>
+      <Box sx={{ gridColumn: 2, gridRow: "1 / 3", textAlign: "right", lineHeight: 1.2 }}>
+        <Box sx={{ fontSize: "1.15em", fontWeight: 700, color: "ready.high", fontVariantNumeric: "tabular-nums", whiteSpace: "nowrap" }}>{figure}</Box>
+        {caption ? <Box sx={{ fontSize: "0.8em", color: "text.secondary" }}>{caption}</Box> : null}
+      </Box>
+      <Box sx={{ gridColumn: 3, gridRow: "1 / 3", display: "inline-flex" }} aria-hidden>
+        {linked ? (
+          <ChevronRightRoundedIcon className="step-open" sx={{ fontSize: 18, color: "text.disabled", transition: "transform 150ms, color 150ms" }} />
+        ) : null}
+      </Box>
+      <Box sx={{ gridColumn: 1, fontWeight: 600, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{name}</Box>
+    </Box>
   );
 }

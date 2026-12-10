@@ -64,7 +64,7 @@ export function InitiativePage({ initiative, route, ...go }: DocPageProps & { in
         trail={<Trail state={state} route={route} />}
         stats={
           <>
-            <ReadinessFigure readiness={readiness} of={`Readiness of ${name}`} from="that are part of it" href={tabHref(STEPS_TAB)} />
+            <ReadinessFigure readiness={readiness} of={{ kind: "initiative", name, id: initiative.id }} from="that are part of it" href={tabHref(STEPS_TAB)} />
             <DragFigure readiness={readiness} exposure={initiative.exposure} href={tabHref(EXPOSURE_TAB.id)} />
             <NextStepFigure readiness={readiness} start={capabilities.find((c) => !c.stability)?.name} />
           </>

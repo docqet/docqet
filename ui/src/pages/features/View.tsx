@@ -75,7 +75,7 @@ export function FeaturePage({ feature, route, ...go }: DocPageProps & { feature:
         trail={<Trail state={state} route={route} />}
         stats={
           <>
-            <ReadinessFigure readiness={readiness} of={`Readiness of ${feature.name}`} from="in it" href={tabHref(STEPS_TAB)} />
+            <ReadinessFigure readiness={readiness} of={{ kind: "feature", name: feature.name, id: feature.id }} from="in it" href={tabHref(STEPS_TAB)} />
             <DragFigure readiness={readiness} exposure={feature.exposure} href={tabHref(EXPOSURE_TAB.id)} />
             <NextStepFigure readiness={readiness} start={capabilities.find((c) => !c.stability)?.name} />
           </>

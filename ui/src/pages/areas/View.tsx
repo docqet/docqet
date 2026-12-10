@@ -75,7 +75,7 @@ export function AreaPage({ area, route, ...go }: DocPageProps & { area: Area }) 
         trail={<Trail state={state} route={route} />}
         stats={
           <>
-            <ReadinessFigure readiness={readiness} of={`Readiness of ${area.name}`} from="in its features" href={tabHref(STEPS_TAB)} />
+            <ReadinessFigure readiness={readiness} of={{ kind: "area", name: area.name, id: area.id }} from="in its features" href={tabHref(STEPS_TAB)} />
             <DragFigure readiness={readiness} exposure={area.exposure} href={tabHref(EXPOSURE_TAB.id)} />
             <NextStepFigure readiness={readiness} start={capabilities.find((c) => !c.stability)?.name} />
           </>

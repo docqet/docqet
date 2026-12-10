@@ -38,6 +38,15 @@ export function NoPopovers({ children }: { children: ReactNode }) {
   return <PopoversOff.Provider value>{children}</PopoversOff.Provider>;
 }
 
+/*
+ * Whether what's in a popover can be clicked: not in a `hoverOnly` one, which
+ * lets the pointer through to what's under it, so a link there renders as
+ * plain text. Popovers are tooltips, which the keyboard can't move into, so
+ * a link in one is only ever a shortcut to something reachable elsewhere.
+ */
+const PopoverLinks = createContext(true);
+export const usePopoverLinks = () => useContext(PopoverLinks);
+
 export function DetailsPopover({ title, hoverOnly = false, children }: DetailsPopoverProps) {
   if (useContext(PopoversOff)) return children;
   return (
@@ -49,7 +58,7 @@ export function DetailsPopover({ title, hoverOnly = false, children }: DetailsPo
       enterNextDelay={0}
       disableInteractive={hoverOnly}
       disableTouchListener={hoverOnly}
-      title={title}
+      title={<PopoverLinks.Provider value={!hoverOnly}>{title}</PopoverLinks.Provider>}
       slotProps={{
         tooltip: {
           /* Cleared in dark too: a theme's dark tooltip styles sit behind a

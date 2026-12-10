@@ -73,7 +73,7 @@ export function PersonaPage({ persona, route, ...go }: DocPageProps & { persona:
         stats={
           <>
             {capabilities.length ? (
-              <ReadinessFigure readiness={readiness} of={`Readiness for ${name}`} from={`${name} uses`} href={tabHref(STEPS_TAB)} />
+              <ReadinessFigure readiness={readiness} of={{ kind: "persona", name, id: persona.id }} from={`${name} uses`} href={tabHref(STEPS_TAB)} />
             ) : (
               <Stat label="Readiness" term="readiness" value="Nothing used" note="No capability says it's used by them yet" href={tabHref("capabilities")} />
             )}

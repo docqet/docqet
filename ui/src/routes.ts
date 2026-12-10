@@ -263,6 +263,9 @@ export function sectionHref(section: Section, extra: Record<string, string | nul
   return hrefOf(sectionPath(section), params);
 }
 
+/* One of the glossary's tabs, such as how readiness is worked out, at `hash` within it, its own name by default. */
+export const glossaryHref = (tab: string, hash: string = tab) => `${sectionHref("glossary", { tab })}#${hash}`;
+
 /* A doc's page, such as `/rules/no-double-booking`, at one of its tabs if named. */
 export function docHref(doc: DocKind, id: string, tab?: string | null, hash?: string): string {
   const params = showingParams();

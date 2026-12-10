@@ -49,7 +49,6 @@ export function ProblemPage({ problem, route, ...go }: DocPageProps & { problem:
   const readiness = problem.readiness;
   const open = openAcross(state, capabilities, readiness, problem, false);
   const name = problem.name;
-  const of = `what solves “${name}”`;
   const tabs: TabDef[] = [
     ABOUT_TAB,
     { id: "features", label: "Features", term: "feature" as const, count: solutions.length },
@@ -68,7 +67,12 @@ export function ProblemPage({ problem, route, ...go }: DocPageProps & { problem:
         trail={<Trail state={state} route={route} />}
         stats={
           <>
-            <ReadinessFigure readiness={readiness} of={`Readiness of ${of}`} from="that solve it, whoever uses them" href={tabHref(STEPS_TAB)} />
+            <ReadinessFigure
+              readiness={readiness}
+              of={{ kind: "problem", name, id: problem.id }}
+              from="that solve it, whoever uses them"
+              href={tabHref(STEPS_TAB)}
+            />
             <DragFigure readiness={readiness} exposure={problem.exposure} href={tabHref(EXPOSURE_TAB.id)} />
             <NextStepFigure readiness={readiness} start={readiness.notStarted[0]?.name} />
           </>

@@ -10,6 +10,7 @@ import { Grip } from "../../../components/Grip";
 import { featureMaturity } from "../../../components/maturity/maturity";
 import { MaturityRing } from "../../../components/maturity/MaturityRing";
 import type { StabilityLevelId } from "../../../components/stability/stability";
+import type { Readiness } from "../../../state";
 
 export type FeatureCapability = {
   /** Keeps its row when names repeat or change. Its name without one. */
@@ -32,6 +33,10 @@ export type FeatureCapability = {
 export type FeatureCardProps = {
   /** The Feature's name: "Signing for deliveries". */
   name: string;
+  /** Its ID, where it's declared, so its maturity's popover can say where its steps are. */
+  id?: string;
+  /** Its readiness, where it's known, for its maturity's popover's biggest step. */
+  readiness?: Readiness;
   /** A line or two on what it's for, under its name. */
   description?: string;
   /** Its Capabilities, in their order; its maturity is worked out from their levels. */
@@ -64,6 +69,8 @@ export type FeatureCardProps = {
  */
 export function FeatureCard({
   name,
+  id,
+  readiness,
   description,
   capabilities,
   maturity,
@@ -118,9 +125,9 @@ export function FeatureCard({
               <Box className="shows-stability" sx={{ flex: "none", display: "flex", alignItems: "center", gap: 0.75 }}>
                 <MaturityRing
                   progress={progress}
-                  subject="feature"
+                  of={{ kind: "feature", name, id }}
                   count={capabilities.filter((capability) => capability.level !== null).length}
-                  label={name}
+                  readiness={readiness}
                   size={24}
                   spread={capabilities.map((capability) => capability.level)}
                 />

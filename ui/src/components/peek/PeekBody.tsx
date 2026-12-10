@@ -22,6 +22,7 @@ import { docHref, type PeekAt } from "../../routes";
 import { find, isExposed, type DocqetState, type Readiness } from "../../state";
 import { COLORINGS, type Coloring } from "../../pages/map/components/coloring";
 import { PEEK_KINDS, peekDoc, relationTo, type PeekCell, type PeekSection, type Summary } from "./summary";
+import type { FigureKind, FigureOf } from "../popovers/FigureParts";
 
 /*
  * The peek's content, the same wherever it opens, on the map, a doc's map or
@@ -186,10 +187,18 @@ export function PeekBody({
           coloring={coloring}
           labels={{ stability: "Stability" }}
           marks={{
-            readiness: <ReadinessMark readiness={readiness} of={`Readiness of ${s.title}`} inButton={!!coloring} />,
+            readiness: <ReadinessMark readiness={readiness} of={{ kind: "capability", name: s.title, id: at.id }} inButton={!!coloring} />,
             stability: <LevelStanding level={find(state.capabilities, at.id)?.stability ?? DRAFT.id} of={s.title} />,
             risk: isExposed(readiness.exposure, readiness.gaps, readiness.decisions) ? (
-              <ExposureMark exposure={readiness.exposure} risk={readiness.gaps} decisions={readiness.decisions} of={s.title} named inButton={!!coloring} />
+              <ExposureMark
+                exposure={readiness.exposure}
+                risk={readiness.gaps}
+                decisions={readiness.decisions}
+                of={{ kind: "capability", name: s.title, id: at.id }}
+                readiness={readiness}
+                named
+                inButton={!!coloring}
+              />
             ) : (
               <Box component="span" sx={{ color: "text.disabled" }}>
                 {readiness.percent === null ? "Nothing started" : "Not exposed"}
@@ -198,7 +207,7 @@ export function PeekBody({
           }}
         />
       ) : readiness ? (
-        <Cells cells={rollUpCells(readiness, `Readiness ${at.kind === "persona" ? "for" : "of"} ${s.title}`, s.readinessFrom)} />
+        <Cells cells={rollUpCells(readiness, { kind: at.kind as FigureKind, name: s.title, id: at.id }, s.readinessFrom)} />
       ) : s.status?.length ? (
         <Cells cells={s.status} />
       ) : null}
@@ -506,7 +515,7 @@ function Standing({
  * that drags it most, linking to it. What its readiness is made of,
  * maturity and exposure, is in the readiness's popover.
  */
-function rollUpCells(readiness: Readiness, of: string, from?: string): PeekCell[] {
+function rollUpCells(readiness: Readiness, of: FigureOf, from?: string): PeekCell[] {
   const quiet = (text: string) => (
     <Box component="span" sx={{ color: "text.disabled", fontWeight: 500 }}>
       {text}

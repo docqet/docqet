@@ -21,7 +21,7 @@ import { byReadiness } from "../../components/list/cells";
 import { clickableSx, rowLink } from "../../components/list/controls";
 import { InlineMarkdown } from "../../components/markdown/Markdown";
 import { MaturityRing } from "../../components/maturity/MaturityRing";
-import type { MaturitySubject } from "../../components/popovers/MaturityDetails";
+import type { FigureOf } from "../../components/popovers/FigureParts";
 import { ExposureMark, VerdictSpread } from "../../components/risk/RiskScore";
 import { RiskLead, UnmetTag, decisionRows, gapRows, type RiskRow } from "../../components/risk/RiskList";
 import { Term } from "../../components/term/Term";
@@ -70,7 +70,7 @@ export default function OverviewPage({ state }: { state: DocqetState; route: Rou
   /* Findings that fail the check, apart from advisory ones, which never do. */
   const failing = failingFindings(state).length;
   const advisory = state.findings.length - failing;
-  const of = several ? "every project showing" : "the product";
+  const of: FigureOf = { kind: "product", name: state.projects[0]?.product.name ?? "Product" };
 
   return (
     <View title="Overview">
@@ -82,14 +82,13 @@ export default function OverviewPage({ state }: { state: DocqetState; route: Rou
             <Stat
               label="Readiness"
               term="readiness"
-              href="#steps"
               value={
                 readiness.percent === null ? (
                   <Box component="span" sx={faintSx}>
                     Nothing started
                   </Box>
                 ) : (
-                  <ReadinessMark readiness={readiness} of="Readiness" inButton />
+                  <ReadinessMark readiness={readiness} of={of} />
                 )
               }
               note={
@@ -102,12 +101,18 @@ export default function OverviewPage({ state }: { state: DocqetState; route: Rou
               maturity={maturity}
               declared={state.status.declared}
               band={state.status.band}
-              subject="project"
               count={startedOf(readiness)}
               spread={readiness.levels}
               of={of}
+              readiness={readiness}
             />
-            <ExposureStat exposure={state.status.exposure} risk={state.status.risk} decisions={state.status.readiness.decisions} of={of} />
+            <ExposureStat
+              exposure={state.status.exposure}
+              risk={state.status.risk}
+              decisions={state.status.readiness.decisions}
+              of={of}
+              readiness={readiness}
+            />
             {failing ? (
               <Stat
                 label="Findings"
@@ -249,15 +254,14 @@ type Figures = {
 function BreakdownRow({
   href,
   mark,
-  name,
-  subject,
+  of,
   figures,
   from,
 }: {
   href: string;
   mark?: ReactNode;
-  name: string;
-  subject: MaturitySubject;
+  /* What the row is, the tag its figures' popovers open with. */
+  of: FigureOf;
   figures: Figures | null;
   /* Which capabilities its readiness counts, as ReadinessDetails says. */
   from?: string;
@@ -270,22 +274,16 @@ function BreakdownRow({
         <Box sx={{ display: "flex", alignItems: "center", gap: 1.25, minWidth: 0 }}>
           {mark}
           <Box component="a" href={href} sx={[ellipsisSx, { fontWeight: 600 }]}>
-            {name}
+            {of.name}
           </Box>
         </Box>
       </TableCell>
-      <TableCell>
-        {figures ? (
-          <ReadinessMark readiness={figures.readiness} of={`Readiness ${subject === "persona" ? "for" : "of"} ${name}`} from={from} inButton />
-        ) : (
-          pending
-        )}
-      </TableCell>
+      <TableCell>{figures ? <ReadinessMark readiness={figures.readiness} of={of} from={from} inButton /> : pending}</TableCell>
       <TableCell sx={wideOnlySx}>
         {!figures ? (
           pending
         ) : figures.maturity !== null && figures.band ? (
-          <MaturityRing progress={figures.maturity} declared={figures.declared} subject={subject} size={22} label={`Maturity of ${name}`} named />
+          <MaturityRing progress={figures.maturity} declared={figures.declared} of={of} from={from} readiness={figures.readiness} size={22} named />
         ) : (
           <Box component="span" sx={faintSx}>
             None yet
@@ -296,7 +294,15 @@ function BreakdownRow({
         {!figures ? (
           pending
         ) : isExposed(figures.exposure, figures.risk, figures.readiness.decisions) ? (
-          <ExposureMark exposure={figures.exposure} risk={figures.risk} decisions={figures.readiness.decisions} of={name} named inButton />
+          <ExposureMark
+            exposure={figures.exposure}
+            risk={figures.risk}
+            decisions={figures.readiness.decisions}
+            of={of}
+            readiness={figures.readiness}
+            named
+            inButton
+          />
         ) : (
           <Box component="span" sx={faintSx}>
             None
@@ -308,7 +314,7 @@ function BreakdownRow({
           pending
         ) : levels.length ? (
           <Box component="span" sx={{ display: "flex", alignItems: "center", gap: 1.25, "& > .stability-spread-mark": { flex: 1 } }}>
-            <StabilitySpread levels={levels} of={name} wide inButton />
+            <StabilitySpread levels={levels} of={of.name} wide inButton />
             <Box component="span" sx={[numSx, { fontSize: 12.5, fontVariantNumeric: "tabular-nums", color: "text.secondary" }]}>
               {levels.length}
             </Box>
@@ -330,8 +336,7 @@ function ProjectRow({ state, project }: { state: DocqetState; project: Project }
   return (
     <BreakdownRow
       href={sectionHref("overview", { project: project.id })}
-      name={project.name}
-      subject="project"
+      of={{ kind: "project", name: project.name, id: project.id }}
       figures={s ? { readiness: s.readiness, maturity: s.maturity, declared: s.declared, band: s.band, exposure: s.exposure, risk: s.readiness.gaps } : null}
     />
   );
@@ -346,8 +351,7 @@ function AreaRows({ state }: { state: DocqetState }) {
         <BreakdownRow
           key={a.id}
           href={docHref("area", a.id)}
-          name={a.name}
-          subject="area"
+          of={{ kind: "area", name: a.name, id: a.id }}
           from="in its features"
           figures={{ readiness: a.readiness, maturity: a.maturity, declared: a.declared, band: a.band, exposure: a.exposure, risk: a.readiness.gaps }}
         />
@@ -369,8 +373,7 @@ function PersonaRows({ state }: { state: DocqetState }) {
           key={p.id}
           href={docHref("persona", p.id)}
           mark={<PersonaAvatar persona={p} size={26} />}
-          name={p.name}
-          subject="persona"
+          of={{ kind: "persona", name: p.name, id: p.id }}
           from={`${p.name} uses`}
           figures={{ readiness: p.readiness, maturity: p.maturity, declared: p.declared, band: p.band, exposure: p.exposure, risk: p.readiness.gaps }}
         />

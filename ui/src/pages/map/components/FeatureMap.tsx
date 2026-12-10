@@ -39,6 +39,7 @@ import {
 } from "../../../state";
 import Tooltip from "@mui/material/Tooltip";
 import { AreaIcon } from "../../../components/names";
+import type { FigureOf } from "../../../components/popovers/FigureParts";
 
 /* A card's width, and the room between cards, as tidy lays them out. A persona's card is narrower. */
 const SLOT = 320;
@@ -64,9 +65,17 @@ function line(state: DocqetState, c: Capability) {
     hint: (
       <>
         <DuplicateHint messages={duplicates} />
-        <ReadinessMarks readiness={c.readiness} of={c.name} size={ROW_RING} />
+        <ReadinessMarks readiness={c.readiness} of={{ kind: "capability", name: c.name, id: c.id }} size={ROW_RING} />
         <span className="shows-risk">
-          <RiskScore risk={risk} exposure={exposure} decisions={c.readiness.decisions} of={c.name} inButton />
+          <RiskScore
+            risk={risk}
+            exposure={exposure}
+            decisions={c.readiness.decisions}
+            of={c.name}
+            exposureOf={{ kind: "capability", name: c.name, id: c.id }}
+            readiness={c.readiness}
+            inButton
+          />
         </span>
       </>
     ),
@@ -164,12 +173,20 @@ export function mapItems(state: DocqetState, onOpen: (at: MapPick) => void, show
               <FeatureCard
                 grip
                 name={feature.name}
+                id={feature.id}
+                readiness={feature.readiness}
                 maturity={feature.maturity}
                 rows={capabilities}
                 hint={
                   <>
-                    <ReadinessMarks readiness={feature.readiness} of={feature.name} size={24} />
-                    <AreaMarks risk={feature.readiness.gaps} decisions={feature.readiness.decisions} exposure={feature.exposure} of={feature.name} />
+                    <ReadinessMarks readiness={feature.readiness} of={{ kind: "feature", name: feature.name, id: feature.id }} size={24} />
+                    <AreaMarks
+                      risk={feature.readiness.gaps}
+                      decisions={feature.readiness.decisions}
+                      exposure={feature.exposure}
+                      of={{ kind: "feature", name: feature.name, id: feature.id }}
+                      readiness={feature.readiness}
+                    />
                   </>
                 }
                 capabilities={
@@ -395,17 +412,23 @@ function featureGroups(state: DocqetState, onOpen: (at: MapPick) => void, units:
                 </Box>
               </Box>
               <Box component="span" sx={{ display: "contents", "& > :is(.shows-risk, .shows-readiness)": areaEndSx }} data-no-pan>
-                <ReadinessMarks readiness={feature.readiness} of={feature.name} size={22} />
-                <AreaMarks risk={feature.readiness.gaps} decisions={feature.readiness.decisions} exposure={feature.exposure} of={feature.name} />
+                <ReadinessMarks readiness={feature.readiness} of={{ kind: "feature", name: feature.name, id: feature.id }} size={22} />
+                <AreaMarks
+                  risk={feature.readiness.gaps}
+                  decisions={feature.readiness.decisions}
+                  exposure={feature.exposure}
+                  of={{ kind: "feature", name: feature.name, id: feature.id }}
+                  readiness={feature.readiness}
+                />
               </Box>
               {feature.maturity !== null ? (
                 <Box component="span" className="shows-stability" sx={areaEndSx} data-no-pan>
                   <MaturityRing
                     progress={feature.maturity}
                     declared={feature.declared}
-                    subject="feature"
+                    of={{ kind: "feature", name: feature.name, id: feature.id }}
                     count={capabilities.filter((c) => c.stability !== null).length}
-                    label={feature.name}
+                    readiness={feature.readiness}
                     size={22}
                     spread={capabilities.map((c) => c.stability)}
                   />
@@ -523,17 +546,24 @@ function productGroups(state: DocqetState, onOpen: (at: MapPick) => void, region
             </Box>
           </Tooltip>
           <Box component="span" sx={{ display: "contents", "& > :is(.shows-risk, .shows-readiness)": areaEndSx }} data-no-pan>
-            <ReadinessMarks readiness={area.readiness} of={area.name} size={24} />
-            <AreaMarks risk={area.readiness.gaps} decisions={area.readiness.decisions} exposure={area.exposure} of={area.name} />
+            <ReadinessMarks readiness={area.readiness} of={{ kind: "area", name: area.name, id: area.id }} size={24} />
+            <AreaMarks
+              risk={area.readiness.gaps}
+              decisions={area.readiness.decisions}
+              exposure={area.exposure}
+              of={{ kind: "area", name: area.name, id: area.id }}
+              readiness={area.readiness}
+            />
           </Box>
           {area.maturity !== null ? (
             <Box component="span" className="shows-stability" sx={areaEndSx} data-no-pan>
               <MaturityRing
                 progress={area.maturity}
                 declared={area.declared}
-                subject="area"
+                of={{ kind: "area", name: area.name, id: area.id }}
                 count={area.readiness.started}
-                label={`${area.name} maturity`}
+                from="in its features"
+                readiness={area.readiness}
                 size={24}
                 spread={area.readiness.levels}
               />
@@ -563,16 +593,18 @@ function AreaMarks({
   decisions,
   exposure,
   of,
+  readiness,
 }: {
   risk: RiskAcross<Gap> | undefined;
   decisions: DecisionSpread | undefined;
   exposure: Exposure | undefined;
-  of: string;
+  of: FigureOf;
+  readiness: Readiness;
 }) {
   if (!risk || !decisions || !exposure || !isExposed(exposure, risk, decisions)) return null;
   return (
     <span className="shows-risk">
-      <RiskScore risk={risk} exposure={exposure} decisions={decisions} of={of} inButton />
+      <RiskScore risk={risk} exposure={exposure} decisions={decisions} of={of.name} exposureOf={of} readiness={readiness} inButton />
     </span>
   );
 }
@@ -581,11 +613,11 @@ function AreaMarks({
  * Readiness on the map, only in its view: its pie and percentage, in its
  * own colors. Nothing when nothing is started, since drafts don't count.
  */
-function ReadinessMarks({ readiness, of, size }: { readiness: Readiness; of: string; size: number }) {
+function ReadinessMarks({ readiness, of, size }: { readiness: Readiness; of: FigureOf; size: number }) {
   if (readiness.percent === null) return null;
   return (
     <Box component="span" className="shows-readiness" sx={{ display: "inline-flex", alignItems: "center" }}>
-      <ReadinessMark readiness={readiness} of={`Readiness of ${of}`} size={size} bare inButton />
+      <ReadinessMark readiness={readiness} of={of} size={size} bare inButton />
     </Box>
   );
 }

@@ -105,7 +105,12 @@ export function CapabilityPage({ capability, route, ...go }: DocPageProps & { ca
         trail={<Trail state={state} route={route} />}
         stats={
           <>
-            <ReadinessFigure readiness={readiness} of={`Readiness of ${capability.name}`} href={tabHref(STEPS_TAB)} levels={false} />
+            <ReadinessFigure
+              readiness={readiness}
+              of={{ kind: "capability", name: capability.name, id: capability.id }}
+              href={tabHref(STEPS_TAB)}
+              levels={false}
+            />
             <Stat
               label="Stability"
               term="stability"

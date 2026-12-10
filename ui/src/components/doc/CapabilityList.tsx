@@ -47,7 +47,15 @@ export function capabilityColumns(state: DocqetState, { extra = [] }: { extra?: 
       head: "Exposure",
       term: "exposure",
       width: 90,
-      cell: (c) => <ExposureMark exposure={c.exposure} risk={c.risk} decisions={c.readiness.decisions} of={c.name} />,
+      cell: (c) => (
+        <ExposureMark
+          exposure={c.exposure}
+          risk={c.risk}
+          decisions={c.readiness.decisions}
+          of={{ kind: "capability", name: c.name, id: c.id }}
+          readiness={c.readiness}
+        />
+      ),
     },
     {
       id: "steps",
@@ -149,7 +157,10 @@ function featureGroup({ feature, note, whole }: FeatureBand, rows: Capability[])
         ) : null}
       </Box>
     ),
-    figure: whole && feature.readiness.percent !== null ? <ReadinessMark readiness={feature.readiness} of={`Readiness of ${feature.name}`} /> : undefined,
+    figure:
+      whole && feature.readiness.percent !== null ? (
+        <ReadinessMark readiness={feature.readiness} of={{ kind: "feature", name: feature.name, id: feature.id }} from="in it" />
+      ) : undefined,
     rows: rows.filter((c) => c.feature === feature.id).sort(byReadiness((c: Capability) => c.readiness)),
     empty: "None of its capabilities are showing.",
     here: `feature:${feature.id}`,

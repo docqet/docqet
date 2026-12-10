@@ -14,7 +14,7 @@ import { MATURITY_BANDS, MATURITY_LEVELS } from "../../components/maturity/matur
 import { STABILITY, STABILITY_LEVEL_IDS, levelColor, type StabilityLevelId } from "../../components/stability/stability";
 import { StabilityMark } from "../../components/stability/StabilityMark";
 import { TERMS, type TermId } from "../../components/term/terms";
-import { sectionHref, type Route } from "../../routes";
+import { glossaryHref, sectionHref, type Route } from "../../routes";
 import { PageHeader, Section, Tabs, View, currentTab, type TabDef } from "../../components/shell/layout";
 import { READINESS_BANDS, RISK_BANDS } from "../../state";
 
@@ -75,7 +75,7 @@ const READINESS_TAB = "readiness";
 const levelsTab = (hash: string) =>
   ["#exposure", "#exposure-bands", "#risk", "#verdicts"].includes(hash) ? EXPOSURE_TAB : hash === "#readiness" ? READINESS_TAB : MATURITY_TAB;
 
-const tabHref = (tab: string, hash: string) => `${sectionHref("glossary", { tab })}#${hash}`;
+const tabHref = glossaryHref;
 
 /* Terms with more elsewhere, and where. */
 const MORE_LINKS: Partial<Record<TermId, { href: string; text: string }>> = {
@@ -356,7 +356,7 @@ function ExposureAndRisk() {
 /* The three parts of what's missing from 100% readiness, each averaged across the started capabilities it counts. */
 const READINESS_PARTS: { part: string; is: string; back: string }[] = [
   {
-    part: "Levels to go",
+    part: "Short of GA",
     is: `100 less what each capability's level declares: ${STABILITY_LEVEL_IDS.map((id) => `${STABILITY[id].name} ${100 - MATURITY_LEVELS[id].score}`).join(", ")}`,
     back: "Promoting",
   },

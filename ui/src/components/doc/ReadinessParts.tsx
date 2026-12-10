@@ -1,5 +1,6 @@
 // docqet:implements capability:view-readiness
 import { ReadinessMark } from "../Readiness";
+import type { FigureOf } from "../popovers/FigureParts";
 import { startedOf, type DocqetState } from "../../state";
 import { useStatusFor } from "../../model";
 import Skeleton from "@mui/material/Skeleton";
@@ -20,7 +21,7 @@ export function ReadinessFor({
   state: DocqetState;
   forRef: string;
   initiative?: string;
-  of: string;
+  of: FigureOf;
   started?: boolean;
 }) {
   const read = useStatusFor(state, forRef, initiative);

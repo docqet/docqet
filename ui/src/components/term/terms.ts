@@ -227,7 +227,7 @@ export const TERMS: Record<TermId, TermEntry> = {
     name: "Readiness",
     means:
       "Whether people can rely on it today: how far along it is, less what the known problems could cost them. It's our recommendation, from what's written down beside the software, and you're the judge.",
-    more: "It's 100% less what's missing, in three parts, each in points: levels still to go, which promoting gives back; outcomes the gaps and open decisions leave unmet, which closing and answering give back; and what the rated ones put at stake of what each capability earns. An acceptable exposure takes up to about 11% of what's earned, a tolerable one up to about 44%, and an unacceptable one more. It always comes with its steps: what would raise it. A persona at 70% is Viable: most of what they need can be relied on day to day.",
+    more: "It's 100% less what's missing, in three parts, each a percentage off: how far its capabilities are short of GA, which promoting gives back; outcomes the gaps and open decisions leave unmet, which closing and answering give back; and what the rated ones put at stake of what each capability earns. An acceptable exposure takes up to about 11% of what's earned, a tolerable one up to about 44%, and an unacceptable one more. It always comes with its steps: what would raise it. A persona at 70% is Viable: most of what they need can be relied on day to day.",
   },
   step: {
     name: "Step",

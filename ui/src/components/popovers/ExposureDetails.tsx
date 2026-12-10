@@ -1,87 +1,168 @@
 import Box from "@mui/material/Box";
-import { KindIcon } from "../indexParts";
-import { VERDICTS, atStakeOf, atStakePercent, exposureScore, type DecisionSpread, type Gap, type RiskAcross, type Exposure } from "../../state";
-import { DetailsCard, DetailsEyebrow, DetailsHead, DetailsWorkings } from "./DetailsPopover";
-import { RiskBars, VERDICT_COLORS, VerdictSpread } from "../risk/RiskScore";
+import {
+  RISK_BANDS,
+  atStakeOf,
+  atStakePercent,
+  exposureScore,
+  riskBandOf,
+  type DecisionSpread,
+  type Exposure,
+  type Gap,
+  type OpenOn,
+  type Readiness,
+  type RiskAcross,
+} from "../../state";
+import { DetailsCard, DetailsHead } from "./DetailsPopover";
+import { FigureHero, FigureMeaning, FigureTop, LiftHead, MadeOf, WorkingsLink, stepsHrefOf, type FigureOf } from "./FigureParts";
+import { RiskBars, VERDICT_COLORS, verdictTone } from "../risk/RiskScore";
+import { DecisionsRow, GapsRow } from "./MadeOfRows";
+import { InlineMarkdown } from "../markdown/Markdown";
+import { KindTag, StepLift, bestStepBy, stepCount } from "../steps/Steps";
 import { plural } from "../names";
 
 /*
- * The exposure of some capabilities, for its popover: its band and what that
- * puts at stake, the share, how the gaps and open decisions on them spread
- * across the verdicts, how it's worked out, and that it isn't their
- * stability. `of` names what it's of, as a phrase: "Scheduling", "what
- * Mira uses".
+ * Where the exposure falls on risk's scale: the three verdicts' bands, faint,
+ * with a mark at the score, and their names under them.
+ */
+function ExposureScale({ score }: { score: number }) {
+  const at = Math.min(Math.max(score, 0), 100);
+  return (
+    <Box sx={{ mt: 0.5 }}>
+      <Box aria-hidden sx={{ position: "relative", display: "flex", gap: "2px", height: 10, borderRadius: "3px", overflow: "hidden" }}>
+        {RISK_BANDS.map((b, i) => (
+          <Box
+            key={b.id}
+            sx={{ background: (t) => `color-mix(in srgb, ${verdictTone(b.id)(t)} 45%, transparent)` }}
+            style={{ flex: `${(RISK_BANDS[i + 1]?.from ?? 100) - b.from} 1 0` }}
+          />
+        ))}
+        <Box
+          sx={{ position: "absolute", top: 0, bottom: 0, width: 3, ml: "-1.5px", borderRadius: "1px", bgcolor: "text.primary" }}
+          style={{ left: `${at}%` }}
+        />
+      </Box>
+      <Box sx={{ mt: 0.25, display: "flex", fontSize: "0.84em", color: "text.disabled" }}>
+        {RISK_BANDS.map((b, i) => (
+          <Box
+            key={b.id}
+            component="span"
+            sx={{ textAlign: i === RISK_BANDS.length - 1 ? "right" : "left", color: riskBandOf(score).id === b.id ? VERDICT_COLORS[b.id] : undefined }}
+            style={{ flex: `${(RISK_BANDS[i + 1]?.from ?? 100) - b.from} 1 0` }}
+          >
+            {b.name}
+          </Box>
+        ))}
+      </Box>
+    </Box>
+  );
+}
+
+/*
+ * The riskiest gap or decision of all, closing how it adds up, since the
+ * riskiest sets the band: its risk's bars where a row's icon goes, and its
+ * score, in its verdict's color, where a count goes; then its kind's tag, as
+ * a step's row has, and its name.
+ */
+function Riskiest({ open }: { open: OpenOn }) {
+  const verdict = riskBandOf(open.score).id;
+  return (
+    <Box
+      sx={{
+        mt: 1,
+        px: 1.25,
+        py: 1,
+        display: "flex",
+        flexDirection: "column",
+        gap: 0.5,
+        borderRadius: "8px",
+        border: 1,
+        borderColor: "divider",
+        bgcolor: (t) => `color-mix(in srgb, ${t.vars.palette.text.primary} 4%, transparent)`,
+      }}
+    >
+      <Box sx={{ display: "flex", alignItems: "center", gap: 0.75 }}>
+        <RiskBars verdict={verdict} size="small" />
+        <span>Riskiest</span>
+        <Box component="span" sx={{ ml: "auto", fontWeight: 650, fontVariantNumeric: "tabular-nums", color: VERDICT_COLORS[verdict] }}>
+          {exposureScore(open.score)}
+        </Box>
+      </Box>
+      <Box sx={{ display: "flex", alignItems: "flex-start", gap: 0.75 }}>
+        <KindTag group={open.gap ? "gap" : "decision"} count={1} />
+        <Box sx={{ minWidth: 0, fontWeight: 600 }}>
+          <InlineMarkdown text={open.gap ? open.gap.name : open.decision!.name} />
+        </Box>
+      </Box>
+    </Box>
+  );
+}
+
+/*
+ * The exposure of some capabilities, for its popover, laid out as
+ * readiness's and maturity's are: what it's of, as a tag; its bars, score
+ * and band, and how much it puts at stake; what the band means and what
+ * exposure is; how it adds up, as where it falls on risk's scale, how the
+ * riskiest leads, and the riskiest of all; what it's made of, the gaps and
+ * the open decisions by verdict; the step that would lower it most; and
+ * where how it's worked out is explained.
  */
 export function ExposureDetails<T extends Gap>({
   risk,
   decisions,
   exposure,
   of,
+  readiness,
 }: {
   risk: RiskAcross<T>;
   decisions: DecisionSpread;
   exposure: Exposure;
-  of: string;
+  of: FigureOf;
+  /* Its readiness, where it's known, for the step that would lower exposure most. */
+  readiness?: Readiness;
 }) {
   const band = exposure.band!;
+  const score = exposure.score!;
   const n = exposure.capabilities;
-  const open = VERDICTS.reduce((count, v) => count + decisions.counts[v], decisions.unrated);
+  /* The riskiest of all, not the first capability's: that one adds most, weighed by its level, but its riskiest may not be the highest score. */
+  const riskiest = exposure.exposedTo.flatMap((e) => e.open).reduce<OpenOn | null>((top, o) => (!top || o.score > top.score ? o : top), null);
+  const step = readiness ? bestStepBy(readiness, (s) => score - s.exposure) : null;
+  const drop = step ? score - step.exposure : 0;
+  const steps = stepsHrefOf(of);
+  const stake = atStakePercent(atStakeOf(score) * 100);
   return (
-    <DetailsCard card width={320}>
-      <DetailsEyebrow>Exposure of {of}</DetailsEyebrow>
-      <Box sx={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 1, mt: 1, mb: 1, fontSize: "1.05em", fontWeight: 700 }}>
-        <Box component="span" sx={{ color: VERDICT_COLORS[band.id] }}>
-          {band.name}
-        </Box>
-        <Box component="span" sx={{ fontWeight: 500, color: "text.secondary", fontVariantNumeric: "tabular-nums" }}>
-          {exposureScore(exposure.score!)} of 100
-        </Box>
+    <DetailsCard card width={300}>
+      <FigureTop concept="Exposure" of={of} />
+      <FigureHero
+        glyph={
+          <Box sx={{ width: 44, display: "flex", justifyContent: "center" }}>
+            <RiskBars verdict={band.id} size="wide" />
+          </Box>
+        }
+        figure={String(exposureScore(score))}
+        band={band.name}
+        tone={VERDICT_COLORS[band.id]}
+        note={of.kind === "capability" ? `${stake} at stake` : `${stake} at stake, across ${plural(n, "capability", "capabilities")}`}
+      />
+      <FigureMeaning says={band.says} means="Exposure is what the known problems here could cost the people relying on it. It isn't stability." />
+      <DetailsHead>How it adds up</DetailsHead>
+      <ExposureScale score={score} />
+      <Box sx={{ mt: 1, color: "text.secondary" }}>
+        {n === 1
+          ? "Its riskiest gap or decision sets its band, and the rest add within it."
+          : "Each capability's riskiest gap or decision sets its band, and the rest add within it. Then they're averaged, each weighed by its level."}
       </Box>
-      <RiskBars verdict={band.id} size="wide" />
-      <Box sx={{ mt: 1.25 }}>{band.says}</Box>
-      {exposure.unacceptable ? (
-        <Box sx={{ mt: 1 }}>
-          {risk.counts.unacceptable + decisions.counts.unacceptable === 1 ? "One gap or decision here is" : "Some gaps or decisions here are"} unacceptable on
-          their own, though averaged across its capabilities they&rsquo;re a smaller share.
-        </Box>
-      ) : null}
-      {risk.items.length ? (
+      {riskiest ? <Riskiest open={riskiest} /> : null}
+      <MadeOf>
+        <GapsRow gaps={risk} />
+        <DecisionsRow decisions={decisions} />
+      </MadeOf>
+      {step && readiness ? (
         <>
-          <DetailsHead icon={<KindIcon kind="gap" size={13} />}>{plural(risk.items.length, "gap", "gaps")} by risk</DetailsHead>
-          <VerdictSpread risk={risk} />
+          <LiftHead count={stepCount(readiness)} href={steps} />
+          <StepLift step={step} figure={`−${Math.max(Math.round(drop), 1)}`} caption="exposure" opens={steps} />
         </>
       ) : null}
-      {open ? (
-        <>
-          <DetailsHead icon={<KindIcon kind="decision" size={13} />}>{plural(open, "open decision", "open decisions")} by risk</DetailsHead>
-          <VerdictSpread risk={decisions} unrated={decisions.unrated} />
-        </>
-      ) : null}
-      <Box sx={{ mt: 1.25, display: "grid", gap: 0.75, color: "text.secondary", fontSize: "0.92em" }}>
-        <div>
-          Exposure is how much the known problems here could cost the people relying on it. It&rsquo;s risk for the whole thing, with the same 0&ndash;100 score
-          and the same verdicts as a gap&rsquo;s risk.
-        </div>
-        <div>
-          It isn&rsquo;t stability. Stability says how much people can depend on each capability, as its team declares it. Exposure says what the gaps and open
-          questions could cost them.
-        </div>
-      </Box>
-      <DetailsWorkings>
-        <div>
-          Each gap or rated decision puts its risk squared at stake, so the worst weigh most. A capability&rsquo;s share is led by its riskiest: its verdict is
-          the capability&rsquo;s band, and every one, the riskiest included, takes its share of what&rsquo;s left of that band. More open adds to it but never
-          pushes it into a worse verdict. Decisions that aren&rsquo;t rated don&rsquo;t count.
-        </div>
-        <div>
-          {n === 1
-            ? "With one capability, that's its share."
-            : `Its ${n} capabilities' shares are then averaged, each weighed by what its level declares, Prototype 15 to GA 100, so risk counts for more on more stable work. Drafts don't count.`}
-        </div>
-        <div>
-          It puts {atStakePercent(atStakeOf(exposure.score!) * 100)} at stake, and its score is that share back on risk&rsquo;s scale: 100 × its square root.
-        </div>
-      </DetailsWorkings>
+      <WorkingsLink concept="exposure" />
     </DetailsCard>
   );
 }

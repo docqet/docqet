@@ -84,10 +84,12 @@ export type ReadinessResource = {
   /* What the capabilities earn of their levels, and what their levels alone would give, unrounded. */
   maturity: number | null;
   declared: number | null;
-  /* What's missing from 100, in points, unrounded, null with nothing started: levels to go, outcomes unmet and what's at stake of what they earn. */
+  /* What's missing from 100, in points, unrounded, null with nothing started: short of GA, outcomes unmet and what's at stake of what they earn. */
   levelsToGo: number | null;
   outcomesUnmet: number | null;
   atStake: number | null;
+  /* How many of the outcomes their levels expect are left unmet, by the level that first expects each. */
+  unmet: { prototype: number; alpha: number; beta: number; ga: number };
   /* What drags it down most, null with nothing missing. */
   drag: DragResource | null;
   exposure: ExposureResource;
@@ -102,7 +104,7 @@ export type ReadinessResource = {
 /*
  * What drags a readiness down most: the largest of its three parts, its size
  * in points, and within it what would give back most on its own, by ID, the
- * others null: a capability for levels to go, otherwise a gap or decision.
+ * others null: a capability for short of GA, otherwise a gap or decision.
  */
 export type DragResource = {
   part: "levels-to-go" | "outcomes-unmet" | "at-stake";

@@ -1061,7 +1061,7 @@ export const gapsOn = (state: DocqetState, capability: Capability) => [
  * The readiness of some capabilities, as of a feature, area, persona or
  * project: a recommendation, 0 to 100, for people to judge by. It's 100 less
  * what's missing, in three parts, each in points and averaged across the
- * started capabilities: levels still to go, outcomes left unmet and what's at
+ * started capabilities: short of GA, outcomes left unmet and what's at
  * stake. Each capability's is what it earns × (1 − its share at stake), and
  * this is their average. With it, what drags it most, how many are started,
  * the drafts, not started, which never count, and its steps, what would raise
@@ -1076,7 +1076,7 @@ export type Readiness = {
   declared: number | null;
   /*
    * What's missing from 100, in points, unrounded, adding up to 100 less the
-   * readiness: levels still to go, the average of 100 less what each level
+   * readiness: short of GA, the average of 100 less what each level
    * declares; outcomes unmet, the average of what each declares less what it
    * earns; and at stake, the average of what each earns × its share at stake.
    * Null with nothing started.
@@ -1084,6 +1084,8 @@ export type Readiness = {
   levelsToGo: number | null;
   outcomesUnmet: number | null;
   atStake: number | null;
+  /* How many of the outcomes their levels expect the gaps and open decisions leave unmet, each capability's counted, by the level that first expects each outcome. */
+  unmet: Record<Level, number>;
   /* What drags it down most, or null with nothing missing. */
   drag: Drag | null;
   exposure: Exposure;
@@ -1102,9 +1104,9 @@ export type Readiness = {
 
 /*
  * What drags a readiness down most: the largest of its three parts, `points`
- * its size, and within it the capability (for levels to go), gap or decision
+ * its size, and within it the capability (for short of GA), gap or decision
  * (for outcomes unmet or at stake) that would give back most on its own, with
- * how much readiness, `givesBack`. For levels to go, that's the capability
+ * how much readiness, `givesBack`. For short of GA, that's the capability
  * reaching GA with what's open on it still open. Any of the three may be null
  * when nothing in the part would give anything back.
  */

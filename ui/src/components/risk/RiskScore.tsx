@@ -11,13 +11,15 @@ import {
   type Risk,
   type RiskAcross,
   type Exposure,
+  type Readiness,
   type Verdict,
 } from "../../state";
 import { DetailsPopover } from "../popovers/DetailsPopover";
 import { RiskDetails } from "../popovers/RiskDetails";
 import { ExposureDetails } from "../popovers/ExposureDetails";
+import type { FigureOf } from "../popovers/FigureParts";
 import { GapRiskDetails } from "../popovers/GapRiskDetails";
-import { SpreadCount, hatch, spreadBarSx, spreadCountsSx, spreadMarkSx, spreadSx } from "../stability/StabilitySpread";
+import { SpreadCount, hollowSx, spreadBarSx, spreadCountsSx, spreadMarkSx, spreadSx } from "../stability/StabilitySpread";
 
 /* No open decisions, for an exposure given none. */
 const NO_DECISIONS: DecisionSpread = { counts: { unacceptable: 0, tolerable: 0, acceptable: 0 }, unrated: 0 };
@@ -64,58 +66,36 @@ const RISING: Verdict[] = [...VERDICTS].reverse();
 const SMALL_HEIGHTS = [5, 8, 12];
 const WIDE_HEIGHTS = ["33%", "66%", "100%"];
 
-/* The bars, lit up to the verdict: small beside the score, or wide across a popover, with each verdict named under it. */
+/* The bars, lit up to the verdict: small beside the score, or wide, filling the box they're in, as a popover's figure. */
 export function RiskBars({ verdict, size }: { verdict: Verdict | null; size: "small" | "wide" }) {
   const step = verdict ? RISING.indexOf(verdict) + 1 : 0;
   const wide = size === "wide";
   return (
-    <>
-      <Box
-        component="span"
-        aria-hidden
-        sx={{
-          display: wide ? "flex" : "inline-flex",
-          alignItems: "flex-end",
-          gap: wide ? 0.5 : "2px",
-          width: wide ? "100%" : undefined,
-          height: wide ? 30 : 12,
-        }}
-      >
-        {RISING.map((v, n) => (
-          <Box
-            key={v}
-            component="span"
-            sx={{
-              flex: wide ? 1 : undefined,
-              width: wide ? undefined : 4,
-              height: wide ? WIDE_HEIGHTS[n] : SMALL_HEIGHTS[n],
-              borderRadius: wide ? "3px" : "1.5px",
-              bgcolor: n < step && verdict ? VERDICT_COLORS[verdict] : (t) => `color-mix(in srgb, ${t.vars.palette.text.primary} 16%, transparent)`,
-            }}
-          />
-        ))}
-      </Box>
-      {wide ? (
+    <Box
+      component="span"
+      aria-hidden
+      sx={{
+        display: wide ? "flex" : "inline-flex",
+        alignItems: "flex-end",
+        gap: wide ? 0.5 : "2px",
+        width: wide ? "100%" : undefined,
+        height: wide ? 30 : 12,
+      }}
+    >
+      {RISING.map((v, n) => (
         <Box
+          key={v}
           component="span"
-          aria-hidden
           sx={{
-            display: "grid",
-            gridTemplateColumns: "repeat(3, 1fr)",
-            mt: 0.5,
-            fontSize: "0.86em",
-            color: "text.disabled",
-            "& > span": { textAlign: "center" },
+            flex: wide ? 1 : undefined,
+            width: wide ? undefined : 4,
+            height: wide ? WIDE_HEIGHTS[n] : SMALL_HEIGHTS[n],
+            borderRadius: wide ? "3px" : "1.5px",
+            bgcolor: n < step && verdict ? VERDICT_COLORS[verdict] : (t) => `color-mix(in srgb, ${t.vars.palette.text.primary} 16%, transparent)`,
           }}
-        >
-          {RISING.map((v) => (
-            <Box key={v} component="span" sx={v === verdict ? { fontWeight: 650, color: VERDICT_COLORS[v] } : undefined}>
-              {VERDICT_NAMES[v].name}
-            </Box>
-          ))}
-        </Box>
-      ) : null}
-    </>
+        />
+      ))}
+    </Box>
   );
 }
 
@@ -169,6 +149,8 @@ export function RiskScore<T extends Gap>({
   wide = false,
   exposure,
   decisions = NO_DECISIONS,
+  exposureOf,
+  readiness,
 }: {
   risk: RiskAcross<T>;
   /* What they're in, for the popover: "Risk in Scheduling". */
@@ -181,11 +163,18 @@ export function RiskScore<T extends Gap>({
   exposure?: Exposure;
   /* How the open decisions on them spread, for the exposure's popover. */
   decisions?: DecisionSpread;
+  /* What the exposure is of, the tag its popover opens with, needed to show it. */
+  exposureOf?: FigureOf;
+  /* Their readiness, where it's known, for the step that would lower exposure most. */
+  readiness?: Readiness;
 }) {
-  if (exposure && isExposed(exposure, risk, decisions)) {
+  if (exposure && exposureOf && isExposed(exposure, risk, decisions)) {
     const band = exposure.band!.id;
     return (
-      <DetailsPopover hoverOnly={inButton} title={<ExposureDetails risk={risk} decisions={decisions} exposure={exposure} of={of} />}>
+      <DetailsPopover
+        hoverOnly={inButton}
+        title={<ExposureDetails risk={risk} decisions={decisions} exposure={exposure} of={exposureOf} readiness={readiness} />}
+      >
         <Box
           component="span"
           role="img"
@@ -252,21 +241,24 @@ export function ExposureMark({
   exposure,
   risk,
   decisions,
+  readiness,
 }: {
-  of: string;
+  of: FigureOf;
   inButton?: boolean;
   named?: boolean;
   /* Some capabilities' exposure, the risk across their gaps, and how their open decisions spread, as the server works them out. */
   exposure: Exposure;
   risk: RiskAcross<Gap>;
   decisions: DecisionSpread;
+  /* Their readiness, where it's known, for the step that would lower exposure most. */
+  readiness?: Readiness;
 }) {
   if (!isExposed(exposure, risk, decisions) || !exposure.band) return null;
-  if (!named) return <RiskScore risk={risk} exposure={exposure} decisions={decisions} of={of} inButton={inButton} />;
+  if (!named) return <RiskScore risk={risk} exposure={exposure} decisions={decisions} of={of.name} exposureOf={of} readiness={readiness} inButton={inButton} />;
   const band = exposure.band;
   /* The name is inside what opens the popover, so hovering it opens it too, as readiness's does. */
   return (
-    <DetailsPopover hoverOnly={inButton} title={<ExposureDetails risk={risk} decisions={decisions} exposure={exposure} of={of} />}>
+    <DetailsPopover hoverOnly={inButton} title={<ExposureDetails risk={risk} decisions={decisions} exposure={exposure} of={of} readiness={readiness} />}>
       {/* exposure-named: a hook for a header's stat, which lays it out as maturity's and readiness's. */}
       <Box
         component="span"
@@ -292,7 +284,7 @@ const spreadOf = (risk: Pick<RiskAcross<unknown>, "counts">) =>
 
 /*
  * A bar split by how many fall in each verdict, worst first, unlabeled:
- * small beside a name, or `wide` across a popover. `unrated` adds a hatched
+ * small beside a name, or `wide` across a popover. `unrated` adds an empty
  * part at the end for those with no risk, as open decisions that aren't
  * rated.
  */
@@ -306,7 +298,7 @@ export function RiskSpreadBar({ risk, unrated = 0, wide = false }: { risk: Pick<
       {spreadOf(risk).map((p) => (
         <Box key={p.key} component="span" sx={{ bgcolor: VERDICT_COLORS[p.key] }} style={{ flexGrow: p.n }} />
       ))}
-      {unrated ? <Box component="span" sx={{ background: hatch(45) }} style={{ flexGrow: unrated }} /> : null}
+      {unrated ? <Box component="span" sx={hollowSx} style={{ flexGrow: unrated }} /> : null}
     </Box>
   );
 }
@@ -314,7 +306,7 @@ export function RiskSpreadBar({ risk, unrated = 0, wide = false }: { risk: Pick<
 /*
  * How several spread across the verdicts: the bar, with the counts under it
  * in its order, each with its part's swatch and its number in that color.
- * `unrated` counts those with no risk last, hatched, as open decisions that
+ * `unrated` counts those with no risk last, empty, as open decisions that
  * aren't rated.
  */
 export function VerdictSpread({ risk, unrated = 0 }: { risk: Pick<RiskAcross<unknown>, "counts">; unrated?: number }) {

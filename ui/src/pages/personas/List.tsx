@@ -91,7 +91,7 @@ function columns(state: DocqetState): ListColumn<Persona>[] {
       id: "readiness",
       head: "Readiness",
       term: "readiness",
-      cell: (p) => <ReadinessMark readiness={p.readiness} of={`Readiness for ${p.name}`} from={`${p.name} uses`} />,
+      cell: (p) => <ReadinessMark readiness={p.readiness} of={{ kind: "persona", name: p.name, id: p.id }} from={`${p.name} uses`} />,
     },
     { id: "step", head: "Next step", term: "step", cell: (p) => <StepsCell readiness={p.readiness} href={docHref("persona", p.id, STEPS_TAB)} words /> },
     { id: "capabilities", head: "Capabilities", term: "capability", align: "right", wide: true, cell: (p) => <Num n={capabilitiesOf(p).length} /> },

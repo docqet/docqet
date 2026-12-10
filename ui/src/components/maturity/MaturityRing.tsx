@@ -1,8 +1,9 @@
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
-import type { CapabilityLevel } from "../../state";
+import type { CapabilityLevel, Readiness } from "../../state";
 import { DetailsPopover } from "../popovers/DetailsPopover";
-import { MaturityDetails, SUBJECT_NAMES, type MaturitySubject } from "../popovers/MaturityDetails";
+import { MaturityDetails, maturityLabel } from "../popovers/MaturityDetails";
+import type { FigureOf } from "../popovers/FigureParts";
 import { MATURITY_BANDS, clampMaturity, maturityBand } from "./maturity";
 import { RingGlyph } from "./RingGlyph";
 import { levelColor } from "../stability/stability";
@@ -12,12 +13,14 @@ export type MaturityRingProps = {
   progress: number;
   /** What its levels alone would give, for the popover, where it's known. */
   declared?: number | null;
-  /** What it's the maturity of: a Feature, an area, a project, or what a persona uses, and so on. */
-  subject: MaturitySubject;
+  /** What it's the maturity of: a feature, an area, a project, a persona, and so on, the tag its popover opens with. */
+  of: FigureOf;
   /** How many started Capabilities it's worked out from. */
   count?: number;
-  /** What it's the maturity of, for screen readers, e.g. a Feature's name in a list. */
-  label?: string;
+  /** Which capabilities it counts, by how they relate to what it's of: "Theo uses". */
+  from?: string;
+  /** Its readiness, where it's known, for the popover's step that would lift maturity most. */
+  readiness?: Readiness;
   /**
    * Diameter in px. 52 by default; 40 and up shows the percentage inside,
    * smaller (24 in a list row) shows it beside.
@@ -52,9 +55,10 @@ const countLabel = (count: number) => `${count} ${count === 1 ? "capability" : "
 export function MaturityRing({
   progress,
   declared,
-  subject,
+  of,
   count,
-  label,
+  from,
+  readiness,
   size = 52,
   labelled = false,
   spread,
@@ -64,15 +68,16 @@ export function MaturityRing({
 }: MaturityRingProps) {
   const value = clampMaturity(progress);
   const band = maturityBand(value);
-  const name = label ?? `${SUBJECT_NAMES[subject]} maturity`;
-  const across = count === undefined ? "" : `, across ${countLabel(count)}`;
 
   return (
-    <DetailsPopover hoverOnly={!focusable} title={<MaturityDetails progress={value} declared={declared} subject={subject} count={count} spread={spread} />}>
+    <DetailsPopover
+      hoverOnly={!focusable}
+      title={<MaturityDetails progress={value} declared={declared} of={of} count={count} from={from} spread={spread} readiness={readiness} />}
+    >
       <Box
         component="span"
         role="img"
-        aria-label={`${name}: ${value}%${across}, ${MATURITY_BANDS[band]}`}
+        aria-label={`${maturityLabel(of, count)}: ${value}%, ${MATURITY_BANDS[band]}`}
         tabIndex={focusable ? 0 : undefined}
         className={className}
         sx={[
