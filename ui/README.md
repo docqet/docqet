@@ -435,9 +435,14 @@ the app reads once as it starts (`src/guide.ts`); the numbers, colors and
 order of the figures are the app's own. The guide, from the top bar, swaps
 the side nav for its own: back to the product, where choosing starts
 (`/guide`), then each of the guide's groups, which folds open to its words.
-Each word has its own page, `/guide/<id>`, with what it means, its values,
-how to choose, write and revisit it if it's a doc, and how it's worked out
-if it's a figure. A value is a heading on its word's page,
+Each word has its own page, `/guide/<id>`, laid out as a doc's page is:
+where it sits as the trail, its mark, name and summary as the heading, and
+beside its tabs a rail of the words around it (what it's part of, its parts,
+the doc types a group includes, and what to see also). Its first tab,
+Meaning, says what more it means, with an example, its values, and how it's
+worked out if it's a figure. A doc type adds Choosing, Writing and
+Revisiting tabs (`&tab=choosing`), each in sections, with each field and
+each flowchart on a card of its own. A value is a heading on its word's page,
 `/guide/<id>#<id>-<value>`. The old `/glossary` and `/guide?tab=` addresses
 go to the word's page.
 

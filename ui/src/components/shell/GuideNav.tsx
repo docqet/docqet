@@ -101,7 +101,7 @@ function Category({
 }) {
   const list = `guide-category-${id}`;
   return (
-    <Box component="section" aria-label={name} sx={{ mt: 1.25 }}>
+    <Box component="section" aria-label={name} sx={{ mt: 0.5 }}>
       <ButtonBase onClick={onToggle} aria-expanded={open} aria-controls={list} sx={[rowSx, headingSx]}>
         <Box component="span" sx={{ flex: 1, minWidth: 0, textAlign: "left" }}>
           {name}
@@ -150,11 +150,14 @@ const rowSx: SystemStyleObject<Theme> = {
   "&:focus-visible": { outline: 2, outlineColor: "primary.main", outlineOffset: -2 },
 };
 
-/* A category's name: small capitals, as the side nav's headings are. */
+/*
+ * A category's name, which folds it: in sentence case and the text's own
+ * color, since the guide's names are long, and in small capitals they wrap
+ * into a block that's hard to read.
+ */
 const headingSx: SystemStyleObject<Theme> = {
-  fontSize: 11,
-  fontWeight: 700,
-  letterSpacing: "0.09em",
-  textTransform: "uppercase",
+  fontSize: 13.5,
+  fontWeight: 650,
+  lineHeight: 1.35,
   color: "text.primary",
 };

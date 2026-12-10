@@ -6,14 +6,15 @@ import type { SystemStyleObject } from "@mui/system";
 import type { ReactNode } from "react";
 import { GuideMarkdown } from "../../../components/guide/GuideMarkdown";
 import { plainName, type TermRef } from "../../../guide";
+import { guideCardSx, readingSx } from "./guideParts";
 import type { GuideExample, GuideResource, GuideStep, GuideTerm } from "../../../services/docqet/guide";
 
 /*
  * How the guide's choosing and revisiting read on the Guide page: a numbered
- * flowchart of yes-or-no questions, the first yes deciding, each with what
- * a yes means, and at the end, what every no means. Examples show what to
- * write, with what's often written instead and why. Worded as
- * `docqet guide` words it.
+ * flowchart of yes-or-no questions on a card, the first yes deciding, each
+ * with what a yes means and, under it, why; and at the end, set apart as
+ * where it lands, what every no means. Examples show what to write, with
+ * what's often written instead and why. Worded as `docqet guide` words it.
  * docqet:implements capability:decide-what-to-write
  */
 
@@ -70,22 +71,21 @@ function Answer({ g, to, field, link, doc }: { g: GuideResource; to: string; fie
   );
 }
 
-/* A small label before an answer: Yes, or Every no. */
+/* A small label before an answer: Yes, or, on the flowchart's last row, Every no. */
 function Label({ children, end = false }: { children: ReactNode; end?: boolean }) {
   return (
     <Box
       component="span"
       sx={{
         flex: "none",
-        display: "inline-block",
-        mr: 1,
         px: 0.75,
         fontSize: 11.5,
         fontWeight: 700,
         lineHeight: "20px",
+        whiteSpace: "nowrap",
         borderRadius: "4px",
-        color: end ? "text.secondary" : "success.main",
-        bgcolor: (t) => `color-mix(in srgb, ${end ? t.vars.palette.text.secondary : t.vars.palette.success.main} 13%, transparent)`,
+        color: end ? "primary.main" : "success.main",
+        bgcolor: (t) => `color-mix(in srgb, ${end ? t.vars.palette.primary.main : t.vars.palette.success.main} 14%, transparent)`,
       }}
     >
       {children}
@@ -98,18 +98,27 @@ const numberSx: SystemStyleObject<Theme> = {
   position: "absolute",
   left: 0,
   top: 0,
-  width: 24,
-  height: 24,
+  width: 26,
+  height: 26,
   display: "flex",
   alignItems: "center",
   justifyContent: "center",
   fontSize: 12,
   fontWeight: 700,
-  color: "text.secondary",
-  bgcolor: "background.paper",
+  fontVariantNumeric: "tabular-nums",
+  color: "primary.main",
+  bgcolor: "surface.accentSoft",
   border: 1,
-  borderColor: "divider",
+  borderColor: (t) => `color-mix(in srgb, ${t.vars.palette.primary.main} 25%, transparent)`,
   borderRadius: "50%",
+};
+
+/* A faint panel inside a card, for a flowchart that's part of something bigger, such as a field. */
+const insetSx: SystemStyleObject<Theme> = {
+  px: { xs: 1.5, sm: 2 },
+  py: 1.75,
+  borderRadius: "8px",
+  bgcolor: (t) => `color-mix(in srgb, ${t.vars.palette.text.primary} 3%, transparent)`,
 };
 
 /*
@@ -125,6 +134,7 @@ export function Flow({
   link,
   doc = true,
   end,
+  inset = false,
 }: {
   g: GuideResource;
   steps: GuideStep[];
@@ -133,27 +143,29 @@ export function Flow({
   /* Whether the steps decide about a whole doc, where writing nothing also means deleting what's there. */
   doc?: boolean;
   end?: ReactNode;
+  /* Drawn as a faint panel inside a card, rather than as a card of its own. */
+  inset?: boolean;
 }) {
   const asked = steps.filter((s) => !s.otherwise);
   const otherwise = steps.find((s) => s.otherwise);
   return (
-    <Box component="ol" sx={{ m: 0, p: 0, listStyle: "none" }}>
+    <Box component="ol" sx={[inset ? insetSx : guideCardSx, readingSx, { m: 0, listStyle: "none" }]}>
       {asked.map((s, i) => (
         <Box
           component="li"
           key={i}
           sx={{
             position: "relative",
-            pl: 4.5,
-            pb: 1.75,
+            pl: 5,
+            pb: 2.5,
             /* The flowchart's line, from this question down to the next. */
-            "&::before": { content: '""', position: "absolute", left: 11.5, top: 24, bottom: 0, borderLeft: 1, borderColor: "divider" },
+            "&::before": { content: '""', position: "absolute", left: 12.5, top: 30, bottom: 4, borderLeft: 1, borderColor: "divider" },
           }}
         >
           <Box component="span" aria-hidden sx={numberSx}>
             {i + 1}
           </Box>
-          <Box sx={{ fontWeight: 600, lineHeight: "24px" }}>
+          <Box sx={{ pt: "2px", fontSize: 15, fontWeight: 600, lineHeight: 1.5, color: "text.primary" }}>
             {s.ask ? (
               <GuideMarkdown text={s.ask} link={link} inline />
             ) : (
@@ -165,27 +177,44 @@ export function Flow({
               </>
             )}
           </Box>
-          <Box sx={{ mt: 0.5, display: "flex", alignItems: "baseline" }}>
+          <Box sx={{ mt: 0.75, display: "flex", alignItems: "baseline", gap: 1 }}>
             <Label>Yes</Label>
             <Box sx={{ minWidth: 0 }}>
               <YesText g={g} step={s} field={field} link={link} doc={doc} />
-              <Examples examples={s.examples} link={link} />
             </Box>
           </Box>
+          {s.why ? (
+            <Box sx={{ mt: 0.5, fontSize: 13.5, color: "text.secondary" }}>
+              <GuideMarkdown text={s.why} link={link} inline />
+            </Box>
+          ) : null}
+          <Examples examples={s.examples} link={link} />
         </Box>
       ))}
       {otherwise || end ? (
-        <Box component="li" sx={{ position: "relative", pl: 4.5, display: "flex", alignItems: "baseline" }}>
+        <Box
+          component="li"
+          sx={{
+            display: "flex",
+            alignItems: "baseline",
+            flexWrap: { xs: "wrap", sm: "nowrap" },
+            gap: 1,
+            px: 1.5,
+            py: 1.25,
+            bgcolor: "surface.accentSoft",
+            borderRadius: "8px",
+          }}
+        >
           <Label end>Every no</Label>
-          <Box sx={{ minWidth: 0 }}>
+          <Box sx={{ minWidth: 0, fontWeight: 550 }}>
             {otherwise ? (
               <>
                 <Answer g={g} to={otherwise.otherwise!} field={field} link={link} doc={doc} />.
                 {otherwise.why ? (
-                  <>
+                  <Box component="span" sx={{ fontWeight: 400, color: "text.secondary" }}>
                     {" "}
                     <GuideMarkdown text={otherwise.why} link={link} inline />
-                  </>
+                  </Box>
                 ) : null}
                 <Examples examples={otherwise.examples} link={link} />
               </>
@@ -199,7 +228,7 @@ export function Flow({
   );
 }
 
-/* What a yes means: what to do, then where it goes instead or what value it is, then why. */
+/* What a yes means: what to do, then where it goes instead or what value it is. Why is said under it. */
 function YesText({ g, step, field, link, doc }: { g: GuideResource; step: GuideStep; field: GuideTerm | null; link: LinkTo; doc: boolean }) {
   const parts: ReactNode[] = [];
   if (step.to?.length) parts.push(<LinkFields key="to" g={g} to={step.to} link={link} />);
@@ -214,8 +243,7 @@ function YesText({ g, step, field, link, doc }: { g: GuideResource; step: GuideS
           {p}
         </span>
       ))}
-      {parts.length ? ". " : null}
-      {step.why ? <GuideMarkdown text={step.why} link={link} inline sx={{ color: "text.secondary" }} /> : null}
+      {parts.length ? "." : null}
     </>
   );
 }
@@ -263,7 +291,7 @@ function LinkFields({ g, to, link }: { g: GuideResource; to: string[]; link: Lin
 export function Examples({ examples, link }: { examples?: GuideExample[]; link: LinkTo }) {
   if (!examples?.length) return null;
   return (
-    <Box component="ul" sx={{ m: 0, mt: 0.75, p: 0, listStyle: "none", display: "flex", flexDirection: "column", gap: 0.75 }}>
+    <Box component="ul" sx={{ m: 0, mt: 1, p: 0, listStyle: "none", display: "flex", flexDirection: "column", gap: 0.75 }}>
       {examples.map((e, i) =>
         e.wrong ? (
           <Box component="li" key={i} sx={exampleSx}>
@@ -274,7 +302,7 @@ export function Examples({ examples, link }: { examples?: GuideExample[]; link: 
               <GuideMarkdown text={e.right} link={link} inline />
             </ExampleLine>
             {e.why ? (
-              <Box sx={{ mt: 0.25, pl: 3, color: "text.secondary" }}>
+              <Box sx={{ mt: 0.5, pl: 3, color: "text.secondary" }}>
                 <GuideMarkdown text={e.why} link={link} inline />
               </Box>
             ) : null}
@@ -295,11 +323,15 @@ export function Examples({ examples, link }: { examples?: GuideExample[]; link: 
 }
 
 const exampleSx: SystemStyleObject<Theme> = {
-  px: 1.25,
-  py: 0.75,
-  fontSize: "0.95em",
-  borderRadius: "6px",
-  bgcolor: (t) => `color-mix(in srgb, ${t.vars.palette.text.primary} 4%, transparent)`,
+  px: 1.5,
+  py: 1,
+  fontSize: 13.5,
+  lineHeight: 1.55,
+  fontWeight: 400,
+  border: 1,
+  borderColor: "divider",
+  borderRadius: "8px",
+  bgcolor: "background.default",
 };
 
 /* One side of an example: wrong, marked with a red cross, or right, with a green tick, each named for a screen reader. */

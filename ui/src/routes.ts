@@ -162,7 +162,7 @@ export function routeOf(pathname: string, search: string): Route {
     return kind ? { kind: "section", section: SECTION_OF_DOC[kind], tab } : OVERVIEW;
   }
   /* A word's page in the guide. */
-  if (parts[0] === "guide" && parts.length === 2) return { kind: "section", section: "guide", tab: null, term: parts[1] };
+  if (parts[0] === "guide" && parts.length === 2) return { kind: "section", section: "guide", tab, term: parts[1] };
   const doc = KIND_OF_SEGMENT[parts[0]];
   if (doc && parts.length === 2) return { kind: "doc", doc, id: parts[1], tab };
   if (doc && parts.length === 3 && SCOPED_KINDS.includes(doc)) return { kind: "doc", doc, id: `${parts[1]}/${parts[2]}`, tab };

@@ -76,15 +76,8 @@ export default function GuidePage({ route }: { route: Route }) {
   const Figure = FIGURES[term];
   return (
     <View title={`${t.name} · Guide`}>
-      <TermPage g={g} term={t} link={termHref}>
-        {Figure ? (
-          <Box component="section" aria-label="How it's worked out" sx={{ mt: 3.5 }}>
-            <Box component="h2" sx={{ mb: 1.5, typography: "overline", fontSize: 12, lineHeight: 1.6, color: "text.disabled" }}>
-              How it&rsquo;s worked out
-            </Box>
-            <Figure />
-          </Box>
-        ) : null}
+      <TermPage g={g} term={t} link={termHref} tab={route.tab}>
+        {Figure ? <Figure /> : null}
       </TermPage>
     </View>
   );
@@ -113,12 +106,9 @@ function Loading({ failed, retry }: { failed: boolean; retry: () => void }) {
 function Start({ g }: { g: GuideResource }) {
   return (
     <>
-      <PageHeader
-        title="Guide"
-        lede="What Docqet's words mean, and how to decide what to write. Choosing starts here: ask each question in order, and the first yes decides."
-      />
-      <Section id="choosing" title="Choosing what to write">
-        <Box sx={{ maxWidth: 760, fontSize: 13.5, lineHeight: 1.55 }}>
+      <PageHeader title="Guide" lede="What Docqet's words mean, and how to decide what to write. Choosing starts here." />
+      <Section id="choosing" title="Choosing what to write" note="Ask each question in order. The first yes decides, and every no goes on to the next.">
+        <Box sx={{ maxWidth: 820 }}>
           <Flow g={g} steps={g.choosing} link={termHref} />
           <Box component="p" sx={[noteSx, { mt: 2.5 }]}>
             Each group of docs then has its own questions, which say which doc it is, and each doc type&rsquo;s page says how to write one and when to revisit
@@ -395,10 +385,10 @@ const cardSx: SystemStyleObject<Theme> = {
 };
 
 /* A paragraph saying more, at reading width. */
-const noteSx: SystemStyleObject<Theme> = { maxWidth: 760, mb: 2, fontSize: 13.5, lineHeight: 1.55, color: "text.secondary" };
+const noteSx: SystemStyleObject<Theme> = { maxWidth: "72ch", mb: 2, fontSize: 14.5, lineHeight: 1.6, color: "text.secondary" };
 
 /* A heading inside a section. */
-const subheadSx: SystemStyleObject<Theme> = { mt: 3, mb: 1, fontSize: 14 };
+const subheadSx: SystemStyleObject<Theme> = { mt: 3.5, mb: 1, fontSize: 15, fontWeight: 650 };
 
 /* A small reference table, no wider than it needs. */
 const narrowTableSx: SystemStyleObject<Theme> = { maxWidth: 420, mb: 1 };
