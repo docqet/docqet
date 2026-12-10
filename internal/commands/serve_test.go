@@ -23,7 +23,7 @@ func TestRouterWithSignInLeavesOnlyTheProbeOpen(t *testing.T) {
 		t.Fatal(err)
 	}
 	none := func(context.Context) ([]*state.State, error) { return nil, nil }
-	h, err := router(slog.New(slog.DiscardHandler), none, nil, "", nil, authn)
+	h, err := router(slog.New(slog.DiscardHandler), "dev", none, nil, "", nil, authn)
 	if err != nil {
 		t.Fatal(err)
 	}

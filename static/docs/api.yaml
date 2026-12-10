@@ -89,6 +89,8 @@ servers:
 tags:
   - name: Health
     description: Service availability checks.
+  - name: Version
+    description: Which docqet is running.
   - name: Projects
     description: >-
       Each project's states, one per commit on its main branch, as
@@ -109,6 +111,8 @@ tags:
 paths:
   /readyz:
     $ref: "./paths/health/readyz.yml"
+  /version:
+    $ref: "./paths/version/version.yml"
   /projects/{project}:
     $ref: "./paths/projects/project.yml"
   /projects/{project}/state:

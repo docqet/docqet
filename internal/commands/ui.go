@@ -84,7 +84,7 @@ func UICommand() *cli.Command {
 			if err != nil {
 				return err
 			}
-			handler, err := router(logger, states, nil, "", files, nil)
+			handler, err := router(logger, cmd.Root().Version, states, nil, "", files, nil)
 			if err != nil {
 				return err
 			}

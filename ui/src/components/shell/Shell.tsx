@@ -27,6 +27,7 @@ import { InitiativeIcon, ScopeButton, ScopeDrawer, ScopeNotice, type ScopePart }
 import { scopeRelation, type Scope, type ScopeChoices } from "../../scope";
 import { docHref, followLink, navigate, sectionHref, sectionOf, type Route, type Section } from "../../routes";
 import Search, { type Selection } from "./Search";
+import Version from "./Version";
 import FloatingPeek from "../peek/FloatingPeek";
 import { type DocqetState, type Product } from "../../state";
 import { GapIcon } from "../left/LeftMark";
@@ -45,6 +46,7 @@ import type { TermId } from "../term/terms";
  * a line of its own. Clicks on in-app links anywhere inside
  * move without reloading, and on a doc's page or the overview, a link to a
  * doc peeks at it over the page (see FloatingPeek). The side nav always moves.
+ * Which docqet is serving sits at the foot of the nav.
  */
 export default function Shell({
   state,
@@ -139,17 +141,32 @@ export default function Shell({
         <ColorSchemeToggle />
       </Box>
       {wide ? (
-        <Box sx={{ gridArea: "side", minHeight: 0, overflowY: "auto", bgcolor: "background.paper", borderRight: 1, borderColor: "divider" }}>{nav}</Box>
+        <Box
+          sx={{
+            gridArea: "side",
+            display: "flex",
+            flexDirection: "column",
+            minHeight: 0,
+            overflowY: "auto",
+            bgcolor: "background.paper",
+            borderRight: 1,
+            borderColor: "divider",
+          }}
+        >
+          {nav}
+          <Version />
+        </Box>
       ) : (
         <Drawer
           open={drawer}
           onClose={() => setDrawer(false)}
-          slotProps={{ paper: { sx: { width: 260, bgcolor: "background.paper", backgroundImage: "none" } } }}
+          slotProps={{ paper: { sx: { width: 260, display: "flex", flexDirection: "column", bgcolor: "background.paper", backgroundImage: "none" } } }}
         >
           <Box sx={{ display: "flex", alignItems: "center", gap: 1.5, minHeight: 56, px: 2, borderBottom: 1, borderColor: "divider" }}>
             <Logo />
           </Box>
           {nav}
+          <Version />
         </Drawer>
       )}
       <Box sx={{ gridArea: "scope", minWidth: 0 }}>

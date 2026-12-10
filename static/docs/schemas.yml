@@ -52,6 +52,18 @@ components:
           description: Why the check is down. The cause itself is logged, not returned.
           example: unhealthy
 
+    Version:
+      type: object
+      required:
+        - version
+      properties:
+        version:
+          type: string
+          description: >-
+            The image's tag, the commit an untagged image was built from, or
+            `dev` when nothing stamped it.
+          example: v1.2.0
+
     ApplyCommitRequest:
       type: object
       additionalProperties: false

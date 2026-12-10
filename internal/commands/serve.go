@@ -88,7 +88,7 @@ func ServeCommand() *cli.Command {
 				return err
 			}
 
-			handler, err := router(logger, nil, db, c.Provider, nil, authn)
+			handler, err := router(logger, cmd.Root().Version, nil, db, c.Provider, nil, authn)
 			if err != nil {
 				return err
 			}
@@ -104,8 +104,9 @@ func ServeCommand() *cli.Command {
 // latest. Without it, they're the states source returns. With files, for `docqet ui` alone, the API also
 // hands the UI the files places are in, from the working tree. With authn,
 // every request but the readiness probe and sign-in needs a token it accepts.
-// Without it, the server is open.
-func router(logger *slog.Logger, source services.StateSource, db *sql.DB, provider string, files *httphandlers.SourceHandler, authn *auth.Authenticator) (http.Handler, error) {
+// Without it, the server is open. version is the docqet running, which the
+// API reports for the UI to show.
+func router(logger *slog.Logger, version string, source services.StateSource, db *sql.DB, provider string, files *httphandlers.SourceHandler, authn *auth.Authenticator) (http.Handler, error) {
 	uiHandler, err := httphandlers.NewUIHandler()
 	if err != nil {
 		return nil, err
@@ -137,6 +138,7 @@ func router(logger *slog.Logger, source services.StateSource, db *sql.DB, provid
 		// Health stays public so infrastructure probes, such as Compose's
 		// healthcheck, reach it without a token.
 		health.RegisterRoutes(api)
+		httphandlers.NewVersionHandler(version).RegisterRoutes(api)
 		if projects != nil {
 			projects.RegisterRoutes(api)
 		}

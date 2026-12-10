@@ -34,6 +34,7 @@ All but results are built.
 The UI, and any other tool or agent, reads REST resources: never a state file.
 
 ```text
+GET /api/v1/version
 GET /api/v1/products
 GET /api/v1/products/{product}
 GET /api/v1/products/{product}/status?initiative=mvp&for=persona:front-desk-clerk

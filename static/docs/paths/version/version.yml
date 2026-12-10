@@ -1,0 +1,18 @@
+get:
+  operationId: getVersion
+  x-stability: prototype
+  summary: Say which docqet is running
+  description: >-
+    The version the running docqet was built as: the image's tag, or the
+    commit an untagged image was built from, or `dev` when nothing stamped
+    it, as when run from source. The UI shows it at the bottom of its side
+    nav.
+  tags:
+    - Version
+  responses:
+    "200":
+      description: The version.
+      content:
+        application/json:
+          schema:
+            $ref: "../../schemas.yml#/components/schemas/Version"
