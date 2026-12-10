@@ -23,6 +23,10 @@ written, and its body. A field with values, such as a gap's impact, is
 chosen the same way, by questions whose first yes is its value. Revisiting
 asks whether a doc still stands, and then whether each of its fields does.
 
+An annotation is decided the same way, though it isn't a doc: whether a
+place gets one, and which, each yes adding one, where it goes, and whether
+one still holds once the code it's on changes.
+
 Writing a doc also says which docs should name it once it's written, since a
 link is written in the more concrete doc: a new rule goes in the `follows` of
 each capability that keeps it.

@@ -121,6 +121,13 @@ only the terms.`,
 			if field != "" {
 				return p.oneField(r, field, show, asJSON)
 			}
+			if !guide.IsDocType(id) {
+				for _, part := range []string{partFields, partBody, partNamedBy} {
+					if show[part] {
+						return fmt.Errorf("%s isn't a doc type, so it has no --%s", id, part)
+					}
+				}
+			}
 			if len(show) == 0 {
 				for _, part := range guideParts {
 					show[part.name] = true
@@ -370,6 +377,9 @@ func (p *guidePrinter) doc(id string, t guide.Term, r *guide.Resolved, show map[
 // oneField shows one field of a doc, or only the parts of it asked for.
 func (p *guidePrinter) oneField(r *guide.Resolved, name string, show map[string]bool, asJSON bool) error {
 	i := slices.IndexFunc(r.Fields, func(f guide.ResolvedField) bool { return f.Name == name })
+	if i < 0 && len(r.Fields) == 0 {
+		return fmt.Errorf("%s isn't a doc type, so it has no fields", r.ID)
+	}
 	if i < 0 {
 		var names []string
 		for _, f := range r.Fields {
@@ -420,9 +430,13 @@ func (p *guidePrinter) choosing(t guide.Term, r *guide.Resolved) {
 		return
 	}
 	name := plainName(t.Name)
-	if len(r.Includes) > 0 {
+	switch {
+	case len(r.Includes) > 0:
 		p.section("Choosing", "which it is")
-	} else {
+	case !guide.IsDocType(r.ID):
+		p.section("Choosing", "which, if any")
+		p.text("  ", style(styleDim, "Each yes adds one, and several can be on one place."))
+	default:
 		p.section("Choosing", "is it "+withArticle(name)+"?")
 	}
 	p.steps("  ", r.Choosing, nil)
@@ -556,7 +570,11 @@ func (p *guidePrinter) revisiting(r *guide.Resolved) {
 	}
 	p.section("Revisiting", "does it still stand?")
 	p.steps("  ", r.Revisiting, nil)
-	p.text("  ", style(styleOtherwise, "Every no:")+" it still stands. Then revisit its fields.")
+	end := " it still stands."
+	if len(r.Fields) > 0 {
+		end += " Then revisit its fields."
+	}
+	p.text("  ", style(styleOtherwise, "Every no:")+end)
 	for _, f := range r.Fields {
 		if len(f.Revisiting) == 0 {
 			continue

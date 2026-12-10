@@ -61,6 +61,21 @@ func TestGuideShowsWhereChoosingStartsAlone(t *testing.T) {
 	}
 }
 
+// An annotation isn't a doc, so it's chosen by which verbs, if any, and has
+// no fields.
+// docqet:verifies capability:decide-what-to-write
+func TestGuideSaysWhichAnnotationIfAny(t *testing.T) {
+	out := runGuide(t, "annotation", "--choosing", "--revisiting")
+	for _, want := range []string{"── Choosing · which, if any", "Add docqet:verifies", "Otherwise: write nothing.", "Every no: it still stands.\n"} {
+		if !strings.Contains(out, want) {
+			t.Errorf("annotation --choosing --revisiting doesn't say %q:\n%s", want, out)
+		}
+	}
+	if strings.Contains(out, "Then revisit its fields") {
+		t.Errorf("an annotation's revisiting goes on to fields it hasn't got:\n%s", out)
+	}
+}
+
 // Piped, as agents read it, the guide is plain text; asked for, it's styled.
 func TestGuideIsPlainUnlessColorIsOn(t *testing.T) {
 	if out := runGuide(t, "gap", "--choosing"); strings.ContainsAny(out, "\x1b\x01\x02\x03") {

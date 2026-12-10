@@ -11,7 +11,7 @@
 #
 # This file holds the categories and what holds for every doc. Every other
 # file is one ID, named for it, such as gap.yml, with its `term`, and, for a
-# doc type or a group of docs, its `doc`.
+# doc type, a group of docs or an annotation, its `doc`.
 #
 # ——— Categories ———
 #
@@ -45,7 +45,9 @@
 # adding to the more general: here, for every doc; on a group of docs, for
 # every doc type it `includes`, and for gaps, tradeoffs and decisions of its
 # `kind`; on a doc type; and on each of its `fields`, for what goes in it
-# once the doc is written.
+# once the doc is written. An annotation isn't a doc, so its `doc` takes
+# nothing from here: it has its own `choosing`, `writing`, with `prose` and
+# `examples` alone, and `revisiting`.
 #
 # - `choosing` and `revisiting` are steps, asked in order. Each is an `ask`,
 #   and what a yes does:
@@ -60,7 +62,8 @@
 # - Reaching the end of a doc's choosing, it's this doc: write it. Reaching
 #   the end of its revisiting, it still stands. Where the last step is
 #   `otherwise`, that's what it is: a group's leads to a doc, since a group
-#   isn't one, and a field's is its value when no step said yes.
+#   isn't one, a field's is its value when no step said yes, and an
+#   annotation's, `nothing`, is when none of its steps said yes.
 # - Choosing starts here, and once it reaches a doc, goes on with each of its
 #   fields' choosing, in the format's order. Revisiting asks the steps here,
 #   then the doc's own, then each field's.
@@ -175,7 +178,7 @@ doc:
     - ask: Does its body say something that's no longer true?
       do: Change it, in the same change as whatever made it untrue.
     - ask: Was code that one of its annotations names deleted or moved?
-      do: Move or remove the annotation with it.
+      do: Move or remove the annotation with it, as revisiting an annotation says.
     - ask: Has a doc it links to been deleted, or does it no longer say what this one relies on it for?
       do: Take the link out, or change it to the doc that does say it.
     - ask: Has a doc been written that it should name, or that should name it?

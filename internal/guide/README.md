@@ -50,8 +50,9 @@ the format: `check` validates the outcomes a doc names against it.
 ## How it's laid out
 
 [`content/`](content/) has one file per ID, named for it, such as `gap.yml`.
-Each file has a `term`, what the word means, and, for a doc type or a group
-of doc types, a `doc`: its `choosing`, `writing` and `revisiting`.
+Each file has a `term`, what the word means, and, for a doc type, a group
+of doc types or an annotation, a `doc`: its `choosing`, `writing` and
+`revisiting`. An annotation's is its own alone, since it isn't a doc.
 [`content/guide.yml`](content/guide.yml) holds the categories and what holds
 for every doc, and its header says how every file is written.
 

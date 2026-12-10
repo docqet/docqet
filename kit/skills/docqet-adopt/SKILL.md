@@ -182,8 +182,8 @@ Keep batches small enough to read properly: a dozen items, not fifty.
    its space say, each field as `docqet guide <type> --writing` says, with the
    person's edits, where the project keeps docs of its type.
 2. Add annotations on the code and tests that implement or verify what the
-   batch declared, as [annotations.md](../docqet/annotations.md) says. Only
-   where they're true.
+   batch declared, as `docqet guide annotation --choosing` and
+   [annotations.md](../docqet/annotations.md) say. Only where they're true.
 3. Run `docqet check --changed` and fix what fails it. Advisory findings,
    such as a feature that solves no problem yet, are fine until a later
    batch answers them.

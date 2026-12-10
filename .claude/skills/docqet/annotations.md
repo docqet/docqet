@@ -14,51 +14,24 @@ docqet:<verb> <type>:<id> [<type>:<id> ...]
 | `gap`        | A known gap shows here, in place of a bare TODO                    | `gap:`, such as `gap:clashes-logged-as-unknown`                   |
 | `tradeoff`   | This is deliberate, though it may look wrong, so nobody "fixes" it | `tradeoff:`, such as `tradeoff:constraint-not-lock`               |
 
-Nothing annotates an open decision: a question has no place in the code.
-
-One annotation can name several things:
-
-```ts
-// docqet:implements capability:room-booking component:bookings
-export async function saveBooking(db: Pool, booking: Booking): Promise<void> {
-```
-
 ```sql
   -- docqet:implements rule:no-double-booking component:bookings
   -- docqet:tradeoff tradeoff:constraint-not-lock
   EXCLUDE USING gist (room_id WITH =, nights WITH &&) WHERE (status <> 'cancelled')
 ```
 
-```gherkin
-  # docqet:verifies rule:no-double-booking
-  Rule: A room can't be double-booked
-```
+Whether a place gets one, which, where it goes, and whether one is still
+true are the guide's, as for a doc:
 
-- **It's on the first line below it** that isn't blank or another annotation.
-  Put it directly above the function, test, constraint or step it's about.
-  One at the top of a file stands for the whole file.
-- **Annotations are claims.** Add one only where it's true: a test that
-  verifies a rule actually checks it, and code that implements one actually
-  enforces it.
-- **None is fine.** Something with no evidence holds on trust. Don't annotate
-  for the sake of it, and don't report missing evidence as a gap.
-- **A component's or mechanism's `implements` places are where it is in the
-  code.** Annotate its entry points, where someone changing it should start
-  reading, and anything else that's part of it, such as a migration or a
-  workflow. Where only part of a file is its, annotate only that part.
-- **Annotations go in code, tests and config, never in a Docqet doc.**
-  `docqet` doesn't look in docs for them.
-- **`docqet touches <file>`** shows what each annotation in a file names, and
-  where it lands, so you can see it's on what you meant.
+| When                                                     | Run                                    |
+| -------------------------------------------------------- | -------------------------------------- |
+| You wrote code that may implement or verify something    | `docqet guide annotation --choosing`   |
+| Placing one                                              | `docqet guide annotation --writing`    |
+| You moved, deleted or changed annotated code, or an ID   | `docqet guide annotation --revisiting` |
+| What one verb means                                      | `docqet guide annotation/<verb>`       |
 
-## Keeping them true
-
-`docqet check` catches an annotation naming something that doesn't exist. It can't catch one that's missing, or one left on
-code that's no longer about what it names. So whenever you:
-
-- **write code that enforces a rule, or a test that checks one**, annotate it;
-- **move or delete annotated code**, move or delete its annotation with it;
-- **change what annotated code does**, check the annotation is still true;
-- **change a doc's ID**, change every annotation naming its old ID with it;
-- **close a gap**, delete its file and its `docqet:gap` annotations, which
-  `docqet show gap:<id>` lists, and the same for a tradeoff you reverse.
+`docqet check` catches an annotation naming something that doesn't exist. It
+can't catch one that's missing, or one left on code that's no longer about
+what it names, so revisit every annotation on code you change.
+`docqet touches <file>` shows what each annotation in a file names, and where
+it lands, so you can see it's on what you meant.

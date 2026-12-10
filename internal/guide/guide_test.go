@@ -97,8 +97,9 @@ func TestCategories(t *testing.T) {
 	}
 }
 
-// TestDocs checks every doc type has a term and a doc, and that the guide
-// has no doc for anything but a doc type or a group of docs.
+// TestDocs checks every doc type has a term and a doc, and that a doc for
+// anything but a doc type or a group of docs, such as an annotation, has
+// none of a doc's parts.
 func TestDocs(t *testing.T) {
 	g := mustLoad(t)
 	for _, typ := range docTypes {
@@ -121,7 +122,12 @@ func TestDocs(t *testing.T) {
 				t.Errorf("group %s has kind %q: it's product or technical", id, d.Kind)
 			}
 		case !slices.Contains(docTypes, id):
-			t.Errorf("%s has a doc, but isn't a doc type or a group of docs", id)
+			// Something else written in a project, such as an annotation:
+			// it has no fields, body, links or named-by, since it isn't a doc.
+			w := d.Writing
+			if w.Fields != nil || w.Body != nil || w.Links != "" || w.NamedBy != nil || d.Kind != "" {
+				t.Errorf("%s isn't a doc type, so its doc has only choosing, prose and revisiting", id)
+			}
 		}
 	}
 }
@@ -397,4 +403,22 @@ func mustLoad(t *testing.T) *Guide {
 		t.Fatal(err)
 	}
 	return g
+}
+
+// TestAnnotation checks an annotation is chosen, written and revisited by
+// its own guidance alone, since nothing every doc's guidance says holds for
+// it.
+// docqet:verifies capability:decide-what-to-write
+func TestAnnotation(t *testing.T) {
+	g := mustLoad(t)
+	r, ok := g.Resolve("annotation")
+	if !ok {
+		t.Fatal("the guide has no guidance on annotations")
+	}
+	if len(r.Choosing) == 0 || len(r.Revisiting) != len(g.Docs["annotation"].Revisiting) {
+		t.Errorf("an annotation's choosing or revisiting isn't its own: %d choosing, %d revisiting", len(r.Choosing), len(r.Revisiting))
+	}
+	if len(r.Prose) != 1 || r.Prose[0].From != "annotation" || len(r.Fields) != 0 || r.Body != nil || r.Links != "" {
+		t.Errorf("an annotation takes a doc's writing: %+v", r)
+	}
 }

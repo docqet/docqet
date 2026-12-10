@@ -147,6 +147,8 @@ Run it:
 | Choosing only a field's value                                   | `docqet guide <type> <field> --choosing`, such as `docqet guide gap impact --choosing`         |
 | A new doc is written                                            | `docqet guide <type> --named-by`: which docs should link to it                                 |
 | A change touches a doc, or makes it untrue                      | `docqet guide <type> --revisiting`: whether it still stands, then each field                   |
+| Code you wrote may implement or verify something                | `docqet guide annotation --choosing`: which annotations, if any                                |
+| You changed, moved or deleted annotated code                    | `docqet guide annotation --revisiting`: whether each still holds                               |
 | Unsure what a word means                                        | `docqet guide <term> --term`, such as `docqet guide product-docs --term`                       |
 | Unsure what a value means                                       | `docqet guide <term>/<value>`, such as `docqet guide impact/blocking`                          |
 | Looking for a word's ID                                         | `docqet guide --term`: every word, by category, with its summary                               |
@@ -208,14 +210,14 @@ changed, not docs to fill in the structure.
 | A decision was made                                                        | Delete its file, and write the answer as whatever it became |
 | A tradeoff is questioned, or a gap turns out to be unsettled               | Delete it and its annotations, and write the open decision in its place, its body saying what the software does now |
 | A gap was closed                                                           | Delete its file and its `docqet:gap` annotations, which `docqet show gap:<id>` lists |
-| Code now implements or verifies a rule, capability, mechanism or component | A `docqet:implements` or `docqet:verifies` annotation on it. See [annotations.md](annotations.md)                                         |
+| Code now implements or verifies a rule, constraint, capability, mechanism or component | An annotation on it, as `docqet guide annotation --choosing` says. See [annotations.md](annotations.md)                                  |
 | A new area of code has something the code can't say                        | A component, with `docqet:implements` on its entry points, `within` the bigger component it's part of, if any. Most code needs no doc        |
 | A new kind of component appears, such as the first job                     | An archetype, named by the component with `is`                                                                                            |
 | How something already documented works has changed                         | Its body, so it no longer says something untrue                                                                                           |
 | A business word is used in a new sense, or a new one appears               | A concept, or a change to it                                                                                                              |
 | Work was grouped into an initiative, or taken out of one                   | The capability's `included-in`, or the initiative's `for`, added or removed, and a doc for a new initiative, deleted once nothing links it         |
 | A doc's ID needs to change                                                 | The new ID, and every link and annotation `docqet show` lists naming the old one, changed in the same change                              |
-| Code that an annotation names was deleted or moved                         | Move or remove the annotation with it                                                                                                     |
+| Code that an annotation is on was changed, deleted or moved                | Each annotation on it, through `docqet guide annotation --revisiting`                                                                     |
 
 Write only what someone relying on the software, changing it or deciding
 about it should know of, as it stands, and only from your own work: what you
@@ -276,8 +278,9 @@ person has stated or confirmed it.
    instead, or propose taking the part out if nothing seems to need it.
 2. **Check what it can't**, since it reads frontmatter and annotations, never
    meaning:
-   - Every annotation you added is true: the test checks the rule, the code
-     enforces it.
+   - Every annotation you added is true, as
+     `docqet guide annotation --choosing` asks: the test checks the rule, the
+     code enforces it.
    - Nothing is in both the frontmatter and the body.
    - No doc holds a secret, a real person's details, or real client data.
 3. **Look again at each doc you added**, as someone who didn't write it,
@@ -319,7 +322,7 @@ Read or run only what the work needs:
 | Writing or changing any doc                             | [docs.md](docs.md), then the file for the doc's space that it names       |
 | How the spaces and types fit together                   | [placing.md](placing.md)                                                  |
 | Adding or closing a gap, tradeoff or decision           | [gaps-and-decisions.md](gaps-and-decisions.md)                            |
-| Adding or moving an annotation                          | [annotations.md](annotations.md)                                          |
+| Adding or moving an annotation                          | `docqet guide annotation --choosing` or `--revisiting`, and [annotations.md](annotations.md) |
 | Deciding what a level allows, or promoting a capability | [stability.md](stability.md)                                              |
 | Naming an expected outcome                              | `docqet rubric`                                                           |
 | Bringing Docqet to code that has no docs yet            | The `docqet-adopt` skill, in [../docqet-adopt/](../docqet-adopt/SKILL.md) |

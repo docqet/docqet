@@ -274,6 +274,11 @@ func (g *Guide) GroupsOf(typ string) []string {
 	return groups
 }
 
+// IsDocType reports whether id is a doc type the format has.
+func IsDocType(id string) bool {
+	return index.FieldsOf(id) != nil
+}
+
 // kinded reports whether docs of type typ are product or technical, as
 // their kind says.
 func kinded(typ string) bool {
@@ -332,13 +337,22 @@ type ResolvedField struct {
 const EveryDoc = "every doc"
 
 // Resolve returns how to decide about the doc type or group of docs id, or
-// false if the guide has no doc for it.
+// something else written in a project, such as an annotation, or false if
+// the guide has no doc for it.
 func (g *Guide) Resolve(id string) (*Resolved, bool) {
 	own, ok := g.Docs[id]
 	if !ok {
 		return nil, false
 	}
 	r := &Resolved{ID: id, Includes: own.Includes, Choosing: own.Choosing, Fields: []ResolvedField{}}
+	if !IsDocType(id) && own.Includes == nil {
+		// Not a doc, so nothing every doc's guidance says holds for it.
+		if own.Writing.Prose != "" {
+			r.Prose = []Prose{{From: id, Text: own.Writing.Prose, Examples: own.Writing.Examples}}
+		}
+		r.Revisiting = own.Revisiting
+		return r, true
+	}
 	levels := []struct {
 		from string
 		doc  Doc
