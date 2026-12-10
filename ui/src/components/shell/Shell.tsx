@@ -264,7 +264,7 @@ function SideNav({ state, at, onGo }: { state: DocqetState; at: Section; onGo: (
               section: "constraints",
               label: "Constraints",
               icon: <ConstraintIcon size={20} />,
-              question: "The rules from outside it must keep to: laws, contracts and facts nobody here can change by deciding to",
+              question: "The rules from outside it must keep to: laws, contracts and facts whoever decides its rules couldn't change just by deciding to",
             },
           ],
         },

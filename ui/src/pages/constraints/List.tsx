@@ -6,7 +6,7 @@ import { ListPage } from "../../components/list/ListPage";
 import { RULE_FIGURE, RULE_LEAD, followedCards, followedFilters, followedOrders, ruleItem, type Followed } from "../../components/doc/RuleList";
 
 /*
- * What the software must keep to that nobody on the team chose: a list,
+ * What the software must keep to that whoever decides its rules didn't choose: a list,
  * laid out as the Rules page is, since a constraint is a rule that comes
  * from outside and is read the same way: those with the most known gaps
  * first, each with what it requires, where it comes from, its evidence,
@@ -18,7 +18,7 @@ export default function ConstraintsPage({ state }: { state: DocqetState; route: 
   return (
     <ListPage
       title="Constraints"
-      lede="What must it keep to that nobody here can change? The rules from outside, how many things keep to each, and whether a known gap says one doesn't yet."
+      lede="What must it keep to that whoever decides its rules couldn't change by deciding to? The rules from outside, how many things keep to each, and whether a known gap says one doesn't yet."
       cards={followedCards(state, rows, { label: "Constraints", term: "constraint", one: "constraint", nobody: "nothing follows or respects" })}
     >
       <Listing

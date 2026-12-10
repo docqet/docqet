@@ -56,7 +56,7 @@ it, and the capabilities they rely on, are worked out.
 
 A rule that comes from outside: one whoever decides the product's rules
 couldn't change just by deciding to, such as a law, a contract, a policy set
-elsewhere, or a fact. For the whole project.
+elsewhere, or a fact. One across the product.
 
 ```yaml
 ---

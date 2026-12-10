@@ -153,7 +153,7 @@ that could be done:
 One capability among many moves readiness little, so readers group
 steps by kind, gaps, promotions and decisions, and roll them up by part,
 one level below what they're of: a product's or project's areas; an
-area's, persona's or initiative's features; a feature's capabilities; and
+area's, persona's, problem's, constraint's or initiative's features; a feature's capabilities; and
 a capability's own steps. A part's steps of one kind are one step, all of
 them done at once, and a part with one of a kind shows that one. A gap or
 decision on capabilities in more than one part stays a step of its own.

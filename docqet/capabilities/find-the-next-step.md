@@ -56,8 +56,8 @@ doing, and when to stop, is for people to decide.
   and the level it would reach, the gap or decision, or the part it rolls
   up. The rest, such as what a gap is on, shows when it's pointed at.
 - Steps are rolled up by part, one level below what's being looked at:
-  a product's or project's areas; an area's, a persona's or an
-  initiative's features; a feature's capabilities; and a capability's own
+  a product's or project's areas; an area's, a persona's, a problem's, a
+  constraint's or an initiative's features; a feature's capabilities; and a capability's own
   steps. Where everything falls in one part, they're the next level down.
   An area's or a feature's gaps are one step, closing them all at once, and
   so are its decisions, answering them all, and its capabilities, promoting

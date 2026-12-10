@@ -5,10 +5,11 @@ term:
     product's parts are its areas, an area's its features, a feature's its
     capabilities, and a capability's its steps.
   expanded: >-
-    A project's parts are its areas too, and a persona's or an initiative's
-    its features. A gap or decision open in more than one part is a part of
+    A project's parts are its areas too, and a persona's, problem's,
+    constraint's or initiative's its features. A gap or decision open in more than one part is a part of
     its own. A part's [steps](step) of one kind are one step, worked out
     with all of them done at once, so the higher up you look, the fewer and
     bigger the steps. Opening one looks into it: its steps one level down,
-    each still adding what it adds where you were.
+    each still adding what it adds where you were. It isn't a project's
+    part of a capability, which is its [contribution](contribution).
   see: [readiness, step]

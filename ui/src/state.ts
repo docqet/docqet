@@ -244,7 +244,7 @@ export type TechnicalDoc = Doc & {
  */
 export type EvidencePlace = { project?: string; file: string; line: number; end: number };
 
-/* What a rule or capability has as evidence, if anyone gave it any: the places annotated as implementing it, and as verifying it. */
+/* What a rule, constraint, capability, mechanism or component has as evidence, if anyone gave it any: the places annotated as implementing it, and as verifying it. */
 export type Evidence = { implements: EvidencePlace[]; verifies: EvidencePlace[] };
 
 /*
@@ -330,8 +330,8 @@ export type Problem = Doc & {
 };
 
 /*
- * A rule that comes from outside: one nobody on the team can change by
- * deciding to, such as a law, a contract, a policy set elsewhere, or a fact
+ * A rule that comes from outside: one whoever decides the product's rules
+ * couldn't change just by deciding to, such as a law, a contract, a policy set elsewhere, or a fact
  * of the world. One across the product. Capabilities follow it as they do a
  * rule, each with a standing on it; rules, mechanisms and components say
  * which constraints they respect. Nothing keeping to it is shown as such.

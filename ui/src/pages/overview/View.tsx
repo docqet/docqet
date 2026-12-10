@@ -179,7 +179,12 @@ export default function OverviewPage({ state }: { state: DocqetState; route: Rou
         <StepSections state={state} readiness={readiness} forRef={null} />
       </Section>
 
-      <Section id="exposure" title="Exposure" term="exposure" note="The gaps and open decisions its exposure is worked out from, and the riskiest of them.">
+      <Section
+        id="exposure"
+        title="Exposure"
+        term="exposure"
+        note="The gaps and open decisions on it, the rated ones counting toward its exposure, and the riskiest of them."
+      >
         <ExposureSummary state={state} />
       </Section>
     </View>

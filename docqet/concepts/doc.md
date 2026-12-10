@@ -160,9 +160,11 @@ its `docqet/` folder, with a folder per type:
   [product](product.md#declared-once) says. A word that means two things in
   two parts of the business is two [concepts](concept.md), with different
   IDs.
-- **A technical doc's ID is its project's own**: a component's,
-  mechanism's, gap's or tradeoff's. Two projects of a product can each have
-  `component:api`, and they're two components.
+- **A component's, mechanism's, gap's or tradeoff's ID is its project's
+  own**, a product gap's or tradeoff's included. Two projects of a product
+  can each have `component:api`, and they're two components. Every other
+  doc's, an archetype's or a technical decision's included, is one across
+  the product.
 - **A project has one doc of each type with a given ID.** A second is a
   `duplicate-id` [finding](finding.md), and so is a product doc declared in
   two projects of a product.
@@ -190,8 +192,8 @@ Everything else names a doc by its **reference**, its type and ID.
 
 - **A reference is the same everywhere.** Product doc IDs are one across
   the product, so `rule:closed-bills-dont-change` names the same rule in a
-  capability, in an annotation and in another project. A technical doc's
-  reference names its own project's. A reference with
+  capability, in an annotation and in another project. A component's,
+  mechanism's, gap's or tradeoff's reference names its own project's. A reference with
   `@` and a domain after its ID, as docs once had, is `invalid-frontmatter`
   in a doc and `invalid-annotation` in code.
 - **A gap, tradeoff or open decision is named as any doc is**:
@@ -239,11 +241,11 @@ What has no name, such as what a concept is confused with, is said in its
 | --- | --- | --- | --- |
 | area | `docqet`, `id`, `name`, `description` | Anything more about the part of the business | [guest-stays](../../examples/hotel-bookings/docqet/areas/guest-stays.md) |
 | feature | `docqet`, `id`, `name`, `description`, `within`, `solves` | Anything more about what it offers | [reservations](../../examples/hotel-bookings/docqet/features/reservations.md) |
-| capability | `docqet`, `id`, `name`, `description`, `stability` (required), `within`, `included-in`, `follows`, `uses` | Anything more about what it does, such as what else it includes, or how we'll know it's working | [room-booking](../../examples/hotel-bookings/docqet/capabilities/room-booking.md) |
+| capability | `docqet`, `id`, `name`, `description`, `stability` (required), `within`, `used-by`, `included-in`, `follows`, `uses` | Anything more about what it does, such as what else it includes, or how we'll know it's working | [room-booking](../../examples/hotel-bookings/docqet/capabilities/room-booking.md) |
 | rule | `docqet`, `id`, `name`, `kind` (required), `description`, `uses`, `respects` | What the description can't say: a word only it needs, the edge cases it settles, worked examples | [same-day-turnover](../../examples/hotel-bookings/docqet/rules/booking/same-day-turnover.md) |
 | concept | `docqet`, `id`, `name`, `description`, `confused-with` | Its details: what it's made of, how it relates to other concepts, and the states it moves through | [booking](../../examples/hotel-bookings/docqet/concepts/booking.md) |
 | persona | `docqet`, `id`, `name`, `description`, `role`, `title`, `image` | Anything more about who they are, such as what they know, their context, what they expect, and what they care about | [front-desk-clerk](../../examples/hotel-bookings/docqet/personas/front-desk-clerk.md) |
-| problem | `docqet`, `id`, `name`, `description`, `cost`, `felt-by` (required), `subject-to` | Anything more about the pain, such as when it happens and what people do about it today | [room-given-to-two-guests](../../examples/hotel-bookings/docqet/problems/room-given-to-two-guests.md) |
+| problem | `docqet`, `id`, `name`, `description`, `felt-by` (required), `subject-to` | Anything more about the pain, such as what it costs them or the business, when it happens and what people do about it today | [room-given-to-two-guests](../../examples/hotel-bookings/docqet/problems/room-given-to-two-guests.md) |
 | constraint | `docqet`, `id`, `name`, `description`, `source`, `references` | What the description can't say, such as what its clauses require, or what happens if it's broken | [invoice-numbers-in-sequence](../../examples/hotel-billing/docqet/constraints/invoice-numbers-in-sequence.md) |
 | initiative | `docqet`, `id`, `name`, `description`, `for` | Anything more about the work, such as what's in it and why | [busy-season](../../examples/hotel-bookings/docqet/initiatives/busy-season.md) |
 | mechanism | `docqet`, `id`, `name`, `description`, `applies`, `respects`, `meets` | How it works | [deployment](../../examples/hotel-bookings/docqet/mechanisms/deployment.md) |
@@ -271,7 +273,6 @@ Each field is defined by the concept it's about:
   [what it solves](feature.md#what-it-solves) says.
 - **`felt-by`** lists the [personas](persona.md) who have a problem, and
   **`for`** those an initiative's work is for.
-- **`cost`** says what a problem costs the people who have it.
 - **`respects`** lists the [constraints](constraint.md) a rule, mechanism or
   component keeps to, **`subject-to`** those a problem is bound by, and
   **`source`** says where a constraint comes from, and **`references`**

@@ -22,7 +22,7 @@ confused-with:
 ---
 
 Nobody writes it down. Across some capabilities, what their gaps and
-decisions put at stake is their [exposure](exposure.md).
+rated decisions put at stake is their [exposure](exposure.md).
 
 A long list of gaps says nothing about which ones to care about. Docqet can't
 know how a running system is used, but it can tell what's at stake from the
@@ -176,7 +176,7 @@ so `certain`, and reaches every clerk: 0.4 × 1 × 1 = 40, `tolerable`. It's
 riskier than the ledger's gap, which could do more harm but to far fewer.
 
 Together, the gaps on Reservations' capabilities give it an exposure of
-82, `unacceptable`: [exposure](exposure.md#example) shows how.
+84, `unacceptable`: [exposure](exposure.md#example) shows how.
 
 ## How it's written
 

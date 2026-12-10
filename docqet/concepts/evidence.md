@@ -4,8 +4,8 @@ id: evidence
 name: Evidence
 description: >-
   Places in the repository that say they verify or implement a rule, a
-  capability, a mechanism or a component, so you can go from it to what's about
-  it.
+  constraint, a capability, a mechanism or a component, so you can go from it
+  to what's about it.
 confused-with:
   - concept: "concept:annotation"
     summary: >-
@@ -17,8 +17,9 @@ confused-with:
 
 There are two kinds:
 
-- **Verifies**: this place checks that the rule holds, that the capability
-  works, or that the mechanism or component does what it says.
+- **Verifies**: this place checks that the rule holds, that the constraint
+  is kept to, that the capability works, or that the mechanism or component
+  does what it says.
 - **Implements**: this place makes it so.
 
 Docqet doesn't care what a place is, whether a test, code, a migration, a
@@ -31,10 +32,11 @@ them a database constraint.
 - **A place becomes evidence with an [annotation](annotation.md)**: a
   comment above it naming what it verifies or implements, the same in every
   language. Nobody writes evidence down: the indexer finds it.
-- **It's optional at every level.** A rule or capability with none still
+- **It's optional at every level.** A rule, constraint or capability with none still
   holds, on trust, unless a [gap](gap.md) says it doesn't. Missing evidence
   is neither a finding nor something left to do.
-- **A rule's evidence is about every capability that follows it.**
+- **A rule's or constraint's evidence is about every capability that follows
+  it.**
 - **A mechanism's or component's evidence is also the evidence for the
   [stability rubric](rubric.md) outcomes it `meets`.**
 

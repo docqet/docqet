@@ -49,7 +49,7 @@ term:
         It keeps working as it does today. Breaking changes are rare,
         announced ahead of time, and come with time to move over.
 
-        - **Changes:** Rare. When one is needed, we aim to announce it well ahead, with a deprecation window.
+        - **Changes:** Rare, announced ahead of time, and with time to move over.
         - **Bugs:** Rare, and fixed first.
         - **For people using it:** Depend on it, including for business-critical work.
         - **For engineers:** Build on it. Its interfaces are stable, and changes come with notice and time to move.

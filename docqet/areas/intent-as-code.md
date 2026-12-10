@@ -484,8 +484,8 @@ In the order to read them.
   and drawback.
 - [Risk](../concepts/risk.md): what's at stake in a gap, scored
   from its impact, likelihood and reach alone.
-- [Exposure](../concepts/exposure.md): what the gaps open on some
-  capabilities put at stake together: to risk what maturity is to stability.
+- [Exposure](../concepts/exposure.md): what the gaps and rated decisions
+  open on some capabilities put at stake together: to risk what maturity is to stability.
 
 **Stability, maturity and readiness**
 

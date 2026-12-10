@@ -64,7 +64,8 @@ An initiative is a doc whose `docqet` is `initiative`. Its frontmatter, in
 order, is `docqet`, `id`, `name`, `description`, which say what the work is,
 and `for`, optional, the personas its work is for, so showing it shows
 only its people. Its body, optional, can say more, such as what's in it and
-why. The same ID in two projects is one initiative.
+why. It's declared in one project of a product, and capabilities in any of
+them name it in `included-in`.
 [`busy-season.md`](../../examples/hotel-bookings/docqet/initiatives/busy-season.md):
 
 ```markdown

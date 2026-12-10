@@ -154,11 +154,11 @@ doc:
       docqet: The doc's type, as choosing reached it.
       id:
         writing: >-
-          Kebab case. A product doc's ID names it across the whole product,
-          so check nothing in another project already has it. A technical
-          doc's, a component's, mechanism's, gap's or tradeoff's, is its
-          project's own, and another project can have the same one. Name the
-          file after it. Changing it later breaks every link to it, so choose one
+          Kebab case. A component's, mechanism's, gap's or tradeoff's ID is
+          its project's own, and another project can have the same one.
+          Every other doc's, an archetype's or a decision's included, names
+          it across the whole product, so check nothing in another project
+          already has it. Name the file after it. Changing it later breaks every link to it, so choose one
           that won't need to.
         examples: [room-booking, late-cancellation-fee]
         revisiting:

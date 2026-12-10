@@ -52,10 +52,11 @@ next guest".
 - **It's in at most one [area](area.md)**, which it names. One in none is
   allowed, and shows on its own. Reservations and Front desk are in Guest
   stays.
-- **It can have capabilities from several projects.** Each project that
-  writes a doc of the feature contributes to it. Front desk has check-in and
-  check-out from Hotel Bookings, and settling the bill at check-out from
-  Hotel Billing.
+- **It can have capabilities from several projects.** It's declared in
+  one, and a capability in any project of the product names it in `within`.
+  Front desk has check-in and check-out from Hotel Bookings, and Hotel
+  Billing's part of check-out, settling the bill, is a
+  [contribution](contribution.md) to that capability.
 - **It has no stability level.** Each of its capabilities has its own. It has
   a [maturity](maturity.md), how far along it is, and
   a [readiness](readiness.md), how ready people can

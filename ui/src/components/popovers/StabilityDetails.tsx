@@ -128,8 +128,8 @@ export function StabilityDetails({ level, feature, statement = true, card = true
           color: "text.secondary",
         }}
       >
-        <FromGuide of="stability">{(w) => defines("Stability", w.summary)}</FromGuide> It starts at Draft, an idea with no work started, and moves up from
-        Prototype through Alpha and Beta to General Availability as it&rsquo;s proven in real use.
+        <FromGuide of="stability">{(w) => defines("Stability", w.summary)}</FromGuide> It starts at Draft, an idea with no work started, and moves between
+        Prototype, Alpha, Beta and General Availability only when someone promotes or demotes it.
       </Box>
     </DetailsCard>
   );

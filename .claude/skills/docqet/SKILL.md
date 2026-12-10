@@ -55,7 +55,7 @@ docqet.yaml                                 the project's id and name, and its p
 docqet/
 ├── personas/                               who it serves
 ├── problems/                               the pain points it's there to solve, never naming it
-├── constraints/                            rules from outside, which nobody here can change by deciding to
+├── constraints/                            rules from outside, which whoever decides the product's rules couldn't change by deciding to
 ├── areas/                                  groupings of features, so a big product can be seen a part at a time
 ├── features/                               a part of what the product offers, naming its area
 ├── capabilities/                           one result it produces, naming its feature; the only docs with a level

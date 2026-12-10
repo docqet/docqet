@@ -72,6 +72,6 @@ description: Looking after guests from their booking to their check-out.
 ---
 ```
 
-A feature names it with `within: area:guest-stays`. Hotel Billing writes the
-same doc, since its front desk is in Guest stays too, and the two are one
-area.
+A feature in any project of the product names it with
+`within: area:guest-stays`, without declaring it again, as
+[product](product.md#declared-once) says.

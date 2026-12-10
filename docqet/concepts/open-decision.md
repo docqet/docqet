@@ -218,8 +218,8 @@ question: >-
 ---
 ```
 
-Hotel Billing writes the same decision on the same area. The two are one
-decision, written in both projects.
+Another project of the product doesn't write it again: it's declared once,
+as [product](product.md#declared-once) says.
 
 On the [waitlist](../../examples/hotel-bookings/docqet/capabilities/waitlist.md),
 a draft capability:

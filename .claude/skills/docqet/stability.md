@@ -8,7 +8,7 @@ how much people can depend on it right now, not how good it is.
 | Draft     | `draft`     | Not started | Declared, with no work started. Not a level: nothing is expected of it.                                   |
 | Prototype | `prototype` | Exploring   | Explores an idea so we can choose a direction. Data may be fake. May change completely or be thrown away. |
 | Alpha     | `alpha`     | Developing  | Works, but still taking shape. Frequent breaking changes and bugs.                                        |
-| Beta      | `beta`      | Refining    | Settled enough for real use. Occasional breaking changes and bugs, announced ahead when we can.           |
+| Beta      | `beta`      | Refining    | Settled enough for real use. Occasional breaking changes and bugs; breaking changes announced ahead when we can. |
 | GA        | `ga`        | Stable      | Keeps working as it does today. Breaking changes are rare, announced, and come with time to move over.    |
 
 ## Finding the level

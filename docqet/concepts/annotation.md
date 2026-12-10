@@ -8,11 +8,11 @@ description: >-
 confused-with:
   - concept: "concept:evidence"
     summary: >-
-      what the indexer works out from annotations, for each rule, capability, mechanism and component.
+      what the indexer works out from annotations, for each rule, constraint, capability, mechanism and component.
 ---
 
-An annotation ties code, tests or config to a rule, capability, mechanism or
-component as [evidence](evidence.md), or marks where a [gap](gap.md) or
+An annotation ties code, tests or config to a rule, constraint, capability,
+mechanism or component as [evidence](evidence.md), or marks where a [gap](gap.md) or
 [tradeoff](tradeoff.md) shows.
 
 ## The format
