@@ -121,7 +121,9 @@ fold: each page starts from this. Groups keep the nav's order whatever their
 strength, and within a group that mixes strengths, the weaker rows come
 after the stronger. The rail reaches at least as far down as the tabs beside
 it, and a long one stops at the bottom of the window and scrolls inside
-rather than making the page scroll, unless the tabs are taller still.
+rather than making the page scroll, unless the tabs are taller still. A
+rail taller than what's beside it never pushes the tabs down: they sit the
+same gap under the description whichever tab is open.
 Last, its tabs. The first is always About: what it is, its fields and body,
 or that nothing more is written than its name and sentence. A body is
 Markdown as GitHub shows it, a ```mermaid block drawn as its diagram. An

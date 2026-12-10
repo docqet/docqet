@@ -78,6 +78,13 @@ export function DocBody({
       sx={{
         display: "grid",
         gridTemplateColumns: { xs: "minmax(0, 1fr)", md: "minmax(0, 1fr) 300px" },
+        /*
+         * The tabs' row is the one that grows: when the rail is taller than
+         * the header and the tab beside it, the extra goes under the tab,
+         * never into the header's row, so the tabs sit the same gap under the
+         * description whichever tab is open.
+         */
+        gridTemplateRows: { md: "auto auto 1fr" },
         columnGap: 3,
         alignItems: "start",
       }}
