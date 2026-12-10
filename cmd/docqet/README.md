@@ -335,7 +335,7 @@ docqet list tradeoffs --on component:ledger
 ### `docqet status`
 
 **Prototype.** The overview, in the terminal: readiness, with its three
-parts in points (levels to go, outcomes unmet and what's at stake) and what
+parts in points (short of GA, outcomes unmet and what's at stake) and what
 drags it most, then maturity and exposure, the same three for each part one
 level below, the steps that would raise readiness most, how its gaps and open decisions spread across the verdicts, the
 riskiest few, and, for the whole product, its findings. The parts are its
@@ -362,8 +362,8 @@ hotel-bookings · working tree (4f2c9e1)
 
 For area:guest-stays
 
-Readiness     30% Partial: 46 levels to go, 1 unmet, 23 at stake
-Drags most    46 levels to go: capability:group-bookings to GA gives back 12.0
+Readiness     30% Partial: 46 short of GA, 1 unmet, 23 at stake
+Drags most    46 short of GA: capability:group-bookings to GA gives back 12.0
 Maturity      53% Promising
 Exposure      66 tolerable
 Capabilities  1 GA, 2 Beta, 1 Alpha, 1 Prototype, 1 Draft

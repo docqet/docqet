@@ -19,7 +19,7 @@ follows:
 uses: [concept:readiness, concept:maturity, concept:exposure]
 ---
 
-What's missing is in three parts: levels still to go, the outcomes the gaps
+What's missing is in three parts: what's short of GA, the outcomes the gaps
 and open decisions leave unmet, and what the rated ones put at stake of what
 the capabilities earn.
 

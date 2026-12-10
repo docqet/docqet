@@ -423,7 +423,7 @@ components:
       type: object
       description: >-
         How ready people can rely on some capabilities being: 100% less
-        what's missing, which comes in three parts, levels to go, outcomes
+        what's missing, which comes in three parts, short of GA, outcomes
         unmet and what's at stake, with what drags it most and its steps,
         what would raise it, most first.
       required: [percent, band, maturity, declared, levelsToGo, outcomesUnmet, atStake, drag, exposure, levels, gaps, decisions, started, notStarted, steps, parts]
@@ -444,14 +444,14 @@ components:
           nullable: true
           description: >-
             The plain average of what each capability earns, unrounded: 100
-            less levels to go and outcomes unmet. Null with nothing started.
+            less short of GA and outcomes unmet. Null with nothing started.
           example: 53.4
         declared:
           type: number
           nullable: true
           description: >-
             The plain average of what the capabilities' levels declare,
-            unrounded: 100 less levels to go. Null with nothing started.
+            unrounded: 100 less short of GA. Null with nothing started.
           example: 54
         levelsToGo:
           type: number
@@ -474,7 +474,7 @@ components:
           nullable: true
           description: >-
             Points, unrounded: the plain average of what each capability
-            earns times its share at stake. With levels to go and outcomes
+            earns times its share at stake. With short of GA and outcomes
             unmet, it adds up to 100 less readiness. Null with nothing
             started.
           example: 23.4
@@ -538,7 +538,7 @@ components:
           type: string
           nullable: true
           description: >-
-            For levels to go, the ID of the capability that would give back
+            For short of GA, the ID of the capability that would give back
             most promoted to GA, with what's open on it still open. Null
             otherwise.
           example: group-bookings

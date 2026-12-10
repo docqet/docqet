@@ -87,7 +87,7 @@ on the one before it.
    [band](../concepts/band.md). Risk never changes it.
 4. **[Readiness](../capabilities/view-readiness.md)**: how ready people can rely on
    each part being, as a recommendation: 100% less what's missing, the
-   levels still to go, the outcomes left unmet and what's at stake.
+   short of GA, the outcomes left unmet and what's at stake.
 5. **[Steps](../capabilities/find-the-next-step.md)**: what would raise readiness most, and
    by how much: a gap to close, a decision to answer, or a capability to
    promote.

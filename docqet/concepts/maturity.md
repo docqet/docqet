@@ -23,7 +23,7 @@ It's a percentage, derived from capabilities'
 and nobody writes it down. It's for seeing where the work is heading. How
 ready people can rely on it being, with what's at stake in its gaps taken
 into account, is [readiness](readiness.md): maturity is readiness before
-what's at stake, 100% less the levels still to go and the outcomes left
+what's at stake, 100% less what's short of GA and the outcomes left
 unmet.
 
 Maturity says how close the work under way is to being stable and supported.

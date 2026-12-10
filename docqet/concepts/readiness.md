@@ -32,7 +32,7 @@ capabilities it counts, and they add up to it:
 
 | Part           | What it is                                                                            | What gives it back                                         |
 | -------------- | ------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
-| Levels to go   | 100 less what each capability's level declares: Prototype 85, Alpha 65, Beta 40, GA 0 | Promoting                                                  |
+| Short of GA    | 100 less what each capability's level declares: Prototype 85, Alpha 65, Beta 40, GA 0 | Promoting                                                  |
 | Outcomes unmet | What each level declares, less what the capability earns                              | Closing gaps and answering decisions                       |
 | At stake       | What each capability earns × its share at stake                                       | Closing gaps, answering rated decisions, rating them lower |
 
@@ -47,7 +47,7 @@ capabilities themselves, never from their parts' figures, as
 [a roll-up is worked out from its capabilities alone](../rules/roll-ups-come-from-capabilities.md)
 says. 100% is every started capability at GA, every outcome met and nothing
 open. [Maturity](maturity.md) is readiness before what's at stake: 100% less
-levels to go and outcomes unmet.
+short of GA and outcomes unmet.
 
 ## Risk counts for more on more stable work
 
@@ -204,7 +204,7 @@ Drafts are listed as not started.
 - **Doing the work never reads as worse.** Promoting, closing a gap or
   answering a decision always raises it, by a little or a lot.
 - **New work lowers it by its share.** A new capability at Prototype
-  counts from then on, with 85 levels to go, so starting one lowers
+  counts from then on, 85 points short of GA, so starting one lowers
   readiness without anything having got worse: five GA capabilities with no
   gaps and a new Prototype are (5 × 100 + 15) ÷ 6 ≈ 86%.
 - **It's as good as what's written down.** A gap nobody wrote, or rated too
@@ -236,7 +236,7 @@ check-out        98.3%    25%   migrations, 50                                  
 group bookings   15.0%    27%   migrations, 50; clashes, 20                                 11.0%
 
 readiness   (21.4 + 43.3 + 0.3 + 73.8 + 11.0) ÷ 5 ≈ 30%
-            = 100 − 46.0 levels to go − 1.1 outcomes unmet − 22.9 at stake
+            = 100 − 46.0 short of GA − 1.1 outcomes unmet − 22.9 at stake
 exposure    (60 × 63% + 60 × 27% + 35 × 99% + 100 × 25% + 15 × 27%) ÷ 270 ≈ 44% at stake, 66
 ```
 
@@ -255,7 +255,7 @@ Closing deployment's gap counts on all five capabilities, and gives back
 check-out's recovery. Promoting cancellations to Beta adds only 0.04%:
 almost all of it is at stake while late cancellations are refunded in full.
 Closed first, that gap would make the same promotion worth 3.8%. On the way
-to 100%, levels to go is the largest part, and group bookings reaching GA,
+to 100%, short of GA is the largest part, and group bookings reaching GA,
 12%, gives back the most of anything.
 
 ## How it's written

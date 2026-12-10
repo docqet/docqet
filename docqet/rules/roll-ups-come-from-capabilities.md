@@ -28,5 +28,5 @@ its parts' figures, so:
   done, less the figures without it, from the same capabilities.
 
 A part's figures can still be read back into the whole: an area's maturity,
-levels to go, outcomes unmet and at stake points are its features', each
+short of GA, outcomes unmet and at stake points are its features', each
 weighted by how many capabilities it has.

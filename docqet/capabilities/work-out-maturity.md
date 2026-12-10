@@ -20,7 +20,7 @@ uses: [concept:maturity, concept:band, concept:stability-level]
 ---
 
 Maturity is [readiness](view-readiness.md) before what's at stake: 100% less
-the levels still to go and the outcomes left unmet. Each expected outcome a
+what's short of GA and the outcomes left unmet. Each expected outcome a
 gap or open decision leaves unmet costs it, more the further along the
 capability is; a tradeoff never does.
 

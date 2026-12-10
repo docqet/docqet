@@ -23,9 +23,9 @@ stop, is still for people to decide.
 
 ## Includes
 
-- What's missing from 100%, as its three parts, levels to go, outcomes
+- What's missing from 100%, as its three parts, short of GA, outcomes
   unmet and at stake, each with its size, adding up to what's missing.
-- Under levels to go, each capability's promotions all the way to GA, and
+- Under short of GA, each capability's promotions all the way to GA, and
   what reaching GA would give back.
 - Under outcomes unmet and at stake, each gap and decision, and what
   closing or answering it would give back.

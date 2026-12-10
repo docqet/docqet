@@ -18,7 +18,7 @@ several capabilities'     = the average of each one's readiness
 Read from 100%, it's what's left once three things are taken off, each
 averaged across the started capabilities it counts:
 
-- **Levels to go**: 100 less what each level declares: Prototype 85,
+- **Short of GA**: 100 less what each level declares: Prototype 85,
   Alpha 65, Beta 40, GA 0.
 - **Outcomes unmet**: what each level declares, less what it earns.
 - **At stake**: what each earns × its share at stake.
@@ -31,4 +31,4 @@ partial from 25%, viable from 50% and ready from 75%.
 A Beta capability earning 54% with 23% at stake is 100 − 40 − 6 − 12.4 ≈ 42%
 ready, partial. A GA capability earning 100% with nothing open, beside a
 Prototype earning 15% with a gap at 50, is (100 + 15 × 75%) ÷ 2 ≈ 56% ready:
-100 − 42.5 levels to go − 1.9 at stake.
+100 − 42.5 short of GA − 1.9 at stake.

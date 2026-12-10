@@ -32,7 +32,7 @@ func StatusCommand() *cli.Command {
 		Category:     reading,
 		ArgValidator: maxArgs(0),
 		Usage:        "Maturity, readiness and its steps, at a glance (Prototype)",
-		Description: `Prototype. Shows readiness, with its three parts in points (levels to go,
+		Description: `Prototype. Shows readiness, with its three parts in points (short of GA,
 outcomes unmet and what's at stake) and what drags it most, maturity and
 exposure, then the same for each part one level below: areas and personas, an area's or a persona's features, or a
 feature's capabilities. Then the steps that would raise readiness most, and
@@ -505,14 +505,14 @@ func (f figuresView) missingText() string {
 	if f.Readiness == nil || f.LevelsToGo == nil || f.OutcomesUnmet == nil || f.AtStake == nil {
 		return f.readinessText()
 	}
-	return fmt.Sprintf("%d%% %s: %.0f levels to go, %.0f unmet, %.0f at stake", *f.Readiness, f.Band, *f.LevelsToGo, *f.OutcomesUnmet, *f.AtStake)
+	return fmt.Sprintf("%d%% %s: %.0f short of GA, %.0f unmet, %.0f at stake", *f.Readiness, f.Band, *f.LevelsToGo, *f.OutcomesUnmet, *f.AtStake)
 }
 
 // text is the part that drags a readiness most, and what in it would give
 // back most: a capability promoted to GA, a gap closed or a decision
 // answered.
 func (d dragView) text() string {
-	part, does := "levels to go", d.Ref+" to GA"
+	part, does := "short of GA", d.Ref+" to GA"
 	switch derive.DragPart(d.Part) {
 	case derive.DragOutcomesUnmet:
 		part = "unmet"
