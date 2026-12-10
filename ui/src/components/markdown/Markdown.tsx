@@ -153,7 +153,7 @@ const reachedSx = (theme: Theme): SystemStyleObject<Theme> => {
   };
 };
 
-const markdownSx: SystemStyleObject<Theme> = {
+export const markdownSx: SystemStyleObject<Theme> = {
   mt: 1.25,
   minWidth: 0,
   fontSize: 13.5,

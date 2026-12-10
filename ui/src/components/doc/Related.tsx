@@ -13,7 +13,7 @@ import { InitiativeIcon } from "../shell/Scope";
 import { CapabilityStability } from "../CapabilityLabel";
 import { TrailRow } from "../shell/layout";
 import { Term } from "../term/Term";
-import type { TermId } from "../term/terms";
+import type { TermRef } from "../../guide";
 import { docHref } from "../../routes";
 import { DocMap, type DocMapAt } from "../../pages/map/components/DocMap";
 import {
@@ -216,7 +216,7 @@ export function RelatedGroup({
   children,
 }: {
   label: string;
-  term?: TermId;
+  term?: TermRef;
   items?: RelatedItem[];
   all?: string;
   through?: boolean;

@@ -69,7 +69,7 @@ function DecisionView({ state, decision: d, route }: { state: DocqetState; decis
       <DocBody
         here={{ state, kind: "decision", id: d.id }}
         trail={<Trail state={state} route={route} />}
-        header={<LeftHeader kind="decision" term="open-decision" name="Open decision" title={d.name} lede={d.question} />}
+        header={<LeftHeader kind="decision" term="decision" name="Open decision" title={d.name} lede={d.question} />}
         figures={
           <>
             {rated ? (

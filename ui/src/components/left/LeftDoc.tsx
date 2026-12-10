@@ -19,7 +19,7 @@ import { STABILITY, STABILITY_LEVEL_IDS } from "../stability/stability";
 import { StandingMark } from "../standing/StandingMark";
 import { VERDICT_COLOR, profileBoxSx, type Unmet } from "../risk/RiskProfile";
 import { capabilitiesOn } from "../structure";
-import type { TermId } from "../term/terms";
+import type { TermRef } from "../../guide";
 import { EvidenceList } from "../doc/EvidenceList";
 import {
   RelatedGroup,
@@ -86,7 +86,7 @@ export function LeftHeader({
   lede,
 }: {
   kind: LeftKind;
-  term: TermId;
+  term: TermRef;
   name: string;
   note?: ReactNode;
   title: ReactNode;

@@ -8,7 +8,7 @@ import GapPage from "./pages/gaps/View";
 import GapsPage from "./pages/gaps/List";
 import TradeoffPage from "./pages/tradeoffs/View";
 import TradeoffsPage from "./pages/tradeoffs/List";
-import GlossaryPage from "./pages/glossary/View";
+import GuidePage from "./pages/guide/View";
 import RubricPage from "./pages/rubric/View";
 import LanguagePage from "./pages/language/List";
 import MapPage from "./pages/map/View";
@@ -348,7 +348,7 @@ function content(state: DocqetState, route: Route, layoutKey: string): ReactNode
       return <FindingsPage state={state} route={route} />;
     case "rubric":
       return <RubricPage state={state} />;
-    case "glossary":
-      return <GlossaryPage route={route} />;
+    case "guide":
+      return <GuidePage route={route} />;
   }
 }

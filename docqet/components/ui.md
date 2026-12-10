@@ -29,6 +29,8 @@ serves:
   - capability:view-mechanisms
   - capability:view-components
   - capability:preview-a-change
+  - capability:look-up-a-docqet-word
+  - capability:decide-what-to-write
 ---
 
 How it's laid out is in [the UI's README](../../ui/README.md), and its move to

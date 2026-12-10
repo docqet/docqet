@@ -6,9 +6,10 @@ import { fromNote } from "./ReadinessDetails";
 import { CapabilitiesRow, UnmetRow } from "./MadeOfRows";
 import { MATURITY_BANDS, clampMaturity, maturityBand } from "../maturity/maturity";
 import { RingGlyph } from "../maturity/RingGlyph";
-import type { StabilityLevelId } from "../stability/stability";
 import { StepLift, bestStepBy, stepCount } from "../steps/Steps";
 import { plural } from "../names";
+import { FromGuide } from "../guide/FromGuide";
+import { defines } from "../../guide";
 
 export type MaturityDetailsProps = {
   /** What it earns, 0 to 100; anything outside is clamped, and fractions rounded. */
@@ -25,19 +26,6 @@ export type MaturityDetailsProps = {
   spread?: CapabilityLevel[];
   /** Its readiness, where it's known, for the step that would lift maturity most. */
   readiness?: Readiness;
-};
-
-/*
- * What each band tells whoever is looking, client or engineer: how far along
- * it is as a whole, and what to expect from it. True whatever the mix, since
- * a few established parts can carry a band, so it never claims what every
- * part is.
- */
-const BAND_SUMMARIES: Record<StabilityLevelId, string> = {
-  prototype: "Early days. Much of it is still being explored, and could change completely or be dropped.",
-  alpha: "Taking shape. Some of it works, but much is still changing often, so expect bugs and breaking changes.",
-  beta: "Firming up. Enough of it is settled or stable for real use, while other parts are still changing.",
-  ga: "Well established. Most of it is stable and supported, while any newer parts settle in.",
 };
 
 /*
@@ -68,9 +56,10 @@ export function MaturityDetails({ progress, declared, of, count, from, spread, r
         tone={tone}
         note={count === undefined ? null : fromNote(count, from)}
       />
+      {/* What the band tells whoever is looking, and what maturity is, both from the guide. */}
       <FigureMeaning
-        says={BAND_SUMMARIES[band]}
-        means="Maturity is how far along the work is: what its capabilities earn of the stability their levels declare."
+        says={<FromGuide of={`maturity-band/${band}`}>{(w) => [w.summary, w.expanded].filter(Boolean).join(" ")}</FromGuide>}
+        means={<FromGuide of="maturity">{(w) => defines("Maturity", w.summary)}</FromGuide>}
       />
       {levels === null ? null : (
         <AddsUp

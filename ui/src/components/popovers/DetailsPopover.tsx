@@ -24,6 +24,8 @@ export type DetailsPopoverProps = {
   /** What it opens: a DetailsCard. */
   title: ReactNode;
   hoverOnly?: boolean;
+  /** Whether the pointer can move into it, to click a link, even when it's `hoverOnly`. */
+  interactive?: boolean;
   /** What it opens over, which takes focus (`tabIndex={0}` on a span) and shows `cursor: help`. */
   children: ReactElement;
 };
@@ -47,7 +49,7 @@ export function NoPopovers({ children }: { children: ReactNode }) {
 const PopoverLinks = createContext(true);
 export const usePopoverLinks = () => useContext(PopoverLinks);
 
-export function DetailsPopover({ title, hoverOnly = false, children }: DetailsPopoverProps) {
+export function DetailsPopover({ title, hoverOnly = false, interactive = false, children }: DetailsPopoverProps) {
   if (useContext(PopoversOff)) return children;
   return (
     <Tooltip
@@ -56,9 +58,9 @@ export function DetailsPopover({ title, hoverOnly = false, children }: DetailsPo
       leaveTouchDelay={8000}
       enterDelay={hoverOnly ? 250 : 100}
       enterNextDelay={0}
-      disableInteractive={hoverOnly}
+      disableInteractive={hoverOnly && !interactive}
       disableTouchListener={hoverOnly}
-      title={<PopoverLinks.Provider value={!hoverOnly}>{title}</PopoverLinks.Provider>}
+      title={<PopoverLinks.Provider value={!hoverOnly || interactive}>{title}</PopoverLinks.Provider>}
       slotProps={{
         tooltip: {
           /* Cleared in dark too: a theme's dark tooltip styles sit behind a

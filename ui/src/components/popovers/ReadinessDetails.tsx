@@ -21,6 +21,8 @@ import { StepLift, bestStep, gainText, stepCount } from "../steps/Steps";
 import { readinessBand, startedOf, type Readiness } from "../../state";
 import { readinessColor } from "../Readiness";
 import { plural } from "../names";
+import { FromGuide, GuideSummary } from "../guide/FromGuide";
+import { defines } from "../../guide";
 
 /* Which capabilities a figure counts, under it: "From its 2 started capabilities", or, with `from`, "From the 14 started capabilities Theo uses". */
 export const fromNote = (n: number, from?: string) =>
@@ -58,9 +60,10 @@ export function ReadinessDetails({ readiness, of, from }: { readiness: Readiness
         tone={color}
         note={fromNote(startedOf(readiness), from)}
       />
+      {/* What the band recommends, and what readiness is, both from the guide. */}
       <FigureMeaning
-        says={readinessBand(readiness)!.says}
-        means="Readiness is whether people can rely on it today: how far along it is, less what known problems could cost them."
+        says={<GuideSummary of={`readiness-band/${readinessBand(readiness)!.name.toLowerCase()}`} />}
+        means={<FromGuide of="readiness">{(w) => defines("Readiness", w.summary)}</FromGuide>}
       />
       <AddsUp
         kept={{ name: "Readiness", percent, fill: color }}

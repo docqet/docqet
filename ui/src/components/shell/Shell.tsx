@@ -23,6 +23,7 @@ import Logo from "./Logo";
 import { PersonaIcon } from "../Personas";
 import { ConstraintIcon, ProblemIcon } from "../names";
 import ProductPicker, { type ProductChoice } from "./ProductPicker";
+import { GuideNav } from "./GuideNav";
 import { InitiativeIcon, ScopeButton, ScopeDrawer, ScopeNotice, type ScopePart } from "./Scope";
 import { scopeRelation, type Scope, type ScopeChoices } from "../../scope";
 import { docHref, followLink, navigate, sectionHref, sectionOf, type Route, type Section } from "../../routes";
@@ -32,11 +33,11 @@ import FloatingPeek from "../peek/FloatingPeek";
 import { type DocqetState, type Product } from "../../state";
 import { GapIcon } from "../left/LeftMark";
 import { Term } from "../term/Term";
-import type { TermId } from "../term/terms";
+import type { TermRef } from "../../guide";
 
 /*
  * Every view's frame: a bar across the top that says where the reader is and
- * lets them find anything (the product, search, the glossary) and shows the
+ * lets them find anything (the product, search, the guide) and shows the
  * scope, with how many things are in it, so it's never out of sight that
  * every page follows it, opening the panel it's changed in from the right
  * edge; a nav down the side for which question they're asking; and the view
@@ -81,7 +82,13 @@ export default function Shell({
     else if ("href" in s) navigate(s.href);
     else onProjects([s.project]);
   };
-  const nav = <SideNav state={state} at={sectionOf(route)} onGo={() => setDrawer(false)} />;
+  /* In the guide, the side nav is the guide's own, with a way back. */
+  const nav =
+    route.kind === "section" && route.section === "guide" ? (
+      <GuideNav term={route.term ?? null} onGo={() => setDrawer(false)} />
+    ) : (
+      <SideNav state={state} at={sectionOf(route)} onGo={() => setDrawer(false)} />
+    );
   return (
     <Box
       onClick={followLink}
@@ -127,12 +134,12 @@ export default function Shell({
           <Search state={state} all={product.projects} onSelect={select} />
         </Box>
         <ScopeButton {...scopeProps} relation={scopeRelation(route)} onOpen={(focus) => setScoping({ focus })} />
-        <Tooltip title="What Docqet's words mean">
+        <Tooltip title="Guide: what Docqet's words mean, and what to write">
           <Box
             component="a"
-            href={sectionHref("glossary")}
-            aria-label="Glossary"
-            aria-current={route.kind === "section" && route.section === "glossary" ? "page" : undefined}
+            href={sectionHref("guide")}
+            aria-label="Guide"
+            aria-current={route.kind === "section" && route.section === "guide" ? "page" : undefined}
             sx={barIconSx}
           >
             <HelpOutlineRoundedIcon sx={{ fontSize: 20 }} />
@@ -191,7 +198,7 @@ export default function Shell({
 
 type NavItem = { section: Section; label: string; icon: ReactNode; question: string };
 /* Which question a heading answers, such as "why", and the word that says what that means. */
-type NavTagged = { tag: string; term: TermId };
+type NavTagged = { tag: string; term: TermRef };
 /* A run of links, under a sub-heading if it has one, such as "Product · what". */
 type NavPart = { label?: string; tag?: NavTagged; items: NavItem[] };
 /*
@@ -199,7 +206,7 @@ type NavPart = { label?: string; tag?: NavTagged; items: NavItem[] };
  * such as "Problem · why", or, for one that answers none, the word its heading
  * opens, such as Risks, and its parts.
  */
-type NavGroup = { label?: string; tag?: NavTagged; term?: TermId; parts: NavPart[] };
+type NavGroup = { label?: string; tag?: NavTagged; term?: TermRef; parts: NavPart[] };
 
 /*
  * Which question the reader is asking: a link per section, with no counts,
@@ -237,7 +244,7 @@ function SideNav({ state, at, onGo }: { state: DocqetState; at: Section; onGo: (
     },
     {
       label: "Problem",
-      tag: { tag: "why", term: "problem-space" },
+      tag: { tag: "why", term: "problem-docs" },
       parts: [
         {
           items: [
@@ -268,7 +275,7 @@ function SideNav({ state, at, onGo }: { state: DocqetState; at: Section; onGo: (
       parts: [
         {
           label: "Product",
-          tag: { tag: "what", term: "solution-product" },
+          tag: { tag: "what", term: "product-docs" },
           items: [
             {
               section: "features",
@@ -302,7 +309,7 @@ function SideNav({ state, at, onGo }: { state: DocqetState; at: Section; onGo: (
         },
         {
           label: "Technical",
-          tag: { tag: "how", term: "solution-technical" },
+          tag: { tag: "how", term: "technical-docs" },
           items: [
             {
               section: "mechanisms",

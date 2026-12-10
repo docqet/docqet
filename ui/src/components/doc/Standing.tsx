@@ -9,6 +9,7 @@ import { STABILITY, STABILITY_LEVEL_IDS } from "../stability/stability";
 import { decisionHref } from "../Fields";
 import { OnLinks, onShown } from "../SubjectLink";
 import { Term } from "../term/Term";
+import { GuideSummary } from "../guide/FromGuide";
 import { Listing, type ListFilter } from "../list/Listing";
 import { Section, Stat } from "../shell/layout";
 import { STEPS_TAB, StepLift, gainText } from "../steps/Steps";
@@ -270,7 +271,7 @@ export function ExposureTab({
                 </>
               ) : null}
               {" · "}
-              <Tooltip title={VERDICT_NAMES[r.verdict].means}>
+              <Tooltip title={<GuideSummary of={`verdict/${r.verdict}`} />}>
                 <Box component="span" sx={{ color: VERDICT_COLORS[r.verdict] }}>
                   {VERDICT_NAMES[r.verdict].name.toLowerCase()}
                 </Box>

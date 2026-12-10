@@ -5,7 +5,7 @@ import Box from "@mui/material/Box";
 import { createSvgIcon } from "@mui/material/utils";
 import Tooltip from "@mui/material/Tooltip";
 import { Term } from "../term/Term";
-import type { TermId } from "../term/terms";
+import type { TermRef } from "../../guide";
 
 /*
  * What's open, and what we chose to live with, look the same wherever they
@@ -153,10 +153,10 @@ export function LeftMark({ kind, size = 16, decorative = false }: { kind: LeftKi
   );
 }
 
-const LEFT_TERMS: Record<LeftKind, TermId> = {
-  "product-gap": "product-gap",
-  "technical-gap": "technical-gap",
-  decision: "open-decision",
+const LEFT_TERMS: Record<LeftKind, TermRef> = {
+  "product-gap": "product-or-technical/product",
+  "technical-gap": "product-or-technical/technical",
+  decision: "decision",
   tradeoff: "tradeoff",
 };
 
@@ -175,7 +175,7 @@ export function LeftLabel({
 }: {
   kind: LeftKind;
   size?: number;
-  term?: TermId;
+  term?: TermRef;
   hoverOnly?: boolean;
   children?: ReactNode;
 }) {

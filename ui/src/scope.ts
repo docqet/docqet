@@ -51,7 +51,7 @@ export const isScoped = (scope: Scope) => scope.initiative !== null || scope.are
  *   kind is in the scope it lists only those chosen, and says how to see
  *   them all again.
  * - `unscoped`: it's the same whatever's in scope, such as Docqet's own
- *   glossary, so the scope shows as not applying here.
+ *   guide, so the scope shows as not applying here.
  */
 export type ScopeRelation = { kind: "narrowed" } | { kind: "self"; of: ScopeKind | "initiative" } | { kind: "unscoped" };
 
@@ -59,7 +59,7 @@ const SECTION_RELATION: Partial<Record<Section, ScopeRelation>> = {
   personas: { kind: "self", of: "persona" },
   initiatives: { kind: "self", of: "initiative" },
   rubric: { kind: "unscoped" },
-  glossary: { kind: "unscoped" },
+  guide: { kind: "unscoped" },
 };
 
 export function scopeRelation(route: Route): ScopeRelation {

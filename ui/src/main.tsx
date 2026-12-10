@@ -5,8 +5,12 @@ import { ThemeProvider } from "@mui/material/styles";
 import "@fontsource-variable/geist";
 import "@fontsource-variable/geist-mono";
 import App from "./App";
+import { startGuide } from "./guide";
 import { Baseline } from "./components/Baseline";
 import theme from "./theme";
+
+/* The guide is read as the app starts, so what a word means is there by the time anyone hovers one. */
+startGuide();
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>

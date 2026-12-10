@@ -5,7 +5,7 @@ import type { SystemStyleObject } from "@mui/system";
 import { PageHeader, Stat, View } from "../shell/layout";
 import { SECTION_ICONS } from "../shell/sectionIcons";
 import { routeOf, sectionOf } from "../../routes";
-import type { TermId } from "../term/terms";
+import type { TermRef } from "../../guide";
 
 /*
  * Every list page's top, the same way: its title, after its section's icon
@@ -74,7 +74,7 @@ export type SpreadPart = { key: string; name: string; n: number; color: string |
  * their standing, such as readiness or risk, and each part with how many,
  * in its color, opening that filter. Parts with none aren't shown.
  */
-export function SpreadStat({ label, term, value, parts, none }: { label: ReactNode; term?: TermId; value: number; parts: SpreadPart[]; none: string }) {
+export function SpreadStat({ label, term, value, parts, none }: { label: ReactNode; term?: TermRef; value: number; parts: SpreadPart[]; none: string }) {
   const some = parts.filter((p) => p.n);
   const linkSx: SystemStyleObject<Theme> = {
     display: "inline-flex",
@@ -138,7 +138,7 @@ export function FirstStat({
   quiet = false,
 }: {
   label: string;
-  term?: TermId;
+  term?: TermRef;
   name: ReactNode | null;
   note?: ReactNode;
   href?: string;
@@ -150,7 +150,7 @@ export function FirstStat({
 }
 
 /* The third card: how many need attention, opening the filter that shows them; with none, "None", lit as fine. */
-export function CountStat({ label, term, n, note, none, href }: { label: string; term?: TermId; n: number; note: ReactNode; none: string; href: string }) {
+export function CountStat({ label, term, n, note, none, href }: { label: string; term?: TermRef; n: number; note: ReactNode; none: string; href: string }) {
   if (!n) return <Stat label={label} term={term} value="None" tone="ok" note={none} />;
   return <Stat label={label} term={term} value={n} note={note} href={href} />;
 }

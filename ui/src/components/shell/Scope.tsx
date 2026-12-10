@@ -138,7 +138,7 @@ function onOf(props: ScopeProps): On[] {
 const IN_DELAY = 140;
 
 /*
- * The scope, in the top bar beside the glossary: its mark, and how many
+ * The scope, in the top bar beside the guide: its mark, and how many
  * things are in scope, tinted while any are, so that something's in scope is
  * in sight at a glance on every page. Pointed at, or reached with the
  * keyboard, it drops a list under it naming each thing in scope on a line

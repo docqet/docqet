@@ -14,7 +14,7 @@ import { VERDICT_COLOR } from "../risk/RiskProfile";
 import { RULE_STANDING_LABELS, plural } from "../names";
 import { STABILITY, STABILITY_LEVEL_IDS, levelColor } from "../stability/stability";
 import { stepCount } from "../steps/Steps";
-import type { TermId } from "../term/terms";
+import type { TermRef } from "../../guide";
 import { gapsAcross } from "../../model";
 import { capabilitiesOn } from "../structure";
 import type { PeekAt } from "../../routes";
@@ -73,7 +73,7 @@ export type PeekRow = { at: PeekAt; after?: ReactNode; note?: string | null };
 export type PeekSection = {
   id: string;
   label: string;
-  term?: TermId;
+  term?: TermRef;
   count: number;
   tab?: string;
   rows?: PeekRow[];
@@ -118,7 +118,7 @@ export type Summary = {
 };
 
 /* What each kind is called, in the peek's header and in how it relates to the page. */
-export const PEEK_KINDS: Record<PeekAt["kind"], { one: string; term: TermId }> = {
+export const PEEK_KINDS: Record<PeekAt["kind"], { one: string; term: TermRef }> = {
   area: { one: "Area", term: "area" },
   feature: { one: "Feature", term: "feature" },
   capability: { one: "Capability", term: "capability" },
@@ -131,7 +131,7 @@ export const PEEK_KINDS: Record<PeekAt["kind"], { one: string; term: TermId }> =
   component: { one: "Component", term: "component" },
   rule: { one: "Rule", term: "rule" },
   gap: { one: "Gap", term: "gap" },
-  decision: { one: "Open decision", term: "open-decision" },
+  decision: { one: "Open decision", term: "decision" },
   tradeoff: { one: "Tradeoff", term: "tradeoff" },
   quality: { one: "Quality", term: "quality" },
   outcome: { one: "Expected outcome", term: "outcome" },
@@ -297,7 +297,7 @@ const gapsSection = (gaps: RiskAcross<Gap>, tab?: string): PeekSection => ({ id:
 const decisionsSection = (decisions: Decision[], tab?: string): PeekSection => ({
   id: "decisions",
   label: "Open decisions",
-  term: "open-decision",
+  term: "decision",
   count: decisions.length,
   decisions: decisionsRanked(decisions),
   tab,
@@ -314,7 +314,7 @@ const stepsSection = (readiness: Readiness): PeekSection => ({
   steps: readiness,
   tab: "steps",
 });
-const rowsSection = (id: string, label: string, term: TermId | undefined, items: PeekRow[], tab?: string): PeekSection => ({
+const rowsSection = (id: string, label: string, term: TermRef | undefined, items: PeekRow[], tab?: string): PeekSection => ({
   id,
   label,
   term,

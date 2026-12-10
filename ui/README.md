@@ -33,7 +33,7 @@ DOCQET_API=http://localhost:8090 npm run dev  # or another server, such as make 
 ### How it's laid out
 
 A bar across the top says where you are and finds anything: the product and
-its scope, search, the stability rubric, and the glossary of Docqet's words. A nav down the side
+its scope, search, the stability rubric, and the guide to Docqet's words and what to write. A nav down the side
 picks which question you're asking. The overview, the map and findings
 span everything, so they come first, under no heading. Then the problem, why
 the software exists, then the solution in two parts: the product, what it
@@ -254,7 +254,7 @@ Every page respects the scope, not just its numbers, and
 `scopeRelation` in `src/scope.ts` says how each one relates to it: most are
 narrowed; Personas and Initiatives list only those chosen while that kind
 is in the scope, and the floating scope says how to see them all; the
-rubric and the glossary are the same whatever's in scope, so the floating scope fades its
+rubric and the guide are the same whatever's in scope, so the floating scope fades its
 parts and says so. The server leaves out whatever they leave
 nothing of, the mechanisms and components nothing left in relies on, their
 gaps and tradeoffs, and the findings about docs that went, so a list never
@@ -412,8 +412,8 @@ decisions, its riskiest gap or decision closing how it adds up instead, as
 what sets its band), each row only with something to
 count and the panel only with a row; the
 next step, the one that would lift it most, drawn as a small step row, in the figure's own
-measure, with a link to all its steps; and a link to the glossary's tab on
-how it's worked out. A popover is a tooltip, which the keyboard can't move
+measure, with a link to all its steps; and a link to the figure's page in the guide,
+on how it's worked out. A popover is a tooltip, which the keyboard can't move
 into, so its links are only shortcuts to what's reachable elsewhere, and in
 one that opens on hover only, where the pointer passes through, they're
 plain text.
@@ -425,11 +425,21 @@ what it is, from its frontmatter, then its body, the Markdown its authors
 wrote. On its page both are its first tab, About, since they're the doc
 itself, and the tab is there even when it has neither, saying so.
 
-Each of Docqet's words, where it labels something, opens what it means on
+Each of Docqet's words, where it labels something, opens its summary on
 hover, with the mark of what it names, such as a problem's, before its
-name, wherever that has one. Each stability level, maturity, readiness and impact opens a popover
+name, wherever that has one, and a link to its page in the guide. Each stability level, maturity, readiness and impact opens a popover
 saying what it means for that thing. In lists, a capability's stability is
-just its mark.
+just its mark. What the words, levels, bands, verdicts and ratings mean
+comes from Docqet's guide, which the server serves at `/api/v1/guide` and
+the app reads once as it starts (`src/guide.ts`); the numbers, colors and
+order of the figures are the app's own. The guide, from the top bar, swaps
+the side nav for its own: back to the product, where choosing starts
+(`/guide`), then each of the guide's groups, which folds open to its words.
+Each word has its own page, `/guide/<id>`, with what it means, its values,
+how to choose, write and revisit it if it's a doc, and how it's worked out
+if it's a figure. A value is a heading on its word's page,
+`/guide/<id>#<id>-<value>`. The old `/glossary` and `/guide?tab=` addresses
+go to the word's page.
 
 Where the software differs from what's intended shows where it's declared,
 and wherever it matters, with one mark per kind everywhere: gaps, open

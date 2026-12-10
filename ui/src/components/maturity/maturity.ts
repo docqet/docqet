@@ -8,7 +8,7 @@ import { STABILITY_LEVEL_IDS, type StabilityLevelId } from "../stability/stabili
 // score × Π(1 − share). What the levels alone give is its declared maturity.
 // Whether people can rely on it is readiness, its maturity less what's at
 // stake. The maturity concept doc has the rules.
-// The server works maturity out with these same numbers; the UI shows them, as in the glossary.
+// The server works maturity out with these same numbers; the UI shows them, as in the guide.
 
 /** Where maturity counts as healthy for most businesses; the last quarter is room to keep evolving. */
 export const HEALTHY_MATURITY = 75;

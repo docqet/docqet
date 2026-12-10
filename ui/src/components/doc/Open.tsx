@@ -69,7 +69,7 @@ export const DECISIONS_TAB = "decisions";
 export function openTabs(open: OpenHere): TabDef[] {
   return [
     ...(open.gaps.length ? [{ id: GAPS_TAB, label: "Gaps", term: "gap" as const, count: open.gaps.length }] : []),
-    ...(open.decisions.length ? [{ id: DECISIONS_TAB, label: "Decisions", term: "open-decision" as const, count: open.decisions.length }] : []),
+    ...(open.decisions.length ? [{ id: DECISIONS_TAB, label: "Decisions", term: "decision" as const, count: open.decisions.length }] : []),
   ];
 }
 
@@ -105,7 +105,7 @@ export function GapsTab({ state, open }: { state: DocqetState; open: Pick<OpenHe
 export function DecisionsTab({ state, open }: { state: DocqetState; open: OpenHere }) {
   return (
     <Section
-      title={<Term id="open-decision">Decisions</Term>}
+      title={<Term id="decision">Decisions</Term>}
       note="Questions about what's intended that nobody has answered yet, riskiest first: each answer changes what's intended."
     >
       <Listing

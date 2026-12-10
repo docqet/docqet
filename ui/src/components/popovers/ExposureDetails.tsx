@@ -19,6 +19,8 @@ import { DecisionsRow, GapsRow } from "./MadeOfRows";
 import { InlineMarkdown } from "../markdown/Markdown";
 import { KindTag, StepLift, bestStepBy, stepCount } from "../steps/Steps";
 import { plural } from "../names";
+import { FromGuide, GuideSummary } from "../guide/FromGuide";
+import { defines } from "../../guide";
 
 /*
  * Where the exposure falls on risk's scale: the three verdicts' bands, faint,
@@ -143,7 +145,15 @@ export function ExposureDetails<T extends Gap>({
         tone={VERDICT_COLORS[band.id]}
         note={of.kind === "capability" ? `${stake} at stake` : `${stake} at stake, across ${plural(n, "capability", "capabilities")}`}
       />
-      <FigureMeaning says={band.says} means="Exposure is what the known problems here could cost the people relying on it. It isn't stability." />
+      {/* What the verdict says, and what exposure is, both from the guide. */}
+      <FigureMeaning
+        says={<GuideSummary of={`verdict/${band.id}`} />}
+        means={
+          <>
+            <FromGuide of="exposure">{(w) => defines("Exposure", w.summary)}</FromGuide> It isn&rsquo;t stability.
+          </>
+        }
+      />
       <DetailsHead>How it adds up</DetailsHead>
       <ExposureScale score={score} />
       <Box sx={{ mt: 1, color: "text.secondary" }}>

@@ -1137,12 +1137,12 @@ export const isExposed = (exposure: Exposure, gaps: RiskAcross<unknown>, decisio
 /* How many it's worked out from: the started ones. */
 export const startedOf = (r: Readiness) => r.started;
 
-/* Readiness's quarters, named for what they recommend, from the lowest. */
+/* Readiness's quarters, named for what they recommend, from the lowest. What each recommends is in the guide, as `readiness-band/<name>`. */
 export const READINESS_BANDS = [
-  { from: 0, name: "Unready", says: "Most of what they need is still being explored, or what's open on it puts a lot at stake." },
-  { from: 25, name: "Partial", says: "Some of it can be used, but much of what they need is still taking shape." },
-  { from: 50, name: "Viable", says: "Enough is settled for them to rely on day to day." },
-  { from: 75, name: "Ready", says: "What they need is mostly stable, and little is at stake in what's still open." },
+  { from: 0, name: "Unready" },
+  { from: 25, name: "Partial" },
+  { from: 50, name: "Viable" },
+  { from: 75, name: "Ready" },
 ] as const;
 
 /* The quarter a readiness falls in, or null with nothing started. */
@@ -1176,12 +1176,13 @@ export type RiskAcross<T> = {
  * open on some capabilities put at stake together, a score like risk's, as
  * the server works it out, its band from its score alone. It isn't their
  * stability: that's declared, and says how much people can depend on them.
+ * What each verdict says is in the guide, as `verdict/<id>`.
  */
 export const RISK_BANDS = [
-  { id: "acceptable", from: 0, name: "Acceptable", says: "Little is at stake in what's open on it: fine to leave open." },
-  { id: "tolerable", from: 33, name: "Tolerable", says: "What's open on it is OK to leave for now, but worth closing." },
-  { id: "unacceptable", from: 67, name: "Unacceptable", says: "What's open on it isn't OK to leave open." },
-] as const satisfies readonly { id: Verdict; from: number; name: string; says: string }[];
+  { id: "acceptable", from: 0, name: "Acceptable" },
+  { id: "tolerable", from: 33, name: "Tolerable" },
+  { id: "unacceptable", from: 67, name: "Unacceptable" },
+] as const satisfies readonly { id: Verdict; from: number; name: string }[];
 export type RiskBand = (typeof RISK_BANDS)[number];
 
 /* The band a score falls in, from its rounded value, as the server bands an exposure. */

@@ -38,5 +38,5 @@ export const SECTION_ICONS: Record<Section, ReactNode> = {
   decisions: <LeftMark kind="decision" decorative />,
   tradeoffs: <LeftMark kind="tradeoff" decorative />,
   rubric: <StraightenRoundedIcon />,
-  glossary: <HelpOutlineRoundedIcon />,
+  guide: <HelpOutlineRoundedIcon />,
 };

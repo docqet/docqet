@@ -17,7 +17,7 @@ import type { PageAt } from "./state";
  * and a middle-click or Ctrl/⌘-click still opens a new one.
  */
 
-/* The side nav's sections, in its order, and the glossary from the top nav. */
+/* The side nav's sections, in its order, and the guide from the top nav. */
 export const SECTIONS = [
   "overview",
   "map",
@@ -35,7 +35,7 @@ export const SECTIONS = [
   "tradeoffs",
   "rubric",
   "findings",
-  "glossary",
+  "guide",
 ] as const;
 export type Section = (typeof SECTIONS)[number];
 
@@ -67,8 +67,9 @@ export const DOC_KINDS: DocKind[] = [
   "outcome",
 ];
 
-/* A section, or a doc's page. */
-export type Route = { kind: "section"; section: Section; tab: string | null } | { kind: "doc"; doc: DocKind; id: string; tab: string | null };
+/* A section, or a doc's page. In the guide, `term` is the word whose page it is, as `/guide/gap`, or null on where choosing starts. */
+export type Route =
+  { kind: "section"; section: Section; tab: string | null; term?: string | null } | { kind: "doc"; doc: DocKind; id: string; tab: string | null };
 
 /*
  * The kinds whose IDs are each project's own: in a product, the server keys
@@ -155,9 +156,13 @@ export function routeOf(pathname: string, search: string): Route {
   if (parts.length === 1) {
     const [name] = parts;
     if ((SECTIONS as readonly string[]).includes(name)) return { kind: "section", section: name as Section, tab };
+    /* The guide, once the glossary. */
+    if (name === "glossary") return { kind: "section", section: "guide", tab };
     const kind = KIND_OF_SEGMENT[name];
     return kind ? { kind: "section", section: SECTION_OF_DOC[kind], tab } : OVERVIEW;
   }
+  /* A word's page in the guide. */
+  if (parts[0] === "guide" && parts.length === 2) return { kind: "section", section: "guide", tab: null, term: parts[1] };
   const doc = KIND_OF_SEGMENT[parts[0]];
   if (doc && parts.length === 2) return { kind: "doc", doc, id: parts[1], tab };
   if (doc && parts.length === 3 && SCOPED_KINDS.includes(doc)) return { kind: "doc", doc, id: `${parts[1]}/${parts[2]}`, tab };
@@ -196,8 +201,9 @@ function legacyRoute(params: URLSearchParams, tab: string | null): Route | null 
   if (!view && params.get("show")) return { kind: "section", section: "map", tab };
   /* How it's built, now Mechanisms and Components, its tabs once. */
   if (view === "built") return { kind: "section", section: tab === "components" ? "components" : "mechanisms", tab: null };
-  /* The rubric, once a tab of the glossary. */
+  /* The rubric, once a tab of the glossary; and the glossary, now the guide. */
   if (view === "glossary" && tab === "rubric") return { kind: "section", section: "rubric", tab: null };
+  if (view === "glossary") return { kind: "section", section: "guide", tab };
   /* Rules, once a tab of Language. */
   if (view === "language" && tab === "rules") return { kind: "section", section: "rules", tab: null };
   if (view === null) return null;
@@ -219,6 +225,13 @@ export function upgradedHref(pathname: string, search: string, hash: string): st
     params.append("peek", `${at.doc}:${at.id}`);
     return `${sectionPath("rubric")}?${params}${hash}`;
   }
+  /* The glossary, and the guide when it had tabs and every term on one page: the page of the word it was at, or the tab's. */
+  if ((pathname === "/glossary" || pathname === "/guide") && (params.has("tab") || hash)) {
+    const term = guideTermOf(params.get("tab"), decodeURIComponent(hash.slice(1)));
+    params.delete("tab");
+    return `${term ? guideTermPath(term) : sectionPath("guide")}${params.size ? `?${params}` : ""}`;
+  }
+  if (pathname === "/glossary") return `${sectionPath("guide")}${search}`;
   if (pathname !== "/" || !LEGACY_PARAMS.some((k) => params.has(k))) return null;
   const route = routeOf(pathname, search);
   const rest = new URLSearchParams(search);
@@ -263,8 +276,41 @@ export function sectionHref(section: Section, extra: Record<string, string | nul
   return hrefOf(sectionPath(section), params);
 }
 
-/* One of the glossary's tabs, such as how readiness is worked out, at `hash` within it, its own name by default. */
-export const glossaryHref = (tab: string, hash: string = tab) => `${sectionHref("glossary", { tab })}#${hash}`;
+/* A word's page in the guide, such as `/guide/gap`. */
+const guideTermPath = (term: string) => `${sectionPath("guide")}/${encodeURIComponent(term)}`;
+
+/* A word's page in the guide, or, for one of its values, as `impact/blocking`, its place on its term's page: `/guide/impact#impact-blocking`. */
+export function termHref(ref: string): string {
+  const [term, value] = ref.split("/");
+  return hrefOf(guideTermPath(term), showingParams(), value ? `${term}-${value}` : undefined);
+}
+
+/* Where the guide starts: what to write, if anything. */
+export const guideHref = () => sectionHref("guide");
+
+/*
+ * The word an older guide address was at: its tab, from when the figures
+ * were tabs, or its anchor, from when every word was on one page, as
+ * `#gap`, or as the Glossary named it, as `#open-decision`. Null for where
+ * choosing starts, or the index of every word.
+ */
+function guideTermOf(tab: string | null, anchor: string): string | null {
+  const moved: Record<string, string> = {
+    "problem-space": "problem-docs",
+    "solution-product": "product-docs",
+    "solution-technical": "technical-docs",
+    "open-decision": "decision",
+    "product-gap": "product-or-technical",
+    "technical-gap": "product-or-technical",
+    "exposure-bands": "exposure",
+    verdicts: "risk",
+    "at-stake": "risk",
+    bands: "maturity",
+  };
+  if (anchor && !anchor.startsWith("category-") && anchor !== "choosing") return moved[anchor] ?? anchor;
+  if (tab === "levels") return "maturity";
+  return tab && ["maturity", "exposure", "readiness"].includes(tab) ? tab : null;
+}
 
 /* A doc's page, such as `/rules/no-double-booking`, at one of its tabs if named. */
 export function docHref(doc: DocKind, id: string, tab?: string | null, hash?: string): string {

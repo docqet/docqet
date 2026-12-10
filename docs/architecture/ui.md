@@ -28,7 +28,7 @@ CLI's, which writes and sends them, and the server's, which takes them.
   on the map, filtering, ordering and counting what the server sent by what
   it says, and showing only some of a figure's gaps, such as a persona's own,
   are how the UI shows things, not figures. So is coloring a server's number
-  by its band or verdict, with the same cutoffs the glossary shows.
+  by its band or verdict, with the same cutoffs the Guide page shows.
 - **`serve` and `docqet ui` serve the same API**, from what was applied or
   from `.docqet/state.json`, so the UI can't tell which it's talking to,
   with one exception: the code a place is on.

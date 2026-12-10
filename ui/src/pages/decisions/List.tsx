@@ -73,7 +73,7 @@ export default function DecisionsPage({ state }: { state: DocqetState }) {
         rowKey={(r) => r.key}
         href={(r) => r.href}
         of={{ one: "open decision", many: "open decisions" }}
-        term="open-decision"
+        term="decision"
         search={(r) => r.text}
         filters={RISK_FILTERS}
         orders={riskOrders(state)}

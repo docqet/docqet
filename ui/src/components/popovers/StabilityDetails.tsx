@@ -1,5 +1,7 @@
 import Box from "@mui/material/Box";
 import { DetailsCard, DetailsEyebrow } from "./DetailsPopover";
+import { FromGuide } from "../guide/FromGuide";
+import { defines, leadOf } from "../../guide";
 import { DRAFT, STABILITY, STABILITY_LEVEL_IDS, levelColor, stabilityStep, type StabilityMarkLevel } from "../stability/stability";
 
 export type StabilityDetailsProps = {
@@ -75,7 +77,7 @@ function LevelBoxes({ level }: { level: StabilityMarkLevel }) {
  */
 export function StabilityDetails({ level, feature, statement = true, card = true }: StabilityDetailsProps) {
   const draft = level === DRAFT.id;
-  const { fullName, stability, summary } = draft ? DRAFT : STABILITY[level];
+  const { fullName, stability } = draft ? DRAFT : STABILITY[level];
   const says = Boolean(feature) && statement;
   return (
     <DetailsCard card={card}>
@@ -112,7 +114,10 @@ export function StabilityDetails({ level, feature, statement = true, card = true
           is {draft ? "a draft" : `in ${fullName}`}.
         </Box>
       ) : null}
-      <Box sx={{ mt: says ? 0.75 : 1.5 }}>{summary}</Box>
+      {/* The level's summary from the guide, and the first of what more it says. */}
+      <Box sx={{ mt: says ? 0.75 : 1.5 }}>
+        <FromGuide of={`stability/${level}`}>{(w) => [w.summary, leadOf(w.expanded).lead].filter(Boolean).join(" ")}</FromGuide>
+      </Box>
       <Box
         sx={{
           mt: 1.5,
@@ -123,8 +128,8 @@ export function StabilityDetails({ level, feature, statement = true, card = true
           color: "text.secondary",
         }}
       >
-        Stability is how much people can count on a capability today, as its team declares it. It starts at Draft, an idea with no work started, and moves up
-        from Prototype through Alpha and Beta to General Availability as it&rsquo;s proven in real use.
+        <FromGuide of="stability">{(w) => defines("Stability", w.summary)}</FromGuide> It starts at Draft, an idea with no work started, and moves up from
+        Prototype through Alpha and Beta to General Availability as it&rsquo;s proven in real use.
       </Box>
     </DetailsCard>
   );

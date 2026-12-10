@@ -4,7 +4,7 @@ import type { SxProps, Theme } from "@mui/material/styles";
 import { Term } from "../term/Term";
 import { DetailsPopover, NoPopovers } from "../popovers/DetailsPopover";
 import { TermDetails } from "../popovers/TermDetails";
-import type { TermId } from "../term/terms";
+import type { TermRef } from "../../guide";
 import { withParams, type Route } from "../../routes";
 
 /*
@@ -26,7 +26,7 @@ import { withParams, type Route } from "../../routes";
  */
 
 /* A label, as a Term when it's one of Docqet's words. */
-const labelled = (label: ReactNode, term?: TermId) =>
+const labelled = (label: ReactNode, term?: TermRef) =>
   term ? (
     <Term id={term} hoverOnly>
       {label}
@@ -152,7 +152,7 @@ export function PageHeader({
  * "Problem". An svg icon is drawn at the name's size; anything else, such as
  * a persona's avatar, at its own.
  */
-export function KindMark({ term, label, children }: { term: TermId; label: string; children: ReactNode }) {
+export function KindMark({ term, label, children }: { term: TermRef; label: string; children: ReactNode }) {
   return (
     <DetailsPopover title={<TermDetails id={term} />}>
       <Box
@@ -195,7 +195,7 @@ export function Stat({
   wide = false,
 }: {
   label: ReactNode;
-  term?: TermId;
+  term?: TermRef;
   value: ReactNode;
   note?: ReactNode;
   href?: string;
@@ -303,7 +303,7 @@ export function Count({ n }: { n: number }) {
 }
 
 /* A tab. `term` is kept for callers, but tabs open no popovers: they choose what's shown. */
-export type TabDef = { id: string; label: ReactNode; term?: TermId; count?: number };
+export type TabDef = { id: string; label: ReactNode; term?: TermRef; count?: number };
 
 /*
  * Which tab is showing: the one the address names, if it's one of these, or
@@ -377,7 +377,7 @@ export function Section({
   children,
 }: {
   title: ReactNode;
-  term?: TermId;
+  term?: TermRef;
   count?: number;
   note?: ReactNode;
   aside?: ReactNode;

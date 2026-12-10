@@ -2,7 +2,7 @@ import Box from "@mui/material/Box";
 import type { Theme } from "@mui/material/styles";
 import type { SystemStyleObject } from "@mui/system";
 import type { ReactNode } from "react";
-import { docHref, glossaryHref, sectionHref } from "../../routes";
+import { docHref, sectionHref, termHref } from "../../routes";
 import { visuallyHiddenSx, KindIcon } from "../indexParts";
 import { ProductIcon, ProjectIcon } from "../shell/ProductPicker";
 import { STEPS_TAB } from "../steps/Steps";
@@ -321,21 +321,21 @@ export function LiftHead({ count, href }: { count: number; href: string | null }
   );
 }
 
-/* Where how a figure is worked out is explained: its tab of the glossary, as a link, or named where nothing in the popover can be clicked. */
+/* Where how a figure is worked out is explained: its tab of the guide, as a link, or named where nothing in the popover can be clicked. */
 export function WorkingsLink({ concept }: { concept: "readiness" | "maturity" | "exposure" }) {
   const links = usePopoverLinks();
   const sx: SystemStyleObject<Theme> = { display: "block", mt: 1.5, pt: 1, borderTop: 1, borderColor: "divider" };
   if (!links)
     return (
       <Box component="span" sx={[sx, { color: "text.secondary" }]}>
-        How it&rsquo;s worked out is in the glossary.
+        How it&rsquo;s worked out is in the guide.
       </Box>
     );
   return (
-    <Box component="a" href={glossaryHref(concept)} sx={[sx, { color: "primary.main", textDecoration: "none", "&:hover": { textDecoration: "underline" } }]}>
+    <Box component="a" href={termHref(concept)} sx={[sx, { color: "primary.main", textDecoration: "none", "&:hover": { textDecoration: "underline" } }]}>
       How it&rsquo;s worked out{" "}
       <Box component="span" sx={{ color: "text.disabled" }}>
-        · Glossary
+        · Guide
       </Box>{" "}
       →
     </Box>

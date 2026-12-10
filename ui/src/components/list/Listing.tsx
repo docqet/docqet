@@ -12,7 +12,7 @@ import Tooltip from "@mui/material/Tooltip";
 import type { Theme } from "@mui/material/styles";
 import type { SystemStyleObject } from "@mui/system";
 import { Term } from "../term/Term";
-import type { TermId } from "../term/terms";
+import type { TermRef } from "../../guide";
 import { Count, Empty, Section } from "../shell/layout";
 import { visuallyHiddenSx, wideOnlySx, numSx } from "../indexParts";
 import { navigate } from "../../routes";
@@ -62,7 +62,7 @@ export type RowContext = { here?: string };
 export type ListColumn<T> = {
   id: string;
   head: ReactNode;
-  term?: TermId;
+  term?: TermRef;
   align?: "right";
   width?: number | string;
   wide?: boolean;
@@ -104,7 +104,7 @@ export type ListingProps<T> = Shape<T> & {
   of: ListOf;
   /* The section's title, with its count; the rows' own name by default. Null for none, where the page already says what they are, such as a tab. */
   title?: ReactNode | null;
-  term?: TermId;
+  term?: TermRef;
   /* The section's note, while the order has none of its own. */
   note?: ReactNode;
   /* What a search matches. Without it there's no search box. */

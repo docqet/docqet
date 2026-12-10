@@ -8,6 +8,7 @@ import type { ReactNode } from "react";
 import { DetailsEyebrow, DetailsPopover } from "../popovers/DetailsPopover";
 import { ImpactDetails } from "../popovers/ImpactDetails";
 import { JudgementDetails } from "../popovers/JudgementDetails";
+import { FromGuide, GuideSummary } from "../guide/FromGuide";
 
 /*
  * What's at stake in a gap, or was in the gap a tradeoff was, when it bites: its
@@ -18,31 +19,19 @@ import { JudgementDetails } from "../popovers/JudgementDetails";
 
 /*
  * What a gap does to those it reaches when it bites, least to most,
- * whatever kind of software it's in: each with what it takes from them and
- * the test that sets it. How likely it is, and how many it reaches, are
- * rated apart (below).
+ * whatever kind of software it's in: each with what it takes from them. The
+ * test that sets each is in the guide, as its summary (`impact/blocking`).
+ * How likely it is, and how many it reaches, are rated apart (below).
  */
 export type ImpactId = "negligible" | "inconvenient" | "blocking" | "damaging";
 
 export const IMPACT_ORDER: readonly ImpactId[] = ["negligible", "inconvenient", "blocking", "damaging"];
 
-export const IMPACT_NAMES: Record<ImpactId, { name: string; lost: string; test: string }> = {
-  negligible: { name: "Negligible", lost: "nothing", test: "Nothing anyone relies on changes. At most, someone notices it." },
-  inconvenient: {
-    name: "Inconvenient",
-    lost: "time",
-    test: "What people rely on still comes out right, but it takes them extra time, a step by hand, or a workaround.",
-  },
-  blocking: {
-    name: "Blocking",
-    lost: "the outcome",
-    test: "Someone, or some group of people, can't get done what they rely on it for, by any route available, until it's closed. They know it, and it waits.",
-  },
-  damaging: {
-    name: "Damaging",
-    lost: "something they can't get back",
-    test: "It leaves something wrong that can't be fully put right, or that someone acts on without knowing, at a cost: data lost or kept wrong, money moved wrongly, legal or financial exposure, someone able to do what they shouldn't.",
-  },
+export const IMPACT_NAMES: Record<ImpactId, { name: string; lost: string }> = {
+  negligible: { name: "Negligible", lost: "nothing" },
+  inconvenient: { name: "Inconvenient", lost: "time" },
+  blocking: { name: "Blocking", lost: "the outcome" },
+  damaging: { name: "Damaging", lost: "something they can't get back" },
 };
 
 /* Each part of a gap's risk that people rate has an icon: impact a target, likelihood dice, reach people. */
@@ -55,22 +44,22 @@ export function RiskPartIcon({ part, size = 14 }: { part: RiskPart; size?: numbe
   return <GroupsRoundedIcon sx={sx} aria-hidden />;
 }
 
-/* How likely it is to bite within a year, most first, with the test that sets it. */
+/* How likely it is to bite within a year, most first. The test that sets each is in the guide (`likelihood/possible`). */
 export type LikelihoodId = "certain" | "expected" | "possible" | "unlikely";
-export const LIKELIHOOD_NAMES: Record<LikelihoodId, { name: string; test: string }> = {
-  certain: { name: "Certain", test: "It's happening, or it definitely will within a year." },
-  expected: { name: "Expected", test: "You'd bet on it happening within a year." },
-  possible: { name: "Possible", test: "It could happen, but you wouldn't bet on it." },
-  unlikely: { name: "Unlikely", test: "It would surprise you." },
+export const LIKELIHOOD_NAMES: Record<LikelihoodId, { name: string }> = {
+  certain: { name: "Certain" },
+  expected: { name: "Expected" },
+  possible: { name: "Possible" },
+  unlikely: { name: "Unlikely" },
 };
 
-/* What share of the people the software serves it would reach if it bit, most first. */
+/* What share of the people the software serves it would reach if it bit, most first. The test that sets each is in the guide (`reach/some`). */
 export type ReachId = "all" | "most" | "some" | "few";
-export const REACH_NAMES: Record<ReachId, { name: string; test: string }> = {
-  all: { name: "All", test: "Everyone the software serves." },
-  most: { name: "Most", test: "Most of them: it's the usual case." },
-  some: { name: "Some", test: "A real share of them, but not the usual case." },
-  few: { name: "Few", test: "A small group with a particular need or situation." },
+export const REACH_NAMES: Record<ReachId, { name: string }> = {
+  all: { name: "All" },
+  most: { name: "Most" },
+  some: { name: "Some" },
+  few: { name: "Few" },
 };
 
 /* Its likelihood and reach, in a few words, where either isn't the usual certain and all: "Possible · reaches few". Empty otherwise. */
@@ -87,10 +76,10 @@ export function JudgementSection({ likelihood, reach }: { likelihood: Likelihood
   return (
     <RiskSection label={`${l.name} · reaches ${r.name.toLowerCase()}`}>
       <div>
-        <strong>{l.name}:</strong> {l.test}
+        <strong>{l.name}:</strong> <GuideSummary of={`likelihood/${likelihood}`} />
       </div>
       <Box sx={{ mt: 0.5 }}>
-        <strong>Reaches {r.name.toLowerCase()}:</strong> {reach === "all" ? "All the people this software serves." : r.test}
+        <strong>Reaches {r.name.toLowerCase()}:</strong> <GuideSummary of={`reach/${reach}`} />
       </Box>
     </RiskSection>
   );
@@ -98,11 +87,12 @@ export function JudgementSection({ likelihood, reach }: { likelihood: Likelihood
 
 /*
  * Each part of a gap's risk people rate, impact, likelihood and reach: its
- * values most first, what each is called, and the test that sets it. Each
- * value has a color, its tag's, used on the tag, the popover's heading and
- * its scale alike.
+ * values most first, and what each is called. What the part means, and the
+ * test that sets each value, are in the guide; `more` is what the UI adds
+ * after what it means. Each value has a color, its tag's, used on the tag,
+ * the popover's heading and its scale alike.
  */
-type PartInfo = { eyebrow: string; scale: string; order: string[]; names: Record<string, { name: string; test: string }>; means: string };
+type PartInfo = { eyebrow: string; scale: string; order: string[]; names: Record<string, { name: string }>; more: string };
 
 export const PARTS_INFO: Record<RiskPart, PartInfo> = {
   impact: {
@@ -110,26 +100,32 @@ export const PARTS_INFO: Record<RiskPart, PartInfo> = {
     scale: "Impact, most first",
     order: ["damaging", "blocking", "inconvenient", "negligible"],
     names: IMPACT_NAMES,
-    means:
-      "How bad it is for those it reaches if it bit, by the first test it meets, most first. Never lowered for being unlikely or reaching few: likelihood and reach say that.",
+    more: "It's the first of these whose test it meets, most first.",
   },
   likelihood: {
     eyebrow: "How likely it is to bite",
     scale: "Likelihood, most first",
     order: ["certain", "expected", "possible", "unlikely"],
     names: LIKELIHOOD_NAMES,
-    means:
-      "How likely the gap is to bite within the next year, by judgement. When torn between two, pick the lower, and say why it could be higher. Each step down takes a quarter off its risk.",
+    more: "It's a judgement. When torn between two, pick the lower, and say why it could be higher. Each step down takes a quarter off its risk.",
   },
   reach: {
     eyebrow: "How many it would reach",
     scale: "Reach, most first",
     order: ["all", "most", "some", "few"],
-    names: { ...REACH_NAMES, all: { name: "All", test: "Everyone the software serves." } },
-    means:
-      "How many of the people this software serves it would reach if it bit, by who they are and what they do, not a count. When torn between two, pick the lower, and say why it could be higher. Each step down takes a quarter off its risk.",
+    names: REACH_NAMES,
+    more: "By who they are and what they do, not a count. When torn between two, pick the lower, and say why it could be higher. Each step down takes a quarter off its risk.",
   },
 };
+
+/* What a part means, from the guide, then what the UI adds. */
+export function PartMeans({ part }: { part: RiskPart }) {
+  return (
+    <>
+      <FromGuide of={part}>{(w) => [w.summary, w.expanded].filter(Boolean).join(" ")}</FromGuide> {PARTS_INFO[part].more}
+    </>
+  );
+}
 
 /*
  * Each impact's color. Only the two that take the outcome or worse are alarm
@@ -228,7 +224,9 @@ export function Scale({ part, value }: { part: RiskPart; value: string }) {
             <span>
               <PartTag part={part} value={v} />
             </span>
-            <span>{info.names[v].test}</span>
+            <span>
+              <GuideSummary of={`${part}/${v}`} />
+            </span>
           </Box>
         ))}
       </Box>
@@ -246,7 +244,9 @@ export function PartHead({ part, value, eyebrow }: { part: RiskPart; value: stri
         <RiskPartIcon part={part} size={18} />
         {part === "reach" ? `Reaches ${info.names[value].name.toLowerCase()}` : info.names[value].name}
       </Box>
-      <Box sx={{ mt: 0.75 }}>{info.names[value].test}</Box>
+      <Box sx={{ mt: 0.75 }}>
+        <GuideSummary of={`${part}/${value}`} />
+      </Box>
     </>
   );
 }

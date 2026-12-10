@@ -4,6 +4,7 @@ import type { Theme } from "@mui/material/styles";
 import type { SystemStyleObject } from "@mui/system";
 import { KindIcon } from "../../components/indexParts";
 import { Term } from "../../components/term/Term";
+import { GuideSummary } from "../../components/guide/FromGuide";
 import { plural } from "../../components/names";
 import { Empty, PageHeader, View } from "../../components/shell/layout";
 import { GuidelineNote } from "../../components/rubric/RubricParts";
@@ -119,7 +120,7 @@ function LevelBand({ state, level }: { state: DocqetState; level: Level }) {
     >
       <StabilityMark level={level} statement={false} />
       <Box sx={{ flex: "1 1 320px", fontSize: 13, lineHeight: 1.55 }}>
-        {STABILITY[level].summary}{" "}
+        <GuideSummary of={`stability/${level}`} />{" "}
         <Box component="span" sx={{ color: "text.secondary" }}>
           It expects {plural(expected.length, "outcome", "outcomes")}: {adds} new, and {expected.length - adds} kept from the levels below it, shaded.
         </Box>

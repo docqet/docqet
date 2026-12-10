@@ -71,7 +71,7 @@ export function technicalColumns(kind: TechnicalKind): ListColumn<TechnicalDoc>[
     {
       id: "gaps",
       head: "Technical gaps",
-      term: "technical-gap",
+      term: "product-or-technical/technical",
       cell: (d) => <OpenCell gaps={d.gaps.length} decisions={d.decisions.length} kind="technical-gap" />,
     },
     { id: "tradeoffs", head: "Tradeoffs", term: "tradeoff", align: "right", wide: true, cell: (d) => <Num n={d.tradeoffs.length} /> },
