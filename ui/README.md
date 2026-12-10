@@ -137,7 +137,9 @@ over the ends of the lines, mostly see-through, where there isn't. It opens
 the headings over the body, nested as written: each a link to its place,
 which becomes the address, the one being read marked, and a section's
 headings folded under it until it's reached or opened. A long outline can be
-filtered, and is never taller than the window. A page lands
+filtered, and is never taller than the window. A heading gone to, from
+Contents or a link in the body, glows briefly in the accent once it's
+scrolled to, so the eye finds where the page landed. A page lands
 on About unless that's all it would say, and then on the tab after it.
 Then the tabs listing what's under it, its steps, its gaps and its open
 decisions, each a tab of its own, in that order. The gaps and decisions tabs are their

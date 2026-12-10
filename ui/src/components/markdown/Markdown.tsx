@@ -127,6 +127,32 @@ const faintFill = (percent: number) => (t: Theme) => `color-mix(in srgb, ${t.var
  * highlighting in the theme's colors (rehype-highlight's `hljs-*` classes).
  * A long URL, path or identifier wraps rather than pushing the layout wider.
  */
+/* The class on a heading just gone to, while it glows. */
+const REACHED_CLASS = "reached";
+
+/*
+ * A heading just gone to: its text glows in the accent, over an underline a
+ * shade darker, and both fade back to the heading as it was. Only the text,
+ * not the line it's on.
+ */
+const reachedSx = (theme: Theme): SystemStyleObject<Theme> => {
+  const accent = theme.vars?.palette.primary.main ?? theme.palette.primary.main;
+  const glow = `color-mix(in srgb, ${accent} 60%, transparent)`;
+  const line = `color-mix(in srgb, ${accent} 65%, black)`;
+  return {
+    [`& :is(h3, h4, h5, h6).${REACHED_CLASS}`]: {
+      textDecorationLine: "underline",
+      textDecorationThickness: "2px",
+      textUnderlineOffset: "5px",
+      animation: "heading-reached 1.6s ease-out forwards",
+    },
+    "@keyframes heading-reached": {
+      "0%, 35%": { color: accent, textShadow: `0 0 14px ${glow}`, textDecorationColor: line },
+      "100%": { textShadow: "0 0 14px transparent", textDecorationColor: "transparent" },
+    },
+  };
+};
+
 const markdownSx: SystemStyleObject<Theme> = {
   mt: 1.25,
   minWidth: 0,
@@ -213,10 +239,42 @@ export const ANCHOR_PREFIX = "about-";
 const plugins: PluggableList = [[rehypeHighlight, { detect: false }]];
 const anchoredPlugins: PluggableList = [...plugins, [rehypeSlug, { prefix: ANCHOR_PREFIX }]];
 
-/* To a heading in the same Markdown, smoothly, keeping the address on it without making it a step back. */
+/* How far below the top of the view a heading gone to stops: its scroll-margin-top. */
+const LANDS = 16;
+
+/*
+ * Lights a heading gone to (REACHED_CLASS), so the eye finds where the page
+ * landed: once the scroll ends, or at once where there's nothing to scroll.
+ * Where the scroll can't take it all the way, as near the bottom, it doesn't
+ * end at the heading, so it's lit when the scroll ends or after a moment,
+ * whichever is first.
+ */
+function light(at: HTMLElement) {
+  const view = at.closest<HTMLElement>("[data-view]");
+  const go = () => {
+    at.classList.remove(REACHED_CLASS);
+    /* Read the layout, so taking the class off and putting it back plays the glow again. */
+    void at.offsetWidth;
+    at.classList.add(REACHED_CLASS);
+    at.addEventListener("animationend", () => at.classList.remove(REACHED_CLASS), { once: true });
+  };
+  const there = view && Math.abs(at.getBoundingClientRect().top - view.getBoundingClientRect().top - LANDS) < 2;
+  if (!view || there) return go();
+  let timer = 0;
+  const once = () => {
+    view.removeEventListener("scrollend", once);
+    clearTimeout(timer);
+    go();
+  };
+  view.addEventListener("scrollend", once);
+  timer = window.setTimeout(once, 900);
+}
+
+/* To a heading in the same Markdown, smoothly, keeping the address on it without making it a step back, and lit as it's reached. */
 export function goToHeading(id: string) {
   const at = document.getElementById(id);
   if (!at) return;
+  light(at);
   at.scrollIntoView({ behavior: "smooth", block: "start" });
   history.replaceState(history.state, "", `${window.location.pathname}${window.location.search}#${id}`);
 }
@@ -332,7 +390,7 @@ export function Markdown({
   };
   return (
     /* markdown: a hook for a detail page's body panel, which sets it larger, at a readable width. */
-    <Box className="markdown" sx={[markdownSx, ...(Array.isArray(sx) ? sx : [sx])]}>
+    <Box className="markdown" sx={[markdownSx, reachedSx, ...(Array.isArray(sx) ? sx : [sx])]}>
       <ReactMarkdown remarkPlugins={[remarkGfm]} rehypePlugins={anchors ? anchoredPlugins : plugins} components={components}>
         {text.trim()}
       </ReactMarkdown>
