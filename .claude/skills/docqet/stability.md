@@ -58,8 +58,8 @@ it, where it stands for each, and what affects or meets it, and
   tradeoff if it's unmet on purpose. Whether to meet one at all, when nobody
   has decided, is an open decision that affects it.
 - **An outcome that applies is met unless a gap or open decision affects
-  it.** Then it's unmet, and earns the capability none of its share of
-  maturity. One a tradeoff affects falls short by choice, and counts as met.
+  it.** Then it's unmet, and its share comes off what the capability
+  earns. One a tradeoff affects falls short by choice, and counts as met.
   An outcome that doesn't apply, such as accessibility for an API with no
   screens, counts as met.
 - **A mechanism or component that meets an outcome** says so in `meets`. Its

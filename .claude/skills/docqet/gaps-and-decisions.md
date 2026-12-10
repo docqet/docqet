@@ -344,7 +344,8 @@ would raise readiness. The ratings are optional, but all three or none:
   nobody can rely on, scores nothing whether rated or not. An unrated
   decision has no risk. Never leave one unrated to keep it out of exposure.
 - **What it `affects` never gives it risk.** An outcome it leaves open is
-  unmet, which costs maturity instead.
+  unmet, which costs maturity instead, so answering it is a step too,
+  rated or not.
 
 The scales are a gap's, with the same values, but **read about the change
 its answer could bring, not about something biting**:
@@ -430,7 +431,7 @@ What each kind may name:
   be broken by choice, so either the rule changes or it's a gap.
 - **An outcome a gap or open decision affects is unmet**, rated or not, on
   each capability it's on, or built on what it's on, whose level expects it.
-  That capability earns none of the outcome's share of maturity. An outcome
+  The outcome's share comes off what that capability earns. An outcome
   a tradeoff affects counts as met: someone weighed it and chose.
 - **A rule or constraint a gap affects** shows as not held on each
   capability it's on that follows it, and from Alpha leaves
