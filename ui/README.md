@@ -76,24 +76,33 @@ mechanisms, gaps and tradeoffs are each project's own, so in a product their
 IDs carry their project, as `hotel-billing/ledger`, and so do their
 addresses, a segment each, as `/components/hotel-billing/ledger`; a
 standalone project's are bare, as `/components/ledger`. Each page has one
-address, the same however it's reached. A card in a header links to the
+address, the same however it's reached. A card on a page links to the
 tab or page that says more.
 Every doc page is laid out the same way, in three layers. First the thing
-itself: a trail that starts at its section in the nav and goes down through
-where it sits, such as Features › an area › a feature for a capability; its
-name, with its kind's icon before it rather than a label over it, so the kind
-isn't read as one more step of the trail, the icon saying what the kind means
-on hover; and at most three cards,
-chosen for its kind. A page with a readiness leads with it, saying how far
-along its capabilities are in words ("8 capabilities: 6 Prototype, 2 not
-started"), and most add what drags it most, by name, and the step that
-would raise it most. A gap adds what closing it moves, a decision what it
-holds up. A rule or constraint has no readiness:
-it shows how many things keep to it and how many known gaps say it isn't
-held yet, and a constraint says where it comes from, with the documents it
-cites, under its sentence.
+itself: across the top, a trail that starts at its section in the nav and
+goes down through where it sits, such as Features › an area › a feature for
+a capability; under it its name, with its kind's icon before it rather than
+a label over it, so the kind isn't read as one more step of the trail, the
+icon saying what the kind means on hover; and under the name its sentence,
+large, the first thing read after the name. A capability's level is a mark
+beside its name, with how many of the outcomes it expects are met, linking
+to its Stability tab. A constraint says where it comes from, with the
+documents it cites, under its sentence.
+At the top of the rail, the first level with the name, are at most three
+cards, chosen for its kind, stacked; where there's no rail beside the tabs,
+they're a row under the sentence. A page with a readiness, a capability's
+included, has Readiness, saying how far along its capabilities are in words
+("8 capabilities: 6 Prototype, 2 not started"), Next step, the step that
+would raise it most, drawn as a step is, and Biggest risk, the riskiest gap
+or rated decision open on its capabilities by risk score, drawn as a risk
+is. A problem nothing addresses says Unaddressed in place of its readiness.
+A gap or decision has its Risk and what it Holds back, the strictest level
+waiting on it, the same whoever looks at it. A mechanism or component has
+the strictest level relying on it and its biggest risk; a rule or
+constraint how many things keep to it and its biggest risk among its known
+gaps. A concept and a tradeoff have none.
 Nothing not started is ever shown as fine.
-Then, beside its tabs and always in sight, a rail of what it's related to
+Then, under the cards and always in sight, a rail of what it's related to
 across the hierarchy, as links, its groups always in the side nav's order,
 so where one sits says which space it's in: why (personas, problems,
 constraints), what (areas, features, capabilities, the words it uses), how
@@ -110,9 +119,9 @@ two) starts folded once it's longer than five, since it's the weakest and
 usually the longest; every other group starts open. Nothing remembers a
 fold: each page starts from this. Groups keep the nav's order whatever their
 strength, and within a group that mixes strengths, the weaker rows come
-after the stronger. The rail is at least as tall as the tabs beside it, and
-a long one stops at the bottom of the window and scrolls inside rather
-than making the page scroll, unless the tabs are taller still.
+after the stronger. The rail reaches at least as far down as the tabs beside
+it, and a long one stops at the bottom of the window and scrolls inside
+rather than making the page scroll, unless the tabs are taller still.
 Last, its tabs. The first is always About: what it is, its fields and body,
 or that nothing more is written than its name and sentence. A body is
 Markdown as GitHub shows it, a ```mermaid block drawn as its diagram. An
@@ -134,7 +143,11 @@ page with a readiness, last, Exposure: each gap and rated decision behind
 it, riskiest first, with its risk, on the same scale as exposure, and the
 capability it weighs most on. A gap's, an open decision's and a
 tradeoff's page has the same three layers: About, with its body, then its
-risk or its evidence, where the code marks it. Its trail is its list, such as Gaps,
+risk, for a gap or decision its Readiness, and its evidence, where the code
+marks it. Readiness lists the outcomes it leaves unmet, then what closing or
+answering it would add to each readiness it changes, from each capability
+it's on up to the product, since how much depends on whose readiness is in
+view. Its trail is its list, such as Gaps,
 and the docs it's on, one or more, are the rail's first
 group, On. A tab is named for what it holds, as a noun: a kind's plural,
 such as Problems, Capabilities or Tradeoffs, or a facet, such as Risk or
@@ -148,10 +161,10 @@ Nothing in the header is repeated in the rail or a tab.
 What goes on a tab and what goes in the rail follows one rule: a tab
 breaks the doc down, and the rail shows what's beside it. A tab is the
 doc's own content (About, its risk, its stability, its evidence, its steps)
-or what its header's figures are made of: the capabilities its readiness
+or what its cards are made of: the capabilities its readiness
 comes from, the gaps and decisions its exposure comes from, the gaps a
-rule's or constraint's known gaps count, a component's parts. So each card
-in the header opens the tab that says more. A doc with no readiness, such
+rule's or constraint's known gaps count, a component's parts, a gap's or
+decision's readiness. So each card opens the tab that says more. A doc with no readiness, such
 as a concept, rule, constraint, mechanism or component, also has its reach
 as a tab: what uses it, follows it, respects it or relies on it.
 Everything else it's linked to is in the rail, as names that link, each
@@ -254,7 +267,7 @@ same whatever's showing. Every peek, there or over a doc's page, reads the
 same way for every kind: who or what it is, and where it sits, such as a
 capability's feature and area, under its name, how it relates, its sentence,
 where it stands (for what has a readiness, as its page's header says it: its
-readiness, the step that would raise it most and what drags it most; for a
+readiness, the step that would raise it most and its biggest risk; for a
 capability, its readiness, level and exposure side by side; or what says
 most for its kind, such as a gap's risk, whose popover works it out), three
 figures for what it's most related to, each opening its section, then a
@@ -288,7 +301,7 @@ all for whoever asks their system for less motion.
 It heads with how what it shows relates
 to the page, such as "This capability follows it · not held yet", then
 where it stands, as on the map: readiness, the next step and the biggest
-drag for what has a readiness, a capability's level and exposure beside its
+risk for what has a readiness, a capability's level and exposure beside its
 readiness, and what says most for the rest, such as a gap's risk or how
 many capabilities hold a rule or a constraint. A link on the page opens another; a link in one
 opens another beside it, headed with the path it was reached by, up to the one it came from, such
@@ -417,8 +430,10 @@ decisions and tradeoffs.
 
 - **Gaps** are listed one line each, by name, grouped by impact, worst first,
   with the milder impacts folded, each naming every doc it's on. A gap's
-  page has its name, the docs it's on, cards for its risk, what closing it would move and whether anything is
-  planned for it, and its risk profile, on a tab of its own: its risk, its
+  page has its name, the docs it's on, cards for its risk and what it holds
+  back, a Readiness tab with the outcomes it leaves unmet and what closing it
+  would add to each readiness it changes, and its risk profile, on a tab of
+  its own: its risk, its
   score out of 100 and how that's worked out from
   its impact, likelihood, reach and stability, whether it breaks a claim
   and why, and its score on each capability it's on. Then its links: what
@@ -447,8 +462,9 @@ decisions and tradeoffs.
   under each. All of it is in the address.
 - **Open decisions** each have a page: its name, the docs it's on, its
   question, its risk profile as a gap's when it's rated, or that
-  it isn't rated, never that it carries no risk; how much answering it
-  would add, then the expected outcomes it leaves open. Wherever a
+  it isn't rated, never that it carries no risk; what it holds back, and on
+  its Readiness tab the expected outcomes it leaves open and how much
+  answering it would add to each readiness it changes. Wherever a
   decision is named, its name or question opens that page.
 - **Tradeoffs** are listed by what they're on, with no risk, since each is
   chosen: on the pages of what they're on, each line opening in place, and
@@ -481,8 +497,7 @@ decisions and tradeoffs.
   overengineering, in the open under its sentence, with the kinds of
   software each may suit, then what meets it. A quality's or outcome's own address, `/qualities/<id>` or
   `/outcomes/<quality>/<level>/<id>`, opens the rubric with its peek. In
-  the rail, what a gap, tradeoff or decision falls short of is its
-  outcomes, each with its level after it, and a broken link where it
+  the rail, what a tradeoff falls short of is its outcomes, each with its level after it, and a broken link where it
   breaks a claim.
 - **A capability's Stability tab** shows only where it stands against its
   own level. It marks each outcome not met (a gap affects it), not met by

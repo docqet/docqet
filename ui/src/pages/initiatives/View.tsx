@@ -2,14 +2,14 @@
 import { areasOf, find, initiativesShowing, type DocqetState, type Initiative, capabilitiesById } from "../../state";
 import { type Route } from "../../routes";
 import { Section, Tabs, currentTab, type TabDef } from "../../components/shell/layout";
-import { DocHeader, DocView, docGo, tabHref, type DocPageProps } from "../../components/doc/DocPage";
+import { DocHeader, docTrail, DocView, docGo, tabHref, type DocPageProps } from "../../components/doc/DocPage";
 import { DECISIONS_TAB, DecisionsTab, GAPS_TAB, GapsTab, openAcross, openTabs, StepsTab } from "../../components/doc/Open";
 import { STEPS_TAB, stepCount } from "../../components/steps/Steps";
 import { ABOUT_TAB, About, aboutIsEmpty, landingTab } from "../../components/doc/About";
 import { CapabilityList } from "../../components/doc/CapabilityList";
 import { Missing, throughInitiative } from "../../components/doc/Missing";
 import { DocBody, RelatedGroup, problemsOfCapabilities, relatedAreas, relatedFeatures, relatedPersonas, relatedProblems } from "../../components/doc/Related";
-import { DragFigure, EXPOSURE_TAB, ExposureTab, NextStepFigure, ReadinessFigure } from "../../components/doc/Standing";
+import { BiggestRiskFigure, EXPOSURE_TAB, ExposureTab, NextStepFigure, ReadinessFigure } from "../../components/doc/Standing";
 import { Trail } from "../../components/doc/Trail";
 
 /*
@@ -29,8 +29,8 @@ export default function InitiativeView({ state, id, route }: { state: DocqetStat
 /*
  * An initiative, laid out as every doc page is: under Initiatives in the
  * nav, its name and sentence, and three cards: how ready it is, with how far
- * along its capabilities are in words, what drags it most, and the step that
- * would raise it most. Beside its tabs, who its work is for, the problems
+ * along its capabilities are in words, the step that would raise it most,
+ * and its biggest risk. Beside its tabs, who its work is for, the problems
  * it solves, and the areas and features its capabilities are in. Its tabs
  * are what it is; its capabilities in one list, least ready first, each
  * naming its feature; its steps; its product gaps and decisions, each when
@@ -57,21 +57,17 @@ export function InitiativePage({ initiative, route, ...go }: DocPageProps & { in
   const tab = currentTab(route, tabs, landing);
   return (
     <DocView title={name} route={route}>
-      <DocHeader
-        state={state}
-        kind="initiative"
-        doc={initiative}
-        trail={<Trail state={state} route={route} />}
-        stats={
-          <>
-            <ReadinessFigure readiness={readiness} of={{ kind: "initiative", name, id: initiative.id }} from="that are part of it" href={tabHref(STEPS_TAB)} />
-            <DragFigure readiness={readiness} exposure={initiative.exposure} href={tabHref(EXPOSURE_TAB.id)} />
-            <NextStepFigure readiness={readiness} start={capabilities.find((c) => !c.stability)?.name} />
-          </>
-        }
-      />
       <DocBody
         here={{ state, kind: "initiative", id: initiative.id }}
+        trail={docTrail(state, initiative, <Trail state={state} route={route} />)}
+        header={<DocHeader state={state} kind="initiative" doc={initiative} />}
+        figures={
+          <>
+            <ReadinessFigure readiness={readiness} of={{ kind: "initiative", name, id: initiative.id }} from="that are part of it" href={tabHref(STEPS_TAB)} />
+            <NextStepFigure readiness={readiness} start={capabilities.find((c) => !c.stability)?.name} />
+            <BiggestRiskFigure readiness={readiness} exposure={initiative.exposure} />
+          </>
+        }
         related={
           <>
             <RelatedGroup label="For" term="persona" items={relatedPersonas(personas)} />

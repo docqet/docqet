@@ -16,7 +16,7 @@ import { DRAFT, STABILITY, levelColor, type StabilityMarkLevel } from "../stabil
 import { DetailsPopover } from "../popovers/DetailsPopover";
 import { StabilityDetails } from "../popovers/StabilityDetails";
 import { StepRows, StepsFigure, bestStep } from "../steps/Steps";
-import { causeHref, causeName, exposureCause } from "../doc/Standing";
+import { causeHref, causeName, riskiest } from "../doc/Standing";
 import { Term } from "../term/Term";
 import { docHref, type PeekAt } from "../../routes";
 import { find, isExposed, type DocqetState, type Readiness } from "../../state";
@@ -511,8 +511,8 @@ function Standing({
 
 /*
  * Where something made of capabilities stands, as its page's header says it:
- * its readiness, the step that would raise it most, and the gap or decision
- * that drags it most, linking to it. What its readiness is made of,
+ * its readiness, the step that would raise it most, and its biggest risk,
+ * the riskiest gap or rated decision open on it, linking to it. What its readiness is made of,
  * maturity and exposure, is in the readiness's popover.
  */
 function rollUpCells(readiness: Readiness, of: FigureOf, from?: string): PeekCell[] {
@@ -522,17 +522,17 @@ function rollUpCells(readiness: Readiness, of: FigureOf, from?: string): PeekCel
     </Box>
   );
   const started = readiness.percent !== null;
-  const cause = exposureCause(readiness.exposure);
+  const cause = riskiest(readiness.exposure);
   const exposed = isExposed(readiness.exposure, readiness.gaps, readiness.decisions);
   return [
     { label: "Readiness", value: <ReadinessMark readiness={readiness} of={of} from={from} /> },
     { label: "Next step", value: !started ? quiet("Not started") : bestStep(readiness) ? <StepsFigure readiness={readiness} /> : quiet("None") },
     {
-      label: "Biggest drag",
+      label: "Biggest risk",
       value: !started ? (
         quiet("Not started")
       ) : exposed && cause ? (
-        <Box component="a" href={causeHref(cause)} sx={dragSx}>
+        <Box component="a" href={causeHref(cause)} sx={riskSx}>
           {plainText(causeName(cause))}
         </Box>
       ) : (
@@ -542,8 +542,8 @@ function rollUpCells(readiness: Readiness, of: FigureOf, from?: string): PeekCel
   ];
 }
 
-/* What drags it most, by name, in two lines at most, as the peek's other links are. */
-const dragSx: SystemStyleObject<Theme> = {
+/* Its biggest risk, by name, in two lines at most, as the peek's other links are. */
+const riskSx: SystemStyleObject<Theme> = {
   display: "-webkit-box",
   WebkitLineClamp: 2,
   WebkitBoxOrient: "vertical",

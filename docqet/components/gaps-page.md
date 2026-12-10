@@ -21,7 +21,9 @@ whose filters and orders the Decisions page shares.
 One gap's own page is `ui/src/pages/gaps/View.tsx`, beside it, laid out
 as an open decision's and a tradeoff's are, with
 `ui/src/components/left/LeftDoc.tsx`: its trail, the Gaps list and then
-itself; cards for its risk, what closing it would move and whether
-anything is planned for it; About, then how its risk is worked out and where
-the code marks it, each on a tab; and, in the rail every doc page has, the
-docs it's on, under On, with what else it's related to.
+itself; cards for its risk and what it holds back, the strictest level
+that waits on it; About, then how its risk is worked out, its Readiness
+(the outcomes it leaves unmet, and what closing it would add to each
+readiness it changes, since that depends on whose readiness is in view)
+and where the code marks it, each on a tab; and, in the rail every doc
+page has, the docs it's on, under On, with what else it's related to.

@@ -2,8 +2,8 @@
 import { relatedSubjectTo } from "./components/SubjectTo";
 import { capabilitiesById, find, type DocqetState, type Problem } from "../../state";
 import { type Route } from "../../routes";
-import { Empty, Section, Tabs, currentTab, type TabDef } from "../../components/shell/layout";
-import { DocHeader, DocView, docGo, tabHref, type DocPageProps } from "../../components/doc/DocPage";
+import { Empty, Section, Stat, Tabs, currentTab, type TabDef } from "../../components/shell/layout";
+import { DocHeader, docTrail, DocView, docGo, tabHref, type DocPageProps } from "../../components/doc/DocPage";
 import { DECISIONS_TAB, DecisionsTab, GAPS_TAB, GapsTab, openAcross, openTabs, StepsTab } from "../../components/doc/Open";
 import { STEPS_TAB, stepCount } from "../../components/steps/Steps";
 import { ABOUT_TAB, About, aboutIsEmpty, landingTab } from "../../components/doc/About";
@@ -11,7 +11,7 @@ import { CapabilityList } from "../../components/doc/CapabilityList";
 import { Missing } from "../../components/doc/Missing";
 import { initiativesOf } from "../../components/Initiatives";
 import { DocBody, RelatedGroup, areasOfFeatures, relatedAreas, relatedInitiatives, relatedPersonas } from "../../components/doc/Related";
-import { DragFigure, EXPOSURE_TAB, ExposureTab, NextStepFigure, ReadinessFigure } from "../../components/doc/Standing";
+import { BiggestRiskFigure, EXPOSURE_TAB, ExposureTab, NextStepFigure, ReadinessFigure } from "../../components/doc/Standing";
 import { Trail } from "../../components/doc/Trail";
 
 /* A problem's page, or what shows when it isn't in the projects showing. */
@@ -23,8 +23,9 @@ export default function ProblemView({ state, id, route }: { state: DocqetState; 
 
 /*
  * A problem, laid out as every doc page is: under Problems, what it is, how
- * ready what solves it is, what drags that most, and the step that would
- * raise it most, or, with nothing started, the first thing to start. Beside
+ * ready what solves it is, the step that would raise it most, or, with
+ * nothing started, the first thing to start, and its biggest risk; with
+ * nothing addressing it, its readiness says it's unaddressed. Beside
  * its tabs, always in sight, who has it, what any solution must keep to,
  * each marked with whether that's kept and shown to be, the areas
  * addressing it, and the initiatives they're in. The features addressing
@@ -60,26 +61,26 @@ export function ProblemPage({ problem, route, ...go }: DocPageProps & { problem:
   const tab = currentTab(route, tabs, landing);
   return (
     <DocView title={name} route={route}>
-      <DocHeader
-        state={state}
-        kind="problem"
-        doc={problem}
-        trail={<Trail state={state} route={route} />}
-        stats={
-          <>
-            <ReadinessFigure
-              readiness={readiness}
-              of={{ kind: "problem", name, id: problem.id }}
-              from="that solve it, whoever uses them"
-              href={tabHref(STEPS_TAB)}
-            />
-            <DragFigure readiness={readiness} exposure={problem.exposure} href={tabHref(EXPOSURE_TAB.id)} />
-            <NextStepFigure readiness={readiness} start={readiness.notStarted[0]?.name} />
-          </>
-        }
-      />
       <DocBody
         here={{ state, kind: "problem", id: problem.id }}
+        trail={docTrail(state, problem, <Trail state={state} route={route} />)}
+        header={<DocHeader state={state} kind="problem" doc={problem} />}
+        figures={
+          <>
+            {capabilities.length ? (
+              <ReadinessFigure
+                readiness={readiness}
+                of={{ kind: "problem", name, id: problem.id }}
+                from="that solve it, whoever uses them"
+                href={tabHref(STEPS_TAB)}
+              />
+            ) : (
+              <Stat label="Readiness" term="readiness" value="Unaddressed" tone="warn" note="No capability addresses it yet" />
+            )}
+            <NextStepFigure readiness={readiness} start={readiness.notStarted[0]?.name} />
+            <BiggestRiskFigure readiness={readiness} exposure={problem.exposure} />
+          </>
+        }
         related={
           <>
             <RelatedGroup label="Who has it" term="persona" items={relatedPersonas(personas)} />

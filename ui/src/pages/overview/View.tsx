@@ -25,6 +25,7 @@ import type { FigureOf } from "../../components/popovers/FigureParts";
 import { ExposureMark, VerdictSpread } from "../../components/risk/RiskScore";
 import { RiskLead, UnmetTag, decisionRows, gapRows, type RiskRow } from "../../components/risk/RiskList";
 import { Term } from "../../components/term/Term";
+import { WarningCallout } from "../../components/doc/DocPage";
 import { docHref, sectionHref, type DocKind, type Route } from "../../routes";
 import { useStatusFor } from "../../model";
 import { Empty, PageHeader, Section, Stat, View } from "../../components/shell/layout";
@@ -113,20 +114,15 @@ export default function OverviewPage({ state }: { state: DocqetState; route: Rou
               of={of}
               readiness={readiness}
             />
-            {failing ? (
-              <Stat
-                label="Findings"
-                href={sectionHref("findings")}
-                tone="warn"
-                value={failing}
-                note={`Duplicates and mistakes to fix${advisory ? `, and ${advisory} advisory` : ""}`}
-              />
-            ) : advisory ? (
-              <Stat label="Findings" href={sectionHref("findings")} value={advisory} note="Advisory only: nothing fails the check" />
-            ) : null}
           </>
         }
       />
+      {failing ? (
+        <WarningCallout>
+          <a href={sectionHref("findings")}>{plural(failing, "finding fails", "findings fail")} the check</a>: duplicates and mistakes to fix
+          {advisory ? `, and ${advisory} advisory` : ""}.
+        </WarningCallout>
+      ) : null}
 
       {several ? (
         <Section

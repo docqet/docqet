@@ -4,7 +4,7 @@ import { PROBLEM_FILTERS, PROBLEM_ORDERS, problemColumns, problemText } from "..
 import { featuresServing, find, type DocqetState, type Persona } from "../../state";
 import { docHref, type Route } from "../../routes";
 import { Section, Stat, Tabs, currentTab, type TabDef } from "../../components/shell/layout";
-import { DocHeader, DocView, docGo, tabHref, type DocPageProps } from "../../components/doc/DocPage";
+import { DocHeader, docTrail, DocView, docGo, tabHref, type DocPageProps } from "../../components/doc/DocPage";
 import { DECISIONS_TAB, DecisionsTab, GAPS_TAB, GapsTab, openAcross, openTabs, StepsTab } from "../../components/doc/Open";
 import { STEPS_TAB, stepCount } from "../../components/steps/Steps";
 import { ABOUT_TAB, About, aboutIsEmpty, landingTab } from "../../components/doc/About";
@@ -12,7 +12,7 @@ import { CapabilityList } from "../../components/doc/CapabilityList";
 import { Listing } from "../../components/list/Listing";
 import { Missing } from "../../components/doc/Missing";
 import { DocBody, RelatedGroup, areasOfFeatures, relatedAreas, relatedConstraints, relatedFeatures, relatedInitiatives } from "../../components/doc/Related";
-import { DragFigure, EXPOSURE_TAB, ExposureTab, NextStepFigure, ReadinessFigure } from "../../components/doc/Standing";
+import { BiggestRiskFigure, EXPOSURE_TAB, ExposureTab, NextStepFigure, ReadinessFigure } from "../../components/doc/Standing";
 import { Trail } from "../../components/doc/Trail";
 
 /* A persona's page, or what shows when it isn't in the projects showing. */
@@ -24,9 +24,8 @@ export default function PersonaView({ state, id, route }: { state: DocqetState; 
 
 /*
  * A persona, laid out as every doc page is: under Personas, who they are
- * and the role they hold, how ready what they use is, what drags that
- * most, and the step that would raise it most, as on every page with a
- * readiness. Beside its tabs, always in sight, the constraints their problems
+ * and the role they hold, how ready what they use is, the step that would
+ * raise it most, and its biggest risk, as on every page with a readiness. Beside its tabs, always in sight, the constraints their problems
  * must keep to, the features they use and the areas those are in, the
  * features that serve them, whoever uses those, and the
  * initiatives whose work is for them. Its tabs: who they are; their
@@ -63,27 +62,29 @@ export function PersonaPage({ persona, route, ...go }: DocPageProps & { persona:
   const tab = currentTab(route, tabs, landing);
   return (
     <DocView title={name} route={route}>
-      <DocHeader
-        state={state}
-        kind="persona"
-        doc={persona}
-        kindNote={persona.title || persona.role ? <PersonaTitleRole persona={persona} /> : null}
-        icon={<PersonaAvatar persona={persona} size={44} />}
-        trail={<Trail state={state} route={route} />}
-        stats={
+      <DocBody
+        here={{ state, kind: "persona", id: persona.id }}
+        trail={docTrail(state, persona, <Trail state={state} route={route} />)}
+        header={
+          <DocHeader
+            state={state}
+            kind="persona"
+            doc={persona}
+            kindNote={persona.title || persona.role ? <PersonaTitleRole persona={persona} /> : null}
+            icon={<PersonaAvatar persona={persona} size={44} />}
+          />
+        }
+        figures={
           <>
             {capabilities.length ? (
               <ReadinessFigure readiness={readiness} of={{ kind: "persona", name, id: persona.id }} from={`${name} uses`} href={tabHref(STEPS_TAB)} />
             ) : (
               <Stat label="Readiness" term="readiness" value="Nothing used" note="No capability says it's used by them yet" href={tabHref("capabilities")} />
             )}
-            <DragFigure readiness={readiness} exposure={persona.exposure} href={tabHref(EXPOSURE_TAB.id)} />
             <NextStepFigure readiness={readiness} start={readiness.notStarted[0]?.name} />
+            <BiggestRiskFigure readiness={readiness} exposure={persona.exposure} />
           </>
         }
-      />
-      <DocBody
-        here={{ state, kind: "persona", id: persona.id }}
         related={
           <>
             <RelatedGroup through label="Bound by" term="constraint" items={relatedConstraints(constraints)} />

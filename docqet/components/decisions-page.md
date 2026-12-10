@@ -21,6 +21,7 @@ comes last. Each links to its own page, `View.tsx`.
 
 A decision's page is addressed by its ID, as
 `?decision=who-goes-first`. Its page is laid out as a gap's is, with
-`ui/src/components/left/LeftDoc.tsx`, with its risk on a tab of its own. One
+`ui/src/components/left/LeftDoc.tsx`, with its risk and its Readiness each
+on a tab of its own, and cards for its risk and what it holds back. One
 that isn't rated says so, and what it holds up, never that it carries no
 risk.

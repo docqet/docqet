@@ -5,7 +5,7 @@ import { initiativesOf } from "../../components/Initiatives";
 import { featureConcepts, find, type DocqetState, type Feature } from "../../state";
 import { type Route } from "../../routes";
 import { Empty, Section, Tabs, currentTab, type TabDef } from "../../components/shell/layout";
-import { DocHeader, DocView, docGo, type DocPageProps } from "../../components/doc/DocPage";
+import { DocHeader, docTrail, DocView, docGo, type DocPageProps } from "../../components/doc/DocPage";
 import { ForNoProblemNote } from "../../components/doc/ForNoProblem";
 import { DECISIONS_TAB, DecisionsTab, GAPS_TAB, GapsTab, openAcross, openTabs, StepsTab } from "../../components/doc/Open";
 import { STEPS_TAB, stepCount } from "../../components/steps/Steps";
@@ -23,7 +23,7 @@ import {
   relatedPersonas,
   usersOfCapabilities,
 } from "../../components/doc/Related";
-import { DragFigure, EXPOSURE_TAB, ExposureTab, NextStepFigure, ReadinessFigure } from "../../components/doc/Standing";
+import { BiggestRiskFigure, EXPOSURE_TAB, ExposureTab, NextStepFigure, ReadinessFigure } from "../../components/doc/Standing";
 import { tabHref } from "../../components/doc/DocPage";
 import { Trail } from "../../components/doc/Trail";
 
@@ -37,8 +37,8 @@ export default function FeatureView({ state, id, route }: { state: DocqetState; 
 /*
  * A feature, laid out as every doc page is: where it sits, its name and
  * sentence, and three cards: how ready it is, with how far along its
- * capabilities are in words, what drags it most, and the step that would
- * raise it most. Beside its tabs, who uses it, who it serves, what it solves, the
+ * capabilities are in words, the step that would raise it most, and its
+ * biggest risk. Beside its tabs, who uses it, who it serves, what it solves, the
  * constraints its capabilities keep to, the words it uses and the
  * initiatives it's in. Its tabs are what it is, its capabilities, the
  * tradeoffs it's made, which support reaches for most, its steps, its gaps
@@ -67,22 +67,17 @@ export function FeaturePage({ feature, route, ...go }: DocPageProps & { feature:
   const tab = currentTab(route, tabs, landing);
   return (
     <DocView title={feature.name} route={route}>
-      <DocHeader
-        state={state}
-        kind="feature"
-        doc={feature}
-        kindNote={feature.solves.length ? null : <ForNoProblemNote />}
-        trail={<Trail state={state} route={route} />}
-        stats={
-          <>
-            <ReadinessFigure readiness={readiness} of={{ kind: "feature", name: feature.name, id: feature.id }} from="in it" href={tabHref(STEPS_TAB)} />
-            <DragFigure readiness={readiness} exposure={feature.exposure} href={tabHref(EXPOSURE_TAB.id)} />
-            <NextStepFigure readiness={readiness} start={capabilities.find((c) => !c.stability)?.name} />
-          </>
-        }
-      />
       <DocBody
         here={{ state, kind: "feature", id: feature.id }}
+        trail={docTrail(state, feature, <Trail state={state} route={route} />)}
+        header={<DocHeader state={state} kind="feature" doc={feature} kindNote={feature.solves.length ? null : <ForNoProblemNote />} />}
+        figures={
+          <>
+            <ReadinessFigure readiness={readiness} of={{ kind: "feature", name: feature.name, id: feature.id }} from="in it" href={tabHref(STEPS_TAB)} />
+            <NextStepFigure readiness={readiness} start={capabilities.find((c) => !c.stability)?.name} />
+            <BiggestRiskFigure readiness={readiness} exposure={feature.exposure} />
+          </>
+        }
         related={
           <>
             <RelatedGroup through label="Used by" term="uses" items={relatedPersonas(users)} />

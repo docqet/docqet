@@ -6,15 +6,16 @@ import { StabilityMark } from "../../components/stability/StabilityMark";
 import { Term } from "../../components/term/Term";
 import { DRAFT, levelName } from "../../components/stability/stability";
 import { outcomesOf, builtOn, find, nextLevel, type Capability, type DocqetState } from "../../state";
-import { DragFigure, EXPOSURE_TAB, ExposureTab, ReadinessFigure } from "../../components/doc/Standing";
+import { BiggestRiskFigure, EXPOSURE_TAB, ExposureTab, NextStepFigure, ReadinessFigure } from "../../components/doc/Standing";
 import { DocBody, RelatedGroup, relatedInitiatives, relatedPersonas, relatedProblems, relatedTechnical } from "../../components/doc/Related";
 import { type Route } from "../../routes";
-import { Section, Stat, Tabs, currentTab, type TabDef } from "../../components/shell/layout";
+import { Section, Tabs, currentTab, type TabDef } from "../../components/shell/layout";
 import { type DocPageProps } from "../../components/doc/DocPage";
 import { DECISIONS_TAB, DecisionsTab, GAPS_TAB, GapsTab, openAcross, openTabs, StepsTab } from "../../components/doc/Open";
 import { STEPS_TAB, stepCount } from "../../components/steps/Steps";
 import { DocView } from "../../components/doc/DocPage";
-import { DocHeader } from "../../components/doc/DocPage";
+import { DocHeader, docTrail } from "../../components/doc/DocPage";
+import Box from "@mui/material/Box";
 import { ForNoProblemNote, forNoProblem } from "../../components/doc/ForNoProblem";
 import { ABOUT_TAB, About, aboutIsEmpty, landingTab } from "../../components/doc/About";
 import { TradeoffsTab } from "../../components/doc/TradeoffsTab";
@@ -34,9 +35,10 @@ export default function CapabilityView({ state, id, route }: { state: DocqetStat
 /*
  * A capability, laid out as every doc page is. First the thing itself:
  * where it sits, from its section down through its area and feature, its
- * name, what it does in a sentence, and three cards: how ready it is, its
- * stability, with how many of its level's outcomes it meets, and what drags
- * it most. Then, beside its tabs, always in sight, what it's related to: who
+ * name, with its stability level beside it and how many of its level's
+ * outcomes it meets, what it does in a sentence, and three cards: how
+ * ready it is, the step that would raise it most and its biggest risk.
+ * Then, beside its tabs, always in sight, what it's related to: who
  * uses it, who it serves, what it solves, the words it uses, what it's built on and the
  * initiatives it's in. Its tabs are what it is, its fields and body; then
  * what's under it: its rules, the constraints it follows and those it keeps
@@ -97,13 +99,38 @@ export function CapabilityPage({ capability, route, ...go }: DocPageProps & { ca
 
   return (
     <DocView title={capability.name} route={route}>
-      <DocHeader
-        state={state}
-        kind="capability"
-        doc={capability}
-        kindNote={forNoProblem(capability) ? <ForNoProblemNote /> : null}
-        trail={<Trail state={state} route={route} />}
-        stats={
+      <DocBody
+        here={{ state, kind: "capability", id: capability.id }}
+        trail={docTrail(state, capability, <Trail state={state} route={route} />)}
+        header={
+          <DocHeader
+            state={state}
+            kind="capability"
+            doc={capability}
+            marks={
+              <Box component="span" sx={{ display: "inline-flex", alignItems: "center", gap: 1, fontSize: 15 }}>
+                <StabilityMark level={level ?? DRAFT.id} feature={capability.name} size="long" />
+                {counts ? (
+                  <Box
+                    component="a"
+                    href={tabHref("stability")}
+                    sx={{
+                      fontSize: 13,
+                      fontWeight: 600,
+                      color: counts.notMet ? "warning.main" : "text.secondary",
+                      textDecoration: "none",
+                      "&:hover": { color: "primary.main" },
+                    }}
+                  >
+                    {met} of {counts.count} met
+                  </Box>
+                ) : null}
+              </Box>
+            }
+            kindNote={forNoProblem(capability) ? <ForNoProblemNote /> : null}
+          />
+        }
+        figures={
           <>
             <ReadinessFigure
               readiness={readiness}
@@ -111,24 +138,10 @@ export function CapabilityPage({ capability, route, ...go }: DocPageProps & { ca
               href={tabHref(STEPS_TAB)}
               levels={false}
             />
-            <Stat
-              label="Stability"
-              term="stability"
-              value={<StabilityMark level={level ?? DRAFT.id} feature={capability.name} size="long" />}
-              note={
-                counts
-                  ? `${met} of ${counts.count} ${levelName(level)} outcomes met${next ? ` · ${STABILITY[next].name} adds ${adds}` : ""}`
-                  : "A draft isn't expected to meet anything yet"
-              }
-              tone={counts?.notMet ? "warn" : undefined}
-              href={tabHref("stability")}
-            />
-            <DragFigure readiness={readiness} exposure={capability.exposure} href={tabHref(EXPOSURE_TAB.id)} own />
+            <NextStepFigure readiness={readiness} />
+            <BiggestRiskFigure readiness={readiness} exposure={capability.exposure} own />
           </>
         }
-      />
-      <DocBody
-        here={{ state, kind: "capability", id: capability.id }}
         related={
           <>
             <RelatedGroup label="Used by" term="uses" items={relatedPersonas(users)} />
@@ -179,7 +192,15 @@ export function CapabilityPage({ capability, route, ...go }: DocPageProps & { ca
             ) : null}
           </>
         ) : tab === "stability" && state.rubric ? (
-          <Section title={<Term id="rubric">{level ? `What ${STABILITY[level].name} expects` : "Stability"}</Term>} id="rubric">
+          <Section
+            title={<Term id="rubric">{level ? `What ${STABILITY[level].name} expects` : "Stability"}</Term>}
+            id="rubric"
+            note={
+              counts
+                ? `${met} of ${counts.count} ${levelName(level)} outcomes met${next ? ` · ${STABILITY[next].name} adds ${adds}` : ""}.`
+                : "A draft isn't expected to meet anything yet."
+            }
+          >
             <StabilityStanding
               rubric={state.rubric}
               capability={capability}

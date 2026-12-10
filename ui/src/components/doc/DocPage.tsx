@@ -150,12 +150,33 @@ export function DocView({ title, route, children }: { title: string; route: Rout
 }
 
 /*
- * The top of a doc's page: where it is, as a trail of links, its name with
- * its kind's icon before it, saying what the kind means on hover, the marks
- * beside it, what it is in a sentence, its declaration's, its figures, and
- * whether it's declared more than once. With several projects showing, the
- * trail ends with the one that declares it. An area, feature, persona or
- * initiative offers to scope every page to it.
+ * Where a doc's page sits, as its trail of links, for DocBody to lay out
+ * above everything else: `trail`, then, with several projects showing, the
+ * one that declares it.
+ */
+export function docTrail(state: DocqetState, doc: Doc, trail?: ReactNode): ReactNode {
+  const project = state.projects.length > 1 ? projectName(state, doc.project) : null;
+  if (!trail && !project) return undefined;
+  return (
+    <>
+      {trail}
+      {trail && project ? (
+        <Box component="span" sx={faintSx}>
+          ·
+        </Box>
+      ) : null}
+      {project ? <Crumb icon={<ProjectIcon size={14} />}>{project}</Crumb> : null}
+    </>
+  );
+}
+
+/*
+ * The top of a doc's page, beside its figures: its name with its kind's
+ * icon before it, saying what the kind means on hover, the marks beside it,
+ * and what it is in a sentence or two, at reading size, as what the page is
+ * about; and whether it's declared more than once. Its trail and figures
+ * are laid out by DocBody. An area, feature, persona or initiative offers
+ * to scope every page to it.
  */
 export function DocHeader({
   state,
@@ -164,10 +185,8 @@ export function DocHeader({
   title = doc.name,
   icon,
   kindNote,
-  trail,
   marks,
   lede,
-  stats,
 }: {
   state: DocqetState;
   kind: Pick["kind"] | TechnicalKind | "problem" | "constraint" | "initiative";
@@ -176,30 +195,15 @@ export function DocHeader({
   /* What stands for its kind before its name, in place of the kind's icon, such as a persona's avatar. */
   icon?: ReactNode;
   kindNote?: ReactNode;
-  trail?: ReactNode;
   marks?: ReactNode;
   /* What it is in a sentence, for a doc with no description of its own, such as a constraint: the start of its body. */
   lede?: ReactNode;
-  stats: ReactNode;
 }) {
   const findings = duplicatesOf(state, kind, doc.id);
-  const project = state.projects.length > 1 ? projectName(state, doc.project) : null;
   return (
     <>
       <PageHeader
-        trail={
-          trail || project ? (
-            <>
-              {trail}
-              {trail && project ? (
-                <Box component="span" sx={faintSx}>
-                  ·
-                </Box>
-              ) : null}
-              {project ? <Crumb icon={<ProjectIcon size={14} />}>{project}</Crumb> : null}
-            </>
-          ) : undefined
-        }
+        focal
         icon={
           <KindMark term={kind} label={KIND_NAMES[kind].one}>
             {icon ?? KIND_NAMES[kind].icon}
@@ -215,36 +219,42 @@ export function DocHeader({
           ) : undefined
         }
         lede={lede ?? (doc.description ? <InlineMarkdown text={doc.description} /> : undefined)}
-        stats={stats}
         actions={kind === "area" || kind === "feature" || kind === "persona" || kind === "initiative" ? <ScopeTo kind={kind} id={doc.id} /> : undefined}
       />
       {/* Declared more than once, as a callout of its own, under the header and over the tabs. */}
       {findings.map((p) => (
-        <Box
-          component="p"
-          key={p.message}
-          sx={{
-            display: "flex",
-            alignItems: "flex-start",
-            gap: 1,
-            mt: -1,
-            mb: 2.5,
-            px: 1.5,
-            py: 1.25,
-            fontSize: 13,
-            lineHeight: 1.45,
-            color: "warning.main",
-            bgcolor: (t) => `color-mix(in srgb, ${t.vars.palette.warning.main} 9%, transparent)`,
-            border: 1,
-            borderColor: (t) => `color-mix(in srgb, ${t.vars.palette.warning.main} 30%, transparent)`,
-            borderRadius: "8px",
-          }}
-        >
-          <WarningAmberRoundedIcon sx={{ fontSize: 17, flex: "none", mt: "1px" }} />
-          {p.message}
-        </Box>
+        <WarningCallout key={p.message}>{p.message}</WarningCallout>
       ))}
     </>
+  );
+}
+
+/* Something that needs fixing, as a callout of its own under a page's header, such as a doc declared twice or findings that fail the check. */
+export function WarningCallout({ children }: { children: ReactNode }) {
+  return (
+    <Box
+      component="p"
+      sx={{
+        display: "flex",
+        alignItems: "flex-start",
+        gap: 1,
+        mt: -1,
+        mb: 2.5,
+        px: 1.5,
+        py: 1.25,
+        fontSize: 13,
+        lineHeight: 1.45,
+        color: "warning.main",
+        bgcolor: (t) => `color-mix(in srgb, ${t.vars.palette.warning.main} 9%, transparent)`,
+        border: 1,
+        borderColor: (t) => `color-mix(in srgb, ${t.vars.palette.warning.main} 30%, transparent)`,
+        borderRadius: "8px",
+        "& a": { color: "inherit", fontWeight: 600 },
+      }}
+    >
+      <WarningAmberRoundedIcon sx={{ fontSize: 17, flex: "none", mt: "1px" }} />
+      <span>{children}</span>
+    </Box>
   );
 }
 

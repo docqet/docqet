@@ -30,9 +30,11 @@ the capabilities earn.
 - Every readiness counts the outcomes its capabilities' levels expect that
   the gaps and open decisions leave unmet, by the level that first expects
   each, beside its capabilities by level, its gaps and its open decisions.
-- Beside it, what drags it most, the largest of the three and, within it,
-  the capability, gap or decision that would give back most, and the step
-  that would raise it most, linking to its steps.
+- Beside it, the step that would raise it most, linking to its steps, and
+  its biggest risk: the riskiest gap or rated decision open on the
+  capabilities it counts, by risk score, linking to it.
+- What drags it most is also said: the largest of the three and, within
+  it, the capability, gap or decision that would give back most.
 - Its gaps, its open decisions and what its
   [exposure](roll-up-exposure.md) comes from are each seen on their own.
 - Every readiness says which capabilities it counts, by how they relate to

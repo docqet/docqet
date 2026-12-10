@@ -33,5 +33,6 @@ What it puts at stake is taken off what each capability earns in
   score out of 100, never a percentage, named as exposure.
 - Beside each exposure, every gap and rated decision behind it, riskiest
   first, each at its risk, and on what.
-- What drags it most: the riskiest gap or decision on the capability that
-  adds most to it, or that nothing open on it puts anything at stake.
+- Its biggest risk: the gap or rated decision with the highest risk score
+  on any capability it counts, or that nothing open on it puts anything at
+  stake.

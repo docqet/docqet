@@ -11,10 +11,10 @@ import { OnLinks, onShown } from "../SubjectLink";
 import { Term } from "../term/Term";
 import { Listing, type ListFilter } from "../list/Listing";
 import { Section, Stat } from "../shell/layout";
-import { STEPS_TAB, gainText, stepWords } from "../steps/Steps";
+import { STEPS_TAB, StepLift, gainText } from "../steps/Steps";
+import { RiskItemFigure } from "../left/LeftDoc";
 import { docHref } from "../../routes";
 import {
-  exposureScore,
   isExposed,
   projectName,
   riskBandOf,
@@ -34,10 +34,10 @@ import type { FigureOf } from "../popovers/FigureParts";
 
 /*
  * Where something stands, the same on every page that has a readiness: in
- * its header, readiness, saying in words how far along its capabilities
- * are, and beside it the cards its kind needs, such as what drags readiness
- * most and the step that would raise it most. On its Exposure tab, last,
- * each gap and rated decision behind its exposure, most first.
+ * its figures, readiness, saying in words how far along its capabilities
+ * are, the step that would raise it most and its biggest risk. On its
+ * Exposure tab, last, each gap and rated decision behind its exposure, most
+ * first.
  */
 
 /* The tab listing what it's exposed to, last. */
@@ -60,27 +60,11 @@ export function levelsText(levels: CapabilityLevel[]): string {
   return `${all}: ${counts.map((c) => `${c.n} ${c.name}`).join(", ")}`;
 }
 
-/* A gap or rated decision some capabilities are exposed to, with the capability it's on. */
-export type ExposureCause = OpenOn & { capability: Capability };
+/* A gap's or decision's name, in plain text. */
+export const causeName = (cause: OpenOn) => (cause.gap ? cause.gap.name : cause.decision!.name);
 
-/*
- * What some capabilities' exposure comes from most: the riskiest gap or
- * decision on the capability that adds most, or null when nothing open on
- * them adds anything, every one scoring 0.
- */
-export const exposureCause = (exposure: Exposure): ExposureCause | null => {
-  const x = exposure.exposedTo[0];
-  return x && x.score > 0 && x.open[0] ? { ...x.open[0], capability: x.capability } : null;
-};
-
-/* What a capability is exposed to, in plain text. */
-export const causeName = (cause: ExposureCause) => (cause.gap ? cause.gap.name : cause.decision!.name);
-
-/* Where what a capability is exposed to is, its page. */
-export const causeHref = (cause: ExposureCause) => (cause.gap ? docHref("gap", cause.gap.id) : decisionHref(cause.decision!));
-
-/* What kind of thing a capability is exposed to is, in a word. */
-const causeKind = (cause: ExposureCause) => (cause.gap ? "Gap" : "Decision");
+/* A gap's or decision's page. */
+export const causeHref = (cause: OpenOn) => (cause.gap ? docHref("gap", cause.gap.id) : decisionHref(cause.decision!));
 
 /*
  * Readiness as a header figure: its pie, and how far along its capabilities
@@ -111,57 +95,46 @@ export function ReadinessFigure({
   );
 }
 
+/* The riskiest gap or rated decision something is exposed to, with a capability it's on. */
+export type Riskiest = OpenOn & { capability: Capability };
+
 /*
- * What drags readiness most, as a header figure: the gap or decision that
- * exposes it most, by name, saying what it's on and the exposure it costs,
- * linking to its own page. With nothing started it says so, quietly; with
- * nothing open that counts, it's lit as fine. `own` says it's one
- * capability's, so the capability isn't named. `label` names it for a page
- * where it's a risk to something, such as a constraint.
+ * The riskiest gap or rated decision open on some capabilities: the one
+ * with the highest risk score, the same on every capability it's on, so it
+ * reads the same whoever's readiness is in view. Null when nothing open on
+ * them scores above 0. Ties go to the one on the capability exposed most.
  */
-export function DragFigure({
-  readiness,
-  exposure,
-  href,
-  own = false,
-  label = "Biggest drag",
-}: {
-  readiness: Readiness;
-  exposure: Exposure;
-  href: string;
-  own?: boolean;
-  label?: string;
-}) {
-  const exposed = isExposed(exposure, readiness.gaps, readiness.decisions);
-  const cause = exposureCause(exposure);
-  if (readiness.percent === null) return <Stat label={label} term="exposure" value="Not started" note="Nothing started yet, so nothing drags it" href={href} />;
-  if (!exposed) return <Stat label={label} term="exposure" value="Nothing open" tone="ok" note="No gaps or rated decisions on it" href={href} />;
-  if (!cause) return <Stat label={label} term="exposure" value="Nothing at stake" tone="ok" note="Everything open on it scores 0" href={href} />;
-  return (
-    <Stat
-      label={label}
-      term="exposure"
-      value={
-        <span className="stat-name">
-          <InlineMarkdown text={causeName(cause)} />
-        </span>
-      }
-      note={
-        <>
-          {causeKind(cause)}
-          {own ? "" : ` on ${cause.capability.name}`} · risk {Math.round(cause.score)} · exposure {exposureScore(exposure.score ?? 0)}
-          {exposure.band ? `, ${exposure.band.name}` : ""}
-        </>
-      }
-      href={causeHref(cause)}
-    />
-  );
+export function riskiest(exposure: Exposure): Riskiest | null {
+  let best: Riskiest | null = null;
+  for (const x of exposure.exposedTo)
+    for (const open of x.open) if (open.score > 0 && (!best || open.score > best.score)) best = { ...open, capability: x.capability };
+  return best;
 }
 
 /*
- * The step that would raise readiness most, as a header figure: what it
- * adds, and what it is, linking to the steps. With nothing started, the
- * first thing to start, `start`, if there is one.
+ * The biggest risk on what a page is about, as a header figure: the
+ * riskiest gap or rated decision open on its started capabilities, drawn
+ * as a risk is, by name, linking to its page. With nothing started it says
+ * so, quietly; with nothing open that counts, it's lit as fine, linking to
+ * `href`, its page's exposure unless it says otherwise. `own` says it's one
+ * capability's, so the capability isn't named.
+ */
+export function BiggestRiskFigure({ readiness, exposure, own = false, href }: { readiness: Readiness; exposure: Exposure; own?: boolean; href?: string }) {
+  const exposures = href ?? tabHref(EXPOSURE_TAB.id);
+  if (readiness.percent === null)
+    return <Stat label="Biggest risk" term="risk" value="Not started" note="Nothing started yet, so nothing is at risk" href={exposures} />;
+  if (!isExposed(exposure, readiness.gaps, readiness.decisions))
+    return <Stat label="Biggest risk" term="risk" value="Nothing open" tone="ok" note="No gaps or rated decisions on it" href={exposures} />;
+  const top = riskiest(exposure);
+  if (!top) return <Stat label="Biggest risk" term="risk" value="Nothing at stake" tone="ok" note="Everything open on it scores 0" href={exposures} />;
+  return <RiskItemFigure score={top.score} item={top} note={`${top.gap ? "Gap" : "Open decision"}${own ? "" : ` on ${top.capability.name}`}`} />;
+}
+
+/*
+ * The step that would raise readiness most, as a header figure, drawn as a
+ * step is: its kind, what it is and what it would add, linking to what
+ * it's about. With nothing started, the first thing to start, `start`, if
+ * there is one.
  */
 export function NextStepFigure({ readiness, start }: { readiness: Readiness; start?: string }) {
   const best = readiness.steps[0] ?? null;
@@ -169,7 +142,17 @@ export function NextStepFigure({ readiness, start }: { readiness: Readiness; sta
   if (readiness.percent === null)
     return <Stat label="Next step" term="step" value="Start it" note={start ? `Nothing is started: start ${start}` : "Nothing is started yet"} href={steps} />;
   if (!best) return <Stat label="Next step" term="step" value="None" note="Nothing written down would raise it now" href={steps} />;
-  return <Stat label="Next step" term="step" value={gainText(best.gain)} note={stepWords(best)} href={steps} />;
+  return (
+    <Stat
+      label="Next step"
+      term="step"
+      value={
+        <Box component="span" sx={{ display: "block", width: "100%", minWidth: 0, fontSize: 13.5, fontWeight: 400, letterSpacing: 0 }}>
+          <StepLift step={best} figure={gainText(best.gain)} opens={steps} links />
+        </Box>
+      }
+    />
+  );
 }
 
 /*

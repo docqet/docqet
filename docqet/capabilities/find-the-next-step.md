@@ -101,6 +101,9 @@ doing, and when to stop, is for people to decide.
   counting all of them.
 - Each step says when it would move readiness into the next
   quarter, such as from Partial to Viable.
+- A gap or decision says how much closing or answering it would add to the
+  readiness of each thing it's in, from each capability it's on up to the
+  product, since the same step adds a different amount to each.
 - In a list of capabilities, features or areas, each shows how much the
   step that would raise its readiness most would add.
 - Each thing's steps are in one place where it's shown, with every gap and

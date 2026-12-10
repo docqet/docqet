@@ -1,17 +1,19 @@
 // docqet:implements capability:view-mechanisms capability:view-components
 import Box from "@mui/material/Box";
-import { STABILITY } from "../../components/stability/stability";
+import { STABILITY, STABILITY_LEVEL_IDS } from "../../components/stability/stability";
+import { StabilityMark } from "../../components/stability/StabilityMark";
+import { plural } from "../../components/names";
+import { RiskItemFigure } from "../../components/left/LeftDoc";
 import { initiativesOf } from "../../components/Initiatives";
-import { VERDICT_NAMES, verdictCounts } from "../../components/risk/RiskScore";
-import { decisionsById, expectedOutcome, gapsById, inRiskOrder, find, type Capability, type DocqetState, type TechnicalDoc } from "../../state";
+import { decisionsById, expectedOutcome, gapsById, inRiskOrder, find, type Capability, type DocqetState, type Level, type TechnicalDoc } from "../../state";
 import { type Route } from "../../routes";
 import { Section, Stat, Tabs, currentTab, type TabDef } from "../../components/shell/layout";
-import { DocHeader, DocView, docGo, tabHref, tagSx, type DocPageProps } from "../../components/doc/DocPage";
+import { DocHeader, docTrail, DocView, docGo, tabHref, tagSx, type DocPageProps } from "../../components/doc/DocPage";
 import { Listing } from "../../components/list/Listing";
 import { LevelMark } from "../../components/indexParts";
 import { ABOUT_TAB, About, aboutIsEmpty, landingTab } from "../../components/doc/About";
 import { DocBody, RelatedGroup, relatedConstraints, relatedInitiatives } from "../../components/doc/Related";
-import { DECISIONS_TAB, DecisionsTab, GAPS_TAB, GapsTab, openTabs, openTotal, type OpenHere } from "../../components/doc/Open";
+import { DECISIONS_TAB, DecisionsTab, GAPS_TAB, GapsTab, openTabs, type OpenHere } from "../../components/doc/Open";
 import { CapabilityList } from "../../components/doc/CapabilityList";
 import { TradeoffsTab } from "../../components/doc/TradeoffsTab";
 import { TechnicalList } from "../../components/Technical";
@@ -29,8 +31,9 @@ export default function TechnicalView({ state, kind, id, route }: { state: Docqe
 /*
  * A mechanism or component, laid out as every doc page is. First where it
  * sits, from Mechanisms or Components down through the bigger components a component
- * is within, and its name and sentence. Then two figures: its open gaps, with how risky they are in words, and its
- * tradeoffs. Beside its tabs, what it's related to: the constraints it
+ * is within, and its name and sentence. Then two figures: the strictest
+ * level of the capabilities relying on it, and its biggest risk, the
+ * riskiest gap or rated decision open on it. Beside its tabs, what it's related to: the constraints it
  * respects, for a component the archetype it is, and the initiatives of the
  * capabilities it serves. The component it's within is the trail's. The
  * docs don't link mechanisms and components to each other, so neither names
@@ -63,20 +66,16 @@ export function TechnicalPage({ doc, route, ...go }: DocPageProps & { doc: Techn
   const tab = currentTab(route, tabs, landing);
   return (
     <DocView title={doc.name} route={route}>
-      <DocHeader
-        state={state}
-        kind={doc.kind}
-        doc={doc}
-        trail={<Trail state={state} route={route} />}
-        stats={
-          <>
-            <OpenGapsStat open={open} capabilities={capabilities} href={openTotal(open) ? tabHref(open.gaps.length ? GAPS_TAB : DECISIONS_TAB) : undefined} />
-            <Stat label="Tradeoffs" term="tradeoff" value={tradeoffs || "None"} href={tradeoffs ? tabHref("tradeoffs") : undefined} />
-          </>
-        }
-      />
       <DocBody
         here={{ state, kind: doc.kind, id: doc.id }}
+        trail={docTrail(state, doc, <Trail state={state} route={route} />)}
+        header={<DocHeader state={state} kind={doc.kind} doc={doc} />}
+        figures={
+          <>
+            <StrictestFigure capabilities={capabilities} />
+            <OpenRiskFigure open={open} capabilities={capabilities} />
+          </>
+        }
         related={
           <>
             <RelatedGroup label="Respects" term="constraint" items={relatedConstraints(respects)} />
@@ -152,37 +151,61 @@ export function TechnicalPage({ doc, route, ...go }: DocPageProps & { doc: Techn
 }
 
 /*
- * Its open gaps as a figure: how many, and how risky in words, such as "All
- * acceptable" or "1 unacceptable · 2 acceptable", with its open decisions
- * after, so none is hidden. Warning while any is unacceptable; fine only
- * once something it serves has started and nothing is open, since nothing
- * open on what isn't started says nothing.
+ * The strictest level among the capabilities relying on it, as a figure:
+ * what it has to hold to, since a part several capabilities share holds to
+ * the strictest of their levels. Drafts don't count, as nothing is
+ * expected of them yet. It links to the capabilities relying on it.
  */
-function OpenGapsStat({ open, capabilities, href }: { open: OpenHere; capabilities: Capability[]; href?: string }) {
-  const n = open.gaps.length;
-  const verdicts = gapVerdicts(open);
-  const decisions = open.decisions.length ? `${open.decisions.length} open decision${open.decisions.length === 1 ? "" : "s"}` : null;
-  const started = capabilities.some((c) => c.stability);
+function StrictestFigure({ capabilities }: { capabilities: Capability[] }) {
+  const started = capabilities.filter((c) => c.stability);
+  const top = started.reduce<Level | null>(
+    (best, c) => (!best || STABILITY_LEVEL_IDS.indexOf(c.stability!) > STABILITY_LEVEL_IDS.indexOf(best) ? c.stability : best),
+    null,
+  );
+  const href = capabilities.length ? tabHref("capabilities") : undefined;
+  if (!capabilities.length) return <Stat label="Strictest level relying on it" term="stability" value="None" note="Nothing relies on it yet" />;
+  if (!top)
+    return (
+      <Stat label="Strictest level relying on it" term="stability" value="Draft" note="Only drafts rely on it, so nothing is expected of it yet" href={href} />
+    );
+  const at = started.filter((c) => c.stability === top).length;
   return (
     <Stat
-      label="Open gaps"
-      term="gap"
-      value={n || "None"}
-      note={[verdicts, decisions].filter(Boolean).join(" · ") || undefined}
-      tone={open.risk.verdict === "unacceptable" ? "warn" : !openTotal(open) && started ? "ok" : undefined}
+      label="Strictest level relying on it"
+      term="stability"
+      value={<StabilityMark level={top} size="long" />}
+      note={`${plural(at, "capability", "capabilities")} at ${STABILITY[top].name}, of ${capabilities.length} relying on it`}
       href={href}
     />
   );
 }
 
-/* How risky some gaps are, in words: one verdict for all of them, or how many fall in each. Nothing with no gaps. */
-function gapVerdicts(open: OpenHere): string | null {
-  const n = open.gaps.length;
-  if (!n || !open.risk.verdict) return null;
-  const one = open.risk.counts[open.risk.verdict] === n;
-  if (!one) return verdictCounts(open.risk);
-  const name = VERDICT_NAMES[open.risk.verdict].name;
-  return n === 1 ? name : `All ${name.toLowerCase()}`;
+/*
+ * The riskiest gap or rated decision open on it, drawn as a risk is, by
+ * name, as every page with something open shows it. Fine only once
+ * something it serves has started and nothing is open, since nothing open
+ * on what isn't started says nothing.
+ */
+function OpenRiskFigure({ open, capabilities }: { open: OpenHere; capabilities: Capability[] }) {
+  const items = [
+    ...open.gaps.map(({ gap }) => ({ score: gap.risk.score, item: { gap, decision: null } })),
+    ...open.decisions.flatMap((d) => (d.risk && d.impact && d.likelihood && d.reach ? [{ score: d.risk.score, item: { gap: null, decision: d } }] : [])),
+  ];
+  if (!items.length) {
+    const unrated = open.decisions.length;
+    return (
+      <Stat
+        label="Biggest risk"
+        term="risk"
+        value="Nothing open"
+        tone={capabilities.some((c) => c.stability) && !unrated ? "ok" : undefined}
+        note={unrated ? `${plural(unrated, "open decision", "open decisions")}, not rated` : "No gaps or rated decisions on it"}
+        href={unrated ? tabHref(DECISIONS_TAB) : undefined}
+      />
+    );
+  }
+  const top = items.reduce((a, b) => (b.score > a.score ? b : a));
+  return <RiskItemFigure score={top.score} item={top.item} note={top.item.gap ? "Gap" : "Open decision"} />;
 }
 
 /* What's open about a mechanism or component: its own open decisions and technical gaps. */

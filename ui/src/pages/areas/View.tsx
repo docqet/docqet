@@ -7,7 +7,7 @@ import { CapabilityList } from "../../components/doc/CapabilityList";
 import { areaCapabilities, conceptsOf, find, type Area, type DocqetState } from "../../state";
 import { type Route } from "../../routes";
 import { Empty, Section, Tabs, currentTab, type TabDef } from "../../components/shell/layout";
-import { DocHeader, DocView, docGo, tabHref, type DocPageProps } from "../../components/doc/DocPage";
+import { DocHeader, docTrail, DocView, docGo, tabHref, type DocPageProps } from "../../components/doc/DocPage";
 import { DECISIONS_TAB, DecisionsTab, GAPS_TAB, GapsTab, openAcross, openTabs, StepsTab } from "../../components/doc/Open";
 import { STEPS_TAB, stepCount } from "../../components/steps/Steps";
 import { ABOUT_TAB, About, aboutIsEmpty, landingTab } from "../../components/doc/About";
@@ -24,7 +24,7 @@ import {
   relatedProblems,
   usersOfCapabilities,
 } from "../../components/doc/Related";
-import { DragFigure, EXPOSURE_TAB, ExposureTab, NextStepFigure, ReadinessFigure } from "../../components/doc/Standing";
+import { BiggestRiskFigure, EXPOSURE_TAB, ExposureTab, NextStepFigure, ReadinessFigure } from "../../components/doc/Standing";
 import { Trail } from "../../components/doc/Trail";
 
 /* An area's page, or what shows when it isn't in the projects showing. */
@@ -37,8 +37,8 @@ export default function AreaView({ state, id, route }: { state: DocqetState; id:
 /*
  * An area, laid out as every doc page is: under Features in the nav, its
  * name and sentence, and three cards: how ready it is, with how far along
- * its capabilities are in words, what drags it most, and the step that would
- * raise it most. Beside its tabs, what its capabilities are related to: who
+ * its capabilities are in words, the step that would raise it most, and its
+ * biggest risk. Beside its tabs, what its capabilities are related to: who
  * uses them, who they serve, what they solve, the constraints they keep to, the words they
  * use and the initiatives they're in. Its features aren't there: they're its
  * parts, on a tab of their own. Its tabs are what it is, its features, each
@@ -68,21 +68,17 @@ export function AreaPage({ area, route, ...go }: DocPageProps & { area: Area }) 
   const tab = currentTab(route, tabs, landing);
   return (
     <DocView title={area.name} route={route}>
-      <DocHeader
-        state={state}
-        kind="area"
-        doc={area}
-        trail={<Trail state={state} route={route} />}
-        stats={
-          <>
-            <ReadinessFigure readiness={readiness} of={{ kind: "area", name: area.name, id: area.id }} from="in its features" href={tabHref(STEPS_TAB)} />
-            <DragFigure readiness={readiness} exposure={area.exposure} href={tabHref(EXPOSURE_TAB.id)} />
-            <NextStepFigure readiness={readiness} start={capabilities.find((c) => !c.stability)?.name} />
-          </>
-        }
-      />
       <DocBody
         here={{ state, kind: "area", id: area.id }}
+        trail={docTrail(state, area, <Trail state={state} route={route} />)}
+        header={<DocHeader state={state} kind="area" doc={area} />}
+        figures={
+          <>
+            <ReadinessFigure readiness={readiness} of={{ kind: "area", name: area.name, id: area.id }} from="in its features" href={tabHref(STEPS_TAB)} />
+            <NextStepFigure readiness={readiness} start={capabilities.find((c) => !c.stability)?.name} />
+            <BiggestRiskFigure readiness={readiness} exposure={area.exposure} />
+          </>
+        }
         related={
           <>
             <RelatedGroup through label="Used by" term="uses" items={relatedPersonas(usersOfCapabilities(state, capabilities))} />

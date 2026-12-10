@@ -999,10 +999,24 @@ export function StepsFigure({ readiness }: { readiness: Readiness }) {
  * about, and `figure`, what it would do to the figure, with `caption` under
  * it where that figure isn't readiness. It opens what it's about, or, for
  * several rolled into one, `opens`, where they're listed; in a popover that
- * can't be clicked, it's plain.
+ * can't be clicked, it's plain. `links` true makes it a link wherever it
+ * shows, such as in a page's Next step card.
  */
-export function StepLift({ step: s, figure, caption, opens }: { step: Step; figure: string; caption?: string; opens: string | null }) {
-  const links = usePopoverLinks();
+export function StepLift({
+  step: s,
+  figure,
+  caption,
+  opens,
+  links: always = false,
+}: {
+  step: Step;
+  figure: string;
+  caption?: string;
+  opens: string | null;
+  links?: boolean;
+}) {
+  const inPopover = usePopoverLinks();
+  const links = always || inPopover;
   const of = s.feature ?? s.area;
   const its = of ? `${of.name}’s` : "its";
   let name: ReactNode;
@@ -1042,7 +1056,7 @@ export function StepLift({ step: s, figure, caption, opens }: { step: Step; figu
         "&:hover .step-open": { color: "primary.main", transform: "translateX(2px)" },
       }}
     >
-      <Box sx={{ display: "flex", alignItems: "center", gap: 1, minWidth: 0 }}>
+      <Box sx={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "4px 8px", minWidth: 0 }}>
         <KindTag group={groupOf(s)} count={countOf(s)} />
         {s.kind === "promote" && s.to ? <LevelMove from={s.from} to={s.to} /> : null}
       </Box>

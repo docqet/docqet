@@ -40,9 +40,9 @@ what its level declares, banded as risk is.
 
 ## What softens it
 
-- What drags an exposure most names the worst gap or decision on the
-  capability adding most, and the exposure's verdict counts show how many
-  are unacceptable, so the worst is one look away.
+- Beside an exposure, its biggest risk names the riskiest gap or rated
+  decision on any capability in it, and the exposure's verdict counts show
+  how many are unacceptable, so the worst is one look away.
 - Each capability's own exposure is never better than its worst, so looking
   one level down shows it in its true verdict.
 

@@ -11,4 +11,6 @@ serves: [capability:view-mechanisms, capability:view-components]
 ---
 
 It answers "how is it built, and where does that fall short?" A component
-shows its archetype, the bigger component it's within, and its parts.
+shows its archetype, the bigger component it's within, and its parts. Its
+cards are the strictest level of the capabilities relying on it and its
+biggest risk, among its own gaps and rated decisions.

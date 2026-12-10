@@ -8,11 +8,11 @@ import { TechnicalList } from "../../components/Technical";
 import { byFeature, capabilitiesById, find, gapsById, type Constraint, type DocqetState, type Evidence, type Reference } from "../../state";
 import { type Route } from "../../routes";
 import { Section, Tabs, currentTab, type TabDef } from "../../components/shell/layout";
-import { DocHeader, DocView, docGo, tabHref, type DocPageProps } from "../../components/doc/DocPage";
+import { DocHeader, docTrail, DocView, docGo, tabHref, type DocPageProps } from "../../components/doc/DocPage";
 import { ABOUT_TAB, About, aboutIsEmpty, landingTab } from "../../components/doc/About";
 import { CapabilityList } from "../../components/doc/CapabilityList";
 import { RuleList } from "../../components/doc/RuleList";
-import { KeptByStat, KnownGapsStat } from "../../components/doc/Kept";
+import { KeptByStat, KnownRiskFigure } from "../../components/doc/Kept";
 import { FollowedEvidence, Followers } from "../../components/doc/Followers";
 import { Missing } from "../../components/doc/Missing";
 import { initiativesOf } from "../../components/Initiatives";
@@ -87,18 +87,23 @@ export function ConstraintPage({ constraint, route, ...go }: DocPageProps & { co
   const tab = currentTab(route, tabs, landing);
   return (
     <DocView title={name} route={route}>
-      <DocHeader
-        state={state}
-        kind="constraint"
-        doc={constraint}
-        trail={<Trail state={state} route={route} />}
-        lede={
-          <>
-            {written.length === 1 ? <Excerpt text={written[0].body} lines={3} /> : null}
-            <ComesFrom source={constraint.source} references={constraint.references} />
-          </>
+      <DocBody
+        here={{ state, kind: "constraint", id: constraint.id }}
+        trail={docTrail(state, constraint, <Trail state={state} route={route} />)}
+        header={
+          <DocHeader
+            state={state}
+            kind="constraint"
+            doc={constraint}
+            lede={
+              <>
+                {written.length === 1 ? <Excerpt text={written[0].body} lines={3} /> : null}
+                <ComesFrom source={constraint.source} references={constraint.references} />
+              </>
+            }
+          />
         }
-        stats={
+        figures={
           <>
             <KeptByStat
               value={keptBy.length > 1 ? <span className="stat-name">{keptBy.join(", ")}</span> : keptBy[0]}
@@ -114,12 +119,9 @@ export function ConstraintPage({ constraint, route, ...go }: DocPageProps & { co
                       : "components",
               )}
             />
-            <KnownGapsStat gaps={gaps.length} notHeld={notHeld.length} href={tabHref(GAPS_TAB)} />
+            <KnownRiskFigure gaps={gaps} notHeld={notHeld.length} />
           </>
         }
-      />
-      <DocBody
-        here={{ state, kind: "constraint", id: constraint.id }}
         related={
           <>
             <RelatedGroup label="Subject to it" term="problem" items={relatedProblems(problems)} />

@@ -48,6 +48,30 @@ export function View({ title, wide = false, children }: { title: string; wide?: 
 }
 
 /*
+ * Where a page sits: its trail, ways to other pages as links, so they move
+ * rather than peek. Nothing shows when there's no trail.
+ */
+export function TrailRow({ children }: { children?: ReactNode }) {
+  return (
+    <Box
+      data-navigate
+      sx={{
+        display: "flex",
+        flexWrap: "wrap",
+        alignItems: "center",
+        gap: "4px 16px",
+        "&:empty": { display: "none" },
+        "& a": { color: "inherit", textDecoration: "none", "&:hover": { color: "primary.main" } },
+      }}
+    >
+      {children ? (
+        <Box sx={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "4px 8px", fontSize: 12.5, color: "text.secondary" }}>{children}</Box>
+      ) : null}
+    </Box>
+  );
+}
+
+/*
  * The top of a page. `icon` sits before the name, such as a doc's KindMark,
  * so a doc's kind reads as part of its name and not as one more step of the
  * trail; `kind` is a small label over the name, for a page that isn't one
@@ -55,7 +79,9 @@ export function View({ title, wide = false, children }: { title: string; wide?: 
  * area and feature, as links; `lede` its one sentence; `marks` what sits
  * beside the name, such as its stability level; `stats` a row of Stat tiles
  * under it; `actions` anything at the far right. The name is the page's one
- * h1.
+ * h1. `focal` is a doc's page, whose lede is what it is, said at reading
+ * size right under its name as what the page is about, its figures and
+ * trail laid out by the page around it (see DocBody).
  */
 
 export function PageHeader({
@@ -67,6 +93,7 @@ export function PageHeader({
   marks,
   stats,
   actions,
+  focal = false,
 }: {
   icon?: ReactNode;
   kind?: ReactNode;
@@ -76,25 +103,11 @@ export function PageHeader({
   marks?: ReactNode;
   stats?: ReactNode;
   actions?: ReactNode;
+  focal?: boolean;
 }) {
   return (
     <Box component="header" sx={{ display: "flex", flexDirection: "column", gap: 1.25, mb: 3 }}>
-      {/* Where it sits: ways to other pages, so they move rather than peek. */}
-      <Box
-        data-navigate
-        sx={{
-          display: "flex",
-          flexWrap: "wrap",
-          alignItems: "center",
-          gap: "4px 16px",
-          "&:empty": { display: "none" },
-          "& a": { color: "inherit", textDecoration: "none", "&:hover": { color: "primary.main" } },
-        }}
-      >
-        {trail ? (
-          <Box sx={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "4px 8px", fontSize: 12.5, color: "text.secondary" }}>{trail}</Box>
-        ) : null}
-      </Box>
+      <TrailRow>{trail}</TrailRow>
       <Box sx={{ display: "flex", alignItems: "flex-start", gap: 2 }}>
         <Box sx={{ flex: 1, minWidth: 0 }}>
           {kind ? (
@@ -114,7 +127,14 @@ export function PageHeader({
             </Box>
           </Box>
           {lede ? (
-            <Box component="p" sx={{ maxWidth: 760, mt: 1, fontSize: { xs: 15, sm: 16 }, lineHeight: 1.5, color: "text.secondary" }}>
+            <Box
+              component="p"
+              sx={
+                focal
+                  ? { maxWidth: 680, mt: 1.5, fontSize: { xs: 17, sm: 20 }, lineHeight: 1.5, letterSpacing: "-0.005em", color: "text.primary" }
+                  : { maxWidth: 760, mt: 1, fontSize: { xs: 15, sm: 16 }, lineHeight: 1.5, color: "text.secondary" }
+              }
+            >
               {lede}
             </Box>
           ) : null}

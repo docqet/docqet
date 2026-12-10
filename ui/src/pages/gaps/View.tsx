@@ -3,29 +3,29 @@ import { LEFT_KINDS, gapKind } from "../../components/left/LeftMark";
 import { gapUnmet } from "../../components/risk/RiskProfile";
 import { initiativesOf } from "../../components/Initiatives";
 import { capabilitiesOn } from "../../components/structure";
-import { STABILITY, STABILITY_LEVEL_IDS } from "../../components/stability/stability";
-import { STEPS_TAB, gainText } from "../../components/steps/Steps";
-import { Stat, Tabs, currentTab, type TabDef } from "../../components/shell/layout";
+import { Tabs, currentTab, type TabDef } from "../../components/shell/layout";
 import { DocView, docGo } from "../../components/doc/DocPage";
 import { ABOUT_TAB, About, aboutIsEmpty, landingTab } from "../../components/doc/About";
 import { DocBody, RelatedGroup, relatedConstraints, relatedInitiatives, relatedPersonas } from "../../components/doc/Related";
 import { Missing } from "../../components/doc/Missing";
-import { docHref, type Route } from "../../routes";
-import { appliesAt, find, type Capability, type CapabilityLevel, type DocqetState, type Gap, type Level } from "../../state";
+import { type Route } from "../../routes";
+import { type DocqetState, type Gap, type Step } from "../../state";
 import {
   EVIDENCE_TAB,
+  HoldsBackFigure,
   InTheCode,
   LeftHeader,
-  OutcomeGroup,
+  READINESS_TAB,
   RISK_TAB,
+  ReadinessTab,
   RiskFigure,
   RiskWhy,
   constraintsOn,
   countsOn,
+  heldBack,
   personasOn,
   plainTitle,
   relatedOn,
-  stepFor,
 } from "../../components/left/LeftDoc";
 import { Trail } from "../../components/doc/Trail";
 
@@ -38,16 +38,14 @@ export default function GapPage({ state, id, route }: { state: DocqetState; id: 
 
 /*
  * A gap, laid out as every doc page is. First where it sits, under its
- * side's Gaps, its kind, its name and three figures: its risk, what closing
- * it would move, such as a level it holds back and the readiness it would
- * add, and whether anything plans for it. Then its tabs: what it says, its
- * body, which is where any workaround is written, how its risk is worked
- * out, and where the code marks it. Beside them, always in sight, what it's
+ * side's Gaps; its kind, its name and what it says. Beside them, two
+ * figures: its risk, and what it holds back, the level that waits on it,
+ * the same whoever looks at it. Then its tabs: what it says, its body,
+ * which is where any workaround is written, how its risk is worked out,
+ * what it holds back and what closing it would add to each readiness it's
+ * in, and where the code marks it. Beside them, always in sight, what it's
  * related to: the docs it's on, the constraints and personas it threatens,
- * the capabilities it counts on, what it leaves unmet, the rules and
- * constraints it says don't hold, each with the outcome that follows from
- * it under it, then the expected outcomes it names, and the initiatives of
- * what it's on.
+ * the capabilities it counts on, and the initiatives of what it's on.
  */
 function GapView({ state, gap, route }: { state: DocqetState; gap: Gap; route: Route }) {
   const go = docGo(state);
@@ -55,33 +53,30 @@ function GapView({ state, gap, route }: { state: DocqetState; gap: Gap; route: R
   const { risk, affected } = gap;
   const capabilities = risk.on.length ? risk.on : capabilitiesOn(state, gap.on);
   const initiatives = initiativesOf(state, capabilities);
-
   const unmet = gapUnmet(gap);
+  const { held, outcomes } = heldBack(
+    capabilities,
+    affected,
+    gap.unmet.map((u) => ({ capability: u.capability, outcome: u.outcome.id })),
+  );
+  const closes = (s: Step) => s.gap?.id === gap.id;
 
-  const tabs: TabDef[] = [ABOUT_TAB, RISK_TAB, { ...EVIDENCE_TAB, count: gap.places.length || undefined }];
+  const tabs: TabDef[] = [ABOUT_TAB, RISK_TAB, READINESS_TAB, { ...EVIDENCE_TAB, count: gap.places.length || undefined }];
   const landing = landingTab(tabs, aboutIsEmpty("gap", gap, go));
   const tab = currentTab(route, tabs, landing);
 
   return (
     <DocView title={plainTitle(gap.name)} route={route}>
-      <LeftHeader
-        trail={<Trail state={state} route={route} />}
-        kind={kind}
-        term="gap"
-        name="Gap"
-        note={LEFT_KINDS[kind].one}
-        title={gap.name}
-        lede={gap.description}
-        stats={
-          <>
-            <RiskFigure risk={risk} />
-            <MovesFigure gap={gap} capabilities={capabilities} />
-            <PlannedFigure state={state} initiatives={initiatives} />
-          </>
-        }
-      />
       <DocBody
         here={{ state, kind: "gap", id: gap.id }}
+        trail={<Trail state={state} route={route} />}
+        header={<LeftHeader kind={kind} term="gap" name="Gap" note={LEFT_KINDS[kind].one} title={gap.name} lede={gap.description} />}
+        figures={
+          <>
+            <RiskFigure risk={risk} />
+            <HoldsBackFigure held={held} outcomes={outcomes} />
+          </>
+        }
         related={
           <>
             <RelatedGroup label="On" items={relatedOn(state, gap.on)} />
@@ -91,7 +86,6 @@ function GapView({ state, gap, route }: { state: DocqetState; gap: Gap; route: R
               items={[...relatedConstraints(constraintsOn(state, gap.on)), ...relatedPersonas(personasOn(state, gap.on))]}
             />
             <RelatedGroup through label="Counts on" term="capability" items={countsOn(risk, gap.on)} />
-            <OutcomeGroup label="Leaves unmet" affected={affected} unmet={unmet} />
             <RelatedGroup through label="Initiatives" term="initiative" items={relatedInitiatives(state, initiatives)} />
           </>
         }
@@ -99,78 +93,19 @@ function GapView({ state, gap, route }: { state: DocqetState; gap: Gap; route: R
         <Tabs tabs={tabs} current={tab} landing={landing} />
         {tab === ABOUT_TAB.id ? <About {...go} kind="gap" doc={gap} /> : null}
         {tab === RISK_TAB.id ? <RiskWhy risk={risk} /> : null}
+        {tab === READINESS_TAB.id ? (
+          <ReadinessTab
+            state={state}
+            match={closes}
+            affected={affected}
+            unmet={unmet}
+            mark="gap"
+            verb="Closing"
+            started={capabilities.some((c) => c.stability)}
+          />
+        ) : null}
         {tab === EVIDENCE_TAB.id ? <InTheCode state={state} places={gap.places} /> : null}
       </DocBody>
     </DocView>
-  );
-}
-
-/* A level's place, a draft before them all. */
-const rank = (level: CapabilityLevel) => (level ? STABILITY_LEVEL_IDS.indexOf(level) : -1);
-
-/*
- * What closing it would move, as a figure. Where it leaves an expected
- * outcome unmet, the level that holds back: one a capability it's on is
- * already at, so that level expects it now, as the server works out, or
- * else the level an outcome it names blocks a capability from reaching.
- * Under that, the readiness closing it adds, from the step in that
- * capability's readiness that closes it. It links to that capability's
- * steps.
- */
-function MovesFigure({ gap, capabilities }: { gap: Gap; capabilities: Capability[] }) {
-  const outcomes = gap.affected.flatMap((a) => (a.kind === "outcome" ? [a.outcome] : []));
-  const owed = gap.unmet.map((u) => ({ capability: u.capability, level: u.capability.stability!, owed: true }));
-  const blocks = capabilities.flatMap((capability) =>
-    outcomes.flatMap((outcome): { capability: Capability; level: Level; owed: boolean }[] =>
-      !appliesAt(outcome, capability.stability) && rank(outcome.level) > rank(capability.stability) ? [{ capability, level: outcome.level, owed: false }] : [],
-    ),
-  );
-  const held = [...owed, ...blocks].sort((a, b) => Number(b.owed) - Number(a.owed) || rank(a.level) - rank(b.level));
-  const first = held[0];
-  const more = first ? new Set(held.filter((h) => h.owed === first.owed && h.level === first.level).map((h) => h.capability.id)).size - 1 : 0;
-  const gain = stepFor(capabilities, (s) => s.gap?.id === gap.id);
-  const at = gain?.capability ?? first?.capability;
-  const gained = gain ? `Closing it adds ${gainText(gain.step.gain)} to ${gain.capability.name}’s readiness` : null;
-  const noGain = capabilities.some((c) => c.stability) ? "Closing it adds no readiness" : "Nothing it's on is started, so closing it adds no readiness yet";
-
-  const value = first ? (
-    <span className="stat-name">
-      {first.owed
-        ? `${STABILITY[first.level].name} expects it of ${first.capability.name}`
-        : `Blocks ${STABILITY[first.level].name} for ${first.capability.name}`}
-      {more > 0 ? ` and ${more} more` : ""}
-    </span>
-  ) : gain ? (
-    `${gainText(gain.step.gain)} readiness`
-  ) : (
-    "Nothing written down"
-  );
-  const note = first ? (gained ?? noGain) : gain ? `For ${gain.capability.name}` : `It holds back no level. ${noGain}.`;
-  return (
-    <Stat
-      label="What closing it moves"
-      term="step"
-      value={value}
-      note={note}
-      tone={first?.owed ? "warn" : undefined}
-      href={at ? docHref("capability", at.id, STEPS_TAB) : undefined}
-    />
-  );
-}
-
-/*
- * Whether anything plans for it, as a figure: the initiatives of what it's
- * on, or that nothing's planned. It links to the first initiative.
- */
-function PlannedFigure({ state, initiatives }: { state: DocqetState; initiatives: string[] }) {
-  const named = initiatives.flatMap((id) => find(state.initiatives, id) ?? []);
-  return (
-    <Stat
-      label="Planned?"
-      term="initiative"
-      value={named.length ? <span className="stat-name">In {named.map((i) => i.name).join(", ")}</span> : "Nothing planned"}
-      note={named.length ? undefined : "No initiative includes what it's on"}
-      href={named.length ? docHref("initiative", named[0].id) : undefined}
-    />
   );
 }

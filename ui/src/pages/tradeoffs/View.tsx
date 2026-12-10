@@ -39,17 +39,10 @@ function TradeoffView({ state, tradeoff: t, route }: { state: DocqetState; trade
 
   return (
     <DocView title={plainTitle(t.name)} route={route}>
-      <LeftHeader
-        trail={<Trail state={state} route={route} />}
-        kind="tradeoff"
-        term="tradeoff"
-        name="Tradeoff"
-        note={tradeoffKind(t)}
-        title={t.name}
-        lede={t.description}
-      />
       <DocBody
         here={{ state, kind: "tradeoff", id: t.id }}
+        trail={<Trail state={state} route={route} />}
+        header={<LeftHeader kind="tradeoff" term="tradeoff" name="Tradeoff" note={tradeoffKind(t)} title={t.name} lede={t.description} />}
         related={
           <>
             <RelatedGroup label="On" items={relatedOn(state, t.on)} />

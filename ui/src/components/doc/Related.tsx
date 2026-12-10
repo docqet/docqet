@@ -11,6 +11,7 @@ import { AreaIcon, ConstraintIcon, NAMES, ProblemIcon, TECHNICAL_NAMES } from ".
 import { PersonaAvatar } from "../Personas";
 import { InitiativeIcon } from "../shell/Scope";
 import { CapabilityStability } from "../CapabilityLabel";
+import { TrailRow } from "../shell/layout";
 import { Term } from "../term/Term";
 import type { TermId } from "../term/terms";
 import { docHref } from "../../routes";
@@ -29,11 +30,13 @@ import {
 } from "../../state";
 
 /*
- * Every doc page's body below its header: the tabs, and beside them, always
- * in sight, what the doc is related to, each a link to its page. Where it
- * sits in the hierarchy is the header's trail, so the rail holds what it's
- * related to across it. Every page lists its groups in the side nav's order,
- * so where a group sits says which space it's in:
+ * Every doc page, laid out: its trail across the top; under it, its
+ * `header`, its name and what it is, and its tabs; and beside them, always
+ * in sight, its `figures`, at most three cards, the first level with its
+ * name, and what the doc is related to, each a link to its page. Where it
+ * sits in the hierarchy is the trail, so the rail holds what it's related
+ * to across it. Every page lists its groups in the side nav's order, so
+ * where a group sits says which space it's in:
  *
  * 1. Why: personas, problems and constraints.
  * 2. What: areas, features, capabilities and the words it uses.
@@ -41,53 +44,94 @@ import {
  * 4. Work: initiatives.
  * 5. Risks: gaps, open decisions and tradeoffs that bear on it.
  *
- * A group with nothing in it isn't shown. Beside the tabs, the rail is as
- * tall as the tabs at least, so a short one doesn't leave a stub, and a long
- * one stops at the bottom of the window and scrolls inside, rather than
- * making the page scroll. Taller tabs still make it taller. Below md the
- * rail comes after the tabs instead, as tall as it needs.
+ * A group with nothing in it isn't shown. The rail is as tall as the tabs
+ * at least, so a short one doesn't leave a stub, and a long one stops at
+ * the bottom of the window and scrolls inside, rather than making the page
+ * scroll. Taller tabs still make it taller. Below md the figures come in a
+ * row under the header, and the rail after the tabs, as tall as it needs.
  *
  * The rail opens a map of the doc, `here`, with what it's related to around
  * it (see DocMap).
  */
-export function DocBody({ here, related, children }: { here: DocMapAt; related: ReactNode; children: ReactNode }) {
+export function DocBody({
+  here,
+  trail,
+  header,
+  figures,
+  related,
+  children,
+}: {
+  here: DocMapAt;
+  trail?: ReactNode;
+  header: ReactNode;
+  /* At most three figure cards, each a Stat. */
+  figures?: ReactNode;
+  related: ReactNode;
+  children: ReactNode;
+}) {
   const rail = useRef<HTMLElement>(null);
-  const tallest = useRailMax(rail);
+  const content = useRef<HTMLDivElement>(null);
+  const least = useRailMin(rail, content);
   const [mapped, setMapped] = useState(false);
   return (
     <Box
       sx={{
         display: "grid",
-        gridTemplateColumns: { xs: "minmax(0, 1fr)", md: "minmax(0, 1fr) 260px" },
+        gridTemplateColumns: { xs: "minmax(0, 1fr)", md: "minmax(0, 1fr) 300px" },
         columnGap: 3,
         alignItems: "start",
       }}
     >
-      <Box sx={{ minWidth: 0 }}>{children}</Box>
-      <Box
-        ref={rail}
-        component="aside"
-        aria-label="Related"
-        /* min-height wins over max-height, so tabs taller than the window still stretch the rail. A grid item's percentage resolves against its row once the row is sized. */
-        sx={[railSx, { mt: { xs: 2, md: 0 }, minHeight: { md: "100%" }, maxHeight: { md: "var(--rail-max)" }, overflowY: { md: "auto" } }]}
-        style={tallest ? ({ "--rail-max": `${tallest}px` } as CSSProperties) : undefined}
-      >
-        <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 1 }}>
-          <Box component="h2" sx={{ fontSize: 14, fontWeight: 700 }}>
-            Related
-          </Box>
-          <Tooltip title="See it at the center of what it's related to">
-            <Button
-              size="small"
-              onClick={() => setMapped(true)}
-              startIcon={<HubOutlinedIcon sx={{ fontSize: "15px !important" }} />}
-              sx={{ minWidth: 0, my: -0.5, mr: -0.75, px: 0.75, fontSize: 12.5, fontWeight: 600 }}
-            >
-              Map
-            </Button>
-          </Tooltip>
+      {trail ? (
+        <Box sx={{ gridColumn: "1 / -1", mb: 1.25 }}>
+          <TrailRow>{trail}</TrailRow>
         </Box>
-        {related}
+      ) : null}
+      <Box sx={{ minWidth: 0, gridColumn: { md: 1 }, gridRow: { md: 2 } }}>{header}</Box>
+      {figures ? (
+        <Box sx={{ display: { xs: "grid", md: "none" }, gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: 1.5, mt: -1, mb: 3 }}>{figures}</Box>
+      ) : null}
+      <Box sx={{ minWidth: 0, gridColumn: { md: 1 }, gridRow: { md: 3 } }}>{children}</Box>
+      {/* One column spanning the header's row and the tabs', so cards taller than the header don't push the tabs down. */}
+      <Box
+        sx={{
+          display: "flex",
+          flexDirection: "column",
+          gap: 1.25,
+          minWidth: 0,
+          gridColumn: { md: 2 },
+          gridRow: { md: "2 / span 2" },
+          alignSelf: { md: "stretch" },
+        }}
+      >
+        {figures ? <Box sx={{ display: { xs: "none", md: "flex" }, flexDirection: "column", gap: 1.25, mb: 0.75 }}>{figures}</Box> : null}
+        <Box
+          ref={rail}
+          component="aside"
+          aria-label="Related"
+          /* It fills what's left of the column, as tall as the tabs; it's never shorter than its content, unless that would run past the bottom of the window, where it scrolls inside. */
+          sx={[railSx, { mt: { xs: 2, md: 0 }, flex: { md: "1 1 0" }, minHeight: { md: "var(--rail-min)" }, overflowY: { md: "auto" } }]}
+          style={least ? ({ "--rail-min": `${least}px` } as CSSProperties) : undefined}
+        >
+          <Box ref={content} sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
+            <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 1 }}>
+              <Box component="h2" sx={{ fontSize: 14, fontWeight: 700 }}>
+                Related
+              </Box>
+              <Tooltip title="See it at the center of what it's related to">
+                <Button
+                  size="small"
+                  onClick={() => setMapped(true)}
+                  startIcon={<HubOutlinedIcon sx={{ fontSize: "15px !important" }} />}
+                  sx={{ minWidth: 0, my: -0.5, mr: -0.75, px: 0.75, fontSize: 12.5, fontWeight: 600 }}
+                >
+                  Map
+                </Button>
+              </Tooltip>
+            </Box>
+            {related}
+          </Box>
+        </Box>
       </Box>
       <DocMap at={here} open={mapped} onClose={() => setMapped(false)} />
     </Box>
@@ -95,30 +139,38 @@ export function DocBody({ here, related, children }: { here: DocMapAt; related: 
 }
 
 /*
- * How tall the rail can be without making its view scroll: from its top to
- * the bottom of the view's scrolling area, less the padding under the page.
- * Measured again whenever the view or what's in it changes size, such as a
- * header that wraps.
+ * How tall the rail must be at least: as tall as what's in it, but never
+ * past the bottom of the view's scrolling area, less the padding under the
+ * page. Measured again whenever the view, the page or what's in the rail
+ * changes size, such as a header that wraps or a group that opens.
  */
-function useRailMax(rail: RefObject<HTMLElement | null>): number | undefined {
-  const [tallest, setTallest] = useState<number>();
+function useRailMin(rail: RefObject<HTMLElement | null>, content: RefObject<HTMLElement | null>): number | undefined {
+  const [least, setLeast] = useState<number>();
   useLayoutEffect(() => {
     const el = rail.current;
+    const inner = content.current;
     const view = el?.closest<HTMLElement>("[data-view]");
     const page = view?.firstElementChild;
-    if (!el || !view || !page) return;
+    if (!el || !inner || !view || !page) return;
     const measure = () => {
       const top = el.getBoundingClientRect().top - view.getBoundingClientRect().top + view.scrollTop;
       const under = parseFloat(getComputedStyle(page).paddingBottom) || 0;
-      setTallest(Math.max(160, Math.floor(view.clientHeight - top - under)));
+      const box = getComputedStyle(el);
+      const frame = ["paddingTop", "paddingBottom", "borderTopWidth", "borderBottomWidth"].reduce(
+        (n, k) => n + (parseFloat(box[k as keyof CSSStyleDeclaration] as string) || 0),
+        0,
+      );
+      const room = Math.max(160, Math.floor(view.clientHeight - top - under));
+      setLeast(Math.min(Math.ceil(inner.offsetHeight + frame), room));
     };
     measure();
     const observer = new ResizeObserver(measure);
     observer.observe(view);
     observer.observe(page);
+    observer.observe(inner);
     return () => observer.disconnect();
-  }, [rail]);
-  return tallest;
+  }, [rail, content]);
+  return least;
 }
 
 /* One thing in the rail: a link to its page, with its icon, and anything after its name, such as a capability's level. */
@@ -207,7 +259,7 @@ export function RelatedGroup({
 }
 
 /* A group's rows, each a link to its page, with what follows from it under it, if anything does. */
-function RelatedRows({ shown }: { shown?: RelatedItem[] }) {
+export function RelatedRows({ shown }: { shown?: RelatedItem[] }) {
   return (
     <>
       {shown?.map((item) => (
@@ -313,9 +365,6 @@ export const usersOfCapabilities = (state: DocqetState, capabilities: Capability
 };
 
 const railSx: SystemStyleObject<Theme> = {
-  display: "flex",
-  flexDirection: "column",
-  gap: 2,
   px: 2,
   py: 1.75,
   bgcolor: "background.paper",

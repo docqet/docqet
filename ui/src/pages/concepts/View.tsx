@@ -6,7 +6,7 @@ import { initiativesOf } from "../../components/Initiatives";
 import { find, type Concept, type DocqetState, capabilitiesById } from "../../state";
 import { docHref, type Route } from "../../routes";
 import { Section, Tabs, currentTab, type TabDef } from "../../components/shell/layout";
-import { DocHeader, DocView, docGo, faintSx, type DocPageProps } from "../../components/doc/DocPage";
+import { DocHeader, docTrail, DocView, docGo, faintSx, type DocPageProps } from "../../components/doc/DocPage";
 import { ABOUT_TAB, About, aboutIsEmpty, landingTab } from "../../components/doc/About";
 import {
   DocBody,
@@ -57,9 +57,10 @@ export function ConceptPage({ concept, route, ...go }: DocPageProps & { concept:
   const tab = currentTab(route, tabs, landing);
   return (
     <DocView title={concept.name} route={route}>
-      <DocHeader state={state} kind="concept" doc={concept} trail={<Trail state={state} route={route} />} stats={null} />
       <DocBody
         here={{ state, kind: "concept", id: concept.id }}
+        trail={docTrail(state, concept, <Trail state={state} route={route} />)}
+        header={<DocHeader state={state} kind="concept" doc={concept} />}
         related={
           <>
             <RelatedGroup through label="Areas" term="area" items={relatedAreas(areasOfFeatures(state, features))} />

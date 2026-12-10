@@ -5,7 +5,7 @@ import { MaturityRing } from "../../components/maturity/MaturityRing";
 import { ExposureMark } from "../../components/risk/RiskScore";
 import { STABILITY, STABILITY_LEVEL_IDS } from "../../components/stability/stability";
 import { Term } from "../../components/term/Term";
-import { DragFigure } from "../../components/doc/Standing";
+import { BiggestRiskFigure } from "../../components/doc/Standing";
 import { FOR_NO_PROBLEM, forNoProblem, problemFilter } from "../../components/doc/ForNoProblem";
 import { capabilityColumns, capabilityText, exposureOrder, stabilityFilter, stabilityOrder } from "../../components/doc/CapabilityList";
 import { docHref, sectionHref, type Route } from "../../routes";
@@ -28,7 +28,7 @@ import { StepsCell } from "../../components/list/cells";
  * popover. Ordered by stability instead, every capability under its level,
  * least stable first; by exposure, under the band of its exposure, most
  * exposed first. Above it, cards for how the capabilities spread across the
- * levels, drafts included, what drags readiness most, and those that solve
+ * levels, drafts included, the biggest risk to readiness, and those that solve
  * no problem, which may be needed by nobody.
  */
 export default function FeaturesPage({ state }: { state: DocqetState; route: Route }) {
@@ -53,7 +53,7 @@ export default function FeaturesPage({ state }: { state: DocqetState; route: Rou
           }))}
           none="No capabilities written down yet"
         />,
-        <DragFigure key="first" readiness={state.status.readiness} exposure={state.status.exposure} href={sectionHref("overview")} />,
+        <BiggestRiskFigure key="first" readiness={state.status.readiness} exposure={state.status.exposure} href={sectionHref("overview")} />,
         <CountStat
           key="count"
           label={FOR_NO_PROBLEM}
