@@ -426,7 +426,7 @@ components:
         what's missing, which comes in three parts, short of GA, outcomes
         unmet and what's at stake, with what drags it most and its steps,
         what would raise it, most first.
-      required: [percent, band, maturity, declared, levelsToGo, outcomesUnmet, atStake, drag, exposure, levels, gaps, decisions, started, notStarted, steps, parts]
+      required: [percent, band, maturity, declared, levelsToGo, outcomesUnmet, atStake, unmet, drag, exposure, levels, gaps, decisions, started, notStarted, steps, parts]
       properties:
         percent:
           type: integer
@@ -469,6 +469,26 @@ components:
             level declares less what it earns, for the outcomes the gaps and
             open decisions on it leave unmet. Null with nothing started.
           example: 0.6
+        unmet:
+          type: object
+          description: >-
+            How many of the outcomes the capabilities' levels expect the gaps
+            and open decisions on them leave unmet, each capability's counted,
+            by the level that first expects each outcome.
+          required: [prototype, alpha, beta, ga]
+          properties:
+            prototype:
+              type: integer
+              example: 0
+            alpha:
+              type: integer
+              example: 2
+            beta:
+              type: integer
+              example: 1
+            ga:
+              type: integer
+              example: 0
         atStake:
           type: number
           nullable: true

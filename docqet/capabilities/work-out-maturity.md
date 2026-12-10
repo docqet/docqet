@@ -26,5 +26,6 @@ capability is; a tradeoff never does.
 
 ## Includes
 
-- Beside each maturity, its capabilities by level, and what their levels
-  would give with every outcome met.
+- Beside each maturity, its capabilities by level, what their levels
+  would give with every outcome met, and how many outcomes are left unmet,
+  by the level that first expects each.

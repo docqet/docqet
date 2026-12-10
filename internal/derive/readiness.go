@@ -27,8 +27,11 @@ func GapsOn(p *combine.Product, c *combine.Capability) []*combine.Gap {
 // points, nil with nothing started, adding up to 100 less readiness:
 // LevelsToGo, what their levels don't yet declare; OutcomesUnmet, what the
 // outcomes left unmet cost; and AtStake, what the gaps and rated decisions
-// put at stake of what they earn. Drag is what drags it down most, nil with
-// nothing missing. Levels is each capability's level, Draft for a draft. Gaps is
+// put at stake of what they earn. Unmet is how many of the outcomes their
+// levels expect the gaps and open decisions leave unmet, each capability's
+// counted, by the level that first expects each outcome. Drag is what drags
+// it down most, nil with nothing missing. Levels is each capability's level,
+// Draft for a draft. Gaps is
 // every gap on them, their own and those of what they're built on, each
 // scored on them, and Decisions how the open decisions on them spread
 // across the verdicts. Started is how many it's worked out from, and NotStarted
@@ -42,6 +45,7 @@ type Readiness struct {
 	LevelsToGo    *float64
 	OutcomesUnmet *float64
 	AtStake       *float64
+	Unmet         map[string]int
 	Drag          *Drag
 	Exposure      Exposure
 	Levels        []string
@@ -88,6 +92,7 @@ func ReadinessIn(p *combine.Product, capabilities, in []*combine.Capability, by 
 		Gaps:      RiskAcross(p, gaps, capabilities),
 		Decisions: DecisionSpreadOn(p, capabilities),
 		Started:   len(parts),
+		Unmet:     unmetOf(parts),
 	}
 	for i, c := range capabilities {
 		r.Levels[i] = c.Stability
@@ -112,6 +117,21 @@ func ReadinessIn(p *combine.Product, capabilities, in []*combine.Capability, by 
 		r.Parts = partsOf(p, parts, f, r.Steps, by, looked)
 	}
 	return r
+}
+
+// unmetOf returns how many outcomes the gaps and open decisions leave unmet
+// on some started capabilities, each capability's counted, by the level that
+// first expects each outcome.
+func unmetOf(parts []capabilityShare) map[string]int {
+	unmet := map[string]int{}
+	for _, c := range parts {
+		for _, s := range c.short {
+			if s.open() {
+				unmet[s.outcome.Level]++
+			}
+		}
+	}
+	return unmet
 }
 
 // ReadinessBand is a quarter of the readiness scale, named for what it

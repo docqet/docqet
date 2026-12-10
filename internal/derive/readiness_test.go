@@ -406,3 +406,21 @@ func TestLowerOutcomesStayExpected(t *testing.T) {
 		})
 	}
 }
+
+// docqet:verifies capability:view-readiness
+func TestUnmetCounts(t *testing.T) {
+	p := project(t, map[string]string{
+		"check-in.md":  capability("check-in", "ga"),
+		"check-out.md": capability("check-out", "beta"),
+		"a.md":         gap("a", "capability:check-in", "inconvenient", "possible", "all", alphaOutcome, betaOutcome),
+		"b.md":         gap("b", "capability:check-out", "inconvenient", "possible", "all", alphaOutcome),
+		"t.md":         tradeoff("t", "capability:check-in", gaOutcome),
+	})
+	r := derive.ReadinessOf(p, []*combine.Capability{p.Capability("check-in"), p.Capability("check-out")}, derive.ByFeature)
+	// Each capability's unmet outcome counts, so the Alpha one counts twice;
+	// the GA one a tradeoff affects is met by choice.
+	want := map[string]int{"alpha": 2, "beta": 1}
+	if !maps.Equal(r.Unmet, want) {
+		t.Errorf("unmet = %v, want %v", r.Unmet, want)
+	}
+}

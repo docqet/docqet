@@ -140,6 +140,7 @@ func newReadinessResource(p *combine.Product, r derive.Readiness) ReadinessResou
 		LevelsToGo:    r.LevelsToGo,
 		OutcomesUnmet: r.OutcomesUnmet,
 		AtStake:       r.AtStake,
+		Unmet:         UnmetCountResource{Prototype: r.Unmet["prototype"], Alpha: r.Unmet["alpha"], Beta: r.Unmet["beta"], GA: r.Unmet["ga"]},
 		Drag:          newDragResource(r.Drag),
 		Exposure:      newExposureResource(p, r.Exposure),
 		Levels:        list(r.Levels),

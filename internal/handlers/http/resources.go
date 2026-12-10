@@ -143,8 +143,10 @@ type DecisionSpreadResource struct {
 // unrounded, null with nothing started, adding up to 100 less readiness:
 // LevelsToGo, what their levels don't yet declare; OutcomesUnmet, what the
 // outcomes left unmet cost; and AtStake, what the gaps and rated decisions
-// put at stake of what they earn. Drag is what drags it down most, null with
-// nothing missing. Decisions is how the open decisions on them spread across
+// put at stake of what they earn. Unmet is how many of the outcomes their
+// levels expect are left unmet, by the level that first expects each. Drag is
+// what drags it down most, null with nothing missing. Decisions is how the
+// open decisions on them spread across
 // the verdicts. Started is how many it's worked out from, and NotStarted the
 // drafts, which never count.
 type ReadinessResource struct {
@@ -155,6 +157,7 @@ type ReadinessResource struct {
 	LevelsToGo    *float64               `json:"levelsToGo"`
 	OutcomesUnmet *float64               `json:"outcomesUnmet"`
 	AtStake       *float64               `json:"atStake"`
+	Unmet         UnmetCountResource     `json:"unmet"`
 	Drag          *DragResource          `json:"drag"`
 	Exposure      ExposureResource       `json:"exposure"`
 	Levels        []string               `json:"levels"`
@@ -164,6 +167,16 @@ type ReadinessResource struct {
 	NotStarted    []string               `json:"notStarted"`
 	Steps         []StepResource         `json:"steps"`
 	Parts         []PartResource         `json:"parts"`
+}
+
+// UnmetCountResource is how many of the outcomes some capabilities' levels expect
+// the gaps and open decisions on them leave unmet, each capability's counted,
+// by the level that first expects each outcome.
+type UnmetCountResource struct {
+	Prototype int `json:"prototype"`
+	Alpha     int `json:"alpha"`
+	Beta      int `json:"beta"`
+	GA        int `json:"ga"`
 }
 
 // DragResource is what drags a readiness down most: Part, the largest of its

@@ -27,6 +27,9 @@ the capabilities earn.
 
 - Every readiness shows its three parts, each with its size, adding up to
   what's missing from 100%.
+- Every readiness counts the outcomes its capabilities' levels expect that
+  the gaps and open decisions leave unmet, by the level that first expects
+  each, beside its capabilities by level, its gaps and its open decisions.
 - Beside it, what drags it most, the largest of the three and, within it,
   the capability, gap or decision that would give back most, and the step
   that would raise it most, linking to its steps.
