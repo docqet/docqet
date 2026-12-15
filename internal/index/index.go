@@ -23,7 +23,7 @@ import (
 // are the caller's to fill in. Findings in the docs are in the state; an error means
 // the project couldn't be read at all, such as having no docqet.yaml.
 // docqet:implements capability:index-a-project component:index rule:docs-with-findings-still-index
-// docqet:implements rule:same-files-same-state
+// docqet:implements rule:same-files-same-state rule:core-never-touches-the-filesystem
 func Index(fsys fs.FS) (*state.State, error) {
 	cfg, err := project.ReadConfig(fsys)
 	if err != nil {

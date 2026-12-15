@@ -31,6 +31,7 @@ serves:
   - capability:preview-a-change
   - capability:look-up-a-docqet-word
   - capability:decide-what-to-write
+follows: [rule:ui-reads-only-the-api]
 ---
 
 How it's laid out is in [the UI's README](../../ui/README.md), and its move to
