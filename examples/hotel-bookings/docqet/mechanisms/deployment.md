@@ -5,6 +5,7 @@ name: Deployment
 description: >-
   How a change gets from the main branch to the hotel's server, and back off
   it again.
+follows: [rule:migrations-keep-the-old-release-working]
 meets:
   - outcome:reliability/beta/undo-release
   - outcome:observability/alpha/see-errors

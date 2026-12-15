@@ -25,7 +25,7 @@ type frontmatter struct {
 	Is           *string     `yaml:"is"`
 	Stability    string      `yaml:"stability"`
 	Applies      string      `yaml:"applies"`
-	Why          *string     `yaml:"why"` // a rule's or constraint's, read from old commits as its description
+	Why          *string     `yaml:"why"` // a rule's, read from old commits as its description
 	Source       *string     `yaml:"source"`
 	References   []reference `yaml:"references"`
 	Role         *string     `yaml:"role"`
@@ -33,8 +33,6 @@ type frontmatter struct {
 	Image        *string     `yaml:"image"`
 	Serves       []string    `yaml:"serves"`
 	Solves       []claim     `yaml:"solves"`
-	SubjectTo    []string    `yaml:"subject-to"`
-	Respects     []string    `yaml:"respects"`
 	FeltBy       []string    `yaml:"felt-by"`
 	For          []string    `yaml:"for"`
 	UsedBy       []string    `yaml:"used-by"`
@@ -205,9 +203,12 @@ func readDoc(file string, data []byte) (d *doc, isDoc bool, findings []state.Fin
 	fm.line, fm.entryLines = fieldLines(&node, at)
 
 	switch {
+	case fm.Docqet == "constraint":
+		return nil, true, append(findings, fileFinding(state.InvalidFrontmatter, file, fm.line["docqet"],
+			"A constraint is a rule now: write docqet: rule, with kind: product when it's on what the software does, or technical when it's on how it's built, and its source."))
 	case !isDocType(fm.Docqet):
 		return nil, true, append(findings, fileFinding(state.InvalidFrontmatter, file, fm.line["docqet"],
-			fmt.Sprintf("docqet is %q, which isn't a doc type: it's one of area, feature, capability, rule, concept, persona, problem, constraint, initiative, mechanism, component, archetype, gap, tradeoff, decision or contribution", fm.Docqet)))
+			fmt.Sprintf("docqet is %q, which isn't a doc type: it's one of area, feature, capability, rule, concept, persona, problem, initiative, mechanism, component, archetype, gap, tradeoff, decision or contribution", fm.Docqet)))
 	case fm.Docqet == state.TypeContribution:
 		// A contribution has no ID: it's known by what it's to.
 		if msg := contributionTo(fm.To); msg != "" {
@@ -326,14 +327,13 @@ var fieldsOf = map[string][]string{
 	state.TypeArea:       {"docqet", "id", "name", "description"},
 	state.TypeFeature:    {"docqet", "id", "name", "description", "within", "solves"},
 	state.TypeCapability: {"docqet", "id", "name", "description", "stability", "within", "used-by", "included-in", "follows", "uses"},
-	state.TypeRule:       {"docqet", "id", "name", "kind", "description", "uses", "respects"},
+	state.TypeRule:       {"docqet", "id", "name", "kind", "description", "source", "references", "uses"},
 	state.TypeConcept:    {"docqet", "id", "name", "description", "confused-with"},
 	state.TypePersona:    {"docqet", "id", "name", "description", "role", "title", "image"},
-	state.TypeProblem:    {"docqet", "id", "name", "description", "felt-by", "subject-to"},
-	state.TypeConstraint: {"docqet", "id", "name", "description", "source", "references"},
+	state.TypeProblem:    {"docqet", "id", "name", "description", "felt-by"},
 	state.TypeInitiative: {"docqet", "id", "name", "description", "for"},
-	state.TypeMechanism:  {"docqet", "id", "name", "description", "applies", "respects", "meets"},
-	state.TypeComponent:  {"docqet", "id", "name", "description", "within", "is", "serves", "respects", "meets"},
+	state.TypeMechanism:  {"docqet", "id", "name", "description", "applies", "follows", "meets"},
+	state.TypeComponent:  {"docqet", "id", "name", "description", "within", "is", "serves", "follows", "meets"},
 	state.TypeArchetype:  {"docqet", "id", "name", "description"},
 	state.TypeGap:        {"docqet", "id", "name", "kind", "on", "affects", "impact", "likelihood", "reach", "description"},
 	state.TypeTradeoff:   {"docqet", "id", "name", "kind", "on", "affects", "description", "benefit", "drawback"},
@@ -370,13 +370,15 @@ var movedFields = map[string]string{
 	"capability.initiatives": "A capability names its initiatives with included-in: now.",
 	"capability.rules":       "A capability names the rules it follows with follows: now.",
 	"capability.concepts":    "A capability names the concepts it uses with uses: now.",
-	"capability.respects":    "A capability follows the constraints it keeps to with follows: now, beside its rules.",
-	"constraint.why":         "A constraint has no why now: its description says what it requires, and why whoever imposes it does where that isn't obvious.",
-	"constraint.applies":     "A constraint doesn't apply to everything now: follow it from the capabilities that keep to it, or name it from the rules, mechanisms or components that respect it.",
+	"capability.respects":    "A capability names the rules it keeps to with follows: now, wherever they come from.",
 	"feature.capabilities":   "A capability names its feature with within:; remove capabilities.",
 	"feature.area":           "A feature names its area with within: now.",
 	"rule.concepts":          "A rule names the concepts it uses with uses: now.",
 	"rule.why":               "A rule has no why now: its description states the rule exactly, with the reason where it isn't obvious.",
+	"rule.respects":          "A rule says where it comes from itself now, with source: and references:, such as the law or contract it respected.",
+	"problem.subject-to":     "A problem names no constraints now: each is a rule, with its source, that the capabilities solving the problem follow.",
+	"mechanism.respects":     "A mechanism names the technical rules it keeps to with follows: now.",
+	"component.respects":     "A component names the technical rules it keeps to with follows: now.",
 	"problem.personas":       "A problem names the personas who feel it with felt-by: now.",
 	"problem.cost":           "Problems have no cost now: say what it costs in its description or body, and remove cost.",
 	"initiative.personas":    "An initiative names the personas it's for with for: now.",
@@ -413,7 +415,7 @@ func unknownFields(file, typ string, node *yaml.Node, at func(int) int) []state.
 func isDocType(t string) bool {
 	switch t {
 	case state.TypeArea, state.TypeFeature, state.TypeCapability, state.TypeRule, state.TypeConcept,
-		state.TypePersona, state.TypeProblem, state.TypeConstraint, state.TypeInitiative, state.TypeMechanism, state.TypeComponent, state.TypeArchetype,
+		state.TypePersona, state.TypeProblem, state.TypeInitiative, state.TypeMechanism, state.TypeComponent, state.TypeArchetype,
 		state.TypeGap, state.TypeTradeoff, state.TypeDecision, state.TypeContribution:
 		return true
 	}

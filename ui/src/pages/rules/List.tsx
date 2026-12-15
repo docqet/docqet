@@ -1,83 +1,52 @@
 // docqet:implements capability:view-rules
-import Tooltip from "@mui/material/Tooltip";
-import type { Route } from "../../routes";
-import { docHref } from "../../routes";
-import type { DocqetState, Rule, RuleKind } from "../../state";
-import { Listing, type ListFilter, type ListOrder } from "../../components/list/Listing";
+import { docHref, type Side } from "../../routes";
+import type { DocqetState } from "../../state";
+import { Listing } from "../../components/list/Listing";
 import { ListPage } from "../../components/list/ListPage";
-import { RULE_FIGURE, RULE_LEAD, followedCards, followedFilters, followedOrders, ruleItem, type Followed } from "../../components/doc/RuleList";
+import { RULE_FIGURE, RULE_LEAD, ruleCards, ruleFilters, ruleItem, ruleOrders } from "../../components/doc/RuleList";
+
+/* What each side's page says: what its rules are about, and who keeps to them. */
+const SAYS: Record<Side, { lede: string; nobody: string; empty: string }> = {
+  product: {
+    lede: "What must the software always do, or never do? Each rule, how many capabilities keep to it, and whether a known gap says one doesn't yet.",
+    nobody: "no capability follows",
+    empty: "No product rules are written down yet.",
+  },
+  technical: {
+    lede: "What must always be true of how it's built? Each rule, how many mechanisms and components keep to it, and whether a known gap says one doesn't yet.",
+    nobody: "no mechanism or component follows",
+    empty: "No technical rules are written down yet.",
+  },
+};
 
 /*
- * The product's rules: the promises the software keeps, which the business
- * decided. A list, since each is read for what it promises, as every list
- * of rules is, laid out as the Constraints page is: those with the most
- * known gaps first, each with its kind, its description, its evidence, how
- * many keep to it, and how many known gaps say it isn't held yet, narrowed
- * or ordered by kind too. Constraints, the rules that come from outside,
- * are under Problem.
+ * One side's rules: the product's, on what the software does, under Product
+ * in the side nav, or the technical ones, on how it's built, under
+ * Technical. The two pages are the same but for the rules they hold. A list,
+ * since each is read for what must hold, as every list of rules is: those
+ * with the most known gaps first, each with its description, where it comes
+ * from, its evidence, how many keep to it, and how many known gaps say it
+ * isn't held yet.
  */
-export default function RulesPage({ state }: { state: DocqetState; route: Route }) {
-  const rows: Followed[] = state.rules.map((doc) => ({ kind: "rule", doc }));
-  const orders = followedOrders(state, "rules");
+export default function RulesPage({ state, kind }: { state: DocqetState; kind: Side }) {
+  const rules = state.rules.filter((r) => r.kind === kind);
+  const says = SAYS[kind];
   return (
-    <ListPage
-      title="Rules"
-      lede="What must always be true, or never happen? The promises the software keeps, which the business decided, how many capabilities keep to each, and whether a known gap says one doesn't yet."
-      cards={followedCards(state, rows, { label: "Rules", term: "rule", one: "rule", nobody: "no capability follows" })}
-    >
+    <ListPage title="Rules" lede={says.lede} cards={ruleCards(state, rules, says.nobody)}>
       <Listing
-        rows={rows}
-        rowKey={(f) => f.doc.id}
-        href={(f) => docHref("rule", f.doc.id)}
+        rows={rules}
+        rowKey={(r) => r.id}
+        href={(r) => docHref("rule", r.id)}
         of={{ one: "rule", many: "rules" }}
         term="rule"
-        search={(f) => `${f.doc.name} ${f.doc.id} ${f.doc.description ?? ""} ${kindOf(f)?.name ?? ""}`}
-        filters={[kindFilter(state.rules), ...followedFilters(state)]}
-        orders={[...orders.slice(0, 2), KIND_ORDER, ...orders.slice(2)]}
-        item={(f) => ruleItem(state, f)}
+        search={(r) => `${r.name} ${r.id} ${r.description ?? ""} ${r.source ?? ""} ${r.references.map((x) => x.name).join(" ")}`}
+        filters={ruleFilters(state)}
+        orders={ruleOrders(state)}
+        item={(r) => ruleItem(state, r)}
         leadWidth={RULE_LEAD}
         figureWidth={RULE_FIGURE}
-        empty="No rules are written down yet."
+        empty={says.empty}
       />
     </ListPage>
   );
 }
-
-/* A row's kind of rule, or null for a kind there isn't. */
-const kindOf = (f: Followed): RuleKind | null => (f.kind === "rule" ? f.doc.kind : null);
-
-/* The Kind filter: the kinds the rules showing have, by name, each saying what that kind of rule says on hover. */
-function kindFilter(rules: Rule[]): ListFilter<Followed> {
-  const kinds = new Map<string, RuleKind>();
-  for (const r of rules) if (r.kind) kinds.set(r.kind.id, r.kind);
-  const sorted = [...kinds.values()].sort((a, b) => a.name.localeCompare(b.name));
-  return {
-    id: "kind",
-    label: "Kind",
-    values: sorted.map((k) => k.id),
-    name: (v) => {
-      const k = kinds.get(v);
-      return k ? (
-        <Tooltip title={k.description} placement="right">
-          <span>{k.name}</span>
-        </Tooltip>
-      ) : (
-        v
-      );
-    },
-    of: (f) => kindOf(f)?.id ?? "none",
-  };
-}
-
-/* By kind of rule, then by name; one whose kind isn't one there is last. */
-const KIND_ORDER: ListOrder<Followed, never> = {
-  id: "kind",
-  name: "Kind",
-  note: "By kind of rule, then by name.",
-  sort: (a, b) => {
-    const ka = kindOf(a)?.name,
-      kb = kindOf(b)?.name;
-    if (ka !== kb) return ka === undefined ? 1 : kb === undefined ? -1 : ka.localeCompare(kb);
-    return a.doc.name.localeCompare(b.doc.name);
-  },
-};

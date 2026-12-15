@@ -2,7 +2,7 @@
 docqet: rule
 id: promoting-raises-readiness
 name: Promoting raises maturity and readiness
-kind: invariant
+kind: product
 description: >-
   With nothing else changed, promoting a started capability raises the
   maturity and readiness of everything that counts it, by less where what's

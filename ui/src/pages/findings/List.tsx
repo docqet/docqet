@@ -162,14 +162,14 @@ const TYPES: Record<string, { name: string; note: string }> = {
   "unknown-id": { name: "Links to nothing", note: "A link, annotation or a gap's rule names a doc, gap or tradeoff that doesn't exist." },
   "invalid-frontmatter": { name: "Invalid fields", note: "A required field is missing, or a value isn't allowed, such as a link of the wrong type." },
   "broken-link": { name: "Broken links", note: "A relative link in a doc's body or a text value doesn't resolve." },
-  "unlinked-rule": { name: "Rules nothing follows", note: "No capability follows the rule." },
+  "unlinked-rule": { name: "Rules nothing follows", note: "No capability follows the product rule." },
   "solves-no-problem": {
     name: "Solves no problem",
     note: "A feature that names no problem it solves, or a capability no problem its feature solves relies on, so nothing says who it's for: write the problem down, or consider taking it out.",
   },
   "kept-by-nothing": {
     name: "Kept by nothing",
-    note: "A constraint no capability follows and no rule, mechanism or component respects, so nothing says the software keeps to it.",
+    note: "A technical rule no mechanism or component follows, so nothing says the software keeps to it.",
   },
   "defined-elsewhere": {
     name: "Defined elsewhere",
@@ -220,8 +220,6 @@ function docsOf(state: DocqetState, kind: DocKind): Doc[] {
       return state.personas;
     case "problem":
       return state.problems;
-    case "constraint":
-      return state.constraints;
     case "initiative":
       return state.initiatives;
     case "mechanism":

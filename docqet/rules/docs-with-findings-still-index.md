@@ -2,7 +2,7 @@
 docqet: rule
 id: docs-with-findings-still-index
 name: A project with findings in its docs still has a state
-kind: invariant
+kind: product
 description: >-
   Findings never stop a project being indexed, so one mistake hides nothing
   else the docs say. Only a project that can't be read at all, such as one

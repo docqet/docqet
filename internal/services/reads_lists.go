@@ -171,9 +171,6 @@ func (v *View) Search(q string) []SearchResult {
 	for _, pr := range v.Problems {
 		add("problem", pr.Doc)
 	}
-	for _, cn := range v.Constraints {
-		add("constraint", cn.Doc)
-	}
 	for _, i := range v.Initiatives {
 		add("initiative", i.Doc)
 	}

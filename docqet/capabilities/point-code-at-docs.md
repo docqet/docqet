@@ -10,7 +10,7 @@ stability: prototype
 within: feature:annotations
 used-by: [persona:engineer, persona:product-engineer]
 included-in: [initiative:mvp]
-follows: [constraint:client-code-stays-with-the-client]
+follows: [rule:client-code-stays-with-the-client]
 uses: [concept:annotation, concept:evidence]
 ---
 

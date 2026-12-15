@@ -9,9 +9,9 @@ each field as `docqet guide <type> --writing` says, or one field, as
 
 | Docs                          | Types                                                       | File                                           |
 | ----------------------------- | ----------------------------------------------------------- | ---------------------------------------------- |
-| Problem docs                  | Personas, problems and constraints                          | [problem-docs.md](problem-docs.md)             |
+| Problem docs                  | Personas and problems                                       | [problem-docs.md](problem-docs.md)             |
 | Product docs                  | Areas, features, capabilities, rules, concepts, initiatives | [product-docs.md](product-docs.md)             |
-| Technical docs                | Mechanisms, components and archetypes                       | [technical-docs.md](technical-docs.md)         |
+| Technical docs                | Mechanisms, components, archetypes and technical rules      | [technical-docs.md](technical-docs.md)         |
 | Gaps, tradeoffs and decisions | Gaps, tradeoffs and decisions, each on docs above           | [gaps-and-decisions.md](gaps-and-decisions.md) |
 
 ## Every doc
@@ -30,7 +30,7 @@ each field as `docqet guide <type> --writing` says, or one field, as
   others of its type, named after its ID. In a new project, use the
   recommended layout: a folder per type in `docqet/`: `areas/`, `features/`,
   `capabilities/`, `rules/`, `concepts/`, `personas/`, `problems/`,
-  `constraints/`, `initiatives/`, `mechanisms/`, `components/`, `archetypes/`,
+  `initiatives/`, `mechanisms/`, `components/`, `archetypes/`,
   `gaps/`, `tradeoffs/` and `decisions/`. Subfolders
   inside any of them are yours to use, and mean nothing to tools. The name is what it's called.
   The description says what it is, in a sentence or two of at most 200
@@ -72,26 +72,24 @@ feature    within       an area
 capability within       a feature
            used-by      personas
            included-in  initiatives
-           follows      rules and constraints
+           follows      product rules
            uses         concepts
 initiative for          personas
 problem    felt-by      personas
-           subject-to   constraints
 rule       uses         concepts
-           respects     constraints
 concept    confused-with concepts
 component  within       a component
            is           an archetype
            serves       capabilities
-           respects     constraints
+           follows      technical rules
            meets        outcomes
-mechanism  meets        outcomes
-           respects     constraints
+mechanism  follows      technical rules
+           meets        outcomes
 gap        on           capabilities, or mechanisms and components
-           affects      an outcome, a rule or a constraint
+           affects      an outcome, or a rule of its kind
 tradeoff   on           capabilities, features and areas, or mechanisms and components
            affects      an outcome
-decision   on           any of those, and personas, problems and constraints
+decision   on           any of those, personas and problems
            affects      an outcome
 contribution to         a capability another project of the product declares
 ```
@@ -119,7 +117,7 @@ others never declare it again:
   contribution, in `docqet/contributions/`: `docqet: contribution`,
   `to: capability:<id>`, and a body saying the part, with no ID, name,
   description, links or level. One per capability.
-- **Annotate the code** with the capability, rule or constraint it builds,
+- **Annotate the code** with the capability or rule it builds,
   whichever project declares it.
 - **Where this project's part falls short of the capability's level**, write a
   gap on the capability here, never a level of its own. A link the

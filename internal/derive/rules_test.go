@@ -142,7 +142,7 @@ func TestMaturityIsEarned(t *testing.T) {
 	const prototypeOutcome = "outcome:utility/prototype/judged"
 	const optIn = "outcome:compatibility/prototype/opt-in" // until Alpha
 	const delivers = "outcome:utility/ga/delivers"
-	rule := "docqet: rule\nid: per-night\nname: City tax is per night\nkind: formula\ndescription: The law says so.\n"
+	rule := "docqet: rule\nid: per-night\nname: City tax is per night\nkind: product\ndescription: The law says so.\n"
 	tests := []struct {
 		name, level string
 		affects     []string

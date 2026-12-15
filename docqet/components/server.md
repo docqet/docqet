@@ -18,7 +18,6 @@ serves:
   - capability:find-the-next-step
   - capability:narrow-to-an-initiative
   - capability:view-problems
-  - capability:view-constraints
   - capability:view-personas
   - capability:view-problems-at-a-glance
   - capability:view-tradeoffs

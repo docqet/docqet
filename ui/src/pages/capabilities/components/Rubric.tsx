@@ -16,15 +16,13 @@ import { docHref } from "../../../routes";
 import {
   nextLevel,
   outcomesOf,
-  ruleOrConstraintRef,
   type Capability,
   type ExpectedOutcome,
   type Level,
   type OutcomeStanding,
   type Rubric,
   type RubricQuality,
-  type RuleOrConstraint,
-  type RuleStanding,
+  type Rule,
 } from "../../../state";
 
 /*
@@ -43,11 +41,11 @@ import {
  * does; open where an open decision there is on whether to meet it; met with
  * evidence where a mechanism or component it's built on says it meets it;
  * and otherwise met on the level's word. A draft is expected to meet none.
- * The outcome worked out from the rules and constraints it follows, which
+ * The outcome worked out from the rules it follows, which
  * nothing names, is not met where a gap affects one of them; `followed`
  * are those, each listed under it with how it stands.
  */
-export function StabilityStanding({ rubric, capability, followed }: { rubric: Rubric; capability: Capability; followed: RuleOrConstraint[] }) {
+export function StabilityStanding({ rubric, capability, followed }: { rubric: Rubric; capability: Capability; followed: Rule[] }) {
   const own = capability.stability;
   const next = nextLevel(own);
   const all = rubric.qualities.flatMap((quality) => outcomesOf(quality).map((outcome) => ({ quality, outcome })));
@@ -143,7 +141,7 @@ type Item = { quality: RubricQuality; outcome: ExpectedOutcome };
  * One standing's outcomes, as a card: those not met or open each with what
  * says so and, where `guidance`, how meeting it might look; those met with
  * what meets them, if anything does. The outcome worked out from what it
- * follows has, in their place, the rules and constraints it follows, each
+ * follows has, in their place, the rules it follows, each
  * with how it stands and any gap that says it doesn't hold. A standing with
  * none isn't shown.
  */
@@ -161,7 +159,7 @@ function Group({
   items: Item[];
   capability: Capability;
   rubric: Rubric;
-  followed: RuleOrConstraint[];
+  followed: Rule[];
   guidance?: boolean;
 }) {
   if (!items.length) return null;
@@ -309,29 +307,27 @@ function OutcomeNote({ label, decision = false, children }: { label: ReactNode; 
 }
 
 /*
- * The rules and constraints a capability follows, under the outcome worked
+ * The rules a capability follows, under the outcome worked
  * out from them, those not held first, then by name: each with its standing's
  * mark, its name, and how it stands in words, with, where it isn't held, the
  * gaps that say so. One a gap says doesn't hold leaves the outcome unmet.
  */
-function Followed({ followed, capability, standing }: { followed: RuleOrConstraint[]; capability: Capability; standing: OutcomeStanding }) {
+function Followed({ followed, capability, standing }: { followed: Rule[]; capability: Capability; standing: OutcomeStanding }) {
   if (!followed.length) {
-    return <Box sx={{ mt: 0.5, fontSize: 12.5, color: "text.disabled" }}>It follows no rules or constraints.</Box>;
+    return <Box sx={{ mt: 0.5, fontSize: 12.5, color: "text.disabled" }}>It follows no rules.</Box>;
   }
-  const rows = followed.map((f) => {
-    const unheld = standing.unheld.find((u) => ruleOrConstraintRef(u.held) === ruleOrConstraintRef(f));
-    const own: RuleStanding | undefined = f.kind === "rule" ? capability.ruleStandings[f.rule.id] : capability.constraintStandings[f.constraint.id];
-    const doc = f.kind === "rule" ? f.rule : f.constraint;
-    return { f, doc, gaps: unheld?.gaps ?? [], standing: unheld ? ("gap" as const) : (own ?? "trust") };
+  const rows = followed.map((rule) => {
+    const unheld = standing.unheld.find((u) => u.rule.id === rule.id);
+    return { rule, gaps: unheld?.gaps ?? [], standing: unheld ? ("gap" as const) : (capability.ruleStandings[rule.id] ?? "trust") };
   });
-  rows.sort((a, b) => Number(b.standing === "gap") - Number(a.standing === "gap") || a.doc.name.localeCompare(b.doc.name));
+  rows.sort((a, b) => Number(b.standing === "gap") - Number(a.standing === "gap") || a.rule.name.localeCompare(b.rule.name));
   return (
-    <Box component="ul" aria-label="The rules and constraints it follows" sx={{ display: "grid", gap: 0.5, mt: 0.75 }}>
-      {rows.map(({ f, doc, gaps, standing: s }) => (
-        <Box component="li" key={ruleOrConstraintRef(f)} sx={{ display: "grid", gridTemplateColumns: "16px minmax(0, 1fr)", columnGap: 1, fontSize: 13 }}>
+    <Box component="ul" aria-label="The rules it follows" sx={{ display: "grid", gap: 0.5, mt: 0.75 }}>
+      {rows.map(({ rule, gaps, standing: s }) => (
+        <Box component="li" key={rule.id} sx={{ display: "grid", gridTemplateColumns: "16px minmax(0, 1fr)", columnGap: 1, fontSize: 13 }}>
           <StandingMark standing={s} label={RULE_STANDING_LABELS[s]} />
           <Box sx={{ minWidth: 0 }}>
-            <DocLink kind={f.kind} id={doc.id} name={doc.name} sx={{ maxWidth: "100%", fontWeight: 500, verticalAlign: "top" }} />
+            <DocLink kind="rule" id={rule.id} name={rule.name} sx={{ maxWidth: "100%", fontWeight: 500, verticalAlign: "top" }} />
             <Box component="span" sx={{ ml: 1, fontSize: 12, color: s === "gap" ? "warning.main" : "text.disabled", fontWeight: s === "gap" ? 600 : 400 }}>
               {s === "gap" ? "Not held" : RULE_STANDING_LABELS[s]}
             </Box>

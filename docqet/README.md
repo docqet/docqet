@@ -60,7 +60,6 @@ docqet/
 ├── concepts/              the format's words: doc, capability, rule, gap, maturity, readiness…
 ├── personas/              who Docqet is for
 ├── problems/              the pain points they share
-├── constraints/           what's imposed on Docqet from outside
 ├── initiatives/           bodies of work, such as the MVP
 ├── mechanisms/            how something works across docqet's code
 ├── components/            one part of docqet's code, within a bigger one, linked to docs/architecture/

@@ -2,7 +2,7 @@
 docqet: rule
 id: closed-bills-dont-change
 name: A closed bill can't change
-kind: lifecycle
+kind: product
 description: >-
   Nothing can be charged or paid on a closed bill.
 uses: [concept:bill, concept:charge, concept:payment]

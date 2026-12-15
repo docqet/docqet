@@ -188,24 +188,7 @@ func showOf(p *combine.Product, ref string) (*shown, error) {
 		s.add("used by", prefixed("persona:", c.UsedBy)...)
 		s.add("serves", prefixed("persona:", c.Personas)...)
 		s.add("initiatives", prefixed("initiative:", c.Initiatives)...)
-		var rules []string
-		for _, key := range c.Rules {
-			standing := ""
-			if rule := p.Rule(key); rule != nil {
-				standing = " (" + string(derive.RuleStandingOf(c, rule)) + ")"
-			}
-			rules = append(rules, "rule:"+key+standing)
-		}
-		s.add("rules", rules...)
-		var constraints []string
-		for _, id := range c.Constraints {
-			standing := ""
-			if cn := p.Constraint(id); cn != nil {
-				standing = " (" + string(derive.ConstraintStandingOf(c, cn)) + ")"
-			}
-			constraints = append(constraints, "constraint:"+id+standing)
-		}
-		s.add("constraints", constraints...)
+		s.add("rules", rulesFollowed(p, c.Rules, c.Gaps)...)
 		s.add("concepts", prefixed("concept:", c.Concepts)...)
 		s.add("built by", c.BuiltBy...)
 		s.add("archetypes", prefixed("archetype:", c.Archetypes)...)
@@ -218,11 +201,22 @@ func showOf(p *combine.Product, ref string) (*shown, error) {
 			return nil, notFound
 		}
 		s := docShown(rule.Doc, r.Type, ref)
-		if k, ok := state.RuleKindOf(rule.Kind); ok {
-			s.add("kind", k.Name)
+		if rule.Kind != "" {
+			s.add("kind", rule.Kind)
 		}
-		s.add("respects", prefixed("constraint:", rule.Respects)...)
-		s.add("followed by", prefixed("capability:", rule.Capabilities)...)
+		if rule.Source != nil {
+			s.add("source", *rule.Source)
+		}
+		for _, rf := range rule.References {
+			// One field each, since a reference's name can have commas.
+			if rf.URL != nil {
+				s.add("reference", rf.Name+" ("+*rf.URL+")")
+			} else {
+				s.add("reference", rf.Name)
+			}
+		}
+		s.add("followed by", slices.Concat(prefixed("capability:", rule.Capabilities),
+			prefixed("mechanism:", rule.Mechanisms), prefixed("component:", rule.Components))...)
 		s.add("concepts", prefixed("concept:", rule.Concepts)...)
 		s.add("gaps affecting it", prefixed("gap:", rule.Gaps)...)
 		s.Evidence = evidenceOf(rule.Evidence)
@@ -306,35 +300,6 @@ func showOf(p *combine.Product, ref string) (*shown, error) {
 		s.add("initiatives", prefixed("initiative:", pe.Initiatives)...)
 		s.items(p, nil, nil, pe.Decisions)
 		return s, nil
-	case state.TypeConstraint:
-		cn := p.Constraint(r.ID)
-		if cn == nil {
-			return nil, notFound
-		}
-		s := docShown(cn.Doc, r.Type, ref)
-		if cn.Source != nil {
-			s.add("source", *cn.Source)
-		}
-		for _, rf := range cn.References {
-			// One field each, since a reference's name can have commas.
-			if rf.URL != nil {
-				s.add("reference", rf.Name+" ("+*rf.URL+")")
-			} else {
-				s.add("reference", rf.Name)
-			}
-		}
-		s.add("problems", prefixed("problem:", cn.Problems)...)
-		var followers []string
-		for _, c := range derive.CapabilitiesByID(p, cn.Capabilities) {
-			followers = append(followers, "capability:"+c.ID+" ("+string(derive.ConstraintStandingOf(c, cn))+")")
-		}
-		s.add("followed by", followers...)
-		s.add("respected by", slices.Concat(prefixed("rule:", cn.Rules),
-			prefixed("mechanism:", cn.Mechanisms), prefixed("component:", cn.Components))...)
-		s.add("gaps affecting it", prefixed("gap:", cn.Gaps)...)
-		s.items(p, nil, nil, cn.Decisions)
-		s.Evidence = evidenceOf(cn.Evidence)
-		return s, nil
 	case state.TypeProblem:
 		pr := p.Problem(r.ID)
 		if pr == nil {
@@ -350,15 +315,6 @@ func showOf(p *combine.Product, ref string) (*shown, error) {
 			s.add("solved by", v)
 		}
 		s.add("capabilities", prefixed("capability:", pr.Capabilities)...)
-		var constraints []string
-		for _, on := range derive.ProblemConstraints(p, pr) {
-			standing := " (kept to by " + strings.Join(on.KeptBy, ", ") + ")"
-			if on.Unaddressed() {
-				standing = " (nothing solving it keeps to it)"
-			}
-			constraints = append(constraints, "constraint:"+on.Constraint.ID+standing)
-		}
-		s.add("subject to", constraints...)
 		s.items(p, nil, nil, pr.Decisions)
 		return s, nil
 	case state.TypeInitiative:
@@ -379,7 +335,7 @@ func showOf(p *combine.Product, ref string) (*shown, error) {
 		s := docShown(t.Doc, r.Type, ref)
 		if t.Kind == combine.KindMechanism {
 			s.add("applies", "every capability the "+t.Applies+" serves")
-			s.add("respects", prefixed("constraint:", t.Respects)...)
+			s.add("rules", rulesFollowed(p, t.Rules, t.Gaps)...)
 		} else {
 			if t.Within != "" {
 				s.add("within", "component:"+t.Within)
@@ -393,7 +349,7 @@ func showOf(p *combine.Product, ref string) (*shown, error) {
 			}
 			s.add("parts", prefixed("component:", t.Parts)...)
 			s.add("capabilities", prefixed("capability:", t.Capabilities)...)
-			s.add("respects", prefixed("constraint:", t.Respects)...)
+			s.add("rules", rulesFollowed(p, t.Rules, t.Gaps)...)
 			s.add("gaps in its parts", partGaps(p, t)...)
 		}
 		s.add("meets", t.Meets...)
@@ -410,7 +366,21 @@ func showOf(p *combine.Product, ref string) (*shown, error) {
 		s.add("builds", prefixed("capability:", a.Capabilities)...)
 		return s, nil
 	}
-	return nil, fmt.Errorf("%s isn't a type of doc: it's one of area, feature, capability, rule, concept, persona, problem, constraint, initiative, mechanism, component, archetype, gap, tradeoff, decision, or the rubric's quality or outcome", r.Type)
+	return nil, fmt.Errorf("%s isn't a type of doc: it's one of area, feature, capability, rule, concept, persona, problem, initiative, mechanism, component, archetype, gap, tradeoff, decision, or the rubric's quality or outcome", r.Type)
+}
+
+// rulesFollowed is each rule a doc follows, by reference, with how it stands
+// on it, given the gaps, by ID, on the doc.
+func rulesFollowed(p *combine.Product, rules, gaps []string) []string {
+	out := make([]string, 0, len(rules))
+	for _, id := range rules {
+		standing := ""
+		if rule := p.Rule(id); rule != nil {
+			standing = " (" + string(derive.RuleStandingOf(gaps, rule)) + ")"
+		}
+		out = append(out, "rule:"+id+standing)
+	}
+	return out
 }
 
 // partGaps is the gaps on a component's parts, and on theirs, so what's

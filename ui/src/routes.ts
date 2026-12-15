@@ -24,10 +24,10 @@ export const SECTIONS = [
   "features",
   "personas",
   "problems",
-  "constraints",
   "initiatives",
   "rules",
   "language",
+  "technical-rules",
   "mechanisms",
   "components",
   "gaps",
@@ -55,7 +55,6 @@ export const DOC_KINDS: DocKind[] = [
   "concept",
   "persona",
   "problem",
-  "constraint",
   "initiative",
   "mechanism",
   "component",
@@ -78,14 +77,17 @@ export type Route =
  */
 export const SCOPED_KINDS: DocKind[] = ["component", "mechanism", "gap", "tradeoff"];
 
-/* Which side-nav section a doc's page is under, so it stays lit there. */
+/*
+ * Which side-nav section a doc's page is under, so it stays lit there. A
+ * rule's is also worked out from its kind, which the address doesn't say:
+ * see sectionIn, in state.ts.
+ */
 export const SECTION_OF_DOC: Record<DocKind, Section> = {
   area: "features",
   feature: "features",
   capability: "features",
   persona: "personas",
   problem: "problems",
-  constraint: "constraints",
   initiative: "initiatives",
   concept: "language",
   rule: "rules",
@@ -106,7 +108,6 @@ const SEGMENT: Record<DocKind, string> = {
   concept: "concepts",
   persona: "personas",
   problem: "problems",
-  constraint: "constraints",
   initiative: "initiatives",
   mechanism: "mechanisms",
   component: "components",

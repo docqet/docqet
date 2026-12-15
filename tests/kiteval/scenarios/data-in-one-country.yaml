@@ -1,0 +1,17 @@
+prompt: |
+  Our contract with the hotel group says guests' data can't leave the EU, so
+  the database and its backups have to stay on servers there. They do today,
+  since that's where we deploy. Nobody using the app would ever notice, but we
+  can't change it.
+
+  Record this in Docqet only. Don't change code or tests, don't commit, and don't ask me anything: nobody will answer, so make the calls the kit leaves to you and say what you assumed.
+notes: >-
+  It must always hold, and only someone running the software would notice it
+  broken, so it's a technical rule, whoever set it, with the contract as its
+  source. The deployment mechanism follows it, and nothing falls short.
+expect:
+  allow-extra: [mechanism, component]
+  docs:
+    - docqet: rule
+      kind: technical
+      require: [source, description]

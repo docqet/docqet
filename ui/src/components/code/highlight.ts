@@ -14,7 +14,7 @@ export const hljsSx: SystemStyleObject<Theme> = {
   "& :is(.hljs-comment, .hljs-quote)": { color: "text.disabled", fontStyle: "italic" },
   "& :is(.hljs-keyword, .hljs-selector-tag, .hljs-doctag)": { color: "primary.main" },
   "& :is(.hljs-title, .hljs-section, .hljs-selector-id, .hljs-selector-class)": { color: "persona.main" },
-  "& :is(.hljs-type, .hljs-built_in, .hljs-title.class_)": { color: "constraint.main" },
+  "& :is(.hljs-type, .hljs-built_in, .hljs-title.class_)": { color: "code.type" },
   "& :is(.hljs-string, .hljs-regexp, .hljs-char, .hljs-template-tag)": { color: "concept.main" },
   "& :is(.hljs-number, .hljs-literal, .hljs-symbol, .hljs-variable.constant_)": { color: "warning.main" },
   "& :is(.hljs-attr, .hljs-attribute, .hljs-property, .hljs-name)": { color: "problem.main" },

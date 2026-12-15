@@ -9,19 +9,7 @@ import { capabilityCard, featureCard, featuresServing, find, personaCard, type D
  */
 
 /* Every kind of doc the map can show, in the order it lays them out, top to bottom. */
-export const MAP_KINDS = [
-  "persona",
-  "problem",
-  "constraint",
-  "initiative",
-  "area",
-  "feature",
-  "capability",
-  "rule",
-  "concept",
-  "component",
-  "mechanism",
-] as const;
+export const MAP_KINDS = ["persona", "problem", "initiative", "area", "feature", "capability", "rule", "concept", "component", "mechanism"] as const;
 export type MapKind = (typeof MAP_KINDS)[number];
 
 /* The kinds the reader can show. Areas aren't among them: they're how the map is grouped, never cards of their own. */
@@ -101,44 +89,6 @@ export const KINDS: Record<MapKind, KindInfo> = {
         target: "capability",
         of: (s, id) => find(s.problems, id)?.capabilities ?? [],
       },
-      {
-        id: "constraints",
-        label: "Constraints it's subject to",
-        verb: "is subject to",
-        target: "constraint",
-        of: (s, id) => find(s.problems, id)?.constraints.map((c) => c.constraint) ?? [],
-      },
-    ],
-  },
-  constraint: {
-    one: "Constraint",
-    many: "Constraints",
-    layer: "problem",
-    list: (s) => s.constraints,
-    relationships: [
-      { id: "problems", label: "Problems subject to it", verb: "bounds", target: "problem", of: (s, id) => find(s.constraints, id)?.problems ?? [] },
-      {
-        id: "capabilities",
-        label: "Capabilities that follow it",
-        verb: "is followed by",
-        target: "capability",
-        of: (s, id) => find(s.constraints, id)?.capabilities ?? [],
-      },
-      { id: "rules", label: "Rules that respect it", verb: "is respected by", target: "rule", of: (s, id) => find(s.constraints, id)?.rules ?? [] },
-      {
-        id: "mechanisms",
-        label: "Mechanisms that respect it",
-        verb: "is respected by",
-        target: "mechanism",
-        of: (s, id) => find(s.constraints, id)?.mechanisms ?? [],
-      },
-      {
-        id: "components",
-        label: "Components that respect it",
-        verb: "is respected by",
-        target: "component",
-        of: (s, id) => naming(s.components, (c) => c.respects, id),
-      },
     ],
   },
   initiative: {
@@ -187,7 +137,6 @@ export const KINDS: Record<MapKind, KindInfo> = {
       { id: "usedBy", label: "Personas who use it", verb: "is used by", target: "persona", of: (s, id) => find(s.capabilities, id)?.usedBy ?? [] },
       { id: "personas", label: "Personas it serves", verb: "serves", target: "persona", of: (s, id) => find(s.capabilities, id)?.personas ?? [] },
       { id: "rules", label: "Rules it follows", verb: "follows", target: "rule", of: (s, id) => find(s.capabilities, id)?.rules ?? [] },
-      { id: "constraints", label: "Constraints it follows", verb: "follows", target: "constraint", of: (s, id) => find(s.capabilities, id)?.constraints ?? [] },
       { id: "concepts", label: "Concepts it uses", verb: "uses", target: "concept", of: (s, id) => find(s.capabilities, id)?.concepts ?? [] },
       { id: "initiatives", label: "Initiatives it's in", verb: "is in", target: "initiative", of: (s, id) => find(s.capabilities, id)?.initiatives ?? [] },
       {
@@ -213,7 +162,20 @@ export const KINDS: Record<MapKind, KindInfo> = {
         of: (s, id) => find(s.rules, id)?.capabilities ?? [],
       },
       { id: "concepts", label: "Concepts it uses", verb: "uses", target: "concept", of: (s, id) => find(s.rules, id)?.concepts ?? [] },
-      { id: "constraints", label: "Constraints it respects", verb: "respects", target: "constraint", of: (s, id) => find(s.rules, id)?.respects ?? [] },
+      {
+        id: "mechanisms",
+        label: "Mechanisms that follow it",
+        verb: "is followed by",
+        target: "mechanism",
+        of: (s, id) => find(s.rules, id)?.mechanisms ?? [],
+      },
+      {
+        id: "components",
+        label: "Components that follow it",
+        verb: "is followed by",
+        target: "component",
+        of: (s, id) => find(s.rules, id)?.components ?? [],
+      },
     ],
   },
   concept: {
@@ -246,7 +208,7 @@ export const KINDS: Record<MapKind, KindInfo> = {
     list: (s) => s.components,
     relationships: [
       { id: "capabilities", label: "Capabilities it serves", verb: "serves", target: "capability", of: (s, id) => find(s.components, id)?.capabilities ?? [] },
-      { id: "constraints", label: "Constraints it respects", verb: "respects", target: "constraint", of: (s, id) => find(s.components, id)?.respects ?? [] },
+      { id: "rules", label: "Rules it follows", verb: "follows", target: "rule", of: (s, id) => find(s.components, id)?.rules ?? [] },
       {
         id: "within",
         label: "The component it's within",
@@ -265,9 +227,7 @@ export const KINDS: Record<MapKind, KindInfo> = {
     many: "Mechanisms",
     layer: "technical",
     list: (s) => s.mechanisms,
-    relationships: [
-      { id: "constraints", label: "Constraints it respects", verb: "respects", target: "constraint", of: (s, id) => find(s.mechanisms, id)?.respects ?? [] },
-    ],
+    relationships: [{ id: "rules", label: "Rules it follows", verb: "follows", target: "rule", of: (s, id) => find(s.mechanisms, id)?.rules ?? [] }],
   },
 };
 
@@ -305,11 +265,6 @@ export const PRESETS: Preset[] = [
     id: "uses",
     question: "What does each persona use?",
     shown: { persona: "features", feature: "personas", capability: "usedBy" },
-  },
-  {
-    id: "constraints",
-    question: "What constrains us?",
-    shown: { problem: "constraints", constraint: "capabilities", feature: null, capability: "constraints", rule: "constraints" },
   },
   {
     id: "rules",

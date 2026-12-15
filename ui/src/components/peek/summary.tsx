@@ -1,6 +1,5 @@
 // docqet:implements capability:peek-at-a-related-doc
 import { OUTCOME_STANDING_WORDS } from "../standing/StandingMark";
-import { RuleKindChip } from "../doc/RuleKindChip";
 import { ExampleList, LevelPart, MetBy } from "../rubric/RubricPeek";
 import { StabilityMark } from "../stability/StabilityMark";
 import type { ReactNode } from "react";
@@ -24,6 +23,7 @@ import {
   decisionsById,
   featuresServing,
   find,
+  followersOfRule,
   gapsById,
   outcomeBearing,
   outcomeDocId,
@@ -125,7 +125,6 @@ export const PEEK_KINDS: Record<PeekAt["kind"], { one: string; term: TermRef }> 
   concept: { one: "Concept", term: "concept" },
   persona: { one: "Persona", term: "persona" },
   problem: { one: "Problem", term: "problem" },
-  constraint: { one: "Constraint", term: "constraint" },
   initiative: { one: "Initiative", term: "initiative" },
   mechanism: { one: "Mechanism", term: "mechanism" },
   component: { one: "Component", term: "component" },
@@ -152,8 +151,6 @@ export function docsOf(state: DocqetState, kind: PeekAt["kind"]): Doc[] {
       return state.personas;
     case "problem":
       return state.problems;
-    case "constraint":
-      return state.constraints;
     case "initiative":
       return state.initiatives;
     case "mechanism":
@@ -203,7 +200,7 @@ function ReadyText({ readiness }: { readiness: Readiness }) {
   );
 }
 
-/* How a capability stands on a rule or constraint it follows, in a word, a warning where it doesn't hold. */
+/* How something stands on a rule it follows, in a word, a warning where it doesn't hold. */
 function StandingText({ standing }: { standing: RuleStanding | undefined }) {
   if (!standing) return null;
   return (
@@ -285,6 +282,12 @@ function personaRows(state: DocqetState, ids: string[]): PeekRow[] {
     .map((p) => ({ at: { kind: "persona", id: p.id }, after: <ReadyText readiness={p.readiness} /> }));
 }
 
+/* The rules something follows, those it doesn't hold first, each with how it stands on it. */
+const ruleRows = (state: DocqetState, ids: string[], standings: Record<string, RuleStanding>): PeekRow[] =>
+  ats(state, "rule", ids)
+    .sort((a, b) => Number(standings[b.id] === "gap") - Number(standings[a.id] === "gap"))
+    .map((at) => ({ at, after: <StandingText standing={standings[at.id]} /> }));
+
 /* Problems, least solved first. */
 const problemsRanked = (state: DocqetState, ids: string[]) => ids.flatMap((id) => find(state.problems, id) ?? []).sort(byReadiness);
 
@@ -336,7 +339,7 @@ const outcomeRows = (affected: Affected[]): PeekRow[] =>
     a.kind === "outcome" ? [{ at: { kind: "outcome", id: outcomeDocId(a.outcome.id) }, after: <LevelText level={a.outcome.level} /> }] : [],
   );
 
-/* How many of some capabilities hold to what they follow, of how many, as "3 / 4". */
+/* How many of some things hold to what they follow, of how many, as "3 / 4". */
 const held = (standings: Record<string, RuleStanding>, ids: string[]) =>
   ids.length ? `${ids.filter((id) => standings[id] !== "gap").length} / ${ids.length}` : "0";
 
@@ -386,7 +389,6 @@ function summary(state: DocqetState, at: PeekAt): Summary | null {
     case "problem": {
       const p = find(state.problems, at.id)!;
       const features = p.features.map((f) => f.feature);
-      const constraints = [...p.constraints].sort((a, b) => Number(b.unaddressed) - Number(a.unaddressed));
       return {
         ...base,
         readiness: p.readiness,
@@ -394,15 +396,7 @@ function summary(state: DocqetState, at: PeekAt): Summary | null {
         cards: [
           { label: "Personas who have it", value: ats(state, "persona", p.personas).length, section: "personas" },
           { label: "Features solving it", value: ats(state, "feature", features).length, section: "features" },
-          {
-            label: "Constraints",
-            value: ats(
-              state,
-              "constraint",
-              constraints.map((c) => c.constraint),
-            ).length,
-            section: "constraints",
-          },
+          { label: "Capabilities", value: ats(state, "capability", p.capabilities).length, section: "capabilities" },
         ],
         sections: [
           rowsSection(
@@ -414,56 +408,9 @@ function summary(state: DocqetState, at: PeekAt): Summary | null {
           ),
           rowsSection("personas", "Who has it", "persona", personaRows(state, p.personas)),
           rowsSection("capabilities", "Capabilities", "capability", capabilityRows(state, p.capabilities), "solves"),
-          rowsSection(
-            "constraints",
-            "Subject to",
-            "constraint",
-            constraints.flatMap((c) =>
-              find(state.constraints, c.constraint)
-                ? [{ at: { kind: "constraint", id: c.constraint }, after: c.unaddressed ? <Warn>Nothing keeps to it</Warn> : null }]
-                : [],
-            ),
-          ),
           gapsSection(p.readiness.gaps, "gaps"),
           decisionsSection(decisionsById(state, p.decisions), "decisions"),
           stepsSection(p.readiness),
-        ],
-      };
-    }
-    case "constraint": {
-      const c = find(state.constraints, at.id)!;
-      const followers = c.followers.filter((id) => find(state.capabilities, id));
-      const respected = refsOf(state, c.respectedBy);
-      return {
-        ...base,
-        facts: c.source ? [{ label: "Comes from", value: <InlineMarkdown text={c.source} /> }] : undefined,
-        status: [
-          { label: "Held by", value: held(c.standings, followers) },
-          { label: "With evidence", value: followers.filter((id) => c.standings[id] === "evidence").length },
-          { label: "In the code", value: placesText(c.evidence.implements.length + c.evidence.verifies.length) },
-        ],
-        cards: [
-          { label: "Problems subject to it", value: ats(state, "problem", c.problems).length, section: "problems" },
-          { label: "Gaps", value: c.gaps.filter((id) => find(state.gaps, id)).length, section: "gaps" },
-          { label: "Respected by", value: respected.length, section: "respects" },
-        ],
-        sections: [
-          rowsSection(
-            "followers",
-            "Followed by",
-            "capability",
-            capabilityRows(
-              state,
-              followers,
-              (id) => <StandingText standing={c.standings[id]} />,
-              (id) => c.standings[id] === "gap",
-            ),
-            "followers",
-          ),
-          gapsSection(gapsAcross(gapsById(state, c.gaps)), "followers"),
-          rowsSection("respects", "Respected by", undefined, rows(respected), "respects"),
-          rowsSection("problems", "Problems subject to it", "problem", rows(ats(state, "problem", c.problems))),
-          decisionsSection(decisionsById(state, c.decisions)),
         ],
       };
     }
@@ -563,10 +510,7 @@ function summary(state: DocqetState, at: PeekAt): Summary | null {
     case "capability": {
       const c = find(state.capabilities, at.id)!;
       const feature = c.feature ? find(state.features, c.feature) : undefined;
-      const standings = { ...c.ruleStandings, ...c.constraintStandings };
-      const follows = [...ats(state, "rule", c.rules), ...ats(state, "constraint", c.constraints)].sort(
-        (a, b) => Number(standings[b.id] === "gap") - Number(standings[a.id] === "gap"),
-      );
+      const follows = ruleRows(state, c.rules, c.ruleStandings);
       return {
         ...base,
         where: [...ats(state, "area", [feature?.area]), ...ats(state, "feature", [c.feature])],
@@ -577,20 +521,14 @@ function summary(state: DocqetState, at: PeekAt): Summary | null {
           {
             label: "Rules held",
             value: held(
-              standings,
-              follows.map((f) => f.id),
+              c.ruleStandings,
+              follows.map((f) => f.at.id),
             ),
             section: "rules",
           },
         ],
         sections: [
-          rowsSection(
-            "rules",
-            "Follows",
-            "rule",
-            follows.map((f) => ({ at: f, after: <StandingText standing={standings[f.id]} /> })),
-            "rules",
-          ),
+          rowsSection("rules", "Follows", "rule", follows, "rules"),
           gapsSection(c.readiness.gaps, "gaps"),
           decisionsSection(decisionsById(state, c.decisions), "decisions"),
           tradeoffsSection(state, c.tradeoffs, "tradeoffs"),
@@ -609,14 +547,17 @@ function summary(state: DocqetState, at: PeekAt): Summary | null {
     }
     case "rule": {
       const r = find(state.rules, at.id)!;
-      const followers = r.capabilities.filter((id) => find(state.capabilities, id));
+      const followers = refsOf(state, followersOfRule(r));
+      const refs = followers.map((f) => `${f.kind}:${f.id}`);
+      const built = followers.filter((f) => f.kind !== "capability");
+      const standingOn = (f: PeekAt) => r.standings[`${f.kind}:${f.id}`];
       const gaps = gapsAcross(gapsById(state, r.gaps));
       return {
         ...base,
-        facts: r.kind ? [{ label: "Kind", value: <RuleKindChip kind={r.kind} /> }] : undefined,
+        facts: [{ label: "Kind", value: side(r.kind) }, ...(r.source ? [{ label: "Comes from", value: <InlineMarkdown text={r.source} /> }] : [])],
         status: [
-          { label: "Held by", value: held(r.standings, followers) },
-          { label: "With evidence", value: followers.filter((id) => r.standings[id] === "evidence").length },
+          { label: "Held by", value: held(r.standings, refs) },
+          { label: "With evidence", value: refs.filter((ref) => r.standings[ref] === "evidence").length },
           { label: "In the code", value: placesText(r.evidence.implements.length + r.evidence.verifies.length) },
         ],
         cards: [
@@ -625,21 +566,30 @@ function summary(state: DocqetState, at: PeekAt): Summary | null {
           { label: "Concepts", value: ats(state, "concept", r.concepts).length, section: "concepts" },
         ],
         sections: [
-          rowsSection(
-            "followers",
-            "Followed by",
-            "capability",
-            capabilityRows(
-              state,
-              followers,
-              (id) => <StandingText standing={r.standings[id]} />,
-              (id) => r.standings[id] === "gap",
-            ),
-            "followers",
-          ),
-          gapsSection(gaps, "followers"),
+          r.kind === "product"
+            ? rowsSection(
+                "followers",
+                "Followed by",
+                "capability",
+                capabilityRows(
+                  state,
+                  r.capabilities,
+                  (id) => <StandingText standing={r.standings[`capability:${id}`]} />,
+                  (id) => r.standings[`capability:${id}`] === "gap",
+                ),
+                "capabilities",
+              )
+            : rowsSection(
+                "followers",
+                "Followed by",
+                undefined,
+                built
+                  .sort((a, b) => Number(standingOn(b) === "gap") - Number(standingOn(a) === "gap"))
+                  .map((at) => ({ at, after: <StandingText standing={standingOn(at)} /> })),
+                built.some((f) => f.kind === "mechanism") ? "mechanisms" : "components",
+              ),
+          gapsSection(gaps, "gaps"),
           rowsSection("concepts", "Uses", "concept", rows(ats(state, "concept", r.concepts))),
-          rowsSection("constraints", "Respects", "constraint", rows(ats(state, "constraint", r.respects))),
         ],
       };
     }
@@ -682,7 +632,7 @@ function summary(state: DocqetState, at: PeekAt): Summary | null {
       const t = find(at.kind === "component" ? state.components : state.mechanisms, at.id)!;
       const evidence = t.evidence.implements.length + t.evidence.verifies.length;
       const capabilities = ats(state, "capability", t.capabilities);
-      const constraints = ats(state, "constraint", t.respects);
+      const rules = ruleRows(state, t.rules, t.ruleStandings);
       const parts = ats(state, "component", t.parts);
       return {
         ...base,
@@ -696,9 +646,7 @@ function summary(state: DocqetState, at: PeekAt): Summary | null {
         cards: [
           { label: "Capabilities it serves", value: capabilities.length, section: "capabilities" },
           { label: "Gaps", value: t.risk.items.length, section: "gaps" },
-          at.kind === "component"
-            ? { label: "Parts", value: parts.length, section: "parts" }
-            : { label: "Constraints", value: constraints.length, section: "constraints" },
+          at.kind === "component" ? { label: "Parts", value: parts.length, section: "parts" } : { label: "Rules", value: rules.length, section: "rules" },
         ],
         sections: [
           gapsSection(t.risk, "open"),
@@ -706,15 +654,14 @@ function summary(state: DocqetState, at: PeekAt): Summary | null {
           tradeoffsSection(state, t.tradeoffs, "tradeoffs"),
           decisionsSection(decisionsById(state, t.decisions), "open"),
           rowsSection("parts", "Parts", "component", rows(parts)),
-          rowsSection("constraints", "Respects", "constraint", rows(constraints)),
+          rowsSection("rules", "Follows", "rule", rules, "rules"),
         ],
       };
     }
     case "gap": {
       const g = find(state.gaps, at.id)!;
       const rules = g.affected.flatMap((a) => (a.kind === "rule" ? [a.rule.id] : []));
-      const constraints = g.affected.flatMap((a) => (a.kind === "constraint" ? [a.constraint.id] : []));
-      const short = [...rows(ats(state, "rule", rules)), ...rows(ats(state, "constraint", constraints))];
+      const short = rows(ats(state, "rule", rules));
       const outcomes = outcomeRows(g.affected);
       const on = refsOf(state, g.on);
       return {
@@ -784,7 +731,7 @@ function summary(state: DocqetState, at: PeekAt): Summary | null {
        * Informational: what it expects, as its description, of which
        * capabilities, how meeting it might look and what may be
        * overengineering, in the open, then what meets it. The outcome worked
-       * out from the rules and constraints a capability follows says so in
+       * out from the rules a capability follows says so in
        * place of how it might look and what meets it, since nothing names it.
        */
       const o = find(state.outcomes, at.id)!;
@@ -807,7 +754,7 @@ function summary(state: DocqetState, at: PeekAt): Summary | null {
             ? [
                 {
                   label: "Where it comes from",
-                  value: "Worked out from the rules and constraints a capability follows: a gap affecting one leaves it unmet. Nothing names it.",
+                  value: "Worked out from the rules a capability follows: a gap affecting one leaves it unmet. Nothing names it.",
                 },
               ]
             : []),
@@ -918,10 +865,10 @@ export function relationTo(state: DocqetState, here: PeekAt, at: PeekAt, hereNam
   const self = hereName ?? thisOne(here);
   const ref = `${at.kind}:${at.id}`;
   const hereRef = `${here.kind}:${here.id}`;
-  /* What a capability follows, with how it stands on it, from either side. */
-  const standing = (capability: string, followed: PeekAt): string => {
-    const c = find(state.capabilities, capability);
-    const s = followed.kind === "rule" ? c?.ruleStandings[followed.id] : followed.kind === "constraint" ? c?.constraintStandings[followed.id] : undefined;
+  /* With a rule at one end, how what follows it, at the other, stands on it. */
+  const suffix = () => {
+    const [rule, follower] = here.kind === "rule" ? [here, at] : [at, here];
+    const s = rule.kind === "rule" ? find(state.rules, rule.id)?.standings[`${follower.kind}:${follower.id}`] : undefined;
     return s ? ` · ${RULE_STANDING_LABELS[s].toLowerCase()}` : "";
   };
   /* How a feature solves a problem, as it says. */
@@ -931,7 +878,6 @@ export function relationTo(state: DocqetState, here: PeekAt, at: PeekAt, hereNam
     if (here.kind === "problem" && at.kind === "feature") return how(at.id, here.id);
     return undefined;
   };
-  const suffix = () => (here.kind === "capability" ? standing(here.id, at) : at.kind === "capability" ? standing(at.id, here) : "");
 
   /* Where one sits in the other. */
   const inside: [PeekAt["kind"], PeekAt["kind"], (id: string) => string | null | undefined][] = [
@@ -973,12 +919,9 @@ export function relationTo(state: DocqetState, here: PeekAt, at: PeekAt, hereNam
       const verb = other.kind === "gap" ? "says it isn't met" : other.kind === "tradeoff" ? "falls short of it on purpose" : "leaves it open";
       return say(`${capitalized(self)} ${verb}`, `It ${verb.replace(" it", ` ${self}`)}`);
     }
-    /* A gap leaves the outcome worked out from what capabilities follow unmet through a rule or constraint it says doesn't hold, without naming it. */
+    /* A gap leaves the outcome worked out from what capabilities follow unmet through a rule it says doesn't hold, without naming it. */
     if (other.kind === "gap" && find(state.gaps, other.id)?.unmet.some((u) => u.outcome.id === theOutcome.outcome.id && u.through.length))
-      return say(
-        `${capitalized(self)} leaves it unmet, through a rule or constraint it says doesn't hold`,
-        `It leaves ${self} unmet, through a rule or constraint it says doesn't hold`,
-      );
+      return say(`${capitalized(self)} leaves it unmet, through a rule it says doesn't hold`, `It leaves ${self} unmet, through a rule it says doesn't hold`);
     if (
       (other.kind === "mechanism" || other.kind === "component") &&
       find(other.kind === "mechanism" ? state.mechanisms : state.components, other.id)?.meets.includes(theOutcome.outcome.id)
@@ -996,7 +939,7 @@ export function relationTo(state: DocqetState, here: PeekAt, at: PeekAt, hereNam
     if (r) return { line: `It ${r.verb} ${self}${suffix()}`, note: note() };
   }
 
-  /* A gap, tradeoff or decision and what it's on, and the rules and constraints a gap affects: what any of them affects of the rubric is above. */
+  /* A gap, tradeoff or decision and what it's on, and the rules a gap affects: what any of them affects of the rubric is above. */
   const open = (x: PeekAt) =>
     x.kind === "gap"
       ? find(state.gaps, x.id)

@@ -538,7 +538,7 @@ func (p *guidePrinter) namedBy(steps []guide.Step) {
 
 // linkFields names link fields, given as <type>.<field>, the way a step
 // reads: "that capability's follows", or "that mechanism's or component's
-// respects" when the field is the same.
+// follows" when the field is the same.
 func linkFields(to []string) string {
 	var parts []string
 	for i := 0; i < len(to); {

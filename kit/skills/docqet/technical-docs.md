@@ -22,7 +22,7 @@ description: >-
   How a change gets from the main branch to the hotel's server, and back off
   it again.
 applies: project     # or product: every capability any project in the product serves
-respects: []         # constraints how it's built keeps to
+follows: [rule:migrations-keep-the-old-release-working]   # optional: the technical rules it keeps to
 meets:               # expected outcomes it meets for those capabilities
   - outcome:reliability/beta/undo-release
 ---
@@ -42,7 +42,7 @@ description: >-
 within: component:server   # optional: the one bigger component it's part of
 is: archetype:service      # optional: the archetype it is; a part is its bigger component's unless it says
 serves: [capability:room-booking, capability:group-bookings, capability:check-in]   # those relying on it
-respects: [constraint:one-stay-a-room-a-night]   # optional: constraints it's built to keep to
+follows: []                # optional: the technical rules it keeps to
 meets: []
 ---
 ```
@@ -59,6 +59,32 @@ never a component within several.
 A mechanism's or component's gaps, tradeoffs and decisions are technical, and
 docs of their own that name it in `on`: see
 [gaps-and-decisions.md](gaps-and-decisions.md). It never lists them.
+
+## Technical rule: `docqet: rule`, `kind: technical`
+
+What must always hold of how the software is built or run, whatever it's used
+for, which only someone working on the code or running it could notice
+broken. Its fields are [every rule's](product-docs.md#rule-docqet-rule).
+
+```yaml
+---
+docqet: rule
+id: only-the-ledger-writes-to-a-bill
+name: Only the ledger writes to a bill
+kind: technical
+description: >-
+  Every change to a bill goes through the ledger's `post`, so no other code
+  can change a closed bill or a charge already made.
+---
+```
+
+- **Mechanisms and components follow it**, in `follows`: the mechanism that
+  says how it's done, when it holds across the project. It can be written
+  before any of them exists, and one nothing follows yet is an advisory
+  finding.
+- **It isn't a choice of technology, a convention, or how the code keeps a
+  product rule**: `docqet guide rule --choosing` says what each of those is.
+- **What doesn't hold to it yet** has a technical gap that `affects` it.
 
 ## Archetype: `docqet: archetype`
 

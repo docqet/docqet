@@ -14,8 +14,8 @@ term:
     Each gap has one risk, the same on every capability it's on. A
     capability's exposure is led by the riskiest gap or rated decision on
     it: its own, one on its feature or area or on what it's built on, or,
-    for a decision, one on a persona it serves, a problem it solves or a
-    constraint that bears on it. That one's verdict is its band. Every one, the riskiest
+    for a decision, one on a persona it serves or a problem it solves.
+    That one's verdict is its band. Every one, the riskiest
     included, takes its share of what's left of that band, never past it,
     so a capability whose gaps are all acceptable stays acceptable, and
     closing the riskiest lowers it most. Several capabilities, as in a

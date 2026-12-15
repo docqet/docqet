@@ -151,17 +151,17 @@ chose it.
 ### Holds to its rules
 
 One outcome is worked out rather than written:
-`outcome:functionality/alpha/holds-its-rules`, "every rule and constraint
+`outcome:functionality/alpha/holds-its-rules`, "every rule
 it follows holds". The rubric marks it with `from: follows`. It's not met
-when a gap on the capability, or on what it relies on, affects a rule or
-constraint the capability follows, and met on trust otherwise, so it counts
-the same however many rules are behind it. Its standing names each rule or
-constraint not held, with its gaps: City tax doesn't hold to "children pay
+when a gap on the capability, or on what it relies on, affects a rule
+the capability follows, and met on trust otherwise, so it counts
+the same however many rules are behind it. Its standing names each rule
+not held, with its gaps: City tax doesn't hold to "children pay
 no city tax", so at Alpha, it doesn't hold to its rules. Tradeoffs and
 decisions can't affect a rule, so it's never not met by choice, or open.
 
 Nothing names it, in `affects` or `meets`: that's `invalid-frontmatter`,
-since the rule or constraint is what's written.
+since the rule is what's written.
 
 A draft has no level, so nothing is expected of it.
 
@@ -190,7 +190,7 @@ reader has the version the state was indexed with. Agents read it with
 ```
 
 **An outcome worked out rather than written** has `from: follows`, the only
-value there is: from the rules and constraints a capability follows.
+value there is: from the rules a capability follows.
 
 **An outcome's reference** is `outcome:` and its quality, level and own ID:
 `outcome:reliability/beta/undo-release`. Its level is in

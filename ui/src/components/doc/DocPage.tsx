@@ -10,7 +10,7 @@ import { DRAFT } from "../stability/stability";
 import { StabilityMark } from "../stability/StabilityMark";
 import { CapabilityStability } from "../CapabilityLabel";
 import { TECHNICAL_NAMES, NAMES, type ExploreKind } from "../names";
-import { ConstraintIcon, ProblemIcon } from "../names";
+import { ProblemIcon } from "../names";
 import { PersonaAvatar } from "../Personas";
 import { ProjectIcon } from "../shell/ProductPicker";
 import { InitiativeIcon } from "../shell/Scope";
@@ -40,11 +40,10 @@ export type DocGo = {
 
 export type DocPageProps = DocGo & { route: Route };
 
-export const KIND_NAMES: Record<Pick["kind"] | TechnicalKind | "problem" | "constraint" | "initiative", { one: string; icon: ReactNode }> = {
+export const KIND_NAMES: Record<Pick["kind"] | TechnicalKind | "problem" | "initiative", { one: string; icon: ReactNode }> = {
   ...NAMES,
   concept: { one: "Concept", icon: <ConceptIcon size={18} /> },
   problem: { one: "Problem", icon: <ProblemIcon size={18} /> },
-  constraint: { one: "Constraint", icon: <ConstraintIcon size={18} /> },
   initiative: { one: "Initiative", icon: <InitiativeIcon size={18} /> },
   ...TECHNICAL_NAMES,
 };
@@ -189,14 +188,14 @@ export function DocHeader({
   lede,
 }: {
   state: DocqetState;
-  kind: Pick["kind"] | TechnicalKind | "problem" | "constraint" | "initiative";
+  kind: Pick["kind"] | TechnicalKind | "problem" | "initiative";
   doc: Doc;
   title?: ReactNode;
   /* What stands for its kind before its name, in place of the kind's icon, such as a persona's avatar. */
   icon?: ReactNode;
   kindNote?: ReactNode;
   marks?: ReactNode;
-  /* What it is in a sentence, for a doc with no description of its own, such as a constraint: the start of its body. */
+  /* What it is in a sentence, for a doc with no description of its own: the start of its body. */
   lede?: ReactNode;
 }) {
   const findings = duplicatesOf(state, kind, doc.id);

@@ -1,15 +1,22 @@
 term:
   name: Product or technical
-  summary: Who a gap, tradeoff or decision is written for, and so which docs it can be on.
-  see: [product-docs, technical-docs]
+  summary: >-
+    Who would notice a rule, gap, tradeoff or decision, and so whose words
+    it's in and which docs it goes with.
+  see: [rule, gap, tradeoff, decision, product-docs, technical-docs]
   values:
     product:
       name: Product
       summary: Someone using the software would notice it, however it's shown.
-      expanded: It's on product or problem docs, in the business's words.
+      expanded: >-
+        It's in the business's words. A rule is followed by capabilities, and
+        anything else is on product or problem docs.
       example: A room calendar that can't be used from the keyboard.
     technical:
       name: Technical
-      summary: Only someone working on the code would notice it.
-      expanded: It's on a mechanism or component, and shows on every capability relying on it.
+      summary: Only someone working on the code or running it would notice it.
+      expanded: >-
+        It's in the code's words. A rule is followed by mechanisms and
+        components, and anything else is on them, and shows on every
+        capability relying on them.
       example: Nothing tests a correction of a correction in the ledger.

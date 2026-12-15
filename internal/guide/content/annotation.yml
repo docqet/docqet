@@ -4,8 +4,8 @@ term:
     A comment in the repository, the same in any language or framework, that
     says what a place is about.
   expanded: |
-    It ties code, tests or config to a rule, capability, mechanism, component
-    or constraint as [evidence](evidence), or marks where a [gap](gap) or
+    It ties code, tests or config to a rule, capability, mechanism or
+    component as [evidence](evidence), or marks where a [gap](gap) or
     [tradeoff](tradeoff) shows. It's written in whatever comment syntax the
     file uses: `docqet:`, its verb, then one or more references, such as
     `docqet:implements capability:room-booking component:bookings`.
@@ -31,7 +31,7 @@ term:
       name: docqet:implements
       summary: This place makes it so.
       expanded: >-
-        It names a rule, capability, mechanism, component or constraint, and
+        It names a rule, capability, mechanism or component, and
         is [evidence](evidence) for it. A mechanism's or component's are
         where it is in the code: its doc lists no paths.
       example: >-
@@ -40,11 +40,10 @@ term:
     verifies:
       name: docqet:verifies
       summary: >-
-        This place checks that the rule holds, the capability works, the
-        mechanism or component does what it says, or the constraint is kept
-        to.
+        This place checks that the rule holds, the capability works, or the
+        mechanism or component does what it says.
       expanded: >-
-        It names a rule, capability, mechanism, component or constraint, and
+        It names a rule, capability, mechanism or component, and
         is [evidence](evidence) for it. Docqet doesn't run anything, so it
         says where a check is, never whether it passes.
       example: >-
@@ -74,9 +73,8 @@ doc:
       instead: nothing
       why: A doc says what it links to in its frontmatter instead.
     - ask: >-
-        Does it check that a rule holds, a capability works, a mechanism or
-        component does what it says, or a constraint is kept to, such as a
-        test, a Gherkin `Rule:` or an audit job, and really check it?
+        Does it check that a rule holds, a capability works, or a mechanism or
+        component does what it says, such as a test, a Gherkin `Rule:` or an audit job, and really check it?
       do: Add `docqet:verifies`, naming each one it checks.
       examples:
         - >-

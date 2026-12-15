@@ -57,7 +57,7 @@ func parseAnnotation(line string) (verb string, refs []string, ok bool) {
 // Each is on the first line below it that isn't blank or another annotation,
 // and is recorded as the lines of what it's on, that line to the end of its
 // block, never their text.
-// docqet:implements constraint:client-code-stays-with-the-client
+// docqet:implements rule:client-code-stays-with-the-client
 func scanAnnotations(file string, data []byte) []annotation {
 	if isBinary(data) || !bytes.Contains(data, []byte("docqet:")) {
 		return nil

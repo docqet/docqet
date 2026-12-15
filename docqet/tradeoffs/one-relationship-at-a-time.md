@@ -12,5 +12,5 @@ benefit: >-
   mean one thing.
 drawback: >-
   Two relationships of the same kind, such as a capability's rules and its
-  constraints, can't be seen together: the reader switches between them.
+  concepts, can't be seen together: the reader switches between them.
 ---

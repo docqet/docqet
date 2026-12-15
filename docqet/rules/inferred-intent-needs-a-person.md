@@ -2,7 +2,7 @@
 docqet: rule
 id: inferred-intent-needs-a-person
 name: Intention an agent works out counts only once a person confirms it
-kind: authority
+kind: product
 description: >-
   Only a person can make intention count. An agent proposes what it infers
   from code, tests or old docs, and writes it down once a person states or

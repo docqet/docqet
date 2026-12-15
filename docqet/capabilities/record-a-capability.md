@@ -4,8 +4,8 @@ id: record-a-capability
 name: Record a capability
 description: >-
   People record each capability, named with a verb phrase, in its feature,
-  with its level, the personas who use it, the rules and constraints it
-  follows, what it depends on and the initiatives it's in.
+  with its level, the personas who use it, the rules it follows,
+  what it depends on and the initiatives it's in.
 stability: alpha
 within: feature:capabilities
 used-by: [persona:engineer, persona:product-engineer, persona:product-owner]

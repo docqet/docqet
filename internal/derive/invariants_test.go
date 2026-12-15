@@ -147,7 +147,7 @@ func (g genProject) countsOn(o genOpen) []string {
 func (g genProject) docs() map[string]string {
 	docs := map[string]string{
 		"a.md":    "docqet: area\nid: a\nname: A\ndescription: A part of the hotel.\n",
-		"kept.md": "docqet: rule\nid: kept\nname: Kept\nkind: invariant\ndescription: Because.\n",
+		"kept.md": "docqet: rule\nid: kept\nname: Kept\nkind: product\ndescription: Because.\n",
 	}
 	for f := range g.features {
 		docs[fmt.Sprintf("f%d.md", f)] = fmt.Sprintf("docqet: feature\nid: f%d\nname: F%d\ndescription: Part of what the hotel offers.\nwithin: area:a\n", f, f)

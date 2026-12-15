@@ -213,7 +213,6 @@ function tidy(sides: Sides, sizes: Record<string, Size>): Record<string, Pos> {
 const ORDER: DocKind[] = [
   "persona",
   "problem",
-  "constraint",
   "area",
   "feature",
   "capability",
@@ -254,7 +253,7 @@ const isMapKind = (kind: DocKind): kind is MapKind => (MAP_KINDS as string[]).in
  * within or holds, which the map shows by where cards sit rather than by
  * lines, and the gaps, tradeoffs and open decisions on it, which the map
  * doesn't show. A gap, tradeoff or decision is related to what it's on, and
- * a gap to the rules and constraints it falls short of.
+ * a gap to the rules it falls short of.
  */
 function relationsOf(state: DocqetState, at: DocMapAt): Relation[] {
   const { kind, id } = at;
@@ -285,7 +284,6 @@ function relationsOf(state: DocqetState, at: DocMapAt): Relation[] {
       ),
     );
   };
-  const constraintsAffected = (affects: string[]) => affects.filter((ref) => ref.startsWith("constraint:")).map((ref) => refParts(ref).id);
 
   let relations: Relation[] = [];
   if (isMapKind(kind)) relations = KINDS[kind].relationships.map((r) => of(r.id, r.verb, r.target, r.of(state, id)));
@@ -316,9 +314,6 @@ function relationsOf(state: DocqetState, at: DocMapAt): Relation[] {
     case "problem":
       relations = [...relations, ...risks(find(state.problems, id))];
       break;
-    case "constraint":
-      relations = [...relations, ...risks(find(state.constraints, id))];
-      break;
     case "rule":
       relations = [...relations, ...risks(find(state.rules, id))];
       break;
@@ -330,12 +325,7 @@ function relationsOf(state: DocqetState, at: DocMapAt): Relation[] {
       break;
     case "gap": {
       const gap = find(state.gaps, id);
-      if (gap)
-        relations = [
-          ...onIt(gap.on),
-          of("rules", "falls short of", "rule", rulesAffected(gap)),
-          of("constraints", "falls short of", "constraint", constraintsAffected(gap.affects)),
-        ];
+      if (gap) relations = [...onIt(gap.on), of("rules", "falls short of", "rule", rulesAffected(gap))];
       break;
     }
     case "tradeoff": {
@@ -408,7 +398,6 @@ const MANY: Record<DocKind, string> = {
   concept: "Concepts",
   persona: "Personas",
   problem: "Problems",
-  constraint: "Constraints",
   initiative: "Initiatives",
   mechanism: "Mechanisms",
   component: "Components",
@@ -431,7 +420,6 @@ function listOf(state: DocqetState, kind: DocKind): Doc[] {
     concept: state.concepts,
     persona: state.personas,
     problem: state.problems,
-    constraint: state.constraints,
     initiative: state.initiatives,
     mechanism: state.mechanisms,
     component: state.components,

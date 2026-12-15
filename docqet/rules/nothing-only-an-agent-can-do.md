@@ -2,7 +2,7 @@
 docqet: rule
 id: nothing-only-an-agent-can-do
 name: An agent can do nothing a person can't
-kind: invariant
+kind: product
 description: >-
   Everything an agent does with Docqet goes through files a person can read
   and edit and commands a person can run, so the docs stay kept when no agent

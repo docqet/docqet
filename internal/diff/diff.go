@@ -145,9 +145,6 @@ func docsOf(st *state.State) map[string]docOf {
 	for _, x := range st.Problems {
 		add(state.TypeProblem, x.ID, nil, "")
 	}
-	for i, x := range st.Constraints {
-		add(state.TypeConstraint, x.ID, &st.Constraints[i].Evidence, "")
-	}
 	for _, x := range st.Initiatives {
 		add(state.TypeInitiative, x.ID, nil, "")
 	}

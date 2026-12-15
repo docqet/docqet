@@ -20,17 +20,17 @@ and a feature its area.
 
 ```text
 feature                    → area, problems (solves), each through its own capabilities
-capability                 → feature, personas (used-by), initiatives, rules and constraints (follows), concepts
+capability                 → feature, personas (used-by), initiatives, product rules (follows), concepts
 initiative                 → personas
-problem                    → personas, constraints     (subject-to)
-rule                       → concepts, constraints     (respects)
+problem                    → personas                  (felt-by)
+rule                       → concepts                  (uses)
 concept                    → concepts                  (confused-with)
-gap                        → docs (on), outcomes, rules, constraints (affects)
+gap                        → docs (on), outcomes, rules (affects)
 tradeoff                   → docs (on), outcomes       (affects)
 decision                   → docs (on), outcomes       (affects)
-component                  → capabilities, outcomes (meets), constraints (respects)
-mechanism                  → outcomes (meets), constraints (respects)
-annotation                 → rules, constraints, capabilities, mechanisms, components    (docqet:verifies, docqet:implements)
+component                  → capabilities, outcomes (meets), technical rules (follows)
+mechanism                  → outcomes (meets), technical rules (follows)
+annotation                 → rules, capabilities, mechanisms, components    (docqet:verifies, docqet:implements)
                            → gaps, tradeoffs           (docqet:gap, docqet:tradeoff)
 ```
 

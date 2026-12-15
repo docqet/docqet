@@ -7,7 +7,8 @@ import (
 	"github.com/docqet/docqet/internal/state"
 )
 
-func TestConstraintReferences(t *testing.T) {
+// docqet:verifies capability:record-a-rule
+func TestRuleReferences(t *testing.T) {
 	url := func(s string) *string { return &s }
 	tests := []struct {
 		name       string
@@ -40,13 +41,13 @@ func TestConstraintReferences(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			source := "Tax law"
-			st := &state.State{Constraints: []state.Constraint{{
-				ID: "invoice-numbers-in-sequence", File: "constraint.md", Name: "Invoice numbers run in sequence",
-				Description: "The tax office requires invoices numbered in one sequence, with none missing or used twice.", Source: &source, References: tt.references, Capabilities: []string{"invoices"},
+			st := &state.State{Rules: []state.Rule{{
+				ID: "invoice-numbers-in-sequence", File: "rule.md", Name: "Invoice numbers run in sequence", Kind: state.KindProduct,
+				Description: "The tax office requires invoices numbered in one sequence, with none missing or used twice.", Source: &source, References: tt.references,
 			}}}
 			var got []string
 			for _, f := range Check(st) {
-				if f.Type == state.InvalidFrontmatter && f.Subject == "constraint:invoice-numbers-in-sequence" {
+				if f.Type == state.InvalidFrontmatter && f.Subject == "rule:invoice-numbers-in-sequence" {
 					got = append(got, f.Message)
 				}
 			}
@@ -164,7 +165,7 @@ func TestWorkedOutOutcomeNeverNamed(t *testing.T) {
 	}{
 		{name: "an outcome written down", affects: []string{"outcome:functionality/alpha/main-path"}},
 		{name: "the outcome worked out from the rules", affects: []string{"outcome:functionality/alpha/holds-its-rules"},
-			want: []string{"worked out from the rules and constraints a capability follows"}},
+			want: []string{"worked out from the rules a capability follows"}},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -201,11 +202,9 @@ func TestRuleKind(t *testing.T) {
 		kind string
 		want []string // what each invalid-frontmatter finding's message holds
 	}{
-		{name: "a kind there is", kind: "formula"},
-		{name: "the last kind asked", kind: "invariant"},
-		{name: "none", kind: "", want: []string{"A rule has a kind: the first of authority, formula, consequence, lifecycle, eligibility, limit, invariant"}},
-		{name: "one there isn't", kind: "calculation", want: []string{`kind is "calculation"`}},
-		{name: "a gap's kind", kind: "product", want: []string{`kind is "product"`}},
+		{name: "product", kind: "product"},
+		{name: "none", kind: "", want: []string{"A rule has a kind: product"}},
+		{name: "one there isn't", kind: "formula", want: []string{`kind is "formula": a rule is product`}},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -220,6 +219,73 @@ func TestRuleKind(t *testing.T) {
 			for _, f := range Check(st) {
 				if f.Type == state.InvalidFrontmatter && f.Subject == "rule:deposit-is-the-first-night" {
 					got = append(got, f.Message)
+				}
+			}
+			if len(got) != len(tt.want) {
+				t.Fatalf("findings = %q, want %d holding %q", got, len(tt.want), tt.want)
+			}
+			for i, w := range tt.want {
+				if !strings.Contains(got[i], w) {
+					t.Errorf("finding %d = %q, want it to hold %q", i, got[i], w)
+				}
+			}
+		})
+	}
+}
+
+// docqet:verifies capability:record-a-rule capability:record-a-gap rule:links-point-toward-why
+func TestRulesFollowedByTheirKind(t *testing.T) {
+	base := func() *state.State {
+		return &state.State{
+			Rules: []state.Rule{
+				{ID: "no-double-booking", File: "a.md", Name: "A room can't be double-booked", Kind: state.KindProduct, Description: "One stay a room a night."},
+				{ID: "only-the-ledger-writes", File: "b.md", Name: "Only the ledger writes to a bill", Kind: state.KindTechnical, Description: "Nothing else does.", Components: []string{"component:ledger"}},
+			},
+			Capabilities: []state.Capability{{ID: "room-booking", Stability: "alpha", Rules: []string{"rule:no-double-booking"}}},
+			Components:   []state.Component{{ID: "ledger", File: "ledger.md", Rules: []string{"rule:only-the-ledger-writes"}}},
+		}
+	}
+	gap := func(kind, on, affects string) state.Gap {
+		return state.Gap{ID: "short", File: "g.md", Name: "Short", Description: "Falls short.", Kind: kind, On: []string{on}, Affects: []string{affects},
+			Impact: "blocking", Likelihood: "possible", Reach: "all"}
+	}
+	tests := []struct {
+		name   string
+		change func(*state.State)
+		want   []string // each finding about a rule, as its type and part of its message
+	}{
+		{name: "each by its own", change: func(*state.State) {}},
+		{name: "a capability follows a technical rule", change: func(st *state.State) {
+			st.Capabilities[0].Rules = append(st.Capabilities[0].Rules, "rule:only-the-ledger-writes")
+		}, want: []string{"invalid-frontmatter follows lists rule:only-the-ledger-writes, a technical rule"}},
+		{name: "a component follows a product rule", change: func(st *state.State) {
+			st.Components[0].Rules = append(st.Components[0].Rules, "rule:no-double-booking")
+		}, want: []string{"invalid-frontmatter follows lists rule:no-double-booking, a product rule"}},
+		{name: "a product rule nothing follows fails", change: func(st *state.State) {
+			st.Capabilities[0].Rules = nil
+		}, want: []string{"unlinked-rule No capability follows this rule"}},
+		{name: "a technical rule nothing follows yet is advice", change: func(st *state.State) {
+			st.Components[0].Rules, st.Rules[1].Components = nil, nil
+		}, want: []string{"kept-by-nothing Nothing keeps to this rule yet"}},
+		{name: "gaps affecting a rule of their own kind", change: func(st *state.State) {
+			st.Gaps = []state.Gap{gap(state.KindProduct, "capability:room-booking", "rule:no-double-booking"), gap(state.KindTechnical, "component:ledger", "rule:only-the-ledger-writes")}
+			st.Gaps[1].ID = "short-too"
+		}},
+		{name: "a technical gap affecting a product rule", change: func(st *state.State) {
+			st.Gaps = []state.Gap{gap(state.KindTechnical, "component:ledger", "rule:no-double-booking")}
+		}, want: []string{"invalid-frontmatter A technical gap affects technical rules, not rule:no-double-booking"}},
+		{name: "a product gap affecting a technical rule", change: func(st *state.State) {
+			st.Gaps = []state.Gap{gap(state.KindProduct, "capability:room-booking", "rule:only-the-ledger-writes")}
+		}, want: []string{"invalid-frontmatter A product gap affects product rules, not rule:only-the-ledger-writes"}},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			st := base()
+			tt.change(st)
+			var got []string
+			for _, f := range Check(st) {
+				if strings.Contains(strings.ToLower(f.Message), "rule") {
+					got = append(got, f.Type+" "+f.Message)
 				}
 			}
 			if len(got) != len(tt.want) {

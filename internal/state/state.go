@@ -12,7 +12,7 @@ import (
 )
 
 // Version is the version of the state format this docqet writes and reads.
-const Version = "0.15"
+const Version = "0.16"
 
 // State is one project's state, indexed from its docs and annotations.
 type State struct {
@@ -28,7 +28,6 @@ type State struct {
 	Features     []Feature    `json:"features"`
 	Personas     []Persona    `json:"personas"`
 	Problems     []Problem    `json:"problems"`
-	Constraints  []Constraint `json:"constraints"`
 	Initiatives  []Initiative `json:"initiatives"`
 	Capabilities []Capability `json:"capabilities"`
 	Rules        []Rule       `json:"rules"`
@@ -61,7 +60,6 @@ type Summary struct {
 	Features     int             `json:"features"`
 	Personas     int             `json:"personas"`
 	Problems     int             `json:"problems"`
-	Constraints  int             `json:"constraints"`
 	Initiatives  int             `json:"initiatives"`
 	Capabilities CapabilityTally `json:"capabilities"`
 	Rules        int             `json:"rules"`
@@ -127,7 +125,7 @@ func checkTemplate(name, tmpl string, allowed ...string) error {
 // Place is where an annotation is: its file, from the project's folder, and
 // the lines of what it's on, Line to End. It never holds what's written
 // there, which stays in the repository.
-// docqet:implements constraint:client-code-stays-with-the-client
+// docqet:implements rule:client-code-stays-with-the-client
 type Place struct {
 	File string `json:"file"`
 	Line int    `json:"line"`
@@ -181,8 +179,8 @@ type Claim struct {
 // Capability is a capability doc. It names the feature it's in, if any, and
 // the personas who use it. The problems it solves, those of its feature's
 // claims that rely on it, and its personas, those of the problems it solves,
-// whom it serves, are worked out, not declared.
-// Rules and Constraints are what it follows, split by type.
+// whom it serves, are worked out, not declared. Rules is the product rules it
+// follows.
 type Capability struct {
 	ID          string   `json:"id"`
 	File        string   `json:"file"`
@@ -195,7 +193,6 @@ type Capability struct {
 	UsedBy      []string `json:"usedBy"`
 	Initiatives []string `json:"initiatives"`
 	Rules       []string `json:"rules"`
-	Constraints []string `json:"constraints"`
 	Concepts    []string `json:"concepts"`
 	Gaps        []string `json:"gaps"`
 	Tradeoffs   []string `json:"tradeoffs"`
@@ -204,59 +201,35 @@ type Capability struct {
 	Body        string   `json:"body"`
 }
 
-// Rule is a rule doc. Its ID is one across the product. Kind is one of
-// RuleKinds' IDs, as written, so a kind it doesn't have is still shown with
-// its finding.
+// Rule is a rule doc: a constraint on the solution that must always hold. Its
+// ID is one across the product. Kind is KindProduct, for one on what the
+// software does, or KindTechnical, for one on how it's built, as written, so
+// one that's neither is still shown with its finding. Source says where it
+// comes from when that's outside, such as a law or a contract, and References
+// the documents or clauses it's in, if any are named. Capabilities follow a
+// product rule, and mechanisms and components a technical one: those that do
+// are worked out, not declared.
 type Rule struct {
-	ID           string   `json:"id"`
-	File         string   `json:"file"`
-	Name         string   `json:"name"`
-	Kind         string   `json:"kind"`
-	Description  string   `json:"description"`
-	Capabilities []string `json:"capabilities"`
-	Concepts     []string `json:"concepts"`
-	Respects     []string `json:"respects"`
-	Evidence     Evidence `json:"evidence"`
-	Body         string   `json:"body"`
+	ID           string      `json:"id"`
+	File         string      `json:"file"`
+	Name         string      `json:"name"`
+	Kind         string      `json:"kind"`
+	Description  string      `json:"description"`
+	Source       *string     `json:"source"`
+	References   []Reference `json:"references"`
+	Capabilities []string    `json:"capabilities"`
+	Mechanisms   []string    `json:"mechanisms"`
+	Components   []string    `json:"components"`
+	Concepts     []string    `json:"concepts"`
+	Evidence     Evidence    `json:"evidence"`
+	Body         string      `json:"body"`
 }
 
-// RuleKind is a kind of rule: what the rule says, which sets what its body
-// gives and what its evidence checks.
-type RuleKind struct {
-	ID          string `json:"id"`
-	Name        string `json:"name"`
-	Description string `json:"description"`
-}
-
-// RuleKinds is every kind of rule, in the order they're asked: a rule's kind
-// is the first that fits, so a rule that seems to be two is the earlier one.
-var RuleKinds = []RuleKind{
-	{"authority", "Authority", "Who may do something, approve it or decide it."},
-	{"formula", "Formula", "How an amount, date, count or score is worked out, with its rates, caps and exemptions."},
-	{"consequence", "Consequence", "When something happens, what must follow, and by when."},
-	{"lifecycle", "Lifecycle", "What may happen to something at a stage of its life."},
-	{"eligibility", "Eligibility", "Who or what qualifies for something, or is left out of it."},
-	{"limit", "Limit", "A bound on how much, how many or how long."},
-	{"invariant", "Invariant", "Something always or never true of the business, whatever happens."},
-}
-
-// RuleKindIDs is every kind of rule's ID, in the order they're asked.
-func RuleKindIDs() []string {
-	ids := make([]string, len(RuleKinds))
-	for i, k := range RuleKinds {
-		ids[i] = k.ID
-	}
-	return ids
-}
-
-// RuleKindOf is the kind of rule with id, if there's one.
-func RuleKindOf(id string) (RuleKind, bool) {
-	for _, k := range RuleKinds {
-		if k.ID == id {
-			return k, true
-		}
-	}
-	return RuleKind{}, false
+// Reference is a document or clause a rule comes from: its name, and where to
+// read it, for one with a public link.
+type Reference struct {
+	Name string  `json:"name"`
+	URL  *string `json:"url"`
 }
 
 // Concept is a concept doc. Its ID is one across the product.
@@ -307,7 +280,6 @@ type Problem struct {
 	Name         string   `json:"name"`
 	Description  string   `json:"description"`
 	Personas     []string `json:"personas"`
-	SubjectTo    []string `json:"subjectTo"`
 	Capabilities []string `json:"capabilities"`
 	Decisions    []string `json:"decisions"`
 	Body         string   `json:"body"`
@@ -325,46 +297,15 @@ type Initiative struct {
 	Body         string   `json:"body"`
 }
 
-// Constraint is a constraint doc: a rule that comes from outside, which
-// whoever decides the product's rules couldn't change just by deciding to,
-// such as a law, a contract or a fact. Source says where it comes from, and
-// References the documents or clauses it's in, if any are named. The
-// problems subject to it, the capabilities that follow it, and the rules,
-// mechanisms and components that respect it, are worked out, not declared.
-// Places can verify it; nothing implements it.
-type Constraint struct {
-	ID           string      `json:"id"`
-	File         string      `json:"file"`
-	Name         string      `json:"name"`
-	Description  string      `json:"description"`
-	Source       *string     `json:"source"`
-	References   []Reference `json:"references"`
-	Problems     []string    `json:"problems"`
-	Capabilities []string    `json:"capabilities"`
-	Rules        []string    `json:"rules"`
-	Mechanisms   []string    `json:"mechanisms"`
-	Components   []string    `json:"components"`
-	Decisions    []string    `json:"decisions"`
-	Evidence     Evidence    `json:"evidence"`
-	Body         string      `json:"body"`
-}
-
-// Reference is a document or clause a constraint comes from: its name, and
-// where to read it, for one with a public link.
-type Reference struct {
-	Name string  `json:"name"`
-	URL  *string `json:"url"`
-}
-
-// Mechanism is a mechanism doc. Its capabilities are worked out, not
-// declared.
+// Mechanism is a mechanism doc. Rules is the technical rules it follows. Its
+// capabilities are worked out, not declared.
 type Mechanism struct {
 	ID           string   `json:"id"`
 	File         string   `json:"file"`
 	Name         string   `json:"name"`
 	Description  string   `json:"description"`
 	Applies      string   `json:"applies"`
-	Respects     []string `json:"respects"`
+	Rules        []string `json:"rules"`
 	Capabilities []string `json:"capabilities"`
 	Meets        []string `json:"meets"`
 	Gaps         []string `json:"gaps"`
@@ -375,7 +316,7 @@ type Mechanism struct {
 }
 
 // Component is a component doc. It can be within a bigger component, and
-// say which archetype it is. Its archetype is its own, or else the nearest
+// say which archetype it is. Rules is the technical rules it follows. Its archetype is its own, or else the nearest
 // bigger component's, and its parts, those within it, are worked out.
 type Component struct {
 	ID           string   `json:"id"`
@@ -387,7 +328,7 @@ type Component struct {
 	Archetype    *string  `json:"archetype"`
 	Parts        []string `json:"parts"`
 	Capabilities []string `json:"capabilities"`
-	Respects     []string `json:"respects"`
+	Rules        []string `json:"rules"`
 	Meets        []string `json:"meets"`
 	Gaps         []string `json:"gaps"`
 	Tradeoffs    []string `json:"tradeoffs"`
@@ -470,8 +411,8 @@ type Contribution struct {
 	Body string `json:"body"`
 }
 
-// Elsewhere is the evidence for a capability, rule or constraint this project
-// doesn't declare, Ref, by reference: annotations into another project of the
+// Elsewhere is the evidence for a capability or rule this project doesn't
+// declare, Ref, by reference: annotations into another project of the
 // product, kept until the product is put together.
 type Elsewhere struct {
 	Ref      string   `json:"ref"`
@@ -483,9 +424,9 @@ func (d Decision) Rated() bool {
 	return d.Impact != nil && d.Likelihood != nil && d.Reach != nil
 }
 
-// The kinds of gap, tradeoff and decision: one someone using the product
-// would notice, in the business's words, or one only someone working on the
-// code would, in the code's.
+// The kinds of rule, gap, tradeoff and decision: one someone using the
+// product would notice, in the business's words, or one only someone working
+// on the code or running it would, in the code's.
 const (
 	KindProduct   = "product"
 	KindTechnical = "technical"
@@ -572,14 +513,14 @@ type Outcome struct {
 	Expectation string  `json:"expectation"`
 	Until       *string `json:"until"`
 	// From says where it's worked out from, when nobody writes it: Follows
-	// for whether the rules and constraints a capability follows hold.
+	// for whether the rules a capability follows hold.
 	From            *string   `json:"from"`
 	Implementation  []Example `json:"implementation"`
 	Overengineering []Example `json:"overengineering"`
 }
 
-// FromFollows marks an outcome worked out from the rules and constraints a
-// capability follows: unmet where a gap affects one of them.
+// FromFollows marks an outcome worked out from the rules a capability
+// follows: unmet where a gap affects one of them.
 const FromFollows = "follows"
 
 // Example illustrates meeting an outcome, or overengineering it.

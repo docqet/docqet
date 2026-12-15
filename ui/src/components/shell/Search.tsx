@@ -14,7 +14,7 @@ import { StabilityTrack } from "../stability/StabilityTrack";
 import { ConceptIcon } from "../Concepts";
 import { PersonaIcon } from "../Personas";
 import { InitiativeIcon } from "./Scope";
-import { ConstraintIcon, AreaIcon, ProblemIcon, TECHNICAL_NAMES } from "../names";
+import { AreaIcon, ProblemIcon, TECHNICAL_NAMES } from "../names";
 import { LeftMark } from "../left/LeftMark";
 import { ProjectIcon } from "./ProductPicker";
 import { plainText } from "../markdown/Markdown";
@@ -26,7 +26,6 @@ import {
   initiativesShowing,
   docProjects,
   projectName,
-  keeping,
   ruleAppliesTo,
   type DocqetState,
   type Level,
@@ -40,10 +39,9 @@ import { ReadError, useDelayed } from "../ReadFallback";
 
 /*
  * What choosing a result does: opens an area, feature, capability, concept,
- * persona, problem, constraint or rule on its page, or shows only that project.
+ * persona, problem or rule on its page, or shows only that project.
  */
-export type Selection =
-  { pick: Pick | { kind: "problem" | "constraint" | "initiative"; id: string } } | { rule: string } | { project: string } | { href: string };
+export type Selection = { pick: Pick | { kind: "problem" | "initiative"; id: string } } | { rule: string } | { project: string } | { href: string };
 
 type Kind =
   | "project"
@@ -54,7 +52,6 @@ type Kind =
   | "concept"
   | "persona"
   | "problem"
-  | "constraint"
   | "initiative"
   | "mechanism"
   | "component"
@@ -84,7 +81,6 @@ const GROUPS: { kind: Kind; label: string }[] = [
   { kind: "concept", label: "Concepts" },
   { kind: "persona", label: "Personas" },
   { kind: "problem", label: "Problems" },
-  { kind: "constraint", label: "Constraints" },
   { kind: "initiative", label: "Initiatives" },
   { kind: "mechanism", label: "Mechanisms" },
   { kind: "component", label: "Components" },
@@ -172,7 +168,7 @@ function entries(state: DocqetState): (Entry & { projects: string[] })[] {
       key: `rule:${r.id}`,
       kind: "rule" as const,
       title: r.name,
-      context: r.capabilities.length ? appliesTo(state, r) : r.description || "No capability follows it yet",
+      context: r.capabilities.length ? appliesTo(state, r) : r.description || "Nothing follows it yet",
       target: { rule: r.id },
       projects: docProjects(r),
     })),
@@ -199,14 +195,6 @@ function entries(state: DocqetState): (Entry & { projects: string[] })[] {
       context: p.features.length ? plural(p.features.length, "feature solves it", "features solve it") : "Nothing solves it yet",
       target: { pick: { kind: "problem" as const, id: p.id } },
       projects: docProjects(p),
-    })),
-    ...state.constraints.map((c) => ({
-      key: `constraint:${c.id}`,
-      kind: "constraint" as const,
-      title: c.name,
-      context: keeping(c) ? (c.source ?? plural(keeping(c), "thing keeps to it", "things keep to it")) : "Nothing keeps to it yet",
-      target: { pick: { kind: "constraint" as const, id: c.id } },
-      projects: docProjects(c),
     })),
     ...initiativesShowing(state).map((i) => ({
       key: `initiative:${i.id}`,
@@ -306,7 +294,7 @@ const MOD = typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator
 
 /*
  * Search across projects, areas, features, capabilities, rules, concepts,
- * personas, problems, constraints, initiatives, mechanisms, components,
+ * personas, problems, initiatives, mechanisms, components,
  * gaps, decisions and tradeoffs. The header only says how to open it; `/` or Ctrl/⌘ +
  * K, or clicking that, opens it in the middle of the page over a blurred
  * canvas. The arrow keys move through the results, Enter opens one's page,
@@ -485,7 +473,7 @@ export default function Search({ state, all, onSelect }: { state: DocqetState; a
             type="search"
             value={query}
             placeholder={placeholder}
-            aria-label="Search projects, areas, features, capabilities, rules, concepts, personas, problems, constraints, initiatives, mechanisms, components, gaps, decisions and tradeoffs"
+            aria-label="Search projects, areas, features, capabilities, rules, concepts, personas, problems, initiatives, mechanisms, components, gaps, decisions and tradeoffs"
             aria-expanded={q.length > 0}
             aria-controls="search-results"
             aria-activedescendant={flat[active] ? `result-${flat[active].key}` : undefined}
@@ -536,7 +524,7 @@ export default function Search({ state, all, onSelect }: { state: DocqetState; a
           sx={{ flex: 1, minHeight: 0, maxHeight: { sm: 440 }, overflowY: "auto", p: 0.75 }}
         >
           {!q ? (
-            <Box sx={emptySx}>Find a project, area, feature, capability, rule, concept, persona, problem, or constraint, and open it.</Box>
+            <Box sx={emptySx}>Find a project, area, feature, capability, rule, concept, persona, or problem, and open it.</Box>
           ) : groups.length ? (
             groups.map((g) => (
               <div key={g.kind} role="group" aria-label={g.label}>
@@ -671,7 +659,6 @@ function KindIcon({ kind }: { kind: Kind }) {
   if (kind === "concept") return <ConceptIcon />;
   if (kind === "persona") return <PersonaIcon />;
   if (kind === "problem") return <ProblemIcon />;
-  if (kind === "constraint") return <ConstraintIcon />;
   if (kind === "initiative") return <InitiativeIcon />;
   if (kind === "mechanism" || kind === "component") return TECHNICAL_NAMES[kind].icon;
   if (kind === "gap") return <LeftMark kind="product-gap" size={16} decorative />;

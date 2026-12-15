@@ -71,13 +71,13 @@ others.
 ## How it's written
 
 A mechanism is a doc whose `docqet` is `mechanism`. Its frontmatter, in order, is `docqet`, `id`, `name`, `description`, `applies`,
-`respects` and `meets`.
+`follows` and `meets`.
 
 - **`applies`** says what it applies to: `project`, every capability its
   project serves, or `product`, every capability any project on its product
   serves. It's `project` when left out.
-- **`respects`**, optional, lists the [constraints](constraint.md) how it's
-  built keeps to, such as guests' data staying in one country.
+- **`follows`**, optional, lists the technical [rules](rule.md) it keeps to,
+  such as a migration never breaking the release still running.
 - **No doc names its code.** A mechanism or component is found in the code by
   its `docqet:implements` [annotations](annotation.md), and a capability
   through the mechanisms that apply to it and the components that list it,
@@ -104,6 +104,7 @@ name: Deployment
 description: >-
   How a change gets from the main branch to the hotel's server, and back off
   it again.
+follows: [rule:migrations-keep-the-old-release-working]
 meets:
   - outcome:reliability/beta/undo-release
   - outcome:observability/alpha/see-errors

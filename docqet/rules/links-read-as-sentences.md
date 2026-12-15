@@ -2,7 +2,7 @@
 docqet: rule
 id: links-read-as-sentences
 name: Every link reads as a plain sentence
-kind: invariant
+kind: product
 description: >-
   Each link field is named for the relationship, from the doc that writes it,
   so read with the two docs' names it's a sentence anyone could follow,

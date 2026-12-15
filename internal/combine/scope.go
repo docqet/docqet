@@ -179,46 +179,7 @@ func Narrow(states []*state.State, sc Scope) []*state.State {
 		out = append(out, scope(st, in))
 	}
 	narrowTechnical(out)
-	// A constraint stays when a capability left in follows it, a rule,
-	// mechanism or component left in respects it, or a problem left in is
-	// subject to it, in any project.
-	respected := map[string]bool{}
-	for _, st := range out {
-		for _, c := range st.Capabilities {
-			for _, raw := range c.Constraints {
-				respected[idOf(raw)] = true
-			}
-		}
-		for _, c := range st.Components {
-			for _, raw := range c.Respects {
-				respected[idOf(raw)] = true
-			}
-		}
-		for _, pr := range st.Problems {
-			for _, raw := range pr.SubjectTo {
-				respected[idOf(raw)] = true
-			}
-		}
-		for _, r := range st.Rules {
-			for _, raw := range r.Respects {
-				respected[idOf(raw)] = true
-			}
-		}
-		for _, m := range st.Mechanisms {
-			for _, raw := range m.Respects {
-				respected[idOf(raw)] = true
-			}
-		}
-	}
-	for _, st := range out {
-		constraints := []state.Constraint{}
-		for _, cn := range st.Constraints {
-			if respected[cn.ID] {
-				constraints = append(constraints, cn)
-			}
-		}
-		st.Constraints = constraints
-	}
+	keepTechnicalRules(states, out)
 	narrowFindings(out, kept)
 	return out
 }
@@ -285,6 +246,44 @@ func narrowTechnical(states []*state.State) {
 	}
 }
 
+// keepTechnicalRules puts back, in scoped states, already narrowed, the rules
+// of states a mechanism or component left in follows, in any project, and
+// the concepts those use: scope keeps only what capabilities reach.
+func keepTechnicalRules(states, scoped []*state.State) {
+	rules, concepts := map[string]bool{}, map[string]bool{}
+	for _, st := range scoped {
+		for _, m := range st.Mechanisms {
+			for _, raw := range m.Rules {
+				rules[idOf(raw)] = true
+			}
+		}
+		for _, c := range st.Components {
+			for _, raw := range c.Rules {
+				rules[idOf(raw)] = true
+			}
+		}
+		for _, r := range st.Rules {
+			rules[r.ID] = true
+		}
+		for _, c := range st.Concepts {
+			concepts[c.ID] = true
+		}
+	}
+	for _, st := range states {
+		for _, r := range st.Rules {
+			if rules[r.ID] {
+				for _, raw := range r.Concepts {
+					concepts[idOf(raw)] = true
+				}
+			}
+		}
+	}
+	for i, st := range states {
+		scoped[i].Rules = slices.DeleteFunc(slices.Clone(st.Rules), func(r state.Rule) bool { return !rules[r.ID] })
+		scoped[i].Concepts = slices.DeleteFunc(slices.Clone(st.Concepts), func(c state.Concept) bool { return !concepts[c.ID] })
+	}
+}
+
 // narrowFindings leaves, in states already narrowed to a scope, only the
 // findings about something in it: those whose subject is a doc still in any
 // project, or that name a capability left in, and those about no doc, such
@@ -315,9 +314,6 @@ func narrowFindings(states []*state.State, kept map[string]bool) {
 		for _, x := range st.Problems {
 			add(state.TypeProblem, x.ID)
 		}
-		for _, x := range st.Constraints {
-			add(state.TypeConstraint, x.ID)
-		}
 		for _, x := range st.Initiatives {
 			add(state.TypeInitiative, x.ID)
 		}
@@ -341,7 +337,7 @@ func narrowFindings(states []*state.State, kept map[string]bool) {
 		}
 	}
 	docTypes := map[string]bool{}
-	for _, t := range []string{state.TypeArea, state.TypeFeature, state.TypeCapability, state.TypeRule, state.TypeConcept, state.TypePersona, state.TypeProblem, state.TypeConstraint, state.TypeInitiative, state.TypeMechanism, state.TypeComponent, state.TypeArchetype, state.TypeGap, state.TypeTradeoff, state.TypeDecision} {
+	for _, t := range []string{state.TypeArea, state.TypeFeature, state.TypeCapability, state.TypeRule, state.TypeConcept, state.TypePersona, state.TypeProblem, state.TypeInitiative, state.TypeMechanism, state.TypeComponent, state.TypeArchetype, state.TypeGap, state.TypeTradeoff, state.TypeDecision} {
 		docTypes[t] = true
 	}
 	for _, st := range states {

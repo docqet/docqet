@@ -103,6 +103,7 @@ type touchedTechnical struct {
 	Ref        string   `json:"ref"`
 	Applies    string   `json:"applies,omitempty"`
 	ReliedOnBy []string `json:"reliedOnBy"`
+	Rules      []string `json:"rules"` // the technical rules it follows
 }
 
 type touchedCapability struct {
@@ -175,8 +176,7 @@ func touchesOf(p *combine.Product, st *state.State, paths []string) touches {
 	// showing without the rest of the product.
 	for _, e := range st.Elsewhere {
 		r, _ := state.ParseRef(e.Ref)
-		if (r.Type == state.TypeCapability && p.Capability(r.ID) != nil) || (r.Type == state.TypeRule && p.Rule(r.ID) != nil) ||
-			(r.Type == state.TypeConstraint && p.Constraint(r.ID) != nil) {
+		if (r.Type == state.TypeCapability && p.Capability(r.ID) != nil) || (r.Type == state.TypeRule && p.Rule(r.ID) != nil) {
 			continue
 		}
 		in := func(places []state.Place) []combine.Place {
@@ -225,10 +225,11 @@ func touchesOf(p *combine.Product, st *state.State, paths []string) touches {
 	}
 	for _, tech := range append(append([]*combine.Technical{}, p.Components...), p.Mechanisms...) {
 		ref := tech.Kind + ":" + tech.ID
-		if !named[ref] && !openNamed(tech.Gaps, tech.Tradeoffs) {
+		follows := slices.ContainsFunc(tech.Rules, func(id string) bool { return named[state.DocRef(state.TypeRule, id)] })
+		if !named[ref] && !follows && !openNamed(tech.Gaps, tech.Tradeoffs) {
 			continue
 		}
-		tt := touchedTechnical{Ref: ref, ReliedOnBy: []string{}}
+		tt := touchedTechnical{Ref: ref, ReliedOnBy: []string{}, Rules: prefixed("rule:", tech.Rules)}
 		if tech.Kind == combine.KindMechanism {
 			tt.Applies = tech.Applies
 		} else {
@@ -286,12 +287,16 @@ func (t touches) print(out io.Writer) {
 	for _, tt := range t.Technical {
 		switch {
 		case tt.Applies != "":
-			_, _ = fmt.Fprintf(out, "%s\n  applies to every capability the %s serves\n\n", tt.Ref, tt.Applies)
+			_, _ = fmt.Fprintf(out, "%s\n  applies to every capability the %s serves\n", tt.Ref, tt.Applies)
 		case len(tt.ReliedOnBy) == 0:
-			_, _ = fmt.Fprintf(out, "%s\n  relied on by no capability\n\n", tt.Ref)
+			_, _ = fmt.Fprintf(out, "%s\n  relied on by no capability\n", tt.Ref)
 		default:
-			_, _ = fmt.Fprintf(out, "%s\n  relied on by %s\n\n", tt.Ref, strings.Join(tt.ReliedOnBy, ", "))
+			_, _ = fmt.Fprintf(out, "%s\n  relied on by %s\n", tt.Ref, strings.Join(tt.ReliedOnBy, ", "))
 		}
+		if len(tt.Rules) > 0 {
+			_, _ = fmt.Fprintf(out, "  follows %s\n", strings.Join(tt.Rules, ", "))
+		}
+		_, _ = fmt.Fprintln(out)
 	}
 	for _, c := range t.Capabilities {
 		_, _ = fmt.Fprintf(out, "%s   %s\n", c.Ref, c.Stability)

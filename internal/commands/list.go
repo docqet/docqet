@@ -16,7 +16,7 @@ import (
 )
 
 // listKinds are what list lists, each by its plural.
-var listKinds = []string{"areas", "features", "capabilities", "rules", "concepts", "personas", "problems", "constraints", "initiatives", "mechanisms", "components", "archetypes", "gaps", "tradeoffs", "decisions", "qualities", "outcomes"}
+var listKinds = []string{"areas", "features", "capabilities", "rules", "concepts", "personas", "problems", "initiatives", "mechanisms", "components", "archetypes", "gaps", "tradeoffs", "decisions", "qualities", "outcomes"}
 
 // ListCommand lists docs of one kind, or gaps, tradeoffs or decisions.
 // docqet:implements capability:look-up-a-doc
@@ -38,7 +38,7 @@ expects. A filter that doesn't apply to a kind is refused.`,
 			&cli.StringFlag{Name: "area", Usage: "only in area `ID`"},
 			&cli.StringFlag{Name: "for", Usage: "only what affects `REF`, such as persona:front-desk-clerk, or features and capabilities for no problem (none)"},
 			&cli.StringFlag{Name: "on", Usage: "only what's on `REF`, such as component:ledger"},
-			&cli.StringFlag{Name: "kind", Usage: "only rules of `KIND`, such as formula, or gaps, tradeoffs or decisions of product or technical"},
+			&cli.StringFlag{Name: "kind", Usage: "only rules, gaps, tradeoffs or decisions of `KIND`, product or technical"},
 			&cli.StringSliceFlag{Name: "impact", Usage: "only gaps with these `IMPACTS`, such as damaging,blocking"},
 			&cli.StringFlag{Name: "sort", Usage: "order by `FIELD`, such as risk"},
 		),
@@ -112,11 +112,7 @@ func listFlagsFit(cmd *cli.Command, kind string) error {
 	if cmd.IsSet("sort") && cmd.String("sort") != "risk" {
 		return errors.New("--sort only takes risk")
 	}
-	if k := cmd.String("kind"); cmd.IsSet("kind") && kind == "rules" {
-		if _, ok := state.RuleKindOf(k); !ok {
-			return fmt.Errorf("--kind narrows rules to one of %s", strings.Join(state.RuleKindIDs(), ", "))
-		}
-	} else if cmd.IsSet("kind") && k != state.KindProduct && k != state.KindTechnical {
+	if k := cmd.String("kind"); cmd.IsSet("kind") && k != state.KindProduct && k != state.KindTechnical {
 		return errors.New("--kind takes product or technical")
 	}
 	return nil
@@ -201,9 +197,9 @@ func listRows(lo local, cmd *cli.Command, kind string) ([]listRow, error) {
 			if k := cmd.String("kind"); k != "" && r.Kind != k {
 				continue
 			}
-			detail := fmt.Sprintf("followed by %d", len(r.Capabilities))
-			if k, ok := state.RuleKindOf(r.Kind); ok {
-				detail = k.Name + " · " + detail
+			detail := fmt.Sprintf("%s, followed by %d", r.Kind, len(r.Capabilities)+len(r.Mechanisms)+len(r.Components))
+			if r.Source != nil {
+				detail += ", from " + oneLine(*r.Source, 60)
 			}
 			rows = append(rows, listRow{Ref: "rule:" + r.ID, Name: r.Name, Detail: detail})
 		}
@@ -222,14 +218,6 @@ func listRows(lo local, cmd *cli.Command, kind string) ([]listRow, error) {
 	case "problems":
 		for _, pr := range p.Problems {
 			rows = append(rows, listRow{Ref: "problem:" + pr.ID, Name: pr.Name, Detail: fmt.Sprintf("%d capabilities", len(pr.Capabilities))})
-		}
-	case "constraints":
-		for _, cn := range p.Constraints {
-			detail := ""
-			if cn.Source != nil {
-				detail = *cn.Source
-			}
-			rows = append(rows, listRow{Ref: "constraint:" + cn.ID, Name: cn.Name, Detail: detail})
 		}
 	case "initiatives":
 		for _, in := range p.Initiatives {

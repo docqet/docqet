@@ -1,27 +1,56 @@
 term:
   name: Rule
   summary: >-
-    A business rule: how the business runs, which the software must keep,
-    and the business decided and could decide differently, in the product's
-    words, never how the code enforces it.
-  expanded: >-
-    Capabilities follow it, and every rule needs at least one. It's
-    testable: if no test could fail when the software broke it, it's too
+    A constraint on the solution that must always hold: a product rule on
+    what the software does, or a technical rule on how it's built.
+  expanded: |
+    Software that breaks it is wrong, however good the reason.
+
+    - **A product rule**, often called a business rule, holds however the
+      software is built. Someone using the software, or running the business,
+      could notice it broken. [Capabilities](capability) follow it, and it
+      needs at least one that does.
+    - **A technical rule** holds whatever the software is used for. Only
+      someone working on the code or running it could notice it broken.
+      [Mechanisms](mechanism) and [components](component) follow it. It can be
+      written before any of them exist.
+
+    What a rule is about makes it product or technical, never who set it.
+    Most are the team's or the business's own, which could decide
+    differently. One that comes from outside, such as a law, a contract or
+    a policy set elsewhere, says so with its source, so nobody changes it
+    thinking it's theirs to change.
+
+    It's testable: if no test could fail when the software broke it, it's too
     vague to be a rule. Its test waits for a level that expects one.
-  example: A late cancellation costs the first night.
-  see: [constraint, concept, capability, tradeoff]
+  example: >-
+    A late cancellation costs the first night, a product rule. Only the
+    ledger writes to a bill, a technical one.
+  see: [product-or-technical, concept, capability, mechanism, component, tradeoff]
 
 doc:
   choosing:
-    - ask: Could nobody deciding the product's rules change it by deciding to?
-      instead: constraint
-    - ask: Would doing otherwise be a better product we chose not to pay for?
+    - ask: Would another way be acceptable, for a good enough reason?
       instead: tradeoff
+      why: >-
+        A rule leaves no choice. If nothing better was given up, a tradeoff's
+        choosing says to write nothing.
       examples:
         - wrong: A rule, a booking holds only one room
           right: A product tradeoff on room booking, one room per booking, and families make two bookings.
           why: Doing otherwise would be a better product, not a bug.
-    - ask: Is it how one capability shows things, or how the code enforces it?
+        - wrong: A rule, bookings are kept in Postgres, when any database that refuses two stays in one room would do
+          right: Nothing, or a technical tradeoff if something better was given up.
+          why: It's a choice the team made, and software that chose another wouldn't be wrong.
+    - ask: Is it how code should be written, such as a convention or a style?
+      instead: nothing
+      why: >-
+        It's for the project's own instructions or a linter. The software
+        isn't wrong for breaking it, only harder to work on.
+      examples:
+        - wrong: A technical rule, errors are wrapped with the function's name
+          right: Nothing in Docqet. The project's instructions for writing code say it.
+    - ask: Is it how one capability shows things, or how the code enforces another rule?
       instead: nothing
       why: >-
         It's that capability's body, or the component's, which points at the
@@ -29,22 +58,36 @@ doc:
       examples:
         - wrong: A rule, the calendar shows today's arrivals first
           right: Nothing of its own. The capability's body says clerks see today's arrivals first, if it matters.
-        - wrong: A rule, a unique index on room and night stops duplicate rows
-          right: A room is never booked twice for one night, with docqet:implements on the index.
-    - ask: Could no test fail if the software broke it?
+        - wrong: A technical rule, a unique index on room and night stops duplicate rows
+          right: A product rule, a room is never booked twice for one night, with docqet:implements on the index.
+    - ask: Could no test or check fail if the software broke it?
       instead: nothing
       why: It's too vague to be a rule yet.
-    - ask: Does a rule already say it?
+    - ask: Has no person stated or confirmed it?
+      do: Propose it, and write it once they confirm it.
       instead: nothing
-      why: Change that one.
+      why: What must always hold is a person's call. What the code happens to do isn't a rule.
+    - ask: Does a rule already say it, in this project or another of the product?
+      instead: nothing
+      why: Change that one. A rule's ID is one across the product, so projects share it.
+    - ask: Is it a standard, a contract or a law with many clauses?
+      do: >-
+        Write a rule for each thing it makes the software do, with the same
+        source, and the clause it comes from in references. Leave out the
+        clauses that don't bind the product.
   writing:
     named-by:
-      - ask: Does a capability have to keep it?
+      - ask: Is it a product rule a capability has to keep?
         to: [capability.follows]
         examples:
           - wrong: A rule, late cancellation fee, that no capability names
             right: Cancel a booking follows rule:late-cancellation-fee.
-            why: A rule nothing follows governs nothing, and check reports it as an unlinked-rule.
+            why: A product rule nothing follows governs nothing, and check reports it as an unlinked-rule.
+      - ask: Is it a technical rule a mechanism or component has to keep?
+        to: [mechanism.follows, component.follows]
+        why: >-
+          One written before anything's built has none yet, which check
+          reports as advice, never as a failure.
     fields:
       name:
         writing: >-
@@ -60,18 +103,26 @@ doc:
             right: A room can't be double-booked
             why: The enforcement, not the rule.
       kind:
-        term: rule-kind
+        term: product-or-technical
+        writing: >-
+          What it's about, not who set it. A product rule is in the
+          business's words, and never names how the software is built.
         choosing:
-          - value: authority
-          - value: formula
-          - value: consequence
-          - value: lifecycle
-          - value: eligibility
-          - value: limit
+          - value: product
             examples:
-              - wrong: Limit, children under 12 pay no city tax
-                right: Formula. An exemption inside a sum is part of the formula.
-          - otherwise: invariant
+              - wrong: Technical, uploads stop at 10 MB, since the reason is what storage costs
+                right: Product. Whoever uploads a file notices.
+              - wrong: Technical, a guest is never told which other guests are staying, since the engineers decided it
+                right: Product. Who set it doesn't matter, and a guest would notice.
+          - otherwise: technical
+            examples:
+              - wrong: Product, guests' data stays in one country, since a client's contract says so
+                right: Technical, with the contract as its source. Only someone running it would notice where the data is.
+        revisiting:
+          - ask: Is it now about the other, such as something that people using the software now notice?
+            do: >-
+              Change it, and follow it from capabilities in place of
+              mechanisms and components, or the other way round.
       description:
         writing: >-
           It, exactly: what the name's words mean here, its condition and
@@ -81,21 +132,54 @@ doc:
             A booking cancelled less than 48 hours before check-in is
             refunded all but its first night, since the room usually can't
             be rebooked so late.
+      source:
+        writing: >-
+          Where it comes from, when that's outside: a law, a contract, or a
+          policy and who sets it. It tells whoever wants to change the rule
+          that deciding to isn't enough.
+        examples: [Tax law]
+        choosing:
+          - ask: Could the business that owns the software, or the team that builds it, change it just by deciding to?
+            value: none
+            examples:
+              - wrong: A source, the hotel's own terms, on cancelling 48 hours ahead is free
+                right: No source. The hotel can rewrite its terms.
+        revisiting:
+          - ask: Could they now change it just by deciding to, or is it now required from outside?
+            do: Take the source out, or add it.
+      references:
+        writing: >-
+          The documents or clauses it comes from, if any, so whoever doubts it
+          can read them. Each has a name, and a url where it can be read,
+          always http or https, left out for a document with no public link,
+          such as a contract. Cite a standard's clauses here rather than
+          copying them.
+        examples:
+          - "VAT Directive 2006/112/EC, Article 226, at https://eur-lex.europa.eu/eli/dir/2006/112/oj"
       uses: The concepts its words are.
-      respects: The constraints it keeps to by promising something more specific.
     body:
       writing: >-
         What the description can't say: a word only it needs, the edge
-        cases it settles, worked examples, and a long reason. A formula's
-        body gives the formula and a worked example.
+        cases it settles, worked examples, and a long reason. What it needs
+        most depends on what the rule says, and its test checks the same. If
+        it works out an amount, a date or a score: the formula, a worked
+        example and its edges. If it says who may do something: who, and
+        what happens for everyone else. If it sets a bound: which side is
+        allowed, at the bound and just past it. If something must follow
+        something else: what sets it off, what follows, and a case either
+        side. If it depends on the stage something is at: what's allowed and
+        refused at each. If it says who or what qualifies: one that does and
+        one that doesn't. If it's always or never true: what it covers, and
+        what's most likely to break it.
       examples:
         - A booking cancelled exactly 48 hours before check-in is refunded in full.
   revisiting:
-    - ask: Has the business stopped holding to it?
+    - ask: Has whoever set it stopped holding to it?
       instead: nothing
-      do: Delete it, and take it out of every capability's follows.
-    - ask: Is it now something the business can't change by deciding to, such as a new law?
-      instead: constraint
-      do: Delete it, and write the constraint, followed by the same capabilities.
-    - ask: Does a capability that follows it not hold to it, as things stand?
-      do: Write a gap on that capability, affecting it.
+      do: Delete it, and take it out of every follows that names it.
+    - ask: Does something that follows it not hold to it, as things stand?
+      do: >-
+        Write a gap affecting it: a product gap on the capability, or a
+        technical gap on the mechanism or component.
+    - ask: Is it unclear whether or how it binds the software?
+      do: Write a decision on what follows it.

@@ -2,7 +2,7 @@
 docqet: rule
 id: problem-never-names-product
 name: A problem never names the software
-kind: invariant
+kind: product
 description: >-
   A problem's name, description and body name no screen, capability, feature
   or part of the software, so it stays true whatever solves it.

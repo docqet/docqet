@@ -264,7 +264,7 @@ func verdictCounts(counts map[derive.Verdict]int) map[string]int {
 // partsBelow is the kinds of part one level below what ref names, as the
 // UI breaks it down: areas and personas for the whole product, with each
 // project first when there are several, areas for a project, features for
-// an area, persona, problem, constraint or initiative, capabilities for a
+// an area, persona, problem or initiative, capabilities for a
 // feature, and nothing for a capability. Several references break down as
 // the finest of them.
 func partsBelow(v *services.View, ref string) []string {
@@ -280,7 +280,7 @@ func partsBelow(v *services.View, ref string) []string {
 	for one := range strings.SplitSeq(ref, ",") {
 		r, _ := state.ParseRef(strings.TrimSpace(one))
 		switch r.Type {
-		case state.TypeArea, state.TypePersona, state.TypeProblem, state.TypeConstraint, state.TypeInitiative:
+		case state.TypeArea, state.TypePersona, state.TypeProblem, state.TypeInitiative:
 			finest = max(finest, 1)
 		case state.TypeFeature:
 			finest = max(finest, 2)

@@ -22,7 +22,7 @@ import { readinessColor } from "../Readiness";
 import { visuallyHiddenSx } from "../indexParts";
 import { LeftMark, gapKind } from "../left/LeftMark";
 import { InlineMarkdown, plainText } from "../markdown/Markdown";
-import { AreaIcon, ConstraintIcon, ProblemIcon } from "../names";
+import { AreaIcon, ProblemIcon } from "../names";
 import { PersonaIcon } from "../Personas";
 import { Section } from "../shell/layout";
 import { STABILITY, levelColor } from "../stability/stability";
@@ -104,7 +104,7 @@ const GROUPS: Record<StepGroup, { title: string; name: string; one: string; many
 const rolled = (s: Step) => s.kind === "close-several" || s.kind === "answer-several" || s.kind === "promote-feature" || s.kind === "promote-area";
 
 /* Where a step is: the part it's rolled up from, the capability it promotes, or a doc its gap or decision is on. */
-export type Where = { kind: "area" | "feature" | "capability" | "persona" | "problem" | "constraint" | "mechanism" | "component"; doc: Doc };
+export type Where = { kind: "area" | "feature" | "capability" | "persona" | "problem" | "mechanism" | "component"; doc: Doc };
 
 /* Where a step is: one part, or every doc its gap or decision is on, among those showing. */
 function whereOf(state: DocqetState, s: Step): Where[] {
@@ -205,7 +205,6 @@ const WHERE: Record<Where["kind"], { one: string; many: string; color: string; i
   capability: { one: "Capability", many: "capabilities", color: "primary.main", icon: <BoltOutlinedIcon sx={{ fontSize: 15, color: "primary.main" }} /> },
   persona: { one: "Persona", many: "personas", color: "text.secondary", icon: <PersonaIcon size={14} /> },
   problem: { one: "Problem", many: "problems", color: "text.secondary", icon: <ProblemIcon size={14} /> },
-  constraint: { one: "Constraint", many: "constraints", color: "text.secondary", icon: <ConstraintIcon size={14} /> },
   mechanism: { one: "Mechanism", many: "mechanisms", color: "text.secondary", icon: <HubOutlinedIcon sx={{ fontSize: 13, color: "text.secondary" }} /> },
   component: { one: "Component", many: "components", color: "text.secondary", icon: <ExtensionOutlinedIcon sx={{ fontSize: 13, color: "text.secondary" }} /> },
 };

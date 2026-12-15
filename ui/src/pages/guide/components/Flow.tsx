@@ -251,7 +251,7 @@ function YesText({ g, step, field, link, doc }: { g: GuideResource; step: GuideS
 /*
  * Where a yes adds a doc, from link fields given as `<type>.<field>`: "Add
  * it to that capability's follows", or "that mechanism's or component's
- * respects" where the field is the same, each type linked to its term.
+ * follows" where the field is the same, each type linked to its term.
  */
 function LinkFields({ g, to, link }: { g: GuideResource; to: string[]; link: LinkTo }) {
   const groups: { field: string; types: string[] }[] = [];

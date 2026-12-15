@@ -6,36 +6,41 @@ import { Excerpt } from "../markdown/Markdown";
 import { StandingMark } from "../standing/StandingMark";
 import { docHref } from "../../routes";
 import { Empty, Section } from "../shell/layout";
-import { capabilitiesById, gapsById, type Capability, type DocqetState, type Evidence, type RuleStanding } from "../../state";
+import { capabilitiesById, gapsById, type Capability, type DocqetState, type Rule, type TechnicalDoc } from "../../state";
+import { TechnicalList } from "../Technical";
 import { EvidenceList } from "./EvidenceList";
 import { CapabilityList } from "./CapabilityList";
 
-/*
- * What capabilities follow, a rule or a constraint, as its page lists it:
- * how each capability that follows it stands on it, by the capability's ID,
- * the gaps that say one doesn't hold to it yet, and its evidence, which is
- * its own wherever it applies.
- */
-export type Followed = { standings: Record<string, RuleStanding>; gaps: string[]; evidence: Evidence };
-
-/* Each capability that follows a rule or constraint, as other pages list capabilities, with whether it holds to it, and where it doesn't, the gap that says so. */
-export function Followers({ state, followed, capabilities, empty }: { state: DocqetState; followed: Followed; capabilities: string[]; empty: string }) {
+/* Each capability that follows a product rule, as other pages list capabilities, with whether it holds to it, and where it doesn't, the gap that says so. */
+export function Followers({ state, rule }: { state: DocqetState; rule: Rule }) {
   return (
     <CapabilityList
       state={state}
-      capabilities={capabilitiesById(state, capabilities)}
-      extra={[{ id: "holds", head: "Holds", width: 150, cell: (c) => <Holds state={state} followed={followed} capability={c} /> }]}
-      empty={empty}
+      capabilities={capabilitiesById(state, rule.capabilities)}
+      extra={[{ id: "holds", head: "Holds", width: 150, cell: (c) => <Holds state={state} rule={rule} at={`capability:${c.id}`} follower={c} /> }]}
+      empty="No capability showing follows this rule yet."
     />
   );
 }
 
-/* Whether one capability holds to it, and any gap that says it doesn't yet, linking to its page. */
-function Holds({ state, followed, capability }: { state: DocqetState; followed: Followed; capability: Capability }) {
-  const standing = followed.standings[capability.id];
+/* Each mechanism, or each component, that follows a technical rule, as other pages list them, with whether it holds to it, as Followers does. */
+export function TechnicalFollowers({ state, rule, kind, docs }: { state: DocqetState; rule: Rule; kind: TechnicalDoc["kind"]; docs: TechnicalDoc[] }) {
+  return (
+    <TechnicalList
+      kind={kind}
+      docs={docs}
+      extra={[{ id: "holds", head: "Holds", width: 150, cell: (d) => <Holds state={state} rule={rule} at={`${kind}:${d.id}`} follower={d} /> }]}
+      empty={`No ${kind} showing follows this rule yet.`}
+    />
+  );
+}
+
+/* Whether one follower, named by its reference, `at`, holds to the rule, and any gap that says it doesn't yet, linking to its page. */
+function Holds({ state, rule, at, follower }: { state: DocqetState; rule: Rule; at: string; follower: Capability | TechnicalDoc }) {
+  const standing = rule.standings[at];
   const gaps = gapsById(
     state,
-    followed.gaps.filter((g) => capability.gaps.includes(g)),
+    rule.gaps.filter((g) => follower.gaps.includes(g)),
   );
   return (
     <Box component="span" sx={{ display: "flex", flexDirection: "column", gap: 0.75 }}>
@@ -75,17 +80,17 @@ const VERBS = [
   { verb: "implements", title: "Implemented by", icon: <CodeRoundedIcon sx={{ fontSize: 15 }} /> },
 ] as const;
 
-/* The places that verify or implement a rule or constraint. It's its own, wherever it applies. */
-export function FollowedEvidence({ state, followed, kind }: { state: DocqetState; followed: Followed; kind: "rule" | "constraint" }) {
+/* The places that verify or implement a rule. It's the rule's own evidence, wherever it applies. */
+export function RuleEvidence({ state, rule }: { state: DocqetState; rule: Rule }) {
   return (
     <>
       <Box component="p" sx={{ maxWidth: 760, mb: 2, fontSize: 13.5, lineHeight: 1.55, color: "text.secondary" }}>
-        Places in the repository annotated as verifying or implementing this {kind}. Evidence is optional: where there's none, the {kind} holds on trust, unless
-        a gap says otherwise. It's the {kind}'s evidence, so it counts for every capability that follows it.
+        Places in the repository annotated as verifying or implementing this rule. Evidence is optional: where there's none, the rule holds on trust, unless a
+        gap says otherwise. It's the rule's evidence, so it counts for everything that follows it.
       </Box>
       {VERBS.map(({ verb, title, icon }) => (
-        <Section key={verb} title={title} count={followed.evidence[verb].length}>
-          {followed.evidence[verb].length ? <EvidenceList state={state} places={followed.evidence[verb]} icon={icon} /> : <Empty>None.</Empty>}
+        <Section key={verb} title={title} count={rule.evidence[verb].length}>
+          {rule.evidence[verb].length ? <EvidenceList state={state} places={rule.evidence[verb]} icon={icon} /> : <Empty>None.</Empty>}
         </Section>
       ))}
     </>

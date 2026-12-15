@@ -4,9 +4,9 @@ id: problems-page
 name: Problems pages
 description: >-
   The problems list and each problem's page, `ui/src/pages/problems`: who
-  has it, what any solution must keep to, and how ready what solves it is.
+  has it, what solves it, and how ready that is.
 within: component:ui
-serves: [capability:view-problems, capability:view-constraints]
+serves: [capability:view-problems]
 ---
 
 It answers "how close is this problem to being solved dependably?" Every

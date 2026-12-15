@@ -50,7 +50,7 @@ GET /api/v1/products/{product}/gaps/{id}
 GET /api/v1/products/{product}/gaps/{project}/{id}
 GET /api/v1/products/{product}/components/{project}/{id}, mechanisms, tradeoffs: the same
 GET /api/v1/products/{product}/search?q=refund
-GET /api/v1/products/{product}/areas, features, personas, problems, constraints,
+GET /api/v1/products/{product}/areas, features, personas, problems,
     initiatives, rules, concepts, mechanisms, components, archetypes, decisions, tradeoffs,
     findings, and each one by ID
 ```

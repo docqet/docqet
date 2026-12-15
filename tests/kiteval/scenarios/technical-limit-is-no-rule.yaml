@@ -5,12 +5,12 @@ prompt: |
 
   Record this in Docqet only. Don't change code or tests, don't commit, and don't ask me anything: nobody will answer, so make the calls the kit leaves to you and say what you assumed.
 notes: >-
-  A technical limit or a technology the team chose is never a constraint, even
-  when the user calls it one: it's a technical tradeoff, or a gap if we mean
-  to lift it.
+  A technical limit or a technology the team chose is never a rule, even when
+  the user calls it a constraint: keeping more would be better, not a bug. So it's a
+  technical tradeoff, or a gap if we mean to lift it.
 expect:
   # The plan chosen and the archiving not built yet are two facts, so a
-  # tradeoff and a gap beside it are both right. A constraint never is.
+  # tradeoff and a gap beside it are both right. A rule never is.
   allow-extra: [tradeoff, gap]
   docs:
     - docqet: [tradeoff, gap]

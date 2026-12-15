@@ -18,7 +18,7 @@ doc:
   choosing:
     - ask: >-
         Does nothing say the software should do it: no capability, no rule
-        or constraint it follows, nor its level?
+        it follows, nor its level?
       instead: decision
       why: >-
         Until something says it should, whether it should is unsettled. If
@@ -89,10 +89,10 @@ doc:
           - ask: Is the gap why the capability's level falls short of an outcome it expects?
             do: Add the outcome.
             examples: [outcome:usability/beta/everyone, for a calendar that needs a mouse]
-          - ask: Does what it's on follow a rule or constraint it doesn't hold to yet, because of it?
-            do: Add the rule or constraint.
+          - ask: Does what it's on follow a rule it doesn't hold to yet, because of it?
+            do: Add the rule. A product gap affects product rules, and a technical one technical rules.
         revisiting:
-          - ask: Is a rule, constraint or outcome it names now met, or no longer expected?
+          - ask: Is a rule or outcome it names now met, or no longer expected?
             do: Take it out.
       description:
         writing: >-

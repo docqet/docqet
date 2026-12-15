@@ -59,9 +59,16 @@ doc:
         revisiting:
           - ask: Has it started, or stopped, being run by one project for every project in the product?
             do: Choose it again.
-      respects: >-
-        The constraints how it's built keeps to, such as guests' data staying
-        in one country.
+      follows:
+        writing: >-
+          The technical rules it keeps to across the project, such as guests'
+          data staying in one country. Following one claims it holds, so where
+          it doesn't yet, a technical gap on it affects that rule.
+        choosing:
+          - ask: Must it keep a technical rule that a doc already says?
+            do: Add that rule.
+          - ask: Does it fall short of one it should keep?
+            do: Keep it in follows, and write a technical gap on the mechanism, affecting it.
       meets:
         writing: >-
           The outcomes the rubric expects that it meets, for every capability

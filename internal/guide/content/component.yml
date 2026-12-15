@@ -68,11 +68,18 @@ doc:
         revisiting:
           - ask: Has a capability started or stopped relying on it?
             do: Add it, or take it out.
-      respects:
+      follows:
         writing: >-
-          The constraints it's built to keep to, such as a database that
-          refuses two stays in one room on one night.
-        examples: [constraint:one-stay-a-room-a-night]
+          The technical rules it keeps to. Following one claims it holds, so
+          where it doesn't yet, a technical gap on it affects that rule. A
+          product rule it enforces isn't here: docqet:implements on the code
+          names that.
+        examples: [rule:only-the-ledger-writes-to-a-bill]
+        choosing:
+          - ask: Must it keep a technical rule that a doc already says?
+            do: Add that rule.
+          - ask: Does it fall short of one it should keep?
+            do: Keep it in follows, and write a technical gap on the component, affecting it.
       meets:
         writing: >-
           The outcomes the rubric expects that it meets. Its

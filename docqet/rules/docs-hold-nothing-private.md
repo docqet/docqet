@@ -2,7 +2,7 @@
 docqet: rule
 id: docs-hold-nothing-private
 name: Docs never hold anything private
-kind: invariant
+kind: product
 description: >-
   No doc holds a secret, a real person's details or real client data, since
   docs are committed with the code and go everywhere the repository does, for

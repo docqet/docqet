@@ -8,7 +8,7 @@ import HubOutlinedIcon from "@mui/icons-material/HubOutlined";
 import RuleRoundedIcon from "@mui/icons-material/RuleRounded";
 import WidgetsOutlinedIcon from "@mui/icons-material/WidgetsOutlined";
 import { ConceptIcon } from "./Concepts";
-import { ConstraintIcon, AreaIcon, ProblemIcon } from "./names";
+import { AreaIcon, ProblemIcon } from "./names";
 import { PersonaAvatar, PersonaIcon } from "./Personas";
 import { InitiativeIcon } from "./shell/Scope";
 import { LEFT_KINDS, LeftMark, type LeftKind } from "./left/LeftMark";
@@ -104,8 +104,6 @@ export function KindIcon({ kind, size = 15 }: { kind: DocKind; size?: number }) 
       return <PersonaIcon size={size} />;
     case "problem":
       return <ProblemIcon size={size} />;
-    case "constraint":
-      return <ConstraintIcon size={size} />;
     case "initiative":
       return <InitiativeIcon size={size} />;
     case "rule":

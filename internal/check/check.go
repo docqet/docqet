@@ -36,7 +36,6 @@ func Check(st *state.State) []state.Finding {
 	c.concepts()
 	c.personas()
 	c.problems()
-	c.constraints()
 	c.initiatives()
 	c.mechanisms()
 	c.components()
@@ -163,16 +162,7 @@ func (c *checker) capabilities() {
 		c.link(s, "within", cp.Feature, state.TypeFeature)
 		c.links(s, "used-by", cp.UsedBy, state.TypePersona)
 		c.links(s, "included-in", cp.Initiatives, state.TypeInitiative)
-		var rules []string
-		for _, raw := range cp.Rules {
-			if ref, ok := state.ParseRef(raw); ok && ref.Key == "" && ref.Type != state.TypeRule {
-				c.add(state.InvalidFrontmatter, s, "follows lists %s, which is a %s: it lists rules and constraints.", raw, ref.Type)
-				continue
-			}
-			rules = append(rules, raw)
-		}
-		c.links(s, "follows", rules, state.TypeRule)
-		c.links(s, "follows", cp.Constraints, state.TypeConstraint)
+		c.follows(s, cp.Rules, state.KindProduct)
 		c.links(s, "uses", cp.Concepts, state.TypeConcept)
 	}
 
@@ -215,47 +205,76 @@ func sameDoc(raw, typ, id string) bool {
 	return ok && ref.Type == typ && ref.ID == id
 }
 
+// rules checks each rule: its kind, where it comes from, and that something
+// follows it. A product rule no capability follows governs nothing. A
+// technical one can be written before what's built to keep to it is, so one
+// nothing follows yet is only advice.
 // docqet:implements capability:record-a-rule
 func (c *checker) rules() {
 	for _, r := range c.st.Rules {
-		ref := state.DocRef(state.TypeRule, r.ID)
-		followers := c.followers(r)
-		s := subject{ref: ref, file: r.File, capabilities: followers}
+		s := subject{ref: state.DocRef(state.TypeRule, r.ID), file: r.File, capabilities: c.followers(r)}
 		c.common(s, r.ID, r.Name, r.Description, true)
-		c.ruleKind(s, r.Kind)
+		switch r.Kind {
+		case state.KindProduct, state.KindTechnical:
+		case "":
+			c.add(state.InvalidFrontmatter, s, "A rule has a kind: product, for one on what the software does, or technical, for one on how it's built, which only someone working on the code or running it would notice broken.")
+		default:
+			c.add(state.InvalidFrontmatter, s, "kind is %q: a rule is product, on what the software does, or technical, on how it's built.", r.Kind)
+		}
+		for _, ref := range r.References {
+			if ref.Name == "" {
+				c.add(state.InvalidFrontmatter, s, "Each reference has a name: the document or clause the rule comes from.")
+			}
+			if ref.URL != nil && !state.IsWebURL(*ref.URL) {
+				c.add(state.InvalidFrontmatter, s, "A reference's url is %q: it's an http or https link, or left out for a document with none.", *ref.URL)
+			}
+		}
 		c.links(s, "uses", r.Concepts, state.TypeConcept)
-		c.links(s, "respects", r.Respects, state.TypeConstraint)
-		if len(followers) == 0 {
+		switch {
+		case r.Kind == state.KindTechnical && len(r.Mechanisms) == 0 && len(r.Components) == 0:
+			c.add(state.KeptByNothing, s, "Nothing keeps to this rule yet: follow it from the mechanisms or components that do.")
+		case r.Kind != state.KindTechnical && len(s.capabilities) == 0:
 			c.add(state.UnlinkedRule, s, "No capability follows this rule.")
 		}
 	}
 }
 
-// ruleKind checks a rule has a kind there is, and lists them, in the order
-// they're asked, when it doesn't.
-func (c *checker) ruleKind(s subject, kind string) {
-	if _, ok := state.RuleKindOf(kind); ok {
-		return
+// follows checks the rules a doc follows, each of kind: a capability follows
+// product rules, and a mechanism or component technical ones.
+func (c *checker) follows(s subject, rules []string, kind string) {
+	c.links(s, "follows", rules, state.TypeRule)
+	for _, raw := range rules {
+		ref, ok := state.ParseRef(raw)
+		if !ok || ref.Type != state.TypeRule {
+			continue
+		}
+		switch is := c.kindOf(ref.ID); {
+		case kind == state.KindProduct && is == state.KindTechnical:
+			c.add(state.InvalidFrontmatter, s, "follows lists %s, a technical rule: a capability follows product rules. Follow it from the mechanisms or components that keep to it.", raw)
+		case kind == state.KindTechnical && is == state.KindProduct:
+			c.add(state.InvalidFrontmatter, s, "follows lists %s, a product rule: a mechanism or component follows technical rules. Follow it from the capabilities that keep to it, and name it in the code with docqet:implements.", raw)
+		}
 	}
-	choices := strings.Join(state.RuleKindIDs(), ", ")
-	if kind == "" {
-		c.add(state.InvalidFrontmatter, s, "A rule has a kind: the first of %s that fits it.", choices)
-		return
-	}
-	c.add(state.InvalidFrontmatter, s, "kind is %q: a rule's kind is the first of %s that fits it.", kind, choices)
 }
 
-// followers is the capabilities that follow r.
+// kindOf is the kind of the rule with id, or "" when this project doesn't
+// declare it.
+func (c *checker) kindOf(id string) string {
+	for _, r := range c.st.Rules {
+		if r.ID == id {
+			return r.Kind
+		}
+	}
+	return ""
+}
+
+// followers is the capabilities that follow r, drafts among them.
 func (c *checker) followers(r state.Rule) []string {
 	var out []string
 	for _, cp := range c.st.Capabilities {
 		for _, raw := range cp.Rules {
-			ref, ok := state.ParseRef(raw)
-			if !ok || ref.Type != state.TypeRule || ref.ID != r.ID {
-				continue
-			}
-			if !slices.Contains(out, state.DocRef(state.TypeCapability, cp.ID)) {
-				out = append(out, state.DocRef(state.TypeCapability, cp.ID))
+			if ref := state.DocRef(state.TypeCapability, cp.ID); sameDoc(raw, state.TypeRule, r.ID) && !slices.Contains(out, ref) {
+				out = append(out, ref)
 			}
 		}
 	}
@@ -301,32 +320,6 @@ func (c *checker) problems() {
 			c.add(state.InvalidFrontmatter, s, "A problem names the personas who have it.")
 		}
 		c.links(s, "felt-by", pr.Personas, state.TypePersona)
-		c.links(s, "subject-to", pr.SubjectTo, state.TypeConstraint)
-	}
-}
-
-// constraints checks each constraint, and reports one nothing keeps to: it's
-// written down to be kept to, in solving something.
-// docqet:implements capability:record-a-constraint
-func (c *checker) constraints() {
-	for _, cn := range c.st.Constraints {
-		ref := state.DocRef(state.TypeConstraint, cn.ID)
-		s := subject{ref: ref, file: cn.File, capabilities: cn.Capabilities}
-		c.common(s, cn.ID, cn.Name, cn.Description, true)
-		if cn.Source == nil {
-			c.add(state.InvalidFrontmatter, s, "A constraint has a source: the law, contract, policy or fact it comes from, which is why nobody here can change it.")
-		}
-		for _, r := range cn.References {
-			if r.Name == "" {
-				c.add(state.InvalidFrontmatter, s, "Each reference has a name: the document or clause the constraint comes from.")
-			}
-			if r.URL != nil && !state.IsWebURL(*r.URL) {
-				c.add(state.InvalidFrontmatter, s, "A reference's url is %q: it's an http or https link, or left out for a document with none.", *r.URL)
-			}
-		}
-		if len(cn.Capabilities) == 0 && len(cn.Rules) == 0 && len(cn.Mechanisms) == 0 && len(cn.Components) == 0 {
-			c.add(state.KeptByNothing, s, "Nothing keeps to it yet: follow it from the capabilities that keep to it, or name it with respects from the rules, mechanisms or components that do.")
-		}
 	}
 }
 
@@ -344,7 +337,7 @@ func (c *checker) mechanisms() {
 	for _, m := range c.st.Mechanisms {
 		s := subject{ref: state.DocRef(state.TypeMechanism, m.ID), file: m.File}
 		c.common(s, m.ID, m.Name, m.Description, true)
-		c.links(s, "respects", m.Respects, state.TypeConstraint)
+		c.follows(s, m.Rules, state.KindTechnical)
 		if !slices.Contains(state.Applies, m.Applies) {
 			c.add(state.InvalidFrontmatter, s, "applies is %q: it's project or product.", m.Applies)
 		}
@@ -360,7 +353,7 @@ func (c *checker) components() {
 		c.link(s, "within", cp.Within, state.TypeComponent)
 		c.link(s, "is", cp.Is, state.TypeArchetype)
 		c.links(s, "serves", cp.Capabilities, state.TypeCapability)
-		c.links(s, "respects", cp.Respects, state.TypeConstraint)
+		c.follows(s, cp.Rules, state.KindTechnical)
 		c.outcomes(s, "meets", cp.Meets)
 		if c.withinItself(cp.ID) {
 			c.add(state.InvalidFrontmatter, s, "It's within itself, through within: a component is within one bigger component, and never its own parts.")
@@ -414,17 +407,16 @@ func (c *checker) gaps() {
 				continue
 			}
 			ref, ok := state.ParseRef(raw)
-			switch {
-			case ok && ref.Key == "" && ref.Type == state.TypeConstraint:
-				c.links(s, "affects", []string{raw}, ref.Type)
-			case ok && ref.Key == "" && ref.Type == state.TypeRule && g.Kind != state.KindTechnical:
-				c.links(s, "affects", []string{raw}, ref.Type)
-			case ok && ref.Type == state.TypeRule:
-				c.add(state.InvalidFrontmatter, s, "A technical gap affects outcomes and constraints, not %s: a rule is the business's, so a capability that doesn't hold it yet has a product gap that affects it.", raw)
-			case g.Kind == state.KindTechnical:
-				c.add(state.InvalidFrontmatter, s, "A technical gap affects outcomes and constraints, not %s.", raw)
-			default:
-				c.add(state.InvalidFrontmatter, s, "A gap affects outcomes, rules and constraints, not %s.", raw)
+			if !ok || ref.Key != "" || ref.Type != state.TypeRule {
+				c.add(state.InvalidFrontmatter, s, "A gap affects outcomes and rules, not %s.", raw)
+				continue
+			}
+			c.links(s, "affects", []string{raw}, state.TypeRule)
+			switch kind := c.kindOf(ref.ID); {
+			case g.Kind == state.KindTechnical && kind == state.KindProduct:
+				c.add(state.InvalidFrontmatter, s, "A technical gap affects technical rules, not %s: a capability that doesn't hold a product rule yet has a product gap that affects it.", raw)
+			case g.Kind == state.KindProduct && kind == state.KindTechnical:
+				c.add(state.InvalidFrontmatter, s, "A product gap affects product rules, not %s: a mechanism or component that doesn't hold a technical rule yet has a technical gap that affects it.", raw)
 			}
 		}
 	}
@@ -512,7 +504,7 @@ var mayBeOn = map[string]map[string][]string{
 		state.KindTechnical: {state.TypeMechanism, state.TypeComponent},
 	},
 	state.TypeDecision: {
-		state.KindProduct:   {state.TypeCapability, state.TypeFeature, state.TypeArea, state.TypePersona, state.TypeProblem, state.TypeConstraint},
+		state.KindProduct:   {state.TypeCapability, state.TypeFeature, state.TypeArea, state.TypePersona, state.TypeProblem},
 		state.KindTechnical: {state.TypeMechanism, state.TypeComponent},
 	},
 }
@@ -565,19 +557,17 @@ func notOn(typ, kind, docType string) string {
 		"gap.initiative":      "an initiative is deleted when its work is done, and its gaps are worked out from its capabilities. Put the gap on those capabilities.",
 		"gap.persona":         "the problem space never names the software, and a gap is in the software. Put it on the capabilities serving them, and it shows on their page.",
 		"gap.problem":         "the problem space never names the software, and a gap is in the software. Put it on the capabilities solving it, and it shows on its page.",
-		"gap.constraint":      "a constraint isn't built, so nothing falls short in it. A gap on what doesn't keep to it yet affects it.",
-		"gap.rule":            "a rule is decided once its doc exists. A capability that doesn't hold to it yet has a product gap that affects the rule.",
+		"gap.rule":            "a rule is decided once its doc exists. A gap on what follows it and doesn't hold to it yet affects the rule: product on a capability, technical on a mechanism or component.",
 		"gap.concept":         "a concept is a definition, not something built. A meaning that isn't settled is an open decision on what uses the word.",
 		"gap.archetype":       "an archetype is a kind of component, not code. A shortfall in every component of a kind is a mechanism's gap, or one gap on each of those components.",
 		"tradeoff.initiative": "an initiative is temporary. A choice made for a stretch of work is about the product, so it goes on its features or capabilities.",
 		"tradeoff.persona":    "the problem space isn't chosen: it's the world the software answers to.",
 		"tradeoff.problem":    "the problem space isn't chosen: it's the world the software answers to.",
-		"tradeoff.constraint": "the problem space isn't chosen: it's the world the software answers to.",
-		"tradeoff.rule":       "a rule is a constraint of the business, so not holding it can't be a choice. Either the rule changes, or it's a gap.",
+		"tradeoff.rule":       "a rule must always hold, so not holding it can't be a choice. Either the rule changes, or it's a gap.",
 		"tradeoff.concept":    "nothing is built in a concept to choose about.",
 		"tradeoff.archetype":  "nothing is built in an archetype to choose about. Put it on a mechanism, or on the components.",
 		"decision.initiative": "an initiative is temporary, so a decision on it would vanish with it. A question about its scope is about the product, so it goes on the feature or area.",
-		"decision.rule":       "a rule is decided once its doc exists. Something the business hasn't committed to yet is a question on what it would apply to, not a rule.",
+		"decision.rule":       "a rule is decided once its doc exists. Something nobody has committed to yet is a question on what it would apply to, not a rule.",
 		"decision.concept":    "a meaning that isn't settled is a question on what uses the word.",
 		"decision.archetype":  "a question about a kind of component goes on a mechanism, or on the components.",
 	}
@@ -599,7 +589,7 @@ func withArticle(typ string) string {
 func (c *checker) knownType(typ string) bool {
 	switch typ {
 	case state.TypeArea, state.TypeFeature, state.TypeCapability, state.TypeRule, state.TypeConcept, state.TypePersona,
-		state.TypeProblem, state.TypeConstraint, state.TypeInitiative, state.TypeMechanism, state.TypeComponent,
+		state.TypeProblem, state.TypeInitiative, state.TypeMechanism, state.TypeComponent,
 		state.TypeArchetype, state.TypeGap, state.TypeTradeoff, state.TypeDecision:
 		return true
 	}
@@ -709,7 +699,7 @@ func (c *checker) outcomes(s subject, field string, refs []string) {
 		case !c.outcome[raw]:
 			c.add(state.UnknownOutcome, s, "%s lists %s, which isn't an outcome in the rubric.", field, raw)
 		case c.worked[raw]:
-			c.add(state.InvalidFrontmatter, s, "%s lists %s, which is worked out from the rules and constraints a capability follows, so nothing names it: name the rule or constraint instead.", field, raw)
+			c.add(state.InvalidFrontmatter, s, "%s lists %s, which is worked out from the rules a capability follows, so nothing names it: name the rule instead.", field, raw)
 		}
 	}
 }
@@ -755,8 +745,6 @@ func (c *checker) fileOf(typ, id string) string {
 		return find(len(st.Personas), func(i int) (string, string) { return st.Personas[i].ID, st.Personas[i].File })
 	case state.TypeProblem:
 		return find(len(st.Problems), func(i int) (string, string) { return st.Problems[i].ID, st.Problems[i].File })
-	case state.TypeConstraint:
-		return find(len(st.Constraints), func(i int) (string, string) { return st.Constraints[i].ID, st.Constraints[i].File })
 	case state.TypeInitiative:
 		return find(len(st.Initiatives), func(i int) (string, string) { return st.Initiatives[i].ID, st.Initiatives[i].File })
 	case state.TypeMechanism:
@@ -863,9 +851,6 @@ func (c *checker) duplicates() {
 	}
 	for _, pr := range c.st.Problems {
 		check(state.TypeProblem, pr.ID, pr.File)
-	}
-	for _, cn := range c.st.Constraints {
-		check(state.TypeConstraint, cn.ID, cn.File)
 	}
 	for _, in := range c.st.Initiatives {
 		check(state.TypeInitiative, in.ID, in.File)

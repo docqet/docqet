@@ -2,7 +2,7 @@
 docqet: rule
 id: maturity-averages-capabilities
 name: A roll-up's maturity is the average of its capabilities'
-kind: formula
+kind: product
 description: >-
   Several capabilities' maturity is the plain average of what each earns,
   each counted once, so it says how far along the work is.

@@ -72,7 +72,7 @@ them. Take one at a time.
   annotations that mark it in the code, and what names it. Read its body
   too.
 - **What it's on and what it affects**: `docqet show` each. For a capability,
-  its level, rules, constraints, and its other gaps, tradeoffs and decisions.
+  its level, rules, and its other gaps, tradeoffs and decisions.
   For an outcome or a rule, the capabilities it's expected of.
 - **What's next to it**: `docqet list gaps --on <reference>`, and the same
   for `tradeoffs` and `decisions`, for each doc it's on. Another may be the
@@ -136,14 +136,14 @@ that is.
 For each direction, under the same headings so they can be compared:
 
 - **What it becomes**: each doc it would write, change or delete, by type
-  and proposed ID, on the item's side. A product one becomes rules,
-  constraints, capabilities, concepts, or product gaps or tradeoffs. A
-  technical one becomes mechanisms, components, or technical gaps or
+  and proposed ID, on the item's side. A product one becomes product rules,
+  capabilities, concepts, or product gaps or tradeoffs. A
+  technical one becomes technical rules, mechanisms, components, or technical gaps or
   tradeoffs. Closing a gap by building it writes only what the approach
   settles that the code can't say, such as a mechanism, or a rule when what
   it means for people got sharper. The gap itself goes once the code is
   built. Some choices, such as "no", become nothing.
-- **What happens to what it touches**: each outcome, rule or constraint it
+- **What happens to what it touches**: each outcome or rule it
   affects: met again, left open, or now short.
 - **What it means for the code**: nothing, a small change, or work to build,
   and whether the levels of the capabilities it's on allow that change, as
@@ -210,7 +210,7 @@ In one change:
    - **A choice not written down**: write the tradeoff or rule it became,
      with `docqet:tradeoff` on the code where it shows, once there's code.
 3. **Annotate code that already holds to it**, such as
-   `docqet:implements constraint:<id>`, where it's true, as
+   `docqet:implements rule:<id>`, where it's true, as
    [annotations.md](../docqet/annotations.md) says. Code the choice needs
    that nobody has built yet is a gap, or the gap that's already there.
 4. **Record the questions it opened**, with their agreement, each a decision

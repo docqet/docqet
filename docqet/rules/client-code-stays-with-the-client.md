@@ -1,7 +1,8 @@
 ---
-docqet: constraint
+docqet: rule
 id: client-code-stays-with-the-client
 name: A client's code stays in its own repository
+kind: product
 description: >-
   Nothing serving a team from outside its repository fetches, stores or passes
   on the code in it, since holding a client's code takes on its security and

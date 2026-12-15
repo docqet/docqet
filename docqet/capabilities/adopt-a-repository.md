@@ -27,7 +27,7 @@ asks for it.
   each part the person picks.
 - Placing every proposal in its space and type, so problems never name the
   software and product docs never name the code.
-- Proposing in batches, from personas, problems and constraints to features
+- Proposing in batches, from personas and problems to features
   and capabilities, rules, concepts, and gaps and tradeoffs, each with its
   sources, and asking about anything that looks like a bug.
 - Writing only what the person confirms, with annotations on the code and

@@ -66,9 +66,9 @@ kit/
     │   ├── SKILL.md             # the commands, before a change, deciding with the guide, keeping it current, what to ask, finishing, committing
     │   ├── docs.md              # what every doc keeps to, links, several projects, and which file has each type
     │   ├── placing.md           # the spaces and types, said once, and the words that keep out of each, pointing to the guide
-    │   ├── problem-docs.md      # personas, problems and constraints: their fields
+    │   ├── problem-docs.md      # personas and problems: their fields
     │   ├── product-docs.md      # areas, features, capabilities, rules, concepts and initiatives
-    │   ├── technical-docs.md    # mechanisms, components and archetypes
+    │   ├── technical-docs.md    # mechanisms, components, archetypes and technical rules
     │   ├── gaps-and-decisions.md  # gaps, tradeoffs, decisions: where they can be, what affects says, risk, worked ratings
     │   ├── annotations.md       # docqet:implements, verifies, gap and tradeoff
     │   └── stability.md         # levels, what a change may break, the rubric, promoting

@@ -29,7 +29,6 @@ type Product struct {
 	Concepts     []*Concept
 	Personas     []*Persona
 	Problems     []*Problem
-	Constraints  []*Constraint
 	Initiatives  []*Initiative
 	Mechanisms   []*Technical
 	Components   []*Technical
@@ -140,14 +139,13 @@ type Capability struct {
 	UsedBy      []string
 	Initiatives []string
 	// Stability is its level, as declared, or Draft.
-	Stability   string
-	Feature     *string  // the feature it names, or nil
-	Rules       []string // the rules it follows
-	Constraints []string // the constraints it follows
-	Concepts    []string
-	Gaps        []string
-	Tradeoffs   []string
-	Decisions   []string
+	Stability string
+	Feature   *string  // the feature it names, or nil
+	Rules     []string // the product rules it follows
+	Concepts  []string
+	Gaps      []string
+	Tradeoffs []string
+	Decisions []string
 	// BuiltBy is the mechanisms that apply to it and the components that list
 	// it, as mechanism:<id> or component:<id>.
 	BuiltBy []string
@@ -160,10 +158,15 @@ type Capability struct {
 // Rule is something the software promises always or never holds.
 type Rule struct {
 	Doc
-	Kind         string   // one of state.RuleKinds' IDs, as written
-	Capabilities []string // every capability that follows it
+	Kind       string // state.KindProduct or state.KindTechnical, as written
+	Source     *string
+	References []state.Reference
+	// What follows it: capabilities, for a product rule, or mechanisms and
+	// components, for a technical one.
+	Capabilities []string
+	Mechanisms   []string
+	Components   []string
 	Concepts     []string
-	Respects     []string // the constraints it respects
 	Gaps         []string // the gaps that affect it
 	Evidence     Evidence
 }
@@ -192,27 +195,16 @@ type Persona struct {
 type Problem struct {
 	Doc
 	Personas     []string
-	SubjectTo    []string   // the constraints it names as bounding it
 	Features     []Solution // every feature that solves it
 	Capabilities []string   // every capability that solves it
 	Decisions    []string
 }
 
-// Constraint is a rule that comes from outside: one whoever decides the
-// product's rules couldn't change just by deciding to.
-type Constraint struct {
-	Doc
-	Source       *string
-	References   []state.Reference // the first contribution's, or none
-	Problems     []string          // every problem subject to it
-	Capabilities []string          // every capability that follows it, drafts aside
-	// What respects it: rules, mechanisms and components.
-	Rules      []string
-	Mechanisms []string
-	Components []string
-	Gaps       []string // the gaps that affect it
-	Decisions  []string // the decisions on it
-	Evidence   Evidence // places that verify it
+// IsTechnical reports whether a rule is on how the software is built. Any
+// other is a product rule, one whose kind isn't valid among them, so it's
+// still shown somewhere beside its finding.
+func (r *Rule) IsTechnical() bool {
+	return r.Kind == state.KindTechnical
 }
 
 // Initiative is a body of work.
@@ -235,8 +227,8 @@ type Technical struct {
 	Kind string
 	// Applies is "project" or "product": what a mechanism applies to. A
 	// component's is always "project".
-	Applies  string
-	Respects []string // the constraints it respects
+	Applies string
+	Rules   []string // the technical rules it follows
 	// Within, Is and Archetype are a component's: the bigger component it's
 	// within, the archetype it says it is, and the archetype it is, its own
 	// or else the nearest bigger component's. Each is an ID, or "". Parts is
@@ -261,8 +253,8 @@ type Archetype struct {
 }
 
 // Gap is a known gap, written in one or more projects. Kind is product or
-// technical, and On the docs it's on, by reference. A rule or constraint it
-// affects that isn't there is left out.
+// technical, and On the docs it's on, by reference. A rule it affects that
+// isn't there is left out.
 type Gap struct {
 	Doc
 	Kind       string
@@ -330,11 +322,6 @@ func (p *Product) Capability(id string) *Capability {
 // Problem returns the problem with id, or nil.
 func (p *Product) Problem(id string) *Problem {
 	return find(p.Problems, id, func(pr *Problem) string { return pr.ID })
-}
-
-// Constraint returns the constraint with id, or nil.
-func (p *Product) Constraint(id string) *Constraint {
-	return find(p.Constraints, id, func(cn *Constraint) string { return cn.ID })
 }
 
 // Rule returns the rule with id, or nil.

@@ -41,7 +41,6 @@ func Index(fsys fs.FS) (*state.State, error) {
 		Features:      []state.Feature{},
 		Personas:      []state.Persona{},
 		Problems:      []state.Problem{},
-		Constraints:   []state.Constraint{},
 		Initiatives:   []state.Initiative{},
 		Capabilities:  []state.Capability{},
 		Rules:         []state.Rule{},
@@ -154,18 +153,22 @@ func addEntry(st *state.State, d *doc) {
 		})
 	// docqet:implements capability:record-a-capability
 	case state.TypeCapability:
-		rules, constraints := splitFollows(fm.Follows)
 		st.Capabilities = append(st.Capabilities, state.Capability{
 			ID: fm.ID, File: d.file, Name: name, Description: description,
 			Stability: fm.Stability, Feature: textPtr(fm.Within), Solves: []string{}, Personas: []string{}, UsedBy: list(fm.UsedBy), Initiatives: list(fm.IncludedIn),
-			Rules: rules, Constraints: constraints, Concepts: list(fm.Uses),
+			Rules: list(fm.Follows), Concepts: list(fm.Uses),
 			Gaps: []string{}, Tradeoffs: []string{}, Decisions: []string{}, Evidence: evidence(), Body: d.body,
 		})
 	// docqet:implements capability:record-a-rule
 	case state.TypeRule:
+		references := make([]state.Reference, 0, len(fm.References))
+		for _, r := range fm.References {
+			references = append(references, state.Reference{Name: text(r.Name), URL: textPtr(r.URL)})
+		}
 		st.Rules = append(st.Rules, state.Rule{
 			ID: fm.ID, File: d.file, Name: name, Kind: text(fm.Kind), Description: orOldWhy(description, fm.Why),
-			Capabilities: []string{}, Concepts: list(fm.Uses), Respects: list(fm.Respects),
+			Source: textPtr(fm.Source), References: references,
+			Capabilities: []string{}, Mechanisms: []string{}, Components: []string{}, Concepts: list(fm.Uses),
 			Evidence: evidence(), Body: d.body,
 		})
 	// docqet:implements capability:record-a-concept
@@ -189,18 +192,7 @@ func addEntry(st *state.State, d *doc) {
 	case state.TypeProblem:
 		st.Problems = append(st.Problems, state.Problem{
 			ID: fm.ID, File: d.file, Name: name, Description: description,
-			Personas: list(fm.FeltBy), SubjectTo: list(fm.SubjectTo), Capabilities: []string{}, Decisions: []string{}, Body: d.body,
-		})
-	// docqet:implements capability:record-a-constraint
-	case state.TypeConstraint:
-		references := make([]state.Reference, 0, len(fm.References))
-		for _, r := range fm.References {
-			references = append(references, state.Reference{Name: text(r.Name), URL: textPtr(r.URL)})
-		}
-		st.Constraints = append(st.Constraints, state.Constraint{
-			ID: fm.ID, File: d.file, Name: name, Description: orOldWhy(description, fm.Why), Source: textPtr(fm.Source), References: references,
-			Problems: []string{}, Capabilities: []string{}, Rules: []string{}, Mechanisms: []string{}, Components: []string{},
-			Decisions: []string{}, Evidence: evidence(), Body: d.body,
+			Personas: list(fm.FeltBy), Capabilities: []string{}, Decisions: []string{}, Body: d.body,
 		})
 	// docqet:implements capability:record-an-initiative
 	case state.TypeInitiative:
@@ -215,7 +207,7 @@ func addEntry(st *state.State, d *doc) {
 			applies = "project"
 		}
 		st.Mechanisms = append(st.Mechanisms, state.Mechanism{
-			ID: fm.ID, File: d.file, Name: name, Description: description, Applies: applies, Respects: list(fm.Respects),
+			ID: fm.ID, File: d.file, Name: name, Description: description, Applies: applies, Rules: list(fm.Follows),
 			Capabilities: []string{}, Meets: list(fm.Meets),
 			Gaps: []string{}, Tradeoffs: []string{}, Decisions: []string{}, Evidence: evidence(), Body: d.body,
 		})
@@ -224,7 +216,7 @@ func addEntry(st *state.State, d *doc) {
 		st.Components = append(st.Components, state.Component{
 			ID: fm.ID, File: d.file, Name: name, Description: description,
 			Within: textPtr(fm.Within), Is: textPtr(fm.Is), Parts: []string{},
-			Capabilities: list(fm.Serves), Respects: list(fm.Respects), Meets: list(fm.Meets),
+			Capabilities: list(fm.Serves), Rules: list(fm.Follows), Meets: list(fm.Meets),
 			Gaps: []string{}, Tradeoffs: []string{}, Decisions: []string{}, Evidence: evidence(), Body: d.body,
 		})
 	// docqet:implements capability:record-an-archetype
@@ -348,7 +340,7 @@ func attachAnnotations(st *state.State, annotations []annotation) []state.Findin
 					continue
 				}
 				if ref.Key != "" || ref.Type == state.TypeGap || ref.Type == state.TypeTradeoff {
-					bad(state.InvalidAnnotation, fmt.Sprintf("docqet:%s names %s, a gap or tradeoff: it names a rule, capability, mechanism, component or constraint. Mark where a gap or tradeoff shows with docqet:gap or docqet:tradeoff.", a.verb, raw))
+					bad(state.InvalidAnnotation, fmt.Sprintf("docqet:%s names %s, a gap or tradeoff: it names a rule, capability, mechanism or component. Mark where a gap or tradeoff shows with docqet:gap or docqet:tradeoff.", a.verb, raw))
 					continue
 				}
 				found, err := addEvidence(st, ref, a.verb, a.place)
@@ -420,26 +412,18 @@ func addEvidence(st *state.State, ref state.Ref, verb string, place state.Place)
 				add(&st.Components[i].Evidence)
 			}
 		}
-	case state.TypeConstraint:
-		// A constraint is a rule from outside, so code enforcing it
-		// implements it as it would a rule.
-		for i := range st.Constraints {
-			if st.Constraints[i].ID == ref.ID {
-				add(&st.Constraints[i].Evidence)
-			}
-		}
 	default:
-		return false, fmt.Errorf("it names a rule, capability, mechanism, component or constraint, not a %s", ref.Type)
+		return false, fmt.Errorf("it names a rule, capability, mechanism or component, not a %s", ref.Type)
 	}
 	return found, nil
 }
 
 // declaredAnywhere reports whether an annotation can name a doc of type typ
-// that another project of the product declares: a capability, rule or
-// constraint, whose IDs are one across the product. A component's or
+// that another project of the product declares: a capability or rule, whose
+// IDs are one across the product. A component's or
 // mechanism's is its own project's.
 func declaredAnywhere(typ string) bool {
-	return typ == state.TypeCapability || typ == state.TypeRule || typ == state.TypeConstraint
+	return typ == state.TypeCapability || typ == state.TypeRule
 }
 
 // addElsewhere adds place to the evidence this project gives for ref, a doc
@@ -558,34 +542,18 @@ func linkBack(st *state.State) {
 		}
 	}
 
-	// A constraint's problems are those subject to it, its capabilities those
-	// that follow it, drafts aside as for a rule, and its rules, mechanisms
-	// and components those that respect it.
-	for i := range st.Constraints {
-		cn := &st.Constraints[i]
-		for _, pr := range st.Problems {
-			if names(pr.SubjectTo, state.TypeConstraint, cn.ID) {
-				cn.Problems = appendNew(cn.Problems, state.DocRef(state.TypeProblem, pr.ID))
-			}
-		}
-		for _, c := range st.Capabilities {
-			if c.Stability != "draft" && names(c.Constraints, state.TypeConstraint, cn.ID) {
-				cn.Capabilities = appendNew(cn.Capabilities, state.DocRef(state.TypeCapability, c.ID))
+	// A technical rule's mechanisms and components are those that follow it, as
+	// a product rule's capabilities are.
+	for i := range st.Rules {
+		r := &st.Rules[i]
+		for _, m := range st.Mechanisms {
+			if names(m.Rules, state.TypeRule, r.ID) {
+				r.Mechanisms = appendNew(r.Mechanisms, state.DocRef(state.TypeMechanism, m.ID))
 			}
 		}
 		for _, c := range st.Components {
-			if names(c.Respects, state.TypeConstraint, cn.ID) {
-				cn.Components = appendNew(cn.Components, state.DocRef(state.TypeComponent, c.ID))
-			}
-		}
-		for _, r := range st.Rules {
-			if names(r.Respects, state.TypeConstraint, cn.ID) {
-				cn.Rules = appendNew(cn.Rules, state.DocRef(state.TypeRule, r.ID))
-			}
-		}
-		for _, m := range st.Mechanisms {
-			if names(m.Respects, state.TypeConstraint, cn.ID) {
-				cn.Mechanisms = appendNew(cn.Mechanisms, state.DocRef(state.TypeMechanism, m.ID))
+			if names(c.Rules, state.TypeRule, r.ID) {
+				r.Components = appendNew(r.Components, state.DocRef(state.TypeComponent, c.ID))
 			}
 		}
 	}
@@ -680,10 +648,6 @@ func openOn(st *state.State) {
 	for i := range st.Problems {
 		p := &st.Problems[i]
 		docs[state.DocRef(state.TypeProblem, p.ID)] = lists{decisions: &p.Decisions}
-	}
-	for i := range st.Constraints {
-		c := &st.Constraints[i]
-		docs[state.DocRef(state.TypeConstraint, c.ID)] = lists{decisions: &c.Decisions}
 	}
 	add := func(refs []string, id string, field func(lists) *[]string) {
 		for _, raw := range refs {
@@ -863,7 +827,6 @@ func summarize(st *state.State) state.Summary {
 		Features:    distinct(len(st.Features), func(i int) string { return st.Features[i].ID }),
 		Personas:    len(st.Personas),
 		Problems:    len(st.Problems),
-		Constraints: len(st.Constraints),
 		Initiatives: len(st.Initiatives),
 		Rules:       len(st.Rules),
 		Gaps:        len(st.Gaps),
@@ -907,22 +870,7 @@ func text(s string) string {
 	return strings.TrimSpace(s)
 }
 
-// splitFollows splits what a capability follows into its rules and its
-// constraints, by each reference's type. Anything else stays with the rules,
-// for check to report.
-func splitFollows(follows []string) (rules, constraints []string) {
-	rules, constraints = []string{}, []string{}
-	for _, raw := range follows {
-		if ref, ok := state.ParseRef(raw); ok && ref.Type == state.TypeConstraint {
-			constraints = append(constraints, raw)
-			continue
-		}
-		rules = append(rules, raw)
-	}
-	return rules, constraints
-}
-
-// orOldWhy is a rule's or constraint's description, or, on an old commit
+// orOldWhy is a rule's description, or, on an old commit
 // that has none, the why it had instead, so its doc still says something
 // under its name beside the finding about why.
 func orOldWhy(description string, why *string) string {

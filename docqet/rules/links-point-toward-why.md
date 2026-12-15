@@ -2,7 +2,7 @@
 docqet: rule
 id: links-point-toward-why
 name: Every link points toward why
-kind: invariant
+kind: product
 description: >-
   A link is written in the more concrete doc and names the more general one,
   so each link has one place to be written: the doc that changes when it does.

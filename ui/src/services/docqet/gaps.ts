@@ -16,8 +16,8 @@ export type GapResource = DocResource & {
   affected: AffectedResource[];
   /*
    * Every expected outcome it leaves unmet, on each capability it counts on
-   * whose level expects it, by ID. `through` names the rules and constraints
-   * it says don't hold there, for the outcome worked out from them, and is
+   * whose level expects it, by ID. `through` names the rules it
+   * says don't hold there, for the outcome worked out from them, and is
    * empty for an outcome it names itself.
    */
   unmet: { capability: string; outcome: string; through: string[] }[];

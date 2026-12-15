@@ -341,7 +341,6 @@ func newStatusResource(v *services.View, within, in []*combine.Capability, by de
 		Concepts:     len(p.Concepts),
 		Personas:     len(p.Personas),
 		Problems:     len(p.Problems),
-		Constraints:  len(p.Constraints),
 		Initiatives:  len(p.Initiatives),
 		Mechanisms:   len(p.Mechanisms),
 		Components:   len(p.Components),
@@ -410,7 +409,6 @@ func newCapabilityResource(p *combine.Product, c *combine.Capability) Capability
 		Stability:   c.Stability,
 		Feature:     c.Feature,
 		Rules:       list(c.Rules),
-		Constraints: list(c.Constraints),
 		Concepts:    list(c.Concepts),
 		Gaps:        list(c.Gaps),
 		Tradeoffs:   list(c.Tradeoffs),
@@ -426,22 +424,11 @@ func newCapabilityResource(p *combine.Product, c *combine.Capability) Capability
 			Gaps:      gapIDs(open.Gaps),
 			Technical: make([]TechnicalGapResource, len(open.Technical)),
 		},
-		RuleStandings:       map[string]string{},
-		ConstraintStandings: map[string]string{},
-		Outcomes:            []OutcomeStandingResource{},
+		RuleStandings: ruleStandings(p, c.Rules, c.Gaps),
+		Outcomes:      []OutcomeStandingResource{},
 	}
 	for i, t := range open.Technical {
 		r.Open.Technical[i] = TechnicalGapResource{Gap: t.Gap.ID, On: state.DocRef(t.On.Kind, t.On.ID)}
-	}
-	for _, id := range c.Rules {
-		if rule := p.Rule(id); rule != nil {
-			r.RuleStandings[id] = string(derive.RuleStandingOf(c, rule))
-		}
-	}
-	for _, id := range c.Constraints {
-		if cn := p.Constraint(id); cn != nil {
-			r.ConstraintStandings[id] = string(derive.ConstraintStandingOf(c, cn))
-		}
 	}
 	if p.Rubric != nil {
 		for qi := range p.Rubric.Qualities {
@@ -462,31 +449,56 @@ func newCapabilityResource(p *combine.Product, c *combine.Capability) Capability
 	return r
 }
 
-func newRuleResource(p *combine.Product, rule *combine.Rule) RuleResource {
-	r := RuleResource{
-		DocResource:  newDocResource(rule.Doc),
-		Kind:         newRuleKindResource(rule.Kind),
-		Capabilities: list(rule.Capabilities),
-		Concepts:     list(rule.Concepts),
-		Respects:     list(rule.Respects),
-		Gaps:         list(rule.Gaps),
-		Evidence:     newEvidenceResource(rule.Evidence),
-		Standings:    map[string]string{},
+// ruleStandings is how a doc stands on each of the rules it follows, by the
+// rule's ID, given the gaps, by ID, on the doc.
+func ruleStandings(p *combine.Product, rules, gaps []string) map[string]string {
+	out := map[string]string{}
+	for _, id := range rules {
+		if rule := p.Rule(id); rule != nil {
+			out[id] = string(derive.RuleStandingOf(gaps, rule))
+		}
 	}
-	for _, c := range derive.CapabilitiesByID(p, rule.Capabilities) {
-		r.Standings[c.ID] = string(derive.RuleStandingOf(c, rule))
-	}
-	return r
+	return out
 }
 
-// newRuleKindResource is the kind of rule with id, or nil for a kind there
-// isn't, which its finding reports.
-func newRuleKindResource(id string) *RuleKindResource {
-	k, ok := state.RuleKindOf(id)
-	if !ok {
-		return nil
+func newRuleResource(p *combine.Product, rule *combine.Rule) RuleResource {
+	kind := state.KindProduct
+	if rule.IsTechnical() {
+		kind = state.KindTechnical
 	}
-	return &RuleKindResource{ID: k.ID, Name: k.Name, Description: k.Description}
+	references := make([]ReferenceResource, 0, len(rule.References))
+	for _, r := range rule.References {
+		// A state is sent by whoever can reach the server, not only by
+		// index, so a url that isn't a web link isn't passed on to be shown
+		// as one, whether or not check found it.
+		url := r.URL
+		if url != nil && !state.IsWebURL(*url) {
+			url = nil
+		}
+		references = append(references, ReferenceResource{Name: r.Name, URL: url})
+	}
+	standings := map[string]string{}
+	for _, c := range derive.CapabilitiesByID(p, rule.Capabilities) {
+		standings[state.DocRef(state.TypeCapability, c.ID)] = string(derive.RuleStandingOf(c.Gaps, rule))
+	}
+	for _, ref := range slices.Concat(prefixed(state.TypeMechanism, rule.Mechanisms), prefixed(state.TypeComponent, rule.Components)) {
+		if t := p.Technical(ref); t != nil {
+			standings[ref] = string(derive.RuleStandingOf(t.Gaps, rule))
+		}
+	}
+	return RuleResource{
+		DocResource:  newDocResource(rule.Doc),
+		Kind:         kind,
+		Source:       rule.Source,
+		References:   references,
+		Capabilities: list(rule.Capabilities),
+		Mechanisms:   list(rule.Mechanisms),
+		Components:   list(rule.Components),
+		Concepts:     list(rule.Concepts),
+		Gaps:         list(rule.Gaps),
+		Evidence:     newEvidenceResource(rule.Evidence),
+		Standings:    standings,
+	}
 }
 
 func newConceptResource(c *combine.Concept) ConceptResource {
@@ -525,7 +537,6 @@ func newProblemResource(p *combine.Product, problem *combine.Problem) ProblemRes
 		Features:     solutions(problem.Features),
 		Capabilities: list(problem.Capabilities),
 		Decisions:    list(problem.Decisions),
-		Constraints:  constraintsOn(p, problem),
 		Maturity:     newMaturityResource(derive.CapabilitiesMaturity(p, caps)),
 		Readiness:    newReadinessResource(p, readiness),
 		Exposure:     newExposureResource(p, readiness.Exposure),
@@ -546,57 +557,6 @@ func claimsOf(in []combine.Claim) []ClaimResource {
 		out[i] = ClaimResource{Problem: c.Problem, How: c.How, Through: list(c.Through)}
 	}
 	return out
-}
-
-func constraintsOn(p *combine.Product, problem *combine.Problem) []ConstraintOnResource {
-	out := []ConstraintOnResource{}
-	for _, on := range derive.ProblemConstraints(p, problem) {
-		out = append(out, ConstraintOnResource{Constraint: on.Constraint.ID, KeptBy: on.KeptBy, Unaddressed: on.Unaddressed()})
-	}
-	return out
-}
-
-func newConstraintResource(p *combine.Product, cn *combine.Constraint) ConstraintResource {
-	caps := derive.ConstraintCapabilities(p, cn)
-	readiness := derive.ReadinessOf(p, caps, derive.ByFeature)
-	ids := make([]string, 0, len(caps))
-	for _, c := range caps {
-		ids = append(ids, c.ID)
-	}
-	standings := map[string]string{}
-	for _, c := range derive.CapabilitiesByID(p, cn.Capabilities) {
-		standings[c.ID] = string(derive.ConstraintStandingOf(c, cn))
-	}
-	references := make([]ReferenceResource, 0, len(cn.References))
-	for _, r := range cn.References {
-		// A state is sent by whoever can reach the server, not only by
-		// index, so a url that isn't a web link isn't passed on to be shown
-		// as one, whether or not check found it.
-		url := r.URL
-		if url != nil && !state.IsWebURL(*url) {
-			url = nil
-		}
-		references = append(references, ReferenceResource{Name: r.Name, URL: url})
-	}
-	return ConstraintResource{
-		DocResource: newDocResource(cn.Doc),
-		Source:      cn.Source,
-		References:  references,
-		Problems:    list(cn.Problems),
-		Followers:   list(cn.Capabilities),
-		Standings:   standings,
-		RespectedBy: list(slices.Concat(prefixed(state.TypeRule, cn.Rules),
-			prefixed(state.TypeMechanism, cn.Mechanisms), prefixed(state.TypeComponent, cn.Components))),
-		Gaps:         list(cn.Gaps),
-		Decisions:    list(cn.Decisions),
-		Evidence:     newEvidenceResource(cn.Evidence),
-		Rules:        list(cn.Rules),
-		Mechanisms:   list(cn.Mechanisms),
-		Capabilities: ids,
-		Maturity:     newMaturityResource(derive.CapabilitiesMaturity(p, caps)),
-		Readiness:    newReadinessResource(p, readiness),
-		Exposure:     newExposureResource(p, readiness.Exposure),
-	}
 }
 
 func newInitiativeResource(p *combine.Product, i *combine.Initiative) InitiativeResource {
@@ -621,21 +581,22 @@ func newTechnicalResource(p *combine.Product, t *combine.Technical) TechnicalRes
 		}
 	}
 	return TechnicalResource{
-		DocResource:  newDocResource(t.Doc),
-		Kind:         t.Kind,
-		Applies:      t.Applies,
-		Respects:     list(t.Respects),
-		Within:       idPtr(t.Within),
-		Is:           idPtr(t.Is),
-		Archetype:    idPtr(t.Archetype),
-		Parts:        list(t.Parts),
-		Capabilities: list(t.Capabilities),
-		Meets:        list(t.Meets),
-		Gaps:         list(t.Gaps),
-		Tradeoffs:    list(t.Tradeoffs),
-		Decisions:    list(t.Decisions),
-		Evidence:     newEvidenceResource(t.Evidence),
-		Risk:         newRiskSummaryResource(derive.RiskAcross(p, gaps, nil)),
+		DocResource:   newDocResource(t.Doc),
+		Kind:          t.Kind,
+		Applies:       t.Applies,
+		Rules:         list(t.Rules),
+		RuleStandings: ruleStandings(p, t.Rules, t.Gaps),
+		Within:        idPtr(t.Within),
+		Is:            idPtr(t.Is),
+		Archetype:     idPtr(t.Archetype),
+		Parts:         list(t.Parts),
+		Capabilities:  list(t.Capabilities),
+		Meets:         list(t.Meets),
+		Gaps:          list(t.Gaps),
+		Tradeoffs:     list(t.Tradeoffs),
+		Decisions:     list(t.Decisions),
+		Evidence:      newEvidenceResource(t.Evidence),
+		Risk:          newRiskSummaryResource(derive.RiskAcross(p, gaps, nil)),
 	}
 }
 
@@ -661,8 +622,6 @@ func newAffectedResources(p *combine.Product, affects []string) []AffectedResour
 			r.Ref, r.Quality = a.Outcome.ID, &a.Quality.ID
 		case derive.AffectsRule:
 			r.Ref = state.DocRef(state.TypeRule, a.Rule.ID)
-		case derive.AffectsConstraint:
-			r.Ref = state.DocRef(state.TypeConstraint, a.Constraint.ID)
 		}
 		out[i] = r
 	}

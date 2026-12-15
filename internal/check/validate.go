@@ -57,9 +57,6 @@ func Validate(st *state.State) error {
 	for _, pr := range st.Problems {
 		entry("problem", pr.ID, pr.File)
 	}
-	for _, cn := range st.Constraints {
-		entry("constraint", cn.ID, cn.File)
-	}
 	for _, in := range st.Initiatives {
 		entry("initiative", in.ID, in.File)
 	}
@@ -89,8 +86,8 @@ func Validate(st *state.State) error {
 	for _, e := range st.Elsewhere {
 		ref, ok := state.ParseRef(e.Ref)
 		if !ok || ref.Key != "" || ref.Domain != "" ||
-			(ref.Type != state.TypeCapability && ref.Type != state.TypeRule && ref.Type != state.TypeConstraint) {
-			fail("evidence elsewhere is for a capability, rule or constraint, by reference")
+			(ref.Type != state.TypeCapability && ref.Type != state.TypeRule) {
+			fail("evidence elsewhere is for a capability or rule, by reference")
 		}
 	}
 	for _, p := range st.Findings {

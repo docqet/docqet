@@ -9,7 +9,7 @@ answering a decision deletes one file, and its links go with it. To help a
 person choose what becomes of one, follow the
 [`docqet-resolve` skill](../docqet-resolve/SKILL.md).
 
-Whether something is a gap, a tradeoff, a decision, a rule or constraint
+Whether something is a gap, a tradeoff, a decision, a rule
 instead, or nothing, is decided by the guide: `docqet guide gap --choosing`,
 `docqet guide tradeoff --choosing` and `docqet guide decision --choosing`, each
 leading to the others when it's one of them. How to write each field is
@@ -98,7 +98,7 @@ gap on all of them, not one gap each.
 | Capability                   | product   | product   | product   |
 | Feature                      | no        | product   | product   |
 | Area                         | no        | product   | product   |
-| Persona, problem, constraint | no        | no        | product   |
+| Persona, problem             | no        | no        | product   |
 | Mechanism, component         | technical | technical | technical |
 | Initiative                   | no        | no        | no        |
 | Rule                         | no        | no        | no        |
@@ -111,17 +111,17 @@ Where it can't be, and what to write instead:
   capabilities is one gap on those capabilities.
 - **No gap on an area.** A limit across an area is a rule, or a tradeoff. A
   shortfall in several capabilities is one gap on all of them.
-- **No gap or tradeoff on a persona, problem or constraint.** The problem
+- **No gap or tradeoff on a persona or problem.** The problem
   space never names the software, and isn't chosen: it's the world the
-  software answers to. A gap where something doesn't keep to a constraint yet
-  `affects` the constraint. A question about what they need can be a decision
+  software answers to. A question about what they need can be a decision
   on them.
 - **Nothing on an initiative.** It's deleted when its work is done, and
   anything on it would go with it. Put it on the capabilities, features or
   areas the work is about. Order and timing are planning, which Docqet
   doesn't do.
-- **Nothing on a rule.** A rule is decided once its doc exists. A capability
-  that doesn't hold to it yet has a gap that `affects` the rule. A rule not
+- **Nothing on a rule.** A rule is decided once its doc exists. What
+  doesn't hold to it yet has a gap that `affects` the rule: a capability a
+  product gap, and a mechanism or component a technical one. A rule not
   settled yet is a decision on what it would apply to. A tradeoff can't be about a rule:
   not holding it can't be a choice.
 - **Nothing on a concept or archetype.** Neither is built, so nothing falls
@@ -131,8 +131,8 @@ Where it can't be, and what to write instead:
 
 A gap's or rated decision's risk counts on every capability its `on` docs
 cover: a capability itself, a feature's or area's capabilities, those a
-mechanism applies to or a component serves, and, for a decision, a persona's,
-problem's or constraint's capabilities.
+mechanism applies to or a component serves, and, for a decision, a persona's
+or problem's capabilities.
 
 ## Gaps
 
@@ -331,28 +331,26 @@ one. The last rows aren't written at all.
 
 A level expects every outcome the rubric lists at it, and following a rule
 says the rule holds. A gap, a tradeoff and a decision are the three ways of
-saying "except here", and `affects` says which outcome, rule or constraint
+saying "except here", and `affects` says which outcome or rule
 each is about. Its meaning comes from what's
 doing the affecting:
 
-| `affects` → | An outcome | A rule | A constraint |
-| --- | --- | --- | --- |
-| **Gap** | Not met yet | Not held yet | Not kept to yet |
-| **Tradeoff** | Not met, by choice | | |
-| **Decision** | Open: unmet until it's answered | | |
+| `affects` → | An outcome | A rule |
+| --- | --- | --- |
+| **Gap** | Not met yet | Not held yet |
+| **Tradeoff** | Not met, by choice | |
+| **Decision** | Open: unmet until it's answered | |
 
 What each kind may name:
 
 | | Product | Technical |
 | --- | --- | --- |
-| Gap | outcomes, rules, constraints | outcomes, constraints |
+| Gap | outcomes, product rules | outcomes, technical rules |
 | Tradeoff | outcomes | outcomes |
 | Decision | outcomes | outcomes |
 
 - **Write references**: `outcome:<quality>/<level>/<id>` (`docqet rubric`
-  lists them), `rule:<id>` or `constraint:<id>`.
-- **A gap affecting a constraint** says where the software doesn't keep to it
-  yet. It shows on the constraint; its risk is its own, from what it's on.
+  lists them) or `rule:<id>`.
 - **Never anything else.** What an item is on is already what it's about, so
   it never affects a capability, feature or persona. Nothing affects a gap,
   a tradeoff or a decision: which to close first is for a task tracker, and
@@ -362,12 +360,12 @@ What each kind may name:
   each capability it's on, or built on what it's on, whose level expects it.
   The outcome's share comes off what that capability earns. An outcome
   a tradeoff affects counts as met: someone weighed it and chose.
-- **A rule or constraint a gap affects** shows as not held on each
+- **A product rule a gap affects** shows as not held on each
   capability it's on that follows it, and from Alpha leaves
   `outcome:functionality/alpha/holds-its-rules` unmet there, once however
   many it affects. Docqet works that outcome out: never name it in
-  `affects` or `meets`, which `docqet check` reports. Name the rule or
-  constraint.
+  `affects` or `meets`, which `docqet check` reports. Name the rule. A technical rule a gap affects shows as not held on
+  the mechanism or component it's on, and leaves no outcome unmet by itself.
 - **`affects` never changes risk.** A gap's or decision's risk comes from its
   own ratings, whatever it affects.
 - **Closing, reversing or answering** deletes the file with its `affects`, so

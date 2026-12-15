@@ -4,8 +4,8 @@ id: doc
 name: Doc
 description: >-
   One Markdown file describing one thing: an area, feature, capability, rule,
-  concept, persona, problem, constraint, initiative, mechanism, component,
-  archetype, gap, tradeoff or open decision.
+  concept, persona, problem, initiative, mechanism, component, archetype,
+  gap, tradeoff or open decision.
 confused-with:
   - concept: "concept:state"
     summary: >-
@@ -137,7 +137,6 @@ its `docqet/` folder, with a folder per type:
 | concept    | `docqet/concepts/`      | `booking`                     |
 | persona    | `docqet/personas/`      | `front-desk-clerk`            |
 | problem    | `docqet/problems/`      | `room-given-to-two-guests`    |
-| constraint | `docqet/constraints/`   | `invoice-numbers-in-sequence` |
 | initiative | `docqet/initiatives/`   | `busy-season`                 |
 | mechanism  | `docqet/mechanisms/`    | `deployment`                  |
 | component  | `docqet/components/`    | `bookings`                    |
@@ -222,13 +221,13 @@ and, but for a decision, a `description`, all required:
 - **`name`** is what it's called, such as `Book a room`. Areas and features
   are named with nouns, such as `Reservations`, and capabilities with verb
   phrases, as [feature](feature.md) and [capability](capability.md) say. A persona's is the
-  invented person's, such as `Maria`, and a rule's or constraint's is the
+  invented person's, such as `Maria`, and a rule's is the
   rule in a few words, said as something that must be true.
 - **`description`** says what it is, in a sentence or two of at most 200
   characters: for a concept, its definition in the business's words. Readers
   show the name and description wherever the doc appears, so it has to fit
   under the name; anything more is said in the body. A longer one is
-  `invalid-frontmatter`. A rule's or constraint's states it exactly, with
+  `invalid-frontmatter`. A rule's states it exactly, with
   the reason where it isn't obvious. An [open decision](open-decision.md) has
   none: its `question` says what it is.
 
@@ -242,14 +241,13 @@ What has no name, such as what a concept is confused with, is said in its
 | area | `docqet`, `id`, `name`, `description` | Anything more about the part of the business | [guest-stays](../../examples/hotel-bookings/docqet/areas/guest-stays.md) |
 | feature | `docqet`, `id`, `name`, `description`, `within`, `solves` | Anything more about what it offers | [reservations](../../examples/hotel-bookings/docqet/features/reservations.md) |
 | capability | `docqet`, `id`, `name`, `description`, `stability` (required), `within`, `used-by`, `included-in`, `follows`, `uses` | Anything more about what it does, such as what else it includes, or how we'll know it's working | [room-booking](../../examples/hotel-bookings/docqet/capabilities/room-booking.md) |
-| rule | `docqet`, `id`, `name`, `kind` (required), `description`, `uses`, `respects` | What the description can't say: a word only it needs, the edge cases it settles, worked examples | [same-day-turnover](../../examples/hotel-bookings/docqet/rules/booking/same-day-turnover.md) |
+| rule | `docqet`, `id`, `name`, `kind` (required), `description`, `source`, `references`, `uses` | What the description can't say: a word only it needs, the edge cases it settles, worked examples | [same-day-turnover](../../examples/hotel-bookings/docqet/rules/booking/same-day-turnover.md) |
 | concept | `docqet`, `id`, `name`, `description`, `confused-with` | Its details: what it's made of, how it relates to other concepts, and the states it moves through | [booking](../../examples/hotel-bookings/docqet/concepts/booking.md) |
 | persona | `docqet`, `id`, `name`, `description`, `role`, `title`, `image` | Anything more about who they are, such as what they know, their context, what they expect, and what they care about | [front-desk-clerk](../../examples/hotel-bookings/docqet/personas/front-desk-clerk.md) |
-| problem | `docqet`, `id`, `name`, `description`, `felt-by` (required), `subject-to` | Anything more about the pain, such as what it costs them or the business, when it happens and what people do about it today | [room-given-to-two-guests](../../examples/hotel-bookings/docqet/problems/room-given-to-two-guests.md) |
-| constraint | `docqet`, `id`, `name`, `description`, `source`, `references` | What the description can't say, such as what its clauses require, or what happens if it's broken | [invoice-numbers-in-sequence](../../examples/hotel-billing/docqet/constraints/invoice-numbers-in-sequence.md) |
+| problem | `docqet`, `id`, `name`, `description`, `felt-by` (required) | Anything more about the pain, such as what it costs them or the business, when it happens and what people do about it today | [room-given-to-two-guests](../../examples/hotel-bookings/docqet/problems/room-given-to-two-guests.md) |
 | initiative | `docqet`, `id`, `name`, `description`, `for` | Anything more about the work, such as what's in it and why | [busy-season](../../examples/hotel-bookings/docqet/initiatives/busy-season.md) |
-| mechanism | `docqet`, `id`, `name`, `description`, `applies`, `respects`, `meets` | How it works | [deployment](../../examples/hotel-bookings/docqet/mechanisms/deployment.md) |
-| component | `docqet`, `id`, `name`, `description`, `within`, `is`, `serves`, `respects`, `meets` | How it works | [bookings](../../examples/hotel-bookings/docqet/components/bookings.md) |
+| mechanism | `docqet`, `id`, `name`, `description`, `applies`, `follows`, `meets` | How it works | [deployment](../../examples/hotel-bookings/docqet/mechanisms/deployment.md) |
+| component | `docqet`, `id`, `name`, `description`, `within`, `is`, `serves`, `follows`, `meets` | How it works | [bookings](../../examples/hotel-bookings/docqet/components/bookings.md) |
 | archetype | `docqet`, `id`, `name`, `description` | What it means here for a component to be one, such as what's expected of every one | [web-app](../archetypes/web-app.md) |
 | gap | `docqet`, `id`, `name`, `kind` (required), `on` (required), `affects`, `impact`, `likelihood`, `reach`, `description` | Anything more, such as when it bites or what closing it would take | [calendar-needs-a-mouse](../../examples/hotel-bookings/docqet/gaps/calendar-needs-a-mouse.md) |
 | tradeoff | `docqet`, `id`, `name`, `kind` (required), `on` (required), `affects`, `description`, `benefit`, `drawback` | Anything more, such as the alternatives weighed | [front-desk-bookings-only](../../examples/hotel-bookings/docqet/tradeoffs/front-desk-bookings-only.md) |
@@ -273,15 +271,14 @@ Each field is defined by the concept it's about:
   [what it solves](feature.md#what-it-solves) says.
 - **`felt-by`** lists the [personas](persona.md) who have a problem, and
   **`for`** those an initiative's work is for.
-- **`respects`** lists the [constraints](constraint.md) a rule, mechanism or
-  component keeps to, **`subject-to`** those a problem is bound by, and
-  **`source`** says where a constraint comes from, and **`references`**
-  the documents or clauses it's in, each a `name` and an optional `url`.
+- **`source`** says where a [rule](rule.md) comes from, when that's outside,
+  and **`references`** the documents or clauses it's in, each a `name` and an
+  optional `url`.
 - **`included-in`** lists the [initiatives](initiative.md) a capability is
   part of.
-- **`follows`** lists the [rules](rule.md) and
-  [constraints](constraint.md) a capability follows, and
-  **`uses`** the [concepts](concept.md) a capability or rule uses.
+- **`follows`** lists the [rules](rule.md) a doc keeps to: product rules for a
+  capability, and technical ones for a mechanism or component.
+  **`uses`** lists the [concepts](concept.md) a capability or rule uses.
 - **`within`** on a component names the one bigger component it's part of,
   and **`is`** the [archetype](archetype.md) it is.
 - **`serves`** lists the capabilities a [component](component.md) serves:
@@ -301,9 +298,9 @@ Each field is defined by the concept it's about:
 - **`impact`**, **`likelihood`** and **`reach`** say what's at stake in a gap
   or a rated decision, **`benefit`** and **`drawback`** what a tradeoff weighs,
   and **`question`** what a decision asks.
-- **`kind`** on a [rule](rule.md) says what it says: authority, formula,
-  consequence, lifecycle, eligibility, limit or invariant, the first that
-  fits, as [kinds of rule](rule.md#kinds-of-rule) says.
+- **`kind`** on a [rule](rule.md) says what it's on: `product`, what the
+  software does, or `technical`, how it's built, as
+  [product or technical](rule.md#product-or-technical) says.
 - **`confused-with`** lists what a [concept](concept.md) is easily mistaken
   for.
 - **`role`**, **`title`** and **`image`** describe a [persona](persona.md).
@@ -320,7 +317,7 @@ deleted after a set time", then ask whether it should, and whether it does:
 | Should it? | Does it? | It's |
 | --- | --- | --- |
 | **Not sure**, whether or how | Either | An open decision |
-| **Yes**: a capability says so, a rule or constraint it follows does, or its level expects it | No | A gap |
+| **Yes**: a capability says so, a rule it follows does, or its level expects it | No | A gap |
 | **No, by choice**: doing it would be better in some way, and we gave that up for something we value more | No | A tradeoff |
 | Yes | Yes | Nothing to write down: it's what a capability does, or a [rule](rule.md) where doing otherwise would be a bug |
 
@@ -339,8 +336,8 @@ deleted after a set time", then ask whether it should, and whether it does:
   more. Where nothing is given up, the other way would only be different, so
   it isn't a tradeoff: it's what a capability does, or a reason in a
   [component's](component.md) or [mechanism's](mechanism.md) body.
-- **What it should do is written once too.** A rule or
-  [constraint](constraint.md) says what must hold, and a gap affects it
+- **What it should do is written once too.** A
+  [rule](rule.md) says what must hold, and a gap affects it
   where the software doesn't hold to it yet. That's two things, what's
   intended and where it falls short, linked rather than said twice.
 - **A bug usually isn't a gap**: see [what isn't a gap](gap.md#what-isnt-a-gap).

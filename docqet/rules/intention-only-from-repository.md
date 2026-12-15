@@ -2,7 +2,7 @@
 docqet: rule
 id: intention-only-from-repository
 name: Intention changes only in the repository
-kind: invariant
+kind: product
 description: >-
   Intention changes only in the repository, where it's reviewed with the code.
   The server is never edited, so its history can always be rebuilt from the

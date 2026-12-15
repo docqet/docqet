@@ -11,9 +11,9 @@ is the map it works on.
 
 | Space              | Docs                                                                            | Say                                                    | In whose words                |
 | ------------------ | ------------------------------------------------------------------------------- | ------------------------------------------------------ | ----------------------------- |
-| **Problem space**  | **Problem docs**: personas, problems and constraints                            | **Why**: the pain, who has it, what any solution must keep to | The persona's, or the world's |
-| **Solution space** | **Product docs**: areas, features, capabilities, rules, concepts and initiatives | **What** the software does, seen from outside          | The business's                |
-|                    | **Technical docs**: mechanisms, components and archetypes                       | **How** it's built, seen from inside                   | The code's                    |
+| **Problem space**  | **Problem docs**: personas and problems                                         | **Why**: the pain, and who has it                      | The persona's                 |
+| **Solution space** | **Product docs**: areas, features, capabilities, product rules, concepts and initiatives | **What** the software does, seen from outside          | The business's                |
+|                    | **Technical docs**: mechanisms, components, archetypes and technical rules      | **How** it's built, seen from inside                   | The code's                    |
 
 - **Problem docs never name the software.** They'd still be true if it
   didn't exist, so they stay true whatever solves them.
@@ -25,8 +25,7 @@ is the map it works on.
   the running one only once it's healthy" is broad, and still technical:
   nobody using it can tell.
 - **Links only point toward why**: technical docs link to capabilities,
-  features to the problems they solve, and whatever keeps to a constraint
-  to the constraint it follows or respects, never the other way. See [links](docs.md#links).
+  and features to the problems they solve, never the other way. See [links](docs.md#links).
 - **The spaces say what a doc describes, not who decides it.** Engineers
   write problems, and product people write capabilities.
 
@@ -43,12 +42,12 @@ decides at every step.
 
 What must hold, what's chosen, what's missing and what's unsettled are each
 written once, as one kind of doc. One thing is never two docs. What must
-hold is a rule, or a constraint when it comes from outside. A gap, a
+hold is a rule, product or technical, never both. A gap, a
 tradeoff and a decision are three answers to whether the software should do
 something, so one thing is never two of them, and a choice is a tradeoff or
 a rule, never both. Which it is, or whether it's none of them, is settled by
-`docqet guide gap --choosing`, `tradeoff --choosing`, `decision --choosing`,
-`rule --choosing` and `constraint --choosing`: each leads to the others when
+`docqet guide gap --choosing`, `tradeoff --choosing`, `decision --choosing`
+and `rule --choosing`: each leads to the others when
 it's one of them.
 
 None of them has a state: each is open while its file exists. When the
@@ -58,9 +57,8 @@ in the same change. `docqet guide <type> --revisiting` says which.
 Before writing one, `docqet list` the others on the same docs, such as
 `docqet list tradeoffs --on capability:<id>`, and `docqet show` the rules
 its capabilities follow: if one already says it, change that one instead.
-Docs of different kinds link rather than repeat: a rule respects a
-constraint only by promising something more specific, a gap affects a rule
-or constraint a capability doesn't hold to yet, and a decision affects an
+Docs of different kinds link rather than repeat: a gap affects a rule
+that what it's on doesn't hold to yet, and a decision affects an
 outcome it leaves open. A decision never affects a gap or a tradeoff:
 `docqet check` reports it.
 
@@ -71,11 +69,11 @@ Each space keeps to its own words. `docqet guide problem-docs`,
 type's `docqet guide <type> --writing` says it again with examples of what's
 written wrong, what's right, and why. In short:
 
-- **Problems, constraints and personas** never name the software, its
+- **Problems and personas** never name the software, its
   screens, features or capabilities, or anything it does.
-- **Product docs, and product gaps, tradeoffs and decisions**, never name
+- **Product docs, product rules among them, and product gaps, tradeoffs and decisions**, never name
   screens, endpoints, tables or anything else in the code, except a surface
   the people served choose between and would name, such as the API of a
   tool for engineers. A shortfall in how something is shown is written by
   its effect on people.
-- **Mechanisms and components** use the code's own names.
+- **Mechanisms, components and technical rules** use the code's own names.

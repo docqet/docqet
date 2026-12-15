@@ -23,5 +23,4 @@ test("returns one problem", async ({ request }) => {
   expect(response.status()).toBe(200);
   const problem = await response.json();
   expect(problem).toMatchObject({ id: "room-given-to-two-guests", personas: ["front-desk-clerk"] });
-  expect(problem.constraints).toContainEqual(expect.objectContaining({ constraint: "one-stay-a-room-a-night" }));
 });

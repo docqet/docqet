@@ -100,7 +100,7 @@ knows its own docs. Showing several projects of one product together
 
 Each product doc, of every type, is **declared** in exactly one project of
 the product: its areas, features, capabilities, rules, concepts, personas,
-problems, constraints, initiatives, archetypes and decisions. Its ID is the
+problems, initiatives, archetypes and decisions. Its ID is the
 product's, so any project links to it by ID without declaring it again.
 
 - **The declaring project says what it is**: its name, description, links,
@@ -111,8 +111,8 @@ product's, so any project links to it by ID without declaring it again.
   description, links or level of its own. Readers show the declaration first,
   then each contribution, labelled with its project.
 - **A project annotates any product doc it builds**, declared here or not.
-  Its `docqet:implements` and `docqet:verifies` for a capability, rule or
-  constraint another project declares become that doc's evidence, labelled
+  Its `docqet:implements` and `docqet:verifies` for a capability or rule
+  another project declares become that doc's evidence, labelled
   with the project.
 - **A part that falls short is a [gap](gap.md).** A capability has one
   level, the product's promise. A project whose part doesn't meet it yet

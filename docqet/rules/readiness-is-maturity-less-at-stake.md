@@ -2,7 +2,7 @@
 docqet: rule
 id: readiness-is-maturity-less-at-stake
 name: Readiness is maturity less what's at stake
-kind: formula
+kind: product
 description: >-
   A capability's readiness is what it earns less the share at stake in it,
   and several's is the average of theirs, so it reads as what's left of 100%

@@ -6,6 +6,7 @@ description: >-
   Every amount a guest owes or pays, as lines on their bill that are only ever
   added, never changed.
 serves: [capability:extra-charges, capability:split-bills, capability:deposits, capability:check-out, capability:direct-billing]
+follows: [rule:only-the-ledger-writes-to-a-bill]
 meets: [outcome:reliability/beta/data-kept]
 ---
 

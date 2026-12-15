@@ -17,9 +17,8 @@ import (
 //     unknown-id.
 //   - A product doc declared in more than one project is a duplicate-id in
 //     each of them.
-//   - A rule no capability follows, a constraint nothing keeps to, and a
-//     capability no problem relies on are settled when another project's docs
-//     follow, keep to or rely on them.
+//   - A rule nothing follows, and a capability no problem relies on, are
+//     settled when another project's docs follow or rely on them.
 //
 // Each finding stays with its own project, so a check of the whole product
 // reports a project's own, and a view of it shows them all.
@@ -28,6 +27,8 @@ func Settle(states []*state.State) []*state.State {
 	states = byProject(states)
 	declared := declarations(states)
 
+	// A product rule is followed by capabilities, and a technical one by
+	// mechanisms and components.
 	followed, kept := map[string]bool{}, map[string]bool{}
 	features := map[string]state.Feature{} // the declared one, by ID
 	for _, st := range states {
@@ -35,24 +36,14 @@ func Settle(states []*state.State) []*state.State {
 			for _, r := range cp.Rules {
 				followed[idOf(r)] = true
 			}
-			if cp.Stability != Draft {
-				for _, r := range cp.Constraints {
-					kept[idOf(r)] = true
-				}
-			}
-		}
-		for _, r := range st.Rules {
-			for _, ref := range r.Respects {
-				kept[idOf(ref)] = true
-			}
 		}
 		for _, m := range st.Mechanisms {
-			for _, ref := range m.Respects {
+			for _, ref := range m.Rules {
 				kept[idOf(ref)] = true
 			}
 		}
 		for _, cp := range st.Components {
-			for _, ref := range cp.Respects {
+			for _, ref := range cp.Rules {
 				kept[idOf(ref)] = true
 			}
 		}
@@ -159,9 +150,6 @@ func declaredIn(st *state.State) []declared {
 	}
 	for _, x := range st.Problems {
 		add(state.TypeProblem, x.ID, x.File)
-	}
-	for _, x := range st.Constraints {
-		add(state.TypeConstraint, x.ID, x.File)
 	}
 	for _, x := range st.Initiatives {
 		add(state.TypeInitiative, x.ID, x.File)

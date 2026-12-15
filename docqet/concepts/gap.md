@@ -25,7 +25,7 @@ confused-with:
 ---
 
 It's something the software should do, and doesn't yet: a capability
-says so, a rule or constraint it follows does, or the level it's at expects
+says so, a rule it follows does, or the level it's at expects
 it. It's written down as it's found, usually while building, rather than
 hidden, so people see it before they depend on what it's in. Not every
 shortfall is one: software always falls short somewhere, and only what's
@@ -50,8 +50,7 @@ A gap is on what someone would notice it in. Its `kind` says who that is, and
 | [Area](area.md) | None | A limit across a whole area is a [rule](rule.md) if it's a must, or a [tradeoff](tradeoff.md) on the area if it's a choice. A shortfall in several capabilities is one gap on all of them. |
 | [Initiative](initiative.md) | None | It's deleted once its work is done. The gap goes on its capabilities, and shows on the initiative through them. |
 | [Persona](persona.md), [problem](problem.md) | None | The problem space never names the software, and a gap is in the software. A problem's page shows the gaps on the capabilities solving it, and a persona's the product ones on the capabilities they use. |
-| [Constraint](constraint.md) | None | Nothing is built in it, so nothing falls short in it. A gap on what doesn't keep to it yet [affects](#affects) it. |
-| [Rule](rule.md) | None | A rule is decided once its doc exists. A gap on the capabilities that don't hold to it yet affects it. |
+| [Rule](rule.md) | None | A rule is decided once its doc exists. A gap on whatever doesn't hold to it yet [affects](#affects) it. |
 | [Concept](concept.md) | None | A definition, not something built. A meaning that isn't settled is an [open decision](open-decision.md) on what uses the word. |
 | [Archetype](archetype.md) | None | A kind of component, not code. A shortfall in every component of a kind is a gap on a mechanism, or one gap on all those components. |
 
@@ -131,7 +130,7 @@ is written only when all four hold:
 2. **Closing it takes work nobody has done**, as above.
 3. **It bites as things stand**: for the people and uses its
    [personas](persona.md), [problems](problem.md) and
-   [constraints](constraint.md) describe, never for ones the software might
+   [rules](rule.md) describe, never for ones the software might
    have one day, such as many more people, a public audience, or a duty
    nobody has declared. When that day comes, it's a gap then.
 4. **It's in the work being done**: an agent writes the gaps it leaves in
@@ -165,11 +164,11 @@ the code a gap is doesn't change them, so a gap in a background job, a
 library or a deploy script is rated the same way as one on a screen.
 
 **Rated only on what's declared.** The circumstances are the ones the docs
-show, through the personas, problems and constraints and what the gap is
+show, through the personas, problems and rules and what the gap is
 on, or that a person has said. That holds for every gap alike, whether it's
 about security, the law, load or anything else: misuse is likely only if
 someone who would misuse it can reach it, legal exposure counts only where a
-constraint or a person says the duty applies, and load only at the use the
+rule or a person says the duty applies, and load only at the use the
 docs describe. A condition nobody has declared is a question to ask, never a
 reason to rate higher. When a rating rests on an assumption, the description
 says what it is, so a person can correct the assumption, not just the
@@ -265,28 +264,29 @@ here", and `affects` is how each says which promise it's about, as `on`
 says where. What it
 means comes from what's doing the affecting:
 
-| `affects` → | An outcome | A rule | A constraint |
-| --- | --- | --- | --- |
-| **Gap** | Not met yet | Not held yet | Not kept to yet |
-| **Tradeoff** | Not met, by choice | | |
-| **Decision** | Open: unmet until it's answered | | |
+| `affects` → | An outcome | A rule |
+| --- | --- | --- |
+| **Gap** | Not met yet | Not held yet |
+| **Tradeoff** | Not met, by choice | |
+| **Decision** | Open: unmet until it's answered | |
 
 What each means for a tradeoff and a decision is on
 [Tradeoff](tradeoff.md) and [Open decision](open-decision.md). For all
 three:
 
-- **It's a list of references**: `outcome:<quality>/<level>/<id>`,
-  `rule:<id>` or `constraint:<id>`, of the types the table allows. Any other
+- **It's a list of references**: `outcome:<quality>/<level>/<id>` or
+  `rule:<id>`, of the types the table allows. Any other
   target, such as a capability, a persona, or another gap, tradeoff or
   decision, is `invalid-frontmatter`: the docs it's on are already what it's
   about, which gap to close first is for a task tracker, and one thing is
   never two docs, as [one thing, one doc](doc.md#one-thing-one-doc) says. A
   reference to something that doesn't exist is `unknown-id`, or
   `unknown-outcome` for an outcome.
-- **A technical one affects outcomes and constraints**, never a rule: a rule
-  is the business's, so a capability that doesn't hold to it yet has a
-  product gap that affects it. A constraint is in the problem space, toward
-  why from both sides.
+- **A gap affects rules of its own kind.** A capability that doesn't hold to
+  a product rule yet has a product gap that affects it, whatever the cause,
+  and a mechanism or component that doesn't hold to a technical rule yet has
+  a technical one. One that affects a rule of the other kind is
+  `invalid-frontmatter`.
 - **The link is held by what's deleted first.** Closing a gap, reversing a
   tradeoff or answering a decision deletes its file with its `affects`, and
   what it affected goes back to how it was: an outcome to met, a rule to
@@ -297,13 +297,13 @@ For a gap:
 - **Most gaps affect nothing.** They're limits on what they're on.
 - **An outcome a gap affects is unmet** on each capability it shows on
   whose level expects it, and the capability earns none of that outcome's
-  share of [maturity](maturity.md#what-a-capability-earns). A rule or
-  constraint it affects shows as not held, or not kept to, in its
-  standing, and from Alpha leaves "Holds to its rules" unmet, an outcome
+  share of [maturity](maturity.md#what-a-capability-earns). A rule it
+  affects shows as not held in its standing, and one the capability follows,
+  from Alpha, leaves "Holds to its rules" unmet, an outcome
   worked out from what a capability follows, which nothing names. What it
   affects never changes its [risk](risk.md).
 - **A rule written before it's built** is followed with a gap affecting it,
-  on the capabilities that don't hold to it yet, since following a rule
+  on whatever doesn't hold to it yet, since following a rule
   otherwise says it holds. City tax is added for children, so city tax
   doesn't yet hold to "children pay no city tax".
 - **A gap about something that must always hold**, where no rule says so,
@@ -333,7 +333,7 @@ frontmatter, in order, is:
   `Calendar needs a mouse`.
 - **`kind`**: `product` or `technical`, as above.
 - **`on`**: the docs it's on, one or more, all of types its kind allows.
-- **Optionally, `affects`**: the outcomes, rules and constraints it affects.
+- **Optionally, `affects`**: the outcomes and rules it affects.
 - **`impact`**, **`likelihood`** and **`reach`**: what's at stake, as above.
 - **`description`**: a sentence or two, of at most 200 characters.
 

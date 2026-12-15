@@ -43,8 +43,8 @@
 # `doc` says how to decide about a doc. It has the same three sections at
 # every level, `choosing`, `writing` and `revisiting`, the more specific
 # adding to the more general: here, for every doc; on a group of docs, for
-# every doc type it `includes`, and for gaps, tradeoffs and decisions of its
-# `kind`; on a doc type; and on each of its `fields`, for what goes in it
+# every doc type it `includes`, and for rules, gaps, tradeoffs and decisions
+# of its `kind`; on a doc type; and on each of its `fields`, for what goes in it
 # once the doc is written. An annotation isn't a doc, so its `doc` takes
 # nothing from here: it has its own `choosing`, `writing`, with `prose` and
 # `examples` alone, and `revisiting`.
@@ -69,7 +69,7 @@
 #   then the doc's own, then each field's.
 # - A field is its writing alone, a string, where there's nothing to choose
 #   or revisit. Its term is the one it names in `term`, such as a rule's
-#   kind, `rule-kind`, or, for a field with values, the term with its own
+#   kind, `product-or-technical`, or, for a field with values, the term with its own
 #   name, such as impact. A field never takes a term by its name alone
 #   otherwise, since the same name can mean something else, as a
 #   component's serves and a persona's do. One with values has steps
@@ -105,10 +105,10 @@ categories:
     ids: [product, project, contribution]
   - id: problem-space
     name: The problem space
-    ids: [problem-docs, persona, serves, uses, problem, constraint]
+    ids: [problem-docs, persona, serves, uses, problem]
   - id: solution-space
     name: The solution space
-    ids: [solution-space, product-docs, area, feature, capability, rule, rule-kind, concept, initiative, technical-docs, mechanism, applies, component, archetype]
+    ids: [solution-space, product-docs, area, feature, capability, rule, concept, initiative, technical-docs, mechanism, applies, component, archetype]
   - id: risk
     name: Where intention and reality differ
     ids: [decision, gap, tradeoff, product-or-technical, affects, risks, risk, impact, likelihood, reach, verdict]
@@ -135,7 +135,7 @@ doc:
       why: Say it in your report, and a person decides whether it's written.
     - ask: Would it still be true if the software didn't exist?
       instead: problem-docs
-    - ask: Could only someone working on the code notice it?
+    - ask: Could only someone working on the code or running it notice it?
       instead: technical-docs
     - otherwise: product-docs
 

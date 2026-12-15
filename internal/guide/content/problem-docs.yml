@@ -1,16 +1,16 @@
 term:
   name: Problem docs · Why
   summary: >-
-    Why the software exists: its personas, problems and constraints.
+    Why the software exists: its personas and problems.
   expanded: >-
-    The pain, who has it, and what any solution must keep to. They'd still
-    be true if the software didn't exist, so they stay true whatever solves
+    The pain, and who has it. They'd still be
+    true if the software didn't exist, so they stay true whatever solves
     them. Links only point toward why, so a problem never names what solves
     it.
   see: [product-docs, technical-docs]
 
 doc:
-  includes: [persona, problem, constraint]
+  includes: [persona, problem]
   choosing:
     - ask: Does it read as "can't" or "no way to", followed by something the software would do?
       instead: capability
@@ -20,12 +20,12 @@ doc:
           right: A problem, guests who call after hours book with another hotel, solved by a capability to book online.
     - ask: Is it a type of person?
       instead: persona
-    - ask: Is it something nobody deciding the product's rules can change by deciding to, such as a law?
-      instead: constraint
+    - ask: Does it limit how the problem can be solved, such as a law, a contract or something the team requires?
+      instead: rule
       examples:
-        - wrong: A constraint, invoices use a Postgres sequence
-          right: A constraint, the tax office requires invoices numbered in one sequence, with none missing or used twice.
-          why: The first is a choice the team made.
+        - wrong: A problem, the tax office requires invoices numbered in one sequence
+          right: A product rule, invoice numbers run in sequence, with tax law as its source.
+          why: Nobody has it as a pain. It binds whatever is built.
     - otherwise: problem
   writing:
     prose: >-

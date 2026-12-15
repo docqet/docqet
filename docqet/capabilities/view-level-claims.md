@@ -20,6 +20,6 @@ or open.
 
 What each level expects is the [rubric](view-the-rubric.md). An outcome a
 gap or open decision affects is unmet, and earns the capability none of its
-[maturity](work-out-maturity.md). "Holds to its rules" shows, beneath it, each rule and
-constraint the capability follows and whether it holds, with the gaps that
+[maturity](work-out-maturity.md). "Holds to its rules" shows, beneath it, each rule
+the capability follows and whether it holds, with the gaps that
 say it doesn't.

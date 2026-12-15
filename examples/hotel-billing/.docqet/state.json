@@ -1,5 +1,5 @@
 {
-  "docqet": "0.15",
+  "docqet": "0.16",
   "project": {
     "id": "hotel-billing",
     "name": "Hotel Billing"
@@ -9,13 +9,13 @@
     "name": "Hotel"
   },
   "commit": "9b31d07",
+  "branch": "main",
   "indexedAt": "2026-11-18T16:20:00Z",
   "summary": {
     "areas": 2,
     "features": 4,
     "personas": 3,
     "problems": 6,
-    "constraints": 5,
     "initiatives": 0,
     "capabilities": {
       "draft": 1,
@@ -24,7 +24,7 @@
       "beta": 3,
       "ga": 2
     },
-    "rules": 14,
+    "rules": 16,
     "gaps": 5,
     "findings": 15,
     "tradeoffs": 4,
@@ -289,7 +289,6 @@
       "personas": [
         "persona:night-auditor"
       ],
-      "subjectTo": [],
       "capabilities": [
         "capability:night-audit"
       ],
@@ -303,9 +302,6 @@
       "description": "Companies pay for their staff's stays. A company can run up more than the hotel allows before anyone notices, and a stay can end up on its account that it never agreed to pay for.",
       "personas": [
         "persona:bookkeeper"
-      ],
-      "subjectTo": [
-        "constraint:company-credit-agreements"
       ],
       "capabilities": [
         "capability:company-accounts",
@@ -324,7 +320,6 @@
         "persona:front-desk-clerk",
         "persona:guest"
       ],
-      "subjectTo": [],
       "capabilities": [
         "capability:city-tax",
         "capability:extra-charges",
@@ -342,7 +337,6 @@
       "personas": [
         "persona:guest"
       ],
-      "subjectTo": [],
       "capabilities": [
         "capability:direct-billing",
         "capability:pay-by-link"
@@ -358,7 +352,6 @@
       "personas": [
         "persona:manager"
       ],
-      "subjectTo": [],
       "capabilities": [
         "capability:daily-takings",
         "capability:night-audit"
@@ -374,150 +367,11 @@
       "personas": [
         "persona:bookkeeper"
       ],
-      "subjectTo": [],
       "capabilities": [
         "capability:accounting-export"
       ],
       "decisions": [],
       "body": "Hours of typing, mistakes in the books, and books that don't balance. All of\nit is worst at month end, the bookkeeper's busiest time."
-    }
-  ],
-  "constraints": [
-    {
-      "id": "card-scheme-security-rules",
-      "file": "docqet/constraints/card-scheme-security-rules.md",
-      "name": "Keeping card numbers brings the card schemes' audits",
-      "description": "A business that keeps guests' card numbers must meet the card schemes' security standard and pass their audits, which protect cardholders.",
-      "source": "The card schemes' rules for merchants",
-      "references": [
-        {
-          "name": "PCI DSS v4.0.1, Requirement 3",
-          "url": "https://www.pcisecuritystandards.org/document_library/"
-        },
-        {
-          "name": "The hotel's merchant agreement with its card acquirer",
-          "url": null
-        }
-      ],
-      "problems": [],
-      "capabilities": [],
-      "rules": [
-        "rule:card-numbers-are-never-kept"
-      ],
-      "mechanisms": [],
-      "components": [],
-      "decisions": [],
-      "evidence": {
-        "implements": [],
-        "verifies": []
-      },
-      "body": ""
-    },
-    {
-      "id": "charges-kept-for-the-tax-office",
-      "file": "docqet/constraints/charges-kept-for-the-tax-office.md",
-      "name": "Every charge stays on the record for the tax office",
-      "description": "A charge can never be quietly changed or removed: the tax office and the accountant must be able to see every charge made, mistakes and corrections included.",
-      "source": "Tax law",
-      "references": [],
-      "problems": [],
-      "capabilities": [],
-      "rules": [
-        "rule:charges-are-never-changed"
-      ],
-      "mechanisms": [],
-      "components": [],
-      "decisions": [],
-      "evidence": {
-        "implements": [],
-        "verifies": []
-      },
-      "body": ""
-    },
-    {
-      "id": "city-tax-owed-per-guest-night",
-      "file": "docqet/constraints/city-tax-owed-per-guest-night.md",
-      "name": "The city's tax is owed for every guest night",
-      "description": "The city charges its tourist tax for each guest for each night, and the hotel owes it whether or not it charged the guest.",
-      "source": "The city's tourist tax",
-      "references": [],
-      "problems": [],
-      "capabilities": [],
-      "rules": [
-        "rule:children-pay-no-city-tax",
-        "rule:city-tax-per-guest-night",
-        "rule:city-tax-stops-after-seven-nights"
-      ],
-      "mechanisms": [],
-      "components": [],
-      "decisions": [],
-      "evidence": {
-        "implements": [],
-        "verifies": []
-      },
-      "body": ""
-    },
-    {
-      "id": "company-credit-agreements",
-      "file": "docqet/constraints/company-credit-agreements.md",
-      "name": "Each company's credit agreement sets what it will pay for",
-      "description": "A company pays for its staff's stays under an agreement with the hotel that sets how much it can owe and whose stays it covers.",
-      "source": "Each company's agreement with the hotel",
-      "references": [],
-      "problems": [
-        "problem:company-debts-go-unwatched"
-      ],
-      "capabilities": [],
-      "rules": [
-        "rule:credit-limit",
-        "rule:only-named-guests"
-      ],
-      "mechanisms": [],
-      "components": [],
-      "decisions": [],
-      "evidence": {
-        "implements": [],
-        "verifies": []
-      },
-      "body": ""
-    },
-    {
-      "id": "invoice-numbers-in-sequence",
-      "file": "docqet/constraints/invoice-numbers-in-sequence.md",
-      "name": "Invoice numbers run in sequence",
-      "description": "Each invoice's number is one more than the last, with none skipped or used twice, so the tax office can tell that no invoice is missing.",
-      "source": "Tax law",
-      "references": [
-        {
-          "name": "VAT Directive 2006/112/EC, Article 226",
-          "url": "https://eur-lex.europa.eu/eli/dir/2006/112/oj"
-        }
-      ],
-      "problems": [],
-      "capabilities": [
-        "capability:invoices"
-      ],
-      "rules": [],
-      "mechanisms": [],
-      "components": [],
-      "decisions": [],
-      "evidence": {
-        "implements": [
-          {
-            "file": "src/invoices/numbering.ts",
-            "line": 4,
-            "end": 6
-          }
-        ],
-        "verifies": [
-          {
-            "file": "src/invoices/numbering.test.ts",
-            "line": 6,
-            "end": 8
-          }
-        ]
-      },
-      "body": ""
     }
   ],
   "initiatives": [],
@@ -542,7 +396,6 @@
       "rules": [
         "rule:closed-days-dont-change"
       ],
-      "constraints": [],
       "concepts": [
         "concept:business-day"
       ],
@@ -579,7 +432,6 @@
         "rule:children-pay-no-city-tax",
         "rule:city-tax-stops-after-seven-nights"
       ],
-      "constraints": [],
       "concepts": [
         "concept:bill",
         "concept:charge"
@@ -615,7 +467,6 @@
       "rules": [
         "rule:credit-limit"
       ],
-      "constraints": [],
       "concepts": [
         "concept:company-account"
       ],
@@ -648,7 +499,6 @@
       "rules": [
         "rule:closed-days-dont-change"
       ],
-      "constraints": [],
       "concepts": [
         "concept:business-day",
         "concept:charge"
@@ -680,7 +530,6 @@
         "rule:deposit-counts-towards-the-bill",
         "rule:card-numbers-are-never-kept"
       ],
-      "constraints": [],
       "concepts": [
         "concept:payment",
         "concept:bill"
@@ -732,7 +581,6 @@
         "rule:credit-limit",
         "rule:only-named-guests"
       ],
-      "constraints": [],
       "concepts": [
         "concept:bill",
         "concept:company-account"
@@ -771,7 +619,6 @@
         "rule:charges-are-never-changed",
         "rule:closed-bills-dont-change"
       ],
-      "constraints": [],
       "concepts": [
         "concept:bill",
         "concept:charge"
@@ -802,9 +649,8 @@
         "persona:bookkeeper"
       ],
       "initiatives": [],
-      "rules": [],
-      "constraints": [
-        "constraint:invoice-numbers-in-sequence"
+      "rules": [
+        "rule:invoice-numbers-in-sequence"
       ],
       "concepts": [
         "concept:company-account"
@@ -842,7 +688,6 @@
         "rule:closed-days-dont-change",
         "rule:charges-are-never-changed"
       ],
-      "constraints": [],
       "concepts": [
         "concept:business-day",
         "concept:bill",
@@ -879,7 +724,6 @@
         "rule:card-numbers-are-never-kept",
         "rule:closed-bills-dont-change"
       ],
-      "constraints": [],
       "concepts": [
         "concept:payment",
         "concept:bill"
@@ -924,7 +768,6 @@
       "rules": [
         "rule:overpayments-are-refunded"
       ],
-      "constraints": [],
       "concepts": [
         "concept:payment",
         "concept:bill"
@@ -961,7 +804,6 @@
       "rules": [
         "rule:moving-charges-keeps-the-total"
       ],
-      "constraints": [],
       "concepts": [
         "concept:bill",
         "concept:charge"
@@ -983,25 +825,26 @@
       "id": "charges-are-never-changed",
       "file": "docqet/rules/bills/charges-are-never-changed.md",
       "name": "A charge is never changed or deleted",
-      "kind": "invariant",
+      "kind": "product",
       "description": "A charge is corrected by adding one for the opposite amount, never changed or deleted, so the accountant and the tax office see every charge made, mistakes included.",
+      "source": "Tax law",
+      "references": [],
       "capabilities": [
         "capability:extra-charges",
         "capability:night-audit"
       ],
+      "mechanisms": [],
+      "components": [],
       "concepts": [
         "concept:charge",
         "concept:bill"
-      ],
-      "respects": [
-        "constraint:charges-kept-for-the-tax-office"
       ],
       "evidence": {
         "implements": [
           {
             "file": "src/ledger/ledger.ts",
-            "line": 23,
-            "end": 32
+            "line": 24,
+            "end": 33
           }
         ],
         "verifies": [
@@ -1018,24 +861,27 @@
       "id": "closed-bills-dont-change",
       "file": "docqet/rules/bills/closed-bills-dont-change.md",
       "name": "A closed bill can't change",
-      "kind": "lifecycle",
+      "kind": "product",
       "description": "Nothing can be charged or paid on a closed bill.",
+      "source": null,
+      "references": [],
       "capabilities": [
         "capability:extra-charges",
         "capability:pay-by-link"
       ],
+      "mechanisms": [],
+      "components": [],
       "concepts": [
         "concept:bill",
         "concept:charge",
         "concept:payment"
       ],
-      "respects": [],
       "evidence": {
         "implements": [
           {
             "file": "src/ledger/ledger.ts",
-            "line": 14,
-            "end": 19
+            "line": 15,
+            "end": 20
           }
         ],
         "verifies": [
@@ -1052,18 +898,49 @@
       "id": "moving-charges-keeps-the-total",
       "file": "docqet/rules/bills/moving-charges-keeps-the-total.md",
       "name": "Moving charges keeps the total",
-      "kind": "invariant",
+      "kind": "product",
       "description": "Splitting a bill or moving charges between bills never changes the total owed across them.",
+      "source": null,
+      "references": [],
       "capabilities": [
         "capability:split-bills"
       ],
+      "mechanisms": [],
+      "components": [],
       "concepts": [
         "concept:bill",
         "concept:charge"
       ],
-      "respects": [],
       "evidence": {
         "implements": [],
+        "verifies": []
+      },
+      "body": ""
+    },
+    {
+      "id": "only-the-ledger-writes-to-a-bill",
+      "file": "docqet/rules/bills/only-the-ledger-writes-to-a-bill.md",
+      "name": "Only the ledger writes to a bill",
+      "kind": "technical",
+      "description": "Every change to a bill goes through the ledger's `post`, so no other code can change a closed bill or a charge already made.",
+      "source": null,
+      "references": [],
+      "capabilities": [],
+      "mechanisms": [],
+      "components": [
+        "component:ledger"
+      ],
+      "concepts": [
+        "concept:bill"
+      ],
+      "evidence": {
+        "implements": [
+          {
+            "file": "src/ledger/ledger.ts",
+            "line": 15,
+            "end": 20
+          }
+        ],
         "verifies": []
       },
       "body": ""
@@ -1072,18 +949,19 @@
       "id": "credit-limit",
       "file": "docqet/rules/company-accounts/credit-limit.md",
       "name": "A company can't go over its credit limit",
-      "kind": "limit",
+      "kind": "product",
       "description": "A bill can't move to a company's account if it would take what the company owes over the credit limit its agreement sets.",
+      "source": "Each company's agreement with the hotel",
+      "references": [],
       "capabilities": [
         "capability:company-accounts",
         "capability:direct-billing"
       ],
+      "mechanisms": [],
+      "components": [],
       "concepts": [
         "concept:company-account",
         "concept:bill"
-      ],
-      "respects": [
-        "constraint:company-credit-agreements"
       ],
       "evidence": {
         "implements": [
@@ -1107,17 +985,18 @@
       "id": "only-named-guests",
       "file": "docqet/rules/company-accounts/only-named-guests.md",
       "name": "Only named guests' bills go to a company",
-      "kind": "eligibility",
+      "kind": "product",
       "description": "A bill can move to a company's account only if the company has named the guest as someone whose stays it pays for.",
+      "source": "Each company's agreement with the hotel",
+      "references": [],
       "capabilities": [
         "capability:direct-billing"
       ],
+      "mechanisms": [],
+      "components": [],
       "concepts": [
         "concept:company-account",
         "concept:bill"
-      ],
-      "respects": [
-        "constraint:company-credit-agreements"
       ],
       "evidence": {
         "implements": [
@@ -1132,21 +1011,61 @@
       "body": ""
     },
     {
+      "id": "invoice-numbers-in-sequence",
+      "file": "docqet/rules/invoices/invoice-numbers-in-sequence.md",
+      "name": "Invoice numbers run in sequence",
+      "kind": "product",
+      "description": "Each invoice's number is one more than the last, with none skipped or used twice, so the tax office can tell that no invoice is missing.",
+      "source": "Tax law",
+      "references": [
+        {
+          "name": "VAT Directive 2006/112/EC, Article 226",
+          "url": "https://eur-lex.europa.eu/eli/dir/2006/112/oj"
+        }
+      ],
+      "capabilities": [
+        "capability:invoices"
+      ],
+      "mechanisms": [],
+      "components": [],
+      "concepts": [],
+      "evidence": {
+        "implements": [
+          {
+            "file": "src/invoices/numbering.ts",
+            "line": 4,
+            "end": 6
+          }
+        ],
+        "verifies": [
+          {
+            "file": "src/invoices/numbering.test.ts",
+            "line": 6,
+            "end": 8
+          }
+        ]
+      },
+      "body": ""
+    },
+    {
       "id": "closed-days-dont-change",
       "file": "docqet/rules/night-audit/closed-days-dont-change.md",
       "name": "A closed day can't change",
-      "kind": "lifecycle",
+      "kind": "product",
       "description": "Once a business day is closed nothing is added to it, since its takings have already gone to the accountant.",
+      "source": null,
+      "references": [],
       "capabilities": [
         "capability:accounting-export",
         "capability:daily-takings",
         "capability:night-audit"
       ],
+      "mechanisms": [],
+      "components": [],
       "concepts": [
         "concept:business-day",
         "concept:charge"
       ],
-      "respects": [],
       "evidence": {
         "implements": [
           {
@@ -1169,16 +1088,19 @@
       "id": "one-room-charge-per-night",
       "file": "docqet/rules/night-audit/one-room-charge-per-night.md",
       "name": "A guest is charged once a night for their room",
-      "kind": "invariant",
+      "kind": "product",
       "description": "Each guest in the hotel is charged for their room once for each night, even if the night audit is started more than once.",
+      "source": null,
+      "references": [],
       "capabilities": [
         "capability:night-audit"
       ],
+      "mechanisms": [],
+      "components": [],
       "concepts": [
         "concept:business-day",
         "concept:charge"
       ],
-      "respects": [],
       "evidence": {
         "implements": [
           {
@@ -1206,17 +1128,18 @@
       "id": "card-numbers-are-never-kept",
       "file": "docqet/rules/payments/card-numbers-are-never-kept.md",
       "name": "Card numbers are never kept",
-      "kind": "invariant",
-      "description": "The hotel never stores a guest's card number, only its payment provider does, since keeping them brings audits a small hotel can't take on.",
+      "kind": "product",
+      "description": "The hotel never stores a guest's card number, only its payment provider does, since keeping them brings the card schemes' audits, which a small hotel can't take on.",
+      "source": null,
+      "references": [],
       "capabilities": [
         "capability:deposits",
         "capability:pay-by-link"
       ],
+      "mechanisms": [],
+      "components": [],
       "concepts": [
         "concept:payment"
-      ],
-      "respects": [
-        "constraint:card-scheme-security-rules"
       ],
       "evidence": {
         "implements": [
@@ -1245,16 +1168,19 @@
       "id": "deposit-counts-towards-the-bill",
       "file": "docqet/rules/payments/deposit-counts-towards-the-bill.md",
       "name": "A deposit counts towards the bill",
-      "kind": "formula",
+      "kind": "product",
       "description": "A deposit is a payment on the guest's bill, so at check-out they pay only what's left.",
+      "source": null,
+      "references": [],
       "capabilities": [
         "capability:deposits"
       ],
+      "mechanisms": [],
+      "components": [],
       "concepts": [
         "concept:payment",
         "concept:bill"
       ],
-      "respects": [],
       "evidence": {
         "implements": [
           {
@@ -1282,15 +1208,18 @@
       "id": "deposit-is-the-first-night",
       "file": "docqet/rules/payments/deposit-is-the-first-night.md",
       "name": "A deposit is the first night's rate",
-      "kind": "formula",
+      "kind": "product",
       "description": "A stay's deposit is its first night's room rate, with that night's city tax.",
+      "source": null,
+      "references": [],
       "capabilities": [
         "capability:deposits"
       ],
+      "mechanisms": [],
+      "components": [],
       "concepts": [
         "concept:payment"
       ],
-      "respects": [],
       "evidence": {
         "implements": [
           {
@@ -1313,14 +1242,17 @@
       "id": "overpayments-are-refunded",
       "file": "docqet/rules/payments/overpayments-are-refunded.md",
       "name": "Overpayments are refunded",
-      "kind": "consequence",
+      "kind": "product",
       "description": "A guest who has paid more than their bill is refunded the difference before the bill closes.",
+      "source": null,
+      "references": [],
       "capabilities": [],
+      "mechanisms": [],
+      "components": [],
       "concepts": [
         "concept:payment",
         "concept:bill"
       ],
-      "respects": [],
       "evidence": {
         "implements": [],
         "verifies": []
@@ -1331,16 +1263,17 @@
       "id": "children-pay-no-city-tax",
       "file": "docqet/rules/tax/children-pay-no-city-tax.md",
       "name": "Children pay no city tax",
-      "kind": "formula",
+      "kind": "product",
       "description": "Guests under 16 aren't charged city tax. That's the hotel's own choice: it pays the city their tax itself.",
+      "source": null,
+      "references": [],
       "capabilities": [
         "capability:city-tax"
       ],
+      "mechanisms": [],
+      "components": [],
       "concepts": [
         "concept:charge"
-      ],
-      "respects": [
-        "constraint:city-tax-owed-per-guest-night"
       ],
       "evidence": {
         "implements": [],
@@ -1352,17 +1285,18 @@
       "id": "city-tax-per-guest-night",
       "file": "docqet/rules/tax/city-tax-per-guest-night.md",
       "name": "City tax is charged per guest, per night",
-      "kind": "formula",
-      "description": "Each guest on a stay is charged the city's tax for each night, at the rate on that night.",
+      "kind": "product",
+      "description": "Each guest on a stay is charged the city's tax for each night, at the rate on that night. The hotel owes the city that tax whether or not it charged the guest.",
+      "source": null,
+      "references": [],
       "capabilities": [
         "capability:city-tax"
       ],
+      "mechanisms": [],
+      "components": [],
       "concepts": [
         "concept:bill",
         "concept:charge"
-      ],
-      "respects": [
-        "constraint:city-tax-owed-per-guest-night"
       ],
       "evidence": {
         "implements": [
@@ -1386,16 +1320,17 @@
       "id": "city-tax-stops-after-seven-nights",
       "file": "docqet/rules/tax/city-tax-stops-after-seven-nights.md",
       "name": "City tax stops after seven nights",
-      "kind": "formula",
+      "kind": "product",
       "description": "A guest staying longer than seven nights is charged city tax for the first seven only. That's the hotel's own choice: it pays the city the rest itself.",
+      "source": null,
+      "references": [],
       "capabilities": [
         "capability:city-tax"
       ],
+      "mechanisms": [],
+      "components": [],
       "concepts": [
         "concept:charge"
-      ],
-      "respects": [
-        "constraint:city-tax-owed-per-guest-night"
       ],
       "evidence": {
         "implements": [
@@ -1429,6 +1364,7 @@
         "rule:charges-are-never-changed",
         "rule:closed-bills-dont-change",
         "rule:moving-charges-keeps-the-total",
+        "rule:only-the-ledger-writes-to-a-bill",
         "rule:credit-limit",
         "rule:only-named-guests",
         "rule:deposit-counts-towards-the-bill",
@@ -1557,7 +1493,9 @@
         "capability:check-out",
         "capability:direct-billing"
       ],
-      "respects": [],
+      "rules": [
+        "rule:only-the-ledger-writes-to-a-bill"
+      ],
       "meets": [
         "outcome:reliability/beta/data-kept"
       ],
@@ -1571,8 +1509,8 @@
         "implements": [
           {
             "file": "src/ledger/ledger.ts",
-            "line": 14,
-            "end": 19
+            "line": 15,
+            "end": 20
           }
         ],
         "verifies": [
@@ -1599,7 +1537,7 @@
         "capability:deposits",
         "capability:pay-by-link"
       ],
-      "respects": [],
+      "rules": [],
       "meets": [],
       "gaps": [
         "no-timeout-on-provider-calls"
@@ -1659,8 +1597,8 @@
       "places": [
         {
           "file": "src/ledger/ledger.ts",
-          "line": 23,
-          "end": 32
+          "line": 24,
+          "end": 33
         }
       ],
       "body": ""
@@ -1740,8 +1678,8 @@
       "places": [
         {
           "file": "src/ledger/ledger.ts",
-          "line": 35,
-          "end": 37
+          "line": 36,
+          "end": 38
         }
       ],
       "body": ""
@@ -3178,12 +3116,12 @@
                 "id": "outcome:functionality/alpha/holds-its-rules",
                 "level": "alpha",
                 "name": "Holds to its rules",
-                "expectation": "Every rule and constraint it follows holds.",
+                "expectation": "Every rule it follows holds.",
                 "until": null,
                 "from": "follows",
                 "implementation": [
                   {
-                    "text": "Nothing to write. A gap affecting a rule or constraint it follows leaves this unmet, however many there are.",
+                    "text": "Nothing to write. A gap affecting a rule it follows leaves this unmet, however many there are.",
                     "kinds": []
                   }
                 ],

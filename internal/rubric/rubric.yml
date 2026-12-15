@@ -616,13 +616,13 @@ qualities:
                 kinds: [mobile-app, desktop-app]
           - id: holds-its-rules
             name: Holds to its rules
-            expectation: Every rule and constraint it follows holds.
-            # Worked out, never written: unmet where a gap affects a rule or
-            # constraint the capability follows.
+            expectation: Every rule it follows holds.
+            # Worked out, never written: unmet where a gap affects a rule the
+            # capability follows.
             from: follows
             implementation:
-              - Nothing to write. A gap affecting a rule or constraint it
-                follows leaves this unmet, however many there are.
+              - Nothing to write. A gap affecting a rule it follows leaves
+                this unmet, however many there are.
       beta:
         summary: Edge cases and errors are handled, and checked too.
         outcomes:

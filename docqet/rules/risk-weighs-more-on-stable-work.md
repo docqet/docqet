@@ -2,7 +2,7 @@
 docqet: rule
 id: risk-weighs-more-on-stable-work
 name: Risk weighs more on more stable work
-kind: formula
+kind: product
 description: >-
   Several capabilities' share at stake averages each one's, weighed by what
   its level declares, Prototype 15 to GA 100, so what's open on dependable

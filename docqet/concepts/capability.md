@@ -89,8 +89,7 @@ advisory [finding](finding.md), which doesn't fail the check.
 What a capability doesn't do is said elsewhere:
 
 - **What must always or never happen**, every time, is a [rule](rule.md) it
-  follows: "a room can't be double-booked", or a
-  [constraint](constraint.md), a rule from outside: "invoice numbers run in
+  follows: "a room can't be double-booked", or "invoice numbers run in
   sequence".
 - **What's missing for now** is a known [gap](gap.md): "the room calendar
   can't be used from the keyboard".
@@ -193,8 +192,7 @@ A capability is a doc whose `docqet` is `capability`. Its frontmatter, in
 order, is `docqet`, `id`, `name`, `description`, `stability` (required),
 `within`, `used-by`, `included-in`, `follows` and `uses`. `within`,
 optional, names the feature it's in, `used-by` the personas who use it,
-`follows` the [rules](rule.md) and
-[constraints](constraint.md) it keeps to, in one list, `uses` the
+`follows` the product [rules](rule.md) it keeps to, `uses` the
 concepts it uses. Its body, which can be left out, is for anything
 more about what it does, such as what else it includes or how we'll know it
 works. Its [gaps](gap.md), [tradeoffs](tradeoff.md) and

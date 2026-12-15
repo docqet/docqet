@@ -34,8 +34,6 @@ import "github.com/docqet/docqet/internal/state"
 //	GET /products/{product}/personas/{id}           PersonaResource
 //	GET /products/{product}/problems                []ProblemResource
 //	GET /products/{product}/problems/{id}           ProblemResource
-//	GET /products/{product}/constraints             []ConstraintResource
-//	GET /products/{product}/constraints/{id}        ConstraintResource
 //	GET /products/{product}/initiatives             []InitiativeResource
 //	GET /products/{product}/initiatives/{id}        InitiativeResource
 //	GET /products/{product}/mechanisms              []TechnicalResource
@@ -54,7 +52,7 @@ import "github.com/docqet/docqet/internal/state"
 //	GET /products/{product}/search?q=               []SearchResultResource
 //
 // ?for= is a reference, such as persona:front-desk-clerk, to a project,
-// persona, problem, constraint, initiative, area, feature or capability, as
+// persona, problem, initiative, area, feature or capability, as
 // the CLI's --for, or
 // several separated by commas, for the capabilities they all
 // share: a list or status then counts only those capabilities, and a gap's
@@ -261,7 +259,7 @@ type DecisionResource struct {
 	Affected   []AffectedResource `json:"affected"`
 }
 
-// ReferenceResource is a document or clause a constraint comes from. URL is
+// ReferenceResource is a document or clause a rule comes from. URL is
 // where to read it, always an http or https link, or null for a document
 // with none.
 type ReferenceResource struct {
@@ -356,7 +354,6 @@ type CountsResource struct {
 	Concepts     int            `json:"concepts"`
 	Personas     int            `json:"personas"`
 	Problems     int            `json:"problems"`
-	Constraints  int            `json:"constraints"`
 	Initiatives  int            `json:"initiatives"`
 	Mechanisms   int            `json:"mechanisms"`
 	Components   int            `json:"components"`
@@ -438,9 +435,8 @@ type OpenResource struct {
 
 // OutcomeStandingResource is how a capability stands on one of the rubric's
 // expected outcomes: not-expected, gap, tradeoff, open, evidence or trust,
-// with what says so. For an outcome worked out from the rules and
-// constraints the capability follows, Unheld is each one a gap says doesn't
-// hold, and Gaps every gap among them; it's empty for any other.
+// with what says so. For an outcome worked out from the rules the
+// capability follows, Unheld is each one a gap says doesn't hold, and Gaps every gap among them; it's empty for any other.
 type OutcomeStandingResource struct {
 	Outcome   string             `json:"outcome"`
 	Standing  string             `json:"standing"`
@@ -451,7 +447,7 @@ type OutcomeStandingResource struct {
 	Unheld    []UnheldResource   `json:"unheld"`
 }
 
-// UnheldResource is a rule or constraint, by reference, that a capability
+// UnheldResource is a rule, by reference, that a capability
 // follows, and the gaps, by ID, that say it doesn't hold yet.
 type UnheldResource struct {
 	Ref  string   `json:"ref"`
@@ -469,7 +465,6 @@ type CapabilityResource struct {
 	Stability   string           `json:"stability"` // its level, or draft
 	Feature     *string          `json:"feature"`
 	Rules       []string         `json:"rules"`
-	Constraints []string         `json:"constraints"`
 	Concepts    []string         `json:"concepts"`
 	Gaps        []string         `json:"gaps"`
 	Tradeoffs   []string         `json:"tradeoffs"`
@@ -484,32 +479,28 @@ type CapabilityResource struct {
 	Risk RiskSummaryResource `json:"risk"`
 	Open OpenResource        `json:"open"`
 	// RuleStandings is how it stands on each rule it follows: gap, evidence
-	// or trust, by the rule's ID. ConstraintStandings is the same for each
-	// constraint it follows, by the constraint's ID.
-	RuleStandings       map[string]string         `json:"ruleStandings"`
-	ConstraintStandings map[string]string         `json:"constraintStandings"`
-	Outcomes            []OutcomeStandingResource `json:"outcomes"`
+	// or trust, by the rule's ID.
+	RuleStandings map[string]string         `json:"ruleStandings"`
+	Outcomes      []OutcomeStandingResource `json:"outcomes"`
 }
 
-// RuleResource is a rule, with how each capability that follows it stands
-// on it.
+// RuleResource is a rule, product or technical, with where it comes from, if
+// that's outside, and how everything that follows it stands on it: the
+// capabilities, for a product rule, or the mechanisms and components, for a
+// technical one. A rule whose own kind is neither, which its finding
+// reports, is here as product.
 type RuleResource struct {
 	DocResource
-	Kind         *RuleKindResource `json:"kind"` // null for a kind there isn't
-	Capabilities []string          `json:"capabilities"`
-	Concepts     []string          `json:"concepts"`
-	Respects     []string          `json:"respects"`
-	Gaps         []string          `json:"gaps"`
-	Evidence     EvidenceResource  `json:"evidence"`
-	Standings    map[string]string `json:"standings"` // by capability ID
-}
-
-// RuleKindResource is a kind of rule, as state.RuleKinds has it, so a
-// reader shows its name and description without a list of its own.
-type RuleKindResource struct {
-	ID          string `json:"id"`
-	Name        string `json:"name"`
-	Description string `json:"description"`
+	Kind         string              `json:"kind"`
+	Source       *string             `json:"source"`
+	References   []ReferenceResource `json:"references"`
+	Capabilities []string            `json:"capabilities"`
+	Mechanisms   []string            `json:"mechanisms"`
+	Components   []string            `json:"components"`
+	Concepts     []string            `json:"concepts"`
+	Gaps         []string            `json:"gaps"`
+	Evidence     EvidenceResource    `json:"evidence"`
+	Standings    map[string]string   `json:"standings"` // by what follows it, as a reference
 }
 
 // ConceptResource is a concept.
@@ -543,51 +534,9 @@ type ProblemResource struct {
 	Features     []SolutionResource `json:"features"`
 	Capabilities []string           `json:"capabilities"`
 	Decisions    []string           `json:"decisions"`
-	// Constraints are those it's subject to, each with what, solving it,
-	// keeps to it: none means no part of its solution says it does.
-	Constraints []ConstraintOnResource `json:"constraints"`
-	Maturity    *MaturityResource      `json:"maturity"`
-	Readiness   ReadinessResource      `json:"readiness"`
-	Exposure    ExposureResource       `json:"exposure"`
-}
-
-// ConstraintOnResource is a constraint a problem is subject to, and what
-// solving the problem keeps to it: the capabilities that follow it, and the
-// rules, mechanisms and components that respect it.
-type ConstraintOnResource struct {
-	Constraint string   `json:"constraint"`
-	KeptBy     []string `json:"keptBy"`
-	// Unaddressed is true when nothing solving the problem keeps to it.
-	Unaddressed bool `json:"unaddressed"`
-}
-
-// ConstraintResource is a constraint: a rule that comes from outside. It has
-// what keeps to it, how each capability that follows it stands on it, and
-// the figures of every capability it bears on.
-type ConstraintResource struct {
-	DocResource
-	Source     *string             `json:"source"`
-	References []ReferenceResource `json:"references"`
-	Problems   []string            `json:"problems"`
-	// Followers is the capabilities that follow it, by ID, and Standings how
-	// each stands on it, as a rule's do.
-	Followers []string          `json:"followers"`
-	Standings map[string]string `json:"standings"`
-	// RespectedBy is the rules, mechanisms and components that respect it,
-	// as references; Rules and Mechanisms are those among it, by ID.
-	RespectedBy []string         `json:"respectedBy"`
-	Gaps        []string         `json:"gaps"` // those that affect it
-	Decisions   []string         `json:"decisions"`
-	Evidence    EvidenceResource `json:"evidence"`
-	Rules       []string         `json:"rules"`
-	Mechanisms  []string         `json:"mechanisms"`
-	// Capabilities is every capability it bears on: those that follow it,
-	// follow a rule respecting it, or are built on a mechanism or component
-	// respecting it.
-	Capabilities []string          `json:"capabilities"`
-	Maturity     *MaturityResource `json:"maturity"`
-	Readiness    ReadinessResource `json:"readiness"`
-	Exposure     ExposureResource  `json:"exposure"`
+	Maturity     *MaturityResource  `json:"maturity"`
+	Readiness    ReadinessResource  `json:"readiness"`
+	Exposure     ExposureResource   `json:"exposure"`
 }
 
 // InitiativeResource is an initiative, with the figures of its
@@ -606,9 +555,12 @@ type InitiativeResource struct {
 // its gaps.
 type TechnicalResource struct {
 	DocResource
-	Kind     string   `json:"kind"`     // mechanism or component
-	Applies  string   `json:"applies"`  // project or product
-	Respects []string `json:"respects"` // a mechanism's constraints
+	Kind    string   `json:"kind"`    // mechanism or component
+	Applies string   `json:"applies"` // project or product
+	Rules   []string `json:"rules"`   // the technical rules it follows
+	// RuleStandings is how it stands on each rule it follows, as a
+	// capability's is, by the rule's ID.
+	RuleStandings map[string]string `json:"ruleStandings"`
 	// Within, Is and Archetype are a component's: the bigger component it's
 	// within, the archetype it says it is, and the one it is, its own or
 	// else its bigger component's. Each is an ID or null. Parts are the
@@ -656,8 +608,7 @@ type RiskResource struct {
 }
 
 // AffectedResource is one thing a gap, tradeoff or decision affects: an
-// expected outcome (with its quality), a rule or a constraint, by Kind, by
-// reference.
+// expected outcome (with its quality) or a rule, by Kind, by reference.
 type AffectedResource struct {
 	Kind    string  `json:"kind"`
 	Ref     string  `json:"ref"`
@@ -685,8 +636,8 @@ type GapResource struct {
 }
 
 // UnmetResource is an expected outcome a gap leaves unmet on a capability,
-// by ID, and Through, for one worked out from the rules and constraints the
-// capability follows, which of them the gap says don't hold there.
+// by ID, and Through, for one worked out from the rules the capability
+// follows, which of them the gap says don't hold there.
 type UnmetResource struct {
 	Capability string   `json:"capability"`
 	Outcome    string   `json:"outcome"`

@@ -99,11 +99,11 @@ doc:
       included-in: The initiatives it's part of, if any.
       follows:
         writing: >-
-          The rules and constraints it keeps to. Following one claims it
-          holds, so where it doesn't yet, a gap on it affects that rule.
+          The product rules it keeps to. Following one claims it holds, so
+          where it doesn't yet, a gap on it affects that rule.
         choosing:
-          - ask: Must it keep a rule or constraint that a doc already says?
-            do: Add that rule or constraint.
+          - ask: Must it keep a product rule that a doc already says?
+            do: Add that rule.
           - ask: Does it fall short of one it should keep?
             do: Keep it in follows, and write a gap on the capability, affecting it.
       uses: The concepts it works with.
@@ -128,5 +128,5 @@ doc:
         its docqet:implements and docqet:verifies annotations.
     - ask: Is it declared in another project of the product too, a duplicate-id finding?
       do: Delete one of them, or make it a contribution to the other.
-    - ask: Does a rule or constraint it follows no longer hold in it?
+    - ask: Does a rule it follows no longer hold in it?
       do: Write a gap on it, affecting that rule.

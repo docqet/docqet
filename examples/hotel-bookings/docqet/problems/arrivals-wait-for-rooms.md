@@ -7,8 +7,10 @@ description: >-
   clerk phones housekeeping. Housekeeping didn't know that room was urgent, and
   gets rushed for it.
 felt-by: [persona:front-desk-clerk, persona:housekeeper]
-subject-to: [constraint:rooms-cleaned-between-stays]
 ---
+
+Guests check out by 11:00 and check in from 15:00, which leaves housekeeping
+the time between to have each room ready.
 
 When a room is ready, the housekeeper walks back down to say so.
 

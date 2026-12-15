@@ -73,10 +73,10 @@ declares:
 - **An outcome a [tradeoff](tradeoff.md) affects counts as met.** Someone
   weighed it and chose. So does one held on trust, and one the capability's
   level no longer expects.
-- **The rules and constraints it follows count as one outcome**, "Holds to
+- **The rules it follows count as one outcome**, "Holds to
   its rules" (`outcome:functionality/alpha/holds-its-rules`), first expected
-  at Alpha. Nobody names it: it's unmet when a gap affects any rule or
-  constraint the capability follows, and costs its share once, however many
+  at Alpha. Nobody names it: it's unmet when a gap affects any rule
+  the capability follows, and costs its share once, however many
   there are. A tradeoff or decision can't affect a rule, so only a gap can
   leave it unmet.
 

@@ -1,5 +1,4 @@
 // docqet:implements capability:view-problems
-import { relatedSubjectTo } from "./components/SubjectTo";
 import { capabilitiesById, find, type DocqetState, type Problem } from "../../state";
 import { type Route } from "../../routes";
 import { Empty, Section, Stat, Tabs, currentTab, type TabDef } from "../../components/shell/layout";
@@ -26,9 +25,7 @@ export default function ProblemView({ state, id, route }: { state: DocqetState; 
  * ready what solves it is, the step that would raise it most, or, with
  * nothing started, the first thing to start, and its biggest risk; with
  * nothing addressing it, its readiness says it's unaddressed. Beside
- * its tabs, always in sight, who has it, what any solution must keep to,
- * each marked with whether that's kept and shown to be, the areas
- * addressing it, and the initiatives they're in. The features addressing
+ * its tabs, always in sight, who has it, the areas addressing it, and the initiatives they're in. The features addressing
  * it are its Features tab, so they aren't in the rail too. It says "addressed", not "solved", since what
  * addresses it may be far from ready. Its tabs: what it is; what solves
  * it, as capabilities are listed everywhere, under each feature with how
@@ -84,7 +81,6 @@ export function ProblemPage({ problem, route, ...go }: DocPageProps & { problem:
         related={
           <>
             <RelatedGroup label="Who has it" term="persona" items={relatedPersonas(personas)} />
-            <RelatedGroup label="Must keep to" term="constraint" items={relatedSubjectTo(state, problem)} />
             <RelatedGroup through label="Addressed in" term="area" items={relatedAreas(areas)} />
             <RelatedGroup through label="Initiatives" term="initiative" items={relatedInitiatives(state, initiativesOf(state, capabilities))} />
           </>

@@ -18,7 +18,7 @@ term:
     Rooms given to two guests, a problem the front desk clerk has, which
     Reservations solves through booking a room, and Front desk through
     checking a guest in.
-  see: [persona, constraint, feature, serves, gap]
+  see: [persona, feature, serves, gap]
 
 doc:
   choosing:
@@ -80,12 +80,6 @@ doc:
         revisiting:
           - ask: Does a persona it names hit it in a different situation from the others?
             do: Take them out, and write a problem of their own for it.
-      subject-to:
-        writing: >-
-          The constraints any way of solving it must keep to, such as a law
-          that bounds it, if any. They can be named before anything solves
-          it.
-        examples: ["constraint:one-stay-a-room-a-night"]
     body:
       writing: >-
         Anything more about the pain: what it costs them or the business,

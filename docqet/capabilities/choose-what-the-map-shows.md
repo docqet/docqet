@@ -12,7 +12,6 @@ used-by: [persona:product-owner, persona:product-engineer, persona:engineer, per
 uses:
   - concept:persona
   - concept:problem
-  - concept:constraint
   - concept:initiative
   - concept:area
   - concept:project
@@ -25,7 +24,7 @@ uses:
   - concept:link
 ---
 
-Any kind can be shown: personas, problems, constraints, initiatives,
+Any kind can be shown: personas, problems, initiatives,
 features, capabilities, rules, concepts, components and mechanisms.
 Capabilities sit in their features, so being within one is shown by where
 it sits, never by a line: as rows on each feature, or as things of their

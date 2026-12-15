@@ -2,7 +2,7 @@
 docqet: rule
 id: riskiest-leads-exposure
 name: A capability's exposure is led by its riskiest gap or decision
-kind: formula
+kind: product
 description: >-
   What a capability has at stake stays within its riskiest gap's or
   decision's band, each taking its share of what's left of that band, so many

@@ -21,8 +21,8 @@ func DecisionsByID(p *combine.Product, ids []string) []*combine.Decision {
 
 // DecisionsOn returns the open decisions scored on a capability: its own,
 // its feature's, its feature's area's, those of the mechanisms and
-// components it's built on, and those of the personas, problems and
-// constraints it serves, solves and follows, each once. Rated or not.
+// components it's built on, and those of the personas and problems it serves
+// and solves, each once. Rated or not.
 func DecisionsOn(p *combine.Product, c *combine.Capability) []*combine.Decision {
 	ids := slices.Clone(c.Decisions)
 	if c.Feature != nil {
@@ -45,11 +45,6 @@ func DecisionsOn(p *combine.Product, c *combine.Capability) []*combine.Decision 
 	}
 	for _, id := range c.Solves {
 		if x := p.Problem(id); x != nil {
-			ids = appendNew(ids, x.Decisions...)
-		}
-	}
-	for _, id := range c.Constraints {
-		if x := p.Constraint(id); x != nil {
 			ids = appendNew(ids, x.Decisions...)
 		}
 	}

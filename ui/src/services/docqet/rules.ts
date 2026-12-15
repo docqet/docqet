@@ -1,18 +1,23 @@
 import { getAll, productPath, type Showing } from "./client";
 import type { DocResource, EvidenceResource } from "./shared";
 
-/* A kind of rule: what the rule says, as the server names and describes it. */
-export type RuleKindResource = { id: string; name: string; description: string };
+/* A document or clause a rule comes from: its name, and its http or https address, or null with none. */
+export type ReferenceResource = { name: string; url: string | null };
 
 export type RuleResource = DocResource & {
-  /* Its kind, or null for a kind there isn't, which its finding reports. */
-  kind: RuleKindResource | null;
+  /* What it's on: what the software does, or how it's built. */
+  kind: "product" | "technical";
+  /* The law, contract or policy it comes from, or null for a rule that's the business's or the team's own. */
+  source: string | null;
+  references: ReferenceResource[];
+  /* What follows it, by ID: capabilities for a product rule, mechanisms and components for a technical one. */
   capabilities: string[];
+  mechanisms: string[];
+  components: string[];
   concepts: string[];
-  /* The constraints it respects. */
-  respects: string[];
   gaps: string[];
   evidence: EvidenceResource;
+  /* How each doc that follows it stands on it, by reference, such as `capability:invoices`. */
   standings: Record<string, string>;
 };
 

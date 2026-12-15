@@ -3,8 +3,8 @@ docqet: feature
 id: rules
 name: Rules
 description: >-
-  How the business runs, which the software must keep: each business rule
-  recorded by its kind, and viewed with what follows it.
+  What the software must always keep to: each product or technical rule
+  recorded with where it comes from, and viewed with what follows it.
 within: area:product-space
 solves:
   - problem:intent-in-peoples-heads

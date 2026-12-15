@@ -1,5 +1,5 @@
 {
-  "docqet": "0.15",
+  "docqet": "0.16",
   "project": {
     "id": "hotel-bookings",
     "name": "Hotel Bookings"
@@ -9,6 +9,7 @@
     "name": "Hotel"
   },
   "commit": "4f2c9e1",
+  "branch": "main",
   "source": {
     "view": "https://github.com/docqet/docqet/blob/{commit}/examples/hotel-bookings/{path}#L{line}-L{end}",
     "raw": "https://raw.githubusercontent.com/docqet/docqet/{commit}/examples/hotel-bookings/{path}"
@@ -19,7 +20,6 @@
     "features": 3,
     "personas": 3,
     "problems": 8,
-    "constraints": 2,
     "initiatives": 1,
     "capabilities": {
       "draft": 1,
@@ -28,9 +28,9 @@
       "beta": 2,
       "ga": 1
     },
-    "rules": 5,
+    "rules": 6,
     "gaps": 4,
-    "findings": 6,
+    "findings": 5,
     "tradeoffs": 4,
     "decisions": 8,
     "mechanisms": 1,
@@ -273,15 +273,12 @@
         "persona:front-desk-clerk",
         "persona:housekeeper"
       ],
-      "subjectTo": [
-        "constraint:rooms-cleaned-between-stays"
-      ],
       "capabilities": [
         "capability:cleaning-schedule",
         "capability:room-status"
       ],
       "decisions": [],
-      "body": "When a room is ready, the housekeeper walks back down to say so.\n\nGuests wait at the desk for their room, clerks lose time on the phone, and\nhousekeepers are rushed and walk the building twice."
+      "body": "Guests check out by 11:00 and check in from 15:00, which leaves housekeeping\nthe time between to have each room ready.\n\nWhen a room is ready, the housekeeper walks back down to say so.\n\nGuests wait at the desk for their room, clerks lose time on the phone, and\nhousekeepers are rushed and walk the building twice."
     },
     {
       "id": "full-nights-turn-guests-away",
@@ -291,7 +288,6 @@
       "personas": [
         "persona:front-desk-clerk"
       ],
-      "subjectTo": [],
       "capabilities": [
         "capability:waitlist"
       ],
@@ -306,7 +302,6 @@
       "personas": [
         "persona:front-desk-clerk"
       ],
-      "subjectTo": [],
       "capabilities": [
         "capability:group-bookings",
         "capability:room-booking"
@@ -323,9 +318,6 @@
         "persona:front-desk-clerk",
         "persona:manager"
       ],
-      "subjectTo": [
-        "constraint:card-scheme-security-rules"
-      ],
       "capabilities": [
         "capability:check-out"
       ],
@@ -340,7 +332,6 @@
       "personas": [
         "persona:front-desk-clerk"
       ],
-      "subjectTo": [],
       "capabilities": [
         "capability:check-in",
         "capability:check-out"
@@ -356,7 +347,6 @@
       "personas": [
         "persona:manager"
       ],
-      "subjectTo": [],
       "capabilities": [
         "capability:cancellations",
         "capability:room-booking"
@@ -372,7 +362,6 @@
       "personas": [
         "persona:manager"
       ],
-      "subjectTo": [],
       "capabilities": [],
       "decisions": [],
       "body": "Busy dates earn no more than quiet ones."
@@ -385,72 +374,12 @@
       "personas": [
         "persona:front-desk-clerk"
       ],
-      "subjectTo": [
-        "constraint:one-stay-a-room-a-night"
-      ],
       "capabilities": [
         "capability:check-in",
         "capability:room-booking"
       ],
       "decisions": [],
       "body": "I take bookings at the desk and on the phone, interrupted all the time. I find\nout when the second guest is standing in front of me.\n\nTelling a guest at the desk that their room was given away: the worst\nconversation the front desk has. The guest's trust in the hotel is lost, and\nso is the clerk's trust in whatever they use to keep track of rooms."
-    }
-  ],
-  "constraints": [
-    {
-      "id": "one-stay-a-room-a-night",
-      "file": "docqet/constraints/one-stay-a-room-a-night.md",
-      "name": "A room holds one stay a night",
-      "description": "However it's booked, a room can only have one guest's stay in it on any night.",
-      "source": "A fact of the building",
-      "references": [],
-      "problems": [
-        "problem:room-given-to-two-guests"
-      ],
-      "capabilities": [],
-      "rules": [
-        "rule:no-double-booking",
-        "rule:same-day-turnover"
-      ],
-      "mechanisms": [],
-      "components": [
-        "component:bookings"
-      ],
-      "decisions": [],
-      "evidence": {
-        "implements": [],
-        "verifies": [
-          {
-            "file": "db/checks/one-stay-a-night.sql",
-            "line": 4,
-            "end": 4
-          }
-        ]
-      },
-      "body": ""
-    },
-    {
-      "id": "rooms-cleaned-between-stays",
-      "file": "docqet/constraints/rooms-cleaned-between-stays.md",
-      "name": "A room is cleaned between one stay and the next",
-      "description": "Guests check out by 11:00 and check in from 15:00, which leaves housekeeping the time a room needs to be ready for the next guest.",
-      "source": "The hotel's house rules, and the time cleaning takes",
-      "references": [],
-      "problems": [
-        "problem:arrivals-wait-for-rooms"
-      ],
-      "capabilities": [],
-      "rules": [
-        "rule:same-day-turnover"
-      ],
-      "mechanisms": [],
-      "components": [],
-      "decisions": [],
-      "evidence": {
-        "implements": [],
-        "verifies": []
-      },
-      "body": ""
     }
   ],
   "initiatives": [
@@ -497,7 +426,6 @@
         "rule:free-cancellation-window",
         "rule:late-cancellation-fee"
       ],
-      "constraints": [],
       "concepts": [
         "concept:booking"
       ],
@@ -535,7 +463,6 @@
       "rules": [
         "rule:no-double-booking"
       ],
-      "constraints": [],
       "concepts": [
         "concept:booking",
         "concept:room"
@@ -572,7 +499,6 @@
       "rules": [
         "rule:closed-bills-dont-change"
       ],
-      "constraints": [],
       "concepts": [
         "concept:booking",
         "concept:bill",
@@ -606,7 +532,6 @@
       ],
       "initiatives": [],
       "rules": [],
-      "constraints": [],
       "concepts": [
         "concept:room"
       ],
@@ -644,7 +569,6 @@
         "rule:no-double-booking",
         "rule:minimum-stay"
       ],
-      "constraints": [],
       "concepts": [
         "concept:booking"
       ],
@@ -673,7 +597,6 @@
       ],
       "initiatives": [],
       "rules": [],
-      "constraints": [],
       "concepts": [],
       "gaps": [],
       "tradeoffs": [],
@@ -711,7 +634,6 @@
         "rule:minimum-stay",
         "rule:same-day-turnover"
       ],
-      "constraints": [],
       "concepts": [
         "concept:booking",
         "concept:room"
@@ -762,7 +684,6 @@
         "initiative:busy-season"
       ],
       "rules": [],
-      "constraints": [],
       "concepts": [
         "concept:room"
       ],
@@ -799,7 +720,6 @@
       "rules": [
         "rule:no-double-booking"
       ],
-      "constraints": [],
       "concepts": [
         "concept:booking",
         "concept:room"
@@ -821,16 +741,19 @@
       "id": "minimum-stay",
       "file": "docqet/rules/booking/minimum-stay.md",
       "name": "A stay is at least one night",
-      "kind": "limit",
+      "kind": "product",
       "description": "A booking's check-out date is after its check-in date.",
+      "source": null,
+      "references": [],
       "capabilities": [
         "capability:group-bookings",
         "capability:room-booking"
       ],
+      "mechanisms": [],
+      "components": [],
       "concepts": [
         "concept:booking"
       ],
-      "respects": [],
       "evidence": {
         "implements": [
           {
@@ -853,19 +776,20 @@
       "id": "no-double-booking",
       "file": "docqet/rules/booking/no-double-booking.md",
       "name": "A room can't be double-booked",
-      "kind": "invariant",
-      "description": "Two bookings for the same room can't share a night. A cancelled booking no longer holds its nights.",
+      "kind": "product",
+      "description": "Two bookings for the same room can't share a night, however they're made. A cancelled booking no longer holds its nights.",
+      "source": null,
+      "references": [],
       "capabilities": [
         "capability:check-in",
         "capability:group-bookings",
         "capability:room-booking"
       ],
+      "mechanisms": [],
+      "components": [],
       "concepts": [
         "concept:booking",
         "concept:room"
-      ],
-      "respects": [
-        "constraint:one-stay-a-room-a-night"
       ],
       "evidence": {
         "implements": [
@@ -881,6 +805,11 @@
           }
         ],
         "verifies": [
+          {
+            "file": "db/checks/one-stay-a-night.sql",
+            "line": 4,
+            "end": 4
+          },
           {
             "file": "e2e/booking.spec.ts",
             "line": 10,
@@ -909,18 +838,18 @@
       "id": "same-day-turnover",
       "file": "docqet/rules/booking/same-day-turnover.md",
       "name": "A stay can start on the day another ends",
-      "kind": "invariant",
+      "kind": "product",
       "description": "A room can be booked from the day an earlier booking checks out, since guests leave by 11:00 and arrive from 15:00, which leaves time to clean it.",
+      "source": null,
+      "references": [],
       "capabilities": [
         "capability:room-booking"
       ],
+      "mechanisms": [],
+      "components": [],
       "concepts": [
         "concept:booking",
         "concept:room"
-      ],
-      "respects": [
-        "constraint:one-stay-a-room-a-night",
-        "constraint:rooms-cleaned-between-stays"
       ],
       "evidence": {
         "implements": [
@@ -938,15 +867,18 @@
       "id": "free-cancellation-window",
       "file": "docqet/rules/cancellations/free-cancellation-window.md",
       "name": "Cancelling 48 hours ahead is free",
-      "kind": "consequence",
+      "kind": "product",
       "description": "A booking cancelled at least 48 hours before check-in is refunded in full.",
+      "source": null,
+      "references": [],
       "capabilities": [
         "capability:cancellations"
       ],
+      "mechanisms": [],
+      "components": [],
       "concepts": [
         "concept:booking"
       ],
-      "respects": [],
       "evidence": {
         "implements": [
           {
@@ -974,20 +906,43 @@
       "id": "late-cancellation-fee",
       "file": "docqet/rules/cancellations/late-cancellation-fee.md",
       "name": "A late cancellation costs the first night",
-      "kind": "consequence",
+      "kind": "product",
       "description": "A booking cancelled less than 48 hours before check-in is refunded all but its first night, since the room usually can't be rebooked so late.",
+      "source": null,
+      "references": [],
       "capabilities": [
         "capability:cancellations"
       ],
+      "mechanisms": [],
+      "components": [],
       "concepts": [
         "concept:booking"
       ],
-      "respects": [],
       "evidence": {
         "implements": [],
         "verifies": []
       },
       "body": "A booking cancelled exactly 48 hours before check-in is refunded in full, as\n[free cancellation](free-cancellation-window.md) says."
+    },
+    {
+      "id": "migrations-keep-the-old-release-working",
+      "file": "docqet/rules/migrations-keep-the-old-release-working.md",
+      "name": "A migration never breaks the release still running",
+      "kind": "technical",
+      "description": "A column is added a release before the code uses it, and removed a release after the code stops reading it, since the old release is still serving guests while a migration runs.",
+      "source": null,
+      "references": [],
+      "capabilities": [],
+      "mechanisms": [
+        "mechanism:deployment"
+      ],
+      "components": [],
+      "concepts": [],
+      "evidence": {
+        "implements": [],
+        "verifies": []
+      },
+      "body": ""
     }
   ],
   "concepts": [
@@ -1039,7 +994,9 @@
       "name": "Deployment",
       "description": "How a change gets from the main branch to the hotel's server, and back off it again.",
       "applies": "project",
-      "respects": [],
+      "rules": [
+        "rule:migrations-keep-the-old-release-working"
+      ],
       "capabilities": [
         "capability:cancellations",
         "capability:check-in",
@@ -1097,9 +1054,7 @@
         "capability:group-bookings",
         "capability:check-in"
       ],
-      "respects": [
-        "constraint:one-stay-a-room-a-night"
-      ],
+      "rules": [],
       "meets": [],
       "gaps": [
         "clashes-logged-as-unknown"
@@ -1451,14 +1406,6 @@
       ],
       "message": "It's in no feature, so nothing says what problem it solves: put it in the feature whose problems it helps solve, or consider whether it's needed.",
       "file": "docqet/capabilities/rate-calendar.md"
-    },
-    {
-      "type": "defined-elsewhere",
-      "subject": "problem:guests-leave-owing",
-      "capabilities": [],
-      "message": "subject-to lists constraint:card-scheme-security-rules, which this project doesn't declare: check --product finds it in another project of the product.",
-      "target": "constraint:card-scheme-security-rules",
-      "file": "docqet/problems/guests-leave-owing.md"
     }
   ],
   "rubric": {
@@ -2589,12 +2536,12 @@
                 "id": "outcome:functionality/alpha/holds-its-rules",
                 "level": "alpha",
                 "name": "Holds to its rules",
-                "expectation": "Every rule and constraint it follows holds.",
+                "expectation": "Every rule it follows holds.",
                 "until": null,
                 "from": "follows",
                 "implementation": [
                   {
-                    "text": "Nothing to write. A gap affecting a rule or constraint it follows leaves this unmet, however many there are.",
+                    "text": "Nothing to write. A gap affecting a rule it follows leaves this unmet, however many there are.",
                     "kinds": []
                   }
                 ],

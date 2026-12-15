@@ -87,8 +87,8 @@ low):
 - Features, each with the area it seems to be in
 - Personas, with where the repository says who they are
 - Problems, with who has them and where it's said
-- Constraints, with their source: a law, a contract, a policy set elsewhere,
-  or a fact, which nobody deciding the product's rules could change by
+- Rules from outside, with their source: a law, a contract or a policy set
+  elsewhere, which neither the business nor the team could change by
   deciding to, and any document or clause the repository names for it, with
   its link where the repository gives one
 
@@ -104,9 +104,10 @@ low):
 - **Rules**: the rule's name, kind and description, as
   `docqet guide rule --writing` says, with the reason if anything says it, the
   edges the code settles, such as what happens at exactly a bound, the
-  capabilities that follow it, and whether the code holds it everywhere.
+  capabilities that follow it, or the mechanisms and components for a
+  technical one, and whether the code holds it everywhere.
   Take each through `docqet guide rule --choosing`: what it says is a
-  constraint, a tradeoff, a gap or nothing goes there instead.
+  tradeoff, a gap or nothing goes there instead.
 - **Concepts**: the word, what it means here, and any other word or meaning
   it's confused with.
 - **Gaps**: what falls short, as people using it would notice, and where it

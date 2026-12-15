@@ -2,7 +2,7 @@
 docqet: rule
 id: closed-days-dont-change
 name: A closed day can't change
-kind: lifecycle
+kind: product
 description: >-
   Once a business day is closed nothing is added to it, since its takings have
   already gone to the accountant.

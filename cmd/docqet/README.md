@@ -327,7 +327,7 @@ it.
 docqet list capabilities --stability alpha
 docqet list capabilities --for none
 docqet list problems
-docqet list constraints
+docqet list rules --kind technical
 docqet list gaps --initiative mvp --sort risk --product
 docqet list gaps --for persona:front-desk-clerk --impact damaging,blocking
 docqet list decisions --area guest-stays --remote
@@ -342,8 +342,7 @@ drags it most, then maturity and exposure, the same three for each part one
 level below, the steps that would raise readiness most, how its gaps and open decisions spread across the verdicts, the
 riskiest few, and, for the whole product, its findings. The parts are its
 areas and personas, with each project first when there are several; a
-project's areas; the features of an area, persona, problem, constraint or
-initiative; a feature's capabilities; and none for a capability. Each part
+project's areas; the features of an area, persona, problem or initiative; a feature's capabilities; and none for a capability. Each part
 is least ready first, and its figures are of the capabilities it shares
 with what `--for` names, worked out from those capabilities alone, so a
 part reads the same here as it does on its own.
@@ -478,8 +477,8 @@ the doc asked about:
 Gap  gap
 
 ── Choosing · is it a gap? ─────────────────────────────────────────────────────
-   1. Does nothing say the software should do it: no capability, no rule or
-      constraint it follows, nor its level?
+   1. Does nothing say the software should do it: no capability, no rule
+      it follows, nor its level?
       Yes → it's an open decision (docqet guide decision). Until something says
               it should, whether it should is unsettled.
    2. Has it been chosen not to, for something we value more?

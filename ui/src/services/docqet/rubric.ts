@@ -7,7 +7,7 @@ export type ExpectedOutcomeResource = {
   name: string;
   expectation: string;
   until: string | null;
-  /* Where it's worked out from, when nobody writes it: `follows` for whether the rules and constraints a capability follows hold. */
+  /* Where it's worked out from, when nobody writes it: `follows` for whether the rules a capability follows hold. */
   from: "follows" | null;
   implementation: RubricExampleResource[];
   overengineering: RubricExampleResource[];

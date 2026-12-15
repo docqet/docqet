@@ -2,7 +2,7 @@
 docqet: rule
 id: declared-once
 name: A product doc is declared in one project
-kind: invariant
+kind: product
 description: >-
   Each product doc is declared in one project of its product, so it says one
   thing, its level included. Other projects link to it, or contribute to a

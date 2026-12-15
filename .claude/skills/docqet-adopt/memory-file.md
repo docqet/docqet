@@ -39,7 +39,7 @@ state or wording, or answer a question under it.
 - Areas: guest-stays (confirmed)
 - Features: reservations (confirmed), front-desk (proposed), housekeeping (rejected: not this project's)
 
-## 1. Personas, problems and constraints
+## 1. Personas and problems
 
 1. confirmed: persona:front-desk-clerk, Maria, runs the front desk. From the README's "Who it's for".
 2. proposed: problem:room-given-to-two-guests, "I can promise a room for a night it's already taken". From issue #42, and the support FAQ.

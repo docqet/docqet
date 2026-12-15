@@ -64,7 +64,7 @@ a problem never links to the solution.
 ## How it's written
 
 A problem is a doc whose `docqet` is `problem`. Its frontmatter, in order, is `docqet`, `id`, `name`, `description`,
-`felt-by` (required) and `subject-to`:
+and `felt-by` (required):
 
 - **`name`** is the problem as a headline: two to five words or not much
   more that say what goes wrong, with words such as "is", "are" and "the"
@@ -73,11 +73,9 @@ A problem is a doc whose `docqet` is `problem`. Its frontmatter, in order, is `d
   the detail.
 - **`description`** is the situation, in the words of the people who have it.
 - **`felt-by`** names the personas who have it, at least one.
-- **`subject-to`**, optional, names the [constraints](constraint.md) any way
-  of solving it must keep to, such as a law that bounds it. It can be
-  written before anything solves it. The problem shows each of them, with
-  what solving it keeps to each, and one that nothing solving it keeps to as
-  unaddressed.
+
+What any way of solving it must keep to, such as a law that bounds it, is a
+[rule](rule.md), which the capabilities solving it follow.
 
 Its name says what goes wrong in as few words as it can, and leaves the rest
 to its description:

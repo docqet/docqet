@@ -8,10 +8,10 @@ description: >-
 confused-with:
   - concept: "concept:evidence"
     summary: >-
-      what the indexer works out from annotations, for each rule, constraint, capability, mechanism and component.
+      what the indexer works out from annotations, for each rule, capability, mechanism and component.
 ---
 
-An annotation ties code, tests or config to a rule, constraint, capability,
+An annotation ties code, tests or config to a rule, capability,
 mechanism or component as [evidence](evidence.md), or marks where a [gap](gap.md) or
 [tradeoff](tradeoff.md) shows.
 
@@ -59,8 +59,8 @@ behind it:
 
 | Verb | Says | Names |
 | --- | --- | --- |
-| `verifies` | This place checks that the rule holds, the capability works, the mechanism or component does what it says, or the constraint is kept to | `rule`, `capability`, `mechanism`, `component`, `constraint` |
-| `implements` | This place makes it so | `rule`, `capability`, `mechanism`, `component`, `constraint` |
+| `verifies` | This place checks that the rule holds, the capability works, or the mechanism or component does what it says | `rule`, `capability`, `mechanism`, `component` |
+| `implements` | This place makes it so | `rule`, `capability`, `mechanism`, `component` |
 | `gap` | A known gap shows here: tracked technical debt, in place of a bare TODO | `gap` |
 | `tradeoff` | This is deliberate, though it may look wrong, so nobody "fixes" it | `tradeoff` |
 
@@ -134,7 +134,7 @@ first line of what it's on, and `end`, the last line of its block, every time
 it runs. **It never records what's written there**, so no code leaves the
 repository: a [state](state.md), and the server that keeps it, hold where
 code is, never the code, as
-[A client's code stays in its own repository](../constraints/client-code-stays-with-the-client.md)
+[A client's code stays in its own repository](../rules/client-code-stays-with-the-client.md)
 requires. They're a rule's, capability's, mechanism's or component's evidence
 in state, as [Evidence](evidence.md#how-its-written) shows, and a gap's or
 tradeoff's `places`, in the same shape.

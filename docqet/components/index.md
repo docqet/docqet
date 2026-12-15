@@ -12,7 +12,6 @@ serves:
   - capability:point-code-at-docs
   - capability:record-a-persona
   - capability:record-a-problem
-  - capability:record-a-constraint
   - capability:record-an-area
   - capability:record-a-feature
   - capability:record-a-capability

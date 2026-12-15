@@ -6,7 +6,7 @@ import { capabilitiesOn } from "../../components/structure";
 import { Tabs, currentTab, type TabDef } from "../../components/shell/layout";
 import { DocView, docGo } from "../../components/doc/DocPage";
 import { ABOUT_TAB, About, aboutIsEmpty, landingTab } from "../../components/doc/About";
-import { DocBody, RelatedGroup, relatedConstraints, relatedInitiatives, relatedPersonas } from "../../components/doc/Related";
+import { DocBody, RelatedGroup, relatedInitiatives, relatedPersonas } from "../../components/doc/Related";
 import { Missing } from "../../components/doc/Missing";
 import { type Route } from "../../routes";
 import { type DocqetState, type Gap, type Step } from "../../state";
@@ -20,7 +20,6 @@ import {
   ReadinessTab,
   RiskFigure,
   RiskWhy,
-  constraintsOn,
   countsOn,
   heldBack,
   personasOn,
@@ -44,7 +43,7 @@ export default function GapPage({ state, id, route }: { state: DocqetState; id: 
  * which is where any workaround is written, how its risk is worked out,
  * what it holds back and what closing it would add to each readiness it's
  * in, and where the code marks it. Beside them, always in sight, what it's
- * related to: the docs it's on, the constraints and personas it threatens,
+ * related to: the docs it's on, the personas it threatens,
  * the capabilities it counts on, and the initiatives of what it's on.
  */
 function GapView({ state, gap, route }: { state: DocqetState; gap: Gap; route: Route }) {
@@ -80,11 +79,7 @@ function GapView({ state, gap, route }: { state: DocqetState; gap: Gap; route: R
         related={
           <>
             <RelatedGroup label="On" items={relatedOn(state, gap.on)} />
-            <RelatedGroup
-              through
-              label="Threatens"
-              items={[...relatedConstraints(constraintsOn(state, gap.on)), ...relatedPersonas(personasOn(state, gap.on))]}
-            />
+            <RelatedGroup through label="Threatens" term="persona" items={relatedPersonas(personasOn(state, gap.on))} />
             <RelatedGroup through label="Counts on" term="capability" items={countsOn(risk, gap.on)} />
             <RelatedGroup through label="Initiatives" term="initiative" items={relatedInitiatives(state, initiatives)} />
           </>

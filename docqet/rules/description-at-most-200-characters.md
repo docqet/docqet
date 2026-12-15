@@ -2,7 +2,7 @@
 docqet: rule
 id: description-at-most-200-characters
 name: A description is at most 200 characters
-kind: limit
+kind: product
 description: >-
   A doc's description, or a decision's question in its place, is at most 200
   characters, so it reads whole, at a glance, wherever its doc is named.

@@ -41,8 +41,7 @@ better in some way we gave up for something we value more?**
   `drawback`, and what was gained its `benefit`, whether that's building it
   sooner, costing less to run, staying simple, running faster or holding up
   better, so a technical tradeoff is one as much as a product one.
-- **A bug: it's a [rule](rule.md)**, or a [constraint](constraint.md) when
-  it comes from outside. Charging for a cancellation 72 hours ahead isn't
+- **A bug: it's a [rule](rule.md)**. Charging for a cancellation 72 hours ahead isn't
   better in any way: it cheats the guest.
 - **Neither, since the other way would only be different: it isn't a
   tradeoff.** It's what the capability does, or, when it's about how it's
@@ -83,7 +82,7 @@ the types its kind allows:
 | [Area](area.md) | Product | A choice about that part of the business as a whole. One that's a must, rather than a choice, is a [rule](rule.md). |
 | [Mechanism](mechanism.md), [component](component.md) | Technical | Something how it's built gives up on purpose, such as working out a bill's balance every time it's asked for. |
 | [Initiative](initiative.md) | None | It's deleted once its work is done. A choice made for a stretch of work is about the product, so it goes on its features or capabilities. |
-| [Persona](persona.md), [problem](problem.md), [constraint](constraint.md) | None | The problem space isn't chosen: it's the world the software answers to. A technical limit isn't a constraint: it's a tradeoff on what it limits, or a gap. |
+| [Persona](persona.md), [problem](problem.md) | None | The problem space isn't chosen: it's the world the software answers to. |
 | [Rule](rule.md) | None | A rule is a promise the software keeps, so not holding it can't be a choice. Either the rule changes, or it's a gap. |
 | [Concept](concept.md), [archetype](archetype.md) | None | Nothing is built in them to choose about. |
 
@@ -134,10 +133,8 @@ outcome shows as not met by choice rather than met, so it's neither taken
 as met nor taken for a gap. It still counts as met in
 [maturity](maturity.md#what-a-capability-earns): someone chose it.
 
-A tradeoff can't affect a [rule](rule.md) or a [constraint](constraint.md).
-Each is a promise the software keeps, so not holding one can't be a choice:
-either the rule changes, or
-it's a gap.
+A tradeoff can't affect a [rule](rule.md). It's a promise the software keeps,
+so not holding it can't be a choice: either the rule changes, or it's a gap.
 
 ## Lifecycle
 

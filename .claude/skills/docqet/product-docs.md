@@ -85,7 +85,7 @@ stability: beta      # required: draft, prototype, alpha, beta or ga
 within: feature:reservations   # optional: the feature it's in, at most one
 used-by: [persona:front-desk-clerk]   # the personas who take its action themselves
 included-in: []
-follows: [rule:no-double-booking, rule:minimum-stay]   # the rules and constraints it keeps to
+follows: [rule:no-double-booking, rule:minimum-stay]   # the product rules it keeps to
 uses: [concept:booking]
 ---
 
@@ -108,11 +108,11 @@ a room is ready is served by the housekeeper marking it clean, and the
 client waiting on a job by the engineer finishing it. Never name someone in
 `used-by` to make them look served.
 
-What a capability doesn't do goes elsewhere: a rule or constraint, a gap, a
+What a capability doesn't do goes elsewhere: a rule, a gap, a
 tradeoff, or another capability, as a draft, as
 `docqet guide capability --choosing` says. Gaps, tradeoffs and decisions are
 docs of their own that name the capability in `on`, and it never lists
-them. Following a rule or constraint claims the capability holds to it,
+them. Following a rule claims the capability holds to it,
 unless one of its gaps affects it. Its body says what else people do with
 it, never how it's shown or built, as `docqet guide capability --writing`
 says.
@@ -128,26 +128,31 @@ stood for, and name in `used-by` those of them who use it.
 
 ## Rule: `docqet: rule`
 
-A business rule: how the business runs, which the software must keep, and
-which the business decided, one rule per file. If the software broke a
-rule, that would be a bug. Whether something is a rule, or a constraint,
-tradeoff, concept or nothing, is `docqet guide rule --choosing`. Rules can be
+A constraint on the solution that must always hold, one rule per file. If the
+software broke a rule, that would be a bug. A **product rule** is on what the
+software does, so someone using it, or running the business, could notice it
+broken. A **[technical rule](technical-docs.md#technical-rule-docqet-rule-kind-technical)**
+is on how it's built. What it's about decides, never who set it:
+`docqet guide rule kind`. Whether something is a rule, or a tradeoff, a
+concept or nothing, is `docqet guide rule --choosing`. Rules can be
 kept in folders of their own, such as one per part of the business, like
 `rules/booking/`, never one per capability or feature. The folders mean
-nothing to tools. A rule's ID doesn't change as capabilities start or stop
-following it.
+nothing to tools. A rule's ID doesn't change as what follows it changes.
 
 ```yaml
 ---
 docqet: rule
 id: late-cancellation-fee
 name: A late cancellation costs the first night   # the rule, finishing "It must always be true that…"
-kind: consequence                                 # required: the first kind below that fits
+kind: product                                     # required: product or technical
 description: >-
   A booking cancelled less than 48 hours before check-in is refunded all but
   its first night, since the room usually can't be rebooked so late.
+# source: Tax law    # only for a rule from outside: the law, contract or policy it comes from
+# references:        # optional: the documents or clauses it comes from
+#   - name: VAT Directive 2006/112/EC, Article 226
+#     url: https://eur-lex.europa.eu/eli/dir/2006/112/oj   # http or https only, left out when there's no public link
 uses: [concept:booking]
-# respects: optional, the constraints it keeps to by promising something more specific
 ---
 
 A booking cancelled exactly 48 hours before check-in is refunded in full.
@@ -166,27 +171,32 @@ those are the cases its evidence checks.
   `docqet rubric --level <level>` says what the others expect. Annotate any
   test that checks it, as [annotations.md](annotations.md) says.
 
-Every rule needs at least one capability that follows it.
+- **Its `source` is only for a rule from outside**, which neither the business
+  that owns the software nor the team building it could change just by
+  deciding to: `docqet guide rule source`. Each thing a law or contract makes
+  the software do is a rule of its own, with the same source.
+- **Who can follow it**: capabilities follow product rules, and mechanisms
+  and components technical ones. `docqet check` reports the wrong kind.
 
-### Kinds of rule
+Every product rule needs at least one capability that follows it.
 
-Choose a rule's `kind` with `docqet guide rule kind`: the first that fits,
-so a rule that seems to be two is the earlier one. What each kind's body
-gives, and its test checks:
+### What its body gives
 
-| Kind | Such as | Its body gives, and its test checks |
+What a rule needs its body to settle, and its test to check, depends on what
+it says. These aren't kinds, and nothing records them:
+
+| It says | Such as | Its body gives, and its test checks |
 | --- | --- | --- |
-| `authority` | Only a manager can waive a cancellation fee | Who may, and what everyone else gets: one allowed, one refused |
-| `formula` | A deposit is the first night's rate; Children pay no city tax | The formula and a worked example, its edges included |
-| `consequence` | A late cancellation costs the first night | What sets it off and what follows: one case either side of its condition |
-| `lifecycle` | A closed bill can't change | The stages and what ends them: what's allowed and refused at each |
-| `eligibility` | Only named guests' bills go to a company | What qualifies: one in, one out |
-| `limit` | A company can't go over its credit limit | The bound, and which side is allowed: at it and just past it |
-| `invariant` | A room can't be double-booked; Moving charges keeps the total | What it covers, and the cases most likely to break it |
+| Who may do something | Only a manager can waive a cancellation fee | Who may, and what everyone else gets: one allowed, one refused |
+| How something is worked out | A deposit is the first night's rate; Children pay no city tax | The formula and a worked example, its edges included |
+| What must follow something | A late cancellation costs the first night | What sets it off and what follows: one case either side of its condition |
+| What a stage allows | A closed bill can't change | The stages and what ends them: what's allowed and refused at each |
+| What qualifies | Only named guests' bills go to a company | What qualifies: one in, one out |
+| A bound | A company can't go over its credit limit | The bound, and which side is allowed: at it and just past it |
+| What's always or never true | A room can't be double-booked; Moving charges keeps the total | What it covers, and the cases most likely to break it |
 
-An edge case isn't a kind: every kind has them, in its body. An exception
-with a reason of its own is a rule of its own; one that's part of how a rule
-is defined stays in its body.
+An exception with a reason of its own is a rule of its own. One that's part of
+how a rule is defined stays in its body.
 
 ### Rule or capability
 

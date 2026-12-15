@@ -11,6 +11,7 @@ export type Line = {
 export type Bill = { id: string; status: "open" | "closed"; lines: Line[] };
 
 // docqet:implements component:ledger rule:closed-bills-dont-change
+// docqet:implements rule:only-the-ledger-writes-to-a-bill
 export function post(bill: Bill, line: Line): void {
   if (bill.status === "closed") {
     throw new Error(`Bill ${bill.id} is closed`);

@@ -110,9 +110,6 @@ func placedIn(st *state.State) map[string]bool {
 	for _, d := range st.Rules {
 		evidence(d.Evidence)
 	}
-	for _, d := range st.Constraints {
-		evidence(d.Evidence)
-	}
 	for _, d := range st.Mechanisms {
 		evidence(d.Evidence)
 	}

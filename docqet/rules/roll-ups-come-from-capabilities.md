@@ -2,7 +2,7 @@
 docqet: rule
 id: roll-ups-come-from-capabilities
 name: A roll-up is worked out from its capabilities alone
-kind: invariant
+kind: product
 description: >-
   Anything's readiness, maturity and exposure are worked out from the started
   capabilities it counts, each once, never from its parts' figures, so the

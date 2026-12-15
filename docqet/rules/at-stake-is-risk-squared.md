@@ -2,7 +2,7 @@
 docqet: rule
 id: at-stake-is-risk-squared
 name: What a risk puts at stake is its score squared
-kind: formula
+kind: product
 description: >-
   The share of something a risk puts at stake is (score ÷ 100)², at most the
   share at 99.5, so a few serious risks weigh far more than many small ones,

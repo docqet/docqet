@@ -18,7 +18,6 @@ import { listInitiatives } from "./services/docqet/initiatives";
 import { listMechanisms } from "./services/docqet/mechanisms";
 import { listPersonas } from "./services/docqet/personas";
 import { listProblems } from "./services/docqet/problems";
-import { listConstraints } from "./services/docqet/constraints";
 import { listFindings } from "./services/docqet/findings";
 import { listProjects } from "./services/docqet/projects";
 import { getRubric } from "./services/docqet/rubric";
@@ -48,7 +47,6 @@ import {
   rubricDocs,
   type Affected,
   type LeftUnmet,
-  type RuleOrConstraint,
   type Capability,
   type CapabilityLevel,
   type Concept,
@@ -70,7 +68,6 @@ import {
   type OutcomeStanding,
   type Persona,
   type Problem,
-  type Constraint,
   type Project,
   type Reach,
   type Readiness,
@@ -116,15 +113,6 @@ function doc(r: DocResource): Doc {
     from,
     ...(first?.confusedWith ? { confusedWith: first.confusedWith } : {}),
   };
-}
-
-/*
- * A constraint's doc, with where it comes from as a field of its
- * declaration.
- */
-function withSource(d: Doc, source: string | null): Doc {
-  if (!source || !d.from.length) return d;
-  return { ...d, source, from: [{ ...d.from[0], source }, ...d.from.slice(1)] };
 }
 
 const evidence = (e: EvidenceResource): Evidence => ({ implements: e.implements, verifies: e.verifies });
@@ -175,7 +163,6 @@ async function readProduct(showing: Showing, signal?: AbortSignal) {
     concepts,
     personas,
     problems,
-    constraints,
     initiatives,
     mechanisms,
     components,
@@ -194,7 +181,6 @@ async function readProduct(showing: Showing, signal?: AbortSignal) {
     listConcepts(showing, signal),
     listPersonas(showing, signal),
     listProblems(showing, signal),
-    listConstraints(showing, signal),
     listInitiatives(showing, signal),
     listMechanisms(showing, signal),
     listComponents(showing, signal),
@@ -214,7 +200,6 @@ async function readProduct(showing: Showing, signal?: AbortSignal) {
     concepts,
     personas,
     problems,
-    constraints,
     initiatives,
     mechanisms,
     components,
@@ -278,7 +263,6 @@ function modelOf(r: Awaited<ReturnType<typeof readProduct>>, showing: Showing): 
       stability: level(c.stability),
       feature: c.feature,
       rules: c.rules,
-      constraints: c.constraints,
       concepts: c.concepts,
       gaps: c.gaps,
       tradeoffs: c.tradeoffs,
@@ -291,15 +275,17 @@ function modelOf(r: Awaited<ReturnType<typeof readProduct>>, showing: Showing): 
       risk: noAcross(),
       open: { decisions: [], gaps: [], technical: [] },
       ruleStandings: c.ruleStandings as Record<string, RuleStanding>,
-      constraintStandings: c.constraintStandings as Record<string, RuleStanding>,
       outcomes: {},
     })),
     rules: r.rules.map((x): Rule => ({
       ...doc(x),
       kind: x.kind,
+      source: x.source,
+      references: x.references,
       capabilities: x.capabilities,
+      mechanisms: x.mechanisms,
+      components: x.components,
       concepts: x.concepts,
-      respects: x.respects,
       gaps: x.gaps,
       evidence: evidence(x.evidence),
       standings: x.standings as Record<string, RuleStanding>,
@@ -326,31 +312,10 @@ function modelOf(r: Awaited<ReturnType<typeof readProduct>>, showing: Showing): 
       personas: p.personas,
       features: p.features,
       capabilities: p.capabilities,
-      constraints: p.constraints,
       decisions: p.decisions,
       maturity: percent(p.maturity),
       declared: declared(p.maturity),
       band: band(p.maturity),
-      readiness: noReadiness(),
-      exposure: noExposure,
-    })),
-    constraints: r.constraints.map((c): Constraint => ({
-      ...withSource(doc(c), c.source),
-      source: c.source,
-      references: c.references ?? [],
-      problems: c.problems,
-      followers: c.followers,
-      standings: c.standings as Record<string, RuleStanding>,
-      respectedBy: c.respectedBy,
-      rules: c.rules,
-      mechanisms: c.mechanisms,
-      gaps: c.gaps,
-      evidence: evidence(c.evidence),
-      capabilities: c.capabilities,
-      decisions: c.decisions,
-      maturity: percent(c.maturity),
-      declared: declared(c.maturity),
-      band: band(c.maturity),
       readiness: noReadiness(),
       exposure: noExposure,
     })),
@@ -432,7 +397,6 @@ function modelOf(r: Awaited<ReturnType<typeof readProduct>>, showing: Showing): 
   r.features.forEach((x, i) => Object.assign(state.features[i], { readiness: readiness(x.readiness), exposure: exposure(x.exposure) }));
   r.personas.forEach((x, i) => Object.assign(state.personas[i], { readiness: readiness(x.readiness), exposure: exposure(x.exposure) }));
   r.problems.forEach((x, i) => Object.assign(state.problems[i], { readiness: readiness(x.readiness), exposure: exposure(x.exposure) }));
-  r.constraints.forEach((x, i) => Object.assign(state.constraints[i], { readiness: readiness(x.readiness), exposure: exposure(x.exposure) }));
   r.initiatives.forEach((x, i) => Object.assign(state.initiatives[i], { readiness: readiness(x.readiness), exposure: exposure(x.exposure) }));
   r.mechanisms.forEach((x, i) => (state.mechanisms[i].risk = across(x.risk)));
   r.components.forEach((x, i) => (state.components[i].risk = across(x.risk)));
@@ -482,7 +446,6 @@ function converters(state: DocqetState) {
   const tradeoffs = byId(state.tradeoffs);
   const decisions = byId(state.decisions);
   const rules = byId(state.rules);
-  const constraints = byId(state.constraints);
   const technicals = new Map([...state.mechanisms, ...state.components].map((t) => [`${t.kind}:${t.id}`, t]));
   const some = <T>(map: Map<string, T>, ids: string[]) => ids.flatMap((id) => map.get(id) ?? []);
 
@@ -608,28 +571,23 @@ function converters(state: DocqetState) {
     if ((x.kind === "gap" || x.kind === "decision" || x.kind === "promotion") && !steps.length) return [];
     return [{ kind: x.kind, area, feature, capability, capabilities: some(capabilities, x.capabilities), steps }];
   };
-  /* A rule or constraint by its reference, `rule:<id>` or `constraint:<id>`, left out when it isn't showing. */
-  const ruleOrConstraint = (ref: string): RuleOrConstraint[] => {
+  /* A rule by its reference, `rule:<id>`, left out when it isn't showing. */
+  const ruleAt = (ref: string): Rule[] => {
     const { type, id } = refParts(ref);
-    if (type === "rule") {
-      const rule = rules.get(id);
-      return rule ? [{ kind: "rule", rule }] : [];
-    }
-    const constraint = type === "constraint" ? constraints.get(id) : undefined;
-    return constraint ? [{ kind: "constraint", constraint }] : [];
+    return type === "rule" ? some(rules, [id]) : [];
   };
   const affected = (a: AffectedResource): Affected[] => {
     if (a.kind === "outcome") {
       const found = expectedOutcome(state.rubric, a.ref);
       return found ? [{ kind: "outcome", ...found }] : [];
     }
-    return ruleOrConstraint(a.ref);
+    return ruleAt(a.ref).map((rule) => ({ kind: "rule", rule }));
   };
   /* An outcome a gap leaves unmet, left out when its capability or the outcome isn't showing. */
   const leftUnmet = (u: GapResource["unmet"][number]): LeftUnmet[] => {
     const capability = capabilities.get(u.capability);
     const found = expectedOutcome(state.rubric, u.outcome);
-    return capability && found ? [{ capability, ...found, through: u.through.flatMap(ruleOrConstraint) }] : [];
+    return capability && found ? [{ capability, ...found, through: u.through.flatMap(ruleAt) }] : [];
   };
   const outcome = (o: OutcomeStandingResource): OutcomeStanding => ({
     standing: o.standing as OutcomeStanding["standing"],
@@ -640,7 +598,7 @@ function converters(state: DocqetState) {
       o.decisions.map((d) => d.id),
     ),
     by: some(technicals, o.by),
-    unheld: o.unheld.flatMap((u) => ruleOrConstraint(u.ref).map((held) => ({ held, gaps: some(gaps, u.gaps) }))),
+    unheld: o.unheld.flatMap((u) => ruleAt(u.ref).map((rule) => ({ rule, gaps: some(gaps, u.gaps) }))),
   });
 
   return { risk, decisionRisk, across, exposure, readiness, affected, leftUnmet, outcome, gaps, decisions, technicals, some };
@@ -651,7 +609,8 @@ function technical(t: TechnicalResource): TechnicalDoc {
     ...doc(t),
     kind: t.kind,
     applies: t.applies,
-    respects: t.respects,
+    rules: t.rules,
+    ruleStandings: t.ruleStandings as Record<string, RuleStanding>,
     within: t.within,
     archetype: t.archetype,
     parts: t.parts,

@@ -38,10 +38,10 @@ does, and `on` names one doc or more of the types its kind allows:
 | [Area](area.md) | Product | A question about that part of the business as a whole, whose answer becomes a rule or a concept. |
 | [Feature](feature.md) | Product | One whose answer adds a capability, or rules one out. |
 | [Capability](capability.md) | Product | One whose answer changes what it does. |
-| [Persona](persona.md), [problem](problem.md), [constraint](constraint.md) | Product | One about the world the software answers to: who someone is, what a pain really costs, or what a constraint really requires. |
+| [Persona](persona.md), [problem](problem.md) | Product | One about the world the software answers to: who someone is, or what a pain really costs. |
 | [Mechanism](mechanism.md), [component](component.md) | Technical | One whose answer becomes a tradeoff, a gap, or a mechanism or component. |
 | [Initiative](initiative.md) | None | It's deleted once its work is done, and a question on it would go with it. One about its scope, such as whether it includes something, is about the product, so it goes on the feature or area. Order and timing are planning, which Docqet doesn't do. |
-| [Rule](rule.md) | None | A rule is decided once its doc exists. Something the business hasn't committed to yet is a question on what it would apply to, not a rule. |
+| [Rule](rule.md) | None | A rule is decided once its doc exists. Something nobody has committed to yet is a question on what it would apply to, not a rule. |
 | [Concept](concept.md) | None | A meaning that isn't settled is a question on what uses the word. |
 | [Archetype](archetype.md) | None | A question about a kind of component goes on a mechanism, or on the components. |
 
@@ -122,7 +122,6 @@ counted once:
 | [Area](area.md)             | The capabilities in its features                                                                                       |
 | [Persona](persona.md)       | The capabilities they use                                                                                              |
 | [Problem](problem.md)       | The capabilities solving it                                                                                            |
-| [Constraint](constraint.md) | The capabilities it bears on: those following it, following a rule that respects it or relying on a component that does, or applied to by a mechanism that does |
 | [Component](component.md)   | The capabilities relying on it                                                                                         |
 | [Mechanism](mechanism.md)   | Every capability it applies to                                                                                         |
 
@@ -176,8 +175,8 @@ what its first version leaves out. What it can become stays on the decision's
 side:
 
 - **A product decision**: rules, concepts, capabilities, features, problems,
-  personas, constraints, and product gaps or tradeoffs.
-- **A technical decision**: mechanisms, components, and technical gaps or
+  personas, and product gaps or tradeoffs.
+- **A technical decision**: technical rules, mechanisms, components, and technical gaps or
   tradeoffs.
 
 Product docs never link to technical docs, and a question whose answer is a

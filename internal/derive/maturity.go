@@ -214,8 +214,8 @@ func ProductMaturity(p *combine.Product) *Maturity {
 }
 
 // Unmet is an expected outcome a gap leaves unmet on a capability, and, for
-// one worked out from what the capability follows, the rules and
-// constraints the gap says don't hold there, by reference.
+// one worked out from what the capability follows, the rules the gap says
+// don't hold there, by reference.
 type Unmet struct {
 	Capability *combine.Capability
 	Outcome    state.Outcome

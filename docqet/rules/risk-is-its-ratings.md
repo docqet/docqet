@@ -2,7 +2,7 @@
 docqet: rule
 id: risk-is-its-ratings
 name: A risk is its impact, likelihood and reach alone
-kind: formula
+kind: product
 description: >-
   A gap's or rated decision's risk is impact × likelihood × reach × 100,
   rounded, and nothing else, so it says the same wherever it shows.

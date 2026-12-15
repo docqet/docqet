@@ -151,20 +151,22 @@ func TestScopedToTheirProject(t *testing.T) {
 func TestSettle(t *testing.T) {
 	bookings := project("hotel-bookings", true)
 	bookings.Features = []state.Feature{{ID: "front-desk", File: "f.md", Name: "Front desk", Solves: []state.Claim{{Problem: "problem:x"}}}}
-	bookings.Rules = []state.Rule{{ID: "closed-bills", File: "r.md", Name: "Closed bills"}}
-	bookings.Constraints = []state.Constraint{{ID: "card-rules", File: "c.md", Name: "Card rules"}}
+	bookings.Rules = []state.Rule{
+		{ID: "closed-bills", File: "r.md", Name: "Closed bills", Kind: state.KindProduct},
+		{ID: "data-stays-here", File: "d.md", Name: "Guests' data stays in one country", Kind: state.KindTechnical},
+	}
 	bookings.Personas = []state.Persona{{ID: "clerk", File: "clerk.md", Name: "Clerk"}}
 	bookings.Findings = []state.Finding{
 		{Type: state.UnlinkedRule, Subject: "rule:closed-bills"},
-		{Type: state.KeptByNothing, Subject: "constraint:card-rules"},
+		{Type: state.KeptByNothing, Subject: "rule:data-stays-here"},
 	}
 
 	billing := project("hotel-billing", true)
 	checkOut := capability("check-out", "alpha")
 	checkOut.Feature = new("feature:front-desk")
 	checkOut.Rules = []string{"rule:closed-bills"}
-	checkOut.Constraints = []string{"constraint:card-rules"}
 	billing.Capabilities = []state.Capability{checkOut}
+	billing.Mechanisms = []state.Mechanism{{ID: "deployment", File: "m.md", Name: "Deployment", Applies: "project", Rules: []string{"rule:data-stays-here"}}}
 	billing.Personas = []state.Persona{{ID: "clerk", File: "people/clerk.md", Name: "Clerk"}}
 	billing.Contributions = []state.Contribution{{File: "c.md", To: "capability:nowhere", Body: "Ours."}}
 	billing.Findings = []state.Finding{
@@ -202,7 +204,7 @@ func TestSettle(t *testing.T) {
 		t.Errorf("unlinked-rule left: %+v, but billing's capability follows it", got)
 	}
 	if got := bookingsFound[state.KeptByNothing]; len(got) != 0 {
-		t.Errorf("kept-by-nothing left: %+v, but billing's capability keeps to it", got)
+		t.Errorf("kept-by-nothing left: %+v, but billing's mechanism follows it", got)
 	}
 	for _, found := range []map[string][]state.Finding{billingFound, bookingsFound} {
 		if got := found[state.DuplicateID]; len(got) != 1 || got[0].Subject != "persona:clerk" {
@@ -241,5 +243,33 @@ func TestNarrowToPersonas(t *testing.T) {
 	}
 	if p.Persona("manager") != nil {
 		t.Errorf("the manager shows, want only the persona chosen")
+	}
+}
+
+// docqet:verifies capability:narrow-to-an-initiative capability:view-rules
+func TestNarrowKeepsTechnicalRulesFollowed(t *testing.T) {
+	st := project("hotel-billing", false)
+	bill := capability("bill-a-stay", "alpha")
+	bill.Initiatives = []string{"initiative:mvp"}
+	st.Initiatives = []state.Initiative{{ID: "mvp", File: "i.md", Name: "MVP"}}
+	st.Capabilities = []state.Capability{bill, capability("refund", "alpha")}
+	st.Concepts = []state.Concept{{ID: "bill", File: "c.md", Name: "Bill"}}
+	st.Components = []state.Component{
+		{ID: "ledger", File: "l.md", Name: "Ledger", Capabilities: []string{"capability:bill-a-stay"}, Rules: []string{"rule:only-the-ledger-writes"}},
+		{ID: "refunds", File: "f.md", Name: "Refunds", Capabilities: []string{"capability:refund"}, Rules: []string{"rule:refunds-run-once"}},
+	}
+	st.Rules = []state.Rule{
+		{ID: "only-the-ledger-writes", File: "a.md", Name: "Only the ledger writes", Kind: state.KindTechnical, Concepts: []string{"concept:bill"}},
+		{ID: "refunds-run-once", File: "b.md", Name: "Refunds run once", Kind: state.KindTechnical},
+	}
+	p := Combine(Narrow([]*state.State{st}, Scope{Initiative: "mvp"}))
+	if len(p.Rules) != 1 || p.Rules[0].ID != "only-the-ledger-writes" {
+		t.Fatalf("rules = %+v, want only the one a component left in follows", p.Rules)
+	}
+	if got := p.Rules[0].Components; len(got) != 1 || got[0] != "ledger" {
+		t.Errorf("followed by %v, want the ledger", got)
+	}
+	if len(p.Concepts) != 1 {
+		t.Errorf("%d concepts, want the one the rule uses", len(p.Concepts))
 	}
 }

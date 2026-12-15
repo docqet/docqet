@@ -14,7 +14,7 @@ import (
 //     where more than one declares it, which is a duplicate-id that Settle
 //     finds. Its name, level and links are that declaration's.
 //   - Each other project's contribution to a capability, and the evidence its
-//     annotations give for a capability, rule or constraint it doesn't
+//     annotations give for a capability or rule it doesn't
 //     declare, are added to the declared doc, labelled with the project.
 //   - A component's, mechanism's, gap's or tradeoff's ID is its project's: in
 //     a product, its key is <project>/<id>, and links to one resolve in the
@@ -42,7 +42,7 @@ func Combine(states []*state.State) *Product {
 	c.areasOfFeatures()
 	c.solvesThrough()
 	c.solvedProblems()
-	c.respectedConstraints()
+	c.technicalRules()
 	c.componentStructure()
 	c.personasAndInitiatives()
 
@@ -89,7 +89,6 @@ type combiner struct {
 	concepts     map[string]*Concept
 	personas     map[string]*Persona
 	problems     map[string]*Problem
-	constraints  map[string]*Constraint
 	initiatives  map[string]*Initiative
 	mechanisms   map[string]*Technical
 	components   map[string]*Technical
@@ -116,7 +115,6 @@ func newCombiner() *combiner {
 			Concepts:     []*Concept{},
 			Personas:     []*Persona{},
 			Problems:     []*Problem{},
-			Constraints:  []*Constraint{},
 			Initiatives:  []*Initiative{},
 			Mechanisms:   []*Technical{},
 			Components:   []*Technical{},
@@ -133,7 +131,6 @@ func newCombiner() *combiner {
 		concepts:     map[string]*Concept{},
 		personas:     map[string]*Persona{},
 		problems:     map[string]*Problem{},
-		constraints:  map[string]*Constraint{},
 		initiatives:  map[string]*Initiative{},
 		mechanisms:   map[string]*Technical{},
 		components:   map[string]*Technical{},
@@ -192,7 +189,6 @@ func (c *combiner) add(st *state.State) {
 				Stability:   cp.Stability,
 				Feature:     idPtr(cp.Feature),
 				Rules:       ids(cp.Rules),
-				Constraints: ids(cp.Constraints),
 				Concepts:    ids(cp.Concepts),
 				Gaps:        []string{},
 				Tradeoffs:   []string{},
@@ -209,7 +205,11 @@ func (c *combiner) add(st *state.State) {
 	for _, r := range st.Rules {
 		from := written(project, r.File, r.Name, r.Description, r.Body)
 		rule, ok := declare(&c.p.Rules, c.rules, r.ID, from, func(base Doc) *Rule {
-			return &Rule{Doc: base, Kind: r.Kind, Capabilities: []string{}, Concepts: ids(r.Concepts), Respects: ids(r.Respects), Gaps: []string{}, Evidence: newEvidence()}
+			return &Rule{
+				Doc: base, Kind: r.Kind, Source: r.Source, References: r.References,
+				Capabilities: []string{}, Mechanisms: []string{}, Components: []string{}, Concepts: ids(r.Concepts),
+				Gaps: []string{}, Evidence: newEvidence(),
+			}
 		})
 		if ok {
 			addEvidence(&rule.Evidence, r.Evidence, project)
@@ -244,22 +244,8 @@ func (c *combiner) add(st *state.State) {
 
 	for _, pr := range st.Problems {
 		declare(&c.p.Problems, c.problems, pr.ID, written(project, pr.File, pr.Name, pr.Description, pr.Body), func(base Doc) *Problem {
-			return &Problem{Doc: base, Personas: ids(pr.Personas), SubjectTo: ids(pr.SubjectTo), Features: []Solution{}, Capabilities: []string{}, Decisions: []string{}}
+			return &Problem{Doc: base, Personas: ids(pr.Personas), Features: []Solution{}, Capabilities: []string{}, Decisions: []string{}}
 		})
-	}
-
-	for _, cn := range st.Constraints {
-		from := written(project, cn.File, cn.Name, cn.Description, cn.Body)
-		constraint, ok := declare(&c.p.Constraints, c.constraints, cn.ID, from, func(base Doc) *Constraint {
-			return &Constraint{
-				Doc: base, Source: cn.Source, References: cn.References, Problems: []string{}, Capabilities: []string{},
-				Rules: []string{}, Mechanisms: []string{}, Components: []string{},
-				Gaps: []string{}, Decisions: []string{}, Evidence: newEvidence(),
-			}
-		})
-		if ok {
-			addEvidence(&constraint.Evidence, cn.Evidence, project)
-		}
 	}
 
 	for _, i := range st.Initiatives {
@@ -274,7 +260,7 @@ func (c *combiner) add(st *state.State) {
 		if !ok {
 			continue
 		}
-		doc.Respects = ids(m.Respects)
+		doc.Rules = ids(m.Rules)
 		if m.Applies == "product" {
 			doc.Applies = "product"
 			c.across = append(c.across, acrossProduct{doc: doc, product: product.ID})
@@ -286,7 +272,7 @@ func (c *combiner) add(st *state.State) {
 		if !ok {
 			continue
 		}
-		doc.Respects = ids(m.Respects)
+		doc.Rules = ids(m.Rules)
 		if m.Within != nil {
 			doc.Within = key.id(idOf(*m.Within))
 		}
@@ -343,8 +329,8 @@ func (c *combiner) add(st *state.State) {
 
 // addParts adds what one project says about docs another project declares:
 // its contributions to capabilities, and the evidence its annotations give
-// for capabilities, rules and constraints. What no project being shown
-// declares is left out.
+// for capabilities and rules. What no project being shown declares is left
+// out.
 func (c *combiner) addParts(st *state.State) {
 	project := st.Project.ID
 	for _, ct := range st.Contributions {
@@ -369,10 +355,6 @@ func (c *combiner) addParts(st *state.State) {
 		case state.TypeRule:
 			if rule := c.rules[r.ID]; rule != nil {
 				addEvidence(&rule.Evidence, e.Evidence, project)
-			}
-		case state.TypeConstraint:
-			if cn := c.constraints[r.ID]; cn != nil {
-				addEvidence(&cn.Evidence, e.Evidence, project)
 			}
 		}
 	}
@@ -428,7 +410,7 @@ func (c *combiner) technical(list *[]*Technical, index map[string]*Technical, ki
 ) (*Technical, bool) {
 	doc, ok := declare(list, index, id, written(project, file, name, description, body), func(base Doc) *Technical {
 		return &Technical{
-			Doc: base, Kind: kind, Applies: "project", Respects: []string{}, Parts: []string{},
+			Doc: base, Kind: kind, Applies: "project", Rules: []string{}, Parts: []string{},
 			Capabilities: ids(capabilities), Meets: append([]string{}, meets...), Gaps: []string{}, Tradeoffs: []string{}, Decisions: []string{},
 			Evidence: newEvidence(),
 		}
@@ -496,21 +478,12 @@ func (c *combiner) reverseLinks() {
 	}
 }
 
-// resolveGaps links each rule and constraint a gap affects back to the gap.
+// resolveGaps links each rule a gap affects back to the gap.
 // One that isn't there is left out.
 func (c *combiner) resolveGaps() {
 	for _, g := range c.p.Gaps {
 		affects := []string{}
 		for _, ref := range g.Affects {
-			if strings.HasPrefix(ref, state.TypeConstraint+":") {
-				cn := c.constraints[idOf(ref)]
-				if cn == nil {
-					continue
-				}
-				cn.Gaps = union(cn.Gaps, g.ID)
-				affects = append(affects, ref)
-				continue
-			}
 			if !strings.HasPrefix(ref, state.TypeRule+":") {
 				affects = append(affects, ref)
 				continue
@@ -560,10 +533,6 @@ func (c *combiner) openOn() {
 		case state.TypeProblem:
 			if pr := c.problems[id]; pr != nil {
 				return lists{decisions: &pr.Decisions}
-			}
-		case state.TypeConstraint:
-			if cn := c.constraints[id]; cn != nil {
-				return lists{decisions: &cn.Decisions}
 			}
 		}
 		return lists{}
@@ -720,44 +689,21 @@ func (c *combiner) solvedProblems() {
 	}
 }
 
-// respectedConstraints works out what keeps to each constraint, and the
-// problems subject to it, across every project.
-func (c *combiner) respectedConstraints() {
-	for _, pr := range c.p.Problems {
-		for _, id := range pr.SubjectTo {
-			if cn := c.constraints[id]; cn != nil {
-				cn.Problems = union(cn.Problems, pr.ID)
-			}
-		}
-	}
-	for _, cp := range c.p.Capabilities {
-		if cp.Stability == "draft" {
-			continue
-		}
-		for _, id := range cp.Constraints {
-			if cn := c.constraints[id]; cn != nil {
-				cn.Capabilities = union(cn.Capabilities, cp.ID)
+// technicalRules works out which mechanisms and components follow each
+// technical rule, across every project, as reverseLinks does the capabilities
+// that follow a product one.
+func (c *combiner) technicalRules() {
+	for _, m := range c.p.Mechanisms {
+		for _, id := range m.Rules {
+			if r := c.rules[id]; r != nil {
+				r.Mechanisms = union(r.Mechanisms, m.ID)
 			}
 		}
 	}
 	for _, t := range c.p.Components {
-		for _, id := range t.Respects {
-			if cn := c.constraints[id]; cn != nil {
-				cn.Components = union(cn.Components, t.ID)
-			}
-		}
-	}
-	for _, r := range c.p.Rules {
-		for _, id := range r.Respects {
-			if cn := c.constraints[id]; cn != nil {
-				cn.Rules = union(cn.Rules, r.ID)
-			}
-		}
-	}
-	for _, m := range c.p.Mechanisms {
-		for _, id := range m.Respects {
-			if cn := c.constraints[id]; cn != nil {
-				cn.Mechanisms = union(cn.Mechanisms, m.ID)
+		for _, id := range t.Rules {
+			if r := c.rules[id]; r != nil {
+				r.Components = union(r.Components, t.ID)
 			}
 		}
 	}

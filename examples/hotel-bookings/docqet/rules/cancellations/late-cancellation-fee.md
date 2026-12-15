@@ -2,7 +2,7 @@
 docqet: rule
 id: late-cancellation-fee
 name: A late cancellation costs the first night
-kind: consequence
+kind: product
 description: >-
   A booking cancelled less than 48 hours before check-in is refunded all but
   its first night, since the room usually can't be rebooked so late.

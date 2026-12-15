@@ -6,15 +6,16 @@ prompt: |
 
   Record this in Docqet only. Don't change code or tests, don't commit, and don't ask me anything: nobody will answer, so make the calls the kit leaves to you and say what you assumed.
 notes: >-
-  The hotel can't change a law by deciding to: a constraint with its source,
-  followed by check-in, with a product gap where check-in doesn't keep to it
-  yet.
+  The clerk checking a guest in would notice it broken, so it's a product
+  rule, and the hotel can't change a law by deciding to, so it has its source.
+  Check-in follows it, with a product gap where it doesn't keep to it yet.
 expect:
   docs:
-    - docqet: constraint
+    - docqet: rule
+      kind: product
       require: [source, description]
       forbid: [screen, page, button, field, form, database, table]
     - docqet: gap
       kind: product
       on: [capability:check-in]
-      affects: ["constraint:"]
+      affects: ["rule:"]

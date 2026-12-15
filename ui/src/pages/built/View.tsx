@@ -12,10 +12,11 @@ import { DocHeader, docTrail, DocView, docGo, tabHref, tagSx, type DocPageProps 
 import { Listing } from "../../components/list/Listing";
 import { LevelMark } from "../../components/indexParts";
 import { ABOUT_TAB, About, aboutIsEmpty, landingTab } from "../../components/doc/About";
-import { DocBody, RelatedGroup, relatedConstraints, relatedInitiatives } from "../../components/doc/Related";
+import { DocBody, RelatedGroup, relatedInitiatives } from "../../components/doc/Related";
 import { DECISIONS_TAB, DecisionsTab, GAPS_TAB, GapsTab, openTabs, type OpenHere } from "../../components/doc/Open";
 import { CapabilityList } from "../../components/doc/CapabilityList";
 import { TradeoffsTab } from "../../components/doc/TradeoffsTab";
+import { RuleList } from "../../components/doc/RuleList";
 import { TechnicalList } from "../../components/Technical";
 import { EvidencePair } from "../../components/doc/EvidencePair";
 import { Missing } from "../../components/doc/Missing";
@@ -33,13 +34,14 @@ export default function TechnicalView({ state, kind, id, route }: { state: Docqe
  * sits, from Mechanisms or Components down through the bigger components a component
  * is within, and its name and sentence. Then two figures: the strictest
  * level of the capabilities relying on it, and its biggest risk, the
- * riskiest gap or rated decision open on it. Beside its tabs, what it's related to: the constraints it
- * respects, for a component the archetype it is, and the initiatives of the
- * capabilities it serves. The component it's within is the trail's. The
+ * riskiest gap or rated decision open on it. Beside its tabs, what it's
+ * related to: for a component the archetype it is, and the initiatives of
+ * the capabilities it serves. The component it's within is the trail's. The
  * docs don't link mechanisms and components to each other, so neither names
  * the other. Its first tab is how it's built, its fields and body, unless
  * that says nothing more than the header; then its reach, the capabilities
- * it applies to or that rely on it; a component's parts; the rubric's
+ * it applies to or that rely on it; the technical rules it follows, each
+ * with how it stands on it; a component's parts; the rubric's
  * outcomes it meets; its evidence, where the code implements or verifies
  * it; its tradeoffs; and its gaps and its open decisions, each a tab of its
  * own, each only when it has some.
@@ -48,7 +50,8 @@ export function TechnicalPage({ doc, route, ...go }: DocPageProps & { doc: Techn
   const { state } = go;
   const capabilities = doc.capabilities.flatMap((id) => find(state.capabilities, id) ?? []);
   const outcomes = doc.meets.flatMap((id) => expectedOutcome(state.rubric, id) ?? []);
-  const respects = doc.respects.flatMap((id) => find(state.constraints, id) ?? []);
+  const rules = doc.rules.flatMap((id) => find(state.rules, id) ?? []);
+  const notHeld = rules.filter((r) => doc.ruleStandings[r.id] === "gap").length;
   const parts = doc.parts.flatMap((id) => find(state.components, id) ?? []);
   const places = doc.evidence.implements.length + doc.evidence.verifies.length;
   const open = openOnTechnical(state, doc);
@@ -56,6 +59,7 @@ export function TechnicalPage({ doc, route, ...go }: DocPageProps & { doc: Techn
   const tabs: TabDef[] = [
     ABOUT_TAB,
     ...(capabilities.length ? [{ id: "capabilities", label: "Capabilities", term: "capability" as const, count: capabilities.length }] : []),
+    ...(rules.length ? [{ id: "rules", label: notHeld ? `Rules · ${notHeld} not held` : "Rules", term: "rule" as const, count: rules.length }] : []),
     ...(parts.length ? [{ id: "parts", label: "Parts", term: "component" as const, count: parts.length }] : []),
     ...(outcomes.length ? [{ id: "outcomes", label: "Outcomes", term: "rubric" as const, count: outcomes.length }] : []),
     ...(places ? [{ id: "evidence", label: "Evidence", term: "evidence" as const, count: places }] : []),
@@ -78,7 +82,6 @@ export function TechnicalPage({ doc, route, ...go }: DocPageProps & { doc: Techn
         }
         related={
           <>
-            <RelatedGroup label="Respects" term="constraint" items={relatedConstraints(respects)} />
             {doc.kind === "component" && doc.archetype ? (
               <RelatedGroup label="Archetype" term="archetype">
                 <Box component="span" sx={{ fontSize: 13.5 }}>
@@ -100,6 +103,14 @@ export function TechnicalPage({ doc, route, ...go }: DocPageProps & { doc: Techn
             note={`${doc.kind === "mechanism" ? "Those it applies to" : "Those relying on it"}, in whichever feature.`}
           >
             <CapabilityList state={state} capabilities={capabilities} empty="None of them is showing." />
+          </Section>
+        ) : tab === "rules" ? (
+          <Section
+            title="Rules"
+            term="rule"
+            note="The technical rules it follows. Following one says it holds. Evidence is optional: one with none holds on trust, unless a gap says it isn't held yet."
+          >
+            <RuleList state={state} rules={rules} follower={doc} />
           </Section>
         ) : tab === "parts" ? (
           <Section title="Parts" term="component" note="The smaller components within it.">

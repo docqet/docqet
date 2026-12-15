@@ -3,7 +3,7 @@ get:
   x-stability: prototype
   summary: Get a rule
   description: >-
-    A rule, with how every capability that follows it stands on it.
+    A rule, with how everything that follows it stands on it.
   tags:
     - Products
   parameters:

@@ -19,7 +19,6 @@ serves:
   - capability:find-the-next-step
   - capability:narrow-to-an-initiative
   - capability:view-problems
-  - capability:view-constraints
 ---
 
 The engine is the packages under `internal/` that touch no terminal, network

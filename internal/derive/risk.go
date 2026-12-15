@@ -117,8 +117,7 @@ func riskOf(impact, likelihood, reach string, on []*combine.Capability) Risk {
 // Covers returns the capabilities the docs a gap, tradeoff or decision is
 // on cover, each once: a capability itself, a feature's or an area's
 // capabilities, every capability a mechanism applies to or a component
-// serves, and the capabilities serving a persona, solving a problem or
-// bearing on a constraint.
+// serves, and the capabilities serving a persona or solving a problem.
 func Covers(p *combine.Product, on []string) []*combine.Capability {
 	var ids []string
 	for _, ref := range on {
@@ -149,10 +148,6 @@ func Covers(p *combine.Product, on []string) []*combine.Capability {
 		case state.TypeProblem:
 			if x := p.Problem(id); x != nil {
 				caps = ProblemCapabilities(p, x)
-			}
-		case state.TypeConstraint:
-			if x := p.Constraint(id); x != nil {
-				caps = ConstraintCapabilities(p, x)
 			}
 		}
 		for _, c := range caps {

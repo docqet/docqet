@@ -5,7 +5,7 @@ name: What a capability promises holds unless a gap says otherwise
 kind: product
 on: [capability:view-readiness, capability:view-the-rubric, capability:check-for-findings]
 description: >-
-  A rule, constraint or outcome a capability is expected to keep holds on
+  A rule or outcome a capability is expected to keep holds on
   trust unless an open gap or decision says it doesn't. It isn't a checklist ticked off with evidence.
 benefit: >-
   It supports engineering judgment rather than gating it: calling something a
@@ -24,7 +24,7 @@ evidence is never a finding.
 ## What we weighed
 
 - **A checklist backed by evidence.** Each capability would have a checklist
-  of the rules and constraints it follows and the outcomes its level expects,
+  of the rules it follows and the outcomes its level expects,
   each verified, attested, waived, a known gap, or unaccounted, with
   readiness the share that's backed. It would show what nobody has looked at,
   but it makes the rubric a gate by another route: readiness would wait on
@@ -43,7 +43,7 @@ evidence is never a finding.
 
 ## What softens it
 
-- Evidence still shows, on each rule and constraint, as how we know it holds.
+- Evidence still shows, on each rule, as how we know it holds.
 - Silence can be made visible without scoring it, such as how many rules are
   held on trust beside readiness, and a review against a level can go through
   its outcomes and rules one by one, writing a gap for each that isn't met.

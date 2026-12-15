@@ -21,16 +21,7 @@ import { VERDICT_COLOR, profileBoxSx, type Unmet } from "../risk/RiskProfile";
 import { capabilitiesOn } from "../structure";
 import type { TermRef } from "../../guide";
 import { EvidenceList } from "../doc/EvidenceList";
-import {
-  RelatedGroup,
-  RelatedRows,
-  personasOfCapabilities,
-  relatedCapabilities,
-  relatedConstraints,
-  relatedPersonas,
-  relatedRules,
-  type RelatedItem,
-} from "../doc/Related";
+import { RelatedGroup, RelatedRows, personasOfCapabilities, relatedCapabilities, relatedPersonas, relatedRules, type RelatedItem } from "../doc/Related";
 import { KIND_NAMES, lineSx, tabHref } from "../doc/DocPage";
 import { KindMark, KindNote, PageHeader, Section, Stat } from "../shell/layout";
 import { decisionHref } from "../Fields";
@@ -44,8 +35,6 @@ import {
   verdictOf,
   outcomeDocId,
   riskScore,
-  ruleOrConstraintRef,
-  technicalDoc,
   type Affected,
   type Capability,
   type CapabilityLevel,
@@ -53,7 +42,6 @@ import {
   type Doc,
   type Level,
   type Readiness,
-  type Constraint,
   type DocqetState,
   type EvidencePlace,
   type Gap,
@@ -405,7 +393,7 @@ export function ReadinessTab({
       <Section
         title="What it leaves unmet"
         term="outcome"
-        note="The expected outcomes it leaves unmet, and the rules or constraints it says don't hold, each with the level that expects it."
+        note="The expected outcomes it leaves unmet, and the rules it says don't hold, each with the level that expects it."
       >
         {outcomes.length ? (
           <Box sx={{ display: "flex", flexDirection: "column", gap: "2px", maxWidth: 560 }}>
@@ -475,25 +463,6 @@ export function ReadinessTab({
 }
 
 /*
- * The constraints something on capabilities, features or areas bears on:
- * those their capabilities follow, or keep to through the rules they follow
- * and what they're built on. On a mechanism or component, those it respects
- * itself.
- */
-export function constraintsOn(state: DocqetState, on: string[]): Constraint[] {
-  const respected = new Set(
-    onOf({ on }).flatMap(({ type, id }) => (type === "mechanism" || type === "component" ? (technicalDoc(state, `${type}:${id}`)?.respects ?? []) : [])),
-  );
-  const capabilities = new Set(
-    capabilitiesOn(
-      state,
-      on.filter((ref) => !/^(mechanism|component):/.test(ref)),
-    ).map((c) => c.id),
-  );
-  return state.constraints.filter((c) => respected.has(c.id) || c.capabilities.some((id) => capabilities.has(id)));
-}
-
-/*
  * The personas who have the problems the capabilities, features or areas
  * it's on solve. What's built on a mechanism or component isn't any one
  * persona's, so those add none.
@@ -509,11 +478,11 @@ export const personasOn = (state: DocqetState, on: string[]): Persona[] =>
 
 /*
  * What it affects, in the rail, as any doc is there: what's written first,
- * then what follows from it. A rule or constraint it says doesn't hold, by
+ * then what follows from it. A rule it says doesn't hold, by
  * its name, with, under it, the expected outcome that follows from it, on
  * the capabilities whose levels expect it, each of which earns that much
  * less maturity: "so Holds to its rules is unmet on Charge city tax". Only
- * a gap can affect a rule or constraint. An expected outcome it names, by
+ * a gap can affect a rule. An expected outcome it names, by
  * its name, cut to a line, with its quality and level on hover, peeking at
  * it when clicked. After it, the level that expects it, and, where it's one
  * of `unmet`, its standing's mark, a gap's or an open decision's, as `mark`
@@ -528,10 +497,8 @@ export function OutcomeGroup({ label, affected, unmet = [], mark = "gap" }: { la
 function outcomeItems(affected: Affected[], unmet: Unmet[], mark: "gap" | "open"): RelatedItem[] {
   return affected.flatMap((a): RelatedItem[] => {
     if (a.kind !== "outcome") {
-      const ref = ruleOrConstraintRef(a);
-      const item = a.kind === "rule" ? relatedRules([a.rule])[0] : relatedConstraints([a.constraint])[0];
-      const follows = unmet.filter((u) => u.through && ruleOrConstraintRef(u.through) === ref);
-      return [{ ...item, key: ref, under: follows.map((u) => <FollowsLine key={u.outcome.id} unmet={u} />) }];
+      const follows = unmet.filter((u) => u.through?.id === a.rule.id);
+      return [{ ...relatedRules([a.rule])[0], key: `rule:${a.rule.id}`, under: follows.map((u) => <FollowsLine key={u.outcome.id} unmet={u} />) }];
     }
     const { outcome, quality } = a;
     const on = unmet.filter((u) => !u.through && u.outcome.id === outcome.id).flatMap((u) => u.by);
@@ -554,7 +521,7 @@ function outcomeItems(affected: Affected[], unmet: Unmet[], mark: "gap" | "open"
   });
 }
 
-/* What follows from a rule or constraint a gap says doesn't hold, under it in the rail: the outcome it leaves unmet, and on which capabilities, each a link. */
+/* What follows from a rule a gap says doesn't hold, under it in the rail: the outcome it leaves unmet, and on which capabilities, each a link. */
 function FollowsLine({ unmet }: { unmet: Unmet }) {
   return (
     <Box component="p" sx={followsSx}>

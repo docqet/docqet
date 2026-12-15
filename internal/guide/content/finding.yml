@@ -21,13 +21,14 @@ term:
       another project of the product is to declare.
     - **broken-link:** a relative link in a doc's body or a text value
       doesn't resolve.
-    - **unlinked-rule:** no capability follows a rule.
+    - **unlinked-rule:** no capability follows a product rule.
     - **invalid-annotation:** an annotation names something it can't.
     - **unknown-outcome:** an outcome named in `affects` or `meets` isn't in
       [the rubric](rubric).
     - **solves-no-problem:** a feature solves no problem yet, or a
       capability solves none.
-    - **kept-by-nothing:** nothing keeps to a constraint yet.
+    - **kept-by-nothing:** no mechanism or component follows a technical
+      rule yet.
 
     **Advisory** ones, defined-elsewhere, solves-no-problem and
     kept-by-nothing, are shown and counted like any other, but never fail

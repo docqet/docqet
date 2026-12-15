@@ -2,8 +2,8 @@ import { type ReactNode } from "react";
 import { KindIcon } from "../indexParts";
 import { plainTitle } from "../left/LeftDoc";
 import { Crumb, KIND_NAMES, TrailSep } from "./DocPage";
-import { areaOfFeature, find, type DocqetState } from "../../state";
-import { SECTION_OF_DOC, docHref, sectionHref, type DocKind, type Route, type Section } from "../../routes";
+import { areaOfFeature, find, sectionIn, type DocqetState } from "../../state";
+import { docHref, sectionHref, type DocKind, type Route, type Section } from "../../routes";
 
 /* A doc: its kind and ID. */
 type Step = { doc: DocKind; id: string };
@@ -13,9 +13,9 @@ const SECTION_LABELS: Partial<Record<Section, string>> = {
   features: "Features",
   personas: "Personas",
   problems: "Problems",
-  constraints: "Constraints",
   initiatives: "Initiatives",
   rules: "Rules",
+  "technical-rules": "Rules",
   language: "Language",
   mechanisms: "Mechanisms",
   components: "Components",
@@ -33,7 +33,6 @@ const ICONS: Record<DocKind, ReactNode> = {
   concept: KIND_NAMES.concept.icon,
   persona: KIND_NAMES.persona.icon,
   problem: KIND_NAMES.problem.icon,
-  constraint: KIND_NAMES.constraint.icon,
   initiative: KIND_NAMES.initiative.icon,
   mechanism: KIND_NAMES.mechanism.icon,
   component: KIND_NAMES.component.icon,
@@ -54,7 +53,6 @@ function nameOf(state: DocqetState, { doc, id }: Step): string {
     concept: state.concepts,
     persona: state.personas,
     problem: state.problems,
-    constraint: state.constraints,
     initiative: state.initiatives,
     mechanism: state.mechanisms,
     component: state.components,
@@ -79,7 +77,7 @@ function nameOf(state: DocqetState, { doc, id }: Step): string {
  */
 export function Trail({ state, route }: { state: DocqetState; route: Route }) {
   if (route.kind !== "doc") return null;
-  const section = SECTION_OF_DOC[route.doc];
+  const section = sectionIn(state, route);
   return (
     <>
       <Crumb href={sectionHref(section)}>{SECTION_LABELS[section]}</Crumb>

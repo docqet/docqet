@@ -239,8 +239,8 @@ func hasPlaceIn(e combine.Evidence, project string) bool {
 }
 
 // Within returns the capabilities a for names, as the CLI's --for and the
-// API's ?for= mean it: a project's, a persona's, a problem's, a
-// constraint's, an initiative's, an area's or a feature's capabilities, or one capability.
+// API's ?for= mean it: a project's, a persona's, a problem's, an
+// initiative's, an area's or a feature's capabilities, or one capability.
 // Several references, separated by commas, name the capabilities they all
 // share, such as those in a feature a persona uses. It returns
 // ErrInvalidScope for a reference that names nothing showing.
@@ -285,10 +285,6 @@ func (v *View) within(ref string) ([]*combine.Capability, error) {
 	case state.TypeProblem:
 		if pr := v.Problem(r.ID); pr != nil {
 			return derive.ProblemCapabilities(v.Product, pr), nil
-		}
-	case state.TypeConstraint:
-		if cn := v.Constraint(r.ID); cn != nil {
-			return derive.ConstraintCapabilities(v.Product, cn), nil
 		}
 	case state.TypeInitiative:
 		if i := v.Initiative(r.ID); i != nil {

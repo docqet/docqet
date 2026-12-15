@@ -41,9 +41,7 @@ export default function CapabilityView({ state, id, route }: { state: DocqetStat
  * Then, beside its tabs, always in sight, what it's related to: who
  * uses it, who it serves, what it solves, the words it uses, what it's built on and the
  * initiatives it's in. Its tabs are what it is, its fields and body; then
- * what's under it: its rules, the constraints it follows and those it keeps
- * to through its rules or what it's built on, where it
- * stands against its level's outcomes in the rubric, its
+ * what's under it: the rules it follows, where it stands against its level's outcomes in the rubric, its
  * evidence and its tradeoffs, each when it has any; its steps; its
  * gaps and decisions, each when it has any; and last its exposure, each gap
  * and rated decision on it, most first.
@@ -55,9 +53,6 @@ export function CapabilityPage({ capability, route, ...go }: DocPageProps & { ca
   const personas = capability.personas.flatMap((id) => find(state.personas, id) ?? []);
   const users = capability.usedBy.flatMap((id) => find(state.personas, id) ?? []);
   const problems = capability.solves.flatMap((id) => find(state.problems, id) ?? []);
-  /* The constraints it follows, listed with its rules, and those it keeps to through what it follows or is built on. */
-  const constraints = capability.constraints.flatMap((id) => find(state.constraints, id) ?? []);
-  const through = state.constraints.filter((c) => c.capabilities.includes(capability.id) && !capability.constraints.includes(c.id));
   const level = capability.stability;
   const next = nextLevel(level);
   const counts = rubricCounts(state, capability);
@@ -72,16 +67,12 @@ export function CapabilityPage({ capability, route, ...go }: DocPageProps & { ca
   const readiness = capability.readiness;
   const open = openAcross(state, [capability], readiness);
   const tradeoffs = capability.tradeoffs.length;
-  const notHeld =
-    rules.filter((r) => capability.ruleStandings[r.id] === "gap").length + constraints.filter((c) => capability.constraintStandings[c.id] === "gap").length;
-  const follows = rules.length + constraints.length + through.length;
+  const notHeld = rules.filter((r) => capability.ruleStandings[r.id] === "gap").length;
   const met = counts ? counts.count - counts.notMet - counts.byChoice - counts.open : 0;
 
   const tabs: TabDef[] = [
     ABOUT_TAB,
-    ...(follows
-      ? [{ id: "rules", label: notHeld ? `Rules & Constraints · ${notHeld} not held` : "Rules & Constraints", term: "rule" as const, count: follows }]
-      : []),
+    ...(rules.length ? [{ id: "rules", label: notHeld ? `Rules · ${notHeld} not held` : "Rules", term: "rule" as const, count: rules.length }] : []),
     ...(state.rubric ? [{ id: "stability", label: "Stability", term: "rubric" as const }] : []),
     ...(places ? [{ id: "built", label: "Evidence", term: "evidence" as const, count: places }] : []),
     ...(tradeoffs ? [{ id: "tradeoffs", label: "Tradeoffs", term: "tradeoff" as const, count: tradeoffs }] : []),
@@ -161,36 +152,13 @@ export function CapabilityPage({ capability, route, ...go }: DocPageProps & { ca
         {tab === "about" ? (
           <About {...go} kind="capability" doc={capability} />
         ) : tab === "rules" ? (
-          <>
-            {rules.length ? (
-              <Section
-                title={<Term id="rule">Rules</Term>}
-                count={rules.length}
-                note="The business rules it follows. Following one says it holds. Evidence is optional: one with none holds on trust, unless a gap says it isn't held yet. Each one's page has its evidence."
-              >
-                <RuleList state={state} rules={rules} capability={capability} />
-              </Section>
-            ) : null}
-            {constraints.length ? (
-              <Section
-                title={<Term id="constraint">Constraints</Term>}
-                count={constraints.length}
-                note="The rules from outside it follows, which nobody here can change by deciding to. Each holds as a rule does."
-              >
-                <RuleList state={state} rules={[]} constraints={constraints} capability={capability} />
-              </Section>
-            ) : null}
-            {through.length ? (
-              <Section
-                title="Kept to through others"
-                term="constraint"
-                count={through.length}
-                note="Constraints it keeps to without following them itself: through a rule it follows that respects one, or what it's built on."
-              >
-                <RuleList state={state} rules={[]} constraints={through} capability={capability} />
-              </Section>
-            ) : null}
-          </>
+          <Section
+            title={<Term id="rule">Rules</Term>}
+            count={rules.length}
+            note="The product rules it follows. Following one says it holds. Evidence is optional: one with none holds on trust, unless a gap says it isn't held yet. Each one's page has its evidence."
+          >
+            <RuleList state={state} rules={rules} follower={capability} />
+          </Section>
         ) : tab === "stability" && state.rubric ? (
           <Section
             title={<Term id="rubric">{level ? `What ${STABILITY[level].name} expects` : "Stability"}</Term>}
@@ -201,14 +169,7 @@ export function CapabilityPage({ capability, route, ...go }: DocPageProps & { ca
                 : "A draft isn't expected to meet anything yet."
             }
           >
-            <StabilityStanding
-              rubric={state.rubric}
-              capability={capability}
-              followed={[
-                ...rules.map((rule) => ({ kind: "rule" as const, rule })),
-                ...constraints.map((constraint) => ({ kind: "constraint" as const, constraint })),
-              ]}
-            />
+            <StabilityStanding rubric={state.rubric} capability={capability} followed={rules} />
           </Section>
         ) : tab === "built" ? (
           <Section

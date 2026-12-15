@@ -1,6 +1,6 @@
 ---
 name: docqet
-description: How to read and keep current a repository's Docqet docs (capabilities, features, areas, rules, concepts, personas, problems, constraints, initiatives, mechanisms, components, archetypes, gaps, tradeoffs, open decisions, stability levels) and its docqet:implements, verifies, gap and tradeoff annotations. Use in any repository with a docqet.yaml, before changing its code, tests or docs, to learn what the change touches and what it must keep; while changing them, to update the docs and annotations in the same change; and when a product decision is needed that nobody has made. To bring Docqet to a repository, or a part of one, that has no docs yet, use the docqet-adopt skill. To help a person resolve a gap, tradeoff or open decision, or weigh a choice before making it, use the docqet-resolve skill. To work out with a person what docs something they have in mind should be, use the docqet-shape skill.
+description: How to read and keep current a repository's Docqet docs (capabilities, features, areas, rules, concepts, personas, problems, initiatives, mechanisms, components, archetypes, gaps, tradeoffs, open decisions, stability levels) and its docqet:implements, verifies, gap and tradeoff annotations. Use in any repository with a docqet.yaml, before changing its code, tests or docs, to learn what the change touches and what it must keep; while changing them, to update the docs and annotations in the same change; and when a product decision is needed that nobody has made. To bring Docqet to a repository, or a part of one, that has no docs yet, use the docqet-adopt skill. To help a person resolve a gap, tradeoff or open decision, or weigh a choice before making it, use the docqet-resolve skill. To work out with a person what docs something they have in mind should be, use the docqet-shape skill.
 ---
 
 # Docqet
@@ -55,11 +55,10 @@ docqet.yaml                                 the project's id and name, and its p
 docqet/
 ├── personas/                               who it serves
 ├── problems/                               the pain points it's there to solve, never naming it
-├── constraints/                            rules from outside, which whoever decides the product's rules couldn't change by deciding to
 ├── areas/                                  groupings of features, so a big product can be seen a part at a time
 ├── features/                               a part of what the product offers, naming its area
 ├── capabilities/                           one result it produces, naming its feature; the only docs with a level
-├── rules/                                  one business rule per file, of its kind: how the business runs, which the software keeps
+├── rules/                                  one rule per file, what must always hold: product, on what the software does, or technical, on how it's built
 ├── concepts/                               what a word means in the product
 ├── initiatives/                            bodies of work, such as the MVP, naming the personas they're for
 ├── mechanisms/                             how something works across the whole project
@@ -72,16 +71,17 @@ docqet/
 .docqet/                                    written by `docqet`, gitignored, never edited
 ```
 
-Personas, problems and constraints are the problem space: why the software
-exists, and what any solution must keep to, never naming the software. The rest is the
-solution space. Areas, features, capabilities, rules, concepts and
+Personas and problems are the problem space: why the software
+exists, never naming the software. The rest is the
+solution space. Areas, features, capabilities, product rules, concepts and
 initiatives are product docs: what it does, seen from outside, in the
-business's words. Mechanisms, components and archetypes are technical docs: how it's meant
+business's words. Mechanisms, components, archetypes and technical rules are technical docs: how it's meant
 to be built, seen from inside, in the code's words. Gaps, tradeoffs and open
 decisions are each `product` or `technical`, and name the docs they're `on`.
 Links only point toward why: technical docs to capabilities, features to the problems they
-solve, and whatever keeps to a constraint to the constraint. Within a space
-they point up: a capability names its feature, and a feature its area.
+solve. Within a space they point up: a capability names its feature and the product
+rules it follows, a feature its area, and a mechanism or component the technical
+rules it follows.
 
 Every doc starts by saying what it is: `docqet`, its type, and `id`, its ID,
 such as `no-double-booking`, which names one thing across the whole product.
@@ -106,10 +106,10 @@ nothing reads. [docs.md](docs.md) says which file has each type's fields.
    product terms, find its capabilities with `docqet list capabilities`, and
    look for the code through the components that list them.
 2. **Read each capability it touches** with `docqet show`: its `stability`,
-   the personas who use it, the problems it solves, through its feature, and the personas who have them, the rules and
-   constraints it `follows`, its gaps, tradeoffs and open decisions, worked
+   the personas who use it, the problems it solves, through its feature, and the personas who have them, the product
+   rules it `follows`, its gaps, tradeoffs and open decisions, worked
    out from those that name it in `on`, and the evidence for each. Show those
-   rules and constraints too, for their description, each gap, tradeoff or decision whose detail matters, such as
+   rules too, for their description, each gap, tradeoff or decision whose detail matters, such as
    `docqet show gap:calendar-needs-a-mouse`, and the concepts for any term
    you're unsure of. A capability has one level, even when several projects
    of a product build it: the level of the project that declares it, which
@@ -200,17 +200,17 @@ changed, not docs to fill in the structure.
 | -------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
 | The software can now do something new for someone                          | A capability, at the level the user gives, in the feature it's part of. A new part of the product is a new feature, with the problems it `solves` and how. Ask which when it isn't clear. |
 | Someone has a pain the software is meant to solve, and the user confirmed it | A problem, naming the personas who have it, in the `solves` of every feature that solves it                                               |
-| Something nobody deciding the product's rules can change binds it, such as a law, and the user confirmed it | A constraint, with its `source`, named by the problems it bounds with `subject-to`, followed by the capabilities that keep to it, and respected by a rule only when the rule promises something more specific |
 | A capability was asked for and not started                                 | A capability with `stability: draft`                                                                                                      |
-| Something about the business must always or never happen, and the user said so | A rule, linked from every capability that follows it                                                                            |
-| A rule or constraint is followed but not held yet                          | A product gap `on` the capabilities that don't hold it, with it in its `affects` |
-| Something the software should do, by a capability, rule, constraint or its level, and doesn't yet | A gap, a doc of its own with its `kind` and the docs it's `on`: product, on the capabilities, if people using them would notice, however it's shown; technical, on the component or mechanism, if only someone working on the code would |
+| Something the software does must always or never be so, and the user said so | A rule with `kind: product`, named in the `follows` of every capability that keeps to it, with its `source` when it's from outside, such as a law |
+| Something about how it's built or run must always or never be so, and the user said so | A rule with `kind: technical`, named in the `follows` of the mechanisms and components that keep to it, with its `source` when it's from outside, such as a contract |
+| A rule is followed but not held yet                                        | A gap of the rule's kind with the rule in its `affects`: product, `on` the capabilities that don't hold it, or technical, `on` the mechanisms or components |
+| Something the software should do, by a capability, rule or its level, and doesn't yet | A gap, a doc of its own with its `kind` and the docs it's `on`: product, on the capabilities, if people using them would notice, however it's shown; technical, on the component or mechanism, if only someone working on the code would |
 | Something better was given up, by choice, for something valued more       | A tradeoff, a doc of its own with its `kind`, the docs it's `on`, its `benefit` and `drawback`, and `docqet:tradeoff` on the code where it shows |
 | Nobody knows whether the software should do something, or how              | An open decision, a doc of its own with its `kind` and the docs it's `on`. Ask first if the answer changes what you build |
 | A decision was made                                                        | Delete its file, and write the answer as whatever it became |
 | A tradeoff is questioned, or a gap turns out to be unsettled               | Delete it and its annotations, and write the open decision in its place, its body saying what the software does now |
 | A gap was closed                                                           | Delete its file and its `docqet:gap` annotations, which `docqet show gap:<id>` lists |
-| Code now implements or verifies a rule, constraint, capability, mechanism or component | An annotation on it, as `docqet guide annotation --choosing` says. See [annotations.md](annotations.md)                                  |
+| Code now implements or verifies a rule, capability, mechanism or component | An annotation on it, as `docqet guide annotation --choosing` says. See [annotations.md](annotations.md)                                  |
 | A new area of code has something the code can't say                        | A component, with `docqet:implements` on its entry points, `within` the bigger component it's part of, if any. Most code needs no doc        |
 | A new kind of component appears, such as the first job                     | An archetype, named by the component with `is`                                                                                            |
 | How something already documented works has changed                         | Its body, so it no longer says something untrue                                                                                           |
@@ -268,7 +268,7 @@ person has stated or confirmed it.
 
 1. **Run `docqet check --changed`** and fix every finding that fails it in what
    you changed: invalid frontmatter, a link or annotation that doesn't
-   resolve, a rule no capability follows, an outcome that isn't in the
+   resolve, a product rule no capability follows, an outcome that isn't in the
    rubric. Leave findings that were there before your change alone, unless
    the task is to fix them. In a product, a link or annotation naming a doc
    another project declares is an advisory `defined-elsewhere`:

@@ -11,7 +11,7 @@ import { ABOUT_TAB, About, aboutIsEmpty, landingTab } from "../../components/doc
 import { CapabilityList } from "../../components/doc/CapabilityList";
 import { Listing } from "../../components/list/Listing";
 import { Missing } from "../../components/doc/Missing";
-import { DocBody, RelatedGroup, areasOfFeatures, relatedAreas, relatedConstraints, relatedFeatures, relatedInitiatives } from "../../components/doc/Related";
+import { DocBody, RelatedGroup, areasOfFeatures, relatedAreas, relatedFeatures, relatedInitiatives } from "../../components/doc/Related";
 import { BiggestRiskFigure, EXPOSURE_TAB, ExposureTab, NextStepFigure, ReadinessFigure } from "../../components/doc/Standing";
 import { Trail } from "../../components/doc/Trail";
 
@@ -25,8 +25,7 @@ export default function PersonaView({ state, id, route }: { state: DocqetState; 
 /*
  * A persona, laid out as every doc page is: under Personas, who they are
  * and the role they hold, how ready what they use is, the step that would
- * raise it most, and its biggest risk, as on every page with a readiness. Beside its tabs, always in sight, the constraints their problems
- * must keep to, the features they use and the areas those are in, the
+ * raise it most, and its biggest risk, as on every page with a readiness. Beside its tabs, always in sight, the features they use and the areas those are in, the
  * features that serve them, whoever uses those, and the
  * initiatives whose work is for them. Its tabs: who they are; their
  * problems, as on the Problems page, each with how ready what solves it is,
@@ -45,8 +44,6 @@ export function PersonaPage({ persona, route, ...go }: DocPageProps & { persona:
   const features = persona.features.flatMap((id) => find(state.features, id) ?? []);
   const serving = featuresServing(state, persona).flatMap((id) => find(state.features, id) ?? []);
   const areas = areasOfFeatures(state, features);
-  const bound = new Set(problems.flatMap((p) => p.constraints.map((c) => c.constraint)));
-  const constraints = state.constraints.filter((c) => bound.has(c.id));
   const readiness = persona.readiness;
   const open = openAcross(state, capabilities, readiness, persona, false);
   const name = persona.name;
@@ -87,7 +84,6 @@ export function PersonaPage({ persona, route, ...go }: DocPageProps & { persona:
         }
         related={
           <>
-            <RelatedGroup through label="Bound by" term="constraint" items={relatedConstraints(constraints)} />
             <RelatedGroup through label="Uses" term="uses" items={relatedFeatures(features)} />
             <RelatedGroup through label="Areas they use" term="area" items={relatedAreas(areas)} />
             <RelatedGroup through label="Served by" term="serves" items={relatedFeatures(serving)} />

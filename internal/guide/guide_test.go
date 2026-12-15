@@ -16,7 +16,7 @@ import (
 // docTypes is every doc type, as the format names them.
 var docTypes = []string{
 	state.TypeArea, state.TypeFeature, state.TypeCapability, state.TypeRule, state.TypeConcept,
-	state.TypePersona, state.TypeProblem, state.TypeConstraint, state.TypeInitiative,
+	state.TypePersona, state.TypeProblem, state.TypeInitiative,
 	state.TypeMechanism, state.TypeComponent, state.TypeArchetype,
 	state.TypeGap, state.TypeTradeoff, state.TypeDecision, state.TypeContribution,
 }
@@ -27,7 +27,7 @@ func fieldValues() map[string][]string {
 	kinds := []string{state.KindProduct, state.KindTechnical}
 	return map[string][]string{
 		"capability.stability": append([]string{"draft"}, state.Levels...),
-		"rule.kind":            state.RuleKindIDs(),
+		"rule.kind":            kinds,
 		"gap.kind":             kinds,
 		"tradeoff.kind":        kinds,
 		"decision.kind":        kinds,
@@ -52,7 +52,6 @@ func termValues() map[string][]string {
 	}
 	return map[string][]string{
 		"stability":            append([]string{"draft"}, state.Levels...),
-		"rule-kind":            state.RuleKindIDs(),
 		"product-or-technical": {state.KindProduct, state.KindTechnical},
 		"impact":               state.Impacts,
 		"likelihood":           state.Likelihoods,

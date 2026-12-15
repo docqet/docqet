@@ -3,8 +3,8 @@ term:
   name: Technical docs · How
   summary: >-
     How the software is built, seen from inside, in the code's words: its
-    mechanisms and components, and the technical gaps, tradeoffs and
-    decisions on them.
+    mechanisms, components and technical rules, and the technical gaps,
+    tradeoffs and decisions on them.
   expanded: >-
     Any of it could be rebuilt completely without changing the product docs.
     The code points back at it.
@@ -20,6 +20,12 @@ doc:
       instead: gap
     - ask: Was it chosen over a better way, for something we value more?
       instead: tradeoff
+    - ask: If it were built otherwise, would it be wrong, even with everything working as people expect?
+      instead: rule
+      examples:
+        - wrong: A component's body, nothing but the ledger may write to a bill
+          right: A technical rule, only the ledger writes to a bill, which the ledger follows.
+          why: Whoever adds a second way to write to one has to see it, and they'd be reading another component.
     - ask: Does it work across the whole project, so changing it needs the whole picture?
       instead: mechanism
     - ask: Is it a kind of thing components are?

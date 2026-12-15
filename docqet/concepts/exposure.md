@@ -36,8 +36,7 @@ capability's share at stake off what it earns.
 
 A capability's exposure is led by the riskiest gap or rated decision on it:
 its own gap, one on its feature or area, on what it's built on, or, for a
-decision, on a persona it serves, a problem it solves or a constraint that
-bears on it. Each puts its [share at stake](risk.md#whats-at-stake), its
+decision, on a persona it serves or a problem it solves. Each puts its [share at stake](risk.md#whats-at-stake), its
 risk squared, a risk of 100 counting as 99.5. As
 [the riskiest leads](../rules/riskiest-leads-exposure.md) says, the
 riskiest's verdict is the capability's band, and the top of that band is the

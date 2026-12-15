@@ -32,9 +32,10 @@ explains it, and `docs/architecture/` says how it's built.
 
 This repository records what its software is meant to do with Docqet.
 `docqet.yaml` marks it. Its docs, usually in `docqet/`, are the Markdown files
-whose frontmatter has `docqet`: problem docs (personas, problems, constraints)
-say why it exists, product docs what it should do, and technical docs
-(mechanisms, components) how it's built. Code, tests and config point back at
+whose frontmatter has `docqet`: problem docs (personas, problems) say
+why it exists, product docs what it should do, and technical docs
+(mechanisms, components) how it's built. A rule is either: `kind: product` for
+what the software does, `technical` for how it's built. Code, tests and config point back at
 them with `docqet:implements`, `docqet:verifies`, `docqet:gap` and
 `docqet:tradeoff`. Keep all of it true as you work, through the `docqet`
 command. If it isn't installed, ask the user to install it before changing

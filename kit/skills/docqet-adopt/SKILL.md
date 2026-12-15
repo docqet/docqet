@@ -1,6 +1,6 @@
 ---
 name: docqet-adopt
-description: Review an existing repository, or part of it, with read-only subagents, and propose what its software is for as Docqet docs (personas, problems, constraints, areas, features, capabilities, rules, concepts, gaps and tradeoffs, then optionally components and mechanisms), in batches a person confirms, writing only what they confirm. Use when bringing Docqet to a repository or part of one that has no docs yet, when asked to adopt Docqet, or to document what the software does and for whom. It can be scoped to a feature, an area, a capability, some paths, or the whole repository, and carried across sessions in a memory file.
+description: Review an existing repository, or part of it, with read-only subagents, and propose what its software is for as Docqet docs (personas, problems, areas, features, capabilities, rules, concepts, gaps and tradeoffs, then optionally components and mechanisms), in batches a person confirms, writing only what they confirm. Use when bringing Docqet to a repository or part of one that has no docs yet, when asked to adopt Docqet, or to document what the software does and for whom. It can be scoped to a feature, an area, a capability, some paths, or the whole repository, and carried across sessions in a memory file.
 ---
 
 # Adopting Docqet
@@ -112,7 +112,7 @@ another, writing down each one's result before the next.
 **Map pass**, for the whole repository or a scope bigger than one feature:
 one reviewer per top-level part of the code, and one for the existing docs,
 README and issues. Each returns the map candidates in reviewers.md: areas,
-features, personas, problems and constraints, with their evidence. Merge
+features, personas, problems and rules from outside, with their evidence. Merge
 them into one map that fits on a screen: areas, the features in each, who
 they seem to serve. The person corrects it and picks what to go deeper on.
 Skip this pass when the scope is one feature or a few paths.
@@ -148,16 +148,16 @@ showing anything:
 
 Show one batch at a time, in this order, since each builds on the last:
 
-1. **Personas, problems and constraints**: who it's for, what they need
-   solved, and what binds any solution.
+1. **Personas and problems**: who it's for, and what they need solved.
 2. **Areas, features and capabilities**: each feature with the problems it
    solves and how, each capability with a proposed level, what that
    level rests on, and the personas who take its action. Each capability
    is one action, as `docqet guide capability --choosing` says: code that
    manages something usually holds several. Capabilities wanted but not
    started are drafts.
-3. **Rules**, each with its kind and description, as
-   `docqet guide rule --writing` says. A rule nobody can give a reason for,
+3. **Rules**, each with its kind, product or technical, its description, and
+   its source when it's from outside, as `docqet guide rule --writing` says.
+   Technical rules wait for the mechanisms and components that follow them. A rule nobody can give a reason for,
    when it needs one, is worth asking about.
 4. **Concepts**: the business's words, and any that mean two things.
 5. **Gaps and tradeoffs** people would notice, each a product doc of its own

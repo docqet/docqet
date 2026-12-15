@@ -39,7 +39,7 @@ with each list cut down to its keys:
 
 ```json
 {
-  "docqet": "0.15",
+  "docqet": "0.16",
   "project": { "id": "hotel-bookings", "name": "Hotel Bookings" },
   "product": { "id": "hotel", "name": "Hotel" },
   "commit": "4f2c9e1",
@@ -53,10 +53,10 @@ with each list cut down to its keys:
     "capabilities": { "draft": 1, "prototype": 4, "alpha": 1, "beta": 2, "ga": 1 },
     "gaps": 4,
     "tradeoffs": 4,
-    "decisions": 9,
-    "findings": 6
+    "decisions": 8,
+    "findings": 5
   },
-  "areas": [], "features": [], "personas": [], "problems": [], "constraints": [], "initiatives": [],
+  "areas": [], "features": [], "personas": [], "problems": [], "initiatives": [],
   "capabilities": [], "rules": [], "concepts": [], "mechanisms": [],
   "components": [], "gaps": [], "tradeoffs": [], "decisions": [],
   "contributions": [], "elsewhere": [], "findings": [],
@@ -76,7 +76,7 @@ with each list cut down to its keys:
 - **Every `file` is from the project's folder**, the one with its
   `docqet.yaml`, such as `docqet/concepts/bill.md`, not from
   the repository's root, so a project reads the same wherever it is.
-- **`summary`**: how many areas, features, personas, problems, constraints and initiatives there
+- **`summary`**: how many areas, features, personas, problems and initiatives there
   are, capabilities per level with `draft` among them, how many rules, gaps,
   tradeoffs, decisions, mechanisms, components and findings. This is the at-a-glance
   view.
@@ -101,17 +101,12 @@ with each list cut down to its keys:
 - **`problems`**: each with its ID, file, `name`, `description`, the
   `personas` it names, the capabilities that solve it, drafts
   among them, the `decisions` on it, and its body.
-- **`constraints`**: each with its ID, file, `name`, `description`, and
-  `source` or `null`, its `references`, each a `name` and a `url` or `null`, in
-  the order written, the problems subject to it, the capabilities that follow
-  it, drafts aside, the rules, mechanisms and components that respect it,
-  the `decisions` on it, its evidence and its body. Each capability lists its
-  `rules` and its `constraints`, the two halves of what it follows, and a
-  rule, mechanism and component each list the constraints they `respect`.
 - **`rules`**: each with its ID, file, `name`, `kind`, as written, so a
-  kind there isn't shows beside its finding, `description`, the `concepts`
-  it uses, the constraints it `respects`, the capabilities that follow it,
-  its evidence and its body.
+  kind there isn't shows beside its finding, `description`, its `source` or
+  `null`, its `references`, each a `name` and a `url` or `null`, in the order
+  written, the `concepts` it uses, the capabilities, drafts aside, the
+  mechanisms and the components that follow it, its evidence and its body.
+  Each capability, mechanism and component lists the `rules` it follows.
 - **`initiatives`**: each with its ID, file, `name`, `description`, the
   `personas` it names, the capabilities that list it, the features those are
   in, and its body. Each capability lists its `initiatives`, as references.
@@ -124,7 +119,7 @@ with each list cut down to its keys:
   readers show them by name.
 - **Fields are named in camel case**, as the rest of `state.json` is:
   `confused-with` is `confusedWith`. A field the doc leaves out is there
-  anyway, as `[]` for a list and `null` otherwise, such as a constraint's `source` or
+  anyway, as `[]` for a list and `null` otherwise, such as a rule's `source` or
   a persona's `image`. Each `confusedWith` is its `concept` or `term`, the
   other `null`, and `summary`.
 - **`mechanisms`** and **`components`**: each with its ID, file, name,
@@ -157,7 +152,7 @@ with each list cut down to its keys:
   `body`.
 - **`elsewhere`**: the evidence for product docs another project declares,
   from this project's annotations, when it's part of a product: each a
-  capability, rule or constraint `ref` and its `evidence`. Combining adds it
+  capability or rule `ref` and its `evidence`. Combining adds it
   to the doc, labelled with this project.
 - **`findings`**: everything the indexer found wrong (see
   [finding](finding.md)), each with its `type`, `subject`, `file`,
@@ -170,7 +165,7 @@ with each list cut down to its keys:
   list, empty where it has none. Each outcome has its reference,
   `outcome:<quality>/<level>/<id>`, as its ID, its `level`, `name`, `expectation`, `until`
   as `null` where it has none, `from` as `follows` for the one worked out
-  from the rules and constraints a capability follows and `null` for the
+  from the rules a capability follows and `null` for the
   rest, and its own `implementation` and
   `overengineering`. Every example in either is its `text` and `kinds`, with
   `kinds` empty where it isn't tagged.

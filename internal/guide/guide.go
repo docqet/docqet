@@ -97,8 +97,8 @@ func (t Term) Value(id string) (Value, bool) {
 type Doc struct {
 	// Includes is, for a group of docs, the doc types in it.
 	Includes []string `yaml:"includes,omitempty" json:"includes,omitempty"`
-	// Kind is, for a group of docs, the kind of the gaps, tradeoffs and
-	// decisions in it.
+	// Kind is, for a group of docs, the kind of the rules, gaps, tradeoffs
+	// and decisions in it.
 	Kind       string  `yaml:"kind,omitempty" json:"kind,omitempty"`
 	Choosing   []Step  `yaml:"choosing,omitempty" json:"choosing,omitempty"`
 	Writing    Writing `yaml:"writing,omitempty" json:"writing"`
@@ -256,7 +256,7 @@ func (g *Guide) CategoryOf(id string) (Category, bool) {
 }
 
 // GroupsOf is the groups of docs whose guidance a doc type takes: the one
-// that includes it, or, for a gap, tradeoff or decision, every group with a
+// that includes it, or, for a rule, gap, tradeoff or decision, every group with a
 // kind, since it takes the guidance of its own kind's.
 func (g *Guide) GroupsOf(typ string) []string {
 	var groups []string
@@ -282,7 +282,7 @@ func IsDocType(id string) bool {
 // kinded reports whether docs of type typ are product or technical, as
 // their kind says.
 func kinded(typ string) bool {
-	return typ == "gap" || typ == "tradeoff" || typ == "decision"
+	return typ == "rule" || typ == "gap" || typ == "tradeoff" || typ == "decision"
 }
 
 // Resolved is how to decide about one doc type or group of docs, with what
@@ -312,8 +312,8 @@ type Resolved struct {
 type Prose struct {
 	// From is "every doc", or the ID of the group or doc type it's from.
 	From string `json:"from"`
-	// Kind is, for a group's, the kind of gap, tradeoff or decision it's
-	// for: product or technical.
+	// Kind is, for a group's, the kind of rule, gap, tradeoff or decision
+	// it's for: product or technical.
 	Kind     string    `json:"kind,omitempty"`
 	Text     string    `json:"text"`
 	Examples []Example `json:"examples,omitempty"`

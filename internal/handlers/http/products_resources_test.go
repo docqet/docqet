@@ -8,7 +8,7 @@ import (
 	"github.com/docqet/docqet/internal/state"
 )
 
-func TestConstraintResourceReferences(t *testing.T) {
+func TestRuleResourceReferences(t *testing.T) {
 	url := func(s string) *string { return &s }
 	tests := []struct {
 		name       string
@@ -29,12 +29,12 @@ func TestConstraintResourceReferences(t *testing.T) {
 			source := "Tax law"
 			p := combine.Combine([]*state.State{{
 				Project: state.Ident{ID: "hotel", Name: "Hotel"},
-				Constraints: []state.Constraint{{
-					ID: "invoice-numbers-in-sequence", File: "constraint.md", Name: "Invoice numbers run in sequence",
+				Rules: []state.Rule{{
+					ID: "invoice-numbers-in-sequence", File: "rule.md", Name: "Invoice numbers run in sequence", Kind: state.KindProduct,
 					Source: &source, References: tt.references,
 				}},
 			}})
-			r := newConstraintResource(p, p.Constraint("invoice-numbers-in-sequence"))
+			r := newRuleResource(p, p.Rule("invoice-numbers-in-sequence"))
 			got, err := json.Marshal(r.References)
 			if err != nil {
 				t.Fatal(err)

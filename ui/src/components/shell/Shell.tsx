@@ -21,16 +21,16 @@ import { ConceptIcon } from "../Concepts";
 import { ColorSchemeToggle } from "./ColorSchemeToggle";
 import Logo from "./Logo";
 import { PersonaIcon } from "../Personas";
-import { ConstraintIcon, ProblemIcon } from "../names";
+import { ProblemIcon } from "../names";
 import ProductPicker, { type ProductChoice } from "./ProductPicker";
 import { GuideNav } from "./GuideNav";
 import { InitiativeIcon, ScopeButton, ScopeDrawer, ScopeNotice, type ScopePart } from "./Scope";
 import { scopeRelation, type Scope, type ScopeChoices } from "../../scope";
-import { docHref, followLink, navigate, sectionHref, sectionOf, type Route, type Section } from "../../routes";
+import { docHref, followLink, navigate, sectionHref, type Route, type Section } from "../../routes";
 import Search, { type Selection } from "./Search";
 import Version from "./Version";
 import FloatingPeek from "../peek/FloatingPeek";
-import { type DocqetState, type Product } from "../../state";
+import { sectionIn, type DocqetState, type Product } from "../../state";
 import { GapIcon } from "../left/LeftMark";
 import { Term } from "../term/Term";
 import type { TermRef } from "../../guide";
@@ -87,7 +87,7 @@ export default function Shell({
     route.kind === "section" && route.section === "guide" ? (
       <GuideNav term={route.term ?? null} onGo={() => setDrawer(false)} />
     ) : (
-      <SideNav state={state} at={sectionOf(route)} onGo={() => setDrawer(false)} />
+      <SideNav state={state} at={sectionIn(state, route)} onGo={() => setDrawer(false)} />
     );
   return (
     <Box
@@ -214,7 +214,8 @@ type NavGroup = { label?: string; tag?: NavTagged; term?: TermRef; parts: NavPar
  * so they're at the top, under no heading. Then the problem, why the
  * software exists, then the solution, in two parts: the product, what it
  * does seen from outside, and the technical side, how it's built seen from
- * inside. Reading down goes from why to what to how, and each heading says
+ * inside. Each side has its own Rules: what the software must always do,
+ * and what must always be true of how it's built. Reading down goes from why to what to how, and each heading says
  * which, its "why", "what" or "how" opening what that space holds and how
  * it links to the others. Last come the risks: gaps, decisions and
  * tradeoffs, which can be on docs anywhere, product or technical, so they're
@@ -260,12 +261,6 @@ function SideNav({ state, at, onGo }: { state: DocqetState; at: Section; onGo: (
               icon: <ProblemIcon size={20} />,
               question: "Why it exists: the problems it solves, and how ready what solves each is",
             },
-            {
-              section: "constraints",
-              label: "Constraints",
-              icon: <ConstraintIcon size={20} />,
-              question: "The rules from outside it must keep to: laws, contracts and facts whoever decides its rules couldn't change just by deciding to",
-            },
           ],
         },
       ],
@@ -297,7 +292,7 @@ function SideNav({ state, at, onGo }: { state: DocqetState; at: Section; onGo: (
               section: "rules",
               label: "Rules",
               icon: <RuleRoundedIcon />,
-              question: "The promises it keeps, which the business decided, and whether each holds",
+              question: "What it must always or never do, and whether each rule holds",
             },
             {
               section: "language",
@@ -311,6 +306,12 @@ function SideNav({ state, at, onGo }: { state: DocqetState; at: Section; onGo: (
           label: "Technical",
           tag: { tag: "how", term: "technical-docs" },
           items: [
+            {
+              section: "technical-rules",
+              label: "Rules",
+              icon: <RuleRoundedIcon />,
+              question: "What must always be true of how it's built, and whether each rule holds",
+            },
             {
               section: "mechanisms",
               label: "Mechanisms",

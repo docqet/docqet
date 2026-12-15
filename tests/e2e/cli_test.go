@@ -90,7 +90,7 @@ func TestRecordAConcept(t *testing.T) {
 
 // A project's capability docs are read and checked, and each one shows as
 // written, with its level, feature, the personas who use it, initiatives
-// and the rules and constraints it follows.
+// and the rules it follows.
 // docqet:verifies capability:record-a-capability
 func TestRecordACapability(t *testing.T) {
 	out, code := run(t, "hotel-bookings", "check")
@@ -112,7 +112,7 @@ func TestRecordACapability(t *testing.T) {
 	if code != 0 {
 		t.Fatalf("show exited %d, want 0:\n%s", code, out)
 	}
-	for _, want := range []string{"Invoice a company", "Alpha", "feature:company-accounts", "constraint:invoice-numbers-in-sequence"} {
+	for _, want := range []string{"Invoice a company", "Alpha", "feature:company-accounts", "rule:invoice-numbers-in-sequence"} {
 		if !strings.Contains(out, want) {
 			t.Errorf("show capability:invoices doesn't say %q:\n%s", want, out)
 		}
@@ -143,9 +143,9 @@ func TestRecordAPersona(t *testing.T) {
 }
 
 // A project's problem docs are read and checked, and each one shows as
-// written, with who has it, what solves it and what bounds it. The example's
-// problems name constraints and are named by features in hotel-billing, the
-// product's other project, which check only notes.
+// written, with who has it and what solves it. The example's problems are
+// named by features in hotel-billing, the product's other project, which
+// check only notes.
 // docqet:verifies capability:record-a-problem
 func TestRecordAProblem(t *testing.T) {
 	out, code := run(t, "hotel-bookings", "check")
@@ -157,7 +157,7 @@ func TestRecordAProblem(t *testing.T) {
 	if code != 0 {
 		t.Fatalf("show exited %d, want 0:\n%s", code, out)
 	}
-	for _, want := range []string{"Rooms given to two guests", "persona:front-desk-clerk", "feature:reservations", "constraint:one-stay-a-room-a-night"} {
+	for _, want := range []string{"Rooms given to two guests", "persona:front-desk-clerk", "feature:reservations"} {
 		if !strings.Contains(out, want) {
 			t.Errorf("show problem:room-given-to-two-guests doesn't say %q:\n%s", want, out)
 		}

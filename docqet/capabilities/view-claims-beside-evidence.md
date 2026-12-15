@@ -10,7 +10,7 @@ stability: draft
 within: feature:evidence
 used-by: [persona:product-owner, persona:product-engineer, persona:engineer, persona:support, persona:newcomer]
 included-in: [initiative:mvp]
-follows: [constraint:client-code-stays-with-the-client, rule:repository-access-stays-with-the-host]
+follows: [rule:client-code-stays-with-the-client, rule:repository-access-stays-with-the-host]
 uses: [concept:evidence, concept:gap, concept:rubric, concept:declared-and-derived]
 ---
 

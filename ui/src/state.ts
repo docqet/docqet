@@ -1,7 +1,7 @@
 import type { Showing } from "./services/docqet/client";
 import { STABILITY_LEVEL_IDS, type StabilityLevelId } from "./components/stability/stability";
 import { ANY_INITIATIVE, NO_INITIATIVE } from "./scope";
-import { docHref, sectionHref } from "./routes";
+import { docHref, sectionHref, sectionOf, type Route, type Section, type Side } from "./routes";
 
 /*
  * What the pages hold about the product showing (DocqetState): each doc, put
@@ -57,35 +57,15 @@ export type Confusion = { concept: string | null; term: string | null; summary: 
 
 /*
  * The frontmatter fields that say something rather than link, so each is its
- * declaration's own, as its body is: where a constraint comes from, and what
- * a concept is confused with. The other
- * types have none. Text values are Markdown.
+ * declaration's own, as its body is: what a concept is confused with. The
+ * other types have none. Text values are Markdown.
  */
 export type Fields = {
-  source?: string | null;
   confusedWith?: Confusion[];
 };
 
-const FIELD_KEYS = ["source", "confusedWith"] as const;
-
 /* Every text a declaration's fields hold, for search. */
-export function fieldsText(f: Fields): string {
-  const parts: string[] = [];
-  for (const key of FIELD_KEYS) {
-    const value = f[key];
-    if (typeof value === "string") parts.push(value);
-    else if (Array.isArray(value))
-      for (const v of value)
-        parts.push(
-          typeof v === "string"
-            ? v
-            : Object.values(v)
-                .filter((x) => typeof x === "string")
-                .join(" "),
-        );
-  }
-  return parts.join(" ");
-}
+export const fieldsText = (f: Fields): string => (f.confusedWith ?? []).flatMap((c) => [c.concept, c.term, c.summary].filter(Boolean)).join(" ");
 
 /*
  * What one project writes about a doc: its declaration, in the one project
@@ -177,9 +157,8 @@ export type Capability = Doc & {
   stability: CapabilityLevel;
   /* The feature it's in, or null. */
   feature: string | null;
-  /* What it follows: the rules, and the constraints, the rules that come from outside. */
+  /* The product rules it follows. */
   rules: string[];
-  constraints: string[];
   concepts: string[];
   /* The product gaps, tradeoffs and open decisions on it, by ID. */
   gaps: string[];
@@ -195,9 +174,8 @@ export type Capability = Doc & {
   /* Every gap on it, its own and those of what it's built on, scored on it. */
   risk: RiskAcross<Gap>;
   open: Open;
-  /* How it stands on each rule it follows, by the rule's ID, on each constraint it follows, by the constraint's, and on each of the rubric's outcomes, by the outcome's. */
+  /* How it stands on each rule it follows, by the rule's ID, and on each of the rubric's outcomes, by the outcome's. */
   ruleStandings: Record<string, RuleStanding>;
-  constraintStandings: Record<string, RuleStanding>;
   outcomes: Record<string, OutcomeStanding>;
 };
 
@@ -217,8 +195,9 @@ export type TechnicalDoc = Doc & {
   kind: TechnicalKind;
   /* What a mechanism applies to: its project's capabilities, or its product's. A component's is always "project", and means nothing. */
   applies: "project" | "product";
-  /* The constraints it respects. */
-  respects: string[];
+  /* The technical rules it follows, and how it stands on each, by the rule's ID. */
+  rules: string[];
+  ruleStandings: Record<string, RuleStanding>;
   /* A component's: the bigger component it's within, and the archetype it is, its own or its bigger component's, by ID. Null for a mechanism. */
   within: string | null;
   archetype: string | null;
@@ -244,31 +223,46 @@ export type TechnicalDoc = Doc & {
  */
 export type EvidencePlace = { project?: string; file: string; line: number; end: number };
 
-/* What a rule, constraint, capability, mechanism or component has as evidence, if anyone gave it any: the places annotated as implementing it, and as verifying it. */
+/* What a rule, capability, mechanism or component has as evidence, if anyone gave it any: the places annotated as implementing it, and as verifying it. */
 export type Evidence = { implements: EvidencePlace[]; verifies: EvidencePlace[] };
 
 /*
- * A rule is the product's, not a capability's or feature's. Capabilities
- * refer to the rules they follow, so `capabilities` can name several, in
- * different features and areas. A feature's rules are its capabilities'.
+ * A constraint on the solution that must always hold, one across the
+ * product: a product rule, on what the software does, which capabilities
+ * follow, or a technical rule, on how it's built, which mechanisms and
+ * components follow. A feature's rules are its capabilities'.
  */
 export type Rule = Doc & {
-  /* What kind of rule it is, or null for a kind there isn't. */
-  kind: RuleKind | null;
-  /* Every capability that follows it, worked out from their `rules`. */
+  kind: Side;
+  /* The law, contract or policy it comes from, or null for a rule that's the business's or the team's own. */
+  source: string | null;
+  /* The documents it comes from, such as a law's articles, each named, with a link where there's one. */
+  references: Reference[];
+  /* What follows it, worked out from their `rules`: capabilities for a product rule, mechanisms and components for a technical one. */
   capabilities: string[];
+  mechanisms: string[];
+  components: string[];
   concepts: string[];
-  /* The constraints it respects. */
-  respects: string[];
   evidence: Evidence;
-  /* The gaps that say a capability doesn't hold to it yet, worked out from what they affect. */
+  /* The gaps that say something that follows it doesn't hold to it yet, worked out from what they affect. */
   gaps: string[];
-  /* How each capability that follows it stands on it, by the capability's ID. */
+  /* How each doc that follows it stands on it, by reference, such as `capability:invoices`. */
   standings: Record<string, RuleStanding>;
 };
 
-/* A kind of rule: what the rule says, which sets what its body gives and what its evidence checks. */
-export type RuleKind = { id: string; name: string; description: string };
+/* A document a rule comes from: its name, and its address, or null with none. */
+export type Reference = { name: string; url: string | null };
+
+/* What follows a rule, as references, such as `capability:invoices`. */
+export const followersOfRule = (r: Rule): string[] => [
+  ...r.capabilities.map((id) => `capability:${id}`),
+  ...r.mechanisms.map((id) => `mechanism:${id}`),
+  ...r.components.map((id) => `component:${id}`),
+];
+
+/* Which side-nav section a view is under: a technical rule's page is under the technical side's Rules, which only the rule's kind says. */
+export const sectionIn = (state: DocqetState, route: Route): Section =>
+  route.kind === "doc" && route.doc === "rule" && find(state.rules, route.id)?.kind === "technical" ? "technical-rules" : sectionOf(route);
 
 export type Concept = Doc & { capabilities: string[]; rules: string[] };
 
@@ -313,11 +307,6 @@ export type Problem = Doc & {
   features: { feature: string; how: string | null }[];
   /* Every capability that solves it, those the features solving it rely on, drafts among them. */
   capabilities: string[];
-  /*
-   * The constraints it's subject to, each with what, solving it, keeps to it, as references: the capabilities
-   * that follow it, and the rules, mechanisms and components that respect it. None means no part of its solution says it does.
-   */
-  constraints: { constraint: string; keptBy: string[]; unaddressed: boolean }[];
   /* The open decisions on it, by ID. */
   decisions: string[];
   /* What solves it: how mature, ready and exposed it is. */
@@ -328,50 +317,6 @@ export type Problem = Doc & {
   readiness: Readiness;
   exposure: Exposure;
 };
-
-/*
- * A rule that comes from outside: one whoever decides the product's rules
- * couldn't change just by deciding to, such as a law, a contract, a policy set elsewhere, or a fact
- * of the world. One across the product. Capabilities follow it as they do a
- * rule, each with a standing on it; rules, mechanisms and components say
- * which constraints they respect. Nothing keeping to it is shown as such.
- */
-export type Constraint = Doc & {
-  /* Where it comes from, such as the law or contract, or null when it isn't written down. */
-  source: string | null;
-  /* The documents it comes from, such as a law's articles, each named, with a link where there's one. */
-  references: Reference[];
-  /* The problems subject to it. */
-  problems: string[];
-  /* The capabilities that follow it, and how each stands on it, by the capability's ID, as on a rule. */
-  followers: string[];
-  standings: Record<string, RuleStanding>;
-  /* The rules, mechanisms and components that respect it, as references. */
-  respectedBy: string[];
-  /* The rules that respect it, and the mechanisms that do. */
-  rules: string[];
-  mechanisms: string[];
-  /* The gaps that say a capability doesn't hold to it yet, and its evidence, as a rule's. */
-  gaps: string[];
-  evidence: Evidence;
-  /* Every capability it bears on: those that follow it, follow a rule respecting it, or are built on a mechanism or component respecting it. */
-  capabilities: string[];
-  /* The open decisions on it, by ID. */
-  decisions: string[];
-  /* What it bears on: how mature, ready and exposed it is. */
-  maturity: number | null;
-  /* What its maturity would be with every outcome its capabilities' levels expect met: the levels alone. */
-  declared: number | null;
-  band: Level | null;
-  readiness: Readiness;
-  exposure: Exposure;
-};
-
-/* A document a constraint comes from: its name, and its address, or null with none. */
-export type Reference = { name: string; url: string | null };
-
-/* How many things keep to a constraint: the capabilities that follow it, and the rules, mechanisms and components that respect it. */
-export const keeping = (c: Constraint) => c.followers.length + c.respectedBy.length;
 
 /*
  * A body of work, such as the MVP or what comes after it, one across the
@@ -418,8 +363,8 @@ export type Gap = Doc & {
   on: string[];
   /*
    * What it falls short of: expected outcomes, as
-   * `outcome:<quality>/<level>/<id>`, rules it doesn't hold to yet, as
-   * `rule:<id>`, and constraints, as `constraint:<id>`.
+   * `outcome:<quality>/<level>/<id>`, and rules it doesn't hold to yet, as
+   * `rule:<id>`.
    */
   affects: string[];
   /* What it does to those it reaches when it bites, how likely it is to bite, and how many it would reach. */
@@ -472,7 +417,6 @@ export function docOf(state: DocqetState, type: string, id: string): Doc | undef
     capability: state.capabilities,
     persona: state.personas,
     problem: state.problems,
-    constraint: state.constraints,
     mechanism: state.mechanisms,
     component: state.components,
   };
@@ -499,7 +443,7 @@ export type ExpectedOutcome = {
   until: Level | null;
   /*
    * Where it's worked out from, when nobody writes it in any `affects` or
-   * `meets`: `follows` for whether the rules and constraints a capability
+   * `meets`: `follows` for whether the rules a capability
    * follows hold, so a gap affecting one leaves it unmet. Null for the rest.
    */
   from: "follows" | null;
@@ -541,7 +485,6 @@ export type DocqetState = {
   concepts: Concept[];
   personas: Persona[];
   problems: Problem[];
-  constraints: Constraint[];
   initiatives: Initiative[];
   mechanisms: TechnicalDoc[];
   components: TechnicalDoc[];
@@ -821,28 +764,20 @@ export function expectedOutcome(rubric: Rubric | null, id: string): { outcome: E
 
 /*
  * What a gap, tradeoff or decision affects, each found: an expected outcome,
- * with its quality; a rule; or a constraint. Anything
- * that isn't there is left out.
+ * with its quality, or a rule. Anything that isn't there is left out.
  */
-export type Affected =
-  { kind: "outcome"; outcome: ExpectedOutcome; quality: RubricQuality } | { kind: "rule"; rule: Rule } | { kind: "constraint"; constraint: Constraint };
-
-/* A rule or a constraint, found: what a capability follows, and what a gap can say doesn't hold. */
-export type RuleOrConstraint = Exclude<Affected, { kind: "outcome" }>;
-
-/* A rule's or constraint's reference, as `rule:<id>` or `constraint:<id>`. */
-export const ruleOrConstraintRef = (r: RuleOrConstraint) => (r.kind === "rule" ? `rule:${r.rule.id}` : `constraint:${r.constraint.id}`);
+export type Affected = { kind: "outcome"; outcome: ExpectedOutcome; quality: RubricQuality } | { kind: "rule"; rule: Rule };
 
 /*
  * An expected outcome a gap leaves unmet on a capability it counts on, whose
  * level expects it, with its quality; and, for the outcome worked out from
- * the rules and constraints the capability follows, `through`, those of them
- * the gap says don't hold there. Empty for an outcome the gap names itself.
+ * the rules the capability follows, `through`, those of them the gap says
+ * don't hold there. Empty for an outcome the gap names itself.
  */
-export type LeftUnmet = { capability: Capability; outcome: ExpectedOutcome; quality: RubricQuality; through: RuleOrConstraint[] };
+export type LeftUnmet = { capability: Capability; outcome: ExpectedOutcome; quality: RubricQuality; through: Rule[] };
 
-/* A rule or constraint a capability follows that a gap says doesn't hold, with every gap that says so. */
-export type Unheld = { held: RuleOrConstraint; gaps: Gap[] };
+/* A rule a capability follows that a gap says doesn't hold, with every gap that says so. */
+export type Unheld = { rule: Rule; gaps: Gap[] };
 
 export function affectedBy(state: DocqetState, item: { affects: string[] }): Affected[] {
   return item.affects.flatMap((ref): Affected[] => {
@@ -851,12 +786,8 @@ export function affectedBy(state: DocqetState, item: { affects: string[] }): Aff
       return named ? [{ kind: "outcome", ...named }] : [];
     }
     const { type, id } = refParts(ref);
-    if (type === "rule") {
-      const rule = find(state.rules, id);
-      return rule ? [{ kind: "rule", rule }] : [];
-    }
-    const constraint = type === "constraint" ? find(state.constraints, id) : undefined;
-    return constraint ? [{ kind: "constraint", constraint }] : [];
+    const rule = type === "rule" ? find(state.rules, id) : undefined;
+    return rule ? [{ kind: "rule", rule }] : [];
   });
 }
 
@@ -905,7 +836,7 @@ export const openCount = (open: Open) => open.decisions.length + open.gaps.lengt
  * Where an expected outcome stands for a capability:
  *
  * - gap: a gap on it, or on what it's built on, affects the outcome, or,
- *   for the outcome worked out from the rules and constraints it follows,
+ *   for the outcome worked out from the rules it follows,
  *   affects one of them
  * - tradeoff: a tradeoff on it, or on what it's built on, affects it: not met, by choice
  * - open: an open decision on it, or on what it's built on, affects it: whether to meet it isn't settled
@@ -919,7 +850,7 @@ export type OutcomeStanding = {
   tradeoffs: Tradeoff[];
   decisions: Decision[];
   by: TechnicalDoc[];
-  /* Only for the outcome worked out from the rules and constraints it follows: each of them a gap says doesn't hold. */
+  /* Only for the outcome worked out from the rules it follows: each of them a gap says doesn't hold. */
   unheld: Unheld[];
 };
 
@@ -1245,7 +1176,7 @@ export function inRiskOrder<T>(items: T[], of: (item: T) => Gap): T[] {
 /* ——— Detail pages ——— */
 
 /* What a detail page can show: a doc of the product, a mechanism or component, or every gap and tradeoff at once. */
-export type PageAt = Pick | { kind: TechnicalKind | "problem" | "constraint" | "initiative"; id: string } | { kind: "gaps"; id: "" };
+export type PageAt = Pick | { kind: TechnicalKind | "problem" | "initiative"; id: string } | { kind: "gaps"; id: "" };
 
 /* A doc's page, such as a capability's, reached from here, so on a doc's page it nests under it; or the Gaps page. */
 export function pageHref(pick: PageAt, section?: string): string {

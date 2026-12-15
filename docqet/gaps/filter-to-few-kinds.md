@@ -8,7 +8,7 @@ impact: inconvenient
 likelihood: expected
 reach: some
 description: >-
-  A problem, constraint, initiative, rule, component or mechanism can be
+  A problem, initiative, rule, component or mechanism can be
   picked and its lines followed, but the map can't be narrowed to what
   relates to it.
 ---

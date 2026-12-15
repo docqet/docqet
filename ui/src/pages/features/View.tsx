@@ -18,7 +18,6 @@ import {
   RelatedGroup,
   personasOfCapabilities,
   relatedClaims,
-  relatedConstraints,
   relatedInitiatives,
   relatedPersonas,
   usersOfCapabilities,
@@ -38,8 +37,7 @@ export default function FeatureView({ state, id, route }: { state: DocqetState; 
  * A feature, laid out as every doc page is: where it sits, its name and
  * sentence, and three cards: how ready it is, with how far along its
  * capabilities are in words, the step that would raise it most, and its
- * biggest risk. Beside its tabs, who uses it, who it serves, what it solves, the
- * constraints its capabilities keep to, the words it uses and the
+ * biggest risk. Beside its tabs, who uses it, who it serves, what it solves, the words it uses and the
  * initiatives it's in. Its tabs are what it is, its capabilities, the
  * tradeoffs it's made, which support reaches for most, its steps, its gaps
  * and decisions, and last its exposure, what's behind it.
@@ -47,11 +45,9 @@ export default function FeatureView({ state, id, route }: { state: DocqetState; 
 export function FeaturePage({ feature, route, ...go }: DocPageProps & { feature: Feature }) {
   const { state, onConcept } = go;
   const capabilities = feature.capabilities.flatMap((id) => find(state.capabilities, id) ?? []);
-  const ids = new Set(feature.capabilities);
   const concepts = featureConcepts(state, feature);
   const users = usersOfCapabilities(state, capabilities);
   const personas = personasOfCapabilities(state, capabilities);
-  const constraints = state.constraints.filter((c) => c.capabilities.some((id) => ids.has(id)));
   const readiness = feature.readiness;
   const open = openAcross(state, capabilities, readiness, feature);
   const tradeoffs = feature.tradeoffs.length;
@@ -83,7 +79,6 @@ export function FeaturePage({ feature, route, ...go }: DocPageProps & { feature:
             <RelatedGroup through label="Used by" term="uses" items={relatedPersonas(users)} />
             <RelatedGroup through label="Serves" term="serves" items={relatedPersonas(personas)} />
             <RelatedGroup label="Solves" term="problem" items={relatedClaims(state, feature)} />
-            <RelatedGroup through label="Keeps to" term="constraint" items={relatedConstraints(constraints)} />
             {concepts.length ? (
               <RelatedGroup through label="Words it uses" term="concept">
                 <ConceptChips concepts={concepts} onOpen={onConcept} />

@@ -2,13 +2,12 @@
 docqet: rule
 id: repository-access-stays-with-the-host
 name: Who can read a repository is never Docqet's to decide
-kind: authority
+kind: product
 description: >-
   Only a repository's owner, where it's hosted, decides who can read it.
   Docqet never decides it again, and never holds access to one on anyone's
   behalf.
 uses: [concept:product, concept:evidence]
-respects: [constraint:not-every-repository-readable]
 ---
 
 Docqet shows everything in Docqet to whoever can see the product: every

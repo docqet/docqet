@@ -170,7 +170,7 @@ func printOutcome(out io.Writer, q *state.Quality, o *state.Outcome) {
 	}
 	_, _ = fmt.Fprintf(out, "\n\n%s\n", oneLine(o.Expectation, 2000))
 	if o.From != nil {
-		_, _ = fmt.Fprintln(out, "\nWorked out from the rules and constraints a capability follows: a gap affecting one leaves it unmet. Nothing names it.")
+		_, _ = fmt.Fprintln(out, "\nWorked out from the rules a capability follows: a gap affecting one leaves it unmet. Nothing names it.")
 	}
 	printExamples(out, o.Implementation, o.Overengineering)
 }
@@ -205,11 +205,11 @@ type promotionRow struct {
 	Decisions   []decisionView `json:"decisions"`
 	MetBy       []string       `json:"metBy"`
 	// Unheld is, for an outcome worked out from what the capability follows,
-	// each rule or constraint a gap says doesn't hold.
+	// each rule a gap says doesn't hold.
 	Unheld []unheldView `json:"unheld"`
 }
 
-// unheldView is a rule or constraint a capability follows, and the gaps, by
+// unheldView is a rule a capability follows, and the gaps, by
 // ID, that say it doesn't hold.
 type unheldView struct {
 	Ref  string   `json:"ref"`

@@ -3,8 +3,8 @@ get:
   x-stability: prototype
   summary: List a product's rules
   description: >-
-    The product's rules that are showing, each with how every capability that
-    follows it stands on it.
+    The product's rules that are showing, product and technical, each with
+    how everything that follows it stands on it.
   tags:
     - Products
   parameters:

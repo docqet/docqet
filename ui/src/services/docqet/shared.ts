@@ -149,13 +149,14 @@ export type DocResource = {
   from: WrittenResource[];
 };
 /* What a gap, tradeoff or decision affects, as the server resolves it: `ref` is a reference, such as `gap:x`, or an outcome's. */
-export type AffectedResource = { kind: "outcome" | "rule" | "constraint"; ref: string; quality?: string };
+export type AffectedResource = { kind: "outcome" | "rule"; ref: string; quality?: string };
 /* A mechanism or a component, which share one shape. */
 export type TechnicalResource = DocResource & {
   kind: "mechanism" | "component";
   applies: "project" | "product";
-  /* The constraints it respects. */
-  respects: string[];
+  /* The technical rules it follows, and how it stands on each, by the rule's ID. */
+  rules: string[];
+  ruleStandings: Record<string, string>;
   /* A component's: the bigger component it's within, the archetype it says it is, and the one it is, its own or its bigger component's. Null for a mechanism. */
   within: string | null;
   is: string | null;

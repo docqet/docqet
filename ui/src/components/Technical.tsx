@@ -123,8 +123,24 @@ export const TECHNICAL_ORDERS: ListOrder<TechnicalDoc, ListGroup<TechnicalDoc>>[
   { id: "name", name: "Name", note: "By name.", sort: byName },
 ];
 
-/* Mechanisms or components on a doc page's tab, as on their own page. The tab's section says what they are, so the list has no title of its own. */
-export function TechnicalList({ kind, docs, empty }: { kind: TechnicalKind; docs: TechnicalDoc[]; empty: string }) {
+/*
+ * Mechanisms or components on a doc page's tab, as on their own page, with
+ * any `extra` columns after the name, such as how each holds to the rule
+ * whose page it's on. The tab's section says what they are, so the list has
+ * no title of its own.
+ */
+export function TechnicalList({
+  kind,
+  docs,
+  extra = [],
+  empty,
+}: {
+  kind: TechnicalKind;
+  docs: TechnicalDoc[];
+  extra?: ListColumn<TechnicalDoc>[];
+  empty: string;
+}) {
+  const [name, ...rest] = technicalColumns(kind);
   const one = kind === "component" ? "component" : "mechanism";
   return (
     <Listing
@@ -136,7 +152,7 @@ export function TechnicalList({ kind, docs, empty }: { kind: TechnicalKind; docs
       search={technicalText}
       filters={technicalFilters(kind)}
       orders={TECHNICAL_ORDERS}
-      columns={technicalColumns(kind)}
+      columns={[name, ...extra, ...rest]}
       empty={empty}
     />
   );

@@ -7,7 +7,7 @@
  * fetched from. A file at a commit never changes, so it's kept in the
  * browser's cache by URL, the oldest let go once there are more than
  * CACHED_FILES.
- * docqet:implements constraint:client-code-stays-with-the-client
+ * docqet:implements rule:client-code-stays-with-the-client
  * docqet:implements rule:repository-access-stays-with-the-host
  * docqet:tradeoff tradeoff:code-fetched-by-the-browser
  */

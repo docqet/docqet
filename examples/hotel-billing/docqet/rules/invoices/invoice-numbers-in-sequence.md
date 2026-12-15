@@ -1,7 +1,8 @@
 ---
-docqet: constraint
+docqet: rule
 id: invoice-numbers-in-sequence
 name: Invoice numbers run in sequence
+kind: product
 description: >-
   Each invoice's number is one more than the last, with none skipped or used
   twice, so the tax office can tell that no invoice is missing.

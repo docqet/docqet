@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { nextInvoiceNumber } from "./numbering";
 
 describe("nextInvoiceNumber", () => {
-  // docqet:verifies constraint:invoice-numbers-in-sequence
+  // docqet:verifies rule:invoice-numbers-in-sequence
   it("follows the last invoice's number", () => {
     expect(nextInvoiceNumber(41)).toBe(42);
   });

@@ -62,7 +62,7 @@ component, and its indexer and checker are components within it.
 ## How it's written
 
 A component is a doc whose `docqet` is `component`. Its frontmatter, in order, is `docqet`, `id`, `name`, `description`,
-`within`, `is`, `serves`, `respects` and `meets`. Its body is how it works,
+`within`, `is`, `serves`, `follows` and `meets`. Its body is how it works,
 as a mechanism's is: the how that capabilities, features and rules never
 say, such as why a page opens what's clicked beside what's shown rather than
 in place of it. A choice that gives something up is a technical
@@ -80,9 +80,9 @@ again.
   component is.
 - **`serves`** lists the capabilities that rely on it. It's the only
   link between the technical docs and the product. A mechanism has none.
-- **`respects`**, optional, lists the [constraints](constraint.md) it's
-  built to keep to, such as a database that refuses two stays in one room on
-  one night.
+- **`follows`**, optional, lists the technical [rules](rule.md) it keeps to,
+  such as only the ledger writing to a bill. A product rule is followed by
+  the capabilities it's true of, and this points at it as evidence.
 - **It names no code**, as a mechanism doesn't: its entry points say
   `docqet:implements component:bookings`.
 
@@ -101,7 +101,6 @@ name: Bookings
 description: >-
   Where a room is held for a stay, and where no double-booking is enforced.
 serves: [capability:room-booking, capability:group-bookings, capability:check-in]
-respects: [constraint:one-stay-a-room-a-night]
 ---
 
 The app checks the room is free (`assertRoomFree`) so it can tell the clerk

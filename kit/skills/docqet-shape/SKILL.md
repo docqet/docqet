@@ -1,6 +1,6 @@
 ---
 name: docqet-shape
-description: Work with a person to turn what they have in mind into Docqet docs, whether it's one doc, a change to docs already declared, or a whole area with its features and capabilities. Find what's already declared, say their idea back in Docqet's terms (personas, problems, constraints, areas, features, capabilities, rules, concepts, gaps, tradeoffs, decisions, and components and mechanisms where the code can't say it), ask what the story is missing, check that the docs together say who it's for, why, what it does and how, and write only what they accept. Use when someone wants to write down, plan, spec, describe or shape something in Docqet, or asks where an idea belongs in it.
+description: Work with a person to turn what they have in mind into Docqet docs, whether it's one doc, a change to docs already declared, or a whole area with its features and capabilities. Find what's already declared, say their idea back in Docqet's terms (personas, problems, areas, features, capabilities, rules, concepts, gaps, tradeoffs, decisions, and components and mechanisms where the code can't say it), ask what the story is missing, check that the docs together say who it's for, why, what it does and how, and write only what they accept. Use when someone wants to write down, plan, spec, describe or shape something in Docqet, or asks where an idea belongs in it.
 ---
 
 # Shaping intention into docs
@@ -64,8 +64,8 @@ People rarely start with the why. They start with a feature, a screen, a
 rule, or a solution, and that's fine. While you listen, sort what they say
 into the three questions a complete story answers:
 
-- **Who and why**: the people it's for, the pain they have, and what binds
-  any answer. These become problem docs.
+- **Who and why**: the people it's for, and the pain they have. These become
+  problem docs.
 - **What**: what the software does about it, seen from outside. These become
   product docs.
 - **How**: how it's built. Technical docs, but only where the code can't say
@@ -81,7 +81,7 @@ Before proposing anything, find what's declared that it might be, or touch:
 
 - `docqet status` for the shape of the project, and `docqet list <kind>` for
   each kind the idea could be: `areas`, `features`, `capabilities`,
-  `personas`, `problems`, `rules`, `concepts`, `constraints`, narrowed with
+  `personas`, `problems`, `rules`, `concepts`, narrowed with
   `--area` or `--for` when the project is big. Read the names and
   descriptions for anything close.
 - `docqet show` each doc that's close: what it's within, what it solves, the
@@ -133,8 +133,9 @@ Then say, in a line each, where you put something somewhere other than
 where they did, and why. This is the translation they came for, so be
 specific: "You called it the booking screen. What it does for the clerk is
 move a booking, so that's the capability. The screen belongs in the code."
-Or: "Rates never changing on a move is something you could decide
-differently, so it's a rule, not a constraint."
+Or: "Guests' data staying in one country is a rule on how it's built, not on
+what it does: a guest would never notice. So it's a technical rule, with the
+client's contract as its source."
 
 Match the sketch to the size of the idea. One rule on a capability that's
 there is a line, and may need no questions. A new area is its features
@@ -149,21 +150,16 @@ haven't said:
   capability's action. Someone new is a new persona. Those who only get its
   result are served by it, which is worked out.
 - **Why**: the pain, in words that would still be true if the software
-  didn't exist, and anything from outside that binds every answer, a
-  constraint.
+  didn't exist.
 - **What**: which feature it's in, or whether it's a part of the product of
   its own. What's one result, a capability, and what's only a step of one.
-  How the business runs, a rule: what must or mustn't happen, how an amount
-  is worked out, what follows when something happens, who may do what, what
-  qualifies, a bound, what a stage allows. Ask about each kind of rule the
-  idea could hold, which `docqet guide rule kind` lists, and about its
-  edges: "is anything calculated?", "is anyone exempt?", "what happens at
-  exactly 48 hours?". Each rule's kind and description are written as
-  `docqet guide rule --writing` says. Words they use in
+  What it must always or never do, a product rule, as
+  [finding the rules](#finding-the-rules) says. Words they use in
   a particular sense, concepts. What they've chosen not to do, a tradeoff,
   and what they mean to do later, a gap or a draft capability.
 - **How**, only where the code can't say it: a component, a mechanism, or a
-  technical tradeoff. Ask whether they want technical docs at all. Most ideas
+  technical tradeoff. Or a technical rule they state: what must always hold of
+  how it's built or run. Ask whether they want technical docs at all. Most ideas
   need none.
 - **Levels**, for anything already being built.
 
@@ -179,6 +175,35 @@ How to ask:
 
 Go back to step 4 with what they answer, until the sketch holds. A small
 idea takes one round.
+
+### Finding the rules
+
+People say rules in passing, and call them rules, constraints, requirements or
+limits. Whatever they call it, what must always hold is a rule:
+
+- **Product or technical** is by what it's about, never by what they called
+  it or who set it, as `docqet guide rule kind` asks. Say which you chose in
+  the sketch, since it decides what follows it: capabilities, or mechanisms
+  and components. A technical rule can be written before either exists.
+- **Ask where it comes from** only when it sounds imposed. A law, a contract
+  or a policy set elsewhere is its `source`. Their own decision has none.
+- **"We have to" isn't always a rule.** A technology or a limit the team chose
+  is a tradeoff when something better was given up, or nothing, as
+  `docqet guide rule --choosing` says. Ask: if the software did otherwise,
+  would it be wrong, or only different?
+
+Then ask about the rules the idea could hold that they haven't said, only
+those that fit it:
+
+- Who may do it, approve it or see it, and what does everyone else get?
+- Is anything worked out: an amount, a date, a score? Is anyone exempt?
+- When something happens, what must follow, and by when?
+- What can't change once it's closed, sent or paid?
+- Who or what qualifies, and who's left out?
+- Is there a most, a least or a deadline? What happens at exactly that?
+- What must never happen, whatever else does?
+
+Write each as `docqet guide rule --writing` says.
 
 ## 6. Check the story
 

@@ -7,11 +7,11 @@ import { capabilitiesOn } from "../../components/structure";
 import { Tabs, currentTab, type TabDef } from "../../components/shell/layout";
 import { DocView, docGo } from "../../components/doc/DocPage";
 import { ABOUT_TAB, About } from "../../components/doc/About";
-import { DocBody, RelatedGroup, relatedConstraints, relatedInitiatives } from "../../components/doc/Related";
+import { DocBody, RelatedGroup, relatedInitiatives } from "../../components/doc/Related";
 import { Missing } from "../../components/doc/Missing";
 import type { Route } from "../../routes";
 import type { DocqetState, Tradeoff } from "../../state";
-import { EVIDENCE_TAB, InTheCode, LeftHeader, OutcomeGroup, constraintsOn, plainTitle, relatedOn } from "../../components/left/LeftDoc";
+import { EVIDENCE_TAB, InTheCode, LeftHeader, OutcomeGroup, plainTitle, relatedOn } from "../../components/left/LeftDoc";
 import { Trail } from "../../components/doc/Trail";
 
 /* A tradeoff's page, or what shows when it isn't in the projects showing. */
@@ -27,7 +27,7 @@ export default function TradeoffPage({ state, id, route }: { state: DocqetState;
  * tradeoff is chosen, so there's no figure to show. Then its benefit
  * beside its drawback, and under them its tabs: what was chosen, its body, and where
  * the code marks it. Beside them, always in sight, what it's related to: the docs
- * it's on, the constraints they keep to, the expected outcomes it falls
+ * it's on, the expected outcomes it falls
  * short of on purpose, and the initiatives of the capabilities it covers.
  */
 function TradeoffView({ state, tradeoff: t, route }: { state: DocqetState; tradeoff: Tradeoff; route: Route }) {
@@ -46,7 +46,6 @@ function TradeoffView({ state, tradeoff: t, route }: { state: DocqetState; trade
         related={
           <>
             <RelatedGroup label="On" items={relatedOn(state, t.on)} />
-            <RelatedGroup through label="Keeps to" term="constraint" items={relatedConstraints(constraintsOn(state, t.on))} />
             <OutcomeGroup label="Falls short of" affected={t.affected} />
             <RelatedGroup through label="Initiatives" term="initiative" items={relatedInitiatives(state, initiativesOf(state, capabilities))} />
           </>

@@ -2,7 +2,7 @@
 docqet: rule
 id: lowering-risk-raises-readiness
 name: Lowering risk raises readiness
-kind: invariant
+kind: product
 description: >-
   With nothing else changed, closing a gap, answering a decision or rating
   one lower raises the readiness of everything it counts on, and lowers their
