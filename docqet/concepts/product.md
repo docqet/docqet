@@ -34,7 +34,7 @@ Bookings, with check-in and check-out, and Hotel Billing's
   product doc as the one project that declares it wrote it, with what the
   others contribute. Projects in different products are never combined, since
   they're different products and the same ID can mean different things in
-  each.
+  each, a project's own included: two products can each have a project `ui`.
 - **One is shown at a time.** You choose a product, then which of its
   projects to show. Showing only some of them works out maturity and readiness
   from what those projects say, as for any set of projects.

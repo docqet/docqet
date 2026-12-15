@@ -9,8 +9,8 @@ put:
 
 
     The server checks the state with the same check the CLI runs. It refuses a
-    state that isn't one, such as one for another format version or project,
-    with 400. Findings in the docs aren't refused: the server works them out
+    state that isn't one, such as one for another format version, project or
+    product, with 400. Findings in the docs aren't refused: the server works them out
     again and stores its own, keeping only those found reading files, which it
     can't see.
   tags:
@@ -20,6 +20,7 @@ put:
   security:
     - bearer: []
   parameters:
+    - $ref: "../../schemas.yml#/components/parameters/Product"
     - $ref: "../../schemas.yml#/components/parameters/Project"
     - $ref: "../../schemas.yml#/components/parameters/SHA"
   requestBody:
@@ -53,6 +54,7 @@ get:
   tags:
     - Projects
   parameters:
+    - $ref: "../../schemas.yml#/components/parameters/Product"
     - $ref: "../../schemas.yml#/components/parameters/Project"
     - $ref: "../../schemas.yml#/components/parameters/SHA"
   responses:

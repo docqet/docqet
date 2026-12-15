@@ -47,15 +47,6 @@ type ProductSummary struct {
 	States []*state.State
 }
 
-// productOf is the product a state's project is part of: the one it
-// declares, or else one of its own, named for it.
-func productOf(st *state.State) state.Ident {
-	if st.Product != nil {
-		return *st.Product
-	}
-	return st.Project
-}
-
 // Products returns every product, in the order their first projects come,
 // each named by its first project's state.
 func (s *ReadService) Products(ctx context.Context) ([]ProductSummary, error) {
@@ -65,7 +56,7 @@ func (s *ReadService) Products(ctx context.Context) ([]ProductSummary, error) {
 	}
 	var products []ProductSummary
 	for _, st := range states {
-		p := productOf(st)
+		p := st.InProduct()
 		i := slices.IndexFunc(products, func(x ProductSummary) bool { return x.ID == p.ID })
 		if i < 0 {
 			products = append(products, ProductSummary{ID: p.ID, Name: p.Name})

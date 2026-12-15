@@ -81,8 +81,10 @@ product:
 ```
 
 - **`project`** says where each doc comes from.
-  - **`id`** names the project wherever several are shown together, so it's
-    unique among them. It's lowercase, with hyphens, like a doc's ID.
+  - **`id`** names the project within its product, so it's unique among the
+    product's projects, and two products can each have a `ui`. It's lowercase,
+    with hyphens, like a doc's ID. Changing it, or the product, makes it
+    another project: a server keeps the old one's states apart.
   - **`name`** is what people see, named for the software, not for an area:
     Hotel Bookings, not Guest stays.
 - **`product`**, optional, says which

@@ -54,6 +54,29 @@ type Ident struct {
 	Name string `json:"name"`
 }
 
+// ProjectKey names a project among every product's. A project's ID is its
+// own only within its product, so it takes both.
+type ProjectKey struct {
+	Product string
+	Project string
+}
+
+func (k ProjectKey) String() string { return k.Product + "/" + k.Project }
+
+// InProduct is the product the state's project is part of: the one it
+// declares, or else one of its own, named for it.
+func (s *State) InProduct() Ident {
+	if s.Product != nil {
+		return *s.Product
+	}
+	return s.Project
+}
+
+// Key names the state's project among every product's.
+func (s *State) Key() ProjectKey {
+	return ProjectKey{Product: s.InProduct().ID, Project: s.Project.ID}
+}
+
 // Summary is the state at a glance.
 type Summary struct {
 	Areas        int             `json:"areas"`

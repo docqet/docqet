@@ -55,7 +55,7 @@ var shaPattern = regexp.MustCompile(`^(?:[0-9a-f]{40}|[0-9a-f]{64})$`)
 // that isn't one, or that's for another project. created reports whether the
 // commit is new to the server.
 // docqet:implements capability:apply-states component:server rule:applying-twice-changes-nothing
-func (s *StateService) Apply(ctx context.Context, project, sha string, a state.Applied) (result Applied, created bool, err error) {
+func (s *StateService) Apply(ctx context.Context, project state.ProjectKey, sha string, a state.Applied) (result Applied, created bool, err error) {
 	invalid := func(format string, args ...any) error {
 		return fmt.Errorf("%w: %s", ErrInvalidState, fmt.Sprintf(format, args...))
 	}
@@ -75,8 +75,8 @@ func (s *StateService) Apply(ctx context.Context, project, sha string, a state.A
 	if err := check.Validate(&st); err != nil {
 		return Applied{}, false, invalid("%s", err)
 	}
-	if st.Project.ID != project {
-		return Applied{}, false, invalid("the state is project %s's, not %s's", st.Project.ID, project)
+	if st.Key() != project {
+		return Applied{}, false, invalid("the state is project %s's, not %s's", st.Key(), project)
 	}
 
 	st.Commit = sha
@@ -86,16 +86,13 @@ func (s *StateService) Apply(ctx context.Context, project, sha string, a state.A
 		return Applied{}, false, err
 	}
 	c := repositories.AppliedCommit{
-		Project:     project,
+		Key:         project,
 		SHA:         sha,
 		Parents:     a.Parents,
 		CommittedAt: committedAt,
 		AppliedAt:   s.now(),
 		StateHash:   hash,
 		IndexedAt:   st.IndexedAt,
-	}
-	if st.Product != nil {
-		c.Product = st.Product.ID
 	}
 	err = s.uow.Do(ctx, func(ctx context.Context) error {
 		if err := s.states.PutState(ctx, hash, body); err != nil {
@@ -126,7 +123,7 @@ func stateBody(st *state.State) (hash string, body []byte, err error) {
 
 // GetCommit returns a project's applied commit, without its state, or
 // ErrCommitNotFound.
-func (s *StateService) GetCommit(ctx context.Context, project, sha string) (repositories.AppliedCommit, error) {
+func (s *StateService) GetCommit(ctx context.Context, project state.ProjectKey, sha string) (repositories.AppliedCommit, error) {
 	c, err := s.states.GetCommit(ctx, project, sha)
 	if errors.Is(err, repositories.ErrNotFound) {
 		return c, ErrCommitNotFound
@@ -136,7 +133,7 @@ func (s *StateService) GetCommit(ctx context.Context, project, sha string) (repo
 
 // GetLatest returns a project's latest applied state, by commit time, or
 // ErrProjectNotFound when nothing's been applied for it.
-func (s *StateService) GetLatest(ctx context.Context, project string) (Applied, error) {
+func (s *StateService) GetLatest(ctx context.Context, project state.ProjectKey) (Applied, error) {
 	c, err := s.states.GetLatestCommit(ctx, project)
 	if errors.Is(err, repositories.ErrNotFound) {
 		return Applied{}, ErrProjectNotFound
@@ -147,7 +144,8 @@ func (s *StateService) GetLatest(ctx context.Context, project string) (Applied, 
 	return s.withState(ctx, c)
 }
 
-// ListLatest returns every project's latest applied state, by project ID.
+// ListLatest returns every project's latest applied state, by product, then
+// by project ID.
 func (s *StateService) ListLatest(ctx context.Context) ([]Applied, error) {
 	projects, err := s.states.ListProjects(ctx)
 	if err != nil {
@@ -167,7 +165,7 @@ func (s *StateService) ListLatest(ctx context.Context) ([]Applied, error) {
 func (s *StateService) withState(ctx context.Context, c repositories.AppliedCommit) (Applied, error) {
 	body, err := s.states.GetState(ctx, c.StateHash)
 	if err != nil {
-		return Applied{}, fmt.Errorf("the state of %s at %s: %w", c.Project, c.SHA, err)
+		return Applied{}, fmt.Errorf("the state of %s at %s: %w", c.Key, c.SHA, err)
 	}
 	var st state.State
 	if err := json.Unmarshal(body, &st); err != nil {

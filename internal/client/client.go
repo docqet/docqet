@@ -113,17 +113,22 @@ type Project struct {
 	LastCommit Commit `json:"lastCommit"`
 }
 
+// projectPath is where a project is among its product's.
+func projectPath(k state.ProjectKey) string {
+	return "/products/" + url.PathEscape(k.Product) + "/projects/" + url.PathEscape(k.Project)
+}
+
 // GetProject returns a project as of its latest applied commit, or
 // ErrNotFound when nothing's been applied for it.
-func (c *Client) GetProject(ctx context.Context, project string) (Project, error) {
+func (c *Client) GetProject(ctx context.Context, project state.ProjectKey) (Project, error) {
 	var p Project
-	_, err := c.do(ctx, http.MethodGet, "/projects/"+url.PathEscape(project), nil, &p)
+	_, err := c.do(ctx, http.MethodGet, projectPath(project), nil, &p)
 	return p, err
 }
 
 // HasCommit reports whether the server has applied a project's commit.
-func (c *Client) HasCommit(ctx context.Context, project, sha string) (bool, error) {
-	_, err := c.do(ctx, http.MethodGet, "/projects/"+url.PathEscape(project)+"/commits/"+url.PathEscape(sha), nil, nil)
+func (c *Client) HasCommit(ctx context.Context, project state.ProjectKey, sha string) (bool, error) {
+	_, err := c.do(ctx, http.MethodGet, projectPath(project)+"/commits/"+url.PathEscape(sha), nil, nil)
 	if errors.Is(err, ErrNotFound) {
 		return false, nil
 	}
@@ -132,8 +137,8 @@ func (c *Client) HasCommit(ctx context.Context, project, sha string) (bool, erro
 
 // ApplyCommit sends a project's state at a commit. created reports whether
 // the commit was new to the server, rather than replacing what it had.
-func (c *Client) ApplyCommit(ctx context.Context, project, sha string, a state.Applied) (created bool, err error) {
-	status, err := c.do(ctx, http.MethodPut, "/projects/"+url.PathEscape(project)+"/commits/"+url.PathEscape(sha), a, nil)
+func (c *Client) ApplyCommit(ctx context.Context, project state.ProjectKey, sha string, a state.Applied) (created bool, err error) {
+	status, err := c.do(ctx, http.MethodPut, projectPath(project)+"/commits/"+url.PathEscape(sha), a, nil)
 	return status == http.StatusCreated, err
 }
 
@@ -156,9 +161,9 @@ func (c *Client) ListProductProjects(ctx context.Context, product string) ([]Pro
 
 // GetState returns a project's state as of its latest applied commit, or
 // ErrNotFound when nothing's been applied for it.
-func (c *Client) GetState(ctx context.Context, project string) (*state.State, error) {
+func (c *Client) GetState(ctx context.Context, project state.ProjectKey) (*state.State, error) {
 	var st state.State
-	if _, err := c.do(ctx, http.MethodGet, "/projects/"+url.PathEscape(project)+"/state", nil, &st); err != nil {
+	if _, err := c.do(ctx, http.MethodGet, projectPath(project)+"/state", nil, &st); err != nil {
 		return nil, err
 	}
 	return &st, nil

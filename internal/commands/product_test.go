@@ -30,7 +30,7 @@ func TestFetchProduct(t *testing.T) {
 		switch r.URL.Path {
 		case "/api/v1/products/hotel/projects":
 			_ = json.NewEncoder(w).Encode([]client.ProductProject{{ID: "hotel-billing"}, {ID: "hotel-bookings", Commit: "a71c0de"}})
-		case "/api/v1/projects/hotel-bookings/state":
+		case "/api/v1/products/hotel/projects/hotel-bookings/state":
 			_ = json.NewEncoder(w).Encode(bookings)
 		default:
 			http.NotFound(w, r)

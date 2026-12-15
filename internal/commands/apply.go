@@ -87,8 +87,8 @@ func apply(ctx context.Context, cmd *cli.Command) error {
 		return err
 	}
 	branch := git.Branch(ctx, root)
-	id := cfg.Project.ID
-	commits, note, err := commitsToSend(ctx, cmd, srv, root, id, head)
+	key := cfg.Key()
+	commits, note, err := commitsToSend(ctx, cmd, srv, root, key, head)
 	if err != nil {
 		return err
 	}
@@ -100,7 +100,7 @@ func apply(ctx context.Context, cmd *cli.Command) error {
 		if branch == "" {
 			from = "a detached HEAD at " + short(head)
 		}
-		_, _ = fmt.Fprintf(out, "%s → %s, from %s\n\n", id, server, from)
+		_, _ = fmt.Fprintf(out, "%s → %s, from %s\n\n", key.Project, server, from)
 		if note != "" {
 			_, _ = fmt.Fprintf(out, "%s\n\n", note)
 		}
@@ -108,7 +108,7 @@ func apply(ctx context.Context, cmd *cli.Command) error {
 
 	var results []sent
 	for _, sha := range commits {
-		result, err := applyCommit(ctx, cmd, srv, root, id, sha)
+		result, err := applyCommit(ctx, cmd, srv, root, key, sha)
 		if err != nil {
 			return fmt.Errorf("%s: %w", short(sha), err)
 		}
@@ -122,7 +122,7 @@ func apply(ctx context.Context, cmd *cli.Command) error {
 		if results == nil {
 			results = []sent{}
 		}
-		writeJSON(out, map[string]any{"server": server, "project": id, "branch": branch, "head": head, "commits": results})
+		writeJSON(out, map[string]any{"server": server, "project": key.Project, "branch": branch, "head": head, "commits": results})
 		return nil
 	}
 	if len(results) == 0 {
@@ -133,7 +133,7 @@ func apply(ctx context.Context, cmd *cli.Command) error {
 
 // commitsToSend works out which commits to send, oldest first: from --from,
 // or after the server's last commit, to HEAD, along its first-parent line.
-func commitsToSend(ctx context.Context, cmd *cli.Command, srv *client.Client, root, id, head string) (commits []string, note string, err error) {
+func commitsToSend(ctx context.Context, cmd *cli.Command, srv *client.Client, root string, key state.ProjectKey, head string) (commits []string, note string, err error) {
 	if from := cmd.String("from"); from != "" {
 		start, err := git.Resolve(ctx, root, from)
 		if err != nil {
@@ -149,7 +149,7 @@ func commitsToSend(ctx context.Context, cmd *cli.Command, srv *client.Client, ro
 		return append([]string{start}, rest...), "", nil
 	}
 
-	p, err := srv.GetProject(ctx, id)
+	p, err := srv.GetProject(ctx, key)
 	if errors.Is(err, client.ErrNotFound) {
 		return []string{head}, "The server has nothing for this project yet, so this sends HEAD alone. --from sends its history.", nil
 	}
@@ -170,7 +170,7 @@ func commitsToSend(ctx context.Context, cmd *cli.Command, srv *client.Client, ro
 
 // applyCommit indexes one commit from git and sends it, unless the server
 // has it already and --replace wasn't given with --from, or it's a dry run.
-func applyCommit(ctx context.Context, cmd *cli.Command, srv *client.Client, root, id, sha string) (sent, error) {
+func applyCommit(ctx context.Context, cmd *cli.Command, srv *client.Client, root string, key state.ProjectKey, sha string) (sent, error) {
 	info, err := git.Show(ctx, root, sha)
 	if err != nil {
 		return sent{}, err
@@ -178,7 +178,7 @@ func applyCommit(ctx context.Context, cmd *cli.Command, srv *client.Client, root
 	result := sent{Commit: sha, CommittedAt: info.CommittedAt.UTC().Format(time.RFC3339)}
 
 	if cmd.String("from") != "" && !cmd.Bool("replace") {
-		has, err := srv.HasCommit(ctx, id, sha)
+		has, err := srv.HasCommit(ctx, key, sha)
 		if err != nil {
 			return sent{}, err
 		}
@@ -198,6 +198,9 @@ func applyCommit(ctx context.Context, cmd *cli.Command, srv *client.Client, root
 	}
 	if err != nil {
 		return sent{}, err
+	}
+	if was := st.Key(); was != key {
+		return sent{}, fmt.Errorf("the project was %s of product %s at this commit, not %s of %s: --from says to start after it became that", was.Project, was.Product, key.Project, key.Product)
 	}
 	st.Commit = sha
 	// Every commit sent is on HEAD's first-parent line, so on the branch
@@ -220,7 +223,7 @@ func applyCommit(ctx context.Context, cmd *cli.Command, srv *client.Client, root
 		result.Result = "would-send"
 		return result, nil
 	}
-	created, err := srv.ApplyCommit(ctx, id, sha, state.Applied{
+	created, err := srv.ApplyCommit(ctx, key, sha, state.Applied{
 		Parents:     parents,
 		CommittedAt: info.CommittedAt.UTC().Format(time.RFC3339),
 		State:       *st,

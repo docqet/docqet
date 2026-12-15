@@ -95,8 +95,9 @@ components:
           example: 57754415c7c52e1675e2a07edc9def8155be3729
         product:
           type: string
-          nullable: true
-          description: The product the project was part of at this commit.
+          description: >-
+            The product the project is part of, or its own ID when it declares
+            none.
           example: hotel
         parents:
           type: array
@@ -122,7 +123,8 @@ components:
           example: Hotel Bookings
         product:
           type: object
-          nullable: true
+          description: >-
+            The product it's part of, or itself when it declares none.
           required: [id, name]
           properties:
             id:
@@ -2057,7 +2059,7 @@ components:
       name: project
       in: path
       required: true
-      description: The project's ID, from its `docqet.yaml`.
+      description: The project's ID, from its `docqet.yaml`, its own within the product.
       schema:
         type: string
         example: hotel-bookings

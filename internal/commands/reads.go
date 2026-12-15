@@ -59,12 +59,7 @@ func viewOf(ctx context.Context, states []*state.State, initiative string) (*ser
 	reads := services.NewReadService(func(context.Context) ([]*state.State, error) {
 		return states, nil
 	})
-	st := states[0]
-	product := st.Project.ID
-	if st.Product != nil {
-		product = st.Product.ID
-	}
-	view, err := reads.View(ctx, product, services.Scope{Initiative: initiative})
+	view, err := reads.View(ctx, states[0].InProduct().ID, services.Scope{Initiative: initiative})
 	if errors.Is(err, services.ErrInvalidScope) {
 		return nil, fmt.Errorf("initiative:%s isn't showing", initiative)
 	}

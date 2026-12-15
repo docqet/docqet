@@ -10,7 +10,8 @@ term:
     source of state, indexed on its own. It isn't a repository: a
     repository can hold one project or several, such as one per package. It's
     metadata, not a boundary: it says where each part of the picture comes
-    from, and doesn't decide what words mean. It declares some of its
+    from, and doesn't decide what words mean. Its ID is its own within its
+    product, so two products can each have a project `ui`. It declares some of its
     [product's](product) docs and links to the rest, and its components,
     mechanisms, gaps and tradeoffs are its own. Moving docs between
     projects, or giving a service a `docqet.yaml` of its own, creates,

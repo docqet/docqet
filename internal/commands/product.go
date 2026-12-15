@@ -104,7 +104,7 @@ func fetchProduct(ctx context.Context, srv *client.Client, st *state.State, dir 
 		if p.ID == st.Project.ID {
 			continue
 		}
-		other, err := srv.GetState(ctx, p.ID)
+		other, err := srv.GetState(ctx, state.ProjectKey{Product: st.Product.ID, Project: p.ID})
 		if errors.Is(err, client.ErrNotFound) {
 			continue
 		}

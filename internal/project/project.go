@@ -65,6 +65,14 @@ type Config struct {
 	Source *Source `yaml:"source"`
 }
 
+// Key names the project among every product's, as its state does.
+func (c Config) Key() state.ProjectKey {
+	if c.Product != nil {
+		return state.ProjectKey{Product: c.Product.ID, Project: c.Project.ID}
+	}
+	return state.ProjectKey{Product: c.Project.ID, Project: c.Project.ID}
+}
+
 // Source is the URL templates a project's files can be read at. View opens
 // a place in a page, with {commit}, {path}, {line} and {end}. Raw is a
 // file's bytes, with {commit} and {path}. {path} is a file's path from the

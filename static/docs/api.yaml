@@ -118,11 +118,11 @@ paths:
     $ref: "./paths/version/version.yml"
   /guide:
     $ref: "./paths/guide/guide.yml"
-  /projects/{project}:
+  /products/{product}/projects/{project}:
     $ref: "./paths/projects/project.yml"
-  /projects/{project}/state:
+  /products/{product}/projects/{project}/state:
     $ref: "./paths/projects/state.yml"
-  /projects/{project}/commits/{sha}:
+  /products/{product}/projects/{project}/commits/{sha}:
     $ref: "./paths/projects/commit.yml"
   /source:
     $ref: "./paths/source/source.yml"

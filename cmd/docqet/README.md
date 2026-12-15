@@ -157,7 +157,8 @@ docqet list gaps --remote --product    # the whole product as the server has it:
 Writes `docqet.yaml` in the current folder, making it a project: usually the
 repository's root, or a package's folder in a repository with several. It
 takes the project's ID and name, and the product it's part of, as flags, and
-fails naming the flag it needs when one is missing. It also adds `.docqet/`
+fails naming the flag it needs when one is missing. The project's ID only has
+to be its own within its product, so `ui` is fine in each of several. It also adds `.docqet/`
 to `.gitignore`. It doesn't write any docs: the kit's `docqet-adopt` skill
 brings Docqet to existing code.
 
@@ -609,6 +610,10 @@ docqet apply --dry-run                  # what would be sent
 - **When the server's last commit isn't in the branch's history**, because
   main was rewritten, it stops and says so, rather than guessing. `--from`
   then says where to start.
+- **A project is its ID and its product.** After either changes in
+  `docqet.yaml`, the server has nothing for it yet, so the next apply sends
+  `HEAD` alone. It stops at a commit from before the change, which was
+  another project's.
 - **What leaves the repository** is the state: every doc's frontmatter and
   body, and, for each annotation, its file, line and the one line of code
   below it. No other code, and nothing about who made each commit.

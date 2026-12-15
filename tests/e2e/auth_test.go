@@ -164,7 +164,7 @@ func TestApplyToAServerWithNoSignIn(t *testing.T) {
 	if out, ok := apply(t, project(t, "hotel-bookings"), srv); !ok {
 		t.Fatalf("apply to an open server failed:\n%s", out)
 	}
-	if resp, err := request(t, http.MethodGet, srv+"/api/v1/projects/hotel-bookings"); err != nil || resp.status != http.StatusOK {
+	if resp, err := request(t, http.MethodGet, srv+"/api/v1/products/hotel/projects/hotel-bookings"); err != nil || resp.status != http.StatusOK {
 		t.Fatalf("GET the applied project = %v, %v, want 200", resp, err)
 	}
 }
@@ -185,7 +185,7 @@ func TestAccessTheServerProgrammatically(t *testing.T) {
 	if out, ok := apply(t, dir, srv, "DOCQET_TOKEN="+token); !ok {
 		t.Fatalf("apply with CI's token failed:\n%s", out)
 	}
-	if resp, err := request(t, http.MethodGet, srv+"/api/v1/projects/hotel-bookings", bearer(token)); err != nil || resp.status != http.StatusOK {
+	if resp, err := request(t, http.MethodGet, srv+"/api/v1/products/hotel/projects/hotel-bookings", bearer(token)); err != nil || resp.status != http.StatusOK {
 		t.Fatalf("GET the applied project with CI's token = %v, %v, want 200", resp, err)
 	}
 }

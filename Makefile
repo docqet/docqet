@@ -48,10 +48,10 @@ apply: ## Send Docqet's own new commits to the local server: DOCQET_SERVER=http:
 examples: ## Load the examples into the local server, for the UI to show
 	@sha=$$(git rev-parse HEAD); at=$$(git show -s --format=%cI HEAD); \
 	for state in $$(find examples -path '*/.docqet/state.json' | sort); do \
-		id=$$(jq -r .project.id $$state); \
+		id=$$(jq -r .project.id $$state); product=$$(jq -r '(.product // .project).id' $$state); \
 		jq -c --arg at "$$at" '{parents: [], committedAt: $$at, state: .}' $$state | \
 			curl -sf -o /dev/null -w "$$id %{http_code}\n" -X PUT -H 'Content-Type: application/json' \
-				--data-binary @- $(DOCQET_SERVER)/api/v1/projects/$$id/commits/$$sha || exit 1; \
+				--data-binary @- $(DOCQET_SERVER)/api/v1/products/$$product/projects/$$id/commits/$$sha || exit 1; \
 	done
 
 ## --- Dogfooding: Docqet on its own docs ---
@@ -69,7 +69,7 @@ reload: ## Rebuild the Docker stack from this code, send it HEAD again, show the
 	docker compose up -d --build
 	@until curl -sf -o /dev/null $(DOCKER_SERVER)/api/v1/readyz; do sleep 1; done
 	DOCQET_SERVER=$(DOCKER_SERVER) go run ./cmd/docqet apply --replace --from HEAD
-	@sha=$$(git rev-parse HEAD); url=$(DOCKER_SERVER)/api/v1/projects/docqet/commits/$$sha; \
+	@sha=$$(git rev-parse HEAD); url=$(DOCKER_SERVER)/api/v1/products/docqet/projects/docqet/commits/$$sha; \
 	c=$$(curl -sf $$url) || { echo "Docker's server doesn't have HEAD, $$sha: make reload again" >&2; exit 1; }; \
 	go run ./cmd/docqet index --stdout | \
 		jq -c --argjson c "$$c" \

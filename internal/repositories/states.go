@@ -3,13 +3,14 @@ package repositories
 import (
 	"context"
 	"time"
+
+	"github.com/docqet/docqet/internal/state"
 )
 
 // AppliedCommit is a project's state at a commit on its main branch, as
 // stored: the commit, where it is in history, and the hash of its state.
 type AppliedCommit struct {
-	Project     string
-	Product     string // the product the project was part of at the commit, or "" for none
+	Key         state.ProjectKey
 	SHA         string
 	Parents     []string
 	CommittedAt time.Time
@@ -19,7 +20,8 @@ type AppliedCommit struct {
 }
 
 // StateRepository keeps each project's applied states: every distinct state
-// once, by its hash, and every commit pointing at its state.
+// once, by its hash, and every commit pointing at its state. Two products can
+// each have a project with the same ID, and they're two projects.
 type StateRepository interface {
 	// PutState stores a state's body under its hash, unless one is stored
 	// there already.
@@ -30,11 +32,11 @@ type StateRepository interface {
 	// created reports whether there was nothing stored for them before.
 	UpsertCommit(ctx context.Context, c AppliedCommit) (created bool, err error)
 	// GetCommit returns a project's commit, or ErrNotFound.
-	GetCommit(ctx context.Context, project, sha string) (AppliedCommit, error)
+	GetCommit(ctx context.Context, project state.ProjectKey, sha string) (AppliedCommit, error)
 	// GetLatestCommit returns a project's most recent commit by commit time,
 	// or ErrNotFound when none is stored.
-	GetLatestCommit(ctx context.Context, project string) (AppliedCommit, error)
-	// ListProjects returns the ID of every project with a commit stored, in
-	// order.
-	ListProjects(ctx context.Context) ([]string, error)
+	GetLatestCommit(ctx context.Context, project state.ProjectKey) (AppliedCommit, error)
+	// ListProjects returns every project with a commit stored, by product,
+	// then by its ID.
+	ListProjects(ctx context.Context) ([]state.ProjectKey, error)
 }

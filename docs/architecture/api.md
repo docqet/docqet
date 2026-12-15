@@ -10,15 +10,20 @@ The server has two kinds of callers, so it has two kinds of endpoint.
 A state is the unit the CLI sends and receives: one project, at one commit.
 
 ```text
-PUT /api/v1/projects/{project}/commits/{sha}           apply: the state, its parents and commit time
-PUT /api/v1/projects/{project}/commits/{sha}/results   results: JUnit or QA
-GET /api/v1/projects/{project}                         the project, with its latest commit, where apply starts from
-GET /api/v1/projects/{project}/state                   the latest applied state, whole
-GET /api/v1/projects/{project}/commits/{sha}           a commit, without its state, so apply can skip one already sent
+PUT /api/v1/products/{product}/projects/{project}/commits/{sha}           apply: the state, its parents and commit time
+PUT /api/v1/products/{product}/projects/{project}/commits/{sha}/results   results: JUnit or QA
+GET /api/v1/products/{product}/projects/{project}                         the project, with its latest commit, where apply starts from
+GET /api/v1/products/{product}/projects/{project}/state                   the latest applied state, whole
+GET /api/v1/products/{product}/projects/{project}/commits/{sha}           a commit, without its state, so apply can skip one already sent
 ```
 
 All but results are built.
 
+- **A project is named within its product**, since its ID is its own only
+  there: two products can each have a `ui`. A project that declares no product
+  is a product of its own, so its path has its ID twice, as in
+  `/products/docqet/projects/docqet`. A state sent to another project's path,
+  or another product's, is refused with `400`.
 - **`PUT` because sending a commit twice changes nothing**, as `apply` needs,
   and `apply --replace` replaces it: `201` for a commit new to the server,
   `200` for one it had.
@@ -128,7 +133,7 @@ GET /api/v1/products/hotel/gaps?at=2026-10-01T00:00:00Z&sort=risk   as of a time
 GET /api/v1/products/hotel/changes?since=2026-09-01&initiative=mvp
 GET /api/v1/products/hotel/capabilities/room-booking/changes
 GET /api/v1/products/hotel/compare?from=<sha>&to=<sha>
-GET /api/v1/projects/hotel-bookings/commits
+GET /api/v1/products/hotel/projects/hotel-bookings/commits
 ```
 
 - **A change** is one entry in a log: its date, commit and project, what

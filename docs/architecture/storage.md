@@ -56,9 +56,14 @@ placeholders, named for now by what they hold (see
   out in Go as readily as a table. A repository with `ListCapabilities` would
   move Docqet's logic into SQL, where the CLI couldn't use it.
 - **Projects and products are the state repository's.** Nothing on the server
-  declares them: they're each state's header. A project's product can change
-  between commits, so each state's row carries it. A repository of their own
+  declares them: they're each state's header. A repository of their own
   comes when projects have something of their own on the server.
+- **A project is keyed by its product and its ID**, as `state.ProjectKey`,
+  since two products can each have a `ui`. One that declares no product is
+  kept under its own ID as its product, so it's never blank. A project whose
+  ID or product changes is another project from then on, and nothing takes
+  the old one off the server, which is
+  [a gap](../../docqet/gaps/old-projects-stay.md).
 - **Applying a state is one transaction**: the state, then its commit.
 - **Types live with what makes them.** An applied state, the state with its
   commit, parents and time, is what `apply` sends and what the server stores,

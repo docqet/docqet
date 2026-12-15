@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"github.com/docqet/docqet/internal/repositories"
+	"github.com/docqet/docqet/internal/state"
 )
 
 // StateRepository keeps applied states in SQLite.
@@ -44,7 +45,7 @@ func (r *StateRepository) GetState(ctx context.Context, hash string) ([]byte, er
 func (r *StateRepository) UpsertCommit(ctx context.Context, c repositories.AppliedCommit) (bool, error) {
 	q := on(ctx, r.db)
 	var exists int
-	err := q.QueryRowContext(ctx, `SELECT 1 FROM commits WHERE project = ? AND sha = ?`, c.Project, c.SHA).Scan(&exists)
+	err := q.QueryRowContext(ctx, `SELECT 1 FROM commits WHERE product = ? AND project = ? AND sha = ?`, c.Key.Product, c.Key.Project, c.SHA).Scan(&exists)
 	if err != nil && !errors.Is(err, sql.ErrNoRows) {
 		return false, err
 	}
@@ -53,45 +54,45 @@ func (r *StateRepository) UpsertCommit(ctx context.Context, c repositories.Appli
 		return false, err
 	}
 	_, err = q.ExecContext(ctx, `
-		INSERT INTO commits (project, sha, product, parents, committed_at, applied_at, state_hash, indexed_at)
+		INSERT INTO commits (product, project, sha, parents, committed_at, applied_at, state_hash, indexed_at)
 		VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-		ON CONFLICT (project, sha) DO UPDATE SET
-			product = excluded.product, parents = excluded.parents, committed_at = excluded.committed_at,
+		ON CONFLICT (product, project, sha) DO UPDATE SET
+			parents = excluded.parents, committed_at = excluded.committed_at,
 			applied_at = excluded.applied_at, state_hash = excluded.state_hash,
 			indexed_at = excluded.indexed_at`,
-		c.Project, c.SHA, c.Product, string(parents), formatTime(c.CommittedAt), formatTime(c.AppliedAt),
+		c.Key.Product, c.Key.Project, c.SHA, string(parents), formatTime(c.CommittedAt), formatTime(c.AppliedAt),
 		c.StateHash, c.IndexedAt)
 	return exists == 0, err
 }
 
-const commitColumns = `project, sha, product, parents, committed_at, applied_at, state_hash, indexed_at`
+const commitColumns = `product, project, sha, parents, committed_at, applied_at, state_hash, indexed_at`
 
 // GetCommit returns a project's commit, or repositories.ErrNotFound.
-func (r *StateRepository) GetCommit(ctx context.Context, project, sha string) (repositories.AppliedCommit, error) {
+func (r *StateRepository) GetCommit(ctx context.Context, project state.ProjectKey, sha string) (repositories.AppliedCommit, error) {
 	return scanCommit(on(ctx, r.db).QueryRowContext(ctx,
-		`SELECT `+commitColumns+` FROM commits WHERE project = ? AND sha = ?`, project, sha))
+		`SELECT `+commitColumns+` FROM commits WHERE product = ? AND project = ? AND sha = ?`, project.Product, project.Project, sha))
 }
 
 // GetLatestCommit returns a project's most recent commit by commit time, the
 // one applied last among any committed at the same moment, or
 // repositories.ErrNotFound.
-func (r *StateRepository) GetLatestCommit(ctx context.Context, project string) (repositories.AppliedCommit, error) {
+func (r *StateRepository) GetLatestCommit(ctx context.Context, project state.ProjectKey) (repositories.AppliedCommit, error) {
 	return scanCommit(on(ctx, r.db).QueryRowContext(ctx,
-		`SELECT `+commitColumns+` FROM commits WHERE project = ? ORDER BY committed_at DESC, applied_at DESC LIMIT 1`, project))
+		`SELECT `+commitColumns+` FROM commits WHERE product = ? AND project = ? ORDER BY committed_at DESC, applied_at DESC LIMIT 1`, project.Product, project.Project))
 }
 
-// ListProjects returns the ID of every project with a commit stored, in
-// order.
-func (r *StateRepository) ListProjects(ctx context.Context) ([]string, error) {
-	rows, err := on(ctx, r.db).QueryContext(ctx, `SELECT DISTINCT project FROM commits ORDER BY project`)
+// ListProjects returns every project with a commit stored, by product, then
+// by its ID.
+func (r *StateRepository) ListProjects(ctx context.Context) ([]state.ProjectKey, error) {
+	rows, err := on(ctx, r.db).QueryContext(ctx, `SELECT DISTINCT product, project FROM commits ORDER BY product, project`)
 	if err != nil {
 		return nil, err
 	}
 	defer func() { _ = rows.Close() }()
-	var projects []string
+	var projects []state.ProjectKey
 	for rows.Next() {
-		var p string
-		if err := rows.Scan(&p); err != nil {
+		var p state.ProjectKey
+		if err := rows.Scan(&p.Product, &p.Project); err != nil {
 			return nil, err
 		}
 		projects = append(projects, p)
@@ -105,7 +106,7 @@ func scanCommit(row *sql.Row) (repositories.AppliedCommit, error) {
 		parents                string
 		committedAt, appliedAt string
 	)
-	err := row.Scan(&c.Project, &c.SHA, &c.Product, &parents, &committedAt, &appliedAt, &c.StateHash, &c.IndexedAt)
+	err := row.Scan(&c.Key.Product, &c.Key.Project, &c.SHA, &parents, &committedAt, &appliedAt, &c.StateHash, &c.IndexedAt)
 	if errors.Is(err, sql.ErrNoRows) {
 		return c, repositories.ErrNotFound
 	}

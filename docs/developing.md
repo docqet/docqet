@@ -33,7 +33,7 @@ go run ./cmd/docqet -C examples/hotel-bookings check          # its findings, ex
 go run ./cmd/docqet -C examples/hotel-bookings index --stdout # its state
 make run                                                      # migrate, then serve on localhost:8080
 DOCQET_SERVER=http://localhost:8080 go run ./cmd/docqet -C examples/hotel-bookings apply
-curl localhost:8080/api/v1/projects/hotel-bookings/state      # the state the server keeps
+curl localhost:8080/api/v1/products/hotel/projects/hotel-bookings/state   # the state the server keeps
 ```
 
 > [!CAUTION]

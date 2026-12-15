@@ -42,7 +42,7 @@ func signInServer(t *testing.T, provider *oidctest.Issuer, allow string) http.Ha
 	r.Get("/api/v1/readyz", ok)
 	r.Get("/api/v1/readyz/more", ok)
 	r.Get("/api/v1/products", ok)
-	r.Put("/api/v1/projects/p/commits/c", ok)
+	r.Put("/api/v1/products/h/projects/p/commits/c", ok)
 	r.Get("/*", ok)
 	return r
 }
@@ -83,8 +83,8 @@ func TestMiddlewareLetsInOnlyWithAToken(t *testing.T) {
 		{"the API without a token", http.MethodGet, "/api/v1/products", nil, http.StatusUnauthorized},
 		{"the API with a bearer token", http.MethodGet, "/api/v1/products", bearer(person(provider)), http.StatusOK},
 		{"the API with the cookie, from the UI", http.MethodGet, "/api/v1/products", cookie(person(provider)), http.StatusOK},
-		{"sending states with a bearer token", http.MethodPut, "/api/v1/projects/p/commits/c", bearer(person(provider)), http.StatusOK},
-		{"sending states with only the cookie", http.MethodPut, "/api/v1/projects/p/commits/c", cookie(person(provider)), http.StatusUnauthorized},
+		{"sending states with a bearer token", http.MethodPut, "/api/v1/products/h/projects/p/commits/c", bearer(person(provider)), http.StatusOK},
+		{"sending states with only the cookie", http.MethodPut, "/api/v1/products/h/projects/p/commits/c", cookie(person(provider)), http.StatusUnauthorized},
 		{"a page without a token goes to sign in", http.MethodGet, "/capabilities?x=1", nil, http.StatusSeeOther},
 		{"a page with the cookie", http.MethodGet, "/capabilities", cookie(person(provider)), http.StatusOK},
 	}

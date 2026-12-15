@@ -9,6 +9,7 @@ get:
   tags:
     - Projects
   parameters:
+    - $ref: "../../schemas.yml#/components/parameters/Product"
     - $ref: "../../schemas.yml#/components/parameters/Project"
   responses:
     "200":

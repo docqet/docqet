@@ -11,6 +11,7 @@ import (
 	"github.com/docqet/docqet/internal/database"
 	"github.com/docqet/docqet/internal/repositories"
 	"github.com/docqet/docqet/internal/repositories/sqlite"
+	"github.com/docqet/docqet/internal/state"
 )
 
 // TestTursoMigratesAndStores opens a libSQL server as the turso provider,
@@ -43,8 +44,7 @@ func TestTursoMigratesAndStores(t *testing.T) {
 	run := time.Now().UTC().Format("20060102T150405.000000000")
 	states := sqlite.NewStateRepository(db)
 	commit := repositories.AppliedCommit{
-		Project:     "app-" + run,
-		Product:     "product",
+		Key:         state.ProjectKey{Product: "product-" + run, Project: "ui"},
 		SHA:         "abc123",
 		Parents:     []string{"def456"},
 		CommittedAt: time.Date(2026, 12, 1, 9, 0, 0, 0, time.UTC),
@@ -70,7 +70,7 @@ func TestTursoMigratesAndStores(t *testing.T) {
 	if string(body) != `{"docs":[]}` {
 		t.Errorf("GetState = %s, want the body stored", body)
 	}
-	got, err := states.GetLatestCommit(ctx, commit.Project)
+	got, err := states.GetLatestCommit(ctx, commit.Key)
 	if err != nil {
 		t.Fatalf("GetLatestCommit: %v", err)
 	}

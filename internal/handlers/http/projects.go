@@ -35,10 +35,15 @@ func NewProjectsHandler(logger *slog.Logger, states *services.StateService) *Pro
 // RegisterRoutes mounts the project and commit routes on r.
 // docqet:implements rule:intention-only-from-repository
 func (h *ProjectsHandler) RegisterRoutes(r chi.Router) {
-	r.Get("/projects/{project}", h.GetProject)
-	r.Get("/projects/{project}/state", h.GetLatestState)
-	r.Put("/projects/{project}/commits/{sha}", h.ApplyCommit)
-	r.Get("/projects/{project}/commits/{sha}", h.GetCommit)
+	r.Get("/products/{product}/projects/{project}", h.GetProject)
+	r.Get("/products/{product}/projects/{project}/state", h.GetLatestState)
+	r.Put("/products/{product}/projects/{project}/commits/{sha}", h.ApplyCommit)
+	r.Get("/products/{product}/projects/{project}/commits/{sha}", h.GetCommit)
+}
+
+// projectKey is the project the path names, in its product.
+func projectKey(r *http.Request) state.ProjectKey {
+	return state.ProjectKey{Product: chi.URLParam(r, "product"), Project: chi.URLParam(r, "project")}
 }
 
 // ApplyCommitRequest is a project's state at a commit on its main branch,
@@ -53,7 +58,7 @@ type ApplyCommitRequest struct {
 type CommitResource struct {
 	Project     string    `json:"project"`
 	Commit      string    `json:"commit"`
-	Product     *string   `json:"product"`
+	Product     string    `json:"product"`
 	Parents     []string  `json:"parents"`
 	CommittedAt time.Time `json:"committedAt"`
 	AppliedAt   time.Time `json:"appliedAt"`
@@ -62,14 +67,12 @@ type CommitResource struct {
 // NewCommitResource returns c as a resource.
 func NewCommitResource(c repositories.AppliedCommit) CommitResource {
 	r := CommitResource{
-		Project:     c.Project,
+		Project:     c.Key.Project,
+		Product:     c.Key.Product,
 		Commit:      c.SHA,
 		Parents:     c.Parents,
 		CommittedAt: c.CommittedAt.UTC(),
 		AppliedAt:   c.AppliedAt.UTC(),
-	}
-	if c.Product != "" {
-		r.Product = &c.Product
 	}
 	if r.Parents == nil {
 		r.Parents = []string{}
@@ -82,7 +85,7 @@ func NewCommitResource(c repositories.AppliedCommit) CommitResource {
 type ProjectResource struct {
 	ID         string         `json:"id"`
 	Name       string         `json:"name"`
-	Product    *state.Ident   `json:"product"`
+	Product    state.Ident    `json:"product"`
 	LastCommit CommitResource `json:"lastCommit"`
 }
 
@@ -97,7 +100,7 @@ func (h *ProjectsHandler) ApplyCommit(w http.ResponseWriter, r *http.Request) {
 		writeError(w, r, http.StatusBadRequest, "the body isn't a commit's state: "+err.Error())
 		return
 	}
-	applied, created, err := h.states.Apply(r.Context(), chi.URLParam(r, "project"), chi.URLParam(r, "sha"), state.Applied{
+	applied, created, err := h.states.Apply(r.Context(), projectKey(r), chi.URLParam(r, "sha"), state.Applied{
 		Parents:     req.Parents,
 		CommittedAt: req.CommittedAt,
 		State:       req.State,
@@ -116,7 +119,7 @@ func (h *ProjectsHandler) ApplyCommit(w http.ResponseWriter, r *http.Request) {
 
 // GetProject returns a project as of its latest commit.
 func (h *ProjectsHandler) GetProject(w http.ResponseWriter, r *http.Request) {
-	applied, err := h.states.GetLatest(r.Context(), chi.URLParam(r, "project"))
+	applied, err := h.states.GetLatest(r.Context(), projectKey(r))
 	if err != nil {
 		h.writeStateError(w, r, err)
 		return
@@ -124,14 +127,14 @@ func (h *ProjectsHandler) GetProject(w http.ResponseWriter, r *http.Request) {
 	render.JSON(w, r, ProjectResource{
 		ID:         applied.State.Project.ID,
 		Name:       applied.State.Project.Name,
-		Product:    applied.State.Product,
+		Product:    applied.State.InProduct(),
 		LastCommit: NewCommitResource(applied.Commit),
 	})
 }
 
 // GetCommit returns one of a project's applied commits, without its state.
 func (h *ProjectsHandler) GetCommit(w http.ResponseWriter, r *http.Request) {
-	c, err := h.states.GetCommit(r.Context(), chi.URLParam(r, "project"), chi.URLParam(r, "sha"))
+	c, err := h.states.GetCommit(r.Context(), projectKey(r), chi.URLParam(r, "sha"))
 	if err != nil {
 		h.writeStateError(w, r, err)
 		return
@@ -141,7 +144,7 @@ func (h *ProjectsHandler) GetCommit(w http.ResponseWriter, r *http.Request) {
 
 // GetLatestState returns a project's latest applied state, whole.
 func (h *ProjectsHandler) GetLatestState(w http.ResponseWriter, r *http.Request) {
-	applied, err := h.states.GetLatest(r.Context(), chi.URLParam(r, "project"))
+	applied, err := h.states.GetLatest(r.Context(), projectKey(r))
 	if err != nil {
 		h.writeStateError(w, r, err)
 		return
