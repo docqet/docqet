@@ -36,6 +36,8 @@ and [understanding state](../areas/understanding-state.md). It leaves out:
   [Applying states](../capabilities/apply-states.md) is in: a product's
   projects are read from what the server has applied, so seeing the product
   needs it.
+- **What users say.** [Feedback](../features/feedback.md), from the people
+  using the software.
 - **Who's let in.** [Authentication](../features/authentication.md): signing
   in and out through the team's identity provider, and letting CI and other
   tools in.

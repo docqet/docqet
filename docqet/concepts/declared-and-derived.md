@@ -3,8 +3,8 @@ docqet: concept
 id: declared-and-derived
 name: Declared and derived
 description: >-
-  Everything in Docqet is one or the other: written by people and agents, or
-  worked out from what they wrote.
+  Everything Docqet knows from a repository is one or the other: written by
+  people and agents, or worked out from what they wrote.
 confused-with:
   - term: "Declared and confirmed"
     summary: >-

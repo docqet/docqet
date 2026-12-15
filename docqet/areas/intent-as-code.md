@@ -34,8 +34,8 @@ areas, such as those on [intention docs](../capabilities/write-docs.md).
 
 ## Principles
 
-- **The repo is the source of truth.** Everything is declared in the
-  repository or derived from it.
+- **The repo is the source of truth.** All intention is declared in the
+  repository, and where the software stands is derived from it.
 - **Declared vs. derived.** People and agents write the declared parts:
   stability, rules, decisions, gaps, tradeoffs and links. The indexer
   computes the derived parts: evidence, reverse links and findings. Readers
@@ -495,6 +495,11 @@ In the order to read them.
 - [Trailer](../concepts/trailer.md): a line at the end of a commit message that
   says what something the commit removed became. Planned: nothing reads it
   yet.
+
+**What users say**
+
+- [Feedback](../concepts/feedback.md): what someone using the software says
+  about it, in their own words.
 
 **Docqet itself**
 
