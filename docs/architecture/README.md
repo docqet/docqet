@@ -78,12 +78,10 @@ Each step builds only what its commands need:
    `docqet check` over the working tree, checked against the examples.
 2. **Built: `combine` and `derive`**, ported from the UI's TypeScript and
    checked against it figure by figure, for every example product and for
-   Docqet. Built too: the read service, over the server's store or the
-   states `docqet ui` shows. Still to come: `status`, `list` and `show`
+   Docqet. Built too: the read service, over the server's store. Still to come: `status`, `list` and `show`
    calling it.
-3. **`docqet ui` serving the API** over the working tree. Built: it serves the
-   API over `.docqet/state.json` as `docqet index` wrote it. Still to come:
-   indexing the working tree itself, and again as files change.
+3. **Built: `docqet preview`**, sending the working tree to a server on the
+   same machine, through the endpoint `apply` sends commits to.
 4. **The server's store.** Built: `docqet migrate`, the state repository, the
    whole-state endpoints and `apply`. Still to come: results, with their
    repository and `docqet results`.

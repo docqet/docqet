@@ -7,8 +7,9 @@ go install github.com/docqet/docqet/cmd/docqet@latest   # or @<commit or tag>
 ```
 
 Or, from a checkout of this repository, `make install`. A binary built this
-way has no UI in it unless `make ui-build` ran first, but every command that
-reads or changes a project works.
+way has no UI in it unless `make ui-build` ran first, so `docqet serve` from
+it serves only the API, but every other command works. To see a project in
+the UI, use the image: [See it in your browser](#see-it-in-your-browser).
 
 ## `dqt`, the shorter name
 
@@ -58,6 +59,31 @@ agents, and how they use it. To write the first docs, ask your agent to adopt
 the repository with the kit's
 [`docqet-adopt`](../kit/skills/docqet-adopt/SKILL.md) skill: `/docqet-adopt`
 in Claude Code.
+
+## See it in your browser
+
+Run the server on your own machine, with [Docker](https://docs.docker.com/get-docker/),
+and leave it running:
+
+```sh
+docker run -d --name docqet -p 127.0.0.1:8080:8080 -e MIGRATE=true ghcr.io/docqet/docqet
+```
+
+Then, in your project, send it your work, committed or not, and open
+the link it prints:
+
+```sh
+docqet preview
+```
+
+Run `docqet preview` again after each change, and reload the page. It sends
+only to your own machine, never to your team's server. `docker start docqet`
+starts the server again after a restart. To move to a newer one, remove it
+with `docker rm -f docqet`, `docker pull ghcr.io/docqet/docqet`, and run it
+again: it keeps nothing you can't send again.
+
+If Docker answers `denied`, it's likely using an old login for `ghcr.io`. The
+image is public, so `docker logout ghcr.io` fixes it.
 
 ## In CI
 

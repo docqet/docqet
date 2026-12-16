@@ -9,5 +9,5 @@ extends:
 rules:
   # A private API, with no license to name.
   info-license: off
-  # The only servers listed are local: `docqet serve` and `docqet ui`.
+  # The only server listed is local: `docqet serve`.
   no-server-example.com: off

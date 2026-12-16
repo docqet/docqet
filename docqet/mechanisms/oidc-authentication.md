@@ -16,7 +16,7 @@ built in `internal/auth`, which checks tokens and talks to the provider,
 `internal/login`, the CLI's stored logins.
 
 A server is open until `OIDC_ISSUER` names the team's identity provider, so a
-server run locally, and `docqet ui`, need no sign-in. Once it's set, every
+server run locally, as for `docqet preview`, needs no sign-in. Once it's set, every
 request except the readiness probe and the sign-in routes under `/auth` must
 carry a token an OIDC issuer signed, and the server decides from that token
 alone whether to let it in. It keeps no sessions, users or keys, and mints

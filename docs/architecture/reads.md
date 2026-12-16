@@ -12,18 +12,15 @@ commands: list,  ├──▶ read service ──▶ combine, derive
                      a source of states
                ┌────────────┼─────────────┐
           sqlite store   working tree    the server
-          docqet serve   docqet ui,      --remote
-                         local reads
+          docqet serve   local reads     --remote
 ```
 
 - **The read service takes its states from a source**, chosen where the app
   is wired: the server's store for `docqet serve`, the working tree, indexed
-  in memory, for `docqet ui` and local reads, and the server's API for
-  `--remote`.
+  in memory, for local reads, and the server's API for `--remote`.
 - **So every reader shows the same thing.** `docqet list gaps` calls the same
-  method the `GET /gaps` handler does. `docqet ui` serves exactly the server's
-  API, over the working tree instead of what was applied, so the UI can't
-  tell which one it's talking to.
+  method the `GET /gaps` handler does. `docqet preview` sends the working tree to a
+  local server as `apply` sends a commit, so the UI can't tell them apart.
 - **This is how [Where a read comes from](../../cmd/docqet/README.md#where-a-read-comes-from)
   is built.** The source flags choose the source. The computation after it is
   the same.

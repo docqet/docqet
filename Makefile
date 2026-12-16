@@ -1,4 +1,4 @@
-.PHONY: help install build up down nuke logs migrate run apply examples reload ui ui-build ui-lint fix fmt lint vet docs-lint check test test-integration test-acceptance test-e2e eval-kit
+.PHONY: help install build up down nuke logs migrate run apply examples preview reload ui ui-build ui-lint fix fmt lint vet docs-lint check test test-integration test-acceptance test-e2e eval-kit
 
 help: ## Show this help
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-20s\033[0m %s\n", $$1, $$2}'
@@ -10,7 +10,7 @@ VERSION ?= $(shell git describe --tags --always --dirty 2>/dev/null || echo dev)
 # Where go install puts it: GOBIN, or GOPATH's bin when that's unset.
 GO_BIN = $(or $(shell go env GOBIN),$(shell go env GOPATH)/bin)
 
-install: ## Install docqet, and dqt beside it, into your Go bin, to use in any project (the UI is embedded only if ui/dist is built)
+install: ## Install docqet, and dqt beside it, into your Go bin, to use in any project (docqet serve has its UI only if ui/dist is built)
 	go install -ldflags "-X main.version=$(VERSION)" ./cmd/docqet
 	ln -sf docqet "$(GO_BIN)/dqt"
 
@@ -57,26 +57,17 @@ examples: ## Load the examples into the local server, for the UI to show
 ## --- Dogfooding: Docqet on its own docs ---
 
 # Docker's server, which compose.override.yml publishes on localhost:8090.
-DOCKER_SERVER ?= http://localhost:8090
+DOCKER_PORT ?= 8090
 
-# Docqet has been a project since the commit that added its docqet.yaml, and
-# every commit since is indexed again with this code. apply sends only
-# commits, so the working tree is then sent in place of HEAD's state, with
-# HEAD's parents and time. HEAD is read once for that, and apply
-# runs again first, so a commit made while the stack rebuilds is sent too.
-# The examples are loaded last, as make examples loads them. Needs jq.
-reload: ## Rebuild the Docker stack from this code, send it HEAD again, show the working tree as HEAD, and load the examples
-	docker compose up -d --build
-	@until curl -sf -o /dev/null $(DOCKER_SERVER)/api/v1/readyz; do sleep 1; done
-	DOCQET_SERVER=$(DOCKER_SERVER) go run ./cmd/docqet apply --replace --from HEAD
-	@sha=$$(git rev-parse HEAD); url=$(DOCKER_SERVER)/api/v1/products/docqet/projects/docqet/commits/$$sha; \
-	c=$$(curl -sf $$url) || { echo "Docker's server doesn't have HEAD, $$sha: make reload again" >&2; exit 1; }; \
-	go run ./cmd/docqet index --stdout | \
-		jq -c --argjson c "$$c" \
-			'{parents: $$c.parents, committedAt: $$c.committedAt, state: .}' | \
-		curl -sf -o /dev/null -w "working tree as $$sha: %{http_code}\n" -X PUT -H 'Content-Type: application/json' \
-			--data-binary @- $$url
-	@$(MAKE) --no-print-directory examples DOCQET_SERVER=$(DOCKER_SERVER)
+# The stack is always built, so it matches this code. The docs aren't part of
+# the image, so after a change to only them Docker has nothing to build.
+preview: ## See Docqet's own docs, uncommitted changes included, in the browser: again after each change, then reload the page
+	@test -f compose.override.yml || cp compose.override.example.yml compose.override.yml
+	docker compose up -d --build --wait
+	@go run ./cmd/docqet preview --port $(DOCKER_PORT)
+
+reload: preview ## make preview, with the examples loaded too
+	@$(MAKE) --no-print-directory examples DOCQET_SERVER=http://localhost:$(DOCKER_PORT)
 
 ## --- UI ---
 
@@ -121,7 +112,7 @@ test-integration: ## Run integration tests, against compose.yml's libsql service
 test-acceptance: ## Run the acceptance tests, tests/acceptance's Gherkin
 	go test -count=1 -tags acceptance -run '^TestAcceptance$$' ./...
 
-test-e2e: ## Run the end-to-end tests: the built command on the examples, then docqet ui's API with Playwright
+test-e2e: ## Run the end-to-end tests: the built command on the examples, then the server's API with Playwright
 	go test -count=1 -tags e2e ./tests/e2e/...
 	npm ci && npx playwright test
 

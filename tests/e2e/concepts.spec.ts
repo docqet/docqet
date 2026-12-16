@@ -1,7 +1,7 @@
 // docqet:verifies capability:view-concepts
 import { expect, test } from "@playwright/test";
 
-/* The concepts of the hotel-bookings example, as `docqet ui` serves them. */
+/* The concepts of the hotel-bookings example, as the server serves them. */
 const concepts = "/api/v1/products/hotel/concepts";
 
 test("lists each concept with the capabilities that use it and the rules about it", async ({ request }) => {

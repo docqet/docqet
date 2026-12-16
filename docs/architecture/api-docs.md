@@ -1,6 +1,6 @@
 # API docs
 
-_The reference at `GET /docs/api`, on both `docqet serve` and `docqet ui`:
+_The reference at `GET /docs/api`, on `docqet serve`:
 the OpenAPI spec bundled into one document, rendered by Scalar, with each
 endpoint's stability and each group's maturity drawn on top by our own
 script. Part of [how `docqet` is built](README.md)._

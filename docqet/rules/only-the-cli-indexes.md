@@ -10,6 +10,7 @@ description: >-
 uses: [concept:state]
 ---
 
-`docqet ui` indexes the working tree it's run in, since it's a command. The
-server can still call `index` for what isn't reading a project, such as the
-fields each type has, which the guide shows.
+`docqet preview` indexes the working tree it's run in, since it's a command,
+and sends the server only the state. The server can still call `index` for
+what isn't reading a project, such as the fields each type has, which the
+guide shows.

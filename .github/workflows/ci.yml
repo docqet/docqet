@@ -103,7 +103,8 @@ jobs:
       # The built command, on the examples.
       - run: go test -tags e2e ./tests/e2e/...
       - run: npm ci
-      # docqet ui on the hotel-bookings example, through its API.
+      # docqet serve, with the hotel-bookings example sent by docqet preview,
+      # through its API.
       - run: npx playwright test
 
   ui-lint:

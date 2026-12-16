@@ -14,9 +14,9 @@ the middleware and the routes, and `internal/login`, the CLI's stored logins.
 ## Running it locally
 
 Leave every `OIDC_*` setting unset. The server is then open, and logs a
-`warn` at startup saying so. `docqet ui` never signs anyone in. Neither needs
+`warn` at startup saying so. It doesn't need
 `docqet login`: with no login and no `DOCQET_TOKEN`, the CLI sends no token,
-and an open server asks for none. The tests sign in through
+and an open server asks for none. `docqet preview` never sends one. The tests sign in through
 `internal/auth/oidctest`, a fake issuer, with no real provider.
 
 ## Routes

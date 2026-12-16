@@ -222,15 +222,6 @@ function PlaceCode({ state, place }: { state: DocqetState; place: EvidencePlace 
   if (!file) return <Note>The code isn&rsquo;t shown here: the project&rsquo;s docqet.yaml doesn&rsquo;t say where its files can be read.</Note>;
   if ("missing" in file) {
     const project = projectOf(state, place);
-    if (file.from === "working-tree") {
-      return (
-        <NotFound
-          title="Not in the working tree"
-          lede="This file was moved or deleted after the state was indexed. Run docqet index to catch up."
-          link={null}
-        />
-      );
-    }
     return (
       <NotFound
         title="Not found in the repository"
@@ -240,15 +231,10 @@ function PlaceCode({ state, place }: { state: DocqetState; place: EvidencePlace 
     );
   }
   const text = file.text.split("\n").slice(place.line - 1, place.end);
-  const short = text.length < count;
   const warning =
-    file.from === "working-tree"
-      ? file.changed || short
-        ? "This file changed after it was indexed, so these lines may have moved. Run docqet index to catch up."
-        : null
-      : short
-        ? "The repository's file has fewer lines than this place. Check that source.raw in docqet.yaml includes the project's folder."
-        : null;
+    text.length < count
+      ? "The repository's file has fewer lines than this place. If this is a preview, its changes may not be committed. Otherwise, check that source.raw in docqet.yaml includes the project's folder."
+      : null;
   const shown = all ? text : text.slice(0, SHOWN_LINES);
   return (
     <>

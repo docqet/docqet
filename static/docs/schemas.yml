@@ -972,19 +972,6 @@ components:
             through the server.
           example: "https://raw.githubusercontent.com/docqet/docqet/{commit}/{path}"
 
-    SourceFile:
-      type: object
-      description: A file in the working tree, as it is now.
-      required: [text, changed]
-      properties:
-        text:
-          type: string
-        changed:
-          type: boolean
-          description: >-
-            Whether it changed after the state was indexed, so its places'
-            lines may have moved.
-
     Product:
       type: object
       description: A product, its projects, and the maturity of what's showing.

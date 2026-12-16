@@ -5,11 +5,12 @@ import (
 	"log/slog"
 	"net/http"
 	"net/http/httptest"
+	"path/filepath"
 	"testing"
 
 	"github.com/docqet/docqet/internal/auth"
 	"github.com/docqet/docqet/internal/auth/oidctest"
-	"github.com/docqet/docqet/internal/state"
+	"github.com/docqet/docqet/internal/database"
 )
 
 // docqet:verifies mechanism:oidc-authentication
@@ -22,8 +23,14 @@ func TestRouterWithSignInLeavesOnlyTheProbeOpen(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	none := func(context.Context) ([]*state.State, error) { return nil, nil }
-	h, err := router(slog.New(slog.DiscardHandler), "dev", none, nil, "", nil, authn)
+	// Neither path reads the database, so it needs no tables.
+	config := database.Config{Provider: database.SQLite, Path: filepath.Join(t.TempDir(), "docqet.db")}
+	db, err := database.Open(t.Context(), config)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = db.Close() })
+	h, err := router(slog.New(slog.DiscardHandler), "dev", db, config.Provider, authn)
 	if err != nil {
 		t.Fatal(err)
 	}

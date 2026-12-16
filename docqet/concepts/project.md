@@ -118,8 +118,6 @@ source:
   both, such as `.../{commit}/services/billing/{path}`.
 - **Both are optional**, and each is an `http` or `https` URL with `{path}`
   in it. Without `raw`, the UI shows a place's file and lines and its link.
-  `docqet ui` reads the working tree instead, so it shows code with no
-  `source` at all.
 
 Its [state](state.md) starts with the same, the commit it describes, and a
 summary:

@@ -58,9 +58,9 @@ info:
     `DOCQET_TOKEN`. Only the health probe needs none.
 
 
-    A server with no sign-in set up, such as one run locally, and
-    `docqet ui`, let in every call with no token. Each client gets a Docqet
-    server of their own, so one never holds another's projects.
+    A server with no sign-in set up, such as one run locally, lets in every
+    call with no token. Each client gets a Docqet server of their own, so one
+    never holds another's projects.
   version: 0.1.0
 security:
   - bearer: []
@@ -84,8 +84,6 @@ components:
 servers:
   - url: http://localhost:8080/api/v1
     description: Local development, `docqet serve`
-  - url: http://127.0.0.1:4100/api/v1
-    description: This machine, `docqet ui`
 tags:
   - name: Health
     description: Service availability checks.
@@ -97,12 +95,8 @@ tags:
   - name: Projects
     description: >-
       Each project's states, one per commit on its main branch, as
-      `docqet apply` sends them and the CLI reads them back.
-  - name: Source
-    description: >-
-      The files places are in, from the working tree. Only `docqet ui`
-      serves these, on this machine: `docqet serve` never reads a
-      repository, and answers 404.
+      `docqet apply` sends them and the CLI reads them back. `docqet preview`
+      sends a server on the same machine its working tree the same way.
   - name: Products
     description: >-
       What a product's projects define, put together, with the figures worked
@@ -124,10 +118,6 @@ paths:
     $ref: "./paths/projects/state.yml"
   /products/{product}/projects/{project}/commits/{sha}:
     $ref: "./paths/projects/commit.yml"
-  /source:
-    $ref: "./paths/source/source.yml"
-  /source/{project}/{file}:
-    $ref: "./paths/source/file.yml"
   /products:
     $ref: "./paths/products/products.yml"
   /products/{product}:

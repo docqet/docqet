@@ -40,11 +40,10 @@ the API in [The UI](../../docs/architecture/ui.md).
 Every view works the same way, so these hold across all its parts:
 
 - **It reads only the server's API, except for code.** No view reads a state
-  file, so what the browser shows is what the server has applied, or what
-  `docqet ui` serves for the working tree. The code a place is on is never
-  in what the server holds: `docqet ui` hands it out from the working tree,
-  and otherwise the browser reads it straight from the repository's host,
-  as [The browser reads code straight from the repository](../tradeoffs/code-fetched-by-the-browser.md)
+  file, so what the browser shows is what the server has applied. The code a
+  place is on is never in what the server holds: the browser reads it
+  straight from the repository's host, as
+  [The browser reads code straight from the repository](../tradeoffs/code-fetched-by-the-browser.md)
   describes.
 - **The view is in the URL.** The path says which section or doc is
   showing, one address for each, such as `/gaps` or

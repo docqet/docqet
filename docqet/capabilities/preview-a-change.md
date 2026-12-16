@@ -11,4 +11,7 @@ used-by: [persona:engineer, persona:product-engineer, persona:coding-agent]
 included-in: [initiative:mvp]
 ---
 
-It shows the working tree as the server will show it.
+It shows the working tree, uncommitted changes included, as the team's server
+will show it. Work in progress is only ever sent to the engineer's own machine,
+never to the team's server. A product's projects show together once each has
+been sent.

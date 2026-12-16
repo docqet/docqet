@@ -10,9 +10,9 @@ working tree: what the [agent kit](../../kit/) needs,
 [`guide`](#docqet-guide); and
 [`apply`](#docqet-apply), [`serve`](#docqet-serve), the new `docqet migrate`,
 which brings the server's database up to date before it serves,
-[`login`](#docqet-login) and `logout`, and [`ui`](#docqet-ui), which shows a project's `.docqet/state.json` without
-re-indexing, and [`completion`](#docqet-completion). Inside a project that
-names its product, `show`, `list`, `touches`, `check` and `ui` take
+[`login`](#docqet-login) and `logout`, [`preview`](#docqet-preview), and
+[`completion`](#docqet-completion). Inside a project that
+names its product, `show`, `list`, `touches` and `check` take
 `--product`, reading the other projects from the server. No
 read takes `--remote`, or `--product` outside a repository, yet. The rest answer
 that they aren't built yet and exit 2._
@@ -73,9 +73,9 @@ the server are separate, since they aren't reads.
 | [`docqet guide`](#docqet-guide) | What Docqet's words mean, and how to choose, write and revisit a doc | Read |
 | [`docqet diff`](#docqet-diff) | How the docs changed between two commits, at Prototype | Read |
 | [`docqet login`](#docqet-login) | Sign in to a server, as a person | Server |
+| [`docqet preview`](#docqet-preview) | Show the working tree on a server running on this machine | Server |
 | [`docqet apply`](#docqet-apply) | Send the main branch's new commits to the server | Server |
 | [`docqet results`](#docqet-results) | Send test or QA results for a commit | Server |
-| [`docqet ui`](#docqet-ui) | Show the UI over the working tree, on this machine | Serving |
 | [`docqet serve`](#docqet-serve) | Run the Docqet server | Serving |
 
 ## Where a read comes from
@@ -583,6 +583,33 @@ docqet logout
 It prints the address it opens, for when no browser opens. Against a server
 with no sign-in set up, it says there's nothing to sign in to, and succeeds.
 
+### `docqet preview`
+
+Shows the working tree, uncommitted changes included, on a Docqet server
+running on this machine, so anyone can see their work the way the team's
+server will show it. Start the server once, then run it after each change and
+reload the page:
+
+```sh
+docker run -d --name docqet -p 127.0.0.1:8080:8080 -e MIGRATE=true ghcr.io/docqet/docqet
+
+docqet preview               # at http://localhost:8080
+docqet preview --port 8090   # on another port
+```
+
+- **It only sends to this machine.** It takes a port, never an address, and
+  ignores `--server`, `DOCQET_SERVER` and the server in `docqet.yaml`, so work
+  in progress can't reach the team's server by mistake. It sends no token
+  either, so the server it sends to needs none.
+- **What it sends takes the place of what was showing** for this project. The
+  state is sent as `HEAD`'s, as of now, so it shows whatever was committed,
+  amended or checked out before. `docqet apply` sends only commits, oldest
+  first, and stops when history was rewritten, so it's no use for this.
+- **A product's projects show together** once it's been run in each one.
+- **Code is as it was last pushed.** The server holds none, so the UI reads it
+  from the repository's host at `HEAD`, where lines can be off by what's
+  changed since.
+
 ### `docqet apply`
 
 Sends the main branch's new commits to the server, oldest first:
@@ -654,37 +681,12 @@ Results for a commit that's never applied are kept, and shown once it is.
 
 ## Serving
 
-The UI is a web app built into the binary. It shows only what `docqet` gives
-it through its API, and works nothing out itself, so it looks and counts the
-same whichever of these serves it.
-
-### `docqet ui`
-
-Serves the UI over this project, as the [source flags](#where-a-read-comes-from)
-choose, so anyone can see their branch the way the server will show it. It
-re-indexes as files change, so the page follows the working tree.
-
-```sh
-docqet ui                       # the working tree, at http://127.0.0.1:4100
-docqet ui --product            # among the rest of the product, from the server
-```
-
-- **It's only reachable from this machine.** It listens on `127.0.0.1`,
-  needs no sign-in, and can't be told to listen anywhere else, so it can never
-  be deployed as the server by mistake.
-- **It only reads.** It never writes to the repository or the server.
-- **It shows the code places are on**, from the working tree, which
-  `docqet serve` never does: the UI asks it for a file only a place is in,
-  and is told when the file changed since it was indexed. With a `source`
-  in `docqet.yaml`, each place also links to its lines on the host.
-- **It replaces the UI's own dev server** for anyone looking at their docs.
-  Working on the UI itself still uses Vite, against `docqet ui`'s API.
-
 ### `docqet serve`
 
 Runs the Docqet server: it takes applied states and results from `apply` and
 `results`, answers `--remote` and `--product` reads, and serves the UI to the
-people allowed to see each project. It never fetches, passes on or keeps a
+people allowed to see each project. The UI is a web app that shows only what
+`docqet` gives it through its API, and works nothing out itself. It never fetches, passes on or keeps a
 project's code: the UI it serves reads the code a place is on straight from
 the repository's host, in the reader's browser, through the `raw` template
 in `docqet.yaml`.
@@ -699,6 +701,8 @@ docqet serve --config /etc/docqet/server.yaml
 - **It serves one client.** Each client gets a server of their own, so one
   never holds another's projects. Until sign-in is set up, it must only be
   reachable by that client's people, such as on a private network.
+- **The image has the UI in it.** So does a binary built after
+  `make ui-build`. One from `go install` serves only the API.
 - **It's what the image runs** unless told to run another command. The same
   image runs any other command too, such as `docker run <image> apply` in a
   CI that works in containers.

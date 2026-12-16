@@ -6,6 +6,7 @@ make build      # build and start the server in Docker
 make run        # or run it on this machine, on localhost:8080
 make examples   # load the examples into the server make run started
 make ui         # the UI's dev server, over that server's API
+make preview    # see Docqet's own docs in the browser, on a server in Docker
 make help       # everything else
 ```
 
@@ -14,13 +15,29 @@ explains the code.
 
 ## Viewing a project locally
 
-`docqet ui` serves the built UI and the API over one project's
-`.docqet/state.json`, on http://127.0.0.1:4100:
+To see Docqet's own docs in the browser, as you edit them:
 
 ```sh
-make ui-build
-go run ./cmd/docqet -C examples/hotel-bookings ui
+make preview    # then open the link it prints, and run it again after each change
 ```
+
+It builds and starts this checkout's server in Docker, on localhost:8090, and
+sends it the working tree, uncommitted changes included, with
+`docqet preview`. So it also shows a change that spans the command, the server
+and the UI. After a change to only the docs there's nothing to build, so it
+takes seconds. `make reload` does the same and loads the examples too.
+
+`docqet preview` shows any project the same way, on any server on this
+machine. It never writes `.docqet/state.json`, so it's safe on the examples:
+
+```sh
+go run ./cmd/docqet -C examples/hotel-bookings preview --port 8090
+go run ./cmd/docqet preview    # to make run's server, on localhost:8080
+```
+
+[Installing](installing.md#see-it-in-your-browser) covers it for other
+projects, and [the command's README](../cmd/docqet/README.md#docqet-preview)
+says what it does.
 
 ## Sending a project to a local server
 
@@ -41,8 +58,8 @@ curl localhost:8080/api/v1/products/hotel/projects/hotel-bookings/state   # the 
 > `state.json`.
 
 Docqet documents itself, so it can be sent to a local server too. `apply`
-sends commits, so the server shows what's committed, while `docqet ui` shows
-the working tree.
+sends commits, so the server shows what's committed, while `docqet preview`
+sends the working tree.
 
 ```sh
 make ui-build   # the UI the server embeds
@@ -50,17 +67,6 @@ make run        # migrate, then serve on localhost:8080
 make apply      # send Docqet's new commits; open http://localhost:8080
 make apply DOCQET_SERVER=http://localhost:8090   # or to the server make build started
 curl localhost:8080/api/v1/products/docqet/status   # its figures, as the API serves them
-```
-
-To see a change that spans the command, the server and the API, uncommitted
-and all, `make reload` rebuilds Docker's server from this checkout, sends it
-HEAD's commit again, indexed by this code, then sends the working tree in
-place of HEAD's state, and loads the examples as `make examples`
-does. It never commits, and it's only for a local server: on a shared one,
-the working tree would read as if it were committed.
-
-```sh
-make reload     # then open http://localhost:8090, and run it again after each change
 ```
 
 ## Configuration
@@ -99,7 +105,7 @@ serve the real UI. Docker always builds it.
 doc it verifies.
 
 `make test-e2e` runs the end-to-end tests in `tests/e2e/`: the built `docqet`
-command on the examples, then Playwright through `docqet ui` on the
-hotel-bookings example, one API endpoint's happy path a test. None of them
+command on the examples, then Playwright through `docqet serve`, with the
+hotel-bookings example sent by `docqet preview`, one API endpoint's happy path a test. None of them
 opens a page, so they need neither the built UI nor a browser. Neither
-indexes the examples, whose `.docqet/state.json` files are written by hand.
+writes over the examples' states, whose `.docqet/state.json` files are written by hand.

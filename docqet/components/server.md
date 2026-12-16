@@ -8,6 +8,7 @@ description: >-
 is: archetype:service
 serves:
   - capability:apply-states
+  - capability:preview-a-change
   - capability:read-the-api-reference
   - capability:view-a-product
   - capability:view-level-claims

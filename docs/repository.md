@@ -25,8 +25,8 @@ what's an example, so this says which is which._
   They show example annotations about the hotel projects, which would
   otherwise be read as Docqet's own evidence.
 
-`docqet check` at the root checks Docqet's own docs, and `docqet index` then
-`docqet ui` shows them.
+`docqet check` at the root checks Docqet's own docs, and `make preview`
+shows them in the browser, as you edit them.
 
 ## Layout
 

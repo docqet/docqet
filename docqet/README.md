@@ -81,7 +81,14 @@ docqet/
 
   ```sh
   go run ./cmd/docqet check
-  go run ./cmd/docqet index && go run ./cmd/docqet ui
+  ```
+
+- **See it** in the browser, uncommitted changes included, on a server on your
+  own machine, as [Developing](../docs/developing.md#viewing-a-project-locally)
+  says. Run it again after each change, and reload the page:
+
+  ```sh
+  make preview
   ```
 
 - **[`.docqetignore`](../.docqetignore)** at the root leaves out the kit's

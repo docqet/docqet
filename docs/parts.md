@@ -64,8 +64,8 @@ tool: `docqet` is one program that reads it, and anyone can write another.
 ## `docqet`
 
 One Go program that owns all of Docqet's logic, shipped as a single binary
-and a single container image. The same binary is the CLI, the server, and
-what serves the UI.
+and a single container image. The same binary is the CLI and the server,
+which serves the UI.
 
 - **Go owns everything Docqet works out.** Indexing, checking, combining
   projects, maturity, readiness, risk and exposure are each written once. The
@@ -86,9 +86,9 @@ what serves the UI.
   [OIDC authentication](../docqet/mechanisms/oidc-authentication.md) says,
   and anyone who can reach it until that's set up.
   [Setting up authentication](authentication.md) says how to set it up.
-- **As a local viewer**, with `docqet ui`, it serves the same UI over a
-  repository's working tree, so anyone can see their branch the way the
-  server will show it. It's only reachable from the machine it runs on.
+- **To preview work**, the same image runs the same server on an engineer's
+  own machine, and `docqet preview` sends it the working tree, so anyone can
+  see their work the way the team's server will show it.
 - **The UI only shows things.** It gets everything from the API, derived
   figures included, and works nothing out itself.
 - **One image runs it all.** It runs `docqet serve` unless told to run

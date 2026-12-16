@@ -4,7 +4,7 @@ id: cli
 name: CLI
 description: >-
   The `docqet` command: every subcommand, reading the working tree
-  or the server, and the server and UI started with `docqet serve`.
+  or the server, and the server, and the UI it serves, started with `docqet serve`.
 is: archetype:cli
 serves:
   - capability:check-for-findings
@@ -33,7 +33,7 @@ Each capability it serves is a command, or a few:
 | Check for findings | `docqet check` |
 | See what a change touches | `docqet touches` |
 | Look up a doc | `docqet show` and `docqet list`, the only way agents read the intention |
-| Preview a change | `docqet ui`, showing the working tree as the server will |
+| Preview a change | `docqet preview`, sending the working tree to a server on this machine |
 | Set up a project | `docqet init`, writing `docqet.yaml` and a `docqet/` folder |
 | Guide an agent's change | `docqet kit`, with `agents`, `status` and `check` for CI |
 | View readiness, find the next step | `docqet status`, the Overview in the terminal |

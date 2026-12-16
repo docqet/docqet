@@ -74,9 +74,13 @@ go install github.com/docqet/docqet/cmd/docqet@latest
 docqet init --id my-app --name "My App"   # writes docqet.yaml
 docqet kit install                        # the agent kit
 docqet check                              # exit 1 on any finding but advisory ones
+
+# to see it in your browser, at http://localhost:8080
+docker run -d --name docqet -p 127.0.0.1:8080:8080 -e MIGRATE=true ghcr.io/docqet/docqet
+docqet preview                            # again after each change
 ```
 
-[Installing](docs/installing.md) covers CI, and
+[Installing](docs/installing.md) covers previews and CI, and
 [`examples/`](examples/) has made-up projects to look at. To run a server of
 your own, [Setting up authentication](docs/authentication.md) says how to sign
 people in through your identity provider and let CI send states.

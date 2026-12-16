@@ -90,7 +90,7 @@ func fetchProduct(ctx context.Context, srv *client.Client, st *state.State, dir 
 	case errors.Is(err, client.ErrNotFound):
 		projects = nil
 	case err != nil:
-		if strings.HasPrefix(err.Error(), "couldn't reach the server") {
+		if errors.Is(err, client.ErrUnreachable) {
 			return nil, &unreachableError{err}
 		}
 		return nil, err

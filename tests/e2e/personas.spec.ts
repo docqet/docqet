@@ -1,7 +1,7 @@
 // docqet:verifies capability:view-personas
 import { expect, test } from "@playwright/test";
 
-/* The personas of the hotel-bookings example, as `docqet ui` serves them. */
+/* The personas of the hotel-bookings example, as the server serves them. */
 const personas = "/api/v1/products/hotel/personas";
 
 test("lists each persona with what they use and how ready it is", async ({ request }) => {

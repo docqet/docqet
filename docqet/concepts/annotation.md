@@ -139,12 +139,11 @@ requires. They're a rule's, capability's, mechanism's or component's evidence
 in state, as [Evidence](evidence.md#how-its-written) shows, and a gap's or
 tradeoff's `places`, in the same shape.
 
-**Readers read the code from the repository** when they show it:
-`docqet ui` from the working tree, and the UI a server serves straight from
-the repository's host, in the browser, through the `source` templates in
-[`docqet.yaml`](project.md#where-its-files-can-be-read). Where nothing can be
-read, they show the file and lines alone, with a link to them when there's a
-`view` template.
+**Readers read the code from the repository** when they show it: the UI reads
+it straight from the repository's host, in the browser, through the `source`
+templates in [`docqet.yaml`](project.md#where-its-files-can-be-read). Where
+nothing can be read, they show the file and lines alone, with a link to them
+when there's a `view` template.
 
 ## Findings
 

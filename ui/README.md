@@ -3,7 +3,7 @@
 How Docqet shows things. The UI gets everything from `docqet`'s API and works
 nothing out itself: the server combines a product's projects and works out
 maturity, readiness and risk, as described below. It's built into the binary,
-and `docqet serve` and `docqet ui` serve it. It answers, at a
+and `docqet serve` serves it. It answers, at a
 glance: what the software can do, who it serves and how far along it is for
 each of them, how stable each capability is, the rules each follows, and what
 the gaps are. Each rule a capability, mechanism or component follows says
@@ -530,4 +530,4 @@ decisions and tradeoffs.
   rubric with the capability chosen.
 
 `npm run build` writes the UI to `dist/`, which `go build` embeds in the
-binary, so `docqet serve` and `docqet ui` serve it beside the API it reads.
+binary, so `docqet serve` serves it beside the API it reads.

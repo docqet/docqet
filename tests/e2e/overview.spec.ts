@@ -1,7 +1,7 @@
 // docqet:verifies capability:view-problems-at-a-glance
 import { expect, test } from "@playwright/test";
 
-/* The hotel-bookings example at a glance, as `docqet ui` serves it. */
+/* The hotel-bookings example at a glance, as the server serves it. */
 const product = "/api/v1/products/hotel";
 
 test("returns the product", async ({ request }) => {

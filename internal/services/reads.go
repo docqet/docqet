@@ -23,8 +23,8 @@ var (
 )
 
 // StateSource is where reads take their states from: the latest state of
-// every project, in the same order on every call. It's each project's latest
-// applied state for docqet serve, and .docqet/state.json for docqet ui.
+// every project, in the same order on every call. For the server,
+// it's each project's latest applied state.
 type StateSource func(ctx context.Context) ([]*state.State, error)
 
 // ReadService answers every read the same way, whoever asks: it takes a

@@ -89,7 +89,7 @@ func ServeCommand() *cli.Command {
 				return err
 			}
 
-			handler, err := router(logger, cmd.Root().Version, nil, db, c.Provider, nil, authn)
+			handler, err := router(logger, cmd.Root().Version, db, c.Provider, authn)
 			if err != nil {
 				return err
 			}
@@ -98,16 +98,13 @@ func ServeCommand() *cli.Command {
 	}
 }
 
-// router builds the handler `serve` and `ui` serve: the API under /api/v1, its
-// docs under /docs, and the UI under everything else, which reads only the
-// API. With db, the server's database of the database provider names, the
-// API takes and serves applied states, and its resources are each project's
-// latest. Without it, they're the states source returns. With files, for `docqet ui` alone, the API also
-// hands the UI the files places are in, from the working tree. With authn,
+// router builds the handler `serve` serves: the API under /api/v1, over db,
+// the server's database of the database provider names, its docs under /docs,
+// and the UI under everything else, which reads only the API. With authn,
 // every request but the readiness probe and sign-in needs a token it accepts.
 // Without it, the server is open. version is the docqet running, which the
 // API reports for the UI to show.
-func router(logger *slog.Logger, version string, source services.StateSource, db *sql.DB, provider string, files *httphandlers.SourceHandler, authn *auth.Authenticator) (http.Handler, error) {
+func router(logger *slog.Logger, version string, db *sql.DB, provider string, authn *auth.Authenticator) (http.Handler, error) {
 	uiHandler, err := httphandlers.NewUIHandler()
 	if err != nil {
 		return nil, err
@@ -125,14 +122,10 @@ func router(logger *slog.Logger, version string, source services.StateSource, db
 	// listener is closed, so nothing can ask.
 	health := httphandlers.NewHealthHandler(logger)
 	health.AddServer("http", func(context.Context) error { return nil })
-	var projects *httphandlers.ProjectsHandler
-	if db != nil {
-		health.AddDependency("database", provider, db.PingContext)
-		stateService := services.NewStateService(sqlite.NewStateRepository(db), sqlite.NewUnitOfWork(db))
-		projects = httphandlers.NewProjectsHandler(logger, stateService)
-		source = latestStates(stateService)
-	}
-	products := httphandlers.NewProductsHandler(logger, services.NewReadService(source))
+	health.AddDependency("database", provider, db.PingContext)
+	stateService := services.NewStateService(sqlite.NewStateRepository(db), sqlite.NewUnitOfWork(db))
+	projects := httphandlers.NewProjectsHandler(logger, stateService)
+	products := httphandlers.NewProductsHandler(logger, services.NewReadService(latestStates(stateService)))
 	health.Start()
 
 	signIn := httphandlers.NewAuthHandler(logger, authn)
@@ -145,13 +138,8 @@ func router(logger *slog.Logger, version string, source services.StateSource, db
 		health.RegisterRoutes(api)
 		httphandlers.NewVersionHandler(version).RegisterRoutes(api)
 		httphandlers.NewGuideHandler(g).RegisterRoutes(api)
-		if projects != nil {
-			projects.RegisterRoutes(api)
-		}
+		projects.RegisterRoutes(api)
 		products.RegisterRoutes(api)
-		if files != nil {
-			files.RegisterRoutes(api)
-		}
 	})
 	docsHandler.RegisterRoutes(r)
 	uiHandler.RegisterRoutes(r)

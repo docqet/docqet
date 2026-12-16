@@ -21,7 +21,4 @@ drawback: >-
 The browser fetches it through the `raw` template in `docqet.yaml`, without
 credentials, and keeps it in the browser's cache by its URL, which names the
 commit. The server holds no credentials for any host.
-
-`docqet ui` doesn't need it: it hands the UI the working tree's files
-itself, on that machine, from `/api/v1/source`, which `docqet serve` never
-serves. `ui/src/services/repository.ts` is where it's done.
+`ui/src/services/repository.ts` is where it's done.

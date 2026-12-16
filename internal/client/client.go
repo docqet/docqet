@@ -20,6 +20,8 @@ import (
 var (
 	// ErrNotFound is returned when the server has nothing for what was asked.
 	ErrNotFound = errors.New("not found on the server")
+	// ErrUnreachable is returned when nothing answered at the server's address.
+	ErrUnreachable = errors.New("couldn't reach the server")
 	// ErrUnauthenticated is returned when the server needs sign-in and the
 	// request carried no token it accepts.
 	ErrUnauthenticated = errors.New("the server needs sign-in: run `docqet login`, or set DOCQET_TOKEN")
@@ -203,7 +205,7 @@ func (c *Client) call(ctx context.Context, method, target string, body, out any)
 	}
 	resp, err := c.http.Do(req)
 	if err != nil {
-		return 0, fmt.Errorf("couldn't reach the server: %w", err)
+		return 0, fmt.Errorf("%w: %w", ErrUnreachable, err)
 	}
 	defer func() { _ = resp.Body.Close() }()
 

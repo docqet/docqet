@@ -19,7 +19,7 @@ Okta or Keycloak. Once you do:
 
 Without it, keep the server where only your team can reach it, such as on a
 private network or behind access you already run. A server on your own
-machine needs nothing set up, and neither does `docqet ui`.
+machine, as for `docqet preview`, needs nothing set up.
 
 ## Before you start
 

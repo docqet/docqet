@@ -55,6 +55,7 @@ Docqet, keep those docs true in the same pull request:
   lacks changes, update its docs and `docqet:` annotations in the same
   change. A change to the format changes its concept docs, in
   `docqet/concepts/`.
+- **See them in the browser** with `make preview`, again after each change.
 - **Change an ID everywhere at once.** `go run ./cmd/docqet show <ref>` lists
   what names it, and `go run ./cmd/docqet check` reports anything left
   dangling.
