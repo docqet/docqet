@@ -9,7 +9,9 @@ own code or instructions differ, follow the project.
 ```text
 src/
 ├── components/              # used across the whole app
-├── services/acme/           # Acme API calls (see the typescript skill's services)
+├── services/
+│   ├── acme/                # Acme API calls (see the typescript skill's services)
+│   └── mock/                # only in a mocked-up prototype (see mock-data.md)
 └── pages/
     └── appointments/
         ├── List.tsx

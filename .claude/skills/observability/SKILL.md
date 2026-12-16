@@ -17,6 +17,12 @@ skill is how. Whatever is added follows it.
 - Traces, metrics, and logs use the OpenTelemetry (OTel) API and SDK for the
   language, exported over OTLP. No vendor SDKs or agents in application code;
   where telemetry goes is configuration, not code.
+- A browser app is the exception: it may use a vendor's SDK, such as Grafana
+  Faro or Sentry, behind a boundary. One module sets it up and is the only one
+  that imports it, and the rest of the app calls that module's own functions,
+  such as `reportError` (see the `standards` skill's
+  [layers.md](../standards/references/layers.md)). The rest of this skill
+  still applies to what it sends.
 - Configure it with OTel's standard environment variables
   (`OTEL_SERVICE_NAME`, `OTEL_EXPORTER_OTLP_ENDPOINT`,
   `OTEL_RESOURCE_ATTRIBUTES`) and set `service.name`, `service.version`, and
@@ -85,6 +91,24 @@ it carries:
 Use the driver's OTel instrumentation when it records these. When it doesn't,
 or there isn't one, wrap the driver once so every query gets a span, rather
 than adding spans by hand at each call site.
+
+Every request to an external service gets its own CLIENT span, and its name
+says which service, so a trace shows who the request was waiting on without
+opening each span:
+
+- A name of `{service} {method} {path template}`, such as
+  `Stripe GET /v1/customers/{id}`, with every ID in the path replaced. An HTTP
+  client's instrumentation usually names its spans for the method alone, such
+  as `HTTP GET`, so set the name through its formatter or hook.
+- `service.peer.name`: the service, such as `stripe`, beside the attributes the
+  instrumentation sets, such as `server.address` and `url.full`.
+
+Instrument the HTTP client once, where the provider's client is built, rather
+than adding spans by hand at each call site. An SDK that takes an HTTP client
+gets the instrumented one.
+
+Check the names where the traces are read, not only in the code: a collector
+may rename spans from their attributes, which drops the service. Turn that off.
 
 - Span names stay low-cardinality. IDs and other specifics go in attributes.
 - On failure, record the exception and set the span's status to Error. A 4xx
@@ -156,6 +180,12 @@ than adding spans by hand at each call site.
   - **Debug**: detail for diagnosing a problem. Off in production by default.
 - An expected outcome for the caller, such as failed validation, not found, or
   401/403, is not an error. Log it at Debug, or not at all.
+- A read its caller canceled, such as by leaving the page, is not an error
+  either, though it surfaces as one from whatever call it interrupted. Log it
+  at Warn, with that error, so it never sets off an alert, and don't mark the
+  request's span as an error or count it as a 5xx. These are still errors:
+  - A timeout, or a call the app canceled itself.
+  - A write its caller canceled, since it may have stopped partway.
 - The default level is Info, configurable without a code change.
 - Never log secrets, tokens, passwords, or request bodies. Identify people and
   records by ID, not by email, name, or other personal data.

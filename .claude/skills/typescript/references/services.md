@@ -7,8 +7,12 @@ Don't move existing code into it unless asked.
 
 A service is an external API or SDK the app talks to, over HTTP REST or
 otherwise: the Acme API, Stripe, and so on. Each one gets a directory under
-`src/services/`, named for it in camelCase: `src/services/acme/`,
-`src/services/stripe/`.
+`src/services/`, named in camelCase:
+
+- **An API the app calls directly** is named for the service:
+  `src/services/acme/`.
+- **A vendor's SDK** is named for what it does, not the vendor:
+  `src/services/payments/` for Stripe's.
 
 ## One module per resource
 

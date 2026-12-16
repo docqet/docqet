@@ -1,6 +1,6 @@
 ---
 name: typescript-react
-description: Conventions for React and MUI frontends, building on the typescript and standards skills - project structure and error boundaries, reusing MUI and existing components, mobile responsiveness, light and dark mode, accessibility, calling services, loading states and fetching data, search, filters, sorting, and pagination, forms, and CI. Use when writing, changing, or reviewing React or TypeScript code under src/, the theme, or the CI workflow of a React project.
+description: Conventions for React and MUI frontends, building on the typescript and standards skills - project structure and error boundaries, reusing MUI and existing components, mobile responsiveness, light and dark mode, accessibility, calling services, mock data for prototypes, loading states and fetching data, search, filters, sorting, and pagination, forms, and CI. Use when writing, changing, or reviewing React or TypeScript code under src/, the theme, or the CI workflow of a React project.
 paths:
   - "src/**/*.ts"
   - "src/**/*.tsx"
@@ -27,7 +27,8 @@ wins, and this project's own code and instructions win over all of them.
 | responsive    | Building or changing any page or component                     | [standards](../standards/references/responsive.md), [typescript-react](references/responsive.md)                                                   |
 | color-modes   | Styling anything, or setting up the theme                      | [standards](../standards/references/color-modes.md), [typescript-react](references/color-modes.md)                                                 |
 | accessibility | Building or changing any page or component                     | [standards](../standards/references/accessibility.md), [typescript-react](references/accessibility.md)                                             |
-| services      | Calling an external API or SDK from the app                    | [standards](../standards/references/layers.md), [typescript](../typescript/references/services.md), [typescript-react](references/services.md)     |
+| services      | Calling an external API, or using a vendor's SDK               | [standards](../standards/references/layers.md), [typescript](../typescript/references/services.md), [typescript-react](references/services.md)     |
+| mock-data     | Building a prototype that has no external service to call      | [typescript-react](references/mock-data.md)                                                                                                       |
 | data          | Fetching data or showing it, including pages with several parts | [typescript-react](references/data.md)                                                                                                            |
 | lists         | Building a list with search, filters, sorting, or pagination   | [typescript-react](references/lists.md)                                                                                                            |
 | forms         | Building a form, or anything that saves or deletes             | [typescript-react](references/forms.md)                                                                                                            |

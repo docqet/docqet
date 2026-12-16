@@ -23,4 +23,7 @@ Where this project's own code or instructions differ, follow the project.
   message, in one place per resource.
 - Anything unmapped is a 500 with a generic message, and the real cause is
   logged.
+- A read that failed because its caller canceled it isn't a 5xx. Over HTTP it
+  ends as a `499`, which the caller never sees but the logs, spans, and metrics
+  do. The `observability` skill says how to log it.
 - Never match on error strings.
