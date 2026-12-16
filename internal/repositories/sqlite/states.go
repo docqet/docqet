@@ -100,6 +100,29 @@ func (r *StateRepository) ListProjects(ctx context.Context) ([]state.ProjectKey,
 	return projects, rows.Err()
 }
 
+// DeleteCommits deletes every commit stored for a project, or returns
+// repositories.ErrNotFound when none is.
+func (r *StateRepository) DeleteCommits(ctx context.Context, project state.ProjectKey) error {
+	result, err := on(ctx, r.db).ExecContext(ctx, `DELETE FROM commits WHERE product = ? AND project = ?`, project.Product, project.Project)
+	if err != nil {
+		return err
+	}
+	n, err := result.RowsAffected()
+	if err != nil {
+		return err
+	}
+	if n == 0 {
+		return repositories.ErrNotFound
+	}
+	return nil
+}
+
+// DeleteUnusedStates deletes every state no commit points at.
+func (r *StateRepository) DeleteUnusedStates(ctx context.Context) error {
+	_, err := on(ctx, r.db).ExecContext(ctx, `DELETE FROM states WHERE hash NOT IN (SELECT state_hash FROM commits)`)
+	return err
+}
+
 func scanCommit(row *sql.Row) (repositories.AppliedCommit, error) {
 	var (
 		c                      repositories.AppliedCommit

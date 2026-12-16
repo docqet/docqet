@@ -117,6 +117,7 @@ func Root(name, version string) *cli.Command {
 			DiffCommand(),
 			PreviewCommand(),
 			ApplyCommand(),
+			RemoveCommand(),
 			ResultsCommand(),
 			LoginCommand(),
 			LogoutCommand(),

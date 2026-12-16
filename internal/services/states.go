@@ -107,6 +107,23 @@ func (s *StateService) Apply(ctx context.Context, project state.ProjectKey, sha 
 	return Applied{Commit: c, State: &st}, created, nil
 }
 
+// Remove deletes a project: every commit applied for it, and the states no
+// other project's commits share. It returns ErrProjectNotFound when nothing's
+// been applied for it. Applying the project again brings it back.
+// docqet:implements capability:remove-a-project
+func (s *StateService) Remove(ctx context.Context, project state.ProjectKey) error {
+	return s.uow.Do(ctx, func(ctx context.Context) error {
+		err := s.states.DeleteCommits(ctx, project)
+		if errors.Is(err, repositories.ErrNotFound) {
+			return ErrProjectNotFound
+		}
+		if err != nil {
+			return err
+		}
+		return s.states.DeleteUnusedStates(ctx)
+	})
+}
+
 // stateBody is the state as it's stored, without what's particular to the
 // commit it was indexed at, so commits that change nothing in the docs share
 // one, and the hash it's stored under.

@@ -36,6 +36,7 @@ func NewProjectsHandler(logger *slog.Logger, states *services.StateService) *Pro
 // docqet:implements rule:intention-only-from-repository
 func (h *ProjectsHandler) RegisterRoutes(r chi.Router) {
 	r.Get("/products/{product}/projects/{project}", h.GetProject)
+	r.Delete("/products/{product}/projects/{project}", h.RemoveProject)
 	r.Get("/products/{product}/projects/{project}/state", h.GetLatestState)
 	r.Put("/products/{product}/projects/{project}/commits/{sha}", h.ApplyCommit)
 	r.Get("/products/{product}/projects/{project}/commits/{sha}", h.GetCommit)
@@ -130,6 +131,16 @@ func (h *ProjectsHandler) GetProject(w http.ResponseWriter, r *http.Request) {
 		Product:    applied.State.InProduct(),
 		LastCommit: NewCommitResource(applied.Commit),
 	})
+}
+
+// RemoveProject deletes a project, with every commit applied for it.
+// docqet:implements capability:remove-a-project
+func (h *ProjectsHandler) RemoveProject(w http.ResponseWriter, r *http.Request) {
+	if err := h.states.Remove(r.Context(), projectKey(r)); err != nil {
+		h.writeStateError(w, r, err)
+		return
+	}
+	render.NoContent(w, r)
 }
 
 // GetCommit returns one of a project's applied commits, without its state.

@@ -128,6 +128,13 @@ func (c *Client) GetProject(ctx context.Context, project state.ProjectKey) (Proj
 	return p, err
 }
 
+// RemoveProject deletes a project from the server, with every commit applied
+// for it, or returns ErrNotFound when nothing's been applied for it.
+func (c *Client) RemoveProject(ctx context.Context, project state.ProjectKey) error {
+	_, err := c.do(ctx, http.MethodDelete, projectPath(project), nil, nil)
+	return err
+}
+
 // HasCommit reports whether the server has applied a project's commit.
 func (c *Client) HasCommit(ctx context.Context, project state.ProjectKey, sha string) (bool, error) {
 	_, err := c.do(ctx, http.MethodGet, projectPath(project)+"/commits/"+url.PathEscape(sha), nil, nil)

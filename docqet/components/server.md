@@ -3,11 +3,12 @@ docqet: component
 id: server
 name: Server
 description: >-
-  `docqet serve`: the API that takes and hands back applied states, kept in
+  `docqet serve`: the API that takes, hands back and removes applied states, kept in
   SQLite or Turso.
 is: archetype:service
 serves:
   - capability:apply-states
+  - capability:remove-a-project
   - capability:preview-a-change
   - capability:read-the-api-reference
   - capability:view-a-product

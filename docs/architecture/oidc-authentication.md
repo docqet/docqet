@@ -24,8 +24,8 @@ and an open server asks for none. `docqet preview` never sends one. The tests si
 With sign-in on, every route except `/api/v1/readyz` and `/auth/*` needs the
 `docqet_id` cookie or a bearer token. Without one, UI routes redirect to
 `/auth/sign-in?return=…`, and API calls get a 401, which the UI answers by
-loading `/auth/sign-in?return=<current path>`. Sending states takes a bearer
-token only.
+loading `/auth/sign-in?return=<current path>`. Sending states and
+removing a project take a bearer token only.
 
 | Route                                                   | Does                                                                                                                                                                                                                                                                            |
 | ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

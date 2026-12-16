@@ -18,6 +18,7 @@ serves:
   - capability:look-up-a-docqet-word
   - capability:decide-what-to-write
   - capability:apply-states
+  - capability:remove-a-project
   - capability:index-a-project
 ---
 
@@ -40,6 +41,7 @@ Each capability it serves is a command, or a few:
 | View the rubric | `docqet rubric` |
 | Look up a Docqet word, decide what to write | `docqet guide` |
 | Apply states | `docqet apply` |
+| Remove a project | `docqet remove` |
 | Index a project | `docqet index` |
 
 `docqet results` will send test results, and says it isn't built yet.

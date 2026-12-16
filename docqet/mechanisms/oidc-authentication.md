@@ -30,8 +30,8 @@ nothing: see [No sessions](../tradeoffs/no-sessions.md) and
 - **From the command line**, `Authorization: Bearer`, with whatever token the
   CLI found: `DOCQET_TOKEN`, or the ID token from `docqet login`.
 
-Sending states takes a bearer token, never the cookie, so a page on another
-site can't send states as someone who's signed in.
+Sending states and removing a project take a bearer token, never the cookie,
+so a page on another site can't do either as someone who's signed in.
 
 ## How a token is checked
 
@@ -186,7 +186,7 @@ twice changes nothing.
 Nothing is stored about who signed in or sent a state. Each request the
 server lets in is logged with the token's issuer and subject, and its email
 if it has one: at info for a request that changes something, such as sending
-states, and at debug for a read, which would otherwise fill the log as the UI
+states or removing a project, and at debug for a read, which would otherwise fill the log as the UI
 loads a page. Each sign-in is logged at info, and so is a token the rules
 turned away, with its path but not who it was, and a token that didn't
 verify, with why, such as the provider's keys being out of reach, so a

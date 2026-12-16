@@ -19,3 +19,24 @@ get:
             $ref: "../../schemas.yml#/components/schemas/Project"
     "404":
       $ref: "../../schemas.yml#/components/responses/NotFound"
+delete:
+  operationId: removeProject
+  x-stability: prototype
+  summary: Remove a project
+  description: >-
+    Deletes a project, with every commit applied for it, so it stops showing
+    in its product. `docqet remove` calls it for a project that was retired, or
+    whose ID or product changed. Applying the project again brings it back.
+  tags:
+    - Projects
+  # A bearer token only, as for applying a commit.
+  security:
+    - bearer: []
+  parameters:
+    - $ref: "../../schemas.yml#/components/parameters/Product"
+    - $ref: "../../schemas.yml#/components/parameters/Project"
+  responses:
+    "204":
+      description: The project is removed.
+    "404":
+      $ref: "../../schemas.yml#/components/responses/NotFound"

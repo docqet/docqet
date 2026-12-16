@@ -8,7 +8,8 @@ working tree: what the [agent kit](../../kit/) needs,
 [`check`](#docqet-check), [`touches`](#docqet-touches),
 [`show`](#docqet-show), [`list`](#docqet-list), [`rubric`](#docqet-rubric) and
 [`guide`](#docqet-guide); and
-[`apply`](#docqet-apply), [`serve`](#docqet-serve), the new `docqet migrate`,
+[`apply`](#docqet-apply), [`remove`](#docqet-remove),
+[`serve`](#docqet-serve), the new `docqet migrate`,
 which brings the server's database up to date before it serves,
 [`login`](#docqet-login) and `logout`, [`preview`](#docqet-preview), and
 [`completion`](#docqet-completion). Inside a project that
@@ -75,6 +76,7 @@ the server are separate, since they aren't reads.
 | [`docqet login`](#docqet-login) | Sign in to a server, as a person | Server |
 | [`docqet preview`](#docqet-preview) | Show the working tree on a server running on this machine | Server |
 | [`docqet apply`](#docqet-apply) | Send the main branch's new commits to the server | Server |
+| [`docqet remove`](#docqet-remove) | Remove a project from the server, such as one that was renamed | Server |
 | [`docqet results`](#docqet-results) | Send test or QA results for a commit | Server |
 | [`docqet serve`](#docqet-serve) | Run the Docqet server | Serving |
 
@@ -640,10 +642,37 @@ docqet apply --dry-run                  # what would be sent
 - **A project is its ID and its product.** After either changes in
   `docqet.yaml`, the server has nothing for it yet, so the next apply sends
   `HEAD` alone. It stops at a commit from before the change, which was
-  another project's.
+  another project's. The old one stays until [`docqet remove`](#docqet-remove)
+  takes it off.
 - **What leaves the repository** is the state: every doc's frontmatter and
   body, and, for each annotation, its file, line and the one line of code
   below it. No other code, and nothing about who made each commit.
+
+### `docqet remove`
+
+Removes a project from the server, with every commit applied for it. It's for
+a project that was retired, or whose ID or product changed in `docqet.yaml`:
+the server shows the old one beside the new, and every doc both declare is a
+`duplicate-id`, until the old one is removed.
+
+```sh
+docqet remove hotel/bookings         # what would be removed, and exit 2
+docqet remove hotel/bookings --yes   # remove it
+```
+
+- **It names the product too**, since two products can each have a `ui`. A
+  project that names no product is its own, as in `docqet/docqet`.
+- **It removes nothing without `--yes`.** It says what it would remove, with
+  the last commit applied, and exits 2.
+- **Anyone who can `apply` can remove.** They can already replace what a
+  project shows.
+- **The repository can bring it back.** Nothing there changes, so run `apply`
+  from a commit that still has the project, with `--from` for its history.
+  Until CI stops applying it, or if an old job is run again, it comes back on
+  its own.
+- **It runs anywhere**, in a project or not, when `--server` or
+  `DOCQET_SERVER` names the server. `--server http://localhost:8080` clears an
+  old project from a [preview](#docqet-preview).
 
 ### `docqet results`
 

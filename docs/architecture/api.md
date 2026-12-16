@@ -13,6 +13,7 @@ A state is the unit the CLI sends and receives: one project, at one commit.
 PUT /api/v1/products/{product}/projects/{project}/commits/{sha}           apply: the state, its parents and commit time
 PUT /api/v1/products/{product}/projects/{project}/commits/{sha}/results   results: JUnit or QA
 GET /api/v1/products/{product}/projects/{project}                         the project, with its latest commit, where apply starts from
+DELETE /api/v1/products/{product}/projects/{project}                      remove: the project, with every commit applied for it
 GET /api/v1/products/{product}/projects/{project}/state                   the latest applied state, whole
 GET /api/v1/products/{product}/projects/{project}/commits/{sha}           a commit, without its state, so apply can skip one already sent
 ```
@@ -27,6 +28,9 @@ All but results are built.
 - **`PUT` because sending a commit twice changes nothing**, as `apply` needs,
   and `apply --replace` replaces it: `201` for a commit new to the server,
   `200` for one it had.
+- **`DELETE` takes a project off the server**, for `docqet remove`, with
+  `204`, or `404` when there's nothing to remove. Anyone let in can, as anyone
+  let in can already replace what a project shows.
 - **The server checks every state it's sent** with the CLI's own check. It
   refuses one that isn't a state with `400`, and stores the findings it makes
   itself, as [Indexing](indexing.md#findings) describes.

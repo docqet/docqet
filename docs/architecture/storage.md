@@ -61,10 +61,11 @@ placeholders, named for now by what they hold (see
 - **A project is keyed by its product and its ID**, as `state.ProjectKey`,
   since two products can each have a `ui`. One that declares no product is
   kept under its own ID as its product, so it's never blank. A project whose
-  ID or product changes is another project from then on, and nothing takes
-  the old one off the server, which is
-  [a gap](../../docqet/gaps/old-projects-stay.md).
+  ID or product changes is another project from then on, and the old one stays
+  until someone [removes it](../../docqet/capabilities/remove-a-project.md).
 - **Applying a state is one transaction**: the state, then its commit.
+- **Removing a project is one transaction**: its commits, then every state no
+  commit points at any more, since projects can share one.
 - **Types live with what makes them.** An applied state, the state with its
   commit, parents and time, is what `apply` sends and what the server stores,
   so it's in `state`.

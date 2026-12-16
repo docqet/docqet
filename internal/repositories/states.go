@@ -39,4 +39,9 @@ type StateRepository interface {
 	// ListProjects returns every project with a commit stored, by product,
 	// then by its ID.
 	ListProjects(ctx context.Context) ([]state.ProjectKey, error)
+	// DeleteCommits deletes every commit stored for a project, or returns
+	// ErrNotFound when none is. The states they point at stay.
+	DeleteCommits(ctx context.Context, project state.ProjectKey) error
+	// DeleteUnusedStates deletes every state no commit points at.
+	DeleteUnusedStates(ctx context.Context) error
 }
