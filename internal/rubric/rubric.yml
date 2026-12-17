@@ -2737,7 +2737,7 @@ qualities:
             kinds: [mobile-app, desktop-app]
         overengineering:
           - Bug tracking, support.
-          - text: An in-app feedback or bug-report form.
+          - text: Building an in-app feedback or bug-report form of your own.
             kinds: [web-app, mobile-app, desktop-app]
       alpha:
         summary: Someone owns it, and problems get written down.
