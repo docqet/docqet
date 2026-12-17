@@ -148,7 +148,8 @@ showing anything:
 
 Show one batch at a time, in this order, since each builds on the last:
 
-1. **Personas and problems**: who it's for, and what they need solved.
+1. **Personas and problems**: who it's for, and what they need solved. Each
+   persona comes with an `image`, chosen as `docqet guide persona image` says.
 2. **Areas, features and capabilities**: each feature with the problems it
    solves and how, each capability with a proposed level, what that
    level rests on, and the personas who take its action. Each capability

@@ -214,6 +214,8 @@ read as one story, something is missing or in the wrong place. Then check:
 
 - Every new capability is within a feature. Every feature solves a problem,
   or they know it doesn't yet. Every problem names the personas who have it.
+- Every new persona has an `image`, chosen as `docqet guide persona image`
+  says.
 - Problem docs never name the software, and product docs never name the
   code, as `docqet guide problem-docs` and `product-docs` say.
 - Each thing is said once: nothing new restates a doc that's there, and no

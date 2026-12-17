@@ -71,10 +71,17 @@ doc:
             value: none
       image:
         writing: >-
-          An http or https URL of their picture, if there's one. Any image a
-          browser can show works, and readers show their initials without
-          one. The examples use randomuser.me's free placeholder portraits.
-        examples: ["https://randomuser.me/api/portraits/women/68.jpg"]
+          An http or https URL of their picture. Give every persona one when
+          you write it, since a face makes them easier to picture and to tell
+          apart. For a person, use one of randomuser.me's free placeholder
+          portraits, in `women` or `men`, numbered 0 to 99. Look at it if you
+          can, and pick one who could be the person described, and whom no
+          other persona has. For one that isn't a person, such as an agent,
+          use a drawn avatar, such as DiceBear's. Never use a picture of
+          someone the project knows, such as a customer or a colleague.
+        examples:
+          - https://randomuser.me/api/portraits/women/68.jpg
+          - https://api.dicebear.com/9.x/bottts/svg?seed=Ada
     body:
       writing: >-
         Anything more about who they are: their knowledge of the business and

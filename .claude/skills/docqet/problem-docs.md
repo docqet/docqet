@@ -18,12 +18,13 @@ name: Maria                        # the invented person's name
 description: Runs the front desk: takes bookings, and checks guests in and out.
 role: Front desk                   # optional: how they use the software
 title: Front desk clerk            # optional: their job title
-image: https://randomuser.me/api/portraits/women/68.jpg   # optional
+image: https://randomuser.me/api/portraits/women/68.jpg   # their picture: give every persona one
 ---
 ```
 
 What they need goes in their problems. Never base a persona on a real
-person's details.
+person's details. Choose their picture as `docqet guide persona image` says,
+without waiting to be asked: `check` doesn't report a persona that has none.
 
 ## Problem: `docqet: problem`
 
