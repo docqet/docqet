@@ -13,7 +13,7 @@ go.work.sum
 # Local compose override
 compose.override.yml
 
-# Build output, from `go build -o bin/ ./cmd/docqet`.
+# Build output, from `go build -o bin/ ./api/cmd/docqet`.
 /bin/
 
 # Docqet's own state, from `docqet index` at the root. The examples' state.json
@@ -25,12 +25,12 @@ compose.override.yml
 # The local server's SQLite database, from `make run`.
 /data/
 
-# The docs linter's and Playwright's dependencies, from the root package.json.
+# The docs linter's and Playwright's dependencies, from api/package.json.
 node_modules/
 
 # Snapshots, screenshots and console logs the Playwright MCP server writes.
 .playwright-mcp/
 
-# What Playwright's end-to-end runs leave, from npx playwright test.
-/test-results/
-/playwright-report/
+# What Playwright's end-to-end runs leave, from npx playwright test in api/.
+/api/test-results/
+/api/playwright-report/

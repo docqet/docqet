@@ -1,0 +1,241 @@
+// Package client talks to a Docqet server's API, for the commands that act
+// on the server.
+package client
+
+import (
+	"bytes"
+	"context"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"io"
+	"net/http"
+	"net/url"
+	"strings"
+	"time"
+
+	"github.com/docqet/docqet/api/internal/state"
+)
+
+var (
+	// ErrNotFound is returned when the server has nothing for what was asked.
+	ErrNotFound = errors.New("not found on the server")
+	// ErrUnreachable is returned when nothing answered at the server's address.
+	ErrUnreachable = errors.New("couldn't reach the server")
+	// ErrUnauthenticated is returned when the server needs sign-in and the
+	// request carried no token it accepts.
+	ErrUnauthenticated = errors.New("the server needs sign-in: run `docqet login`, or set DOCQET_TOKEN")
+	// ErrNoSignIn is returned by the sign-in calls to a server that has no
+	// sign-in set up, so lets in anyone who can reach it.
+	ErrNoSignIn = errors.New("the server has no sign-in set up: it lets in anyone who can reach it")
+)
+
+// Credentials returns the token to send the server, or "" to send none.
+type Credentials func(ctx context.Context) (string, error)
+
+// Client calls one Docqet server.
+type Client struct {
+	root  string
+	base  string
+	creds Credentials
+	http  *http.Client
+}
+
+// New returns a Client for the server at server, such as
+// https://docqet.example.com, sending the token creds gives with every call.
+// creds may be nil, to send none.
+func New(server string, creds Credentials) *Client {
+	root := strings.TrimRight(server, "/")
+	return &Client{root: root, base: root + "/api/v1", creds: creds, http: &http.Client{Timeout: time.Minute}}
+}
+
+// Tokens is what signing in, or renewing a sign-in, hands the CLI.
+type Tokens struct {
+	IDToken      string    `json:"idToken"`
+	RefreshToken string    `json:"refreshToken,omitempty"`
+	Expiry       time.Time `json:"expiry"`
+}
+
+// SignInURL is where a browser goes to sign in for the CLI listening on
+// port, with the CLI's state, nonce and PKCE code challenge.
+func (c *Client) SignInURL(port int, state, nonce, challenge string) string {
+	q := url.Values{"port": {fmt.Sprint(port)}, "state": {state}, "nonce": {nonce}, "code_challenge": {challenge}}
+	return c.root + "/auth/cli?" + q.Encode()
+}
+
+// HasSignIn reports whether the server has sign-in set up, or answers
+// ErrNoSignIn.
+func (c *Client) HasSignIn(ctx context.Context) error {
+	status, err := c.call(ctx, http.MethodGet, c.root+"/auth/cli", nil, nil)
+	switch {
+	case status == http.StatusNotFound:
+		return ErrNoSignIn
+	case status == http.StatusBadRequest:
+		return nil
+	case err != nil:
+		return err
+	default:
+		return fmt.Errorf("%s doesn't look like a Docqet server: its sign-in answered %d", c.root, status)
+	}
+}
+
+// Exchange swaps a sign-in's code for its tokens, with the verifier and
+// nonce the CLI asked for it with.
+func (c *Client) Exchange(ctx context.Context, code, verifier, nonce string) (Tokens, error) {
+	var t Tokens
+	_, err := c.call(ctx, http.MethodPost, c.root+"/auth/token", map[string]string{"code": code, "verifier": verifier, "nonce": nonce}, &t)
+	return t, err
+}
+
+// Refresh renews a sign-in with its refresh token.
+func (c *Client) Refresh(ctx context.Context, refreshToken string) (Tokens, error) {
+	var t Tokens
+	_, err := c.call(ctx, http.MethodPost, c.root+"/auth/refresh", map[string]string{"refreshToken": refreshToken}, &t)
+	return t, err
+}
+
+// Revoke revokes a sign-in's refresh token, for signing out.
+func (c *Client) Revoke(ctx context.Context, refreshToken string) error {
+	_, err := c.call(ctx, http.MethodPost, c.root+"/auth/revoke", map[string]string{"refreshToken": refreshToken}, nil)
+	return err
+}
+
+// Commit is a commit the server has applied for a project.
+type Commit struct {
+	Project     string    `json:"project"`
+	Commit      string    `json:"commit"`
+	CommittedAt time.Time `json:"committedAt"`
+	AppliedAt   time.Time `json:"appliedAt"`
+}
+
+// Project is a project the server has states for.
+type Project struct {
+	ID         string `json:"id"`
+	Name       string `json:"name"`
+	LastCommit Commit `json:"lastCommit"`
+}
+
+// projectPath is where a project is among its product's.
+func projectPath(k state.ProjectKey) string {
+	return "/products/" + url.PathEscape(k.Product) + "/projects/" + url.PathEscape(k.Project)
+}
+
+// GetProject returns a project as of its latest applied commit, or
+// ErrNotFound when nothing's been applied for it.
+func (c *Client) GetProject(ctx context.Context, project state.ProjectKey) (Project, error) {
+	var p Project
+	_, err := c.do(ctx, http.MethodGet, projectPath(project), nil, &p)
+	return p, err
+}
+
+// RemoveProject deletes a project from the server, with every commit applied
+// for it, or returns ErrNotFound when nothing's been applied for it.
+func (c *Client) RemoveProject(ctx context.Context, project state.ProjectKey) error {
+	_, err := c.do(ctx, http.MethodDelete, projectPath(project), nil, nil)
+	return err
+}
+
+// HasCommit reports whether the server has applied a project's commit.
+func (c *Client) HasCommit(ctx context.Context, project state.ProjectKey, sha string) (bool, error) {
+	_, err := c.do(ctx, http.MethodGet, projectPath(project)+"/commits/"+url.PathEscape(sha), nil, nil)
+	if errors.Is(err, ErrNotFound) {
+		return false, nil
+	}
+	return err == nil, err
+}
+
+// ApplyCommit sends a project's state at a commit. created reports whether
+// the commit was new to the server, rather than replacing what it had.
+func (c *Client) ApplyCommit(ctx context.Context, project state.ProjectKey, sha string, a state.Applied) (created bool, err error) {
+	status, err := c.do(ctx, http.MethodPut, projectPath(project)+"/commits/"+url.PathEscape(sha), a, nil)
+	return status == http.StatusCreated, err
+}
+
+// ProductProject is one of a product's projects, as the server last applied
+// it.
+type ProductProject struct {
+	ID        string `json:"id"`
+	Name      string `json:"name"`
+	Commit    string `json:"commit"`
+	IndexedAt string `json:"indexedAt"`
+}
+
+// ListProductProjects returns a product's projects, or ErrNotFound when the
+// server has none of them.
+func (c *Client) ListProductProjects(ctx context.Context, product string) ([]ProductProject, error) {
+	var projects []ProductProject
+	_, err := c.do(ctx, http.MethodGet, "/products/"+url.PathEscape(product)+"/projects?size=500", nil, &projects)
+	return projects, err
+}
+
+// GetState returns a project's state as of its latest applied commit, or
+// ErrNotFound when nothing's been applied for it.
+func (c *Client) GetState(ctx context.Context, project state.ProjectKey) (*state.State, error) {
+	var st state.State
+	if _, err := c.do(ctx, http.MethodGet, projectPath(project)+"/state", nil, &st); err != nil {
+		return nil, err
+	}
+	return &st, nil
+}
+
+// do sends a request to the API with body as JSON, and the token creds
+// gives, and decodes a successful response into out. An error response
+// becomes an error with the server's message.
+func (c *Client) do(ctx context.Context, method, path string, body, out any) (int, error) {
+	return c.call(ctx, method, c.base+path, body, out)
+}
+
+func (c *Client) call(ctx context.Context, method, target string, body, out any) (int, error) {
+	var reader io.Reader
+	if body != nil {
+		data, err := json.Marshal(body)
+		if err != nil {
+			return 0, err
+		}
+		reader = bytes.NewReader(data)
+	}
+	req, err := http.NewRequestWithContext(ctx, method, target, reader)
+	if err != nil {
+		return 0, err
+	}
+	if body != nil {
+		req.Header.Set("Content-Type", "application/json")
+	}
+	if c.creds != nil && !strings.HasPrefix(target, c.root+"/auth/") {
+		token, err := c.creds(ctx)
+		if err != nil {
+			return 0, err
+		}
+		if token != "" {
+			req.Header.Set("Authorization", "Bearer "+token)
+		}
+	}
+	resp, err := c.http.Do(req)
+	if err != nil {
+		return 0, fmt.Errorf("%w: %w", ErrUnreachable, err)
+	}
+	defer func() { _ = resp.Body.Close() }()
+
+	if resp.StatusCode == http.StatusNotFound {
+		return resp.StatusCode, ErrNotFound
+	}
+	if resp.StatusCode == http.StatusUnauthorized && !strings.HasPrefix(target, c.root+"/auth/") {
+		return resp.StatusCode, ErrUnauthenticated
+	}
+	if resp.StatusCode >= 300 {
+		var e struct {
+			Error string `json:"error"`
+		}
+		_ = json.NewDecoder(resp.Body).Decode(&e)
+		if e.Error == "" {
+			e.Error = resp.Status
+		}
+		return resp.StatusCode, fmt.Errorf("the server refused it (%d): %s", resp.StatusCode, e.Error)
+	}
+	if out != nil {
+		if err := json.NewDecoder(resp.Body).Decode(out); err != nil {
+			return resp.StatusCode, fmt.Errorf("reading the server's response: %w", err)
+		}
+	}
+	return resp.StatusCode, nil
+}

@@ -31,12 +31,12 @@ takes seconds. `make reload` does the same and loads the examples too.
 machine. It never writes `.docqet/state.json`, so it's safe on the examples:
 
 ```sh
-go run ./cmd/docqet -C examples/hotel-bookings preview --port 8090
-go run ./cmd/docqet preview    # to make run's server, on localhost:8080
+go run ./api/cmd/docqet -C examples/hotel-bookings preview --port 8090
+go run ./api/cmd/docqet preview    # to make run's server, on localhost:8080
 ```
 
 [Installing](installing.md#see-it-in-your-browser) covers it for other
-projects, and [the command's README](../cmd/docqet/README.md#docqet-preview)
+projects, and [the command's README](../api/cmd/docqet/README.md#docqet-preview)
 says what it does.
 
 ## Sending a project to a local server
@@ -46,10 +46,10 @@ examples are folders in this repository, so `apply` sends their state at each
 commit of it:
 
 ```sh
-go run ./cmd/docqet -C examples/hotel-bookings check          # its findings, exit 1 if any but advisory
-go run ./cmd/docqet -C examples/hotel-bookings index --stdout # its state
+go run ./api/cmd/docqet -C examples/hotel-bookings check          # its findings, exit 1 if any but advisory
+go run ./api/cmd/docqet -C examples/hotel-bookings index --stdout # its state
 make run                                                      # migrate, then serve on localhost:8080
-DOCQET_SERVER=http://localhost:8080 go run ./cmd/docqet -C examples/hotel-bookings apply
+DOCQET_SERVER=http://localhost:8080 go run ./api/cmd/docqet -C examples/hotel-bookings apply
 curl localhost:8080/api/v1/products/hotel/projects/hotel-bookings/state   # the state the server keeps
 ```
 
@@ -118,10 +118,10 @@ serve the real UI. Docker always builds it.
 `go test -tags integration ./...` against it.
 
 `make test-acceptance` runs the acceptance tests, the Gherkin in
-`tests/acceptance/features/`, with godog: each `Rule:` is marked with the rule
+`api/tests/acceptance/features/`, with godog: each `Rule:` is marked with the rule
 doc it verifies.
 
-`make test-e2e` runs the end-to-end tests in `tests/e2e/`: the built `docqet`
+`make test-e2e` runs the end-to-end tests in `api/tests/e2e/`: the built `docqet`
 command on the examples, then Playwright through `docqet serve`, with the
 hotel-bookings example sent by `docqet preview`, one API endpoint's happy path a test. None of them
 opens a page, so they need neither the built UI nor a browser. Neither

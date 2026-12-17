@@ -22,10 +22,10 @@ serves:
   - capability:index-a-project
 ---
 
-The commands are in `internal/commands`, one file each, and `cmd/docqet` only
+The commands are in `api/internal/commands`, one file each, and `api/cmd/docqet` only
 starts them. How every command behaves is the
 [commands](../mechanisms/commands.md) mechanism, and each command's flags are
-drafted in [cmd/docqet](../../cmd/docqet/README.md).
+drafted in [api/cmd/docqet](../../api/cmd/docqet/README.md).
 
 Each capability it serves is a command, or a few:
 

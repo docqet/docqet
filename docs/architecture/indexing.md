@@ -3,8 +3,8 @@
 _How a project's docs and annotations become its state, and how its findings
 are found. Part of [how `docqet` is built](README.md)._
 
-**Code:** `internal/index` (reading docs and annotations), `internal/check`
-(findings a state shows), `internal/state` (the types), `internal/git` (the
+**Code:** `api/internal/index` (reading docs and annotations), `api/internal/check`
+(findings a state shows), `api/internal/state` (the types), `api/internal/git` (the
 files of the working tree or a commit).
 
 ```go
@@ -55,7 +55,7 @@ func Index(project fs.FS) (*state.State, error)
   tradeoffs and decisions are those whose `on` names it.
 - **The summary**: how many of each there are.
 - **The rubric**, embedded from
-  `internal/rubric/rubric.yml` through the `rubric`
+  `api/internal/rubric/rubric.yml` through the `rubric`
   package, as `ui` and `kit` embed theirs.
 
 ## Findings

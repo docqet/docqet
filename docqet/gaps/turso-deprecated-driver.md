@@ -19,7 +19,7 @@ driver is replaced.
 One already has. Turso's server ends a connection's stream after every
 statement outside a transaction, and libsql-client-go refuses anything more
 on that connection rather than opening another stream. So
-`internal/database/turso.go` runs each such statement on a driver connection
+`api/internal/database/turso.go` runs each such statement on a driver connection
 of its own (`streamPerStatement`). libSQL's own server keeps streams open,
 so the integration test doesn't see it.
 
@@ -32,7 +32,7 @@ fixes GO-2026-6859 in `net/http`.
 
 Closing it, once go-libsql builds with current Go:
 
-- `internal/database/turso.go` opens the database with go-libsql
+- `api/internal/database/turso.go` opens the database with go-libsql
   (`sql.Open("libsql", url)`, with the token as its `authToken` query
   parameter, which go-libsql drops before it reports anything), without
   `streamPerStatement`, once a run against Turso itself shows go-libsql

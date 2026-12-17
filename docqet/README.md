@@ -34,15 +34,15 @@ the definition of the format. There's no separate spec.
   read from an ignored file", is a rule Docqet itself follows.
 - **The [stability rubric](concepts/rubric.md)** is data
   `docqet` is built with, so it lives with the code, in
-  [`internal/rubric/rubric.yml`](../internal/rubric/rubric.yml).
+  [`api/internal/rubric/rubric.yml`](../api/internal/rubric/rubric.yml).
   The concept explains it.
 
 ## What's here, and what isn't
 
 | Here, in `docqet/`                                         | Elsewhere                                                                                            |
 | ---------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| What Docqet does: its areas, features and capabilities     | `docqet`'s code: [`internal/`](../internal/), [`cmd/`](../cmd/), [`ui/`](../ui/)                     |
-| What the format's words mean: its concepts                 | The stability rubric's data: [`internal/rubric/`](../internal/rubric/)                        |
+| What Docqet does: its areas, features and capabilities     | `docqet`'s code: [`api/internal/`](../api/internal/), [`api/cmd/`](../api/cmd/), [`ui/`](../ui/)                     |
+| What the format's words mean: its concepts                 | The stability rubric's data: [`api/internal/rubric/`](../api/internal/rubric/)                        |
 | The rules Docqet follows, such as "a draft claims nothing" | How `docqet`'s code is laid out and why: [`docs/architecture/`](../docs/architecture/)               |
 | Who Docqet is for: its personas                            | The agent kit that `docqet kit` installs: [`kit/`](../kit/)                                          |
 | Docqet's gaps, tradeoffs and open decisions                | Made-up projects that show the format: [`examples/`](../examples/), each a Docqet project of its own |
@@ -80,7 +80,7 @@ docqet/
 - **Check it** from the root of the repository:
 
   ```sh
-  go run ./cmd/docqet check
+  go run ./api/cmd/docqet check
   ```
 
 - **See it** in the browser, uncommitted changes included, on a server on your

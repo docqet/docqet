@@ -1,0 +1,161 @@
+package sqlite
+
+import (
+	"context"
+	"database/sql"
+	"encoding/json"
+	"errors"
+	"time"
+
+	"github.com/docqet/docqet/api/internal/repositories"
+	"github.com/docqet/docqet/api/internal/state"
+)
+
+// StateRepository keeps applied states in SQLite.
+type StateRepository struct {
+	db *sql.DB
+}
+
+var _ repositories.StateRepository = (*StateRepository)(nil)
+
+// NewStateRepository returns a StateRepository on db.
+func NewStateRepository(db *sql.DB) *StateRepository {
+	return &StateRepository{db: db}
+}
+
+// PutState stores a state's body under its hash, unless one is stored there
+// already.
+func (r *StateRepository) PutState(ctx context.Context, hash string, body []byte) error {
+	_, err := on(ctx, r.db).ExecContext(ctx, `INSERT INTO states (hash, body) VALUES (?, ?) ON CONFLICT (hash) DO NOTHING`, hash, body)
+	return err
+}
+
+// GetState returns the state body stored under hash, or
+// repositories.ErrNotFound.
+func (r *StateRepository) GetState(ctx context.Context, hash string) ([]byte, error) {
+	var body []byte
+	err := on(ctx, r.db).QueryRowContext(ctx, `SELECT body FROM states WHERE hash = ?`, hash).Scan(&body)
+	if errors.Is(err, sql.ErrNoRows) {
+		return nil, repositories.ErrNotFound
+	}
+	return body, err
+}
+
+// UpsertCommit stores c, replacing what's stored for its project and SHA.
+func (r *StateRepository) UpsertCommit(ctx context.Context, c repositories.AppliedCommit) (bool, error) {
+	q := on(ctx, r.db)
+	var exists int
+	err := q.QueryRowContext(ctx, `SELECT 1 FROM commits WHERE product = ? AND project = ? AND sha = ?`, c.Key.Product, c.Key.Project, c.SHA).Scan(&exists)
+	if err != nil && !errors.Is(err, sql.ErrNoRows) {
+		return false, err
+	}
+	parents, err := json.Marshal(nonNil(c.Parents))
+	if err != nil {
+		return false, err
+	}
+	_, err = q.ExecContext(ctx, `
+		INSERT INTO commits (product, project, sha, parents, committed_at, applied_at, state_hash, indexed_at)
+		VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+		ON CONFLICT (product, project, sha) DO UPDATE SET
+			parents = excluded.parents, committed_at = excluded.committed_at,
+			applied_at = excluded.applied_at, state_hash = excluded.state_hash,
+			indexed_at = excluded.indexed_at`,
+		c.Key.Product, c.Key.Project, c.SHA, string(parents), formatTime(c.CommittedAt), formatTime(c.AppliedAt),
+		c.StateHash, c.IndexedAt)
+	return exists == 0, err
+}
+
+const commitColumns = `product, project, sha, parents, committed_at, applied_at, state_hash, indexed_at`
+
+// GetCommit returns a project's commit, or repositories.ErrNotFound.
+func (r *StateRepository) GetCommit(ctx context.Context, project state.ProjectKey, sha string) (repositories.AppliedCommit, error) {
+	return scanCommit(on(ctx, r.db).QueryRowContext(ctx,
+		`SELECT `+commitColumns+` FROM commits WHERE product = ? AND project = ? AND sha = ?`, project.Product, project.Project, sha))
+}
+
+// GetLatestCommit returns a project's most recent commit by commit time, the
+// one applied last among any committed at the same moment, or
+// repositories.ErrNotFound.
+func (r *StateRepository) GetLatestCommit(ctx context.Context, project state.ProjectKey) (repositories.AppliedCommit, error) {
+	return scanCommit(on(ctx, r.db).QueryRowContext(ctx,
+		`SELECT `+commitColumns+` FROM commits WHERE product = ? AND project = ? ORDER BY committed_at DESC, applied_at DESC LIMIT 1`, project.Product, project.Project))
+}
+
+// ListProjects returns every project with a commit stored, by product, then
+// by its ID.
+func (r *StateRepository) ListProjects(ctx context.Context) ([]state.ProjectKey, error) {
+	rows, err := on(ctx, r.db).QueryContext(ctx, `SELECT DISTINCT product, project FROM commits ORDER BY product, project`)
+	if err != nil {
+		return nil, err
+	}
+	defer func() { _ = rows.Close() }()
+	var projects []state.ProjectKey
+	for rows.Next() {
+		var p state.ProjectKey
+		if err := rows.Scan(&p.Product, &p.Project); err != nil {
+			return nil, err
+		}
+		projects = append(projects, p)
+	}
+	return projects, rows.Err()
+}
+
+// DeleteCommits deletes every commit stored for a project, or returns
+// repositories.ErrNotFound when none is.
+func (r *StateRepository) DeleteCommits(ctx context.Context, project state.ProjectKey) error {
+	result, err := on(ctx, r.db).ExecContext(ctx, `DELETE FROM commits WHERE product = ? AND project = ?`, project.Product, project.Project)
+	if err != nil {
+		return err
+	}
+	n, err := result.RowsAffected()
+	if err != nil {
+		return err
+	}
+	if n == 0 {
+		return repositories.ErrNotFound
+	}
+	return nil
+}
+
+// DeleteUnusedStates deletes every state no commit points at.
+func (r *StateRepository) DeleteUnusedStates(ctx context.Context) error {
+	_, err := on(ctx, r.db).ExecContext(ctx, `DELETE FROM states WHERE hash NOT IN (SELECT state_hash FROM commits)`)
+	return err
+}
+
+func scanCommit(row *sql.Row) (repositories.AppliedCommit, error) {
+	var (
+		c                      repositories.AppliedCommit
+		parents                string
+		committedAt, appliedAt string
+	)
+	err := row.Scan(&c.Key.Product, &c.Key.Project, &c.SHA, &parents, &committedAt, &appliedAt, &c.StateHash, &c.IndexedAt)
+	if errors.Is(err, sql.ErrNoRows) {
+		return c, repositories.ErrNotFound
+	}
+	if err != nil {
+		return c, err
+	}
+	if err := json.Unmarshal([]byte(parents), &c.Parents); err != nil {
+		return c, err
+	}
+	if c.CommittedAt, err = time.Parse(time.RFC3339Nano, committedAt); err != nil {
+		return c, err
+	}
+	if c.AppliedAt, err = time.Parse(time.RFC3339Nano, appliedAt); err != nil {
+		return c, err
+	}
+	return c, nil
+}
+
+// formatTime writes a time so that ordering the text orders the times.
+func formatTime(t time.Time) string {
+	return t.UTC().Format("2006-01-02T15:04:05.000000000Z")
+}
+
+func nonNil[T any](l []T) []T {
+	if l == nil {
+		return []T{}
+	}
+	return l
+}

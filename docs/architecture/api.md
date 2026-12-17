@@ -64,8 +64,8 @@ GET /api/v1/products/{product}/areas, features, personas, problems,
     findings, and each one by ID
 ```
 
-All are built, in `internal/handlers/http`'s `ProductsHandler`,
-over the read service. `internal/handlers/http/resources.go` lists every
+All are built, in `api/internal/handlers/http`'s `ProductsHandler`,
+over the read service. `api/internal/handlers/http/resources.go` lists every
 route and resource.
 
 - **Resources are the product's, not a project's.** What anyone sees is the
@@ -76,7 +76,7 @@ route and resource.
 - **The guide isn't a product's.** `/guide` is Docqet's own guide, built
   into the binary, the same for every product and unchanged while the server
   runs, so the UI reads it once when it starts. It's guidance on using the
-  format, never the format: [`internal/guide`](../../internal/guide/README.md)
+  format, never the format: [`api/internal/guide`](../../api/internal/guide/README.md)
   says how the two differ.
 - **They carry what's derived.** A capability comes with its maturity,
   readiness and gaps scored by risk, worked out by `derive`, so the UI works

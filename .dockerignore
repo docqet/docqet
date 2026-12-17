@@ -9,15 +9,16 @@ compose.override.yml
 /bin/
 coverage.*
 
-# The docs linter's dependencies, which the image doesn't use.
-/node_modules/
+# The API docs linter's and Playwright's dependencies, which the image doesn't
+# use.
+/api/node_modules/
 
 # The UI's dependencies and build, which the image installs and builds itself.
 ui/node_modules/
 ui/dist/
 
 # Docs, Docqet's own Docqet docs, and examples: not part of the image. The
-# rubric the binary embeds is in internal/, so it's kept.
+# rubric the binary embeds is in api/internal/, so it's kept.
 docs/
 /docqet/
 /docqet.yaml

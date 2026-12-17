@@ -1,8 +1,9 @@
 # Docqet
 
-This repository is Docqet: the format, the `docqet` command (Go, in `cmd/`
-and `internal/`), its UI (`ui/`) and the agent kit (`kit/`). `README.md`
-explains it, and `docs/architecture/` says how it's built.
+This repository is Docqet: the format, the `docqet` command (Go, in `api/`),
+its UI (`ui/`) and the agent kit (`kit/`). `README.md` explains it, and
+`docs/architecture/` says how it's built. `go.mod` is at the root, not in
+`api/`, because the binary embeds `ui/` and `kit/` too: run `go` from the root.
 
 ## Docqet in this project
 
@@ -14,10 +15,10 @@ explains it, and `docs/architecture/` says how it's built.
   never run `docqet index` in them without `--stdout`.
 - **The kit's source is `kit/`.** It's installed here for Claude Code: the
   copies in `.claude/skills/docqet-*/`, and the block below, are written by
-  `go run ./cmd/docqet kit update`: edit `kit/`, then run it. CI fails when they
+  `go run ./api/cmd/docqet kit update`: edit `kit/`, then run it. CI fails when they
   differ. A change to a command's flags or output that the kit names changes
   the kit in the same commit.
-- **Use the command you're building.** Run `go run ./cmd/docqet` rather than
+- **Use the command you're building.** Run `go run ./api/cmd/docqet` rather than
   an installed `docqet` when the change is to the command itself.
 - **Don't open a browser unless asked.** That includes the Playwright tools.
   Open one only when the user asks or a skill you're running needs it, such

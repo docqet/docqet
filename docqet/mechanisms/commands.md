@@ -8,5 +8,5 @@ description: >-
 ---
 
 Every command, with its flags, is drafted in
-[cmd/docqet](../../cmd/docqet/README.md). Those not built yet say so when
+[api/cmd/docqet](../../api/cmd/docqet/README.md). Those not built yet say so when
 they're run.

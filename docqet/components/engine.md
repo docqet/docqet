@@ -22,7 +22,7 @@ serves:
 follows: [rule:core-never-touches-the-filesystem]
 ---
 
-The engine is the packages under `internal/` that touch no terminal, network
+The engine is the packages under `api/internal/` that touch no terminal, network
 or database: `index` and `check` work on one project's state, `combine` puts
 a product's states together, and `derive` works everything else out from the
 result. The CLI and the server call the same functions, so a number never

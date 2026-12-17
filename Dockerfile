@@ -34,7 +34,7 @@ ARG VERSION=dev
 
 RUN --mount=type=cache,id=gomod,target=/go/pkg/mod \
     --mount=type=cache,id=gobuild,target=/root/.cache/go-build \
-    go install -trimpath -ldflags "-s -w -X main.version=${VERSION}" ./cmd/docqet
+    go install -trimpath -ldflags "-s -w -X main.version=${VERSION}" ./api/cmd/docqet
 
 FROM alpine:3.24 AS runner
 

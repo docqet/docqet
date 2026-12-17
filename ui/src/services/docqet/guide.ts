@@ -3,7 +3,7 @@ import { getOne } from "./client";
 /*
  * Docqet's guide: what its words mean, and how to choose, write and revisit
  * each doc. It's built into docqet, the same for every product, so it isn't
- * read through a product. As internal/handlers/http/guide.go serves it.
+ * read through a product. As api/internal/handlers/http/guide.go serves it.
  * docqet:implements capability:look-up-a-docqet-word capability:decide-what-to-write
  */
 

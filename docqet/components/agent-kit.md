@@ -43,7 +43,7 @@ Every skill is named `docqet-<category>-<action>`, in its folder and its
 `name` alike, as [Naming a skill](../../kit/README.md#naming-a-skill) says, so
 people find them all by typing `docqet-`, in any agent. A new skill is a
 folder in `kit/skills/` and an entry in `kitSkills`, in
-`internal/commands/kit.go`, which installs only the folders it names. A
+`api/internal/commands/kit.go`, which installs only the folders it names. A
 skill renamed or taken out moves to `retiredKitSkills`, so `docqet kit update`
 removes its folder from projects that installed it.
 
@@ -53,7 +53,7 @@ changes the kit in the same commit. The rubric is never copied into it:
 agents read it with `docqet rubric`.
 
 Whether agents following it write the right type, kind, links and ratings is
-measured, not only read: [tests/kiteval/](../../tests/kiteval/) gives an
+measured, not only read: [api/tests/kiteval/](../../api/tests/kiteval/) gives an
 agent each of a set of situations, in a copy of the hotel bookings example
 with the kit installed, and scores the docs it writes against the answer the
 kit gives. It's run by hand, with `make eval-kit`, before and after a change

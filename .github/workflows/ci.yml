@@ -34,9 +34,9 @@ jobs:
       - run: go build ./...
       # Docqet documents itself with the kit installed, as any project does.
       - name: Docqet's own docs have no problems
-        run: go run ./cmd/docqet check
+        run: go run ./api/cmd/docqet check
       - name: The installed agent kit is kit/'s
-        run: go run ./cmd/docqet kit check
+        run: go run ./api/cmd/docqet kit check
 
   vulnerabilities:
     name: Vulnerabilities
@@ -84,7 +84,7 @@ jobs:
       - uses: actions/setup-go@v5
         with:
           go-version-file: go.mod
-      # tests/acceptance's Gherkin, each Rule marked with the rule it verifies.
+      # api/tests/acceptance's Gherkin, each Rule marked with the rule it verifies.
       - run: go test -tags acceptance -run '^TestAcceptance$' ./...
 
   e2e-test:
@@ -99,13 +99,15 @@ jobs:
         with:
           node-version: 24
           cache: npm
-          cache-dependency-path: package-lock.json
+          cache-dependency-path: api/package-lock.json
       # The built command, on the examples.
-      - run: go test -tags e2e ./tests/e2e/...
+      - run: go test -tags e2e ./api/tests/e2e/...
       - run: npm ci
+        working-directory: api
       # docqet serve, with the hotel-bookings example sent by docqet preview,
       # through its API.
       - run: npx playwright test
+        working-directory: api
 
   ui-lint:
     name: UI lint
@@ -161,14 +163,18 @@ jobs:
   docs-lint:
     name: API docs lint
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: api
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 24
           cache: npm
+          cache-dependency-path: api/package-lock.json
       - run: npm ci
-      # Lints static/docs with redocly.yaml and .redocly.lint-ignore.yaml.
+      # Lints api/static/docs with redocly.yaml and .redocly.lint-ignore.yaml.
       - run: npx redocly lint
 
   docker-build:

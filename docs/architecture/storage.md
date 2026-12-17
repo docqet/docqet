@@ -8,10 +8,10 @@ the network, behind repositories. The state
 repository is built, storing each distinct state once by its hash. The results
 repository is still to come.
 
-**Code:** `internal/repositories` (each repository's interface in a file of
-its own, and what they share in `shared.go`), `internal/repositories/sqlite`
-(each implementation, in a file of the same name), `internal/database`
-(opening the database, and its migrations), `internal/services` (what to
+**Code:** `api/internal/repositories` (each repository's interface in a file of
+its own, and what they share in `shared.go`), `api/internal/repositories/sqlite`
+(each implementation, in a file of the same name), `api/internal/database`
+(opening the database, and its migrations), `api/internal/services` (what to
 store, and when).
 
 ## Repositories
@@ -83,8 +83,8 @@ placeholders, named for now by what they hold (see
   value.
 - **The driver is `modernc.org/sqlite`**, which is pure Go, so the image still
   builds with `CGO_ENABLED=0`.
-- **`internal/database` opens it and keeps its schema up to date.** Its goose
-  migrations are in `internal/database/migrations/`, in a folder for each
+- **`api/internal/database` opens it and keeps its schema up to date.** Its goose
+  migrations are in `api/internal/database/migrations/`, in a folder for each
   provider: `migrations/sqlite/` for now.
 - **Migrations run from an explicit command**, `docqet migrate`, not when
   the server starts. `docqet serve` refuses to start on a database that's

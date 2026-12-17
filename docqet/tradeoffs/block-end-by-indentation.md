@@ -22,4 +22,4 @@ drawback: >-
 It takes the lines indented further, a line back at its indentation that only
 closes it, and attributes over what they're on.
 
-`blockEnd` in `internal/index/annotations.go` is where it's worked out.
+`blockEnd` in `api/internal/index/annotations.go` is where it's worked out.

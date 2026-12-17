@@ -11,7 +11,7 @@ VERSION ?= $(shell git describe --tags --always --dirty 2>/dev/null || echo dev)
 GO_BIN = $(or $(shell go env GOBIN),$(shell go env GOPATH)/bin)
 
 install: ## Install docqet, and dqt beside it, into your Go bin, to use in any project (docqet serve has its UI only if ui/dist is built)
-	go install -ldflags "-X main.version=$(VERSION)" ./cmd/docqet
+	go install -ldflags "-X main.version=$(VERSION)" ./api/cmd/docqet
 	ln -sf docqet "$(GO_BIN)/dqt"
 
 ## --- Local stack ---
@@ -32,15 +32,15 @@ logs: ## Follow the server's logs
 	docker compose logs -f app
 
 migrate: ## Bring the local server's database, data/docqet.db, up to date
-	go run ./cmd/docqet migrate
+	go run ./api/cmd/docqet migrate
 
 run: ## Run the server locally, outside Docker, on localhost:8080, with its API docs at /docs/api and feedback on, migrating its database first
-	go run ./cmd/docqet serve --migrate --feedback
+	go run ./api/cmd/docqet serve --migrate --feedback
 
 DOCQET_SERVER ?= http://localhost:8080
 
 apply: ## Send Docqet's own new commits to the local server: DOCQET_SERVER=http://localhost:8090 for Docker's
-	DOCQET_SERVER=$(DOCQET_SERVER) go run ./cmd/docqet apply
+	DOCQET_SERVER=$(DOCQET_SERVER) go run ./api/cmd/docqet apply
 
 # The examples are folders in this repository, not repositories of their own,
 # so each one's state is sent as it is, at this repository's HEAD, rather
@@ -64,7 +64,7 @@ DOCKER_PORT ?= 8090
 preview: ## See Docqet's own docs, uncommitted changes included, in the browser: again after each change, then reload the page
 	@test -f compose.override.yml || cp compose.override.example.yml compose.override.yml
 	docker compose up -d --build --wait
-	@go run ./cmd/docqet preview --port $(DOCKER_PORT)
+	@go run ./api/cmd/docqet preview --port $(DOCKER_PORT)
 
 reload: preview ## make preview, with the examples loaded too
 	@$(MAKE) --no-print-directory examples DOCQET_SERVER=http://localhost:$(DOCKER_PORT)
@@ -104,7 +104,7 @@ vet:
 	go vet ./...
 
 docs-lint:
-	npx redocly lint
+	cd api && npx redocly lint
 
 check: fix fmt vet lint docs-lint ui-lint ## Everything to check before committing
 
@@ -117,12 +117,12 @@ test-integration: ## Run integration tests, against compose.yml's libsql service
 	docker compose up -d --wait libsql
 	TEST_TURSO_URL=http://127.0.0.1:8091 go test -count=1 -tags integration ./...
 
-test-acceptance: ## Run the acceptance tests, tests/acceptance's Gherkin
+test-acceptance: ## Run the acceptance tests, api/tests/acceptance's Gherkin
 	go test -count=1 -tags acceptance -run '^TestAcceptance$$' ./...
 
 test-e2e: ## Run the end-to-end tests: the built command on the examples, then the server's API with Playwright
-	go test -count=1 -tags e2e ./tests/e2e/...
-	npm ci && npx playwright test
+	go test -count=1 -tags e2e ./api/tests/e2e/...
+	cd api && npm ci && npx playwright test
 
-eval-kit: ## Score how an agent following the kit records tests/kiteval's scenarios: costs tokens. KITEVAL_RUN=<scenario>, KITEVAL_MODEL, KITEVAL_CLAUDE
-	go test -count=1 -v -tags kiteval -timeout 60m -run '^TestKit$$/$(KITEVAL_RUN)' ./tests/kiteval/...
+eval-kit: ## Score how an agent following the kit records api/tests/kiteval's scenarios: costs tokens. KITEVAL_RUN=<scenario>, KITEVAL_MODEL, KITEVAL_CLAUDE
+	go test -count=1 -v -tags kiteval -timeout 60m -run '^TestKit$$/$(KITEVAL_RUN)' ./api/tests/kiteval/...

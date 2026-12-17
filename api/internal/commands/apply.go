@@ -1,0 +1,239 @@
+package commands
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"io/fs"
+	"os"
+	"time"
+
+	"github.com/urfave/cli/v3"
+
+	"github.com/docqet/docqet/api/internal/check"
+	"github.com/docqet/docqet/api/internal/client"
+	"github.com/docqet/docqet/api/internal/git"
+	"github.com/docqet/docqet/api/internal/index"
+	"github.com/docqet/docqet/api/internal/project"
+	"github.com/docqet/docqet/api/internal/state"
+)
+
+// ApplyCommand sends the main branch's new commits to the server.
+func ApplyCommand() *cli.Command {
+	return &cli.Command{
+		Name:     "apply",
+		Category: onServer,
+		Usage:    "Send the main branch's new commits to the server",
+		Description: `Asks the server for the last commit it has for this project, then indexes
+each commit after it on HEAD's first-parent line, oldest first, read from git,
+and sends each one's state with its parents and commit time.
+Sending a commit twice changes nothing, so a retried job is harmless. Run it on
+the main branch: CI decides when.
+
+A project's first apply sends HEAD alone, unless --from says where to start.
+The server is --server, DOCQET_SERVER, or docqet.yaml's server field. It prints
+the branch it's on before it sends anything.`,
+		ArgValidator: maxArgs(0),
+		Flags: []cli.Flag{
+			&cli.StringFlag{Name: "from", Usage: "start at `REV`, for a project's first apply or a backfill"},
+			&cli.BoolFlag{Name: "replace", Usage: "with --from, send again the commits the server already has"},
+			&cli.BoolFlag{Name: "dry-run", Usage: "show what would be sent, without sending it"},
+		},
+		Action: apply,
+	}
+}
+
+// sent is what apply did with one commit.
+type sent struct {
+	Commit      string `json:"commit"`
+	CommittedAt string `json:"committedAt"`
+	Findings    int    `json:"findings"`
+	Result      string `json:"result"` // created, replaced, skipped or would-send
+}
+
+func apply(ctx context.Context, cmd *cli.Command) error {
+	if cmd.Bool("replace") && cmd.String("from") == "" {
+		return errors.New("--replace needs --from: which commits to send again")
+	}
+	wd, err := os.Getwd()
+	if err != nil {
+		return err
+	}
+	root, err := project.Find(wd)
+	if err != nil {
+		return err
+	}
+	cfg, err := project.ReadConfig(os.DirFS(root))
+	if err != nil {
+		return err
+	}
+	server, err := serverOf(cmd, root)
+	if err != nil {
+		return err
+	}
+	if server == "" {
+		return errors.New("no server to send to: set server in docqet.yaml, DOCQET_SERVER or --server")
+	}
+	if !git.IsRepository(ctx, root) {
+		return errors.New("apply sends commits, so the project must be in a git repository")
+	}
+	head, err := git.Resolve(ctx, root, "HEAD")
+	if err != nil {
+		return err
+	}
+
+	srv, err := serverClient(cmd, server)
+	if err != nil {
+		return err
+	}
+	branch := git.Branch(ctx, root)
+	key := cfg.Key()
+	commits, note, err := commitsToSend(ctx, cmd, srv, root, key, head)
+	if err != nil {
+		return err
+	}
+
+	out := cmd.Root().Writer
+	asJSON := cmd.Bool("json")
+	if !asJSON {
+		from := "branch " + branch
+		if branch == "" {
+			from = "a detached HEAD at " + short(head)
+		}
+		_, _ = fmt.Fprintf(out, "%s → %s, from %s\n\n", key.Project, server, from)
+		if note != "" {
+			_, _ = fmt.Fprintf(out, "%s\n\n", note)
+		}
+	}
+
+	var results []sent
+	for _, sha := range commits {
+		result, err := applyCommit(ctx, cmd, srv, root, key, sha)
+		if err != nil {
+			return fmt.Errorf("%s: %w", short(sha), err)
+		}
+		results = append(results, result)
+		if !asJSON {
+			_, _ = fmt.Fprintf(out, "%s  %s  %-10s  %d findings\n", short(result.Commit), result.CommittedAt, result.Result, result.Findings)
+		}
+	}
+
+	if asJSON {
+		if results == nil {
+			results = []sent{}
+		}
+		writeJSON(out, map[string]any{"server": server, "project": key.Project, "branch": branch, "head": head, "commits": results})
+		return nil
+	}
+	if len(results) == 0 {
+		_, _ = fmt.Fprintf(out, "The server is up to date at %s.\n", short(head))
+	}
+	return nil
+}
+
+// commitsToSend works out which commits to send, oldest first: from --from,
+// or after the server's last commit, to HEAD, along its first-parent line.
+func commitsToSend(ctx context.Context, cmd *cli.Command, srv *client.Client, root string, key state.ProjectKey, head string) (commits []string, note string, err error) {
+	if from := cmd.String("from"); from != "" {
+		start, err := git.Resolve(ctx, root, from)
+		if err != nil {
+			return nil, "", err
+		}
+		if ok, err := git.IsAncestor(ctx, root, start, head); err != nil || !ok {
+			return nil, "", fmt.Errorf("%s isn't in HEAD's history", from)
+		}
+		rest, err := git.FirstParents(ctx, root, start, head)
+		if err != nil {
+			return nil, "", err
+		}
+		return append([]string{start}, rest...), "", nil
+	}
+
+	p, err := srv.GetProject(ctx, key)
+	if errors.Is(err, client.ErrNotFound) {
+		return []string{head}, "The server has nothing for this project yet, so this sends HEAD alone. --from sends its history.", nil
+	}
+	if err != nil {
+		return nil, "", err
+	}
+	last := p.LastCommit.Commit
+	ok, err := git.IsAncestor(ctx, root, last, head)
+	if err != nil {
+		return nil, "", fmt.Errorf("the server's last commit, %s, isn't in this repository: %w", short(last), err)
+	}
+	if !ok {
+		return nil, "", fmt.Errorf("the server's last commit, %s, isn't in HEAD's history, so the main branch may have been rewritten: --from says where to start", short(last))
+	}
+	commits, err = git.FirstParents(ctx, root, last, head)
+	return commits, "", err
+}
+
+// applyCommit indexes one commit from git and sends it, unless the server
+// has it already and --replace wasn't given with --from, or it's a dry run.
+func applyCommit(ctx context.Context, cmd *cli.Command, srv *client.Client, root string, key state.ProjectKey, sha string) (sent, error) {
+	info, err := git.Show(ctx, root, sha)
+	if err != nil {
+		return sent{}, err
+	}
+	result := sent{Commit: sha, CommittedAt: info.CommittedAt.UTC().Format(time.RFC3339)}
+
+	if cmd.String("from") != "" && !cmd.Bool("replace") {
+		has, err := srv.HasCommit(ctx, key, sha)
+		if err != nil {
+			return sent{}, err
+		}
+		if has {
+			result.Result = "skipped"
+			return result, nil
+		}
+	}
+
+	fsys, err := git.Tree(ctx, root, sha)
+	if err != nil {
+		return sent{}, err
+	}
+	st, err := index.Index(fsys)
+	if errors.Is(err, fs.ErrNotExist) {
+		return sent{}, errors.New("the project has no docqet.yaml at this commit")
+	}
+	if err != nil {
+		return sent{}, err
+	}
+	if was := st.Key(); was != key {
+		return sent{}, fmt.Errorf("the project was %s of product %s at this commit, not %s of %s: --from says to start after it became that", was.Project, was.Product, key.Project, key.Product)
+	}
+	st.Commit = sha
+	// Every commit sent is on HEAD's first-parent line, so on the branch
+	// checked out, when there is one.
+	st.Branch = git.Branch(ctx, root)
+	st.IndexedAt = time.Now().UTC().Format(time.RFC3339)
+	// The server refuses a state that isn't one with this same check, so a
+	// state that fails it here is docqet's bug, not the project's.
+	if err := check.Validate(st); err != nil {
+		return sent{}, fmt.Errorf("the state indexed isn't valid: %w", err)
+	}
+	result.Findings = len(st.Findings)
+
+	parents := info.Parents
+	if parents == nil {
+		parents = []string{}
+	}
+
+	if cmd.Bool("dry-run") {
+		result.Result = "would-send"
+		return result, nil
+	}
+	created, err := srv.ApplyCommit(ctx, key, sha, state.Applied{
+		Parents:     parents,
+		CommittedAt: info.CommittedAt.UTC().Format(time.RFC3339),
+		State:       *st,
+	})
+	if err != nil {
+		return sent{}, err
+	}
+	result.Result = "replaced"
+	if created {
+		result.Result = "created"
+	}
+	return result, nil
+}

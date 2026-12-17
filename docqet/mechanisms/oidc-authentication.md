@@ -11,9 +11,9 @@ description: >-
 How to set it up, with examples for each provider and CI, is in
 [Setting up authentication](../../docs/authentication.md), and its routes are
 in [OIDC authentication](../../docs/architecture/oidc-authentication.md). It's
-built in `internal/auth`, which checks tokens and talks to the provider,
-`internal/handlers/http/auth.go`, the middleware and the sign-in routes, and
-`internal/login`, the CLI's stored logins.
+built in `api/internal/auth`, which checks tokens and talks to the provider,
+`api/internal/handlers/http/auth.go`, the middleware and the sign-in routes, and
+`api/internal/login`, the CLI's stored logins.
 
 A server is open until `OIDC_ISSUER` names the team's identity provider, so a
 server run locally, as for `docqet preview`, needs no sign-in. Once it's set, every

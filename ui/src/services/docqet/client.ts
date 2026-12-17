@@ -4,7 +4,7 @@
  * and turning the errors it answers with into thrown errors. Each resource's module builds on
  * this. Every function takes an optional AbortSignal, so a caller can cancel
  * a read it no longer needs. The resources are as
- * internal/handlers/http/resources.go defines them.
+ * api/internal/handlers/http/resources.go defines them.
  */
 
 /* What a read shows of a product: some of its projects, or all of them, one initiative, what's in any or none, or everything, and some areas, features and personas, or every one of each. */

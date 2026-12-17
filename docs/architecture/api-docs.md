@@ -5,9 +5,9 @@ the OpenAPI spec bundled into one document, rendered by Scalar, with each
 endpoint's stability and each group's maturity drawn on top by our own
 script. Part of [how `docqet` is built](README.md)._
 
-**Code:** `internal/handlers/http/docs.go` (the page), `docs_bundle.go`
-(bundling, and every operation's level), `static/docs/api.yaml` and the files
-it references, `static/docs/stability-marks.js` and `.css`.
+**Code:** `api/internal/handlers/http/docs.go` (the page), `docs_bundle.go`
+(bundling, and every operation's level), `api/static/docs/api.yaml` and the files
+it references, `api/static/docs/stability-marks.js` and `.css`.
 
 ## How it works
 
@@ -24,9 +24,9 @@ it references, `static/docs/stability-marks.js` and `.css`.
   ring to each tag in the navigation, and adds the overview under the
   introduction's `## Maturity` heading.
 - Every endpoint is documented as it's built: a file under
-  `static/docs/paths/`, referenced from `api.yaml`'s `paths`, with its
+  `api/static/docs/paths/`, referenced from `api.yaml`'s `paths`, with its
   schemas in `schemas.yml`. `make check` and CI lint the spec with Redocly
-  (`redocly.yaml`).
+  (`api/redocly.yaml`).
 - Only the API under `/api/v1` is documented, and it's all the UI reads.
 
 ## Gotchas

@@ -48,7 +48,7 @@ what Docqet does, its rules, and its gaps, tradeoffs and open decisions.
 [This repository](docs/repository.md) says what's what. When you change
 Docqet, keep those docs true in the same pull request:
 
-- **Run `go run ./cmd/docqet touches <paths>`** before you change code. It
+- **Run `go run ./api/cmd/docqet touches <paths>`** before you change code. It
   lists the capabilities and rules involved, and any gaps or tradeoffs. A
   `docqet:tradeoff` comment means the code is deliberate.
 - **Update the docs with the code.** If what Docqet does, must do or still
@@ -56,14 +56,14 @@ Docqet, keep those docs true in the same pull request:
   change. A change to the format changes its concept docs, in
   `docqet/concepts/`.
 - **See them in the browser** with `make preview`, again after each change.
-- **Change an ID everywhere at once.** `go run ./cmd/docqet show <ref>` lists
-  what names it, and `go run ./cmd/docqet check` reports anything left
+- **Change an ID everywhere at once.** `go run ./api/cmd/docqet show <ref>` lists
+  what names it, and `go run ./api/cmd/docqet check` reports anything left
   dangling.
 - **Leave stability levels alone.** Maintainers decide them.
-- **Finish with `go run ./cmd/docqet check --changed`**, which must report no
+- **Finish with `go run ./api/cmd/docqet check --changed`**, which must report no
   findings.
 
-Use `go run ./cmd/docqet` rather than an installed `docqet`, so you're
+Use `go run ./api/cmd/docqet` rather than an installed `docqet`, so you're
 running the code you're changing.
 
 ### A few things that catch people out
@@ -73,7 +73,7 @@ running the code you're changing.
   in them without `--stdout`.
 - **The agent kit's source is [`kit/`](kit/).** The copies in
   `.claude/skills/docqet-*/`, and the Docqet block in `CLAUDE.md`, are
-  generated. Edit `kit/`, then run `go run ./cmd/docqet kit update`. CI fails
+  generated. Edit `kit/`, then run `go run ./api/cmd/docqet kit update`. CI fails
   if they differ. A change to a command's flags or output that the kit names
   changes the kit too.
 - **The kit's skills are named `docqet-<category>-<action>`**, and so are

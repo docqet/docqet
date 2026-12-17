@@ -13,7 +13,9 @@ which._
 
 `docqet` is layered, from thin entry points down to I/O behind interfaces.
 Most of Docqet's logic is computation over docs, not orchestration, so it
-lives in pure packages below the services.
+lives in pure packages below the services. Its code is in `api/`, which these
+paths are in. `go.mod` is at the root instead, since the binary embeds the UI
+and the kit, and Go can only embed what's in its own module.
 
 ```text
 internal/commands, internal/handlers/http     thin: parse input, call a service, render
@@ -107,7 +109,7 @@ authentication](../../docqet/mechanisms/oidc-authentication.md) mechanism and
 is configured on the [Server](../../docqet/components/server.md) component.
 How docs changed between two commits is a Prototype,
 [Changes](../../docqet/capabilities/view-doc-changes.md): `docqet diff`
-indexes both from git, with `internal/git`, and `internal/diff` compares the
+indexes both from git, with `api/internal/git`, and `api/internal/diff` compares the
 two states, keeping nothing. History over time is planned for after the
 [MVP](../../docqet/initiatives/mvp.md), with nothing built, on the draft
 capabilities [Looking back](../../docqet/capabilities/look-back.md) and

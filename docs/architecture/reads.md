@@ -21,6 +21,6 @@ commands: list,  ├──▶ read service ──▶ combine, derive
 - **So every reader shows the same thing.** `docqet list gaps` calls the same
   method the `GET /gaps` handler does. `docqet preview` sends the working tree to a
   local server as `apply` sends a commit, so the UI can't tell them apart.
-- **This is how [Where a read comes from](../../cmd/docqet/README.md#where-a-read-comes-from)
+- **This is how [Where a read comes from](../../api/cmd/docqet/README.md#where-a-read-comes-from)
   is built.** The source flags choose the source. The computation after it is
   the same.

@@ -244,7 +244,7 @@ is stored in CI, and nothing needs rotating. Mint the token right before
 `docqet apply`, since these tokens last only minutes.
 
 The published image has no `git`, which `apply` needs, so install `docqet`
-in the job with `go install github.com/docqet/docqet/cmd/docqet@latest`.
+in the job with `go install github.com/docqet/docqet/api/cmd/docqet@latest`.
 
 **GitHub Actions:**
 
@@ -262,7 +262,7 @@ jobs:
       - uses: actions/setup-go@v5
         with:
           go-version: "1.26"
-      - run: go install github.com/docqet/docqet/cmd/docqet@latest
+      - run: go install github.com/docqet/docqet/api/cmd/docqet@latest
       - name: Send states
         env:
           DOCQET_SERVER: https://docqet.example.com
@@ -280,7 +280,7 @@ docqet:
     DOCQET_TOKEN:
       aud: https://docqet.example.com
   script:
-    - go install github.com/docqet/docqet/cmd/docqet@latest
+    - go install github.com/docqet/docqet/api/cmd/docqet@latest
     - docqet apply --server https://docqet.example.com
 ```
 

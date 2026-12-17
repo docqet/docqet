@@ -7,9 +7,9 @@ How to set it up, with the settings, the allow rules, each provider and CI,
 is in [Setting up authentication](../authentication.md), for whoever runs a
 server. How it works, and why, is in the
 [OIDC authentication](../../docqet/mechanisms/oidc-authentication.md)
-mechanism and the tradeoffs it names. The code is in `internal/auth`, which
-checks tokens and talks to the provider, `internal/handlers/http/auth.go`,
-the middleware and the routes, and `internal/login`, the CLI's stored logins.
+mechanism and the tradeoffs it names. The code is in `api/internal/auth`, which
+checks tokens and talks to the provider, `api/internal/handlers/http/auth.go`,
+the middleware and the routes, and `api/internal/login`, the CLI's stored logins.
 
 ## Running it locally
 
@@ -17,7 +17,7 @@ Leave every `OIDC_*` setting unset. The server is then open, and logs a
 `warn` at startup saying so. It doesn't need
 `docqet login`: with no login and no `DOCQET_TOKEN`, the CLI sends no token,
 and an open server asks for none. `docqet preview` never sends one. The tests sign in through
-`internal/auth/oidctest`, a fake issuer, with no real provider.
+`api/internal/auth/oidctest`, a fake issuer, with no real provider.
 
 ## Routes
 
@@ -29,7 +29,7 @@ removing a project take a bearer token only.
 
 | Route                                                   | Does                                                                                                                                                                                                                                                                            |
 | ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `GET /auth/sign-in?return=<path>`                       | With `docqet_id`, holding a token that's run out, redirects to `/auth/login` to renew it. Without it, shows the sign-in page, its button going to `/auth/login`, naming the provider found from `OIDC_ISSUER`, with its logo from `internal/handlers/http/logos/`               |
+| `GET /auth/sign-in?return=<path>`                       | With `docqet_id`, holding a token that's run out, redirects to `/auth/login` to renew it. Without it, shows the sign-in page, its button going to `/auth/login`, naming the provider found from `OIDC_ISSUER`, with its logo from `api/internal/handlers/http/logos/`               |
 | `GET /auth/login?return=<path>`                         | Puts a state, a nonce, a PKCE verifier and the return path in `docqet_login` (HttpOnly, Path=/auth, 10 minutes), and redirects to the provider. The return path must start with one `/`                                                                                         |
 | `GET /auth/callback`                                    | Checks the state against the cookie, exchanges the code, checks the ID token and the rules, sets `docqet_id` (HttpOnly, SameSite=Lax, Path=/, Secure over https, lasting until the browser closes), and redirects back. A state starting `cli.` is passed on to the CLI instead |
 | `GET /auth/logout`                                      | Clears `docqet_id`, and shows the sign-in page, saying the provider still has the person signed in. Going back to the UI would sign them straight back in                                                                                                                       |

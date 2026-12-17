@@ -57,7 +57,7 @@ _A better name will come._ The format is how a repository declares the state
 of its software, in docs, frontmatter and annotations, and the shape of the
 state worked out from it. It's defined by Docqet's own concept docs, starting
 from the [Intent as code](../docqet/areas/intent-as-code.md) area. The
-[stability rubric](../internal/rubric/rubric.yml), which says what each
+[stability rubric](../api/internal/rubric/rubric.yml), which says what each
 stability level means, is built into `docqet`. The format belongs to no one
 tool: `docqet` is one program that reads it, and anyone can write another.
 
@@ -74,7 +74,7 @@ which serves the UI.
   repository's docs, ask what a change touches, list gaps, and send states
   and test and QA results to the server. It works on any repository host and
   in any CI. Every read can come from the working tree or the server. Its commands are drafted in
-  [`cmd/docqet/`](../cmd/docqet/).
+  [`api/cmd/docqet/`](../api/cmd/docqet/).
 - **As the server**, with `docqet serve`, it's where projects come together.
   It holds each project's applied state at every commit on its main branch,
   with the results sent for each, and combines projects into one view of the
@@ -112,7 +112,7 @@ lives, how the CLI and the server share it, and the API the UI reads.
 | Part                  | Today                                                                                                                                                                                                                                                                                                                                                                       |
 | --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Format                | A draft for review, defined by Docqet's concept docs, starting from the [Intent as code](../docqet/areas/intent-as-code.md) area, with example projects in [`examples/`](../examples/).                                                                                                                                                                                     |
-| `docqet`              | Sets up a project and installs the kit, indexes and checks it, answers what a change touches, shows and lists its docs and the rubric, and applies its states to the server, which keeps them in SQLite or Turso. The rest of the commands drafted in [`cmd/docqet/`](../cmd/docqet/) exist with their flags, and say they aren't built yet. The examples' `state.json` files are written by hand. |
+| `docqet`              | Sets up a project and installs the kit, indexes and checks it, answers what a change touches, shows and lists its docs and the rubric, and applies its states to the server, which keeps them in SQLite or Turso. The rest of the commands drafted in [`api/cmd/docqet/`](../api/cmd/docqet/) exist with their flags, and say they aren't built yet. The examples' `state.json` files are written by hand. |
 | UI                    | An early UI in TypeScript that reads only the server's API, and the code places are on straight from the repository. See [`ui/`](../ui/).                                                                                                                                                                                                                                                                                            |
 | Agent development kit | For any agent: an `AGENTS.md` block and a `docqet` skill, installed with `docqet kit`, and used to build Docqet itself. Every command it names is built, over the working tree, but none reads the rest of the product or the server yet. See [`kit/`](../kit/).                                                                                                 |
 

@@ -14,7 +14,7 @@ skills, which can read and write Docqet through the kit. So the kit has no
 workflows of its own, such as implementing a change or promoting a
 capability: where it touches one, it says only what Docqet needs recorded.
 
-It needs the [`docqet` command](../cmd/docqet/). Agents use it for everything
+It needs the [`docqet` command](../api/cmd/docqet/). Agents use it for everything
 the skill asks of them: `docqet touches` before a change, to see what it's
 about and what its level allows, `docqet show` and `docqet list` to read docs,
 `docqet guide` to decide what to write and how, and `docqet check --changed`
@@ -120,10 +120,10 @@ what it works on and what it does.
   - `project`: bringing Docqet to a repository.
   - `gap`, `tradeoff` and `decision`: choosing what becomes of one.
 - **The action is what it does**, one verb, such as `shape` or `resolve`.
-- **`go test ./internal/commands/` checks the name**, and that the skill's
+- **`go test ./api/internal/commands/` checks the name**, and that the skill's
   folder and its `name` are the same.
 - **A renamed skill's old name goes in `retiredKitSkills`**, in
-  [`kit.go`](../internal/commands/kit.go), so the next `docqet kit update`
+  [`kit.go`](../api/internal/commands/kit.go), so the next `docqet kit update`
   removes the old folder from each project.
 
 ## Installing it in a project
@@ -249,7 +249,7 @@ or section the kit names.
 ## Measuring it
 
 Reading the kit doesn't show whether agents follow it. `make eval-kit` does:
-it gives an agent each situation in [tests/kiteval/scenarios/](../tests/kiteval/scenarios/),
+it gives an agent each situation in [api/tests/kiteval/scenarios/](../api/tests/kiteval/scenarios/),
 in a copy of the hotel bookings example with the kit installed, and scores
 the docs it writes against the answer the kit gives: their type, kind, what
 they're on and affect, their ratings to within one step, and words product
