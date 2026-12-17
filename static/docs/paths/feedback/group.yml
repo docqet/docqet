@@ -1,0 +1,40 @@
+patch:
+  operationId: renameFeedbackGroup
+  x-stability: prototype
+  summary: Rename a group of feedback
+  tags:
+    - Feedback
+  parameters:
+    - $ref: "../../schemas.yml#/components/parameters/Product"
+    - $ref: "../../schemas.yml#/components/parameters/FeedbackGroupID"
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: "../../schemas.yml#/components/schemas/RenameFeedbackGroupRequest"
+  responses:
+    "200":
+      description: The group, with its new name.
+      content:
+        application/json:
+          schema:
+            $ref: "../../schemas.yml#/components/schemas/FeedbackGroup"
+    "400":
+      description: It has no name, or one that's too long.
+      content:
+        application/json:
+          schema:
+            $ref: "../../schemas.yml#/components/schemas/Error"
+    "404":
+      description: There's no such group.
+      content:
+        application/json:
+          schema:
+            $ref: "../../schemas.yml#/components/schemas/Error"
+    "415":
+      description: The body doesn't say it's JSON.
+      content:
+        application/json:
+          schema:
+            $ref: "../../schemas.yml#/components/schemas/Error"

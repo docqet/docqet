@@ -61,9 +61,22 @@ func ServeCommand() *cli.Command {
 				Usage:   "bring the database up to date before serving, rather than refusing to start on one that's behind: for local runs",
 				Sources: cli.EnvVars("MIGRATE"),
 			},
+			&cli.BoolFlag{
+				Name:    "feedback",
+				Usage:   "take feedback from your projects' apps, and show it in the UI. A prototype: try it with made-up data, on a server with no sign-in",
+				Sources: cli.EnvVars("FEEDBACK"),
+			},
 		}, append(databaseFlags(), oidcFlags()...)...),
 		Action: func(ctx context.Context, cmd *cli.Command) error {
 			logger := logs.New(os.Stderr, cmd.String("log-level"), cmd.String("log-format"))
+			// Anyone who can reach the server can give feedback, with no token,
+			// which a server that holds real data isn't ready for yet.
+			if cmd.Bool("feedback") {
+				if cmd.String("oidc-issuer") != "" {
+					return errors.New("feedback is a prototype, for servers with no sign-in and only made-up data: leave out --feedback, or OIDC_ISSUER")
+				}
+				logger.WarnContext(ctx, "feedback is on: it's a prototype, so use only made-up data")
+			}
 			authn, err := authenticator(ctx, cmd, logger)
 			if err != nil {
 				return err
@@ -89,7 +102,7 @@ func ServeCommand() *cli.Command {
 				return err
 			}
 
-			handler, err := router(logger, cmd.Root().Version, db, c.Provider, authn)
+			handler, err := router(logger, cmd.Root().Version, db, c.Provider, authn, cmd.Bool("feedback"))
 			if err != nil {
 				return err
 			}
@@ -103,8 +116,9 @@ func ServeCommand() *cli.Command {
 // and the UI under everything else, which reads only the API. With authn,
 // every request but the readiness probe and sign-in needs a token it accepts.
 // Without it, the server is open. version is the docqet running, which the
-// API reports for the UI to show.
-func router(logger *slog.Logger, version string, db *sql.DB, provider string, authn *auth.Authenticator) (http.Handler, error) {
+// API reports for the UI to show. With feedback, the projects' apps can send
+// it, and the UI shows it.
+func router(logger *slog.Logger, version string, db *sql.DB, provider string, authn *auth.Authenticator, feedback bool) (http.Handler, error) {
 	uiHandler, err := httphandlers.NewUIHandler()
 	if err != nil {
 		return nil, err
@@ -123,7 +137,8 @@ func router(logger *slog.Logger, version string, db *sql.DB, provider string, au
 	health := httphandlers.NewHealthHandler(logger)
 	health.AddServer("http", func(context.Context) error { return nil })
 	health.AddDependency("database", provider, db.PingContext)
-	stateService := services.NewStateService(sqlite.NewStateRepository(db), sqlite.NewUnitOfWork(db))
+	stateRepository, uow := sqlite.NewStateRepository(db), sqlite.NewUnitOfWork(db)
+	stateService := services.NewStateService(stateRepository, uow)
 	projects := httphandlers.NewProjectsHandler(logger, stateService)
 	products := httphandlers.NewProductsHandler(logger, services.NewReadService(latestStates(stateService)))
 	health.Start()
@@ -136,10 +151,14 @@ func router(logger *slog.Logger, version string, db *sql.DB, provider string, au
 		// Health stays public so infrastructure probes, such as Compose's
 		// healthcheck, reach it without a token.
 		health.RegisterRoutes(api)
-		httphandlers.NewVersionHandler(version).RegisterRoutes(api)
+		httphandlers.NewVersionHandler(version, feedback).RegisterRoutes(api)
 		httphandlers.NewGuideHandler(g).RegisterRoutes(api)
 		projects.RegisterRoutes(api)
 		products.RegisterRoutes(api)
+		if feedback {
+			feedbackService := services.NewFeedbackService(sqlite.NewFeedbackRepository(db), stateRepository, uow)
+			httphandlers.NewFeedbackHandler(logger, feedbackService).RegisterRoutes(api)
+		}
 	})
 	docsHandler.RegisterRoutes(r)
 	uiHandler.RegisterRoutes(r)

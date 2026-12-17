@@ -1,0 +1,44 @@
+patch:
+  operationId: updateFeedback
+  x-stability: prototype
+  summary: Sort a piece of feedback
+  description: >-
+    Changes what the team says about a piece: its type, its summary, the docs
+    it's about, whether it's closed, and the group it's in. Only what's sent
+    changes. A group left with fewer than two pieces ends.
+  tags:
+    - Feedback
+  parameters:
+    - $ref: "../../schemas.yml#/components/parameters/Product"
+    - $ref: "../../schemas.yml#/components/parameters/FeedbackID"
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: "../../schemas.yml#/components/schemas/UpdateFeedbackRequest"
+  responses:
+    "200":
+      description: The piece, as it is now.
+      content:
+        application/json:
+          schema:
+            $ref: "../../schemas.yml#/components/schemas/Feedback"
+    "400":
+      description: It isn't a change to feedback.
+      content:
+        application/json:
+          schema:
+            $ref: "../../schemas.yml#/components/schemas/Error"
+    "404":
+      description: There's no such feedback, or no such group.
+      content:
+        application/json:
+          schema:
+            $ref: "../../schemas.yml#/components/schemas/Error"
+    "415":
+      description: The body doesn't say it's JSON.
+      content:
+        application/json:
+          schema:
+            $ref: "../../schemas.yml#/components/schemas/Error"

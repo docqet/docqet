@@ -11,7 +11,7 @@ import (
 
 func TestVersionHandlerReportsTheVersionItWasGiven(t *testing.T) {
 	r := chi.NewRouter()
-	NewVersionHandler("v1.2.0").RegisterRoutes(r)
+	NewVersionHandler("v1.2.0", false).RegisterRoutes(r)
 
 	rec := httptest.NewRecorder()
 	r.ServeHTTP(rec, httptest.NewRequestWithContext(t.Context(), http.MethodGet, "/version", nil))

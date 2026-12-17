@@ -737,6 +737,9 @@ docqet serve --config /etc/docqet/server.yaml
   image runs any other command too, such as `docker run <image> apply` in a
   CI that works in containers.
 - **It never reads a repository.** Everything it holds was sent to it.
+- **`--feedback` has it take feedback** from the apps its projects are, and
+  show it in the UI. It's a prototype, for made-up data only, so it's off
+  unless asked for, and the server won't start with both it and sign-in.
 
 What its API looks like, whole states for the CLI and REST resources for the
 UI, is planned in [How `docqet` is built](../../docs/architecture/api.md).

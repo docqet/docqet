@@ -1,0 +1,32 @@
+get:
+  operationId: getFeedbackFile
+  x-stability: prototype
+  summary: Get a file on a piece of feedback
+  description: >-
+    A picture or document the user added. A picture is shown, and anything else
+    is downloaded. Nothing in either can run in the browser.
+  tags:
+    - Feedback
+  parameters:
+    - $ref: "../../schemas.yml#/components/parameters/Product"
+    - $ref: "../../schemas.yml#/components/parameters/FeedbackID"
+    - name: file
+      in: path
+      required: true
+      description: The file's ID.
+      schema:
+        type: string
+  responses:
+    "200":
+      description: The file, as it was given.
+      content:
+        "*/*":
+          schema:
+            type: string
+            format: binary
+    "404":
+      description: There's no such feedback, or no such file on it.
+      content:
+        application/json:
+          schema:
+            $ref: "../../schemas.yml#/components/schemas/Error"

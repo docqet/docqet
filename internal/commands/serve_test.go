@@ -30,7 +30,7 @@ func TestRouterWithSignInLeavesOnlyTheProbeOpen(t *testing.T) {
 		t.Fatal(err)
 	}
 	t.Cleanup(func() { _ = db.Close() })
-	h, err := router(slog.New(slog.DiscardHandler), "dev", db, config.Provider, authn)
+	h, err := router(slog.New(slog.DiscardHandler), "dev", db, config.Provider, authn, false)
 	if err != nil {
 		t.Fatal(err)
 	}

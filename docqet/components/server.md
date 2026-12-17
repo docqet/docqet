@@ -3,8 +3,8 @@ docqet: component
 id: server
 name: Server
 description: >-
-  `docqet serve`: the API that takes, hands back and removes applied states, kept in
-  SQLite or Turso.
+  `docqet serve`: the API that takes, hands back and removes applied states, and
+  takes and hands back feedback, all kept in SQLite or Turso.
 is: archetype:service
 serves:
   - capability:apply-states
@@ -32,6 +32,12 @@ serves:
   - capability:view-the-rubric
   - capability:look-up-a-docqet-word
   - capability:decide-what-to-write
+  - capability:give-feedback
+  - capability:view-feedback
+  - capability:categorize-feedback
+  - capability:relate-feedback-to-docs
+  - capability:group-matching-feedback
+  - capability:close-feedback
 follows: [rule:only-the-cli-indexes]
 ---
 

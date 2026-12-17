@@ -98,6 +98,11 @@ placeholders, named for now by what they hold (see
   so if neither of its dialects renders SQLite's keyset queries correctly, we
   write one, as its `Dialect` interface allows.
 
+- **Feedback is in tables of its own**, `feedback`, `feedback_groups` and
+  `feedback_files`, since it's neither in a repository nor derived, so it can't
+  be rebuilt by applying. Files are kept in the database while it's a
+  [prototype](../../docqet/features/feedback.md).
+
 ## Turso
 
 - **Turso is SQLite over the network**, so the server keeps nothing on its

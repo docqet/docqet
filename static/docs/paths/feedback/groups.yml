@@ -1,0 +1,42 @@
+post:
+  operationId: createFeedbackGroup
+  x-stability: prototype
+  summary: Group feedback
+  description: >-
+    Puts two or more pieces about the same thing together in a new group. A
+    piece already in a group leaves it. Two groups can have the same name.
+  tags:
+    - Feedback
+  parameters:
+    - $ref: "../../schemas.yml#/components/parameters/Product"
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: "../../schemas.yml#/components/schemas/CreateFeedbackGroupRequest"
+  responses:
+    "201":
+      description: The new group.
+      content:
+        application/json:
+          schema:
+            $ref: "../../schemas.yml#/components/schemas/FeedbackGroup"
+    "400":
+      description: It has no name, or fewer than two pieces.
+      content:
+        application/json:
+          schema:
+            $ref: "../../schemas.yml#/components/schemas/Error"
+    "404":
+      description: There's no such feedback.
+      content:
+        application/json:
+          schema:
+            $ref: "../../schemas.yml#/components/schemas/Error"
+    "415":
+      description: The body doesn't say it's JSON.
+      content:
+        application/json:
+          schema:
+            $ref: "../../schemas.yml#/components/schemas/Error"

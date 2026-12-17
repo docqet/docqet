@@ -1,0 +1,57 @@
+post:
+  operationId: giveFeedback
+  x-stability: prototype
+  summary: Give feedback
+  description: >-
+    Keeps what a user of one of the product's apps says, as the feedback
+    library sends it. It takes no token, can be called from any site, and
+    answers with nothing about this feedback or any other. A piece needs words
+    or a file.
+  tags:
+    - Feedback
+  security: []
+  parameters:
+    - $ref: "../../schemas.yml#/components/parameters/Product"
+    - $ref: "../../schemas.yml#/components/parameters/Project"
+  requestBody:
+    required: true
+    content:
+      multipart/form-data:
+        schema:
+          type: object
+          required:
+            - feedback
+          properties:
+            feedback:
+              $ref: "../../schemas.yml#/components/schemas/GiveFeedbackRequest"
+            files:
+              type: array
+              maxItems: 5
+              description: Pictures and documents, 10 MB each at most, with names of 500 characters at most.
+              items:
+                type: string
+                format: binary
+        encoding:
+          feedback:
+            contentType: application/json
+  responses:
+    "201":
+      description: It's kept.
+    "400":
+      description: It isn't feedback, or something in it is too long or too many.
+      content:
+        application/json:
+          schema:
+            $ref: "../../schemas.yml#/components/schemas/Error"
+    "404":
+      description: Nothing has been applied for the project.
+      content:
+        application/json:
+          schema:
+            $ref: "../../schemas.yml#/components/schemas/Error"
+    "413":
+      description: It's too large.
+      content:
+        application/json:
+          schema:
+            $ref: "../../schemas.yml#/components/schemas/Error"

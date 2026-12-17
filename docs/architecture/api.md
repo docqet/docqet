@@ -103,6 +103,34 @@ route and resource.
   `/components/hotel-billing/ledger`. A project of no product keeps plain
   IDs and `/{id}` paths.
 
+## Feedback, from apps and for the UI
+
+_A [prototype](../../docqet/features/feedback.md), there only on a server
+started with `docqet serve --feedback`._
+
+```text
+POST  /api/v1/products/{product}/projects/{project}/feedback    give: what a user said, and any files, as a form
+GET   /api/v1/products/{product}/feedback                       everything said, newest first
+PATCH /api/v1/products/{product}/feedback/{id}                  sort: its type, summary, docs, group, and whether it's closed
+GET   /api/v1/products/{product}/feedback/{id}/files/{file}     a file on it
+POST  /api/v1/products/{product}/feedback-groups                group two or more
+PATCH /api/v1/products/{product}/feedback-groups/{id}           rename a group
+```
+
+- **Only giving it is open to other sites.** Apps are on sites of their own, so
+  that one endpoint allows any, takes no credentials, and answers with nothing
+  but whether it was kept. The rest send no CORS headers, and take changes only
+  as JSON, which a browser won't send across sites without them.
+- **A server with sign-in won't start with it on.** How an app would prove
+  itself there is
+  [an open decision](../../docqet/decisions/feedback-with-sign-in.md).
+- **What's sent is never trusted.** The UI shows it only as text. A file's type
+  is worked out from its bytes, only pictures are shown, and the rest are
+  downloaded.
+- **The UI counts and groups it**, unlike docs' figures, since none of it is
+  derived from a state. It knows to show feedback at all from `feedback` in
+  `GET /version`.
+
 ## Time
 
 _Planned for after the [MVP](../../docqet/initiatives/mvp.md), with nothing

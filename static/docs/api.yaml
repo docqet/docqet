@@ -105,6 +105,11 @@ tags:
       `?initiative=`, to show only what's part of one, `?area=`, to show
       only what's in some areas, `?feature=`, to show only what's in some
       features, and `?persona=`, to show only what some personas use.
+  - name: Feedback
+    description: >-
+      What users of a product's apps say, and the team's sorting of it. It's
+      there only on a server started with `docqet serve --feedback`, which
+      won't start with sign-in set up, so use only made-up data.
 paths:
   /readyz:
     $ref: "./paths/health/readyz.yml"
@@ -188,3 +193,15 @@ paths:
     $ref: "./paths/products/findings.yml"
   /products/{product}/search:
     $ref: "./paths/products/search.yml"
+  /products/{product}/projects/{project}/feedback:
+    $ref: "./paths/feedback/give.yml"
+  /products/{product}/feedback:
+    $ref: "./paths/feedback/list.yml"
+  /products/{product}/feedback/{id}:
+    $ref: "./paths/feedback/piece.yml"
+  /products/{product}/feedback/{id}/files/{file}:
+    $ref: "./paths/feedback/file.yml"
+  /products/{product}/feedback-groups:
+    $ref: "./paths/feedback/groups.yml"
+  /products/{product}/feedback-groups/{id}:
+    $ref: "./paths/feedback/group.yml"

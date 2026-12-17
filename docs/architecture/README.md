@@ -38,7 +38,7 @@ a client for the server
 - **The core is the format in Go.** It never touches the filesystem, git, the
   network or a database, so what it works out depends only on what it's
   given. That's what lets the CLI, the server and the UI never disagree, and
-  lets everything the server holds be rebuilt from git.
+  lets every state the server holds be rebuilt from git.
 - **Boundaries** are interfaces with an implementation package each:
   `repositories` and `repositories/sqlite`, for example. Each is
   added with the first command that needs it, never ahead of it.

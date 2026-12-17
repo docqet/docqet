@@ -1,0 +1,29 @@
+get:
+  operationId: listFeedback
+  x-stability: prototype
+  summary: List a product's feedback
+  description: >-
+    Everything the product's users have said, newest first. A product with
+    none, or that doesn't exist, has an empty list.
+  tags:
+    - Feedback
+  parameters:
+    - $ref: "../../schemas.yml#/components/parameters/Product"
+    - $ref: "../../schemas.yml#/components/parameters/Page"
+    - $ref: "../../schemas.yml#/components/parameters/Size"
+  responses:
+    "200":
+      description: The feedback, a page at a time.
+      headers:
+        Link:
+          $ref: "../../schemas.yml#/components/headers/Link"
+        X-Total-Count:
+          $ref: "../../schemas.yml#/components/headers/TotalCount"
+      content:
+        application/json:
+          schema:
+            type: array
+            items:
+              $ref: "../../schemas.yml#/components/schemas/Feedback"
+    "400":
+      $ref: "../../schemas.yml#/components/responses/InvalidQuery"

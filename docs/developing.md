@@ -83,6 +83,7 @@ curl localhost:8080/api/v1/products/docqet/status   # its figures, as the API se
 | `DATABASE_URL`        | `--database-url`        |                  | The server's Turso database, `libsql://<host>`              |
 | `DATABASE_AUTH_TOKEN` | `--database-auth-token` |                  | A token for the Turso database                              |
 | `MIGRATE`             | `--migrate`             | `false`          | `serve` migrates the database before it starts              |
+| `FEEDBACK`            | `--feedback`            | `false`          | `serve` takes feedback, a prototype, where there's no sign-in |
 
 `docqet serve` signs people and tools in once `OIDC_ISSUER` is set, with the
 settings in [Setting up authentication](authentication.md#2-configure-the-server).

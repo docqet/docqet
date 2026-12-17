@@ -63,6 +63,219 @@ components:
             The image's tag, the commit an untagged image was built from, or
             `dev` when nothing stamped it.
           example: v1.2.0
+        feedback:
+          type: boolean
+          description: Whether the server takes feedback. Left out when it doesn't.
+
+    GiveFeedbackRequest:
+      type: object
+      additionalProperties: false
+      properties:
+        type:
+          $ref: "#/components/schemas/FeedbackTypeOrNone"
+        words:
+          type: string
+          maxLength: 10000
+          example: I can't take half on card and half in cash.
+        summary:
+          type: string
+          maxLength: 120
+        page:
+          type: string
+          maxLength: 500
+          description: The page's name, as the app's users know it.
+          example: Check-out
+        address:
+          type: string
+          maxLength: 500
+          example: /rooms/:room/check-out
+        user:
+          type: string
+          maxLength: 500
+          description: Who said it, as the app knows them, if its team chose to send that.
+          example: clerk-12
+        metadata:
+          type: array
+          maxItems: 20
+          items:
+            $ref: "#/components/schemas/FeedbackMetadata"
+        about:
+          type: array
+          maxItems: 20
+          description: The docs the app says this part of it is about, as references.
+          items:
+            type: string
+          example: ["capability:check-out"]
+
+    FeedbackTypeOrNone:
+      type: string
+      enum: [issue, idea, question, praise, ""]
+      description: What it is. Empty for none.
+      example: idea
+
+    FeedbackMetadata:
+      type: object
+      required:
+        - name
+        - value
+      properties:
+        name:
+          type: string
+          example: Version
+        value:
+          type: string
+          example: 4.12.0
+
+    Feedback:
+      type: object
+      required:
+        - id
+        - project
+        - type
+        - words
+        - summary
+        - page
+        - address
+        - user
+        - metadata
+        - docs
+        - group
+        - closed
+        - files
+        - givenAt
+      properties:
+        id:
+          type: string
+        project:
+          type: string
+          description: The project it was given in, by ID.
+          example: hotel-bookings
+        type:
+          type: string
+          nullable: true
+          enum: [issue, idea, question, praise, null]
+          description: Null until a user or the team says what it is.
+        words:
+          type: string
+          description: What the user said, as they wrote it.
+        summary:
+          type: string
+          description: A line summing it up, or empty.
+        page:
+          type: string
+        address:
+          type: string
+        user:
+          type: string
+          description: Who said it, as the app knows them, or empty.
+        metadata:
+          type: array
+          items:
+            $ref: "#/components/schemas/FeedbackMetadata"
+        docs:
+          type: array
+          description: The docs it's about, as references.
+          items:
+            type: string
+          example: ["capability:check-out"]
+        group:
+          type: object
+          nullable: true
+          description: The group it's in, if any.
+          allOf:
+            - $ref: "#/components/schemas/FeedbackGroup"
+        closed:
+          type: boolean
+        files:
+          type: array
+          items:
+            $ref: "#/components/schemas/FeedbackFile"
+        givenAt:
+          type: string
+          format: date-time
+
+    FeedbackFile:
+      type: object
+      required:
+        - id
+        - name
+        - size
+        - image
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+          example: guest-bill.jpg
+        size:
+          type: integer
+          description: In bytes.
+        image:
+          type: boolean
+          description: Whether it's a picture a browser can show.
+
+    FeedbackGroup:
+      type: object
+      required:
+        - id
+        - name
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+          example: Split a payment
+
+    UpdateFeedbackRequest:
+      type: object
+      additionalProperties: false
+      description: What to change. Anything left out stays as it is.
+      properties:
+        type:
+          $ref: "#/components/schemas/FeedbackTypeOrNone"
+        summary:
+          type: string
+          maxLength: 120
+        docs:
+          type: array
+          maxItems: 20
+          description: Every doc it's about, replacing those it had.
+          items:
+            type: string
+        closed:
+          type: boolean
+        group:
+          type: string
+          description: The group to put it in, by ID. Empty takes it out of the one it's in.
+
+    CreateFeedbackGroupRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - name
+        - feedback
+      properties:
+        name:
+          type: string
+          maxLength: 120
+          example: Split a payment
+        feedback:
+          type: array
+          minItems: 2
+          description: The pieces it starts with, by ID.
+          items:
+            type: string
+
+    RenameFeedbackGroupRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - name
+      properties:
+        name:
+          type: string
+          maxLength: 120
+          example: Split a payment
 
     ApplyCommitRequest:
       type: object
@@ -2068,6 +2281,20 @@ components:
       schema:
         type: string
         example: hotel
+    FeedbackID:
+      name: id
+      in: path
+      required: true
+      description: The piece's ID.
+      schema:
+        type: string
+    FeedbackGroupID:
+      name: id
+      in: path
+      required: true
+      description: The group's ID.
+      schema:
+        type: string
     ProjectsShown:
       name: project
       in: query
