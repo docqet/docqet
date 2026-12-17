@@ -23,8 +23,9 @@ explains it, and `docs/architecture/` says how it's built.
   an installed `docqet` when the change is to the command itself.
 - **Don't open a browser unless asked.** That includes the Playwright tools.
   Open one only when the user asks or a skill you're running needs it, such
-  as `qa`, `ux` or `use`. Otherwise say what to check, such as the URL and
-  what should appear there, and let the user verify it and report back.
+  as `forge-test-qa`, `forge-test-ux` or `forge-test-usability`. Otherwise say
+  what to check, such as the URL and what should appear there, and let the
+  user verify it and report back.
 - Run `make check` before committing.
 
 <!-- docqet-kit:start -->
@@ -131,7 +132,7 @@ covered.
 ### Git
 
 Don't create a branch unless asked. Work on the current branch. The
-`implement` skill does too, unless asked for a worktree.
+`forge-code-implement` skill does too, unless asked for a worktree.
 
 ### Subagents
 
@@ -161,8 +162,8 @@ after a person confirms it.
 **Without Docqet**: a capability's level is whatever the user says. Ask only
 when the answer changes the work. Nothing about intention is recorded: no
 levels, rules, personas, or gaps written anywhere. The only record is the code
-and tests the user approves. The `stability-review` and `promote` skills need
-Docqet, and say so.
+and tests the user approves. The `forge-stability-review` and
+`forge-stability-promote` skills need Docqet, and say so.
 
 On how intention is recorded, Docqet's instructions win over forge's. This
 project's own instructions win over both, except that nothing an agent infers
@@ -172,9 +173,10 @@ block.
 
 ### Conventions
 
-How code is built comes in three layers, each a skill: `standards`, for every
-project in any language, then a language, such as `go`, then a stack under
-it, such as `go-http`. This repository has `standards`, `go` → `go-http`, and `typescript` → `typescript-react`.
+How code is built comes in three layers, each a skill:
+`forge-conventions-standards`, for every project in any language, then a
+language, such as `forge-conventions-go`, then a stack under it, such as
+`forge-conventions-go-http`. This repository has `forge-conventions-standards`, `forge-conventions-go` → `forge-conventions-go-http`, and `forge-conventions-typescript` → `forge-conventions-typescript-react`.
 
 Each layer only adds to or narrows the one above it. Start from the most
 specific skill installed for the code you're changing: its index lists, for
@@ -186,15 +188,17 @@ of them. Security and privacy, above, apply whatever any layer says.
 
 Forge's skills are in `.claude/skills/<name>/SKILL.md`. An agent that doesn't
 load skills from there reads a skill's whole `SKILL.md`, not just its start,
-when its work comes up or when someone asks for it by name ("use implement",
-"/implement").
+when its work comes up or when someone asks for it by name
+("use forge-code-implement", "/forge-code-implement") or by what it does
+("implement", "open a PR").
 
-- **Only when someone asks:** `implement`, `commit`, `pr`, `qa`, `ux`, `use`,
-  and `promote`, which needs Docqet.
-- `stability-review`: review work against a level. Needs Docqet.
-- `standards`, then the language and stack skills installed, such as `go` or
-  `typescript-react`: whenever you write or change code, APIs, schemas, CI, or
-  UI.
-- `testing`, whenever you write or change tests, and `observability`, for
-  traces, logs, and metrics.
+- **Only when someone asks:** `forge-code-implement`, `forge-git-commit`,
+  `forge-git-pr`, `forge-test-qa`, `forge-test-ux`, `forge-test-usability`, and
+  `forge-stability-promote`, which needs Docqet.
+- `forge-stability-review`: review work against a level. Needs Docqet.
+- `forge-conventions-standards`, then the language and stack skills installed,
+  such as `forge-conventions-go` or `forge-conventions-typescript-react`:
+  whenever you write or change code, APIs, schemas, CI, or UI.
+- `forge-conventions-testing`, whenever you write or change tests, and
+  `forge-conventions-observability`, for traces, logs, and metrics.
 <!-- forge:end -->

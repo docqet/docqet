@@ -1,19 +1,19 @@
-# forge v0.0.0-20261126153438-0f635676c96a
+# forge v0.0.0-20261217170428-e98fbf943319
 # targets claude
 # languages go typescript
 # stacks go/http typescript/react
-commit
-implement
-pr
-promote
-qa
-stability-review
-use
-ux
-observability
-standards
-testing
-go
-typescript
-go-http
-typescript-react
+forge-code-implement
+forge-git-commit
+forge-git-pr
+forge-stability-promote
+forge-stability-review
+forge-test-qa
+forge-test-usability
+forge-test-ux
+forge-conventions-observability
+forge-conventions-standards
+forge-conventions-testing
+forge-conventions-go
+forge-conventions-typescript
+forge-conventions-go-http
+forge-conventions-typescript-react
