@@ -107,7 +107,7 @@ tags:
       features, and `?persona=`, to show only what some personas use.
   - name: Feedback
     description: >-
-      What users of a product's apps say, and the team's sorting of it. It's
+      What users of a product's apps and its team say, and the team's sorting of it. It's
       there only on a server started with `docqet serve --feedback`. It's a
       prototype, so use only made-up data.
 paths:

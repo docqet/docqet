@@ -49,7 +49,8 @@ var docRefPattern = regexp.MustCompile(`^(?:area|feature|capability|concept|pers
 // user adds is only ever downloaded.
 var safeImages = []string{"image/png", "image/jpeg", "image/gif", "image/webp"}
 
-// FeedbackService takes what an app's users say, and lets the team sort it:
+// FeedbackService takes what an app's users say, and what the team adds, and
+// lets the team sort it:
 // type it, summarize it, tie it to docs, group it and close it. None of it
 // touches a doc or a figure worked out from one.
 // docqet:implements rule:feedback-changes-no-intention
@@ -73,19 +74,38 @@ func NewFeedbackService(feedback repositories.FeedbackRepository, states reposit
 // docqet:implements capability:give-feedback
 // docqet:gap gap:feedback-keeps-what-an-app-sends
 func (s *FeedbackService) Give(ctx context.Context, project state.ProjectKey, f repositories.Feedback) error {
+	f.FromTeam = false
+	_, err := s.keep(ctx, project, f)
+	return err
+}
+
+// Add keeps a piece of feedback someone on the team adds to project: their
+// own, or what a user told them, and returns it. It's kept as Give keeps one,
+// and its errors are the same. The team's own names no user, since only users
+// are counted.
+// docqet:implements capability:add-feedback rule:a-user-counts-once
+func (s *FeedbackService) Add(ctx context.Context, project state.ProjectKey, f repositories.Feedback) (repositories.Feedback, error) {
+	if f.FromTeam && f.User != "" {
+		return f, invalidFeedback("it's either a user's or the team's own, not both")
+	}
+	return s.keep(ctx, project, f)
+}
+
+// keep checks f and stores it, open and in no group, as Give says.
+func (s *FeedbackService) keep(ctx context.Context, project state.ProjectKey, f repositories.Feedback) (repositories.Feedback, error) {
 	f.Project = project
 	f.Words, f.Summary = strings.TrimSpace(f.Words), strings.TrimSpace(f.Summary)
 	if f.Words == "" && len(f.Files) == 0 {
-		return invalidFeedback("it says nothing and has nothing added")
+		return f, invalidFeedback("it says nothing and has nothing added")
 	}
 	if len(f.Files) > MaxFeedbackFiles {
-		return invalidFeedback("it has more than %d files", MaxFeedbackFiles)
+		return f, invalidFeedback("it has more than %d files", MaxFeedbackFiles)
 	}
 	if len(f.Metadata) > maxListed {
-		return invalidFeedback("it has more than %d pieces of metadata", maxListed)
+		return f, invalidFeedback("it has more than %d pieces of metadata", maxListed)
 	}
 	if utf8.RuneCountInString(f.Words) > maxWords {
-		return invalidFeedback("it's longer than %d characters", maxWords)
+		return f, invalidFeedback("it's longer than %d characters", maxWords)
 	}
 	short := []string{f.Page, f.Address, f.User}
 	for _, m := range f.Metadata {
@@ -96,23 +116,23 @@ func (s *FeedbackService) Give(ctx context.Context, project state.ProjectKey, f 
 	}
 	for _, text := range short {
 		if utf8.RuneCountInString(text) > maxShort {
-			return invalidFeedback("something sent with it is longer than %d characters", maxShort)
+			return f, invalidFeedback("something sent with it is longer than %d characters", maxShort)
 		}
 	}
 	if err := validateSorting(f); err != nil {
-		return err
+		return f, err
 	}
 	if _, err := s.states.GetLatestCommit(ctx, project); errors.Is(err, repositories.ErrNotFound) {
-		return ErrProjectNotFound
+		return f, ErrProjectNotFound
 	} else if err != nil {
-		return err
+		return f, err
 	}
 
 	f.ID, f.GivenAt, f.Closed, f.Group, f.Docs = newID(), s.now(), false, nil, distinct(f.Docs)
 	for i := range f.Files {
 		file := &f.Files[i]
 		if len(file.Body) > MaxFeedbackFileBytes {
-			return invalidFeedback("%s is over %d MB", file.Name, MaxFeedbackFileBytes>>20)
+			return f, invalidFeedback("%s is over %d MB", file.Name, MaxFeedbackFileBytes>>20)
 		}
 		file.ID, file.Size = newID(), int64(len(file.Body))
 		// What it is comes from what's in it, never from what it says it is.
@@ -121,7 +141,7 @@ func (s *FeedbackService) Give(ctx context.Context, project state.ProjectKey, f 
 			file.ContentType = "application/octet-stream"
 		}
 	}
-	return s.uow.Do(ctx, func(ctx context.Context) error { return s.feedback.Create(ctx, f) })
+	return f, s.uow.Do(ctx, func(ctx context.Context) error { return s.feedback.Create(ctx, f) })
 }
 
 // List returns a product's feedback, newest first.

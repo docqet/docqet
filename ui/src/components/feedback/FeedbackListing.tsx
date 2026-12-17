@@ -71,6 +71,17 @@ export function FeedbackListing({ state, entries, sorting = false, about }: { st
           },
         ]
       : []),
+    ...(entries.some((e) => e.items.some((f) => f.from === "team"))
+      ? [
+          {
+            id: "by",
+            label: "Said by",
+            values: ["user", "team"],
+            name: (v: string) => (v === "team" ? "The team" : "Users"),
+            of: (e: Entry) => e.items.map((f) => f.from),
+          },
+        ]
+      : []),
     ...(sorting && projects.length > 1
       ? [{ id: "from", label: "Project", values: projects, name: (v: string) => projectName(state, v), of: (e: Entry) => e.items.map((f) => f.project) }]
       : []),
@@ -174,7 +185,7 @@ function Meta({ state, entry: e, about }: { state: DocqetState; entry: Entry; ab
         /* Only where they don't all stand the same: all open is the usual, and all closed is tagged. */
         ...(e.items.some((f) => f.closed) && e.items.some((f) => !f.closed) ? [stands(e.items)] : []),
       ]
-    : [typeOf(first.type).name, `On ${whereOf(first)}`];
+    : [typeOf(first.type).name, whereOf(first)];
   return (
     <Box
       component="span"

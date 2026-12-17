@@ -11,8 +11,8 @@ working tree: what the [agent kit](../../../kit/) needs,
 [`apply`](#docqet-apply), [`remove`](#docqet-remove),
 [`serve`](#docqet-serve), the new `docqet migrate`,
 which brings the server's database up to date before it serves,
-[`login`](#docqet-login) and `logout`, [`preview`](#docqet-preview), and
-[`completion`](#docqet-completion). Inside a project that
+[`login`](#docqet-login) and `logout`, [`preview`](#docqet-preview),
+[`completion`](#docqet-completion), and [`feedback`](#docqet-feedback). Inside a project that
 names its product, `show`, `list`, `touches` and `check` take
 `--product`, reading the other projects from the server. No
 read takes `--remote`, or `--product` outside a repository, yet. The rest answer
@@ -78,6 +78,7 @@ the server are separate, since they aren't reads.
 | [`docqet apply`](#docqet-apply) | Send the main branch's new commits to the server | Server |
 | [`docqet remove`](#docqet-remove) | Remove a project from the server, such as one that was renamed | Server |
 | [`docqet results`](#docqet-results) | Send test or QA results for a commit | Server |
+| [`docqet feedback`](#docqet-feedback) | View, add and sort what users and the team say, at Prototype | Server |
 | [`docqet serve`](#docqet-serve) | Run the Docqet server | Serving |
 
 ## Where a read comes from
@@ -708,6 +709,45 @@ docqet results junit reports/*.xml --commit 9b1e004
   ```
 
 Results for a commit that's never applied are kept, and shown once it is.
+
+### `docqet feedback`
+
+Views, adds and sorts the [feedback](../../../docqet/concepts/feedback.md) the
+server keeps for the project's product. It's a Prototype, and needs a server
+started with `--feedback`. Other commands that act on the server send what the
+repository holds. This one also reads, since feedback is never in a repository.
+
+```sh
+docqet feedback list                              # all of it, newest first
+docqet feedback list src/booking/                 # what's said about the docs that code is about
+docqet feedback list --base origin/main --open    # or everything a branch changes
+docqet feedback list --on capability:check-out --from users --type issue
+docqet feedback show 6706ded6                     # in full, or a group's, all of it
+
+docqet feedback add "The calendar hides same-day turnovers" --on capability:check-in
+docqet feedback add --user clerk-12 "I can't split a bill"   # what a user told you
+docqet feedback add --passed-on - < email.txt                # when you can't say which user
+
+docqet feedback edit 6706ded6 --type issue --summary "Split bills" --on capability:check-out
+docqet feedback group "Split a payment" 6706ded6 44a337a6
+docqet feedback edit 0221be21 --group bba36566
+docqet feedback close bba36566                    # a piece, or all of a group; reopen undoes it
+```
+
+- **Paths, `--staged` and `--base` work as they do in `touches`.** The docs are
+  found in the working tree, then the server is asked what's said about them.
+  `touches` itself never shows feedback, since it works with no server.
+- **It's the team's own unless you say a user said it**, with `--user` or
+  `--passed-on`. Only users are counted.
+- **It's kept with `CLI` as its source, and who added it**, from their sign-in.
+  A server with no sign-in can't say who.
+- **An ID can be just its last 8 characters or more**, which is what `list`
+  shows.
+- **What people said is marked as a quote**, with anything a terminal would act
+  on taken out, since anyone using an app can write it. `--json` has it as it
+  was sent, escaped.
+- **Pictures and documents aren't shown or added here.** `show` names those a
+  piece has, and the UI opens them.
 
 ## Serving
 

@@ -7,7 +7,9 @@ description: >-
   question or praise.
 stability: prototype
 within: feature:feedback
-used-by: [persona:support, persona:product-owner, persona:product-engineer]
+used-by: [persona:support, persona:product-owner, persona:product-engineer, persona:engineer, persona:coding-agent]
+follows:
+  - rule:nothing-only-an-agent-can-do
 uses: [concept:feedback]
 ---
 

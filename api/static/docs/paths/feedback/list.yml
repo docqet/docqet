@@ -3,7 +3,7 @@ get:
   x-stability: prototype
   summary: List a product's feedback
   description: >-
-    Everything the product's users have said, newest first. A product with
+    Everything the product's users and team have said, newest first. A product with
     none, or that doesn't exist, has an empty list.
   tags:
     - Feedback
@@ -27,3 +27,46 @@ get:
               $ref: "../../schemas.yml#/components/schemas/Feedback"
     "400":
       $ref: "../../schemas.yml#/components/responses/InvalidQuery"
+post:
+  operationId: addFeedback
+  x-stability: prototype
+  summary: Add feedback as the team
+  description: >-
+    Keeps feedback someone on the team adds: their own, or what a user told
+    them. On a server with sign-in, its metadata says who added it, from their
+    token.
+  tags:
+    - Feedback
+  parameters:
+    - $ref: "../../schemas.yml#/components/parameters/Product"
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: "../../schemas.yml#/components/schemas/AddFeedbackRequest"
+  responses:
+    "201":
+      description: The feedback, as it's kept.
+      content:
+        application/json:
+          schema:
+            $ref: "../../schemas.yml#/components/schemas/Feedback"
+    "400":
+      description: It says nothing, something in it is too long, or it names a user and is the team's own.
+      content:
+        application/json:
+          schema:
+            $ref: "../../schemas.yml#/components/schemas/Error"
+    "404":
+      description: Nothing has been applied for the project.
+      content:
+        application/json:
+          schema:
+            $ref: "../../schemas.yml#/components/schemas/Error"
+    "415":
+      description: The body doesn't say it's JSON.
+      content:
+        application/json:
+          schema:
+            $ref: "../../schemas.yml#/components/schemas/Error"

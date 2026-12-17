@@ -11,7 +11,7 @@ export const FEEDBACK_TAB = "feedback";
 const HAS_READINESS: PeekAt["kind"][] = ["capability", "feature", "area", "persona", "problem", "initiative"];
 
 /*
- * A doc page's Feedback tab: what users say about the doc. `tab` is spread
+ * A doc page's Feedback tab: what users and the team say about the doc. `tab` is spread
  * into the page's tabs, and is there only once something's been said;
  * `body` is what it shows.
  */
@@ -24,7 +24,7 @@ export function useFeedbackTab(state: DocqetState, at: PeekAt) {
     <Section
       title="Feedback"
       aside={<StabilityMark level="prototype" feature="Feedback" />}
-      note={`What users say about it, newest first.${HAS_READINESS.includes(at.kind) ? " None of it changes how ready this is until someone writes it down as a doc." : ""}`}
+      note={`What users and the team say about it, newest first.${HAS_READINESS.includes(at.kind) ? " None of it changes how ready this is until someone writes it down as a doc." : ""}`}
     >
       <FeedbackListing state={state} entries={entries.filter((e) => e.items.some((f) => f.docs.includes(ref)))} about={ref} />
     </Section>

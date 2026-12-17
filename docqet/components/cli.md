@@ -20,6 +20,12 @@ serves:
   - capability:apply-states
   - capability:remove-a-project
   - capability:index-a-project
+  - capability:view-feedback
+  - capability:add-feedback
+  - capability:categorize-feedback
+  - capability:relate-feedback-to-docs
+  - capability:group-matching-feedback
+  - capability:close-feedback
 ---
 
 The commands are in `api/internal/commands`, one file each, and `api/cmd/docqet` only
@@ -43,6 +49,7 @@ Each capability it serves is a command, or a few:
 | Apply states | `docqet apply` |
 | Remove a project | `docqet remove` |
 | Index a project | `docqet index` |
+| View, add, categorize, relate, group and close feedback | `docqet feedback`, with a subcommand for each job |
 
 `docqet results` will send test results, and says it isn't built yet.
 

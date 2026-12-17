@@ -34,6 +34,7 @@ serves:
   - capability:decide-what-to-write
   - capability:give-feedback
   - capability:view-feedback
+  - capability:add-feedback
   - capability:categorize-feedback
   - capability:relate-feedback-to-docs
   - capability:group-matching-feedback

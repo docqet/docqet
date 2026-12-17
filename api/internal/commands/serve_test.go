@@ -75,6 +75,7 @@ func TestOnlyGivingFeedbackIsOutsideSignIn(t *testing.T) {
 		{"giving it, with no app's key", http.MethodPost, "/api/v1/products/h/projects/p/feedback", http.StatusForbidden},
 		{"reading where it's given", http.MethodGet, "/api/v1/products/h/projects/p/feedback", http.StatusUnauthorized},
 		{"listing it", http.MethodGet, "/api/v1/products/h/feedback", http.StatusUnauthorized},
+		{"adding it as the team", http.MethodPost, "/api/v1/products/h/feedback", http.StatusUnauthorized},
 		{"a file on it", http.MethodGet, "/api/v1/products/h/feedback/1/files/2", http.StatusUnauthorized},
 		{"sorting it", http.MethodPatch, "/api/v1/products/h/feedback/1", http.StatusUnauthorized},
 		{"grouping it", http.MethodPost, "/api/v1/products/h/feedback-groups", http.StatusUnauthorized},

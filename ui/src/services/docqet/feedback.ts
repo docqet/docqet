@@ -1,7 +1,7 @@
 import { apiHref, getAll, send } from "./client";
 
 /*
- * What users of the product's apps say, and the team's sorting of it. It's
+ * What users of the product's apps and the team say, and the team's sorting of it. It's
  * all here only when the server takes feedback, which its version says.
  */
 
@@ -18,6 +18,8 @@ export type Feedback = {
   page: string;
   address: string;
   user: string;
+  /* Whether a user said it, or it's the team's own. */
+  from: "user" | "team";
   metadata: { name: string; value: string }[];
   /* The docs it's about, as references, such as `capability:check-out`. */
   docs: string[];
@@ -32,7 +34,7 @@ export type FeedbackChange = { type?: FeedbackType | null; summary?: string; doc
 
 const under = (product: string, path: string) => `/products/${encodeURIComponent(product)}${path}`;
 
-/* Everything users have said about a product, newest first. */
+/* Everything said about a product, newest first. */
 export const listFeedback = (product: string, signal?: AbortSignal) => getAll<Feedback>(under(product, "/feedback"), signal);
 
 export const updateFeedback = (product: string, id: string, change: FeedbackChange) =>

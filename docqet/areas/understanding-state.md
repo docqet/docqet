@@ -55,7 +55,7 @@ capability's ID is its name:
 | [Decisions](../features/decisions.md)         | Recorded, and viewed with the risk each carries                        |
 | [Readiness](../features/readiness.md)         | Risk scored, exposure rolled up, maturity worked out, readiness viewed |
 | [History](../features/history.md)             | How it's changed over time                                             |
-| [Feedback](../features/feedback.md)           | What users say, collected, sorted, counted and related to docs         |
+| [Feedback](../features/feedback.md)           | What users and the team say, collected, sorted, counted and related to docs |
 | [Sharing](../features/sharing.md)             | One shared picture on a server                                         |
 | [Authentication](../features/authentication.md) | Who's let in to the server: people and tools, through the team's identity provider |
 

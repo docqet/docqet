@@ -169,7 +169,7 @@ function PiecePeek({ state, piece: f, relation }: { state: DocqetState; piece: F
             ),
           },
           { label: "State", value: closed ? "Closed" : "Open" },
-          { label: "Page", value: <Box sx={{ overflowWrap: "anywhere" }}>{whereOf(f)}</Box> },
+          { label: "Given", value: <Box sx={{ overflowWrap: "anywhere" }}>{whereOf(f)}</Box> },
         ]}
       />
       {f.group ? (

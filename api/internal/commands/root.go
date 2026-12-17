@@ -119,6 +119,7 @@ func Root(name, version string) *cli.Command {
 			ApplyCommand(),
 			RemoveCommand(),
 			ResultsCommand(),
+			FeedbackCommand(),
 			LoginCommand(),
 			LogoutCommand(),
 			ServeCommand(),

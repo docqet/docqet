@@ -34,9 +34,9 @@ func (r *FeedbackRepository) Create(ctx context.Context, f repositories.Feedback
 	}
 	q := on(ctx, r.db)
 	_, err = q.ExecContext(ctx, `
-		INSERT INTO feedback (id, product, project, type, words, summary, page, address, user_id, metadata, docs, group_id, closed, given_at)
-		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL, 0, ?)`,
-		f.ID, f.Project.Product, f.Project.Project, f.Type, f.Words, f.Summary, f.Page, f.Address, f.User,
+		INSERT INTO feedback (id, product, project, type, words, summary, page, address, user_id, from_team, metadata, docs, group_id, closed, given_at)
+		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL, 0, ?)`,
+		f.ID, f.Project.Product, f.Project.Project, f.Type, f.Words, f.Summary, f.Page, f.Address, f.User, f.FromTeam,
 		string(metadata), string(docs), formatTime(f.GivenAt))
 	if err != nil {
 		return err
@@ -54,7 +54,7 @@ func (r *FeedbackRepository) Create(ctx context.Context, f repositories.Feedback
 }
 
 const selectFeedback = `
-	SELECT f.id, f.product, f.project, f.type, f.words, f.summary, f.page, f.address, f.user_id, f.metadata, f.docs, f.closed, f.given_at, g.id, g.name
+	SELECT f.id, f.product, f.project, f.type, f.words, f.summary, f.page, f.address, f.user_id, f.from_team, f.metadata, f.docs, f.closed, f.given_at, g.id, g.name
 	FROM feedback AS f LEFT JOIN feedback_groups AS g ON g.id = f.group_id`
 
 // List returns a product's feedback, newest first, without its files' bodies.
@@ -195,7 +195,7 @@ func scanFeedback(row interface{ Scan(dest ...any) error }) (repositories.Feedba
 		metadata, docs, givenAt string
 		groupID, groupName      *string
 	)
-	err := row.Scan(&f.ID, &f.Project.Product, &f.Project.Project, &f.Type, &f.Words, &f.Summary, &f.Page, &f.Address, &f.User,
+	err := row.Scan(&f.ID, &f.Project.Product, &f.Project.Project, &f.Type, &f.Words, &f.Summary, &f.Page, &f.Address, &f.User, &f.FromTeam,
 		&metadata, &docs, &f.Closed, &givenAt, &groupID, &groupName)
 	if err != nil {
 		return f, err

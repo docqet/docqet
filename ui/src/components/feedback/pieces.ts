@@ -18,12 +18,18 @@ export function entriesOf(items: Feedback[]): Entry[] {
 }
 
 /*
- * How many users some feedback is from. A piece that doesn't say who it's
- * from counts as one.
+ * How many users some feedback is from. A user's piece that doesn't say which
+ * user counts as one, and the team's own never counts.
  * docqet:implements rule:a-user-counts-once
  */
-export const reach = (items: Feedback[]) => new Set(items.map((f) => (f.user ? `user:${f.user}` : f.id))).size;
-export const users = (items: Feedback[]) => `${reach(items)} ${reach(items) === 1 ? "user" : "users"}`;
+export const reach = (items: Feedback[]) => new Set(items.filter((f) => f.from === "user").map((f) => (f.user ? `user:${f.user}` : f.id))).size;
+
+/* Who some feedback is from, as in "3 users, and the team". */
+export function users(items: Feedback[]): string {
+  const n = reach(items);
+  if (!n) return "The team";
+  return `${n} ${n === 1 ? "user" : "users"}${items.some((f) => f.from === "team") ? ", and the team" : ""}`;
+}
 
 export const TYPE_IDS: (FeedbackType | null)[] = ["issue", "idea", "question", "praise", null];
 
@@ -53,8 +59,12 @@ export function stands(items: Feedback[]): string {
 export const titleOf = (f: Feedback) =>
   f.summary || (f.words ? `“${f.words}”` : f.files.length === 1 ? "1 file, with no words" : `${f.files.length} files, with no words`);
 
-/* Where in the app it was given: the page's name, or else its address. */
-export const whereOf = (f: Feedback) => f.page || f.address;
+/* Where it came from: the page it was given on, by name or else its address, or the team, who added it. */
+export function whereOf(f: Feedback): string {
+  const page = f.page || f.address;
+  if (page) return `On ${page}`;
+  return f.from === "team" ? "From the team" : "Passed on by the team";
+}
 
 /* Every doc some feedback is about, each once. */
 export const docsIn = (items: Feedback[]) => [...new Set(items.flatMap((f) => f.docs))];

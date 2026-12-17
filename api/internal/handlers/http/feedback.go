@@ -1,6 +1,7 @@
 package http
 
 import (
+	"cmp"
 	"encoding/json"
 	"errors"
 	"io"
@@ -16,8 +17,10 @@ import (
 	"github.com/go-chi/chi/v5"
 	"github.com/go-chi/render"
 
+	"github.com/docqet/docqet/api/internal/auth"
 	"github.com/docqet/docqet/api/internal/repositories"
 	"github.com/docqet/docqet/api/internal/services"
+	"github.com/docqet/docqet/api/internal/state"
 )
 
 const (
@@ -61,6 +64,7 @@ func (h *FeedbackHandler) RegisterAppRoutes(r chi.Router) {
 // docqet:implements rule:giving-feedback-shows-nothing
 func (h *FeedbackHandler) RegisterRoutes(r chi.Router) {
 	r.Get("/api/v1/products/{product}/feedback", h.ListFeedback)
+	r.Post("/api/v1/products/{product}/feedback", h.AddFeedback)
 	r.Patch("/api/v1/products/{product}/feedback/{id}", h.UpdateFeedback)
 	r.Get("/api/v1/products/{product}/feedback/{id}/files/{file}", h.GetFile)
 	r.Post("/api/v1/products/{product}/feedback-groups", h.CreateGroup)
@@ -90,6 +94,7 @@ type FeedbackResource struct {
 	Page     string                  `json:"page"`
 	Address  string                  `json:"address"`
 	User     string                  `json:"user"`
+	From     string                  `json:"from"`
 	Metadata []repositories.Metadata `json:"metadata"`
 	Docs     []string                `json:"docs"`
 	Group    *FeedbackGroupResource  `json:"group"`
@@ -97,6 +102,12 @@ type FeedbackResource struct {
 	Files    []FeedbackFileResource  `json:"files"`
 	GivenAt  time.Time               `json:"givenAt"`
 }
+
+// Who feedback is from: a user, or the team itself.
+const (
+	fromUser = "user"
+	fromTeam = "team"
+)
 
 // FeedbackFileResource is a picture or document added to feedback. Image says
 // whether a browser can show it.
@@ -116,8 +127,11 @@ type FeedbackGroupResource struct {
 // NewFeedbackResource returns f as a resource.
 func NewFeedbackResource(f repositories.Feedback) FeedbackResource {
 	r := FeedbackResource{
-		ID: f.ID, Project: f.Project.Project, Words: f.Words, Summary: f.Summary, Page: f.Page, Address: f.Address, User: f.User,
+		ID: f.ID, Project: f.Project.Project, Words: f.Words, Summary: f.Summary, Page: f.Page, Address: f.Address, User: f.User, From: fromUser,
 		Metadata: list(f.Metadata), Docs: list(f.Docs), Closed: f.Closed, Files: make([]FeedbackFileResource, len(f.Files)), GivenAt: f.GivenAt.UTC(),
+	}
+	if f.FromTeam {
+		r.From = fromTeam
 	}
 	if f.Type != "" {
 		r.Type = &f.Type
@@ -231,6 +245,51 @@ func (h *FeedbackHandler) ListFeedback(w http.ResponseWriter, r *http.Request) {
 		resources[i] = NewFeedbackResource(f)
 	}
 	writePage(w, r, resources)
+}
+
+// AddFeedbackRequest is feedback someone on the team adds: their own, or what
+// a user told them, as From says. Source is where they added it, such as CLI.
+type AddFeedbackRequest struct {
+	Project string   `json:"project"`
+	From    string   `json:"from"`
+	User    string   `json:"user"`
+	Type    string   `json:"type"`
+	Words   string   `json:"words"`
+	Summary string   `json:"summary"`
+	Docs    []string `json:"docs"`
+	Source  string   `json:"source"`
+}
+
+// AddFeedback keeps feedback someone on the team adds, and answers with it.
+// Who added it is who signed in, never what the request says, and it isn't
+// known on a server with no sign-in.
+// docqet:implements capability:add-feedback rule:feedback-from-the-team-or-its-apps
+func (h *FeedbackHandler) AddFeedback(w http.ResponseWriter, r *http.Request) {
+	var req AddFeedbackRequest
+	if !decodeChange(w, r, &req) {
+		return
+	}
+	if req.From != fromUser && req.From != fromTeam {
+		writeError(w, r, http.StatusBadRequest, "say who it's from: user or team")
+		return
+	}
+	f := repositories.Feedback{
+		FromTeam: req.From == fromTeam, User: req.User,
+		Type: req.Type, Words: req.Words, Summary: req.Summary, Docs: req.Docs,
+	}
+	if req.Source != "" {
+		f.Metadata = append(f.Metadata, repositories.Metadata{Name: "Source", Value: req.Source})
+	}
+	if id, ok := auth.IdentityFrom(r.Context()); ok {
+		f.Metadata = append(f.Metadata, repositories.Metadata{Name: "Added by", Value: cmp.Or(id.Email, id.Subject)})
+	}
+	f, err := h.feedback.Add(r.Context(), state.ProjectKey{Product: chi.URLParam(r, "product"), Project: req.Project}, f)
+	if err != nil {
+		h.writeFeedbackError(w, r, err)
+		return
+	}
+	render.Status(r, http.StatusCreated)
+	render.JSON(w, r, NewFeedbackResource(f))
 }
 
 // UpdateFeedbackRequest is what the team changes of a piece of feedback. Only

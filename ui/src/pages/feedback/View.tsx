@@ -56,7 +56,7 @@ function Piece({ state, piece: f }: { state: DocqetState; piece: Feedback }) {
           <EditableText value={f.summary} label="Summary" placeholder="Add a summary" onSave={(summary) => change([f.id], { summary })} />
         </Box>
         <Box sx={{ mt: 0.75, fontSize: 14, color: "text.secondary" }}>
-          On {whereOf(f)}, <When at={f.givenAt} />
+          {whereOf(f)}, <When at={f.givenAt} />
         </Box>
         <Box component="p" sx={{ maxWidth: 680, mt: 2.5, whiteSpace: "pre-line", overflowWrap: "anywhere", fontSize: 17, lineHeight: 1.6 }}>
           {f.words}
@@ -229,7 +229,7 @@ function GroupSection({ piece: f }: { piece: Feedback }) {
                   {titleOf(x)}
                 </Box>
                 <Box sx={{ mt: 0.25, fontSize: 12.5, color: "text.secondary" }}>
-                  On {whereOf(x)}, <When at={x.givenAt} />
+                  {whereOf(x)}, <When at={x.givenAt} />
                   {x.group ? ` · In ${x.group.name}` : null}
                 </Box>
               </Box>

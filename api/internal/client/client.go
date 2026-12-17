@@ -178,6 +178,119 @@ func (c *Client) GetState(ctx context.Context, project state.ProjectKey) (*state
 	return &st, nil
 }
 
+// Feedback is a piece of feedback the server keeps.
+type Feedback struct {
+	ID      string  `json:"id"`
+	Project string  `json:"project"`
+	Type    *string `json:"type"`
+	Words   string  `json:"words"`
+	Summary string  `json:"summary"`
+	Page    string  `json:"page"`
+	Address string  `json:"address"`
+	User    string  `json:"user"`
+	// From is user, or team for the team's own.
+	From     string             `json:"from"`
+	Metadata []FeedbackMetadata `json:"metadata"`
+	Docs     []string           `json:"docs"`
+	Group    *FeedbackGroup     `json:"group"`
+	Closed   bool               `json:"closed"`
+	Files    []FeedbackFile     `json:"files"`
+	GivenAt  time.Time          `json:"givenAt"`
+}
+
+// FeedbackMetadata is one thing sent along with feedback.
+type FeedbackMetadata struct {
+	Name  string `json:"name"`
+	Value string `json:"value"`
+}
+
+// FeedbackGroup is a group of feedback about the same thing.
+type FeedbackGroup struct {
+	ID   string `json:"id"`
+	Name string `json:"name"`
+}
+
+// FeedbackFile is a picture or document on feedback.
+type FeedbackFile struct {
+	ID    string `json:"id"`
+	Name  string `json:"name"`
+	Size  int64  `json:"size"`
+	Image bool   `json:"image"`
+}
+
+// NewFeedback is feedback someone on the team adds. From is user or team.
+type NewFeedback struct {
+	Project string   `json:"project"`
+	From    string   `json:"from"`
+	User    string   `json:"user,omitempty"`
+	Type    string   `json:"type,omitempty"`
+	Words   string   `json:"words"`
+	Summary string   `json:"summary,omitempty"`
+	Docs    []string `json:"docs,omitempty"`
+	Source  string   `json:"source,omitempty"`
+}
+
+// FeedbackChange is what to change of a piece of feedback. Anything nil stays
+// as it is. An empty Type or Group is none.
+type FeedbackChange struct {
+	Type    *string   `json:"type,omitempty"`
+	Summary *string   `json:"summary,omitempty"`
+	Docs    *[]string `json:"docs,omitempty"`
+	Closed  *bool     `json:"closed,omitempty"`
+	Group   *string   `json:"group,omitempty"`
+}
+
+// TakesFeedback reports whether the server has feedback on.
+func (c *Client) TakesFeedback(ctx context.Context) (bool, error) {
+	var v struct {
+		Feedback bool `json:"feedback"`
+	}
+	_, err := c.do(ctx, http.MethodGet, "/version", nil, &v)
+	return v.Feedback, err
+}
+
+// feedbackPage is the most feedback the server lists at once.
+const feedbackPage = 500
+
+// ListFeedback returns all of a product's feedback, newest first.
+func (c *Client) ListFeedback(ctx context.Context, product string) ([]Feedback, error) {
+	var all []Feedback
+	for page := 1; ; page++ {
+		var some []Feedback
+		path := fmt.Sprintf("/products/%s/feedback?page=%d&size=%d", url.PathEscape(product), page, feedbackPage)
+		if _, err := c.do(ctx, http.MethodGet, path, nil, &some); err != nil {
+			return nil, err
+		}
+		all = append(all, some...)
+		if len(some) < feedbackPage {
+			return all, nil
+		}
+	}
+}
+
+// AddFeedback adds feedback as the team, or returns ErrNotFound when
+// nothing's been applied for its project.
+func (c *Client) AddFeedback(ctx context.Context, product string, f NewFeedback) (Feedback, error) {
+	var added Feedback
+	_, err := c.do(ctx, http.MethodPost, "/products/"+url.PathEscape(product)+"/feedback", f, &added)
+	return added, err
+}
+
+// UpdateFeedback changes a piece of feedback, or returns ErrNotFound.
+func (c *Client) UpdateFeedback(ctx context.Context, product, id string, change FeedbackChange) (Feedback, error) {
+	var f Feedback
+	_, err := c.do(ctx, http.MethodPatch, "/products/"+url.PathEscape(product)+"/feedback/"+url.PathEscape(id), change, &f)
+	return f, err
+}
+
+// GroupFeedback puts two or more pieces of feedback together in a new group.
+func (c *Client) GroupFeedback(ctx context.Context, product, name string, ids []string) (FeedbackGroup, error) {
+	var g FeedbackGroup
+	body := map[string]any{"name": name, "feedback": ids}
+	_, err := c.do(ctx, http.MethodPost, "/products/"+url.PathEscape(product)+"/feedback-groups", body, &g)
+	return g, err
+}
+
 // do sends a request to the API with body as JSON, and the token creds
 // gives, and decodes a successful response into out. An error response
 // becomes an error with the server's message.

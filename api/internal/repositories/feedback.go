@@ -7,8 +7,9 @@ import (
 	"github.com/docqet/docqet/api/internal/state"
 )
 
-// Feedback is a piece of feedback: what a user of a project's app said, what
-// was sent along with it, and what the team has made of it since.
+// Feedback is a piece of feedback: what a user of a project's app, or someone
+// on the team, said, what was sent along with it, and what the team has made
+// of it since.
 type Feedback struct {
 	ID      string
 	Project state.ProjectKey
@@ -23,7 +24,10 @@ type Feedback struct {
 	Address string
 	// User is whatever the app's team chose to tell its users apart by, or
 	// empty when they chose nothing.
-	User     string
+	User string
+	// FromTeam is whether it's the team's own, rather than something a user
+	// said.
+	FromTeam bool
 	Metadata []Metadata
 	// Docs are references to the docs it's about.
 	Docs []string
@@ -34,7 +38,8 @@ type Feedback struct {
 	GivenAt time.Time
 }
 
-// Metadata is one thing an app's team chose to send with feedback.
+// Metadata is one thing an app's team chose to send with feedback, or how the
+// team added it.
 type Metadata struct {
 	Name  string `json:"name"`
 	Value string `json:"value"`

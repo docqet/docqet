@@ -199,7 +199,9 @@ twice changes nothing.
 
 ## What it records
 
-Nothing is stored about who signed in or sent a state. Each request the
+Nothing is stored about who signed in or sent a state. The one exception is
+feedback the team adds, which keeps who added it: the email in their token, or
+its subject when it has none. Each request the
 server lets in is logged with the token's issuer and subject, and its email
 if it has one: at info for a request that changes something, such as sending
 states or removing a project, and at debug for a read, which would otherwise fill the log as the UI

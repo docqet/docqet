@@ -7,9 +7,10 @@ description: >-
   problem or a gap, so it's seen beside them.
 stability: prototype
 within: feature:feedback
-used-by: [persona:support, persona:product-owner, persona:product-engineer]
+used-by: [persona:support, persona:product-owner, persona:product-engineer, persona:engineer, persona:coding-agent]
 follows:
   - rule:feedback-changes-no-intention
+  - rule:nothing-only-an-agent-can-do
 uses: [concept:feedback, concept:doc]
 ---
 

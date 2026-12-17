@@ -40,21 +40,21 @@ export default function FeedbackPage({ state, route }: { state: DocqetState; rou
 }
 
 /*
- * Everything users say, newest first. Three cards lead it: how much is open,
+ * Everything users and the team say, newest first. Three cards lead it: how much is open,
  * by type; what the most users say; and what nobody has sorted yet, by type
  * and by what it's about, each opening that filter.
  */
 function FeedbackList({ state }: { state: DocqetState }) {
   const { items, entries } = useFeedback();
   const open = (items ?? []).filter((f) => !f.closed);
-  const most = entries.filter((e) => e.items.some((f) => !f.closed)).sort((a, b) => reach(b.items) - reach(a.items))[0];
+  const most = entries.filter((e) => reach(e.items) && e.items.some((f) => !f.closed)).sort((a, b) => reach(b.items) - reach(a.items))[0];
   const untyped = open.filter((f) => !f.type).length;
   const untied = open.filter((f) => !f.docs.length).length;
-  const only = (changes: Record<string, string>) => listHref(undefined, { q: null, state: null, type: null, about: null, from: null, ...changes });
+  const only = (changes: Record<string, string>) => listHref(undefined, { q: null, state: null, type: null, about: null, from: null, by: null, ...changes });
   return (
     <ListPage
       title="Feedback"
-      lede="What users say, in their own words, newest first. Group what’s about the same thing to see how many of them mean it."
+      lede="What users and the team say, in their own words, newest first. Group what’s about the same thing to see how many users mean it."
       marks={<StabilityMark level="prototype" feature="Feedback" />}
       cards={[
         <Stat
@@ -98,7 +98,7 @@ function FeedbackList({ state }: { state: DocqetState }) {
           name={most ? (most.group?.name ?? titleOf(most.items[0])) : null}
           note={most ? `${users(most.items)}, ${mix(most.items)}` : undefined}
           href={most ? (most.group ? feedbackGroupHref(most.id) : feedbackHref(most.id)) : undefined}
-          none={{ value: "Nothing", note: "Nothing’s open" }}
+          none={{ value: "Nothing", note: "Nothing users said is open" }}
           quiet
         />,
         untyped || untied ? (

@@ -7,9 +7,10 @@ description: >-
   what it's about, to see how many users mean it.
 stability: prototype
 within: feature:feedback
-used-by: [persona:support, persona:product-owner, persona:product-engineer]
+used-by: [persona:support, persona:product-owner, persona:product-engineer, persona:engineer, persona:coding-agent]
 follows:
   - rule:a-user-counts-once
+  - rule:nothing-only-an-agent-can-do
 uses: [concept:feedback]
 ---
 

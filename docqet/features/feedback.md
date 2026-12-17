@@ -3,8 +3,8 @@ docqet: feature
 id: feedback
 name: Feedback
 description: >-
-  What users say about the software, given from inside it, kept in one
-  place, sorted, counted, and seen beside the docs it's about.
+  What users and the team say about the software, kept in one place, sorted,
+  counted, and seen beside the docs it's about.
 within: area:understanding-state
 solves:
   - problem: problem:feedback-is-a-chore
@@ -16,7 +16,12 @@ solves:
     how: >-
       Whatever users say, in the app or to someone on the team, is kept in
       one place the whole team can search.
-    through: [capability:give-feedback, capability:pass-on-feedback, capability:view-feedback]
+    through: [capability:give-feedback, capability:add-feedback, capability:view-feedback]
+  - problem: problem:what-we-notice-is-lost
+    how: >-
+      Whoever notices something adds it from where they're working, and it's
+      there for whoever works on that part next.
+    through: [capability:add-feedback, capability:relate-feedback-to-docs, capability:view-feedback]
   - problem: problem:no-count-of-who-says-what
     how: >-
       Feedback about the same thing is grouped, and each group shows how many
@@ -25,7 +30,7 @@ solves:
   - problem: problem:feedback-apart-from-what-its-about
     how: >-
       Feedback is tied to the docs it's about, such as a capability or a gap,
-      and seen beside them.
+      and seen beside them, and from the code they describe.
     through: [capability:relate-feedback-to-docs, capability:view-feedback]
   - problem: problem:each-app-starts-feedback-over
     how: >-
