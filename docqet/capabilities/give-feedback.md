@@ -4,7 +4,8 @@ id: give-feedback
 name: Give feedback
 description: >-
   People using an app say what's broken, missing or good in their own words,
-  without leaving what they're doing. Where they were goes with it.
+  adding pictures or documents if they help, without leaving what they're
+  doing. Where they were goes with it.
 stability: draft
 within: feature:feedback
 used-by: [persona:end-user]

@@ -4,15 +4,14 @@ id: feedback
 name: Feedback
 description: >-
   What users say about the software, given from inside it, kept in one
-  place, sorted, counted, and seen beside the docs it's about, with what came
-  of it.
+  place, sorted, counted, and seen beside the docs it's about.
 within: area:understanding-state
 solves:
   - problem: problem:feedback-is-a-chore
     how: >-
       Users say it in their own words from where they are in the app, which
       sends along where that was.
-    through: [capability:give-feedback, capability:take-feedback-in-an-app]
+    through: [capability:give-feedback, capability:take-feedback-in-an-app, capability:capture-the-screen]
   - problem: problem:what-users-say-is-lost
     how: >-
       Whatever users say, in the app or to someone on the team, is kept in
@@ -20,8 +19,8 @@ solves:
     through: [capability:give-feedback, capability:pass-on-feedback, capability:view-feedback]
   - problem: problem:no-count-of-who-says-what
     how: >-
-      Feedback that says the same thing is grouped, and each group shows how
-      many users said it.
+      Feedback about the same thing is grouped, and each group shows how many
+      users said it.
     through: [capability:categorize-feedback, capability:group-matching-feedback, capability:view-feedback]
   - problem: problem:feedback-apart-from-what-its-about
     how: >-
@@ -35,7 +34,7 @@ solves:
     through: [capability:take-feedback-in-an-app, capability:choose-what-feedback-captures]
   - problem: problem:no-word-on-whether-it-helped
     how: >-
-      What came of feedback is kept with it, and what users say after a change
-      is seen with what they said before, beside the doc it's about.
-    through: [capability:relate-feedback-to-docs, capability:settle-feedback, capability:view-feedback]
+      What users say after a change is seen with what they said before, closed
+      or not, beside the doc it's about.
+    through: [capability:relate-feedback-to-docs, capability:close-feedback, capability:view-feedback]
 ---

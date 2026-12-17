@@ -12,3 +12,5 @@ follows:
   - rule:feedback-changes-no-intention
 uses: [concept:feedback, concept:doc]
 ---
+
+Where an app has already tied it to a doc, the team can change that.

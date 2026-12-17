@@ -17,15 +17,33 @@ confused-with:
 It's neither [declared nor derived](declared-and-derived.md): it's collected
 from users, and kept on the server, never in a repository.
 
-Each piece is sorted as one of four, the same for every project:
+Each piece can have one of four types, the same for every project and for the
+people giving it as for the team:
 
-- **Bug**: something doesn't work as they expected. It's what they said, not
-  a judgement: it may turn out to be a [tradeoff](tradeoff.md) or a
-  [gap](gap.md).
-- **Feature request**: something they want it to do.
-- **Question**: something they couldn't work out.
-- **Praise**: something they like.
+- **Issue**: they hit something broken, slow or in their way. It's what they
+  said, not a judgement: it may turn out to be a bug, a
+  [tradeoff](tradeoff.md) or a [gap](gap.md).
+- **Idea**: they want something added or changed.
+- **Question**: they're unsure how something works or where it is.
+- **Praise**: they like something as it is.
 
-It's **waiting** until the team settles it, and **settled** once they've said
-what came of it: the doc it became, a fix, or nothing and why. Who's working
-on a fix, and when it's due, is for the team's own tracker.
+It has no type until a user or the team gives it one. An app can give its users
+types of its own, in its own words. Each one counts as one of these four, so
+the team sees the same four whichever app it came from.
+
+A piece can have a **summary**, a line saying what it's about, so long feedback
+can be read at a glance. The team writes it, or the user does where the app
+asks for one. It never replaces what the user said.
+
+Pieces about the same thing can be in a **group**, named for what they share,
+such as "Split a payment", to see how many users mean it. Each piece is in one
+group at most.
+
+A piece is **open** until the team closes it, and **closed** once they're done
+with it. Nothing has to be closed, and what's closed can be opened again. A group is
+never open or closed itself: only the feedback in it is. Who's working on a
+fix, and when it's due, is for the team's own tracker.
+
+A piece's **metadata** is what's sent along with what the user said: the project and
+where in the app they were, which every piece has, and whatever else the app's
+team chooses to send, such as the app's version or the user's role.
