@@ -105,6 +105,54 @@ func TestMiddlewareLetsInOnlyWithAToken(t *testing.T) {
 	})
 }
 
+// docqet:verifies mechanism:oidc-authentication
+func TestMiddlewareForUITakesTheCookieOnlyFromItsOwnPages(t *testing.T) {
+	provider := oidctest.New(t)
+	a, err := auth.New(context.Background(), auth.Config{
+		Issuer: provider.URL(), ClientID: oidctest.ClientID, ClientSecret: oidctest.ClientSecret, PublicURL: testPublicURL,
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	var from auth.Identity
+	srv := NewAuthHandler(slog.New(slog.DiscardHandler), a).MiddlewareForUI(http.HandlerFunc(func(_ http.ResponseWriter, r *http.Request) {
+		from, _ = auth.IdentityFrom(r.Context())
+	}))
+	sent := func(name, value string) func(*http.Request) {
+		return func(r *http.Request) {
+			cookie(person(provider))(r)
+			if name != "" {
+				r.Header.Set(name, value)
+			}
+		}
+	}
+	for _, tt := range []struct {
+		name string
+		mod  func(*http.Request)
+		want int
+	}{
+		{"its own page", sent("Sec-Fetch-Site", "same-origin"), http.StatusOK},
+		{"its own page, in a browser that says only its origin", sent("Origin", testPublicURL), http.StatusOK},
+		{"a neighboring site", sent("Sec-Fetch-Site", "same-site"), http.StatusUnauthorized},
+		{"another site", sent("Sec-Fetch-Site", "cross-site"), http.StatusUnauthorized},
+		{"another site, in a browser that says only its origin", sent("Origin", "https://desk.example.com"), http.StatusUnauthorized},
+		{"nothing saying where it's from", sent("", ""), http.StatusUnauthorized},
+		{"a bearer token, from anywhere", bearer(person(provider)), http.StatusOK},
+		{"its own page, signed out", func(r *http.Request) { r.Header.Set("Sec-Fetch-Site", "same-origin") }, http.StatusUnauthorized},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			from = auth.Identity{}
+			rec := serve(srv, http.MethodPatch, testPublicURL+"/api/v1/products/h/feedback/1", tt.mod)
+			if rec.Code != tt.want {
+				t.Fatalf("a change from %s = %d, want %d", tt.name, rec.Code, tt.want)
+			}
+			if tt.want == http.StatusOK && from.Subject != "ada" {
+				t.Errorf("it's from %q, want ada", from.Subject)
+			}
+		})
+	}
+}
+
 func TestOpenServerLetsEveryoneIn(t *testing.T) {
 	h := NewAuthHandler(slog.New(slog.DiscardHandler), nil)
 	r := chi.NewRouter()

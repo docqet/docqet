@@ -5,14 +5,31 @@ own words, from where they are in it. What they say goes to your Docqet
 server, where your team sorts it and sees it beside the docs it's about.
 
 > **Prototype.** It may change completely or be removed. Use it only with
-> made-up data: anyone who can reach the server can send it feedback and, as
-> the server has to run with no sign-in for now, read what's there.
+> made-up data: your app's key is public, so anyone who copies it can send
+> feedback as your app.
 
 ## Set it up
 
-1. Run the server with feedback on: `docqet serve --feedback`, or
-   `FEEDBACK=true`. It's off otherwise, and the server won't start with both
-   feedback and sign-in on.
+1. Let your app in, in the server's configuration file, with a key you make up,
+   such as with `openssl rand -hex 16`:
+
+   ```yaml
+   # config.yaml
+   feedback:
+     apps:
+       front-desk:
+         product: hotel
+         project: hotel-bookings
+         sites:
+           - https://desk.example.com
+         keys:
+           - ${FRONT_DESK_KEY}
+   ```
+
+   Then start the server with feedback on:
+   `docqet serve --feedback --config config.yaml`, or `FEEDBACK=true` and
+   `CONFIG_FILE`. Everything the file can say is in
+   [Server configuration](../../docqet/concepts/server-configuration.md).
 2. Install it in your app, from GitHub Packages. GitHub asks for a token even
    for public packages, so make a
    [personal access token (classic)](https://github.com/settings/tokens) with
@@ -36,7 +53,7 @@ server, where your team sorts it and sees it beside the docs it's about.
 import { FeedbackProvider, FeedbackButton } from "@docqet/feedback";
 import "@docqet/feedback/styles.css";
 
-<FeedbackProvider url="http://localhost:8080" product="hotel" project="hotel-bookings" app="Front desk">
+<FeedbackProvider url="https://docqet.example.com" appKey="your-app-key" product="hotel" project="hotel-bookings" app="Front desk">
   <App />
   <FeedbackButton />
 </FeedbackProvider>;
@@ -44,6 +61,29 @@ import "@docqet/feedback/styles.css";
 
 `project` is the ID in its `docqet.yaml`, with at least one state applied to
 the server. Leave `product` out when the project isn't in one.
+
+`appKey` is the key you made up. It's fine for it to be in your app's code: it
+says only which app feedback is from, and works only from the sites you listed.
+
+## Replace its key, or cut it off
+
+Each takes a change to the server's file, and a restart.
+
+- **To replace a key**, add the new one beside the old one, release your app with
+  the new one, then take the old one out. Both work in the meantime, for pages
+  people already have open.
+- **To cut the app off**, take its entry out.
+
+## How much it takes
+
+By default one address can send 60 pieces at once, then 5 a minute, and 1 GB an
+hour. Past that, the form keeps what the user said and asks them to try again in
+a few minutes. Your app's total is never limited. The server logs each time it
+happens, with the app's ID.
+
+**If the server is behind a proxy or load balancer, list it in
+`trusted-proxies`.** Otherwise all your users look like one address, and share
+its limits.
 
 ## Versions
 

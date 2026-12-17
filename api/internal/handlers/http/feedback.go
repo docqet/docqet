@@ -5,8 +5,11 @@ import (
 	"errors"
 	"io"
 	"log/slog"
+	"math"
 	"mime"
 	"net/http"
+	"net/netip"
+	"strconv"
 	"strings"
 	"time"
 
@@ -33,25 +36,35 @@ const (
 type FeedbackHandler struct {
 	logger   *slog.Logger
 	feedback *services.FeedbackService
+	apps     *services.FeedbackApps
+	// proxies are believed when they say which address a request came from.
+	proxies []netip.Prefix
 }
 
-// NewFeedbackHandler returns a FeedbackHandler over feedback.
-func NewFeedbackHandler(logger *slog.Logger, feedback *services.FeedbackService) *FeedbackHandler {
-	return &FeedbackHandler{logger: logger, feedback: feedback}
+// NewFeedbackHandler returns a FeedbackHandler over feedback, from the apps
+// let in, behind proxies.
+func NewFeedbackHandler(logger *slog.Logger, feedback *services.FeedbackService, apps *services.FeedbackApps, proxies []netip.Prefix) *FeedbackHandler {
+	return &FeedbackHandler{logger: logger, feedback: feedback, apps: apps, proxies: proxies}
 }
 
-// RegisterRoutes mounts the feedback routes on r. Only giving feedback can be
-// done from another site, such as an app's: the rest answer with no CORS
-// headers, and take only JSON, which a browser won't send to another site
-// without them.
+// RegisterAppRoutes mounts giving feedback on r, which is the one route an
+// app's users reach. It's apart from the team's, so that it alone is outside
+// sign-in: what keeps others out is the app's key.
+// docqet:implements rule:feedback-needs-no-sign-in
+func (h *FeedbackHandler) RegisterAppRoutes(r chi.Router) {
+	r.Post("/api/v1/products/{product}/projects/{project}/feedback", h.GiveFeedback)
+}
+
+// RegisterRoutes mounts the team's feedback routes on r, which has to be
+// behind sign-in. They answer with no CORS headers, and take only JSON, which
+// a browser won't send to another site without them.
 // docqet:implements rule:giving-feedback-shows-nothing
 func (h *FeedbackHandler) RegisterRoutes(r chi.Router) {
-	r.Post("/products/{product}/projects/{project}/feedback", h.GiveFeedback)
-	r.Get("/products/{product}/feedback", h.ListFeedback)
-	r.Patch("/products/{product}/feedback/{id}", h.UpdateFeedback)
-	r.Get("/products/{product}/feedback/{id}/files/{file}", h.GetFile)
-	r.Post("/products/{product}/feedback-groups", h.CreateGroup)
-	r.Patch("/products/{product}/feedback-groups/{id}", h.RenameGroup)
+	r.Get("/api/v1/products/{product}/feedback", h.ListFeedback)
+	r.Patch("/api/v1/products/{product}/feedback/{id}", h.UpdateFeedback)
+	r.Get("/api/v1/products/{product}/feedback/{id}/files/{file}", h.GetFile)
+	r.Post("/api/v1/products/{product}/feedback-groups", h.CreateGroup)
+	r.Patch("/api/v1/products/{product}/feedback-groups/{id}", h.RenameGroup)
 }
 
 // GiveFeedbackRequest is what an app sends when a user gives feedback, as the
@@ -119,12 +132,18 @@ func NewFeedbackResource(f repositories.Feedback) FeedbackResource {
 }
 
 // GiveFeedback keeps a piece of feedback from a user of a project's app, and
-// answers with nothing about it or any other.
+// answers with nothing about it or any other. Which app it is, and how much
+// its address has sent, are checked before any of it is read.
 // docqet:implements capability:give-feedback rule:feedback-needs-no-sign-in rule:giving-feedback-shows-nothing
 func (h *FeedbackHandler) GiveFeedback(w http.ResponseWriter, r *http.Request) {
-	// Apps are on sites of their own. No credentials go with it, so any of
-	// them can send it, and all they can read is whether it was kept.
+	// Apps are on sites of their own, and no credentials go with it. Any site
+	// can read the answer, which is only whether it was kept and why not. It's
+	// the check below that decides whose feedback is, since a browser sends
+	// this whatever the headers say.
 	w.Header().Set("Access-Control-Allow-Origin", "*")
+	if !h.letIn(w, r) {
+		return
+	}
 	r.Body = http.MaxBytesReader(w, r.Body, maxFeedbackBytes)
 	if err := r.ParseMultipartForm(maxFeedbackMemory); err != nil {
 		var tooLarge *http.MaxBytesError
@@ -167,6 +186,36 @@ func (h *FeedbackHandler) GiveFeedback(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	w.WriteHeader(http.StatusCreated)
+}
+
+// letIn says whether r is from an app the team has let in, at an address that
+// can still send more, and writes the refusal itself when it isn't. The key is
+// in the query, where it can be read before the body and needs no preflight.
+// It logs the app, and never the key or the address, which is a person's.
+func (h *FeedbackHandler) letIn(w http.ResponseWriter, r *http.Request) bool {
+	site := r.Header.Get("Origin")
+	app, err := h.apps.LetIn(r.URL.Query().Get("key"), site, projectKey(r))
+	if err != nil {
+		h.logger.InfoContext(r.Context(), "feedback refused", "app", app, "site", site, "error", err)
+		writeError(w, r, http.StatusForbidden, strings.TrimPrefix(err.Error(), "services: "))
+		return false
+	}
+	switch {
+	case r.ContentLength < 0:
+		writeError(w, r, http.StatusLengthRequired, "say how long the feedback is, in Content-Length")
+		return false
+	case r.ContentLength > maxFeedbackBytes:
+		writeError(w, r, http.StatusRequestEntityTooLarge, "the feedback is too large")
+		return false
+	}
+	var tooMuch *services.TooMuchFeedbackError
+	if err := h.apps.Count(clientAddress(r, h.proxies), r.ContentLength); errors.As(err, &tooMuch) {
+		h.logger.WarnContext(r.Context(), "feedback limited", "app", app, "retry_after", tooMuch.RetryAfter)
+		w.Header().Set("Retry-After", strconv.Itoa(int(math.Ceil(tooMuch.RetryAfter.Seconds()))))
+		writeError(w, r, http.StatusTooManyRequests, "this address has sent too much feedback for now")
+		return false
+	}
+	return true
 }
 
 // ListFeedback lists a product's feedback, newest first.

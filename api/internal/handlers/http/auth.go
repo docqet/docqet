@@ -87,8 +87,38 @@ func (h *AuthHandler) RegisterRoutes(r chi.Router) {
 // token, so a page on another site can't send states as someone signed in.
 // Without one, the API answers 401, and the UI's pages send the browser to
 // sign in, which decides whether to show the sign-in page.
+// What it lets in carries who the token says it is, as auth.IdentityFrom reads.
 // docqet:implements mechanism:oidc-authentication capability:sign-in capability:programmatic-access
 func (h *AuthHandler) Middleware(next http.Handler) http.Handler {
+	return h.middleware(next, isRead)
+}
+
+// MiddlewareForUI is Middleware for what the UI itself changes, such as
+// sorting feedback: there, the cookie counts for a change too, when it's the
+// server's own pages that sent it.
+// docqet:implements mechanism:oidc-authentication
+func (h *AuthHandler) MiddlewareForUI(next http.Handler) http.Handler {
+	return h.middleware(next, func(r *http.Request) bool { return isRead(r) || fromOwnPage(r) })
+}
+
+// isRead says whether r only reads.
+func isRead(r *http.Request) bool {
+	return r.Method == http.MethodGet || r.Method == http.MethodHead
+}
+
+// fromOwnPage says whether a browser says r, a change, came from a page this
+// server served. A page on a neighboring site, such as an app's at another
+// name under the same domain, isn't one, though the browser sends it the
+// cookie. Every browser says so on a change, so one that doesn't isn't let by.
+func fromOwnPage(r *http.Request) bool {
+	if r.Header.Get("Sec-Fetch-Site") == "" && r.Header.Get("Origin") == "" {
+		return false
+	}
+	return http.NewCrossOriginProtection().Check(r) == nil
+}
+
+// middleware is Middleware, with the cookie counting where cookieCounts says.
+func (h *AuthHandler) middleware(next http.Handler, cookieCounts func(*http.Request) bool) http.Handler {
 	if h.auth == nil {
 		return next
 	}
@@ -98,9 +128,9 @@ func (h *AuthHandler) Middleware(next http.Handler) http.Handler {
 			next.ServeHTTP(w, r)
 			return
 		}
-		read := r.Method == http.MethodGet || r.Method == http.MethodHead
+		read := isRead(r)
 		raw, ok := strings.CutPrefix(r.Header.Get("Authorization"), "Bearer ")
-		if !ok && read {
+		if !ok && cookieCounts(r) {
 			if c, err := r.Cookie(idCookie); err == nil {
 				raw = c.Value
 			}
@@ -116,7 +146,7 @@ func (h *AuthHandler) Middleware(next http.Handler) http.Handler {
 			level = slog.LevelInfo
 		}
 		h.logger.Log(r.Context(), level, "let in", "method", r.Method, "path", p, "issuer", id.Issuer, "subject", id.Subject, "email", id.Email)
-		next.ServeHTTP(w, r)
+		next.ServeHTTP(w, r.WithContext(auth.WithIdentity(r.Context(), id)))
 	})
 }
 

@@ -1,0 +1,356 @@
+// Package config reads the server's configuration file, YAML a team keeps
+// under version control, as docqet/concepts/server-configuration.md describes.
+// It's read once, when the server starts, and held only in memory, so
+// starting again with the same file changes nothing, and nothing the file
+// defines is ever mixed with what's in the database.
+package config
+
+import (
+	"errors"
+	"fmt"
+	"io"
+	"maps"
+	"net/netip"
+	"net/url"
+	"os"
+	"regexp"
+	"slices"
+	"strconv"
+	"strings"
+
+	"go.yaml.in/yaml/v3"
+
+	"github.com/docqet/docqet/api/internal/state"
+)
+
+// What one address can send, where the file doesn't say. They slow a script
+// down without getting in the way of an office that shares one address, all
+// of it responding to the same release.
+const (
+	defaultBurst       = 60
+	defaultPerMinute   = 5
+	defaultDataPerHour = 1 << 30
+	// maxPieces is the most either count can be set to, far past any use.
+	maxPieces = 1_000_000
+)
+
+// Config is what the configuration file sets.
+type Config struct {
+	// TrustedProxies are the proxies in front of the server, believed when
+	// they say which address a request came from. With none, a request comes
+	// from whatever connected to the server.
+	TrustedProxies []netip.Prefix
+	Feedback       Feedback
+}
+
+// Feedback is who can send feedback, and how much.
+type Feedback struct {
+	PerAddress AddressLimits
+	// Apps are the apps let in, ordered by ID. With none, no app can send any.
+	Apps []App
+}
+
+// AddressLimits bound what apps' users send from one address.
+type AddressLimits struct {
+	// Burst is how many pieces it can send at once, and PerMinute how many a
+	// minute after that.
+	Burst, PerMinute int
+	// DataPerHour is how many bytes they can add up to in an hour.
+	DataPerHour int64
+}
+
+// App is an app that's let in to send feedback about its project, from its
+// sites, each an origin as a browser sends it, with any of its keys.
+type App struct {
+	ID      string
+	Project state.ProjectKey
+	Sites   []string
+	Keys    []string
+}
+
+// file is the configuration file as it's written. Every value is text until
+// its variables are filled in, which is after the YAML is read, so what a
+// variable holds can never be read as YAML.
+type file struct {
+	TrustedProxies []string `yaml:"trusted-proxies"`
+	Feedback       struct {
+		Limits struct {
+			PerAddress struct {
+				Burst       *string `yaml:"burst"`
+				PerMinute   *string `yaml:"per-minute"`
+				DataPerHour *string `yaml:"data-per-hour"`
+			} `yaml:"per-address"`
+		} `yaml:"limits"`
+		Apps map[string]struct {
+			Product string   `yaml:"product"`
+			Project string   `yaml:"project"`
+			Sites   []string `yaml:"sites"`
+			Keys    []string `yaml:"keys"`
+		} `yaml:"apps"`
+	} `yaml:"feedback"`
+}
+
+// Load reads the configuration file at path, filling in its variables with
+// lookup, such as os.LookupEnv. With no path there's no file, so everything
+// has its default. A file it can't use whole is an error that says where, and
+// never what a value is.
+// docqet:implements capability:configure-a-server rule:no-start-on-bad-configuration rule:same-configuration-same-server rule:configuration-file-manages-its-own
+// docqet:tradeoff tradeoff:configuration-read-at-start
+func Load(path string, lookup func(string) (string, bool)) (Config, error) {
+	var f file
+	if path != "" {
+		opened, err := os.Open(path) //nolint:gosec // Whoever runs the server says which file.
+		if err != nil {
+			return Config{}, fmt.Errorf("configuration file: %w", err)
+		}
+		defer func() { _ = opened.Close() }()
+		if f, err = read(opened); err != nil {
+			return Config{}, fmt.Errorf("configuration file %s: %w", path, err)
+		}
+	}
+	c, err := resolve(f, values{lookup})
+	if err != nil {
+		return Config{}, fmt.Errorf("configuration file %s: %w", path, err)
+	}
+	return c, nil
+}
+
+var (
+	unknownName = regexp.MustCompile(`field (\S+) not found in type \S+( \{[^}]*\})?`)
+	quoted      = regexp.MustCompile("`[^`]*`")
+)
+
+// read reads the file's one YAML document, refusing any name it doesn't know.
+func read(r io.Reader) (file, error) {
+	var f file
+	dec := yaml.NewDecoder(r)
+	dec.KnownFields(true)
+	if err := dec.Decode(&f); errors.Is(err, io.EOF) {
+		return f, nil
+	} else if err != nil {
+		return f, plainly(err)
+	}
+	if err := dec.Decode(new(yaml.Node)); !errors.Is(err, io.EOF) {
+		return f, errors.New("it has more than one YAML document, and only one is read")
+	}
+	return f, nil
+}
+
+// plainly is a YAML error in the file's terms: not in Go's types, and with no
+// value from it, which may be a secret.
+func plainly(err error) error {
+	var wrong *yaml.TypeError
+	if !errors.As(err, &wrong) {
+		return err
+	}
+	said := make([]string, len(wrong.Errors))
+	for i, e := range wrong.Errors {
+		line, _, _ := strings.Cut(e, ": ")
+		switch {
+		case unknownName.MatchString(e):
+			said[i] = line + ": there's no setting called " + unknownName.FindStringSubmatch(e)[1]
+		case strings.Contains(e, "cannot unmarshal"):
+			said[i] = line + ": it's the wrong shape, such as a value where a list goes"
+		default:
+			said[i] = quoted.ReplaceAllString(e, "a value")
+		}
+	}
+	return errors.New(strings.Join(said, "; "))
+}
+
+// docID is an ID, as docs, projects and products have.
+var docID = regexp.MustCompile(`^[a-z0-9]+(?:-[a-z0-9]+)*$`)
+
+// resolve checks f and fills in its values and defaults. Apps are taken in
+// order of ID, so the same file always fails, or doesn't, the same way.
+func resolve(f file, v values) (Config, error) {
+	c := Config{Feedback: Feedback{PerAddress: AddressLimits{Burst: defaultBurst, PerMinute: defaultPerMinute, DataPerHour: defaultDataPerHour}}}
+	for i, raw := range f.TrustedProxies {
+		at := fmt.Sprintf("trusted-proxies, item %d", i+1)
+		text, err := v.fill(at, raw)
+		if err != nil {
+			return c, err
+		}
+		proxy, err := addresses(text)
+		if err != nil {
+			return c, fmt.Errorf("%s: it isn't an address, or a range of them such as 10.0.0.0/8", at)
+		}
+		c.TrustedProxies = append(c.TrustedProxies, proxy)
+	}
+
+	const perAddress = "feedback.limits.per-address."
+	limits, set := f.Feedback.Limits.PerAddress, &c.Feedback.PerAddress
+	if err := errors.Join(
+		v.pieces(perAddress+"burst", limits.Burst, &set.Burst),
+		v.pieces(perAddress+"per-minute", limits.PerMinute, &set.PerMinute),
+		v.size(perAddress+"data-per-hour", limits.DataPerHour, &set.DataPerHour),
+	); err != nil {
+		return c, err
+	}
+
+	usedBy := map[string]string{}
+	for _, id := range slices.Sorted(maps.Keys(f.Feedback.Apps)) {
+		at, raw := "feedback.apps."+id, f.Feedback.Apps[id]
+		if !docID.MatchString(id) {
+			return c, fmt.Errorf("%s: an app's ID is lowercase, with hyphens", at)
+		}
+		app := App{ID: id}
+		var err error
+		if app.Project.Project, err = v.fill(at+".project", raw.Project); err != nil {
+			return c, err
+		}
+		if app.Project.Product, err = v.fill(at+".product", raw.Product); err != nil {
+			return c, err
+		}
+		// A project in no product is a product of its own.
+		if app.Project.Product == "" {
+			app.Project.Product = app.Project.Project
+		}
+		if !docID.MatchString(app.Project.Project) {
+			return c, fmt.Errorf("%s.project: it needs its project's ID, as in its docqet.yaml", at)
+		}
+		if !docID.MatchString(app.Project.Product) {
+			return c, fmt.Errorf("%s.product: it isn't a product's ID, as in its docqet.yaml", at)
+		}
+
+		for i, rawSite := range raw.Sites {
+			place := fmt.Sprintf("%s.sites, item %d", at, i+1)
+			text, err := v.fill(place, rawSite)
+			if err != nil {
+				return c, err
+			}
+			site, ok := origin(text)
+			if !ok {
+				return c, fmt.Errorf("%s: it isn't a site's scheme and host alone, such as https://desk.example.com", place)
+			}
+			app.Sites = append(app.Sites, site)
+		}
+		if len(app.Sites) == 0 {
+			return c, fmt.Errorf("%s.sites: it needs at least one", at)
+		}
+
+		for i, rawKey := range raw.Keys {
+			key, err := v.fill(fmt.Sprintf("%s.keys, item %d", at, i+1), rawKey)
+			if err != nil {
+				return c, err
+			}
+			// One left empty is a key that isn't there now, such as an old one
+			// once the app has moved to the new one.
+			if key == "" || slices.Contains(app.Keys, key) {
+				continue
+			}
+			if other, ok := usedBy[key]; ok {
+				return c, fmt.Errorf("%s.keys, item %d: it's a key feedback.apps.%s has too", at, i+1, other)
+			}
+			usedBy[key] = id
+			app.Keys = append(app.Keys, key)
+		}
+		if len(app.Keys) == 0 {
+			return c, fmt.Errorf("%s.keys: it needs at least one that isn't empty", at)
+		}
+		c.Feedback.Apps = append(c.Feedback.Apps, app)
+	}
+	return c, nil
+}
+
+// addresses is an address, or a range of them, as a range.
+func addresses(text string) (netip.Prefix, error) {
+	if a, err := netip.ParseAddr(text); err == nil {
+		a = a.Unmap().WithZone("")
+		return netip.PrefixFrom(a, a.BitLen()), nil
+	}
+	p, err := netip.ParsePrefix(text)
+	return p.Masked(), err
+}
+
+// origin is a site as a browser names it in a request from it: lowercase, and
+// without the port its scheme already means.
+func origin(text string) (string, bool) {
+	u, err := url.Parse(strings.ToLower(text))
+	if err != nil || (u.Scheme != "http" && u.Scheme != "https") || u.Hostname() == "" ||
+		u.User != nil || strings.Trim(u.Path, "/") != "" || u.RawQuery != "" || u.Fragment != "" {
+		return "", false
+	}
+	host := u.Host
+	if port := u.Port(); port == "" || (u.Scheme == "https" && port == "443") || (u.Scheme == "http" && port == "80") {
+		host = strings.TrimSuffix(host, ":"+port)
+	}
+	return u.Scheme + "://" + host, true
+}
+
+// values fills in what the file's values name from the environment.
+type values struct {
+	lookup func(string) (string, bool)
+}
+
+// reference is a $ and what follows it: an escaped one, a variable, with or
+// without a default, or neither, which is a mistake.
+var reference = regexp.MustCompile(`\$(?:\$|\{([A-Za-z_][A-Za-z0-9_]*)(:-([^}]*))?\})?`)
+
+// fill is text with each ${NAME} and ${NAME:-default} in it filled in, and $$
+// made a $. What a variable holds is used as it is, never read for more. The
+// error names the variable, and at, where text is in the file.
+// docqet:implements rule:variables-only-fill-in-values
+func (v values) fill(at, text string) (string, error) {
+	var wrong error
+	filled := reference.ReplaceAllStringFunc(text, func(found string) string {
+		if found == "$$" {
+			return "$"
+		}
+		parts := reference.FindStringSubmatch(found)
+		name, hasDefault := parts[1], parts[2] != ""
+		if name == "" {
+			wrong = fmt.Errorf("%s: a $ there isn't ${NAME} or ${NAME:-default}: write $$ for a plain one", at)
+			return ""
+		}
+		value, ok := v.lookup(name)
+		switch {
+		case hasDefault && value == "":
+			return parts[3]
+		case !ok:
+			wrong = fmt.Errorf("%s: the environment variable %s isn't set, and has no default there", at, name)
+		}
+		return value
+	})
+	return filled, wrong
+}
+
+// pieces sets to to how many pieces raw says, when the file gives it.
+func (v values) pieces(at string, raw *string, to *int) error {
+	if raw == nil {
+		return nil
+	}
+	text, err := v.fill(at, *raw)
+	if err != nil {
+		return err
+	}
+	n, err := strconv.Atoi(text)
+	if err != nil || n < 1 || n > maxPieces {
+		return fmt.Errorf("%s: it isn't a whole number from 1 to %d", at, maxPieces)
+	}
+	*to = n
+	return nil
+}
+
+var sizePattern = regexp.MustCompile(`^([1-9][0-9]{0,5})(KB|MB|GB)$`)
+
+// size sets to to how many bytes raw says, when the file gives it.
+func (v values) size(at string, raw *string, to *int64) error {
+	if raw == nil {
+		return nil
+	}
+	text, err := v.fill(at, *raw)
+	if err != nil {
+		return err
+	}
+	parts := sizePattern.FindStringSubmatch(text)
+	if parts == nil {
+		return fmt.Errorf("%s: it isn't an amount, such as 500MB or 1GB", at)
+	}
+	n, err := strconv.ParseInt(parts[1], 10, 64)
+	if err != nil {
+		return err
+	}
+	*to = n << map[string]int{"KB": 10, "MB": 20, "GB": 30}[parts[2]]
+	return nil
+}

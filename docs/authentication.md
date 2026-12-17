@@ -15,7 +15,9 @@ Okta or Keycloak. Once you do:
   as GitHub Actions' or GitLab's, so there's no secret to store or rotate.
 - **Allow rules** say exactly who gets in: a domain, a group, a repository.
 - **The server keeps nothing**: no users, sessions, passwords or API keys. It
-  checks the provider's signed token on every request.
+  checks the provider's signed token on every request. The one exception is an
+  app sending [feedback](../packages/feedback/README.md), a prototype, whose
+  users never sign in.
 
 Without it, keep the server where only your team can reach it, such as on a
 private network or behind access you already run. A server on your own

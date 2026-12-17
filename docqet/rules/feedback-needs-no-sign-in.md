@@ -1,7 +1,7 @@
 ---
 docqet: rule
 id: feedback-needs-no-sign-in
-name: Giving feedback never takes signing in to Docqet
+name: An app's users never sign in to Docqet to give feedback
 kind: product
 description: >-
   Anyone using an app that takes feedback can give it. They're never asked to

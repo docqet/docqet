@@ -72,7 +72,9 @@ curl localhost:8080/api/v1/products/docqet/status   # its figures, as the API se
 ## Trying feedback
 
 Feedback is a prototype, off unless the server is started with `--feedback`, as
-`make run` does. Use only made-up data.
+`make run` does. `make run` also reads
+[`packages/feedback/demo/config.yaml`](../packages/feedback/demo/config.yaml),
+which lets the demo app in. Use only made-up data.
 
 ```sh
 make run                # the server, with feedback on
@@ -99,7 +101,11 @@ The team's side is at `/feedback`, in the UI from `make ui`, or from
 | `DATABASE_URL`        | `--database-url`        |                  | The server's Turso database, `libsql://<host>`              |
 | `DATABASE_AUTH_TOKEN` | `--database-auth-token` |                  | A token for the Turso database                              |
 | `MIGRATE`             | `--migrate`             | `false`          | `serve` migrates the database before it starts              |
-| `FEEDBACK`            | `--feedback`            | `false`          | `serve` takes feedback, a prototype, where there's no sign-in |
+| `FEEDBACK`            | `--feedback`            | `false`          | `serve` takes feedback, a prototype                         |
+| `CONFIG_FILE`         | `--config`              |                  | `serve`'s configuration file, such as `/etc/docqet/config.yaml` |
+
+What goes in the file is in
+[Server configuration](../docqet/concepts/server-configuration.md).
 
 `docqet serve` signs people and tools in once `OIDC_ISSUER` is set, with the
 settings in [Setting up authentication](authentication.md#2-configure-the-server).

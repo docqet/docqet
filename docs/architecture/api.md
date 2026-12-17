@@ -117,13 +117,16 @@ POST  /api/v1/products/{product}/feedback-groups                group two or mor
 PATCH /api/v1/products/{product}/feedback-groups/{id}           rename a group
 ```
 
-- **Only giving it is open to other sites.** Apps are on sites of their own, so
-  that one endpoint allows any, takes no credentials, and answers with nothing
-  but whether it was kept. The rest send no CORS headers, and take changes only
+- **Only giving it is open to other sites, and only to apps let in.** It takes
+  no credentials, only the app's public key, as `?key=`, with the `Origin` the
+  browser sends. Both are checked against the
+  [server's configuration](../../docqet/concepts/server-configuration.md#apps-that-send-feedback)
+  before the body is read, as is how much the address has sent. It answers with
+  nothing but whether it was kept, or why not. The rest send no CORS headers, and take changes only
   as JSON, which a browser won't send across sites without them.
-- **A server with sign-in won't start with it on.** How an app would prove
-  itself there is
-  [an open decision](../../docqet/decisions/feedback-with-sign-in.md).
+- **Everything but giving it is behind sign-in**, where there is one. The UI's
+  changes carry its cookie, which counts only
+  [from the server's own pages](../../docqet/mechanisms/oidc-authentication.md#what-a-request-carries).
 - **What's sent is never trusted.** The UI shows it only as text. A file's type
   is worked out from its bytes, only pictures are shown, and the rest are
   downloaded.

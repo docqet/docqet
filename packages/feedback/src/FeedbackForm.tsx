@@ -3,7 +3,7 @@ import { createPortal } from "react-dom";
 import { DEFAULT_TYPES, resolveType, themeStyle } from "./config";
 import { Icon } from "./icons";
 import { useFeedbackContext, type Place } from "./provider";
-import { MAX_FILES, MAX_FILE_BYTES, send } from "./send";
+import { BusyError, MAX_FILES, MAX_FILE_BYTES, send } from "./send";
 
 const size = (bytes: number) => (bytes >= 1e6 ? `${(bytes / 1e6).toFixed(1)} MB` : `${Math.max(1, Math.round(bytes / 1e3))} KB`);
 
@@ -12,7 +12,7 @@ type Draft = { type: number | null; words: string; summary: string; files: File[
 const EMPTY: Draft = { type: null, words: "", summary: "", files: [] };
 
 /* How sending it is going. Kept with the draft, so a form closed while it sends still says how that went when it's opened again. */
-type Status = "writing" | "sending" | "failed" | "sent";
+type Status = "writing" | "sending" | "failed" | "busy" | "sent";
 
 /*
  * The form: one large box to say it in, with whatever pictures and documents
@@ -58,6 +58,7 @@ function Panel({
   const picked = draft.type === null ? undefined : types[draft.type];
   const empty = !draft.words.trim() && !draft.files.length;
   const sending = status === "sending";
+  const unsent = status === "failed" || status === "busy";
 
   useEffect(
     () => () => {
@@ -85,7 +86,7 @@ function Panel({
     } catch (error) {
       /* Why is for whoever builds the app: the person giving feedback can only try again. */
       console.error("Feedback didn’t send:", error);
-      setStatus("failed");
+      setStatus(error instanceof BusyError ? "busy" : "failed");
     }
   };
 
@@ -247,10 +248,10 @@ function Panel({
               ) : null}
             </div>
 
-            {refused || status === "failed" ? (
+            {refused || unsent ? (
               <p role="alert" className="fbk-alert">
                 <Icon name="warning" />
-                {status === "failed" ? text.failed : refused}
+                {status === "busy" ? text.busy : status === "failed" ? text.failed : refused}
               </p>
             ) : null}
 
@@ -260,7 +261,7 @@ function Panel({
                 <span>{text.sentWith(place.page || place.address)}</span>
               </span>
               <button type="submit" className="fbk-button fbk-main" disabled={empty || sending}>
-                {sending ? text.sending : status === "failed" ? text.retry : text.send}
+                {sending ? text.sending : unsent ? text.retry : text.send}
               </button>
             </div>
           </form>

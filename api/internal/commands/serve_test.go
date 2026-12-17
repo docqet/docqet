@@ -10,6 +10,7 @@ import (
 
 	"github.com/docqet/docqet/api/internal/auth"
 	"github.com/docqet/docqet/api/internal/auth/oidctest"
+	settings "github.com/docqet/docqet/api/internal/config"
 	"github.com/docqet/docqet/api/internal/database"
 )
 
@@ -30,7 +31,7 @@ func TestRouterWithSignInLeavesOnlyTheProbeOpen(t *testing.T) {
 		t.Fatal(err)
 	}
 	t.Cleanup(func() { _ = db.Close() })
-	h, err := router(slog.New(slog.DiscardHandler), "dev", db, config.Provider, authn, false)
+	h, err := router(slog.New(slog.DiscardHandler), "dev", db, config.Provider, authn, settings.Config{}, false)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -43,5 +44,51 @@ func TestRouterWithSignInLeavesOnlyTheProbeOpen(t *testing.T) {
 		if rec.Code != want {
 			t.Errorf("GET %s with no token = %d, want %d", path, rec.Code, want)
 		}
+	}
+}
+
+// docqet:verifies mechanism:oidc-authentication rule:feedback-needs-no-sign-in
+func TestOnlyGivingFeedbackIsOutsideSignIn(t *testing.T) {
+	provider := oidctest.New(t)
+	authn, err := auth.New(context.Background(), auth.Config{
+		Issuer: provider.URL(), ClientID: oidctest.ClientID, ClientSecret: oidctest.ClientSecret,
+		PublicURL: "https://docqet.example.com",
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	// Each is answered before the database is read, so it needs no tables.
+	c := database.Config{Provider: database.SQLite, Path: filepath.Join(t.TempDir(), "docqet.db")}
+	db, err := database.Open(t.Context(), c)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = db.Close() })
+	h, err := router(slog.New(slog.DiscardHandler), "dev", db, c.Provider, authn, settings.Config{}, true)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, tt := range []struct {
+		name, method, target string
+		want                 int
+	}{
+		{"giving it, with no app's key", http.MethodPost, "/api/v1/products/h/projects/p/feedback", http.StatusForbidden},
+		{"reading where it's given", http.MethodGet, "/api/v1/products/h/projects/p/feedback", http.StatusUnauthorized},
+		{"listing it", http.MethodGet, "/api/v1/products/h/feedback", http.StatusUnauthorized},
+		{"a file on it", http.MethodGet, "/api/v1/products/h/feedback/1/files/2", http.StatusUnauthorized},
+		{"sorting it", http.MethodPatch, "/api/v1/products/h/feedback/1", http.StatusUnauthorized},
+		{"grouping it", http.MethodPost, "/api/v1/products/h/feedback-groups", http.StatusUnauthorized},
+		{"another route, with slashes escaped to look like giving it", http.MethodPost, "/api/v1/products/h%2Fprojects%2Fp/feedback", http.StatusUnauthorized},
+		{"sending a state", http.MethodPut, "/api/v1/products/h/projects/p/commits/c", http.StatusUnauthorized},
+		{"anything else in the API", http.MethodGet, "/api/v1/products", http.StatusUnauthorized},
+		{"the UI", http.MethodGet, "/feedback", http.StatusSeeOther},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			rec := httptest.NewRecorder()
+			h.ServeHTTP(rec, httptest.NewRequestWithContext(t.Context(), tt.method, tt.target, nil))
+			if rec.Code != tt.want {
+				t.Errorf("%s %s with no token = %d, want %d", tt.method, tt.target, rec.Code, tt.want)
+			}
+		})
 	}
 }

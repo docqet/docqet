@@ -15,6 +15,7 @@ import (
 	"github.com/urfave/cli/v3"
 
 	"github.com/docqet/docqet/api/internal/auth"
+	"github.com/docqet/docqet/api/internal/config"
 	"github.com/docqet/docqet/api/internal/database"
 	"github.com/docqet/docqet/api/internal/guide"
 	httphandlers "github.com/docqet/docqet/api/internal/handlers/http"
@@ -38,6 +39,11 @@ func ServeCommand() *cli.Command {
 		Category: serving,
 		Usage:    "Run the Docqet server",
 		Flags: append([]cli.Flag{
+			&cli.StringFlag{
+				Name:    "config",
+				Usage:   "the server's configuration `FILE`, such as /etc/docqet/config.yaml. Unset, there's none, and no app is let in to send feedback",
+				Sources: cli.EnvVars("CONFIG_FILE"),
+			},
 			&cli.StringFlag{
 				Name:    "port",
 				Usage:   "the `PORT` to listen on",
@@ -63,19 +69,27 @@ func ServeCommand() *cli.Command {
 			},
 			&cli.BoolFlag{
 				Name:    "feedback",
-				Usage:   "take feedback from your projects' apps, and show it in the UI. A prototype: try it with made-up data, on a server with no sign-in",
+				Usage:   "take feedback from the apps the configuration file lets in, and show it in the UI. A prototype: try it with made-up data",
 				Sources: cli.EnvVars("FEEDBACK"),
 			},
 		}, append(databaseFlags(), oidcFlags()...)...),
 		Action: func(ctx context.Context, cmd *cli.Command) error {
 			logger := logs.New(os.Stderr, cmd.String("log-level"), cmd.String("log-format"))
-			// Anyone who can reach the server can give feedback, with no token,
-			// which a server that holds real data isn't ready for yet.
+			settings, err := config.Load(cmd.String("config"), os.LookupEnv)
+			if err != nil {
+				return err
+			}
 			if cmd.Bool("feedback") {
-				if cmd.String("oidc-issuer") != "" {
-					return errors.New("feedback is a prototype, for servers with no sign-in and only made-up data: leave out --feedback, or OIDC_ISSUER")
+				apps := make([]string, len(settings.Feedback.Apps))
+				for i, app := range settings.Feedback.Apps {
+					apps[i] = app.ID
 				}
-				logger.WarnContext(ctx, "feedback is on: it's a prototype, so use only made-up data")
+				logger.WarnContext(ctx, "feedback is on: it's a prototype, so use only made-up data", "apps", apps)
+				if len(apps) == 0 {
+					logger.WarnContext(ctx, "no app can send feedback: let one in under feedback.apps in the configuration file, which --config names")
+				}
+			} else if len(settings.Feedback.Apps) > 0 {
+				logger.WarnContext(ctx, "the configuration file lets apps in to send feedback, but feedback is off: turn it on with --feedback")
 			}
 			authn, err := authenticator(ctx, cmd, logger)
 			if err != nil {
@@ -102,7 +116,7 @@ func ServeCommand() *cli.Command {
 				return err
 			}
 
-			handler, err := router(logger, cmd.Root().Version, db, c.Provider, authn, cmd.Bool("feedback"))
+			handler, err := router(logger, cmd.Root().Version, db, c.Provider, authn, settings, cmd.Bool("feedback"))
 			if err != nil {
 				return err
 			}
@@ -116,9 +130,9 @@ func ServeCommand() *cli.Command {
 // and the UI under everything else, which reads only the API. With authn,
 // every request but the readiness probe and sign-in needs a token it accepts.
 // Without it, the server is open. version is the docqet running, which the
-// API reports for the UI to show. With feedback, the projects' apps can send
-// it, and the UI shows it.
-func router(logger *slog.Logger, version string, db *sql.DB, provider string, authn *auth.Authenticator, feedback bool) (http.Handler, error) {
+// API reports for the UI to show. With feedback, the apps settings lets in can
+// send it, with no token, and the UI shows it.
+func router(logger *slog.Logger, version string, db *sql.DB, provider string, authn *auth.Authenticator, settings config.Config, feedback bool) (http.Handler, error) {
 	uiHandler, err := httphandlers.NewUIHandler()
 	if err != nil {
 		return nil, err
@@ -155,14 +169,23 @@ func router(logger *slog.Logger, version string, db *sql.DB, provider string, au
 		httphandlers.NewGuideHandler(g).RegisterRoutes(api)
 		projects.RegisterRoutes(api)
 		products.RegisterRoutes(api)
-		if feedback {
-			feedbackService := services.NewFeedbackService(sqlite.NewFeedbackRepository(db), stateRepository, uow)
-			httphandlers.NewFeedbackHandler(logger, feedbackService).RegisterRoutes(api)
-		}
 	})
 	docsHandler.RegisterRoutes(r)
 	uiHandler.RegisterRoutes(r)
-	return r, nil
+	if !feedback {
+		return r, nil
+	}
+
+	// What apps send is the one route outside sign-in, so it's beside the
+	// router that asks for it, not an exception made by its path: the router
+	// and an exception could read one path two ways, and let in another route.
+	outer := chi.NewRouter()
+	feedbackService := services.NewFeedbackService(sqlite.NewFeedbackRepository(db), stateRepository, uow)
+	feedbackHandler := httphandlers.NewFeedbackHandler(logger, feedbackService, services.NewFeedbackApps(settings.Feedback), settings.TrustedProxies)
+	feedbackHandler.RegisterAppRoutes(outer)
+	feedbackHandler.RegisterRoutes(outer.With(signIn.MiddlewareForUI))
+	outer.Mount("/", r)
+	return outer, nil
 }
 
 // latestStates is each project's latest applied state.

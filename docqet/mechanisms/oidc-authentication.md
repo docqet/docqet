@@ -17,8 +17,8 @@ built in `api/internal/auth`, which checks tokens and talks to the provider,
 
 A server is open until `OIDC_ISSUER` names the team's identity provider, so a
 server run locally, as for `docqet preview`, needs no sign-in. Once it's set, every
-request except the readiness probe and the sign-in routes under `/auth` must
-carry a token an OIDC issuer signed, and the server decides from that token
+request except the readiness probe, the sign-in routes under `/auth` and
+[an app's feedback](#what-apps-send) must carry a token an OIDC issuer signed, and the server decides from that token
 alone whether to let it in. It keeps no sessions, users or keys, and mints
 nothing: see [No sessions](../tradeoffs/no-sessions.md) and
 [No tokens of Docqet's own](../tradeoffs/no-tokens-of-its-own.md).
@@ -31,7 +31,23 @@ nothing: see [No sessions](../tradeoffs/no-sessions.md) and
   CLI found: `DOCQET_TOKEN`, or the ID token from `docqet login`.
 
 Sending states and removing a project take a bearer token, never the cookie,
-so a page on another site can't do either as someone who's signed in.
+so a page on another site can't do either as someone who's signed in. Sorting
+feedback, which the UI does, takes the cookie too, but only when the browser
+says the request came from one of the server's own pages. A neighboring site,
+such as an app's under the same domain, is refused, since the browser sends the
+cookie from there as well. Each route asks for one or the other, with
+`Middleware` or `MiddlewareForUI`.
+
+Once a request is let in, its context carries who the token says it's from,
+which `auth.IdentityFrom` reads.
+
+## What apps send
+
+An app's users never sign in, so the route they give feedback through is the
+only one in the API, besides the readiness probe, that asks for no token. It
+checks [the app's key and site](../rules/feedback-from-the-team-or-its-apps.md)
+instead. It's mounted beside the router that asks for tokens, not let through it
+by its path, so a path written oddly can't reach another route without one.
 
 ## How a token is checked
 

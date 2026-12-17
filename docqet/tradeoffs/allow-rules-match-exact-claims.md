@@ -12,8 +12,7 @@ benefit: >-
   startup, a rule that would let in anyone.
 drawback: >-
   One rule for each repository or account where a pattern would do. The
-  rules are JSON in an environment variable, which needs careful quoting,
-  since the server has no configuration file.
+  rules are JSON in an environment variable, which needs careful quoting.
 ---
 
 Vault and AWS allow wildcards, and Kubernetes and Google take CEL

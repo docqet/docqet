@@ -35,7 +35,7 @@ migrate: ## Bring the local server's database, data/docqet.db, up to date
 	go run ./api/cmd/docqet migrate
 
 run: ## Run the server locally, outside Docker, on localhost:8080, with its API docs at /docs/api and feedback on, migrating its database first
-	go run ./api/cmd/docqet serve --migrate --feedback
+	go run ./api/cmd/docqet serve --migrate --feedback --config packages/feedback/demo/config.yaml
 
 DOCQET_SERVER ?= http://localhost:8080
 

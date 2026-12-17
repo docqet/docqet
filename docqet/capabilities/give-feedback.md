@@ -10,6 +10,7 @@ stability: prototype
 within: feature:feedback
 used-by: [persona:end-user]
 follows:
+  - rule:feedback-from-the-team-or-its-apps
   - rule:feedback-needs-no-sign-in
   - rule:users-never-know-of-docqet
   - rule:giving-feedback-shows-nothing

@@ -4,8 +4,10 @@ post:
   summary: Give feedback
   description: >-
     Keeps what a user of one of the product's apps says, as the feedback
-    library sends it. It takes no token, can be called from any site, and
-    answers with nothing about this feedback or any other. A piece needs words
+    library sends it. It takes no token, only the key of an app the server's
+    configuration file lets in, sent from one of that app's sites, which the
+    browser's `Origin` says. It answers with nothing about this feedback or any
+    other. A piece needs words
     or a file.
   tags:
     - Feedback
@@ -13,6 +15,12 @@ post:
   parameters:
     - $ref: "../../schemas.yml#/components/parameters/Product"
     - $ref: "../../schemas.yml#/components/parameters/Project"
+    - name: key
+      in: query
+      required: true
+      description: The app's key. It's public, and says only which app this is.
+      schema:
+        type: string
   requestBody:
     required: true
     content:
@@ -43,14 +51,37 @@ post:
         application/json:
           schema:
             $ref: "../../schemas.yml#/components/schemas/Error"
+    "403":
+      description: It isn't from an app that's let in, on one of its sites, about its own project.
+      content:
+        application/json:
+          schema:
+            $ref: "../../schemas.yml#/components/schemas/Error"
     "404":
       description: Nothing has been applied for the project.
       content:
         application/json:
           schema:
             $ref: "../../schemas.yml#/components/schemas/Error"
+    "411":
+      description: It doesn't say how long it is.
+      content:
+        application/json:
+          schema:
+            $ref: "../../schemas.yml#/components/schemas/Error"
     "413":
       description: It's too large.
+      content:
+        application/json:
+          schema:
+            $ref: "../../schemas.yml#/components/schemas/Error"
+    "429":
+      description: The address has sent as much as it can for now.
+      headers:
+        Retry-After:
+          description: How many seconds until it can send more.
+          schema:
+            type: integer
       content:
         application/json:
           schema:

@@ -722,7 +722,7 @@ the repository's host, in the reader's browser, through the `raw` template
 in `docqet.yaml`.
 
 ```sh
-docqet serve --config /etc/docqet/server.yaml
+docqet serve --config /etc/docqet/config.yaml
 ```
 
 - **It keeps what it holds in SQLite**, in one file, so it runs with nothing
@@ -739,7 +739,11 @@ docqet serve --config /etc/docqet/server.yaml
 - **It never reads a repository.** Everything it holds was sent to it.
 - **`--feedback` has it take feedback** from the apps its projects are, and
   show it in the UI. It's a prototype, for made-up data only, so it's off
-  unless asked for, and the server won't start with both it and sign-in.
+  unless asked for.
+- **`--config` names its configuration file**, which says which apps can send
+  feedback, and how much. It's read when the server starts, and a mistake in it
+  stops the server from starting. What goes in it is in
+  [Server configuration](../../../docqet/concepts/server-configuration.md).
 
 What its API looks like, whole states for the CLI and REST resources for the
 UI, is planned in [How `docqet` is built](../../../docs/architecture/api.md).

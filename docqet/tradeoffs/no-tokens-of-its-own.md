@@ -5,8 +5,8 @@ name: No tokens of Docqet's own
 kind: technical
 on: [mechanism:oidc-authentication]
 description: >-
-  Docqet issues no tokens, API keys or JWTs of its own. Everything it accepts
-  was signed by an OIDC issuer.
+  Docqet issues no tokens, API keys or JWTs of its own. Everything that lets
+  someone in was signed by an OIDC issuer.
 benefit: >-
   No signing key or token store to keep secret, rotate or leak, and no Docqet
   credential that outlives someone's removal at the provider.
@@ -14,6 +14,11 @@ drawback: >-
   Every way in depends on an OIDC issuer. The CLI has to renew short-lived
   tokens through the server, and a tool with no OIDC identity has no way in.
 ---
+
+The [key an app sends feedback with](app-keys-are-public.md) isn't one of
+them. Whoever runs the server makes it up and writes it in the configuration
+file, it's public, and it lets nobody in: it only says which app feedback is
+from.
 
 Two alternatives were weighed and rejected:
 

@@ -10,6 +10,7 @@ stability: prototype
 within: feature:feedback
 used-by: [persona:engineer, persona:product-engineer]
 follows:
+  - rule:feedback-from-the-team-or-its-apps
   - rule:users-never-know-of-docqet
 uses: [concept:feedback, concept:project]
 ---
@@ -24,3 +25,5 @@ uses: [concept:feedback, concept:project]
   types names, descriptions and icons of their own.
 - They choose whether users are asked to sum it up in a line. They aren't
   unless the app's team says so, since it's one more thing to fill in.
+- They let each app in by itself, so they can replace its key or cut it off
+  without touching the others.

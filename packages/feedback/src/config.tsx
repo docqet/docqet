@@ -73,6 +73,7 @@ export const DEFAULT_TEXT = {
   send: "Send",
   sending: "Sending…",
   failed: "That didn’t send. Everything’s still here, so you can try again.",
+  busy: "There’s a lot of feedback coming in. Everything’s still here, so try again in a few minutes.",
   retry: "Try again",
   sent: "Thanks, we’ve got it",
   sentMore: (app: string) => `The people who build ${app} will read it.`,
@@ -94,6 +95,8 @@ export type FeedbackPlace = {
 export type FeedbackConfig = {
   /* The Docqet server, such as "https://docqet.example.com". */
   url: string;
+  /* The app's key, from the server's configuration file. It's public, since anyone using the app can read it, and all it's good for is sending feedback from the app's own sites. */
+  appKey: string;
   /* The project the app is, by its ID, and the product it's in. A project in no product is one of its own. */
   project: string;
   product?: string;

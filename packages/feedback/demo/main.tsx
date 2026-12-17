@@ -63,6 +63,7 @@ function App() {
   return (
     <FeedbackProvider
       url={__DOCQET_SERVER__}
+      appKey="made-up-front-desk-key"
       product="hotel"
       project="hotel-bookings"
       app="Front desk"

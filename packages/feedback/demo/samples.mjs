@@ -1,7 +1,8 @@
 /*
  * Gives some made-up feedback to a Docqet server with the hotel examples on
  * it, so there's something to sort: DOCQET_SERVER, or else the one `make run`
- * starts. Each run gives it all again.
+ * starts. It says it's the demo app, with the key and site config.yaml has.
+ * Each run gives it all again.
  */
 const server = process.env.DOCQET_SERVER ?? "http://localhost:8080";
 
@@ -50,10 +51,14 @@ for (const [place, user, type, words] of said) {
     { name: "Role", value: "Front desk" },
   ];
   form.set("feedback", JSON.stringify({ type, words, user, metadata, ...place }));
-  const response = await fetch(`${server}/api/v1/products/hotel/projects/hotel-bookings/feedback`, { method: "POST", body: form });
+  const response = await fetch(`${server}/api/v1/products/hotel/projects/hotel-bookings/feedback?key=made-up-front-desk-key`, {
+    method: "POST",
+    headers: { Origin: "http://localhost:5180" },
+    body: form,
+  });
   if (!response.ok) {
     console.error(`${server} said ${response.status}: ${await response.text()}`);
-    console.error("It needs --feedback, and the examples: make run, then make examples.");
+    console.error("It needs --feedback, config.yaml beside this, and the examples: make run, then make examples.");
     process.exit(1);
   }
 }

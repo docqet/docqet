@@ -1,0 +1,11 @@
+# The server's configuration for trying feedback locally, which `make run` uses:
+# it lets in the demo app, with a made-up key.
+feedback:
+  apps:
+    demo-front-desk:
+      product: hotel
+      project: hotel-bookings
+      sites:
+        - http://localhost:5180
+      keys:
+        - made-up-front-desk-key

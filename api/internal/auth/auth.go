@@ -66,6 +66,21 @@ type Identity struct {
 	Nonce   string
 }
 
+// identityKey is where a request's context holds its Identity.
+type identityKey struct{}
+
+// WithIdentity returns ctx, for a request from id.
+func WithIdentity(ctx context.Context, id Identity) context.Context {
+	return context.WithValue(ctx, identityKey{}, id)
+}
+
+// IdentityFrom returns who a request is from, and false on a server with no
+// sign-in, which can't say.
+func IdentityFrom(ctx context.Context) (Identity, bool) {
+	id, ok := ctx.Value(identityKey{}).(Identity)
+	return id, ok
+}
+
 // Tokens is what a sign-in or a renewal hands the CLI.
 type Tokens struct {
 	IDToken      string    `json:"idToken"`

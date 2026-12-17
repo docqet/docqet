@@ -38,6 +38,8 @@ serves:
   - capability:relate-feedback-to-docs
   - capability:group-matching-feedback
   - capability:close-feedback
+  - capability:take-feedback-in-an-app
+  - capability:configure-a-server
 follows: [rule:only-the-cli-indexes]
 ---
 
