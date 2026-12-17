@@ -31,9 +31,10 @@ working directory or above it, within the repository. If there isn't one,
 stop and say promotion needs Docqet: the repository can adopt it with
 `docqet init` and `docqet kit`.
 
-The `docqet` skill's stability reference, "Promoting a capability", is the
-procedure. Follow it. This skill adds forge's review, the shape of the delta,
-and its approvals around those steps, and doesn't restate them.
+The `docqet-docs-maintain` skill's stability reference, "Promoting a
+capability", is the procedure. Follow it. This skill adds forge's review, the
+shape of the delta, and its approvals around those steps, and doesn't restate
+them.
 
 ## 1. Confirm the capability and levels
 
@@ -144,9 +145,9 @@ before recording it.
 
 Only when the last review passes for the target, or with `review before` or
 `no review` once the checks pass: record the agreed gaps the kit's way, then
-change the capability's `stability` last, and finish as the `docqet` skill's
-"Before you finish" describes. If it doesn't pass, leave the
-level unchanged.
+change the capability's `stability` last, and finish as the
+`docqet-docs-maintain` skill's "Before you finish" describes. If it doesn't
+pass, leave the level unchanged.
 
 ## 7. Report
 

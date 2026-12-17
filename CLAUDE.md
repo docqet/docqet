@@ -152,13 +152,13 @@ A capability is one result of value, and the thing that carries a stability
 level: draft, prototype, alpha, beta, or ga. A feature is a group of
 capabilities.
 
-**With Docqet**, when there's a `docqet.yaml` at the working directory or
-above it, within the repository: each capability's level, its business rules,
-the personas it serves, its gaps, tradeoffs, and open decisions are recorded
-in Docqet, and `docqet rubric` says what each level generally expects. Docqet
-is the tool that holds them, not the authority on what they mean. The Docqet
-kit, its block in this file and its `docqet` skill, says how to read and
-record them. Read them with `docqet touches`, `docqet show`, and
+**With Docqet**, when there's a `docqet.yaml` at the working directory or above
+it, within the repository: each capability's level, its business rules, the
+personas it serves, its gaps, tradeoffs, and open decisions are recorded in
+Docqet, and `docqet rubric` says what each level generally expects. Docqet is
+the tool that holds them, not the authority on what they mean. The Docqet kit,
+its block in this file and its `docqet-docs-maintain` skill, says how to read
+and record them. Read them with `docqet touches`, `docqet show`, and
 `docqet list`. Forge's skills record intention only the kit's way, and only
 after a person confirms it.
 

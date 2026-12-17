@@ -56,8 +56,8 @@ than you have browsers, and four at most. Then find each person:
   with `docqet show persona:<id>`. If the user named a persona or role and
   exactly one matches, use it and say which. Otherwise ask, with all the
   missing roles in one round, offering the closest personas. A new persona is
-  proposed and written only as the `docqet` skill describes, after the user
-  confirms it.
+  proposed and written only as the `docqet-docs-maintain` skill describes,
+  after the user confirms it.
 - **Without Docqet**, the user describes each person, or confirms ones you
   draft from the project's docs. Nothing is saved.
 

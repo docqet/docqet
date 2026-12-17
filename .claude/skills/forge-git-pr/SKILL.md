@@ -141,11 +141,11 @@ What was deliberately left out, if anything.
 ```
 
 With Docqet, say what the level expects from `docqet rubric --level <level>`,
-mention the capability's gaps the change leaves in place under "Not expected
-at this level", and add a short Docqet section from `docqet diff`, with any
-`Docqet-Became` trailers the `docqet` skill asks for when the work will be
-squash-merged. Leave out other sections with nothing to say. Keep any pull
-request attribution your configuration asks for.
+mention the capability's gaps the change leaves in place under "Not expected at
+this level", and add a short Docqet section from `docqet diff`, with any
+`Docqet-Became` trailers the `docqet-docs-maintain` skill asks for when the
+work will be squash-merged. Leave out other sections with nothing to say. Keep
+any pull request attribution your configuration asks for.
 
 ### Create or update
 

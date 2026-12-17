@@ -53,7 +53,8 @@ Find who you're walking through as, before trying anything:
   the capability lists, and read it with `docqet show persona:<id>`. If the
   user named a persona or role and exactly one matches, use it and say which.
   Otherwise ask, offering the closest personas. A new persona is proposed and
-  written only as the `docqet` skill describes, after the user confirms it.
+  written only as the `docqet-docs-maintain` skill describes, after the user
+  confirms it.
 - **Without Docqet**, the user describes the person, or confirms one you
   draft from the project's docs. Nothing is saved.
 
@@ -321,17 +322,18 @@ If the user picks nothing, stop.
 
 ## 7. Change and walk it again
 
-- Change only what's confirmed, sized to the stability level. The level
-  decides whether a change may break things, as the standards, language and
-  stack skills and, with Docqet, the `docqet` skill's stability reference
-  describe. Follow the project's own UI and API rules.
+- Change only what's confirmed, sized to the stability level. The level decides
+  whether a change may break things, as the standards, language and stack
+  skills and, with Docqet, the `docqet-docs-maintain` skill's stability
+  reference describe. Follow the project's own UI and API rules.
 - If a change needs a decision that's the user's to make, ask.
 - Walk the affected steps again as the same user, through the same path and
   at the same width, to confirm the friction is gone and nothing nearby got
   worse. Run the project's checks.
 - Anything new found while changing goes in the report. Don't change it
   without asking.
-- With Docqet, finish as the `docqet` skill's "Before you finish" describes.
+- With Docqet, finish as the `docqet-docs-maintain` skill's "Before you finish"
+  describes.
 - Don't commit unless asked.
 
 Report each confirmed finding as addressed (and how the walk again confirmed

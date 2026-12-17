@@ -73,8 +73,9 @@ forge's `AGENTS.md` "Where intention lives" says:
 - **With Docqet**: run `docqet touches` on the files and folders you expect to
   change. It lists the capabilities involved, each one's level, its rules,
   gaps, tradeoffs, and open decisions. When the task is described in product
-  terms, find its capabilities with `docqet list capabilities` first. Read
-  each one with `docqet show`. Follow the `docqet` skill's "Before a change".
+  terms, find its capabilities with `docqet list capabilities` first. Read each
+  one with `docqet show`. Follow the `docqet-docs-maintain` skill's "Before a
+  change".
 - **Without Docqet**: the level is the one the user gave. If they gave none
   and the answer would change the work, ask. Otherwise go on without one.
 
@@ -94,8 +95,8 @@ from. Then compare the target against each one:
   up to its level, so work on a GA capability is GA work. The exception is a
   task that creates a new capability, or a new version of a GA one, which gets
   its own level. Ask which this is. With Docqet, a new capability is written
-  the `docqet` skill's way, at the level the user gives. Otherwise use the
-  current level.
+  the `docqet-docs-maintain` skill's way, at the level the user gives.
+  Otherwise use the current level.
 - **Shared code at a stricter level**, such as a table, endpoint, or
   component other capabilities use: the whole change is held to the highest
   level it touches. Say so, and offer to split the change if that's easy.
@@ -184,13 +185,13 @@ Do the task the way the project's instructions and forge's `AGENTS.md`
 describe, sized to the target level: meet what it expects, and leave out what
 first appears at a later level. With Docqet, don't close the capability's gaps
 along the way unless that's the task, and keep its docs and annotations current
-in the same change, as the `docqet` skill says. Ask when a decision is the
-user's to make. A task that implements, changes, or clarifies a business rule
-adds or updates its acceptance tests, and a bug fix or performance work doesn't
-(see the `forge-conventions-testing` skill). A library has no acceptance tests
-unless the user asks. Acceptance tests, and with Docqet the rule docs they
-verify, need the user's explicit approval before you add, change, or remove
-any: propose them before writing them.
+in the same change, as the `docqet-docs-maintain` skill says. Ask when a
+decision is the user's to make. A task that implements, changes, or clarifies a
+business rule adds or updates its acceptance tests, and a bug fix or
+performance work doesn't (see the `forge-conventions-testing` skill). A library
+has no acceptance tests unless the user asks. Acceptance tests, and with Docqet
+the rule docs they verify, need the user's explicit approval before you add,
+change, or remove any: propose them before writing them.
 
 When the work is done:
 
@@ -221,9 +222,9 @@ When the work is done:
 
 ## 6. Finish
 
-With Docqet, finish the way the `docqet` skill's "Before you finish"
-describes: `docqet check --changed` clean for what you changed, `docqet diff`,
-and a short Docqet section in the report.
+With Docqet, finish the way the `docqet-docs-maintain` skill's "Before you
+finish" describes: `docqet check --changed` clean for what you changed,
+`docqet diff`, and a short Docqet section in the report.
 
 **By default**, leave the changes uncommitted on the current branch. Report
 what changed, the checks, each stability review's outcome or that none ran at

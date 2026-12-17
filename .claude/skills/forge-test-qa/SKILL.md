@@ -27,9 +27,9 @@ intention (forge's `AGENTS.md`, "Where intention lives"):
 
 - **With Docqet**, the rules are the capability's Docqet rule docs, from
   `docqet show capability:<id>` and `docqet show` on each rule. Its acceptance
-  tests verify them, each `Rule:` with a `docqet:verifies` annotation. Rules
-  QA clarifies, gaps it finds, and open questions are recorded the `docqet`
-  skill's way, with the user's approval.
+  tests verify them, each `Rule:` with a `docqet:verifies` annotation. Rules QA
+  clarifies, gaps it finds, and open questions are recorded the
+  `docqet-docs-maintain` skill's way, with the user's approval.
 - **Without Docqet**, the rules come from the user, the acceptance tests, the
   project's docs, and the code. The acceptance tests are the specification.
   QA produces its report, writes only the acceptance tests and fixes the user
@@ -484,11 +484,12 @@ If the user picks nothing, stop.
   `docqet:verifies` annotation. Each should pass once the confirmed fixes are in. One
   that still fails is a new issue: report it, and don't fix it without
   asking.
-- With Docqet, write the confirmed Docqet records the `docqet` skill's way.
+- With Docqet, write the confirmed Docqet records the `docqet-docs-maintain`
+  skill's way.
 - Fix only the confirmed issues, sized to the stability level. The level
-  decides whether a fix may break things, as the standards, language and
-  stack skills and, with Docqet, the `docqet` skill's stability reference
-  describe.
+  decides whether a fix may break things, as the standards, language and stack
+  skills and, with Docqet, the `docqet-docs-maintain` skill's stability
+  reference describe.
 - If a fix needs a decision that's the user's to make, ask.
 - Fixes may run in parallel subagents, if your agent can run them, only when
   they touch disjoint files. Re-verify in the main session once they're all
@@ -499,9 +500,9 @@ If the user picks nothing, stop.
   project's checks.
 - Anything new found while fixing goes in the report. Don't fix it without
   asking.
-- With Docqet, keep the docs the fixes affect current, as the `docqet` skill
-  says, such as removing a gap a fix closed, and finish as its "Before you
-  finish" describes.
+- With Docqet, keep the docs the fixes affect current, as the
+  `docqet-docs-maintain` skill says, such as removing a gap a fix closed, and
+  finish as its "Before you finish" describes.
 - Don't commit unless asked.
 
 Report each confirmed issue as fixed (and how the fix was verified) or not

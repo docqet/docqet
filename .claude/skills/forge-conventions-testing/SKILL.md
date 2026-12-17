@@ -83,10 +83,10 @@ What an acceptance test answers to depends on where the repository keeps its
 intention (forge's `AGENTS.md`, "Where intention lives"):
 
 - **With Docqet**, a business rule's source of truth is its Docqet rule doc.
-  The acceptance test verifies it: the Gherkin `Rule:` that checks it carries
-  a `# docqet:verifies rule:<id>@<domain>` annotation on the line above it, as
-  the `docqet` skill's annotations describe. The rule doc and the test change
-  together, and changing either needs a person's explicit approval.
+  The acceptance test verifies it: the Gherkin `Rule:` that checks it carries a
+  `# docqet:verifies rule:<id>@<domain>` annotation on the line above it, as
+  the `docqet-docs-maintain` skill's annotations describe. The rule doc and the
+  test change together, and changing either needs a person's explicit approval.
 - **Without Docqet**, a capability's acceptance tests are its specification:
   the agreed statement of the software working as it should.
 
