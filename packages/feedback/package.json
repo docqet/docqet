@@ -1,9 +1,16 @@
 {
   "name": "@docqet/feedback",
-  "private": true,
   "version": "0.0.0",
   "description": "Let people using your React app say what's broken, missing or good, and send it to your Docqet server. A prototype.",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/docqet/docqet.git",
+    "directory": "packages/feedback"
+  },
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com"
+  },
   "type": "module",
   "exports": {
     ".": {

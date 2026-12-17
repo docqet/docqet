@@ -6,16 +6,30 @@ server, where your team sorts it and sees it beside the docs it's about.
 
 > **Prototype.** It may change completely or be removed. Use it only with
 > made-up data: anyone who can reach the server can send it feedback and, as
-> the server has to run with no sign-in for now, read what's there. It isn't
-> published to npm yet.
+> the server has to run with no sign-in for now, read what's there.
 
 ## Set it up
 
 1. Run the server with feedback on: `docqet serve --feedback`, or
    `FEEDBACK=true`. It's off otherwise, and the server won't start with both
    feedback and sign-in on.
-2. Build the package and install it in your app: `npm install` here, then
-   `npm install <path to this folder>` there.
+2. Install it in your app, from GitHub Packages. GitHub asks for a token even
+   for public packages, so make a
+   [personal access token (classic)](https://github.com/settings/tokens) with
+   `read:packages`, set it as `GITHUB_TOKEN`, and add this to your app's
+   `.npmrc`, which names the variable and never holds the token:
+
+   ```ini
+   @docqet:registry=https://npm.pkg.github.com
+   //npm.pkg.github.com/:_authToken=${GITHUB_TOKEN}
+   ```
+
+   Then:
+
+   ```sh
+   npm install @docqet/feedback@latest
+   ```
+
 3. Put the provider around your app, and a button somewhere in it:
 
 ```tsx
@@ -30,6 +44,17 @@ import "@docqet/feedback/styles.css";
 
 `project` is the ID in its `docqet.yaml`, with at least one state applied to
 the server. Leave `product` out when the project isn't in one.
+
+## Versions
+
+It has no versions of its own yet. Each deploy of Docqet publishes it as
+`latest`, under a version made from the commit, such as
+`0.0.0-20261217191941-2f6ed948c28e`, and any of them may break your app. Your
+lockfile keeps you on the one you installed until you run
+`npm install @docqet/feedback@latest` again.
+
+At some point it will probably move to a repository of its own, so it can have
+its own versioning.
 
 ## How users reach it
 

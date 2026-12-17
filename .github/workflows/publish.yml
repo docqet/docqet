@@ -3,6 +3,9 @@ name: Publish
 # Builds the image and pushes it to GitHub's container registry, as
 # ghcr.io/<owner>/docqet, tagged with its commit SHA, :latest, and the git tag
 # when the commit has one. Nothing deploys it yet.
+#
+# Publishes the feedback library, packages/feedback, to GitHub Packages' npm
+# registry too, as @docqet/feedback.
 
 on:
   # Runs after CI finishes on main, rather than in parallel with it, so a
@@ -19,7 +22,7 @@ on:
         description: Commit SHA to publish (defaults to the checked-out ref)
         required: false
 
-# The workflow's own token pushes the image, so no secret is needed.
+# The workflow's own token publishes both, so no secret is needed.
 permissions:
   contents: read
   packages: write
@@ -115,3 +118,41 @@ jobs:
             VERSION=${{ steps.meta.outputs.version }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
+
+  publish-feedback:
+    name: Publish feedback library
+    runs-on: ubuntu-latest
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    defaults:
+      run:
+        working-directory: packages/feedback
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || inputs.sha || github.sha }}
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: packages/feedback/package-lock.json
+          registry-url: https://npm.pkg.github.com
+          scope: "@docqet"
+
+      - run: npm ci
+
+      # The library has no versions of its own yet, but npm needs one, and
+      # never takes the same one twice. So it's the commit's time and SHA, such
+      # as 0.0.0-20261217191941-2f6ed948c28e: the time keeps them in order.
+      # A commit that's already published, as a release's is, is left alone.
+      - name: Publish
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          VERSION="0.0.0-$(TZ=UTC git show -s --format=%cd-%H --date=format-local:%Y%m%d%H%M%S | cut -c1-27)"
+          if npm view "@docqet/feedback@$VERSION" version 2>/dev/null | grep -q .; then
+            echo "$VERSION is already published"
+            exit 0
+          fi
+          npm version --no-git-tag-version "$VERSION"
+          npm publish --tag latest
