@@ -44,6 +44,9 @@ they serve, how stable each one is, and the gaps and tradeoffs you know about.
   any findings in the docs themselves.
 - **The difference is the work.** Where intention and reality differ, Docqet
   shows it instead of hiding it.
+- **Feedback closes the loop** (planned). What users say, from inside your own
+  apps, sits beside the capability it's about, so you can tell whether what
+  you meant is what they need.
 
 With that, anyone, technical or not, person or agent, can see what the
 software does and for whom, how stable each part is, what would make it
@@ -63,8 +66,9 @@ an agent writes counts until a person confirms it.
 ## What it isn't
 
 Not a task tracker, a test runner, or a score to maximize. It shows what's
-missing and the evidence for what holds; people decide what it means and
-when to act. See [Docqet's principles](docs/principles.md).
+missing, the evidence for what holds and, once feedback is built, what users
+say; people decide what it means and when to act. Fixing a bug a user reports
+is still your issue tracker's job. See [Docqet's principles](docs/principles.md).
 
 ## Try it
 

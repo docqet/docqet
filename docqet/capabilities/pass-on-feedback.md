@@ -8,5 +8,7 @@ description: >-
 stability: draft
 within: feature:feedback
 used-by: [persona:support, persona:product-owner, persona:product-engineer]
+follows:
+  - rule:only-chosen-details-kept
 uses: [concept:feedback]
 ---

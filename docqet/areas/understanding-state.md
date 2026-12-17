@@ -4,8 +4,8 @@ id: understanding-state
 name: Understanding state
 description: >-
   Where does what the software does differ from what was meant? What's
-  worked out from its docs and evidence: each claim beside what backs it,
-  and how ready each part is.
+  worked out from its docs and evidence, each claim beside what backs it and
+  how ready each part is, and what its users say of it.
 ---
 
 [Intent as code](intent-as-code.md) is what people write down and keep true.
@@ -14,6 +14,10 @@ involved, technical or not, sees where the software stands against what was
 meant. Read intent as code first: it introduces the format, its principles
 and every concept, those that define what's worked out among them. This
 area's features and capabilities say what can be done with it.
+
+What's worked out says whether the software does what was meant. What users
+say, its [feedback](../features/feedback.md), says whether what was meant is
+what they need.
 
 ## Features name a thing, capabilities what's done with it
 
@@ -51,7 +55,7 @@ capability's ID is its name:
 | [Decisions](../features/decisions.md)         | Recorded, and viewed with the risk each carries                        |
 | [Readiness](../features/readiness.md)         | Risk scored, exposure rolled up, maturity worked out, readiness viewed |
 | [History](../features/history.md)             | How it's changed over time                                             |
-| [Feedback](../features/feedback.md)           | What users say, collected, sorted, counted and related to docs         |
+| [Feedback](../features/feedback.md)           | What users say, collected, sorted, related to docs and settled         |
 | [Sharing](../features/sharing.md)             | One shared picture on a server                                         |
 | [Authentication](../features/authentication.md) | Who's let in to the server: people and tools, through the team's identity provider |
 

@@ -4,7 +4,8 @@ id: feedback
 name: Feedback
 description: >-
   What users say about the software, given from inside it, kept in one
-  place, sorted, counted, and seen beside the docs it's about.
+  place, sorted, counted, and seen beside the docs it's about, with what came
+  of it.
 within: area:understanding-state
 solves:
   - problem: problem:feedback-is-a-chore
@@ -27,4 +28,14 @@ solves:
       Feedback is tied to the docs it's about, such as a capability or a gap,
       and seen beside them.
     through: [capability:relate-feedback-to-docs, capability:view-feedback]
+  - problem: problem:each-app-starts-feedback-over
+    how: >-
+      The same way to give feedback goes into any app, in that app's own look,
+      and keeps what that app's team chooses.
+    through: [capability:take-feedback-in-an-app, capability:choose-what-feedback-captures]
+  - problem: problem:no-word-on-whether-it-helped
+    how: >-
+      What came of feedback is kept with it, and what users say after a change
+      is seen with what they said before, beside the doc it's about.
+    through: [capability:relate-feedback-to-docs, capability:settle-feedback, capability:view-feedback]
 ---

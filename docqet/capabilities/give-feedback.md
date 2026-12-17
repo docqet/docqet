@@ -12,5 +12,6 @@ follows:
   - rule:feedback-needs-no-sign-in
   - rule:users-never-know-of-docqet
   - rule:giving-feedback-shows-nothing
+  - rule:only-chosen-details-kept
 uses: [concept:feedback]
 ---

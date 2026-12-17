@@ -1,0 +1,18 @@
+---
+docqet: rule
+id: only-chosen-details-kept
+name: Nothing more about a user is kept than the app's team chose
+kind: product
+description: >-
+  What a user says, and where in the app they were, is all that's kept with
+  feedback unless the app's team chooses more, such as an ID, an email or
+  their plan.
+uses: [concept:feedback]
+---
+
+An app that sends a user's email when its team hasn't chosen to keep emails
+has the feedback kept, without the email. What users write in their own words
+is kept as they wrote it, even when it says who they are.
+
+With no ID chosen, feedback can't be tied to a user, so each piece
+[counts as one user](a-user-counts-once.md).

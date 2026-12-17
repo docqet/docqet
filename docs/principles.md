@@ -88,7 +88,9 @@ visible to everyone.
 ## What Docqet isn't
 
 - **A task tracker or roadmap.** It shows what's missing and what each level
-  expects, never who will do the work or when.
+  expects, never who will do the work or when. It keeps what users say and
+  what came of it, but a bug they report is fixed, and its fix tracked, in
+  the team's own tracker.
 - **A test runner or a quality gate.** It doesn't run tests or decide whether
   the software passes. It shows the evidence for people to judge. It does
   check that the Docqet docs themselves hold together.
@@ -111,14 +113,14 @@ visible to everyone.
 Before adding something to Docqet, ask:
 
 1. **Does it make the software's intention, state or evidence easier to see,
-   understand or keep accurate**, for someone who builds the software or has
-   a stake in it?
+   understand or keep accurate**, or show whether that intention meets its
+   users' needs, for someone who builds the software or has a stake in it?
 2. **Does it keep the repository as the only place intention is declared?**
    Tools can read, show and combine it, never become a second place to
    change it.
 3. **Does it inform judgment, rather than make the decision?**
-4. **Is it intention the code can't show?** Not what a reader could learn
-   from the code in a few minutes.
+4. **Is it something the code can't show**, such as intention, or what users
+   say? Not what a reader could learn from the code in a few minutes.
 
 Something that answers yes to all four probably belongs. Something that fails
 one probably belongs in another tool, which Docqet can link to:
@@ -135,7 +137,9 @@ one probably belongs in another tool, which Docqet can link to:
 | A known gap linking to the issue where its fix is tracked                               | Yes        | Connects the gap to the work, while planning stays in the tracker                           |
 | A tradeoff, with its benefit and drawback, beside the code it explains                  | Yes        | Intention about how it's built that the code can't show                                     |
 | A read-only view a team shares with its product's customers                             | Yes, later | Customers have a stake too, and see only what they're allowed to                            |
+| What users say about a capability, beside it, with what came of it                      | Yes, later | Shows whether what was meant is what users need. A person decides what it becomes           |
 | Owners, estimates and due dates on known gaps                                           | No         | Planning the work is a task tracker's job (fails 1 and 3)                                   |
+| Assigning a bug a user reported, and following its fix to done                          | No         | Planning the work is a task tracker's job (fails 1 and 3)                                   |
 | Diagrams of services and components drawn from the code                                 | No         | The code already shows it (fails 4)                                                         |
 | A coverage percentage on each capability                                                | No         | A score that stands in for judgment (fails 3)                                               |
 | A complexity score for each component                                                   | No         | Measures the code rather than stating intention, and stands in for judgment (fails 3 and 4) |

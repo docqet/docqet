@@ -16,3 +16,16 @@ confused-with:
 
 It's neither [declared nor derived](declared-and-derived.md): it's collected
 from users, and kept on the server, never in a repository.
+
+Each piece is sorted as one of four, the same for every project:
+
+- **Bug**: something doesn't work as they expected. It's what they said, not
+  a judgement: it may turn out to be a [tradeoff](tradeoff.md) or a
+  [gap](gap.md).
+- **Feature request**: something they want it to do.
+- **Question**: something they couldn't work out.
+- **Praise**: something they like.
+
+It's **waiting** until the team settles it, and **settled** once they've said
+what came of it: the doc it became, a fix, or nothing and why. Who's working
+on a fix, and when it's due, is for the team's own tracker.
