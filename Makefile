@@ -1,4 +1,4 @@
-.PHONY: help install build up down nuke logs migrate run apply examples preview reload ui ui-build ui-lint fix fmt lint vet docs-lint check test test-integration test-acceptance test-e2e eval-kit
+.PHONY: help install build up down nuke logs migrate run apply examples preview reload ui ui-build ui-lint feedback-demo feedback-samples fix fmt lint vet docs-lint check test test-integration test-acceptance test-e2e eval-kit
 
 help: ## Show this help
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-20s\033[0m %s\n", $$1, $$2}'
@@ -80,6 +80,14 @@ ui-build: ## Build the UI into ui/dist, for go build to embed
 
 ui-lint: ## Lint the UI and check its formatting: cd ui && npm run format fixes it
 	cd ui && npm run lint && npm run format:check
+
+## --- Feedback, a prototype ---
+
+feedback-demo: ## Run a made-up app to give feedback in, on localhost:5180, over the local server: make run, then make examples
+	cd packages/feedback && npm install && DOCQET_SERVER=$(DOCQET_SERVER) npm run demo
+
+feedback-samples: ## Give the local server some made-up feedback, to sort
+	DOCQET_SERVER=$(DOCQET_SERVER) node packages/feedback/demo/samples.mjs
 
 ## --- Quality ---
 

@@ -1,0 +1,129 @@
+/* The made-up app's own look. The form's is in src/styles.css. */
+body {
+  margin: 0;
+  font-family: system-ui, sans-serif;
+  color: #16121f;
+  background: #f7f6fa;
+}
+.app {
+  display: flex;
+  flex-wrap: wrap;
+  min-height: 100vh;
+}
+nav,
+aside {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 220px;
+  padding: 20px 12px;
+  background: #ffffff;
+  border-right: 1px solid #e6e2f2;
+}
+nav strong {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 8px 16px;
+}
+nav button {
+  min-height: 44px;
+  padding: 0 12px;
+  font: inherit;
+  text-align: left;
+  color: #615a74;
+  background: transparent;
+  border: 0;
+  border-radius: 8px;
+  cursor: pointer;
+}
+nav button:hover,
+nav button[aria-current] {
+  color: #16121f;
+  background: #efedf5;
+}
+.menu {
+  display: flex;
+  flex-direction: column;
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid #e6e2f2;
+}
+.menu span {
+  padding: 0 12px 6px;
+  font-size: 13px;
+  color: #615a74;
+}
+main {
+  flex: 1 1 360px;
+  min-width: 0;
+  max-width: 640px;
+  padding: 36px;
+}
+h1 {
+  margin: 0;
+  letter-spacing: -0.025em;
+}
+main p {
+  color: #615a74;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+td {
+  padding: 12px 8px;
+  border-bottom: 1px solid #e6e2f2;
+}
+td:last-child {
+  text-align: right;
+}
+tr:last-child {
+  font-weight: 650;
+}
+.card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  margin-top: 28px;
+  padding: 20px 24px;
+  background: #ffffff;
+  border: 1px solid #e6e2f2;
+  border-radius: 12px;
+}
+.card div {
+  flex: 1 1 240px;
+}
+.card h2,
+.card p,
+aside h2 {
+  margin: 0;
+  font-size: 15px;
+}
+aside {
+  gap: 14px;
+  margin-left: auto;
+  padding: 20px;
+  border: 0;
+  border-left: 1px solid #e6e2f2;
+}
+aside label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 14px;
+}
+aside .check {
+  flex-direction: row;
+}
+aside select {
+  min-height: 36px;
+  font: inherit;
+}
+aside p {
+  margin: 0;
+  font-size: 12.5px;
+  color: #615a74;
+}

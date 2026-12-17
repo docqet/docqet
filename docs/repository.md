@@ -39,4 +39,5 @@ shows them in the browser, as you edit them.
 | [`cmd/docqet/`](../cmd/docqet/) | `docqet`, the Go program that's the CLI and the server, with the draft of its commands                       |
 | `internal/`                     | `docqet`'s code, and the [stability rubric](../internal/rubric/rubric.yml) it's built with                   |
 | [`ui/`](../ui/)                 | The UI `docqet` serves, built into the binary                                                                |
+| [`packages/feedback/`](../packages/feedback/) | The React library an app installs to take feedback, a prototype, with a demo app |
 | [`tests/`](../tests/)           | The suites that test `docqet` from outside: `acceptance/`, the Gherkin of its rules, and `e2e/`, end to end on the examples |

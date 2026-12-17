@@ -69,6 +69,22 @@ make apply DOCQET_SERVER=http://localhost:8090   # or to the server make build s
 curl localhost:8080/api/v1/products/docqet/status   # its figures, as the API serves them
 ```
 
+## Trying feedback
+
+Feedback is a prototype, off unless the server is started with `--feedback`, as
+`make run` does. Use only made-up data.
+
+```sh
+make run                # the server, with feedback on
+make examples           # the hotel projects the demo app belongs to
+make feedback-samples   # some made-up feedback, to sort
+make feedback-demo      # a made-up app to give more in, on localhost:5180
+```
+
+The team's side is at `/feedback`, in the UI from `make ui`, or from
+`make ui-build` before `make run`. How to add it to an app is in
+[the library's README](../packages/feedback/README.md).
+
 ## Configuration
 
 `docqet serve` and `docqet migrate` read these, each also a flag:

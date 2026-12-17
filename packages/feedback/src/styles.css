@@ -1,0 +1,497 @@
+/*
+ * The feedback form's look. Its colors and corners are variables, given no
+ * weight, so an app sets them with the provider's `theme`, or on `.fbk` in
+ * its own CSS. It takes the app's font unless told otherwise.
+ */
+:where(.fbk) {
+  --feedback-accent: light-dark(#7c3aed, #a78bfa);
+  --feedback-on-accent: light-dark(#ffffff, #1a1030);
+  --feedback-ink: light-dark(#16121f, #f4f1fa);
+  --feedback-muted: light-dark(#615a74, #aaa2bd);
+  --feedback-line: light-dark(#e6e2f2, #2b2537);
+  --feedback-edge: light-dark(#cfc7e4, #463d59);
+  --feedback-card: light-dark(#ffffff, #14111b);
+  --feedback-field: light-dark(#ffffff, #0f0d15);
+  --feedback-soft: light-dark(#f2ecff, #2a2140);
+  --feedback-bad: light-dark(#b91c1c, #f87171);
+  --feedback-bad-soft: light-dark(#fdf0f0, #321a1f);
+  --feedback-issue: light-dark(#c2410c, #fb923c);
+  --feedback-issue-soft: light-dark(#fff3ec, #33200f);
+  --feedback-idea: light-dark(#1d4ed8, #93b4ff);
+  --feedback-idea-soft: light-dark(#eef3ff, #182345);
+  --feedback-question: light-dark(#0f766e, #5eead4);
+  --feedback-question-soft: light-dark(#eaf8f5, #0f2e2b);
+  --feedback-praise: light-dark(#be185d, #f9a8d4);
+  --feedback-praise-soft: light-dark(#fdeff6, #3a1529);
+  --feedback-radius: 10px;
+  --feedback-shadow: 0 2px 6px rgb(20 10 50 / 0.08), 0 24px 56px -16px rgb(40 20 100 / 0.36);
+  --feedback-font: inherit;
+}
+
+.fbk {
+  color-scheme: light;
+  font-family: var(--feedback-font);
+  font-size: 15px;
+  line-height: 1.45;
+}
+.fbk[data-scheme="dark"] {
+  color-scheme: dark;
+}
+.fbk[data-scheme="auto"] {
+  color-scheme: light dark;
+}
+
+.fbk *,
+.fbk-open {
+  box-sizing: border-box;
+}
+.fbk button,
+.fbk input,
+.fbk textarea {
+  font: inherit;
+}
+.fbk button:not(:disabled) {
+  cursor: pointer;
+}
+.fbk :is(button, input):focus-visible,
+.fbk-open:focus-visible,
+.fbk-attach:focus-within {
+  outline: 2px solid var(--feedback-accent);
+  outline-offset: 2px;
+}
+.fbk-icon {
+  flex: none;
+}
+
+/* ——— What opens it ——— */
+
+.fbk-open {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  border: 0;
+  font-weight: 600;
+  cursor: pointer;
+}
+.fbk-corner {
+  position: fixed;
+  z-index: 1000;
+  right: 24px;
+  bottom: 24px;
+  min-height: 48px;
+  padding: 0 20px 0 16px;
+  color: var(--feedback-on-accent);
+  background: var(--feedback-accent);
+  border-radius: 24px;
+  box-shadow: 0 10px 24px -8px rgb(20 10 50 / 0.5);
+}
+.fbk-inline {
+  padding: 0 12px;
+  font-size: 14px;
+  color: var(--feedback-accent);
+  background: var(--feedback-soft);
+  border-radius: calc(var(--feedback-radius) * 0.8);
+}
+
+/* ——— The form ——— */
+
+.fbk-scrim {
+  display: none;
+}
+.fbk-panel {
+  position: fixed;
+  z-index: 1001;
+  right: 24px;
+  bottom: 24px;
+  width: 392px;
+  max-width: calc(100vw - 48px);
+  max-height: calc(100dvh - 48px);
+  overflow-y: auto;
+  padding: 18px;
+  color: var(--feedback-ink);
+  background: var(--feedback-card);
+  border: 1px solid var(--feedback-line);
+  border-radius: calc(var(--feedback-radius) * 1.6);
+  box-shadow: var(--feedback-shadow);
+}
+.fbk-layer[data-over-corner] .fbk-panel {
+  bottom: 88px;
+  max-height: calc(100dvh - 112px);
+}
+.fbk-panel form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin: 14px 0 0;
+}
+.fbk-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.fbk-logo {
+  display: flex;
+  flex: none;
+}
+.fbk-names {
+  flex: 1;
+  min-width: 0;
+}
+.fbk-app {
+  display: block;
+  font-size: 12.5px;
+  line-height: 1.3;
+  color: var(--feedback-muted);
+}
+.fbk-panel h2 {
+  margin: 0;
+  font-family: inherit;
+  font-size: 17px;
+  font-weight: 650;
+  line-height: 1.3;
+  letter-spacing: -0.015em;
+  color: inherit;
+}
+
+.fbk-quiet {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 44px;
+  color: var(--feedback-muted);
+  background: transparent;
+  border: 0;
+  border-radius: calc(var(--feedback-radius) * 0.8);
+}
+.fbk-quiet:not(:disabled):hover {
+  color: var(--feedback-accent);
+  background: var(--feedback-soft);
+}
+.fbk-square {
+  flex: none;
+  justify-content: center;
+  width: 44px;
+  padding: 0;
+  margin: -8px -10px -8px 0;
+}
+
+.fbk-types {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(72px, 1fr));
+  gap: 8px;
+}
+.fbk .fbk-type {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 60px;
+  padding: 8px 4px;
+  font-size: 12.5px;
+  font-weight: 550;
+  line-height: 1.3;
+  color: var(--feedback-ink);
+  background: transparent;
+  border: 1px solid var(--feedback-edge);
+  border-radius: var(--feedback-radius);
+}
+.fbk .fbk-type[aria-pressed="true"] {
+  color: var(--fbk-picked);
+  background: var(--fbk-picked-soft);
+  border-color: var(--fbk-picked);
+}
+/* What a type is for, over its button. The first and last keep inside the form. */
+.fbk-tip {
+  position: absolute;
+  z-index: 2;
+  bottom: calc(100% + 6px);
+  left: 50%;
+  width: max-content;
+  padding: 6px 10px;
+  font-weight: 500;
+  color: var(--feedback-card);
+  background: var(--feedback-ink);
+  border-radius: 6px;
+  transform: translateX(-50%);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+.fbk-type:first-child .fbk-tip {
+  left: 0;
+  transform: none;
+}
+.fbk-type:last-child .fbk-tip {
+  right: 0;
+  left: auto;
+  transform: none;
+}
+.fbk-type:is(:hover, :focus-visible) .fbk-tip {
+  opacity: 1;
+  visibility: visible;
+}
+
+.fbk-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13.5px;
+  font-weight: 550;
+}
+.fbk .fbk-summary input {
+  min-height: 44px;
+  padding: 0 14px;
+  font-size: 15px;
+  font-weight: 400;
+  color: inherit;
+  background: var(--feedback-field);
+  border: 1px solid var(--feedback-edge);
+  border-radius: var(--feedback-radius);
+}
+
+.fbk-field {
+  position: relative;
+  overflow: hidden;
+  background: var(--feedback-field);
+  border: 1px solid var(--feedback-edge);
+  border-radius: var(--feedback-radius);
+}
+.fbk-field:focus-within {
+  border-color: var(--feedback-accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--feedback-accent) 18%, transparent);
+}
+.fbk-picked {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 14px;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.35;
+  color: var(--fbk-picked);
+  background: var(--fbk-picked-soft);
+}
+.fbk .fbk-field textarea {
+  display: block;
+  width: 100%;
+  min-height: 108px;
+  padding: 14px 14px 8px;
+  resize: vertical;
+  line-height: 1.5;
+  color: inherit;
+  background: transparent;
+  border: 0;
+  outline: 0;
+}
+.fbk-field textarea::placeholder {
+  color: var(--feedback-muted);
+  opacity: 1;
+}
+.fbk-field ul {
+  margin: 0 14px;
+  padding: 0;
+  list-style: none;
+}
+.fbk-field li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  margin: 0;
+  border-top: 1px solid var(--feedback-line);
+}
+.fbk-thumb {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  color: var(--feedback-accent);
+  background: var(--feedback-soft);
+  border-radius: 6px;
+  object-fit: cover;
+}
+.fbk-file {
+  flex: 1;
+  min-width: 0;
+  font-size: 13.5px;
+}
+.fbk-file span {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.fbk-file span + span {
+  font-size: 12.5px;
+  color: var(--feedback-muted);
+}
+.fbk-tools {
+  display: flex;
+  padding: 4px;
+  border-top: 1px solid var(--feedback-line);
+}
+.fbk-attach {
+  position: relative;
+  padding: 0 10px;
+  overflow: hidden;
+  font-size: 13.5px;
+  font-weight: 550;
+  cursor: pointer;
+}
+.fbk-attach input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.fbk-drop {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  font-size: 13px;
+  text-align: center;
+  color: var(--feedback-ink);
+  background: var(--feedback-soft);
+  border: 2px dashed var(--feedback-accent);
+  border-radius: calc(var(--feedback-radius) - 1px);
+  /* So dragging over it counts as dragging over the field. */
+  pointer-events: none;
+}
+.fbk-drop .fbk-icon {
+  color: var(--feedback-accent);
+}
+
+.fbk-alert {
+  display: flex;
+  gap: 8px;
+  margin: 0;
+  padding: 10px 12px;
+  font-size: 13.5px;
+  line-height: 1.4;
+  color: var(--feedback-bad);
+  background: var(--feedback-bad-soft);
+  border-radius: calc(var(--feedback-radius) * 0.8);
+}
+.fbk-foot {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.fbk-where {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  font-size: 13px;
+  color: var(--feedback-muted);
+}
+.fbk-where span {
+  overflow-wrap: anywhere;
+}
+.fbk .fbk-button {
+  min-height: 44px;
+  padding: 0 20px;
+  font-size: 14.5px;
+  font-weight: 600;
+  border: 1px solid;
+  border-radius: calc(var(--feedback-radius) * 0.8);
+}
+.fbk .fbk-main {
+  color: var(--feedback-on-accent);
+  background: var(--feedback-accent);
+  border-color: var(--feedback-accent);
+}
+.fbk .fbk-main:disabled {
+  color: var(--feedback-muted);
+  background: var(--feedback-line);
+  border-color: var(--feedback-line);
+}
+.fbk .fbk-line {
+  color: var(--feedback-ink);
+  background: transparent;
+  border-color: var(--feedback-edge);
+}
+
+.fbk-sent {
+  padding: 22px 8px 8px;
+}
+.fbk-sent [role="status"] {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  text-align: center;
+  color: var(--feedback-muted);
+}
+.fbk-sent strong {
+  font-size: 18px;
+  font-weight: 650;
+  letter-spacing: -0.015em;
+  color: var(--feedback-ink);
+}
+.fbk-check {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  margin-bottom: 8px;
+  color: var(--feedback-accent);
+  background: var(--feedback-soft);
+  border-radius: 50%;
+}
+.fbk-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.fbk-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* On a phone, a sheet along the bottom, over the rest of the app. */
+@media (max-width: 600px) {
+  .fbk-scrim {
+    position: fixed;
+    z-index: 1001;
+    inset: 0;
+    display: block;
+    background: rgb(22 18 31 / 0.5);
+  }
+  .fbk-panel,
+  .fbk-layer[data-over-corner] .fbk-panel {
+    right: 0;
+    bottom: 0;
+    left: 0;
+    width: auto;
+    max-width: none;
+    max-height: 90dvh;
+    padding: 22px 18px calc(22px + env(safe-area-inset-bottom));
+    border-width: 1px 0 0;
+    border-radius: 20px 20px 0 0;
+  }
+  /* Any smaller, and a phone zooms in on what's being typed in. */
+  .fbk .fbk-field textarea,
+  .fbk .fbk-summary input {
+    font-size: 16px;
+  }
+}
