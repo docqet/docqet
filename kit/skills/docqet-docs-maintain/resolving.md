@@ -1,8 +1,3 @@
----
-name: docqet-resolve
-description: Help a person resolve a repository's Docqet gap, tradeoff or open decision, or a choice in the work that would become one. Gather what it's on and what it affects, lay out the directions they could take and what each would change (the docs it becomes, the code, what it closes or opens, what it rules out, how hard it is to undo, who it reaches), and recommend one. Once they've chosen, write what it became, in one change, and help plan the building it needs, but never build it. Use when someone asks how to close a gap or whether to, whether a tradeoff still stands, to answer or think through an open decision, to weigh a choice before making it, or which of these to take on next.
----
-
 # Resolving a gap, tradeoff or decision
 
 A gap, a tradeoff and an open decision each say "except here": something
@@ -13,13 +8,21 @@ each way would change, and recommend one. They choose. You write what the
 choice became in the docs, and when it needs building, you can help plan
 that work. You don't do it.
 
-Read the `docqet` skill first, in the folder beside this one: its
-[SKILL.md](../docqet/SKILL.md), with its
-[Deciding with the guide](../docqet/SKILL.md#deciding-with-the-guide), and
-[gaps-and-decisions.md](../docqet/gaps-and-decisions.md), what the format
-holds for each of the three. `docqet guide gap`, `tradeoff` and `decision`
-say what each is, and their `revisiting` sections say what each can
-become.
+Three skills do this, one for each, and all follow the steps below:
+
+| Skill | For |
+| --- | --- |
+| [`docqet-gap-resolve`](../docqet-gap-resolve/SKILL.md) | A gap: whether to close it, how, or not to |
+| [`docqet-tradeoff-evaluate`](../docqet-tradeoff-evaluate/SKILL.md) | A tradeoff: whether it still stands |
+| [`docqet-decision-make`](../docqet-decision-make/SKILL.md) | An open decision, or a choice not written down yet: its answer |
+
+This file has what they share. Each skill adds what's particular to its
+type: what it asks, its directions, and what to write and delete.
+
+**An item often turns out to be another type.** A gap nobody has settled is a
+question, and a tradeoff that no longer stands can be a gap. Don't stop or
+start again: carry on with these steps, taking the directions and the
+writing for what it really is from that type's skill.
 
 ## What you can't decide
 
@@ -27,8 +30,9 @@ become.
   written until they choose. A decision you answered yourself is still open,
   and a gap you accepted yourself is still a gap.
 - **So is the wording you write for them.** A new rule's kind and
-  description, a tradeoff's `benefit` and `drawback`, a capability's name: show it as it
-  would be written, and write it once they confirm it or change it.
+  description, a tradeoff's `benefit` and `drawback`, a capability's name:
+  show it as it would be written, and write it once they confirm it or change
+  it.
 - **What the code does isn't the answer.** The docs or code often lean one
   way already, sometimes because someone assumed the answer without saying
   so. Point it out, and let them confirm it or not.
@@ -40,29 +44,9 @@ become.
 
 ## 1. Pick what to resolve
 
-If they named one, take it. It can be:
-
-- **A gap**, `gap:<id>`: whether to close it, how, or not to.
-- **A tradeoff**, `tradeoff:<id>`: whether it still stands.
-- **A decision**, `decision:<id>`: its answer.
-- **A choice not written down yet**, that came up in the work: something to
-  give up for something else, or a question about what's intended. A
-  technical tradeoff in how you built something is yours to record without
-  this skill. Bring a choice here when a person makes it: any product
-  tradeoff, or a technical one they want to weigh.
-
-Otherwise list them with `docqet list gaps --sort risk`, `docqet list decisions`
-and `docqet list tradeoffs`, narrowed with `--on <reference>` or `--kind`,
-and recommend where to start: one the work at hand runs into, which
-`docqet touches` on the code shows, or the one that would raise readiness
-most. `docqet status`, or `docqet status --for <reference>` for what they
-care about, lists the steps that would raise it, each gap closed or decision
-answered with how much it adds. That weighs what each one puts at stake,
-the maturity its unmet outcomes cost, and how much of what's counted it's
-on, which risk alone doesn't. Otherwise take the gap or rated decision with
-the highest risk, which `docqet show` gives. A tradeoff has no risk: suggest one
-when the work at hand runs into its drawback, or someone has said it worries
-them. Take one at a time.
+If they named one, take it. Otherwise choose one as
+[Choosing what to take on](SKILL.md#choosing-what-to-take-on) says, narrowed
+to the type they asked about, if they said. Take one at a time.
 
 ## 2. Gather what bears on it
 
@@ -95,10 +79,8 @@ it in parallel. Otherwise read it yourself.
 
 Before any options, tell them:
 
-- **The question**, in a sentence they can answer without your context. For
-  a gap, what closing it would take, or whether it should be closed at all.
-  For a tradeoff, whether what it gives up is still worth what it gets. For
-  a decision, its question.
+- **The question**, in a sentence they can answer without your context. The
+  skill says what it is for each type.
 - **What's already assumed**: the docs and code that lean one way, each with
   its reference, and which way. When something written already takes an
   answer, such as a tradeoff whose benefit rests on it, resolving may just
@@ -115,18 +97,10 @@ Before any options, tell them:
 ## 4. Lay out the directions
 
 Give two to four directions that really differ, each said as the person
-would say their choice. Never add a direction just to be knocked down. What
-they can be depends on what it is:
-
-| It's | Its directions |
-| --- | --- |
-| A gap | **Close it**, one direction for each approach that differs in what it rules out or what it costs. **Accept it**, as a tradeoff with its benefit and drawback. **Narrow it** to the part that's really meant to be closed, with the rest accepted or dropped. **Not a gap**: a bug to fix, or only what its level says, and deleted. **A question, not a gap**: nobody knows what it should do, so it becomes a decision, and the gap is deleted. **Not yet**. |
-| A tradeoff | **Keep it**, as it is, or reworded where its benefit or drawback no longer reads true. **Reverse it**, as a gap to close, or a rule when doing otherwise has become a bug. **Question it**, as a decision in its place, when it isn't settled any more. |
-| A decision | **Answer it**, one direction for each answer. **Narrow it** to what can be answered now. **Not yet**. |
-| A choice not written down | **Each option**, ending in a tradeoff for what it gives up, a rule when the other way would be a bug, or nothing when nothing better is given up. **Not yet**, as an open decision. |
-
-Each item's `docqet guide <type> --revisiting` lists what it can become, and
-what to delete and write when it does.
+would say their choice. Never add a direction just to be knocked down. The
+skill lists what they can be for each type. The type's
+`docqet guide <type> --revisiting` lists what it can become, and what to
+delete and write when it does.
 
 Offer "not yet" only when it's real, and say what leaving it keeps costing:
 a gap's or rated decision's risk, and the maturity its unmet outcomes cost.
@@ -138,16 +112,13 @@ For each direction, under the same headings so they can be compared:
 - **What it becomes**: each doc it would write, change or delete, by type
   and proposed ID, on the item's side. A product one becomes product rules,
   capabilities, concepts, or product gaps or tradeoffs. A
-  technical one becomes technical rules, mechanisms, components, or technical gaps or
-  tradeoffs. Closing a gap by building it writes only what the approach
-  settles that the code can't say, such as a mechanism, or a rule when what
-  it means for people got sharper. The gap itself goes once the code is
-  built. Some choices, such as "no", become nothing.
+  technical one becomes technical rules, mechanisms, components, or technical
+  gaps or tradeoffs. Some choices, such as "no", become nothing.
 - **What happens to what it touches**: each outcome or rule it
   affects: met again, left open, or now short.
 - **What it means for the code**: nothing, a small change, or work to build,
   and whether the levels of the capabilities it's on allow that change, as
-  [stability.md](../docqet/stability.md) says.
+  [stability.md](stability.md) says.
 - **What it rules out, and how hard it is to undo**: a doc is easy to
   delete. Data, formats and anything other teams or projects build on are
   not.
@@ -183,36 +154,16 @@ choose, and whether the wording of anything new is right.
 In one change:
 
 1. **Write what it became.** Take the choice through the guide's choosing
-   from the top, `docqet guide --choosing`, as `docqet guide <type> --revisiting` says,
-   and write each new doc as [docs.md](../docqet/docs.md) and the file for
-   its space say, each field as `docqet guide <type> --writing` says. Check
-   what's already on the same docs first: each thing is said once.
-2. **Change or delete the item**, as the choice says:
-   - **A decision answered**: delete its file. Nothing annotates a decision,
-     but a doc's body can still mention it: search for its ID, and change
-     any such text.
-   - **A gap to close by building**: keep it until the code is built, and
-     whoever builds it deletes it then. Reword it if it was narrowed, and
-     re-rate it if its ratings no longer fit.
-   - **A gap accepted, or found not to be one**: delete its file and its
-     `docqet:gap` annotations, which `docqet show` lists. An accepted one
-     becomes a tradeoff, with `docqet:tradeoff` where the gap's annotations
-     were.
-   - **A tradeoff kept**: reword it if they asked to. **Reversed**: delete
-     its file and its `docqet:tradeoff` annotations, and write the gap or
-     rule it became, a gap rated with `docqet guide gap impact`,
-     `likelihood` and `reach`.
-     **Questioned**: delete its file and its `docqet:tradeoff` annotations,
-     and write the decision in its place, its body saying what the choice is
-     now.
-   - **A gap found to be a question**: delete its file and its `docqet:gap`
-     annotations, and write the decision in its place.
-   - **A choice not written down**: write the tradeoff or rule it became,
-     with `docqet:tradeoff` on the code where it shows, once there's code.
+   from the top, `docqet guide --choosing`, as
+   `docqet guide <type> --revisiting` says, and write each new doc as
+   [docs.md](docs.md) and the file for its space say, each field as
+   `docqet guide <type> --writing` says. Check what's already on the same
+   docs first: each thing is said once.
+2. **Change or delete the item**, as the skill says for the choice.
 3. **Annotate code that already holds to it**, such as
    `docqet:implements rule:<id>`, where it's true, as
-   [annotations.md](../docqet/annotations.md) says. Code the choice needs
-   that nobody has built yet is a gap, or the gap that's already there.
+   [annotations.md](annotations.md) says. Code the choice needs that nobody
+   has built yet is a gap, or the gap that's already there.
 4. **Record the questions it opened**, with their agreement, each a decision
    of its own, rated with `docqet guide decision impact`, `likelihood` and
    `reach`.
@@ -239,9 +190,9 @@ it is separate work.
 
 ## 8. Finish
 
-Follow the docqet skill's [before you finish](../docqet/SKILL.md#before-you-finish).
-Report what was chosen and what it became, what's left to build, the gaps,
-tradeoffs and decisions it opened or changed, with the ratings you gave, and
-what's still waiting on someone.
+Follow [before you finish](SKILL.md#before-you-finish). Report what was
+chosen and what it became, what's left to build, the gaps, tradeoffs and
+decisions it opened or changed, with the ratings you gave, and what's still
+waiting on someone.
 
 Don't commit unless you're asked to.

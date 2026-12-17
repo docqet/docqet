@@ -13,9 +13,7 @@ explains it, and `docs/architecture/` says how it's built.
   used as fixtures. Their `.docqet/state.json` files are written by hand, so
   never run `docqet index` in them without `--stdout`.
 - **The kit's source is `kit/`.** It's installed here for Claude Code: the
-  copies in `.claude/skills/docqet/`, `.claude/skills/docqet-adopt/`,
-  `.claude/skills/docqet-resolve/` and `.claude/skills/docqet-shape/`, and the
-  block below, are written by
+  copies in `.claude/skills/docqet-*/`, and the block below, are written by
   `go run ./cmd/docqet kit update`: edit `kit/`, then run it. CI fails when they
   differ. A change to a command's flags or output that the kit names changes
   the kit in the same commit.
@@ -42,13 +40,18 @@ them with `docqet:implements`, `docqet:verifies`, `docqet:gap` and
 command. If it isn't installed, ask the user to install it before changing
 anything here.
 
-Read the `docqet` skill's `SKILL.md`, in `.claude/skills/docqet/`, before your
-first change to code, tests or docs here, whether or not your agent loads
-skills from that folder. To bring Docqet to code that has no docs yet, follow
-the `docqet-adopt` skill, in `.claude/skills/docqet-adopt/`. To help someone resolve
-a gap, tradeoff or open decision, follow the `docqet-resolve` skill, in
-`.claude/skills/docqet-resolve/`. To turn what someone has in mind into docs,
-follow the `docqet-shape` skill, in `.claude/skills/docqet-shape/`.
+Read the `docqet-docs-maintain` skill's `SKILL.md`, in
+`.claude/skills/docqet-docs-maintain/`, before your first change to code, tests or
+docs here, whether or not your agent loads skills from that folder. The kit's
+other skills are beside it, each for when its work comes up:
+
+- `docqet-project-adopt`: bring Docqet to code that has no docs yet.
+- `docqet-docs-shape`: turn what someone has in mind into docs.
+- `docqet-gap-resolve`: settle what to do about a gap.
+- `docqet-tradeoff-evaluate`: weigh whether a tradeoff still stands.
+- `docqet-decision-make`: answer an open decision, or make a choice.
+
+While you work:
 
 - **Read before you change**: `docqet touches <paths>`, then the technical
   docs for the code. A `docqet:tradeoff` comment marks deliberate code, so

@@ -4,8 +4,8 @@ id: agent-kit
 name: Agent Kit
 description: >-
   The instructions that teach a coding agent to work in a Docqet repository:
-  a block for AGENTS.md or CLAUDE.md, and the docqet, docqet-adopt,
-  docqet-resolve and docqet-shape skills.
+  a block for AGENTS.md or CLAUDE.md, and the skills agents load when the work
+  calls for them.
 serves:
   - capability:guide-an-agent
   - capability:adopt-a-repository
@@ -22,10 +22,15 @@ Each skill serves one capability:
 
 | Skill | Capability |
 | --- | --- |
-| `docqet` | Guide an agent's change, with the always-on block |
-| `docqet-adopt` | Adopt a repository |
-| `docqet-resolve` | Resolve a gap, tradeoff or decision |
-| `docqet-shape` | Shape intention into docs |
+| `docqet-docs-maintain` | Guide an agent's change, with the always-on block |
+| `docqet-docs-shape` | Shape intention into docs |
+| `docqet-project-adopt` | Adopt a repository |
+| `docqet-gap-resolve`, `docqet-tradeoff-evaluate`, `docqet-decision-make` | Resolve a gap, tradeoff or decision |
+
+The three for a gap, a tradeoff and a decision follow the same steps, in
+`docqet-docs-maintain`'s `resolving.md`, and each holds only what's
+particular to its type. One item often turns out to be another type, so the
+steps are written once, and whichever skill was started finishes the job.
 
 Its scope is working with Docqet: reading the intention, keeping the docs
 and annotations true, and leaving intention with people. How the work is
@@ -34,7 +39,10 @@ each organization's own instructions and skills, as the tradeoff
 [The kit informs work and doesn't direct it](../tradeoffs/kit-informs-not-directs.md)
 records. A skill belongs in the kit only when it's about Docqet itself.
 
-A new skill is a folder in `kit/skills/` and an entry in `kitSkills`, in
+Every skill is named `docqet-<category>-<action>`, in its folder and its
+`name` alike, as [Naming a skill](../../kit/README.md#naming-a-skill) says, so
+people find them all by typing `docqet-`, in any agent. A new skill is a
+folder in `kit/skills/` and an entry in `kitSkills`, in
 `internal/commands/kit.go`, which installs only the folders it names. A
 skill renamed or taken out moves to `retiredKitSkills`, so `docqet kit update`
 removes its folder from projects that installed it.

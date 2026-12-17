@@ -13,7 +13,7 @@ follows: [rule:inferred-intent-needs-a-person]
 ---
 
 Agents do it with the kit's
-[`docqet-shape` skill](../../kit/skills/docqet-shape/SKILL.md), when a person
+[`docqet-docs-shape` skill](../../kit/skills/docqet-docs-shape/SKILL.md), when a person
 asks for it.
 
 ## Includes

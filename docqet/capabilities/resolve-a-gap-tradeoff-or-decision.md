@@ -13,9 +13,10 @@ included-in: [initiative:mvp]
 follows: [rule:inferred-intent-needs-a-person]
 ---
 
-Agents do it with the kit's
-[`docqet-resolve` skill](../../kit/skills/docqet-resolve/SKILL.md), when a
-person asks for it.
+Agents do it when a person asks for it, with the kit's skill for each:
+[`docqet-gap-resolve`](../../kit/skills/docqet-gap-resolve/SKILL.md),
+[`docqet-tradeoff-evaluate`](../../kit/skills/docqet-tradeoff-evaluate/SKILL.md)
+and [`docqet-decision-make`](../../kit/skills/docqet-decision-make/SKILL.md).
 
 ## Includes
 

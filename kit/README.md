@@ -36,50 +36,62 @@ agents now read:
 - **`AGENTS.md`**, which Codex, Cursor, GitHub Copilot, Windsurf and Claude
   Code load in every session. The kit's part is short: what Docqet is, and
   the handful of things an agent must always do.
-- **Four [Agent Skills](https://agentskills.io) skills**, which agents load
+- **Six [Agent Skills](https://agentskills.io) skills**, which agents load
   when the work calls for them:
-  - `docqet` has the details of everyday work: which command to run when,
-    what to update when, what to ask, how to decide with `docqet guide`,
-    what the format holds for each doc, gap, tradeoff and decision, and how
-    to write annotations.
-  - `docqet-adopt` brings Docqet to code that has no docs yet, when someone
-    asks for it. It reviews the repository, or the part it's scoped to, with
-    read-only subagents, proposes personas, problems, capabilities, rules and
-    the rest in batches, and writes only what a person confirms. A memory
-    file, if they want one, carries the work across sessions.
-  - `docqet-resolve` helps a person resolve a gap, tradeoff or open
-    decision, or weigh a choice before making it. It gathers what the item
-    is on and what it affects, lays out the directions they could take and
-    what each would change, recommends one, and once they've chosen, writes
-    what it became. It can help plan the building a choice needs, and stops
-    there.
-  - `docqet-shape` turns what a person has in mind, from one doc to a whole
-    area, into Docqet docs. It finds what's already declared, says the idea
-    back in Docqet's terms, asks what the story is missing, from who it's
+  - `docqet-docs-maintain` has the details of everyday work: which command to
+    run when, what to update when, what to ask, how to decide with
+    `docqet guide`, what the format holds for each doc, gap, tradeoff and
+    decision, and how to write annotations. The other skills read from it.
+  - `docqet-docs-shape` turns what a person has in mind, from one doc to a
+    whole area, into Docqet docs. It finds what's already declared, says the
+    idea back in Docqet's terms, asks what the story is missing, from who it's
     for and why to what it does and how, and writes only what they accept.
+  - `docqet-project-adopt` brings Docqet to code that has no docs yet, when
+    someone asks for it. It reviews the repository, or the part it's scoped
+    to, with read-only subagents, proposes personas, problems, capabilities,
+    rules and the rest in batches, and writes only what a person confirms. A
+    memory file, if they want one, carries the work across sessions.
+  - `docqet-gap-resolve` helps a person settle what to do about a gap: close
+    it, and how, accept it, narrow it, or leave it for now.
+  - `docqet-tradeoff-evaluate` helps a person weigh whether a tradeoff still
+    stands: keep it, reword it, reverse it, or question it.
+  - `docqet-decision-make` helps a person answer an open decision, or make a
+    choice that isn't written down yet.
+
+The last three follow the same steps, in `docqet-docs-maintain`'s
+`resolving.md`: gather what the item is on and what it affects, lay out the
+directions the person could take and what each would change, recommend one,
+and once they've chosen, write what it became. They can help plan the
+building a choice needs, and stop there. Each skill has only what's
+particular to its type, so a step all three share is changed in one place.
 
 ```text
 kit/
 ├── AGENTS.md                    # the always-on part, written into a project's AGENTS.md
 └── skills/
-    ├── docqet/
-    │   ├── SKILL.md             # the commands, before a change, deciding with the guide, keeping it current, what to ask, finishing, committing
+    ├── docqet-docs-maintain/
+    │   ├── SKILL.md             # the commands, before a change, deciding with the guide, keeping it current, what to ask, what to take on, finishing, committing
     │   ├── docs.md              # what every doc keeps to, links, several projects, and which file has each type
     │   ├── placing.md           # the spaces and types, said once, and the words that keep out of each, pointing to the guide
     │   ├── problem-docs.md      # personas and problems: their fields
     │   ├── product-docs.md      # areas, features, capabilities, rules, concepts and initiatives
     │   ├── technical-docs.md    # mechanisms, components, archetypes and technical rules
     │   ├── gaps-and-decisions.md  # gaps, tradeoffs, decisions: where they can be, what affects says, risk, worked ratings
+    │   ├── resolving.md         # the steps for choosing what becomes of a gap, tradeoff or decision, shared by the three skills for them
     │   ├── annotations.md       # docqet:implements, verifies, gap and tradeoff
     │   └── stability.md         # levels, what a change may break, the rubric, promoting
-    ├── docqet-adopt/
+    ├── docqet-docs-shape/
+    │   └── SKILL.md             # hearing it out, saying it back in Docqet's terms, asking, checking the story, writing
+    ├── docqet-project-adopt/
     │   ├── SKILL.md             # scope, resuming, reviewing, proposing in batches, writing what's confirmed
     │   ├── reviewers.md         # the brief for each read-only reviewer, and what it returns
     │   └── memory-file.md       # docqet-adopt.md, which carries an adoption across sessions
-    ├── docqet-resolve/
-    │   └── SKILL.md             # gathering, directions for each kind and what each changes, writing it, planning
-    └── docqet-shape/
-        └── SKILL.md             # hearing it out, saying it back in Docqet's terms, asking, checking the story, writing
+    ├── docqet-gap-resolve/
+    │   └── SKILL.md             # what a gap asks, its directions, and what to write and delete
+    ├── docqet-tradeoff-evaluate/
+    │   └── SKILL.md             # the same, for a tradeoff
+    └── docqet-decision-make/
+        └── SKILL.md             # the same, for a decision, or a choice not written down
 ```
 
 These files are the kit's source. They're built into `docqet`, so each
@@ -87,6 +99,32 @@ release of the command carries the kit written for its commands. This
 repository installs its own kit too, for Claude Code, with
 `docqet kit install --agent claude`, so its copy in `.claude/` is checked
 against these files in CI, with `docqet kit check`.
+
+## Naming a skill
+
+**Every skill is named `docqet-<category>-<action>`**, in lowercase letters,
+numbers and hyphens, such as `docqet-docs-shape`. All three parts are always
+there, so typing `/docqet-` brings up the whole kit, and a skill's name says
+what it works on and what it does.
+
+- **One name everywhere.** It's the `name` in the skill's `SKILL.md`, its
+  folder here, `skills/docqet-docs-shape/`, its folder in a project, and what
+  people type. Skill folders sit side by side, never in a folder for their
+  category: agents look for skills one level down, and the
+  [Agent Skills](https://agentskills.io/specification) format needs the folder
+  and the name to match. It doesn't allow colons, so there's no
+  `docqet:docs:shape`.
+- **The category is what the skill works on**, a noun. Use one of these where
+  it fits, and add one here only when none does:
+  - `docs`: writing docs and annotations, and keeping them true.
+  - `project`: bringing Docqet to a repository.
+  - `gap`, `tradeoff` and `decision`: choosing what becomes of one.
+- **The action is what it does**, one verb, such as `shape` or `resolve`.
+- **`go test ./internal/commands/` checks the name**, and that the skill's
+  folder and its `name` are the same.
+- **A renamed skill's old name goes in `retiredKitSkills`**, in
+  [`kit.go`](../internal/commands/kit.go), so the next `docqet kit update`
+  removes the old folder from each project.
 
 ## Installing it in a project
 
@@ -105,8 +143,8 @@ project, so everyone working on it gets it:
 
 | Written                  | When                              | What for                                                                           |
 | ------------------------ | --------------------------------- | ---------------------------------------------------------------------------------- |
-| `.agents/skills/docqet/`, `.agents/skills/docqet-adopt/`, `.agents/skills/docqet-resolve/`, `.agents/skills/docqet-shape/` | For any agent but Claude Code | The skills, where Codex, Cursor, Gemini CLI, Windsurf and Copilot look for them |
-| `.claude/skills/docqet/`, `.claude/skills/docqet-adopt/`, `.claude/skills/docqet-resolve/`, `.claude/skills/docqet-shape/` | For Claude Code               | The skills, where Claude Code looks for them                                      |
+| `.agents/skills/docqet-*/` | For any agent but Claude Code | The skills, where Codex, Cursor, Gemini CLI, Windsurf and Copilot look for them |
+| `.claude/skills/docqet-*/` | For Claude Code               | The skills, where Claude Code looks for them                                      |
 | `AGENTS.md`              | For any agent but Claude Code     | The kit's block, between `<!-- docqet-kit:start -->` and `<!-- docqet-kit:end -->` |
 | `CLAUDE.md`              | For Claude Code                   | The block, when it's only for Claude Code. With other agents too, `@AGENTS.md`     |
 | `CLAUDE.md`              | For other agents, if it exists    | `@AGENTS.md`, since Claude Code reads `AGENTS.md` only without a `CLAUDE.md`       |
@@ -154,7 +192,7 @@ prints the same list.
 
 | Agent                                         | `--agent`  | What it reads                                    | Kit installed in                | Notes                                                                                     |
 | --------------------------------------------- | ---------- | ------------------------------------------------ | ------------------------------- | ----------------------------------------------------------------------------------------- |
-| Claude Code                                   | `claude`   | `CLAUDE.md`, or `AGENTS.md` without one; `.claude/skills/` | `.claude/skills/`, `CLAUDE.md` | Without `--agent claude`, it reads the skills only because the block says where they are, and `/docqet`, `/docqet-adopt`, `/docqet-resolve` and `/docqet-shape` don't invoke them |
+| Claude Code                                   | `claude`   | `CLAUDE.md`, or `AGENTS.md` without one; `.claude/skills/` | `.claude/skills/`, `CLAUDE.md` | Without `--agent claude`, it reads the skills only because the block says where they are, and typing their names, such as `/docqet-docs-shape`, doesn't invoke them |
 | Codex                                         | `codex`    | `AGENTS.md`, `.agents/skills/`                   | `.agents/skills/`, `AGENTS.md`  |                                                                                           |
 | Cursor                                        | `cursor`   | `AGENTS.md`, `.agents/skills/`                   | `.agents/skills/`, `AGENTS.md`  |                                                                                           |
 | GitHub Copilot (CLI, cloud agent, VS Code)    | `copilot`  | `AGENTS.md`; `.agents/skills/` in the CLI and cloud agent | `.agents/skills/`, `AGENTS.md`  | Copilot in VS Code reads skills only from `.github/skills/`, so it finds the skill through `AGENTS.md` |
@@ -164,7 +202,7 @@ prints the same list.
 
 Every name but `claude` installs the same files, so naming several of them is
 the same as naming one. An agent that reads neither `AGENTS.md` nor skills can
-be pointed at `AGENTS.md` and `.agents/skills/docqet/SKILL.md` by hand, or
+be pointed at `AGENTS.md` and `.agents/skills/docqet-docs-maintain/SKILL.md` by hand, or
 through its own rules file.
 
 ## Extending it for a project

@@ -22,21 +22,30 @@ type kitTarget struct {
 	Skills string `json:"skills"` // the folder that holds every skill, such as .agents/skills
 }
 
-// dir is the kit's main skill folder in the target, docqet's. A kit installed
-// before the lock is found by it, since it's the one skill every kit had.
-func (t kitTarget) dir() string { return t.skillDir("docqet") }
+// oldDir is where a kit installed before the lock has its main skill in the
+// target, and what it's found by: every kit had that skill, and it was named
+// docqet then.
+func (t kitTarget) oldDir() string { return t.skillDir("docqet") }
 
 // skillDir is the folder of one of the kit's skills in the target.
 func (t kitTarget) skillDir(skill string) string { return t.Skills + "/" + skill }
 
 // kitSkills are the kit's skills, each a folder in kit/skills, installed side
-// by side in every target.
-var kitSkills = []string{"docqet", "docqet-adopt", "docqet-resolve", "docqet-shape"}
+// by side in every target. Each is named docqet-<category>-<action>, as the
+// kit README's "Naming a skill" says.
+var kitSkills = []string{
+	"docqet-docs-maintain",
+	"docqet-docs-shape",
+	"docqet-project-adopt",
+	"docqet-gap-resolve",
+	"docqet-tradeoff-evaluate",
+	"docqet-decision-make",
+}
 
 // retiredKitSkills are skills an earlier kit installed and this one doesn't,
 // removed from every target, so an update leaves no stale copy for agents to
 // follow.
-var retiredKitSkills = []string{"docqet-decide"}
+var retiredKitSkills = []string{"docqet", "docqet-adopt", "docqet-decide", "docqet-resolve", "docqet-shape"}
 
 // kitTargets are the places the kit can be installed, in the order they're
 // written. agents is the default and comes first: when it's installed, the
@@ -79,9 +88,9 @@ func KitCommand() *cli.Command {
 		Name:     "kit",
 		Category: settingUp,
 		Usage:    "Install, update or remove the agent kit, for the agents the project uses",
-		Description: `The kit is four skills, docqet, docqet-adopt, docqet-resolve and docqet-shape, and a block of instructions,
-built into this docqet. It's written where each agent the project uses reads
-it: for most agents, the skills in .agents/skills/ and the block in AGENTS.md,
+		Description: `The kit is a set of skills, each named docqet-<category>-<action>, such as
+docqet-docs-maintain, and a block of instructions, built into this docqet.
+It's written where each agent the project uses reads it: for most agents, the skills in .agents/skills/ and the block in AGENTS.md,
 and for Claude Code, the skills in .claude/skills/. Without a subcommand, it
 shows what's installed.`,
 		Action: func(ctx context.Context, cmd *cli.Command) error { return kitStatus(cmd) },

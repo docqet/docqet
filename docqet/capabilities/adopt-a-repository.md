@@ -14,7 +14,7 @@ follows: [rule:inferred-intent-needs-a-person]
 ---
 
 Agents do it with the kit's
-[`docqet-adopt` skill](../../kit/skills/docqet-adopt/SKILL.md), when a person
+[`docqet-project-adopt` skill](../../kit/skills/docqet-project-adopt/SKILL.md), when a person
 asks for it.
 
 ## Includes

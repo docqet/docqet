@@ -72,12 +72,13 @@ running the code you're changing.
   `.docqet/state.json` files are written by hand, so never run `docqet index`
   in them without `--stdout`.
 - **The agent kit's source is [`kit/`](kit/).** The copies in
-  `.claude/skills/docqet/`, `.claude/skills/docqet-adopt/`,
-  `.claude/skills/docqet-resolve/` and `.claude/skills/docqet-shape/`, and the Docqet
-  block in `CLAUDE.md`, are
+  `.claude/skills/docqet-*/`, and the Docqet block in `CLAUDE.md`, are
   generated. Edit `kit/`, then run `go run ./cmd/docqet kit update`. CI fails
   if they differ. A change to a command's flags or output that the kit names
   changes the kit too.
+- **The kit's skills are named `docqet-<category>-<action>`**, and so are
+  their folders. [Naming a skill](kit/README.md#naming-a-skill) has the
+  categories.
 - **Forge's skills and block are generated too.** The other skills in
   `.claude/skills/`, the Forge block in `CLAUDE.md`, and `.claude/forge.lock`
   are written by [forge](https://github.com/exalynt/forge). Don't edit them:

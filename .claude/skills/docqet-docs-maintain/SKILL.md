@@ -1,6 +1,6 @@
 ---
-name: docqet
-description: How to read and keep current a repository's Docqet docs (capabilities, features, areas, rules, concepts, personas, problems, initiatives, mechanisms, components, archetypes, gaps, tradeoffs, open decisions, stability levels) and its docqet:implements, verifies, gap and tradeoff annotations. Use in any repository with a docqet.yaml, before changing its code, tests or docs, to learn what the change touches and what it must keep; while changing them, to update the docs and annotations in the same change; and when a product decision is needed that nobody has made. To bring Docqet to a repository, or a part of one, that has no docs yet, use the docqet-adopt skill. To help a person resolve a gap, tradeoff or open decision, or weigh a choice before making it, use the docqet-resolve skill. To work out with a person what docs something they have in mind should be, use the docqet-shape skill.
+name: docqet-docs-maintain
+description: How to read and keep current a repository's Docqet docs (capabilities, features, areas, rules, concepts, personas, problems, initiatives, mechanisms, components, archetypes, gaps, tradeoffs, open decisions, stability levels) and its docqet:implements, verifies, gap and tradeoff annotations. Use in any repository with a docqet.yaml, before changing its code, tests or docs, to learn what the change touches and what it must keep; while changing them, to update the docs and annotations in the same change; and when a product decision is needed that nobody has made. Also use when someone asks which gap, tradeoff or decision to take on next. To bring Docqet to a repository with no docs yet, use docqet-project-adopt. To settle a gap, use docqet-gap-resolve, to weigh a tradeoff, docqet-tradeoff-evaluate, and to answer a decision or make a choice, docqet-decision-make. To turn an idea into docs, use docqet-docs-shape.
 ---
 
 # Docqet
@@ -264,6 +264,28 @@ person has stated or confirmed it.
 - **Never change a capability's `stability`** unless the user tells you to.
   Promoting it is described in [stability.md](stability.md).
 
+## Choosing what to take on
+
+When someone asks which gap, tradeoff or decision to resolve next, list them
+with `docqet list gaps --sort risk`, `docqet list decisions` and
+`docqet list tradeoffs`, narrowed with `--on <reference>` or `--kind`, and
+recommend where to start:
+
+- **One the work at hand runs into**, which `docqet touches` on the code
+  shows, or **the one that would raise readiness most**. `docqet status`, or
+  `docqet status --for <reference>` for what they care about, lists the steps
+  that would raise it, each gap closed or decision answered with how much it
+  adds. That weighs what each one puts at stake, the maturity its unmet
+  outcomes cost, and how much of what's counted it's on, which risk alone
+  doesn't.
+- **Otherwise the gap or rated decision with the highest risk**, which
+  `docqet show` gives.
+- **A tradeoff has no risk.** Suggest one when the work at hand runs into its
+  drawback, or someone has said it worries them.
+
+Then follow the skill for the one they pick, in the table under
+[More](#more).
+
 ## Before you finish
 
 1. **Run `docqet check --changed`** and fix every finding that fails it in what
@@ -325,6 +347,8 @@ Read or run only what the work needs:
 | Adding or moving an annotation                          | `docqet guide annotation --choosing` or `--revisiting`, and [annotations.md](annotations.md) |
 | Deciding what a level allows, or promoting a capability | [stability.md](stability.md)                                              |
 | Naming an expected outcome                              | `docqet rubric`                                                           |
-| Bringing Docqet to code that has no docs yet            | The `docqet-adopt` skill, in [../docqet-adopt/](../docqet-adopt/SKILL.md) |
-| Helping a person resolve a gap, tradeoff or decision    | The `docqet-resolve` skill, in [../docqet-resolve/](../docqet-resolve/SKILL.md) |
-| Turning what a person has in mind into docs             | The `docqet-shape` skill, in [../docqet-shape/](../docqet-shape/SKILL.md) |
+| Bringing Docqet to code that has no docs yet            | The `docqet-project-adopt` skill, in [../docqet-project-adopt/](../docqet-project-adopt/SKILL.md) |
+| Helping a person settle a gap                           | The `docqet-gap-resolve` skill, in [../docqet-gap-resolve/](../docqet-gap-resolve/SKILL.md) |
+| Helping a person weigh whether a tradeoff still stands  | The `docqet-tradeoff-evaluate` skill, in [../docqet-tradeoff-evaluate/](../docqet-tradeoff-evaluate/SKILL.md) |
+| Helping a person answer a decision, or make a choice    | The `docqet-decision-make` skill, in [../docqet-decision-make/](../docqet-decision-make/SKILL.md) |
+| Turning what a person has in mind into docs             | The `docqet-docs-shape` skill, in [../docqet-docs-shape/](../docqet-docs-shape/SKILL.md) |

@@ -75,7 +75,7 @@ func readKitLock(root string) (kitLock, error) {
 	}
 	var l kitLock
 	for _, t := range kitTargets {
-		if _, err := os.Lstat(filepath.Join(root, filepath.FromSlash(t.dir()))); err == nil {
+		if _, err := os.Lstat(filepath.Join(root, filepath.FromSlash(t.oldDir()))); err == nil {
 			l.Targets = append(l.Targets, t.Name)
 		}
 	}

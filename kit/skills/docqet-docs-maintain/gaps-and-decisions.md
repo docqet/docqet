@@ -6,8 +6,10 @@ Markdown body like any doc. It names the docs it's about in `on`, and those
 docs never list it: `docqet show` works out a doc's gaps, tradeoffs and
 decisions from what names it. Closing a gap, reversing a tradeoff or
 answering a decision deletes one file, and its links go with it. To help a
-person choose what becomes of one, follow the
-[`docqet-resolve` skill](../docqet-resolve/SKILL.md).
+person choose what becomes of one, follow the skill for it:
+[`docqet-gap-resolve`](../docqet-gap-resolve/SKILL.md),
+[`docqet-tradeoff-evaluate`](../docqet-tradeoff-evaluate/SKILL.md) or
+[`docqet-decision-make`](../docqet-decision-make/SKILL.md).
 
 Whether something is a gap, a tradeoff, a decision, a rule
 instead, or nothing, is decided by the guide: `docqet guide gap --choosing`,
@@ -282,7 +284,7 @@ three or none: see below.
   `docqet guide decision --revisiting` says what follows: delete its file,
   and take the answer through choosing from the top, in the same change. To help a person get
   to an answer, follow the
-  [`docqet-resolve` skill](../docqet-resolve/SKILL.md).
+  [`docqet-decision-make` skill](../docqet-decision-make/SKILL.md).
 - **Stay on the decision's side.** A product decision becomes product docs,
   or product gaps or tradeoffs. A technical one becomes mechanisms,
   components, or technical gaps or tradeoffs. A question whose answer is a

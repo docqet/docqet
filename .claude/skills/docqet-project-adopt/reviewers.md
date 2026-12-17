@@ -14,7 +14,7 @@ Pass: <map or deep>
 Already declared, don't propose again: <IDs from docqet list, or "nothing">
 Other reviewers have: <the other parts, so you leave them alone>
 
-First read placing.md, in the docqet skill's folder, for the map of
+First read placing.md, in the `docqet-docs-maintain` skill's folder, for the map of
 spaces and types. Then decide each candidate's type with the docqet
 command's guide, which only reads: run `docqet guide --choosing` for where
 choosing starts, then `docqet guide <type> --choosing` for the type it leads to, such

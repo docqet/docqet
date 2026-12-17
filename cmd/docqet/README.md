@@ -161,7 +161,7 @@ repository's root, or a package's folder in a repository with several. It
 takes the project's ID and name, and the product it's part of, as flags, and
 fails naming the flag it needs when one is missing. The project's ID only has
 to be its own within its product, so `ui` is fine in each of several. It also adds `.docqet/`
-to `.gitignore`. It doesn't write any docs: the kit's `docqet-adopt` skill
+to `.gitignore`. It doesn't write any docs: the kit's `docqet-project-adopt` skill
 brings Docqet to existing code.
 
 ```sh
@@ -186,8 +186,9 @@ docqet kit check                            # exit 1 if it isn't installed or is
 docqet kit agents                           # the agents it can be installed for
 ```
 
-- **Each agent's files go where it reads them.** The kit has four skills,
-  `docqet`, `docqet-adopt`, `docqet-resolve` and `docqet-shape`. Every agent but Claude Code reads them from
+- **Each agent's files go where it reads them.** The kit's skills
+  are each named `docqet-<category>-<action>`, such as
+  `docqet-docs-maintain`. Every agent but Claude Code reads them from
   `.agents/skills/` and the block from `AGENTS.md`. Claude Code reads them
   from `.claude/skills/`, and
   the block from `CLAUDE.md`, which imports `AGENTS.md` when other agents use
@@ -209,7 +210,7 @@ docqet kit agents                           # the agents it can be installed for
 ### `docqet index`
 
 Reads the docs and annotations and writes the project's state, as the
-[state](../../docqet/concepts/state.md) concept describes. By default it indexes the
+[state](../../docqet-docs-maintain/concepts/state.md) concept describes. By default it indexes the
 working tree, uncommitted changes included, into `.docqet/state.json`.
 
 ```sh
@@ -241,7 +242,7 @@ examples show the ones each is most often used with.
 
 ### `docqet check`
 
-Reports every [finding](../../docqet/concepts/finding.md), with the file and line,
+Reports every [finding](../../docqet-docs-maintain/concepts/finding.md), with the file and line,
 and exits 1 if there are any but advisory ones, such as a feature that
 solves no problem yet. Agents run it with `--changed` before they finish, as
 the kit tells them to.
@@ -403,7 +404,7 @@ agree.
 
 ### `docqet rubric`
 
-The [stability rubric](../../docqet/concepts/rubric.md): what
+The [stability rubric](../../docqet-docs-maintain/concepts/rubric.md): what
 each level expects of the work, quality by quality, with each outcome's
 examples. It's part of the format, so it's built into the binary and is the
 same for every project. Agents read it here, and `check` uses it to validate
@@ -528,7 +529,7 @@ finding fixed   capability:refunds             broken-link: concept:card-refund 
 ```
 
 Something removed shows as removed, even when it became something else, such
-as a decision answered by a rule: [trailers](../../docqet/concepts/trailer.md)
+as a decision answered by a rule: [trailers](../../docqet-docs-maintain/concepts/trailer.md)
 aren't read yet. Evidence is compared by file, so an annotation that only
 moved within its file hasn't changed. It reads git, never the server, so it
 takes no [source flags](#where-a-read-comes-from).
@@ -553,7 +554,7 @@ where it is instead, such as outside a repository.
 
 A server with no identity provider set up, such as one run locally, lets in
 anyone who can reach it and never asks for a credential. Once one is, as
-[OIDC authentication](../../docqet/mechanisms/oidc-authentication.md) says, every
+[OIDC authentication](../../docqet-docs-maintain/mechanisms/oidc-authentication.md) says, every
 command that talks to it takes the first credential it finds, the same way on
 a laptop and in CI, and none is ever written into the repository:
 
@@ -748,7 +749,7 @@ How it's configured will be drafted once the commands that talk to it settle.
 ```sh
 docqet init --id hotel-bookings --name "Hotel Bookings" --product hotel
 docqet kit install
-# write the first docs, with an agent following the kit's docqet-adopt skill
+# write the first docs, with an agent following the kit's docqet-project-adopt skill
 docqet check
 git add docqet.yaml docqet/ .agents/ .claude/ AGENTS.md CLAUDE.md .gitignore
 git commit -m "Adopt Docqet"
@@ -849,21 +850,21 @@ docqet list decisions --product=hotel --initiative mvp
 ## Left out for now
 
 What's left out on purpose is written down as tradeoffs in Docqet's own docs:
-on the [Commands](../../docqet/mechanisms/commands.md) mechanism, and on the
+on the [Commands](../../docqet-docs-maintain/mechanisms/commands.md) mechanism, and on the
 features it's about, such as
-[Docs](../../docqet/features/docs.md)
-and [Sharing](../../docqet/features/sharing.md).
+[Docs](../../docqet-docs-maintain/features/docs.md)
+and [Sharing](../../docqet-docs-maintain/features/sharing.md).
 How docs changed between two commits is a Prototype,
 [`docqet diff`](#docqet-diff). The history of one doc, how things changed
 over time, and renaming an ID with one command are planned for after the
-[MVP](../../docqet/initiatives/mvp.md), with nothing built: the rest of
-[Changes](../../docqet/capabilities/view-doc-changes.md), and the draft
-capabilities [Renaming](../../docqet/capabilities/rename-a-doc.md),
-[Looking back](../../docqet/capabilities/look-back.md) and
-[Trends](../../docqet/capabilities/view-trends.md).
+[MVP](../../docqet-docs-maintain/initiatives/mvp.md), with nothing built: the rest of
+[Changes](../../docqet-docs-maintain/capabilities/view-doc-changes.md), and the draft
+capabilities [Renaming](../../docqet-docs-maintain/capabilities/rename-a-doc.md),
+[Looking back](../../docqet-docs-maintain/capabilities/look-back.md) and
+[Trends](../../docqet-docs-maintain/capabilities/view-trends.md).
 
 ## Open questions
 
 Open questions are decisions in Docqet's own docs, on the capability each is
-about, such as [Applying states](../../docqet/capabilities/apply-states.md) and
-[Test and QA results](../../docqet/capabilities/send-test-results.md).
+about, such as [Applying states](../../docqet-docs-maintain/capabilities/apply-states.md) and
+[Test and QA results](../../docqet-docs-maintain/capabilities/send-test-results.md).

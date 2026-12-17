@@ -1,5 +1,5 @@
 ---
-name: docqet-adopt
+name: docqet-project-adopt
 description: Review an existing repository, or part of it, with read-only subagents, and propose what its software is for as Docqet docs (personas, problems, areas, features, capabilities, rules, concepts, gaps and tradeoffs, then optionally components and mechanisms), in batches a person confirms, writing only what they confirm. Use when bringing Docqet to a repository or part of one that has no docs yet, when asked to adopt Docqet, or to document what the software does and for whom. It can be scoped to a feature, an area, a capability, some paths, or the whole repository, and carried across sessions in a memory file.
 ---
 
@@ -9,10 +9,10 @@ You're bringing Docqet to software that's already built: reviewing its code,
 tests and docs, proposing the intention they suggest, and writing down only
 what a person confirms. You find and propose. They decide.
 
-Read the `docqet` skill first, in the folder beside this one: its
-[SKILL.md](../docqet/SKILL.md), with its
-[Deciding with the guide](../docqet/SKILL.md#deciding-with-the-guide), and
-[placing.md](../docqet/placing.md), the map of spaces and types.
+Read the `docqet-docs-maintain` skill first, in the folder beside this one: its
+[SKILL.md](../docqet-docs-maintain/SKILL.md), with its
+[Deciding with the guide](../docqet-docs-maintain/SKILL.md#deciding-with-the-guide), and
+[placing.md](../docqet-docs-maintain/placing.md), the map of spaces and types.
 Everything you propose has to pass `docqet guide`'s choosing, and is worded
 as its writing says.
 
@@ -179,12 +179,12 @@ Keep batches small enough to read properly: a dozen items, not fifty.
 
 ## 8. Write the confirmed batch
 
-1. Write each confirmed doc as [docs.md](../docqet/docs.md) and the file for
+1. Write each confirmed doc as [docs.md](../docqet-docs-maintain/docs.md) and the file for
    its space say, each field as `docqet guide <type> --writing` says, with the
    person's edits, where the project keeps docs of its type.
 2. Add annotations on the code and tests that implement or verify what the
    batch declared, as `docqet guide annotation --choosing` and
-   [annotations.md](../docqet/annotations.md) say. Only where they're true.
+   [annotations.md](../docqet-docs-maintain/annotations.md) say. Only where they're true.
 3. Run `docqet check --changed` and fix what fails it. Advisory findings,
    such as a feature that solves no problem yet, are fine until a later
    batch answers them.
@@ -219,7 +219,7 @@ would notice. Most code needs none. Take each through
 
 When the scope is done, or the person stops:
 
-1. Follow the docqet skill's [before you finish](../docqet/SKILL.md#before-you-finish).
+1. Follow the `docqet-docs-maintain` skill's [before you finish](../docqet-docs-maintain/SKILL.md#before-you-finish).
 2. Report what was declared, what was rejected, the questions left open, and
    what's left in the scope.
 3. With a memory file, leave it up to date. When nothing in it is proposed or

@@ -11,13 +11,18 @@ them with `docqet:implements`, `docqet:verifies`, `docqet:gap` and
 command. If it isn't installed, ask the user to install it before changing
 anything here.
 
-Read the `docqet` skill's `SKILL.md`, in `{{skills}}/docqet/`, before your
-first change to code, tests or docs here, whether or not your agent loads
-skills from that folder. To bring Docqet to code that has no docs yet, follow
-the `docqet-adopt` skill, in `{{skills}}/docqet-adopt/`. To help someone resolve
-a gap, tradeoff or open decision, follow the `docqet-resolve` skill, in
-`{{skills}}/docqet-resolve/`. To turn what someone has in mind into docs,
-follow the `docqet-shape` skill, in `{{skills}}/docqet-shape/`.
+Read the `docqet-docs-maintain` skill's `SKILL.md`, in
+`{{skills}}/docqet-docs-maintain/`, before your first change to code, tests or
+docs here, whether or not your agent loads skills from that folder. The kit's
+other skills are beside it, each for when its work comes up:
+
+- `docqet-project-adopt`: bring Docqet to code that has no docs yet.
+- `docqet-docs-shape`: turn what someone has in mind into docs.
+- `docqet-gap-resolve`: settle what to do about a gap.
+- `docqet-tradeoff-evaluate`: weigh whether a tradeoff still stands.
+- `docqet-decision-make`: answer an open decision, or make a choice.
+
+While you work:
 
 - **Read before you change**: `docqet touches <paths>`, then the technical
   docs for the code. A `docqet:tradeoff` comment marks deliberate code, so
