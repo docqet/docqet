@@ -1,7 +1,7 @@
 /*
  * The Docqet server's API, which is all the UI reads: where it is, how a read
- * of what's showing is asked for, paging through a list, and turning the
- * errors it answers with into thrown errors. Each resource's module builds on
+ * of what's showing is asked for, paging through a list, sending a change,
+ * and turning the errors it answers with into thrown errors. Each resource's module builds on
  * this. Every function takes an optional AbortSignal, so a caller can cancel
  * a read it no longer needs. The resources are as
  * internal/handlers/http/resources.go defines them.
@@ -49,8 +49,8 @@ function signIn() {
   window.location.assign(`/auth/sign-in?return=${encodeURIComponent(window.location.pathname + window.location.search)}`);
 }
 
-async function get(path: string, signal?: AbortSignal): Promise<Response> {
-  const response = await fetch(base + path, { cache: "no-store", signal });
+async function request(path: string, init: RequestInit): Promise<Response> {
+  const response = await fetch(base + path, { cache: "no-store", ...init });
   if (response.status === 401) signIn();
   if (!response.ok) {
     const body = (await response.json().catch(() => null)) as { error?: string } | null;
@@ -58,6 +58,16 @@ async function get(path: string, signal?: AbortSignal): Promise<Response> {
   }
   return response;
 }
+
+const get = (path: string, signal?: AbortSignal) => request(path, { signal });
+
+/* Sends a change, as JSON, and gives what the server made of it. */
+export async function send<T>(method: "POST" | "PATCH", path: string, body: unknown): Promise<T> {
+  return (await (await request(path, { method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })).json()) as T;
+}
+
+/* Where the browser itself opens something the API serves, such as a file. */
+export const apiHref = (path: string) => base + path;
 
 /* One resource. */
 export async function getOne<T>(path: string, signal?: AbortSignal): Promise<T> {

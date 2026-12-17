@@ -27,6 +27,7 @@ import {
   relatedOn,
 } from "../../components/left/LeftDoc";
 import { Trail } from "../../components/doc/Trail";
+import { FEEDBACK_TAB, useFeedbackTab } from "../../components/feedback/FeedbackTab";
 
 /* A gap's page, or what shows when it isn't in the projects showing. */
 export default function GapPage({ state, id, route }: { state: DocqetState; id: string; route: Route }) {
@@ -60,7 +61,8 @@ function GapView({ state, gap, route }: { state: DocqetState; gap: Gap; route: R
   );
   const closes = (s: Step) => s.gap?.id === gap.id;
 
-  const tabs: TabDef[] = [ABOUT_TAB, RISK_TAB, READINESS_TAB, { ...EVIDENCE_TAB, count: gap.places.length || undefined }];
+  const feedback = useFeedbackTab(state, { kind: "gap", id: gap.id });
+  const tabs: TabDef[] = [ABOUT_TAB, RISK_TAB, READINESS_TAB, { ...EVIDENCE_TAB, count: gap.places.length || undefined }, ...feedback.tab];
   const landing = landingTab(tabs, aboutIsEmpty("gap", gap, go));
   const tab = currentTab(route, tabs, landing);
 
@@ -86,6 +88,7 @@ function GapView({ state, gap, route }: { state: DocqetState; gap: Gap; route: R
         }
       >
         <Tabs tabs={tabs} current={tab} landing={landing} />
+        {tab === FEEDBACK_TAB ? feedback.body : null}
         {tab === ABOUT_TAB.id ? <About {...go} kind="gap" doc={gap} /> : null}
         {tab === RISK_TAB.id ? <RiskWhy risk={risk} /> : null}
         {tab === READINESS_TAB.id ? (

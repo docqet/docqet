@@ -25,6 +25,7 @@ import {
   relatedOn,
 } from "../../components/left/LeftDoc";
 import { Trail } from "../../components/doc/Trail";
+import { FEEDBACK_TAB, useFeedbackTab } from "../../components/feedback/FeedbackTab";
 
 /* An open decision's page, at `?decision=<id>`, or what shows when it isn't showing. */
 export default function DecisionPage({ state, id, route }: { state: DocqetState; id: string; route: Route }) {
@@ -60,7 +61,8 @@ function DecisionView({ state, decision: d, route }: { state: DocqetState; decis
   /* The problems behind what it's on: those the capabilities it bears on solve, less any it's on itself, which are under On. */
   const problems = problemsOfCapabilities(state, capabilitiesOn(state, d.on)).filter((p) => !d.on.includes(`problem:${p.id}`));
 
-  const tabs: TabDef[] = [ABOUT_TAB, RISK_TAB, READINESS_TAB];
+  const feedback = useFeedbackTab(state, { kind: "decision", id: d.id });
+  const tabs: TabDef[] = [ABOUT_TAB, RISK_TAB, READINESS_TAB, ...feedback.tab];
   const landing = landingTab(tabs, aboutIsEmpty("decision", d, go));
   const tab = currentTab(route, tabs, landing);
 
@@ -90,6 +92,7 @@ function DecisionView({ state, decision: d, route }: { state: DocqetState; decis
         }
       >
         <Tabs tabs={tabs} current={tab} landing={landing} />
+        {tab === FEEDBACK_TAB ? feedback.body : null}
         {tab === ABOUT_TAB.id ? <About {...go} kind="decision" doc={d} /> : null}
         {tab === RISK_TAB.id ? (
           rated ? (

@@ -274,7 +274,17 @@ export function PeekBody({
 }
 
 /* One section, folding open and shut from its heading, which says how many it holds. */
-function Fold({ section, open, onToggle, children }: { section: PeekSection; open: boolean; onToggle: () => void; children: ReactNode }) {
+export function Fold({
+  section,
+  open,
+  onToggle,
+  children,
+}: {
+  section: Pick<PeekSection, "id" | "label" | "count">;
+  open: boolean;
+  onToggle: () => void;
+  children: ReactNode;
+}) {
   const id = useId();
   return (
     <Box component="section" data-section={section.id} sx={{ borderBottom: 1, borderColor: "divider" }}>
@@ -446,9 +456,9 @@ function SectionList({ state, at, section: x, page }: { state: DocqetState; at: 
 }
 
 /* The way to its page, the peek's one filled button: always to the page, never another peek. */
-export function OpenPage({ at }: { at: PeekAt }) {
+export function OpenPage({ href }: { href: string }) {
   return (
-    <Box component="a" data-navigate sx={openSx} href={docHref(at.kind, at.id)}>
+    <Box component="a" data-navigate sx={openSx} href={href}>
       Open page
       <ArrowForwardRoundedIcon sx={{ fontSize: 17 }} />
     </Box>
@@ -555,7 +565,7 @@ const riskSx: SystemStyleObject<Theme> = {
 };
 
 /* Where it stands, for a kind without readiness, laid out as readiness is. */
-function Cells({ cells }: { cells: PeekCell[] }) {
+export function Cells({ cells }: { cells: PeekCell[] }) {
   return (
     <Box role="group" aria-label="Where it stands" sx={[cellsSx, { gridTemplateColumns: `repeat(${cells.length}, minmax(min-content, 1fr))` }]}>
       {cells.map((c) => (
@@ -651,7 +661,7 @@ const cellValueSx: SystemStyleObject<Theme> = {
 };
 
 /* How it relates to the page, edged in the accent, so it's the first thing read after its name. */
-const relationSx: SystemStyleObject<Theme> = {
+export const relationSx: SystemStyleObject<Theme> = {
   display: "flex",
   alignItems: "flex-start",
   gap: 1,

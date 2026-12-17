@@ -5,7 +5,7 @@ name: Close feedback
 description: >-
   The team closes feedback they're done with, so what's open is what still
   matters to them, and reopens it if it turns out they weren't.
-stability: draft
+stability: prototype
 within: feature:feedback
 used-by: [persona:support, persona:product-owner, persona:product-engineer]
 follows:

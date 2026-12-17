@@ -25,6 +25,7 @@ import {
 import { BiggestRiskFigure, EXPOSURE_TAB, ExposureTab, NextStepFigure, ReadinessFigure } from "../../components/doc/Standing";
 import { tabHref } from "../../components/doc/DocPage";
 import { Trail } from "../../components/doc/Trail";
+import { FEEDBACK_TAB, useFeedbackTab } from "../../components/feedback/FeedbackTab";
 
 /* A feature's page, or what shows when it isn't in the projects showing. */
 export default function FeatureView({ state, id, route }: { state: DocqetState; id: string; route: Route }) {
@@ -51,12 +52,14 @@ export function FeaturePage({ feature, route, ...go }: DocPageProps & { feature:
   const readiness = feature.readiness;
   const open = openAcross(state, capabilities, readiness, feature);
   const tradeoffs = feature.tradeoffs.length;
+  const feedback = useFeedbackTab(state, { kind: "feature", id: feature.id });
   const tabs: TabDef[] = [
     ABOUT_TAB,
     { id: "capabilities", label: "Capabilities", term: "capability", count: capabilities.length },
     ...(tradeoffs ? [{ id: "tradeoffs", label: "Tradeoffs", term: "tradeoff" as const, count: tradeoffs }] : []),
     { id: STEPS_TAB, label: "Steps", term: "step", count: stepCount(readiness) || undefined },
     ...openTabs(open),
+    ...feedback.tab,
     EXPOSURE_TAB,
   ];
   const landing = landingTab(tabs, aboutIsEmpty("feature", feature, go));
@@ -91,6 +94,8 @@ export function FeaturePage({ feature, route, ...go }: DocPageProps & { feature:
         <Tabs tabs={tabs} current={tab} landing={landing} />
         {tab === "about" ? (
           <About {...go} kind="feature" doc={feature} />
+        ) : tab === FEEDBACK_TAB ? (
+          feedback.body
         ) : tab === "capabilities" ? (
           capabilities.length ? (
             <Section title={<Term id="capability">Capabilities</Term>}>

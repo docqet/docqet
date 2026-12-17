@@ -10,13 +10,16 @@ import CloseRoundedIcon from "@mui/icons-material/CloseRounded";
 import CropSquareRoundedIcon from "@mui/icons-material/CropSquareRounded";
 import FilterNoneRoundedIcon from "@mui/icons-material/FilterNoneRounded";
 import RemoveRoundedIcon from "@mui/icons-material/RemoveRounded";
-import { OpenPage, PeekBody, PeekHead, headButtonSx, nameOf } from "./PeekBody";
-import { PEEK_KINDS, peekDoc, summarize } from "./summary";
-import { KindIcon } from "../indexParts";
-import { plainText } from "../markdown/Markdown";
+import { OpenPage, PeekBody, PeekHead, headButtonSx, nameOf as docName } from "./PeekBody";
+import { PEEK_KINDS, summarize } from "./summary";
+import { KindIcon as DocIcon } from "../indexParts";
+import { useFeedback, type FeedbackData } from "../feedback/data";
+import { FEEDBACK_KINDS, FeedbackIcon, FeedbackPeekBody, FeedbackPeekHead, feedbackName } from "../feedback/FeedbackPeek";
 import {
+  docHref,
   frontPanel,
   isBuiltIn,
+  isFeedback,
   minimizePanel,
   openPeek,
   panelsOf,
@@ -25,11 +28,17 @@ import {
   samePeek,
   setPanels,
   usePanels,
+  type PanelAt,
   type PeekAt,
   type PeekPanel,
   type Route,
 } from "../../routes";
 import { find, type DocqetState } from "../../state";
+
+/* What a peek is of, named and marked, whether a doc or feedback. */
+const nameOf = (state: DocqetState, feedback: FeedbackData, at: PanelAt) => (isFeedback(at) ? feedbackName(feedback, at) : docName(state, at));
+const KindIcon = ({ kind, size }: { kind: PanelAt["kind"]; size: number }) =>
+  kind === "feedback" || kind === "feedback-group" ? <FeedbackIcon kind={kind} size={size} /> : <DocIcon kind={kind} size={size} />;
 
 /*
  * Where each peek is in the window and how big, by its ID, kept while the app
@@ -255,13 +264,13 @@ export default function FloatingPeeks({ state, route }: { state: DocqetState; ro
 
 /* The minimized peeks, each a tab along the bottom of the window, which restores it, with its own close. */
 function Tray({ state, panels }: { state: DocqetState; panels: PeekPanel[] }) {
+  const feedback = useFeedback();
   const close = (id: string) => setPanels(panelsOf(window.location.search).filter((p) => p.id !== id));
   return (
     <Box component="nav" aria-label="Minimized peeks" sx={traySx}>
       {panels.map((p) => {
         const at = p.path.at(-1)!;
-        const doc = peekDoc(state, at);
-        const name = doc ? plainText(doc.name) : at.id;
+        const name = nameOf(state, feedback, at);
         return (
           <Box key={p.id} sx={tabSx}>
             <Tooltip title={`Restore ${name}`}>
@@ -313,8 +322,10 @@ function Panel({
   const maximized = !phone && panel.size === "max";
   const at = path.at(-1)!;
   /* What it relates to: the peek it was opened from, or else the page. */
-  const parent = path.length > 1 ? path.at(-2)! : here;
-  const s = summarize(state, at);
+  const openedFrom = path.length > 1 ? path.at(-2)! : here;
+  const parent = openedFrom && !isFeedback(openedFrom) ? openedFrom : null;
+  const feedback = useFeedback();
+  const s = isFeedback(at) ? null : summarize(state, at);
 
   const remember = (next: Spot) => {
     spots.set(panel.id, next);
@@ -423,7 +434,7 @@ function Panel({
   }, [maximized, panel.id]);
 
   const close = () => closePanel(panel.id);
-  const kind = PEEK_KINDS[at.kind].one;
+  const kind = isFeedback(at) ? FEEDBACK_KINDS[at.kind] : PEEK_KINDS[at.kind].one;
   const placed = phone
     ? { zIndex: z }
     : maximized
@@ -474,7 +485,7 @@ function Panel({
       ref={el}
       role="dialog"
       aria-modal="false"
-      aria-label={`${kind}: ${s?.title ?? at.id}`}
+      aria-label={`${kind}: ${s?.title ?? nameOf(state, feedback, at)}`}
       tabIndex={-1}
       data-peek={panel.id}
       onPointerDownCapture={() => (front ? undefined : frontPanel(panel.id))}
@@ -489,27 +500,35 @@ function Panel({
         {...drag}
       >
         <Box sx={{ flex: 1, minWidth: 0 }}>
-          {s ? <PeekHead at={at} after={controls} /> : <Box sx={{ display: "flex", justifyContent: "flex-end" }}>{controls}</Box>}
+          {isFeedback(at) ? (
+            <FeedbackPeekHead at={at} after={controls} />
+          ) : s ? (
+            <PeekHead at={at} after={controls} />
+          ) : (
+            <Box sx={{ display: "flex", justifyContent: "flex-end" }}>{controls}</Box>
+          )}
         </Box>
       </Box>
       <Box sx={bodySx}>
         {path.length > 1 ? <PeekPath state={state} here={page ? here : null} path={path} /> : null}
-        {s ? (
+        {isFeedback(at) ? (
+          <FeedbackPeekBody key={`${at.kind}:${at.id}`} state={state} at={at} here={page && here ? here : undefined} />
+        ) : s ? (
           <PeekBody
             state={state}
             at={at}
             summary={s}
             here={parent && !samePeek(parent, at) ? parent : undefined}
-            hereName={parent && (path.length > 1 || !page) ? nameOf(state, parent) : undefined}
+            hereName={parent && (path.length > 1 || !page) ? docName(state, parent) : undefined}
           />
         ) : (
           <Box component="p" sx={{ color: "text.secondary" }}>
             It isn&rsquo;t in the projects showing.
           </Box>
         )}
-        {isBuiltIn(at.kind) ? null : (
+        {isFeedback(at) || isBuiltIn(at.kind) ? null : (
           <Box component="footer" sx={{ pt: 0.5 }}>
-            <OpenPage at={at} />
+            <OpenPage href={docHref(at.kind, at.id)} />
           </Box>
         )}
       </Box>
@@ -530,14 +549,15 @@ function Panel({
  * What it shows is its own title, so it isn't repeated. Each peek along it
  * brings that one forward, opening it again if it was closed.
  */
-function PeekPath({ state, here, path }: { state: DocqetState; here: PeekAt | null; path: PeekAt[] }) {
+function PeekPath({ state, here, path }: { state: DocqetState; here: PeekAt | null; path: PanelAt[] }) {
+  const feedback = useFeedback();
   return (
     <Box component="nav" aria-label="How it was reached" sx={pathSx}>
       {here ? (
         <Box component="span" sx={crumbSx}>
           <KindIcon kind={here.kind} size={13} />
           <Box component="span" sx={crumbNameSx}>
-            {nameOf(state, here)}
+            {nameOf(state, feedback, here)}
           </Box>
         </Box>
       ) : null}
@@ -552,7 +572,7 @@ function PeekPath({ state, here, path }: { state: DocqetState; here: PeekAt | nu
             <Box component="button" type="button" sx={[crumbSx, crumbButtonSx]} onClick={() => openPeek(path.slice(0, i + 1))}>
               <KindIcon kind={p.kind} size={13} />
               <Box component="span" sx={crumbNameSx}>
-                {nameOf(state, p)}
+                {nameOf(state, feedback, p)}
               </Box>
             </Box>
           </Tooltip>

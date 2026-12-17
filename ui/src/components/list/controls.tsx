@@ -18,7 +18,12 @@ import { go, withParams } from "../../routes";
  * goes back to the first page.
  */
 
-/* One filter: its address name, its label, its values first to last, and the value a row has. `optional` values are offered only where a row has them. */
+/*
+ * One filter: its address name, its label, its values first to last, and the
+ * value a row has, or each of them. `optional` values are offered only where
+ * a row has them. `fallback` is the value it has until the reader chooses
+ * another, or any, which the address then says.
+ */
 export type ListFilter<T> = {
   id: string;
   label: string;
@@ -27,7 +32,22 @@ export type ListFilter<T> = {
   values: readonly string[];
   optional?: readonly string[];
   name: (value: string) => ReactNode;
-  of: (row: T) => string;
+  of: (row: T) => string | string[];
+  fallback?: string;
+};
+
+/* Any of a filter's values, as the address says it for one with a fallback. */
+const ANY = "any";
+
+/* The value a filter has: the address's, or its fallback. Undefined for any. */
+export function chosenIn<T>(filter: ListFilter<T>, prefix: string | undefined, params: URLSearchParams): string | undefined {
+  const value = params.get(paramName(prefix, filter.id));
+  return value && (value === ANY || filter.values.includes(value)) ? (value === ANY ? undefined : value) : filter.fallback;
+}
+
+const has = <T,>(filter: ListFilter<T>, row: T, value: string) => {
+  const of = filter.of(row);
+  return typeof of === "string" ? of === value : of.includes(value);
 };
 
 /* One order: how rows are sorted, or grouped, with what the section's note says while it's chosen. `section` puts it under a subheading in the menu. */
@@ -56,7 +76,7 @@ export function listHref(prefix: string | undefined, changes: Record<string, str
 
 /* Whether a row passes every chosen filter, leaving out `except`, so a filter's own counts show what choosing each value would leave. */
 export const passes = <T,>(row: T, filters: ListFilter<T>[], chosen: Record<string, string>, except?: string) =>
-  filters.every((f) => f.id === except || !chosen[f.id] || f.of(row) === chosen[f.id]);
+  filters.every((f) => f.id === except || !chosen[f.id] || has(f, row, chosen[f.id]));
 
 /*
  * What a click on a row does: opens `href`, as its title's link would,
@@ -196,7 +216,7 @@ export function FilterMenu<T>({
   const [anchor, setAnchor] = useState<HTMLElement | null>(null);
   const others = rows.filter((r) => passes(r, filters, chosen, filter.id));
   const value = chosen[filter.id];
-  const values = filter.values.filter((v) => !filter.optional?.includes(v) || v === value || others.some((r) => filter.of(r) === v));
+  const values = filter.values.filter((v) => !filter.optional?.includes(v) || v === value || others.some((r) => has(filter, r, v)));
   return (
     <>
       <Box
@@ -214,17 +234,17 @@ export function FilterMenu<T>({
         <ExpandMoreRoundedIcon aria-hidden sx={{ fontSize: 16 }} />
       </Box>
       <Menu anchorEl={anchor} open={Boolean(anchor)} onClose={() => setAnchor(null)} slotProps={menuSlots(anchor)}>
-        <MenuItem component="a" href={listHref(prefix, { [filter.id]: null })} selected={!value} sx={filterItemSx}>
+        <MenuItem component="a" href={listHref(prefix, { [filter.id]: filter.fallback ? ANY : null })} selected={!value} sx={filterItemSx}>
           <span>Any</span>
           <Box component="span" sx={countSx}>
             {others.length}
           </Box>
         </MenuItem>
         {values.map((v) => (
-          <MenuItem key={v} component="a" href={listHref(prefix, { [filter.id]: v })} selected={value === v} sx={filterItemSx}>
+          <MenuItem key={v} component="a" href={listHref(prefix, { [filter.id]: v === filter.fallback ? null : v })} selected={value === v} sx={filterItemSx}>
             {filter.name(v)}
             <Box component="span" sx={countSx}>
-              {others.filter((r) => filter.of(r) === v).length}
+              {others.filter((r) => has(filter, r, v)).length}
             </Box>
           </MenuItem>
         ))}

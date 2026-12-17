@@ -11,7 +11,7 @@ import { AreaIcon } from "../../../components/names";
 import { PersonaIcon } from "../../../components/Personas";
 import { OpenPage, PeekBody, PeekHead, headButtonSx, linkSx } from "../../../components/peek/PeekBody";
 import { summarize } from "../../../components/peek/summary";
-import { isBuiltIn, samePeek, type PeekAt } from "../../../routes";
+import { docHref, isBuiltIn, samePeek, type PeekAt } from "../../../routes";
 import type { DocqetState, Pick } from "../../../state";
 import { panelSx } from "./Canvas";
 import { filterable } from "../kinds";
@@ -88,7 +88,7 @@ export default function Peek({
       />
       <PeekBody state={state} at={at} summary={s} here={here && !samePeek(here, at) ? here : undefined} coloring={{ value: coloring, onChange: onColoring }} />
       <Box component="footer" sx={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: 1, pt: 0.5 }}>
-        <OpenPage at={at} />
+        <OpenPage href={docHref(at.kind, at.id)} />
         {mapPick && filterable(mapPick) && onFilter ? (
           <Box component="button" type="button" sx={filterButtonSx} aria-pressed={filtering} onClick={onFilter}>
             <FilterListRoundedIcon sx={{ fontSize: 15 }} />

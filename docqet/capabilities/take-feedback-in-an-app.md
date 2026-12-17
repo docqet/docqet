@@ -6,7 +6,7 @@ description: >-
   Engineers add feedback to their app or site, choosing how its users reach it,
   what it asks them and how it looks, so what they say is collected with the
   project it's about.
-stability: draft
+stability: prototype
 within: feature:feedback
 used-by: [persona:engineer, persona:product-engineer]
 follows:

@@ -5,7 +5,7 @@ name: Group matching feedback
 description: >-
   The team groups feedback about the same thing, however it's worded, and names
   what it's about, to see how many users mean it.
-stability: draft
+stability: prototype
 within: feature:feedback
 used-by: [persona:support, persona:product-owner, persona:product-engineer]
 follows:

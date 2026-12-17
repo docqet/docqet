@@ -31,6 +31,11 @@ serves:
   - capability:preview-a-change
   - capability:look-up-a-docqet-word
   - capability:decide-what-to-write
+  - capability:view-feedback
+  - capability:categorize-feedback
+  - capability:relate-feedback-to-docs
+  - capability:group-matching-feedback
+  - capability:close-feedback
 follows: [rule:ui-reads-only-the-api]
 ---
 

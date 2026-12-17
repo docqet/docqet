@@ -6,7 +6,7 @@ description: >-
   Everyone on the team sees all the feedback together, and beside each doc
   it's about, with how many users said it, when, and whether it's open, and can
   search and narrow it.
-stability: draft
+stability: prototype
 within: feature:feedback
 used-by: [persona:product-owner, persona:product-engineer, persona:engineer, persona:support]
 follows:

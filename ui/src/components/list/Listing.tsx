@@ -16,7 +16,7 @@ import type { TermRef } from "../../guide";
 import { Count, Empty, Section } from "../shell/layout";
 import { visuallyHiddenSx, wideOnlySx, numSx } from "../indexParts";
 import { navigate } from "../../routes";
-import { FilterMenu, OrderMenu, SearchBox, clickableSx, listHref, paramName, passes, rowLink, type ListFilter, type ListOrder } from "./controls";
+import { FilterMenu, OrderMenu, SearchBox, chosenIn, clickableSx, listHref, paramName, passes, rowLink, type ListFilter, type ListOrder } from "./controls";
 
 export type { ListFilter, ListOrder } from "./controls";
 export { rowLink } from "./controls";
@@ -32,8 +32,8 @@ export { rowLink } from "./controls";
  * anywhere on a row opens its page.
  */
 
-/* What's listed, in words, for counts and empty lines. */
-export type ListOf = { one: string; many: string };
+/* What's listed, in words, for counts and empty lines. `none` is for words "No <many> match" doesn't fit. */
+export type ListOf = { one: string; many: string; none?: string };
 
 /*
  * A group of rows under a shaded band: its heading, a figure at the band's
@@ -73,8 +73,9 @@ export type ListColumn<T> = {
  * A list item's slots, the same in every list: `lead`, a mark at a fixed
  * width that matches the list's order; `title`, its name, the link to its
  * page; `tags`, short status words after it; `body`, its own words, two
- * lines at most; `meta`, a quiet line saying what it's on and the like; and
- * `figure`, one figure at the right.
+ * lines at most; `meta`, a quiet line saying what it's on and the like;
+ * `figure`, one figure at the right; and `under`, anything it holds that's
+ * open under it, such as a group's own rows.
  */
 export type ListItem = {
   lead?: ReactNode;
@@ -84,6 +85,7 @@ export type ListItem = {
   body?: ReactNode;
   meta?: ReactNode;
   figure?: ReactNode;
+  under?: ReactNode;
 };
 
 type Shape<T> =
@@ -112,6 +114,8 @@ export type ListingProps<T> = Shape<T> & {
   filters?: ListFilter<T>[];
   /* The first is the default. Without any, rows stay in the order given. */
   orders?: ListOrder<T, ListGroup<T>>[];
+  /* What sits between the toolbar and the rows, given every row the search and filters leave, such as what can be done with those selected. */
+  over?: (shown: T[]) => ReactNode;
   /* What to say when nothing's written down; "No <many> written down yet." by default. */
   empty?: ReactNode;
   /* Prefixes its params in the address, for a page with more than one. */
@@ -178,15 +182,15 @@ export function Listing<T>(props: ListingProps<T>) {
   const query = params.get(paramName(name, "q")) ?? "";
   const chosen: Record<string, string> = {};
   for (const f of filters) {
-    const v = params.get(paramName(name, f.id));
-    if (v && f.values.includes(v)) chosen[f.id] = v;
+    const v = chosenIn(f, name, params);
+    if (v) chosen[f.id] = v;
   }
   const order = orders.find((o) => o.id === params.get(paramName(name, "order"))) ?? orders[0];
   const q = query.trim().toLowerCase();
   /* The filters' counts follow what's typed, so each says what choosing it would leave. */
   const typed = q && search ? rows.filter((r) => search(r).toLowerCase().includes(q)) : rows;
   const shown = typed.filter((r) => passes(r, filters, chosen));
-  const narrowed = q !== "" || Object.keys(chosen).length > 0;
+  const narrowed = q !== "" || filters.some((f) => chosen[f.id] !== f.fallback);
   const words = (n: number) => `${n} ${n === 1 ? of.one : of.many}`;
 
   if (!rows.length) return <Empty>{props.empty ?? `No ${of.many} written down yet.`}</Empty>;
@@ -235,9 +239,13 @@ export function Listing<T>(props: ListingProps<T>) {
 
   const results = !shown.length ? (
     <Empty>
-      No {of.many} match.{" "}
-      <Box component="a" href={clear} sx={{ color: "primary.main" }}>
-        Clear all
+      {of.none ?? `No ${of.many} match.`} {/* With only fallbacks narrowing it, there's nothing to clear, so it shows what they leave out. */}
+      <Box
+        component="a"
+        href={narrowed ? clear : listHref(name, Object.fromEntries(filters.map((f) => [f.id, f.fallback ? "any" : null])))}
+        sx={{ color: "primary.main" }}
+      >
+        {narrowed ? "Clear all" : "Show all"}
       </Box>
     </Empty>
   ) : (
@@ -254,6 +262,7 @@ export function Listing<T>(props: ListingProps<T>) {
   const body = (
     <>
       {toolbar}
+      {props.over?.(shown)}
       {results}
     </>
   );
@@ -537,6 +546,7 @@ export function ListLine({
           {item.figure}
         </Box>
       ) : null}
+      {item.under ? <Box sx={{ gridColumn: "2 / -1", minWidth: 0 }}>{item.under}</Box> : null}
     </Box>
   );
 }

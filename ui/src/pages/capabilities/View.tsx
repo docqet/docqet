@@ -24,6 +24,7 @@ import { EvidencePair } from "../../components/doc/EvidencePair";
 import { Missing } from "../../components/doc/Missing";
 import { docGo, tabHref } from "../../components/doc/DocPage";
 import { Trail } from "../../components/doc/Trail";
+import { FEEDBACK_TAB, useFeedbackTab } from "../../components/feedback/FeedbackTab";
 
 /* A capability's page, or what shows when it isn't in the projects showing. */
 export default function CapabilityView({ state, id, route }: { state: DocqetState; id: string; route: Route }) {
@@ -70,6 +71,7 @@ export function CapabilityPage({ capability, route, ...go }: DocPageProps & { ca
   const notHeld = rules.filter((r) => capability.ruleStandings[r.id] === "gap").length;
   const met = counts ? counts.count - counts.notMet - counts.byChoice - counts.open : 0;
 
+  const feedback = useFeedbackTab(state, { kind: "capability", id: capability.id });
   const tabs: TabDef[] = [
     ABOUT_TAB,
     ...(rules.length ? [{ id: "rules", label: notHeld ? `Rules · ${notHeld} not held` : "Rules", term: "rule" as const, count: rules.length }] : []),
@@ -78,6 +80,7 @@ export function CapabilityPage({ capability, route, ...go }: DocPageProps & { ca
     ...(tradeoffs ? [{ id: "tradeoffs", label: "Tradeoffs", term: "tradeoff" as const, count: tradeoffs }] : []),
     { id: STEPS_TAB, label: "Steps", term: "step", count: stepCount(readiness) || undefined },
     ...openTabs(open),
+    ...feedback.tab,
     EXPOSURE_TAB,
   ];
   const landing = landingTab(tabs, aboutIsEmpty("capability", capability, go));
@@ -151,6 +154,8 @@ export function CapabilityPage({ capability, route, ...go }: DocPageProps & { ca
         <Tabs tabs={tabs} current={tab} landing={landing} />
         {tab === "about" ? (
           <About {...go} kind="capability" doc={capability} />
+        ) : tab === FEEDBACK_TAB ? (
+          feedback.body
         ) : tab === "rules" ? (
           <Section
             title={<Term id="rule">Rules</Term>}

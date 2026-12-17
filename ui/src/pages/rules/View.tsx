@@ -26,6 +26,7 @@ import { GAPS_TAB, GapsTab } from "../../components/doc/Open";
 import { Missing } from "../../components/doc/Missing";
 import { initiativesOf } from "../../components/Initiatives";
 import { Trail } from "../../components/doc/Trail";
+import { FEEDBACK_TAB, useFeedbackTab } from "../../components/feedback/FeedbackTab";
 
 /* A rule's page, or what shows when it isn't in the projects showing. */
 export default function RulePage({ state, id, route }: { state: DocqetState; id: string; route: Route }) {
@@ -67,6 +68,7 @@ function RuleView({ rule, route, ...go }: DocGo & { rule: Rule; route: Route }) 
     : [{ tab: "capabilities", n: capabilities.length, words: plural(capabilities.length, "capability", "capabilities") }];
   const notHeld = technical ? `${counts.gap} of ${followersOfRule(rule).length} that follow it` : plural(counts.gap, "capability", "capabilities");
 
+  const feedback = useFeedbackTab(state, { kind: "rule", id: rule.id });
   const tabs: TabDef[] = [
     ABOUT_TAB,
     ...(technical
@@ -78,6 +80,7 @@ function RuleView({ rule, route, ...go }: DocGo & { rule: Rule; route: Route }) 
       : [{ id: "capabilities", label: "Capabilities", term: "capability" as const, count: capabilities.length }]),
     { id: "evidence", label: "Evidence", term: "evidence", count: placesOf(rule) },
     ...(gaps.length ? [{ id: GAPS_TAB, label: "Gaps", term: "gap" as const, count: gaps.length }] : []),
+    ...feedback.tab,
   ];
   const tab = currentTab(route, tabs);
 
@@ -114,6 +117,8 @@ function RuleView({ rule, route, ...go }: DocGo & { rule: Rule; route: Route }) 
         <Tabs tabs={tabs} current={tab} />
         {tab === "about" ? (
           <About {...go} kind="rule" doc={rule} />
+        ) : tab === FEEDBACK_TAB ? (
+          feedback.body
         ) : tab === "capabilities" ? (
           <Followers state={state} rule={rule} />
         ) : tab === "mechanisms" ? (

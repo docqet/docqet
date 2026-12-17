@@ -17,6 +17,7 @@ import InitiativesPage from "./pages/initiatives/List";
 import PersonasPage from "./pages/personas/List";
 import ProblemsPage from "./pages/problems/List";
 import RulesPage from "./pages/rules/List";
+import FeedbackPage from "./pages/feedback/List";
 import FindingsPage from "./pages/findings/List";
 import RulePage from "./pages/rules/View";
 import CapabilityView from "./pages/capabilities/View";
@@ -35,6 +36,7 @@ import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import LinearProgress from "@mui/material/LinearProgress";
 import { ErrorBoundary } from "./components/ErrorBoundary";
+import { FeedbackProvider } from "./components/feedback/data";
 import { ReadError, useDelayed } from "./components/ReadFallback";
 import { ShellSkeleton } from "./components/shell/ShellSkeleton";
 import { loadProduct, useRead } from "./model";
@@ -201,7 +203,7 @@ export default function App() {
     }
     if (products.length > 1) params.set("product", productId);
     if (projects.length) params.set("project", projects.join(","));
-    const path = other && route.kind === "doc" ? "/" : window.location.pathname;
+    const path = other && route.kind === "doc" ? "/" : other && route.kind === "section" && route.piece ? "/feedback" : window.location.pathname;
     navigate(`${path}${params.size ? `?${params}` : ""}`);
   };
 
@@ -250,20 +252,22 @@ export default function App() {
   /* Keyed by the product's projects, so each product has a canvas of its own and a different set starts it afresh. */
   const layoutKey = product.projects.map((p) => p.id).join(",");
   return (
-    <Shell
-      state={state}
-      product={product}
-      products={products}
-      scope={scope}
-      choices={choices}
-      route={route}
-      onProduct={(id) => choose(id)}
-      onProjects={(ids) => choose(product.id, ids)}
-    >
-      {refreshing ? <LinearProgress sx={{ position: "fixed", top: 0, left: 0, right: 0, height: 2, zIndex: "appBar" }} /> : null}
-      {loaded.error ? <ReadError what="what's showing now. What you see is from before" onRetry={loaded.retry} error={loaded.error} /> : null}
-      <ErrorBoundary key={pageKey(route)}>{content(state, route, layoutKey)}</ErrorBoundary>
-    </Shell>
+    <FeedbackProvider key={product.id} state={state}>
+      <Shell
+        state={state}
+        product={product}
+        products={products}
+        scope={scope}
+        choices={choices}
+        route={route}
+        onProduct={(id) => choose(id)}
+        onProjects={(ids) => choose(product.id, ids)}
+      >
+        {refreshing ? <LinearProgress sx={{ position: "fixed", top: 0, left: 0, right: 0, height: 2, zIndex: "appBar" }} /> : null}
+        {loaded.error ? <ReadError what="what's showing now. What you see is from before" onRetry={loaded.retry} error={loaded.error} /> : null}
+        <ErrorBoundary key={pageKey(route)}>{content(state, route, layoutKey)}</ErrorBoundary>
+      </Shell>
+    </FeedbackProvider>
   );
 }
 
@@ -273,7 +277,7 @@ export default function App() {
  * filter, or the map forgetting `show` once it has opened what it named, and
  * remounting it then would throw away what it just did.
  */
-const pageKey = (route: Route) => (route.kind === "doc" ? `${route.doc}:${route.id}` : route.section) + `|${route.tab ?? ""}`;
+const pageKey = (route: Route) => (route.kind === "doc" ? `${route.doc}:${route.id}` : `${route.section}:${route.piece ?? ""}`) + `|${route.tab ?? ""}`;
 
 /* The view or doc page the address names. */
 function content(state: DocqetState, route: Route, layoutKey: string): ReactNode {
@@ -340,6 +344,8 @@ function content(state: DocqetState, route: Route, layoutKey: string): ReactNode
       return <DecisionsPage state={state} />;
     case "tradeoffs":
       return <TradeoffsPage state={state} />;
+    case "feedback":
+      return <FeedbackPage state={state} route={route} />;
     case "findings":
       return <FindingsPage state={state} route={route} />;
     case "rubric":

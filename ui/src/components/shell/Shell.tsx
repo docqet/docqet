@@ -1,5 +1,6 @@
 import { cloneElement, useState, type MouseEvent, type ReactElement, type ReactNode } from "react";
 import BalanceRoundedIcon from "@mui/icons-material/BalanceRounded";
+import ChatBubbleOutlineRoundedIcon from "@mui/icons-material/ChatBubbleOutlineRounded";
 import ExtensionOutlinedIcon from "@mui/icons-material/ExtensionOutlined";
 import HelpOutlineRoundedIcon from "@mui/icons-material/HelpOutlineRounded";
 import HubOutlinedIcon from "@mui/icons-material/HubOutlined";
@@ -34,6 +35,7 @@ import { sectionIn, type DocqetState, type Product } from "../../state";
 import { GapIcon } from "../left/LeftMark";
 import { Term } from "../term/Term";
 import type { TermRef } from "../../guide";
+import { useFeedback } from "../feedback/data";
 
 /*
  * Every view's frame: a bar across the top that says where the reader is and
@@ -211,7 +213,7 @@ type NavGroup = { label?: string; tag?: NavTagged; term?: TermRef; parts: NavPar
 /*
  * Which question the reader is asking: a link per section, with no counts,
  * so it reads as places rather than a dashboard. The overview, the map, steps and findings span everything,
- * so they're at the top, under no heading. Then the problem, why the
+ * so they're at the top, under no heading, as is feedback, where the server takes any. Then the problem, why the
  * software exists, then the solution, in two parts: the product, what it
  * does seen from outside, and the technical side, how it's built seen from
  * inside. Each side has its own Rules: what the software must always do,
@@ -226,6 +228,7 @@ type NavGroup = { label?: string; tag?: NavTagged; term?: TermRef; parts: NavPar
  * drawer.
  */
 function SideNav({ state, at, onGo }: { state: DocqetState; at: Section; onGo: () => void }) {
+  const { on: feedback } = useFeedback();
   const groups: NavGroup[] = [
     {
       parts: [
@@ -239,6 +242,9 @@ function SideNav({ state, at, onGo }: { state: DocqetState; at: Section; onGo: (
               icon: <WarningAmberRoundedIcon />,
               question: "Mistakes in the docs, such as a doc declared twice, and advice",
             },
+            ...(feedback
+              ? [{ section: "feedback" as const, label: "Feedback", icon: <ChatBubbleOutlineRoundedIcon />, question: "What do users say? A prototype" }]
+              : []),
           ],
         },
       ],

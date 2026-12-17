@@ -11,6 +11,7 @@ import { Missing, throughInitiative } from "../../components/doc/Missing";
 import { DocBody, RelatedGroup, problemsOfCapabilities, relatedAreas, relatedFeatures, relatedPersonas, relatedProblems } from "../../components/doc/Related";
 import { BiggestRiskFigure, EXPOSURE_TAB, ExposureTab, NextStepFigure, ReadinessFigure } from "../../components/doc/Standing";
 import { Trail } from "../../components/doc/Trail";
+import { FEEDBACK_TAB, useFeedbackTab } from "../../components/feedback/FeedbackTab";
 
 /*
  * An initiative's page, or what shows when it isn't in the projects showing,
@@ -46,11 +47,13 @@ export function InitiativePage({ initiative, route, ...go }: DocPageProps & { in
   const open = openAcross(state, capabilities, readiness, undefined, false);
   const personas = initiative.personas.flatMap((id) => find(state.personas, id) ?? []);
   const name = initiative.name;
+  const feedback = useFeedbackTab(state, { kind: "initiative", id: initiative.id });
   const tabs: TabDef[] = [
     ABOUT_TAB,
     { id: "capabilities", label: "Capabilities", term: "capability", count: capabilities.length },
     { id: STEPS_TAB, label: "Steps", term: "step", count: stepCount(readiness) || undefined },
     ...openTabs(open),
+    ...feedback.tab,
     EXPOSURE_TAB,
   ];
   const landing = landingTab(tabs, aboutIsEmpty("initiative", initiative, go));
@@ -80,6 +83,8 @@ export function InitiativePage({ initiative, route, ...go }: DocPageProps & { in
         <Tabs tabs={tabs} current={tab} landing={landing} />
         {tab === "about" ? (
           <About {...go} kind="initiative" doc={initiative} />
+        ) : tab === FEEDBACK_TAB ? (
+          feedback.body
         ) : tab === STEPS_TAB ? (
           <StepsTab state={state} readiness={readiness} forRef={`initiative:${initiative.id}`} />
         ) : tab === "capabilities" ? (

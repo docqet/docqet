@@ -12,6 +12,7 @@ import { initiativesOf } from "../../components/Initiatives";
 import { DocBody, RelatedGroup, areasOfFeatures, relatedAreas, relatedInitiatives, relatedPersonas } from "../../components/doc/Related";
 import { BiggestRiskFigure, EXPOSURE_TAB, ExposureTab, NextStepFigure, ReadinessFigure } from "../../components/doc/Standing";
 import { Trail } from "../../components/doc/Trail";
+import { FEEDBACK_TAB, useFeedbackTab } from "../../components/feedback/FeedbackTab";
 
 /* A problem's page, or what shows when it isn't in the projects showing. */
 export default function ProblemView({ state, id, route }: { state: DocqetState; id: string; route: Route }) {
@@ -47,11 +48,13 @@ export function ProblemPage({ problem, route, ...go }: DocPageProps & { problem:
   const readiness = problem.readiness;
   const open = openAcross(state, capabilities, readiness, problem, false);
   const name = problem.name;
+  const feedback = useFeedbackTab(state, { kind: "problem", id: problem.id });
   const tabs: TabDef[] = [
     ABOUT_TAB,
     { id: "features", label: "Features", term: "feature" as const, count: solutions.length },
     { id: STEPS_TAB, label: "Steps", term: "step" as const, count: stepCount(readiness) || undefined },
     ...openTabs(open),
+    ...feedback.tab,
     EXPOSURE_TAB,
   ];
   const landing = landingTab(tabs, aboutIsEmpty("problem", problem, go));
@@ -89,6 +92,8 @@ export function ProblemPage({ problem, route, ...go }: DocPageProps & { problem:
         <Tabs tabs={tabs} current={tab} landing={landing} />
         {tab === ABOUT_TAB.id ? (
           <About {...go} kind="problem" doc={problem} />
+        ) : tab === FEEDBACK_TAB ? (
+          feedback.body
         ) : tab === "features" ? (
           <Section title="Features" term="feature" note="The features that solve it, each with how, and the capabilities of each that address it.">
             {solutions.length ? (

@@ -35,6 +35,7 @@ export const SECTIONS = [
   "tradeoffs",
   "rubric",
   "findings",
+  "feedback",
   "guide",
 ] as const;
 export type Section = (typeof SECTIONS)[number];
@@ -66,9 +67,14 @@ export const DOC_KINDS: DocKind[] = [
   "outcome",
 ];
 
-/* A section, or a doc's page. In the guide, `term` is the word whose page it is, as `/guide/gap`, or null on where choosing starts. */
+/*
+ * A section, or a doc's page. In the guide, `term` is the word whose page it
+ * is, as `/guide/gap`, or null on where choosing starts. In feedback, `piece`
+ * is the one whose page it is, as `/feedback/<id>`.
+ */
 export type Route =
-  { kind: "section"; section: Section; tab: string | null; term?: string | null } | { kind: "doc"; doc: DocKind; id: string; tab: string | null };
+  | { kind: "section"; section: Section; tab: string | null; term?: string | null; piece?: string }
+  | { kind: "doc"; doc: DocKind; id: string; tab: string | null };
 
 /*
  * The kinds whose IDs are each project's own: in a product, the server keys
@@ -164,6 +170,9 @@ export function routeOf(pathname: string, search: string): Route {
   }
   /* A word's page in the guide. */
   if (parts[0] === "guide" && parts.length === 2) return { kind: "section", section: "guide", tab, term: parts[1] };
+  /* A piece of feedback's page, and a group of it, which is read in a peek over the list (see upgradedHref). */
+  if (parts[0] === "feedback" && parts.length === 2) return { kind: "section", section: "feedback", tab, piece: parts[1] };
+  if (parts[0] === "feedback" && parts[1] === "groups" && parts.length === 3) return { kind: "section", section: "feedback", tab };
   const doc = KIND_OF_SEGMENT[parts[0]];
   if (doc && parts.length === 2) return { kind: "doc", doc, id: parts[1], tab };
   if (doc && parts.length === 3 && SCOPED_KINDS.includes(doc)) return { kind: "doc", doc, id: `${parts[1]}/${parts[2]}`, tab };
@@ -225,6 +234,13 @@ export function upgradedHref(pathname: string, search: string, hash: string): st
     params.delete("peek");
     params.append("peek", `${at.doc}:${at.id}`);
     return `${sectionPath("rubric")}?${params}${hash}`;
+  }
+  /* A group of feedback has no page of its own: it's read in a peek, over the list. */
+  const peeked = feedbackAt(pathname);
+  if (peeked?.kind === "feedback-group") {
+    params.delete("peek");
+    params.append("peek", peekRef(peeked));
+    return `${sectionPath("feedback")}?${params}${hash}`;
   }
   /* The glossary, and the guide when it had tabs and every term on one page: the page of the word it was at, or the tab's. */
   if ((pathname === "/glossary" || pathname === "/guide") && (params.has("tab") || hash)) {
@@ -320,6 +336,12 @@ export function docHref(doc: DocKind, id: string, tab?: string | null, hash?: st
   return hrefOf(docPath(doc, id), params, hash);
 }
 
+/* A piece of feedback's page, such as `/feedback/<id>`. */
+export const feedbackHref = (id: string) => hrefOf(`${sectionPath("feedback")}/${encodeURIComponent(id)}`, showingParams());
+
+/* A group of feedback, which opens in a peek. */
+export const feedbackGroupHref = (id: string) => hrefOf(`${sectionPath("feedback")}/groups/${encodeURIComponent(id)}`, showingParams());
+
 /* The same address with one param changed, or removed with null, such as a page's tab. */
 export function withParam(key: string, value: string | null): string {
   const params = new URLSearchParams(window.location.search);
@@ -388,13 +410,32 @@ export function followLink(e: React.MouseEvent) {
 /* A doc to peek at: its kind and ID, as `<kind>:<id>` in the address. */
 export type PeekAt = { kind: DocKind; id: string };
 
-export const peekRef = (at: PeekAt) => `${at.kind}:${at.id}`;
-export const samePeek = (a: PeekAt | undefined, b: PeekAt | undefined) => !!a && !!b && a.kind === b.kind && a.id === b.id;
+/* A piece of feedback to peek at, or a group of it: what users say, which isn't a doc. */
+export type FeedbackAt = { kind: "feedback" | "feedback-group"; id: string };
+export type PanelAt = PeekAt | FeedbackAt;
+export const isFeedback = (at: PanelAt): at is FeedbackAt => at.kind === "feedback" || at.kind === "feedback-group";
 
-function peekOfRef(ref: unknown): PeekAt | null {
+export const peekRef = (at: PanelAt) => `${at.kind}:${at.id}`;
+export const samePeek = (a: PanelAt | undefined, b: PanelAt | undefined) => !!a && !!b && a.kind === b.kind && a.id === b.id;
+
+/* The piece or group of feedback a path names, if it names one. */
+function feedbackAt(pathname: string): FeedbackAt | null {
+  const [section, ...rest] = pathname.split("/").filter(Boolean);
+  if (section !== "feedback") return null;
+  try {
+    if (rest.length === 1) return { kind: "feedback", id: decodeURIComponent(rest[0]) };
+    return rest.length === 2 && rest[0] === "groups" ? { kind: "feedback-group", id: decodeURIComponent(rest[1]) } : null;
+  } catch {
+    return null;
+  }
+}
+
+function peekOfRef(ref: unknown): PanelAt | null {
   if (typeof ref !== "string") return null;
   const i = ref.indexOf(":");
   const kind = ref.slice(0, i) as DocKind;
+  const feedback = { kind: ref.slice(0, i), id: ref.slice(i + 1) } as FeedbackAt;
+  if (isFeedback(feedback)) return feedback;
   return i > 0 && DOC_KINDS.includes(kind) ? { kind, id: ref.slice(i + 1) } : null;
 }
 
@@ -407,7 +448,7 @@ function peekOfRef(ref: unknown): PeekAt | null {
  * out.
  */
 export type PeekSize = "min" | "max";
-export type PeekPanel = { id: string; path: PeekAt[]; size?: PeekSize };
+export type PeekPanel = { id: string; path: PanelAt[]; size?: PeekSize };
 
 /* The most peeks a doc's page holds open at once: opening another closes the one longest unused. */
 export const MOST_PEEKS = 8;
@@ -502,7 +543,7 @@ export function minimizePanel(id: string) {
  * the others, or, when one already shows it, brings that one forward,
  * restored if it was minimized.
  */
-export function openPeek(path: PeekAt[]) {
+export function openPeek(path: PanelAt[]) {
   const at = path.at(-1);
   if (!at) return;
   const panels = panelsOf(window.location.search);
@@ -512,14 +553,21 @@ export function openPeek(path: PeekAt[]) {
 }
 
 /*
- * The doc a link would peek at, or null where it would move: only where
- * links peek, and only to another doc, never this page's own, as one of
- * its tabs.
+ * What a link would peek at, or null where it would move: only where links
+ * peek, and only to another doc, never this page's own, as one of its tabs,
+ * or to feedback. From the list of feedback itself, as opposed to a peek
+ * over it, `from`, a piece opens its page, as a row of any list does.
  */
-function peekTarget(href: string): PeekAt | null {
+function peekTarget(href: string, from: string | null): PanelAt | null {
   const here = routeOf(window.location.pathname, window.location.search);
   if (!peeksOn(here)) return null;
   const url = new URL(href, window.location.href);
+  const feedback = feedbackAt(url.pathname);
+  if (feedback) {
+    const listed = here.kind === "section" && here.section === "feedback" && !here.piece && !from;
+    const itself = here.kind === "section" && here.piece === feedback.id;
+    return feedback.kind === "feedback" && (listed || itself) ? null : feedback;
+  }
   const to = routeOf(url.pathname, url.search);
   if (to.kind !== "doc" || (here.kind === "doc" && to.doc === here.doc && to.id === here.id)) return null;
   return { kind: to.doc, id: to.id };
@@ -527,11 +575,12 @@ function peekTarget(href: string): PeekAt | null {
 
 /*
  * Whether links on a view peek: on a doc's page; on the overview, so a
- * figure stays in view while what it names is looked at; and on the
- * stability rubric, whose qualities and outcomes are read in peeks over it
- * rather than on pages of their own.
+ * figure stays in view while what it names is looked at; on the stability
+ * rubric, whose qualities and outcomes are read in peeks over it rather than
+ * on pages of their own; and on feedback, so it stays in view while the docs
+ * it's about and its groups are looked at.
  */
-export const peeksOn = (route: Route) => route.kind === "doc" || (route.kind === "section" && (route.section === "rubric" || route.section === "overview"));
+export const peeksOn = (route: Route) => route.kind === "doc" || ["rubric", "overview", "feedback"].includes(route.section);
 
 /*
  * Where a link to a doc goes. On a doc's page, the overview or the rubric, it peeks at it, so the page
@@ -542,7 +591,7 @@ export const peeksOn = (route: Route) => route.kind === "doc" || (route.kind ===
  * to anything that isn't a doc, it moves.
  */
 export function go(href: string, from: string | null = null) {
-  const at = peekTarget(href);
+  const at = peekTarget(href, from);
   if (!at) return navigate(href);
   const panel = from ? panelsOf(window.location.search).find((p) => p.id === from) : undefined;
   if (!panel) return openPeek([at]);

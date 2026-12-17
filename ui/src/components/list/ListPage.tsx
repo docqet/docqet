@@ -20,6 +20,7 @@ export function ListPage({
   title,
   kind,
   lede,
+  marks,
   cards,
   children,
 }: {
@@ -27,6 +28,8 @@ export function ListPage({
   /* The small label over the title, where the page says what it's for, such as which doc's steps it shows. */
   kind?: ReactNode;
   lede: ReactNode;
+  /* What sits beside the title, such as how stable the page itself is. */
+  marks?: ReactNode;
   cards: [ReactNode, ReactNode, ReactNode];
   children: ReactNode;
 }) {
@@ -53,6 +56,7 @@ export function ListPage({
           </Box>
         }
         lede={lede}
+        marks={marks}
         stats={
           <>
             {cards[0]}

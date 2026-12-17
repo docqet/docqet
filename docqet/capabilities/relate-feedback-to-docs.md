@@ -5,7 +5,7 @@ name: Relate feedback to docs
 description: >-
   The team ties feedback to the docs it's about, such as a capability, a
   problem or a gap, so it's seen beside them.
-stability: draft
+stability: prototype
 within: feature:feedback
 used-by: [persona:support, persona:product-owner, persona:product-engineer]
 follows:

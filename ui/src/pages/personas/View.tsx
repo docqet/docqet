@@ -14,6 +14,7 @@ import { Missing } from "../../components/doc/Missing";
 import { DocBody, RelatedGroup, areasOfFeatures, relatedAreas, relatedFeatures, relatedInitiatives } from "../../components/doc/Related";
 import { BiggestRiskFigure, EXPOSURE_TAB, ExposureTab, NextStepFigure, ReadinessFigure } from "../../components/doc/Standing";
 import { Trail } from "../../components/doc/Trail";
+import { FEEDBACK_TAB, useFeedbackTab } from "../../components/feedback/FeedbackTab";
 
 /* A persona's page, or what shows when it isn't in the projects showing. */
 export default function PersonaView({ state, id, route }: { state: DocqetState; id: string; route: Route }) {
@@ -47,12 +48,14 @@ export function PersonaPage({ persona, route, ...go }: DocPageProps & { persona:
   const readiness = persona.readiness;
   const open = openAcross(state, capabilities, readiness, persona, false);
   const name = persona.name;
+  const feedback = useFeedbackTab(state, { kind: "persona", id: persona.id });
   const tabs: TabDef[] = [
     ABOUT_TAB,
     { id: "problems", label: "Problems", term: "problem" as const, count: problems.length },
     { id: "capabilities", label: "Capabilities", term: "capability" as const, count: capabilities.length },
     { id: STEPS_TAB, label: "Steps", term: "step" as const, count: stepCount(readiness) || undefined },
     ...openTabs(open),
+    ...feedback.tab,
     EXPOSURE_TAB,
   ];
   const landing = landingTab(tabs, aboutIsEmpty("persona", persona, go));
@@ -94,6 +97,8 @@ export function PersonaPage({ persona, route, ...go }: DocPageProps & { persona:
         <Tabs tabs={tabs} current={tab} landing={landing} />
         {tab === ABOUT_TAB.id ? (
           <About {...go} kind="persona" doc={persona} />
+        ) : tab === FEEDBACK_TAB ? (
+          feedback.body
         ) : tab === "problems" ? (
           <Section
             title="Problems"
