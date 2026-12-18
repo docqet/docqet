@@ -50,6 +50,8 @@ func (h *ProductsHandler) RegisterRoutes(r chi.Router) {
 	r.Get("/products/{product}/rules/{id}", h.GetRule)
 	r.Get("/products/{product}/concepts", h.ListConcepts)
 	r.Get("/products/{product}/concepts/{id}", h.GetConcept)
+	r.Get("/products/{product}/entries", h.ListEntries)
+	r.Get("/products/{product}/entries/{id}", h.GetEntry)
 	r.Get("/products/{product}/personas", h.ListPersonas)
 	r.Get("/products/{product}/personas/{id}", h.GetPersona)
 	r.Get("/products/{product}/problems", h.ListProblems)
@@ -340,6 +342,27 @@ func (h *ProductsHandler) GetConcept(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		notShowing(w, r, state.DocRef(state.TypeConcept, id))
+	}
+}
+
+// ListEntries lists the entries showing.
+// docqet:implements capability:view-entries
+func (h *ProductsHandler) ListEntries(w http.ResponseWriter, r *http.Request) {
+	if v, ok := h.view(w, r); ok {
+		writePage(w, r, build(v.Entries, newEntryResource))
+	}
+}
+
+// GetEntry returns an entry.
+// docqet:implements capability:view-entries
+func (h *ProductsHandler) GetEntry(w http.ResponseWriter, r *http.Request) {
+	if v, ok := h.view(w, r); ok {
+		id := chi.URLParam(r, "id")
+		if e := v.Entry(id); e != nil {
+			render.JSON(w, r, newEntryResource(e))
+			return
+		}
+		notShowing(w, r, state.DocRef(state.TypeEntry, id))
 	}
 }
 

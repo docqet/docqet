@@ -139,6 +139,9 @@ func docsOf(st *state.State) map[string]docOf {
 	for _, x := range st.Concepts {
 		add(state.TypeConcept, x.ID, nil, "")
 	}
+	for _, x := range st.Entries {
+		add(state.TypeEntry, x.ID, nil, "")
+	}
 	for _, x := range st.Personas {
 		add(state.TypePersona, x.ID, nil, "")
 	}

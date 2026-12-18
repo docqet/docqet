@@ -162,6 +162,8 @@ export type Capability = Doc & {
   /* The product rules it follows. */
   rules: string[];
   concepts: string[];
+  /* The entries it uses, by ID. */
+  entries: string[];
   /* The product gaps, tradeoffs and open decisions on it, by ID. */
   gaps: string[];
   tradeoffs: string[];
@@ -278,7 +280,24 @@ export const followersOfRule = (r: Rule): string[] => [
 export const sectionIn = (state: DocqetState, route: Route): Section =>
   route.kind === "doc" && route.doc === "rule" && find(state.rules, route.id)?.kind === "technical" ? "technical-rules" : sectionOf(route);
 
-export type Concept = Doc & { capabilities: string[]; rules: string[] };
+/* `entries` are those it says the kind of. */
+export type Concept = Doc & { capabilities: string[]; rules: string[]; entries: string[] };
+
+/*
+ * One of the known things a concept names, such as Addition, a topic, or
+ * Card, a payment method. It can be within another, as Addition is within
+ * Math. Capabilities say which they use. Like a concept, it has no level,
+ * readiness, gaps or decisions.
+ */
+export type Entry = Doc & {
+  /* The concept that says what kind of thing it is, or null. */
+  is: string | null;
+  /* The entry it's within, or null, and those directly within it. */
+  within: string | null;
+  parts: string[];
+  /* The capabilities that use it directly. */
+  capabilities: string[];
+};
 
 /*
  * A type of person the software serves, one across the product. What it
@@ -497,6 +516,7 @@ export type DocqetState = {
   capabilities: Capability[];
   rules: Rule[];
   concepts: Concept[];
+  entries: Entry[];
   personas: Persona[];
   problems: Problem[];
   initiatives: Initiative[];
@@ -698,6 +718,38 @@ export function conceptsOf(state: DocqetState, capabilityIds: string[]): Concept
   const ids = new Set(capabilityIds.flatMap((id) => find(state.capabilities, id)?.concepts ?? []));
   return [...ids].flatMap((id) => find(state.concepts, id) ?? []);
 }
+
+/* The entries some capabilities use, as each says, each once, in the order the product lists them. */
+export function entriesOf(state: DocqetState, capabilities: Capability[]): Entry[] {
+  const ids = new Set(capabilities.flatMap((c) => c.entries));
+  return state.entries.filter((e) => ids.has(e.id));
+}
+
+/*
+ * What something is within, outermost first, for a kind that can be within
+ * another of its kind: a component's bigger components, or an entry's. Those
+ * showing only, and a loop stops where it would come round again.
+ */
+export function withinOf<T extends { id: string; within: string | null }>(list: T[], id: string): T[] {
+  const chain: T[] = [];
+  const seen = new Set([id]);
+  for (let at = find(list, find(list, id)?.within ?? ""); at && !seen.has(at.id); at = find(list, at.within ?? "")) {
+    seen.add(at.id);
+    chain.unshift(at);
+  }
+  return chain;
+}
+
+/* An entry and everything within it, at any depth, each once, however they're within each other. */
+export function entryAndParts(state: DocqetState, entry: Entry): Entry[] {
+  const seen = new Set<Entry>([entry]);
+  for (const e of seen) for (const id of e.parts) seen.add(find(state.entries, id) ?? e);
+  return [...seen];
+}
+
+/* The capabilities that use an entry or anything within it, at any depth, each once. */
+export const entryCapabilities = (state: DocqetState, entry: Entry): Capability[] =>
+  capabilitiesById(state, [...new Set(entryAndParts(state, entry).flatMap((e) => e.capabilities))]);
 
 /* The concepts a feature's capabilities use. */
 export const featureConcepts = (state: DocqetState, feature: Feature) => conceptsOf(state, feature.capabilities);
@@ -1207,7 +1259,7 @@ export function inRiskOrder<T>(items: T[], of: (item: T) => Gap): T[] {
 /* ——— Detail pages ——— */
 
 /* What a detail page can show: a doc of the product, a mechanism or component, or every gap and tradeoff at once. */
-export type PageAt = Pick | { kind: TechnicalKind | "problem" | "initiative"; id: string } | { kind: "gaps"; id: "" };
+export type PageAt = Pick | { kind: TechnicalKind | "problem" | "initiative" | "entry"; id: string } | { kind: "gaps"; id: "" };
 
 /* A doc's page, such as a capability's, reached from here, so on a doc's page it nests under it; or the Gaps page. */
 export function pageHref(pick: PageAt, section?: string): string {

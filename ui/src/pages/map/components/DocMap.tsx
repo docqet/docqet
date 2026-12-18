@@ -217,6 +217,7 @@ const ORDER: DocKind[] = [
   "feature",
   "capability",
   "concept",
+  "entry",
   "rule",
   "quality",
   "outcome",
@@ -230,7 +231,7 @@ const ORDER: DocKind[] = [
 
 type Sides = { left: Relation[]; right: Relation[] };
 
-/* Which side each relationship is on: before the doc's own kind on the left, the rest on the right, and the bigger component it's within on the left. With nothing on one side, the first half goes left. */
+/* Which side each relationship is on: before the doc's own kind on the left, the rest on the right, and the bigger component, or entry, it's within on the left. With nothing on one side, the first half goes left. */
 function sidesOf(relations: Relation[], kind: DocKind): Sides {
   const rank = (k: DocKind) => ORDER.indexOf(k);
   const leftward = (r: Relation) => r.id === "within" || rank(r.kind) < rank(kind);
@@ -396,6 +397,7 @@ const MANY: Record<DocKind, string> = {
   feature: "Features",
   capability: "Capabilities",
   concept: "Concepts",
+  entry: "Entries",
   persona: "Personas",
   problem: "Problems",
   initiative: "Initiatives",
@@ -418,6 +420,7 @@ function listOf(state: DocqetState, kind: DocKind): Doc[] {
     feature: state.features,
     capability: state.capabilities,
     concept: state.concepts,
+    entry: state.entries,
     persona: state.personas,
     problem: state.problems,
     initiative: state.initiatives,

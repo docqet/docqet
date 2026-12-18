@@ -303,3 +303,74 @@ func TestRulesFollowedByTheirKind(t *testing.T) {
 		})
 	}
 }
+
+// docqet:verifies capability:record-an-entry
+func TestEntries(t *testing.T) {
+	ref := func(s string) *string { return &s }
+	entry := func(id string, is, within *string) state.Entry {
+		return state.Entry{ID: id, File: id + ".md", Name: id, Description: "A thing.", Is: is, Within: within}
+	}
+	topic := ref("concept:topic")
+	tests := []struct {
+		name    string
+		entries []state.Entry
+		uses    []string // what a capability uses
+		typ     string
+		want    string // what the one finding's message holds, or "" for none
+	}{
+		{name: "one within another", entries: []state.Entry{entry("math", topic, nil), entry("addition", topic, ref("entry:math"))}, uses: []string{"entry:addition"}},
+		{name: "no kind", entries: []state.Entry{entry("math", nil, nil)},
+			typ: state.InvalidFrontmatter, want: "is: concept:<id>"},
+		{name: "a kind that isn't there", entries: []state.Entry{entry("math", ref("concept:subject"), nil)},
+			typ: state.UnknownID, want: "concept:subject, which doesn't exist"},
+		{name: "a kind that's an entry", entries: []state.Entry{entry("math", ref("entry:math"), nil)},
+			typ: state.InvalidFrontmatter, want: "which is an entry: it lists concepts"},
+		{name: "within itself", entries: []state.Entry{entry("math", topic, ref("entry:math"))},
+			typ: state.InvalidFrontmatter, want: "It's within itself"},
+		{name: "used but not there", uses: []string{"entry:division"},
+			typ: state.UnknownID, want: "uses lists entry:division, which doesn't exist"},
+		{name: "using a persona", uses: []string{"persona:pupil"},
+			typ: state.InvalidFrontmatter, want: "which is a persona: it lists concepts or entries"},
+		{name: "declared twice", entries: []state.Entry{entry("math", topic, nil), entry("math", topic, nil)},
+			typ: state.DuplicateID, want: "It's declared twice"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			st := &state.State{
+				Concepts:     []state.Concept{{ID: "topic", File: "topic.md", Name: "Topic", Description: "Something to learn."}},
+				Entries:      tt.entries,
+				Capabilities: []state.Capability{{ID: "practice", File: "practice.md", Name: "Practice", Description: "Practice.", Stability: "draft", Concepts: tt.uses}},
+			}
+			var got []state.Finding
+			for _, f := range Check(st) {
+				if f.Type != state.SolvesNoProblem {
+					got = append(got, f)
+				}
+			}
+			if tt.want == "" {
+				if len(got) != 0 {
+					t.Fatalf("findings = %v, want none", got)
+				}
+				return
+			}
+			if len(got) != 1 || got[0].Type != tt.typ || !strings.Contains(got[0].Message, tt.want) {
+				t.Errorf("findings = %v, want one %s holding %q", got, tt.typ, tt.want)
+			}
+		})
+	}
+}
+
+// docqet:verifies capability:record-an-entry
+func TestNothingIsOnAnEntry(t *testing.T) {
+	st := &state.State{
+		Concepts: []state.Concept{{ID: "topic", File: "topic.md", Name: "Topic", Description: "Something to learn."}},
+		Entries:  []state.Entry{{ID: "math", File: "math.md", Name: "Math", Description: "Numbers.", Is: func() *string { s := "concept:topic"; return &s }()}},
+		Decisions: []state.Decision{{
+			ID: "teach-math", File: "teach-math.md", Name: "Teach math", Kind: state.KindProduct, On: []string{"entry:math"}, Question: "Should it?",
+		}},
+	}
+	got := Check(st)
+	if len(got) != 1 || !strings.Contains(got[0].Message, "a decision isn't on an entry") {
+		t.Errorf("findings = %v, want one saying a decision isn't on an entry", got)
+	}
+}

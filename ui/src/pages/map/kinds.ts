@@ -1,6 +1,21 @@
 // docqet:implements capability:choose-what-the-map-shows component:map-page
 import type { Anchor } from "./components/Canvas";
-import { capabilityCard, featureCard, featuresServing, find, personaCard, type Doc, type DocqetState, type Pick, type Target, targetOf } from "../../state";
+import {
+  capabilitiesById,
+  capabilityCard,
+  entriesOf,
+  entryCapabilities,
+  featureCard,
+  featuresServing,
+  find,
+  personaCard,
+  projectsChosen,
+  type Doc,
+  type DocqetState,
+  type Pick,
+  type Target,
+  targetOf,
+} from "../../state";
 
 /*
  * What the map can show, and how each kind relates to the others: one place
@@ -9,7 +24,7 @@ import { capabilityCard, featureCard, featuresServing, find, personaCard, type D
  */
 
 /* Every kind of doc the map can show, in the order it lays them out, top to bottom. */
-export const MAP_KINDS = ["persona", "problem", "initiative", "area", "feature", "capability", "rule", "concept", "component", "mechanism"] as const;
+export const MAP_KINDS = ["persona", "problem", "initiative", "area", "feature", "capability", "rule", "concept", "entry", "component", "mechanism"] as const;
 export type MapKind = (typeof MAP_KINDS)[number];
 
 /* The kinds the reader can show. Areas aren't among them: they're how the map is grouped, never cards of their own. */
@@ -100,6 +115,13 @@ export const KINDS: Record<MapKind, KindInfo> = {
       { id: "personas", label: "Personas it's for", verb: "is for", target: "persona", of: (s, id) => find(s.initiatives, id)?.personas ?? [] },
       { id: "features", label: "Features in it", verb: "includes", target: "feature", of: (s, id) => find(s.initiatives, id)?.features ?? [] },
       { id: "capabilities", label: "Capabilities in it", verb: "includes", target: "capability", of: (s, id) => find(s.initiatives, id)?.capabilities ?? [] },
+      {
+        id: "entries",
+        label: "Entries its capabilities use",
+        verb: "uses",
+        target: "entry",
+        of: (s, id) => entriesOf(s, capabilitiesById(s, find(s.initiatives, id)?.capabilities ?? [])).map((e) => e.id),
+      },
     ],
   },
   area: { one: "Area", many: "Areas", layer: "product", list: (s) => s.areas, relationships: [] },
@@ -138,6 +160,7 @@ export const KINDS: Record<MapKind, KindInfo> = {
       { id: "personas", label: "Personas it serves", verb: "serves", target: "persona", of: (s, id) => find(s.capabilities, id)?.personas ?? [] },
       { id: "rules", label: "Rules it follows", verb: "follows", target: "rule", of: (s, id) => find(s.capabilities, id)?.rules ?? [] },
       { id: "concepts", label: "Concepts it uses", verb: "uses", target: "concept", of: (s, id) => find(s.capabilities, id)?.concepts ?? [] },
+      { id: "entries", label: "Entries it uses", verb: "uses", target: "entry", of: (s, id) => find(s.capabilities, id)?.entries ?? [] },
       { id: "initiatives", label: "Initiatives it's in", verb: "is in", target: "initiative", of: (s, id) => find(s.capabilities, id)?.initiatives ?? [] },
       {
         id: "components",
@@ -199,6 +222,59 @@ export const KINDS: Record<MapKind, KindInfo> = {
         target: "concept",
         of: (s, id) => (find(s.concepts, id)?.confusedWith ?? []).flatMap((c) => (c.concept ? [c.concept] : [])),
       },
+      {
+        id: "entries",
+        label: "Entries of its kind",
+        verb: "has an example in",
+        target: "entry",
+        of: (s, id) => find(s.concepts, id)?.entries ?? [],
+      },
+    ],
+  },
+  entry: {
+    one: "Entry",
+    many: "Entries",
+    layer: "product",
+    list: (s) => s.entries,
+    relationships: [
+      {
+        id: "capabilities",
+        label: "Capabilities that use it",
+        verb: "is used by",
+        target: "capability",
+        of: (s, id) => find(s.entries, id)?.capabilities ?? [],
+      },
+      {
+        id: "is",
+        label: "The concept it's an example of",
+        verb: "is an example of",
+        target: "concept",
+        of: (s, id) => {
+          const is = find(s.entries, id)?.is;
+          return is ? [is] : [];
+        },
+      },
+      {
+        id: "within",
+        label: "The entry it's within",
+        verb: "is within",
+        target: "entry",
+        of: (s, id) => {
+          const within = find(s.entries, id)?.within;
+          return within ? [within] : [];
+        },
+      },
+      { id: "parts", label: "Entries within it", verb: "holds", target: "entry", of: (s, id) => find(s.entries, id)?.parts ?? [] },
+      {
+        id: "initiatives",
+        label: "Initiatives that use it",
+        verb: "is used in",
+        target: "initiative",
+        of: (s, id) => {
+          const entry = find(s.entries, id);
+          return entry ? [...new Set(entryCapabilities(s, entry).flatMap((c) => c.initiatives))] : [];
+        },
+      },
     ],
   },
   component: {
@@ -246,6 +322,10 @@ export const relationshipOf = (kind: MapKind, id: string | null): Relationship |
  * lines for, or null for none. A kind left out isn't on the map.
  */
 export type Shown = Partial<Record<MapKind, string | null>>;
+
+/* A layer's kinds to offer: every one, less entries while the product has none, since they're optional. */
+export const offeredKinds = (state: DocqetState, layer: Layer): MapKind[] =>
+  SHOWABLE.filter((k) => KINDS[k].layer === layer && (k !== "entry" || state.entries.length > 0));
 
 /* The kinds showing, in the map's order. */
 export const kindsIn = (shown: Shown): MapKind[] => SHOWABLE.filter((k) => k in shown);
@@ -352,7 +432,7 @@ export const GROUPS: { id: Group; name: string; label: string }[] = [
 
 /* The groupings that mean something here: by project only while several are showing, and by initiative only while there are any. */
 export const groupsFor = (state: DocqetState) =>
-  GROUPS.filter((g) => (g.id !== "project" || state.projects.length > 1) && (g.id !== "initiative" || state.initiatives.length > 0));
+  GROUPS.filter((g) => (g.id !== "project" || projectsChosen(state).length > 1) && (g.id !== "initiative" || state.initiatives.length > 0));
 
 /* How the map is grouped, as its address says it, `group=project`: by area when it says nothing, or names a grouping that means nothing here. */
 export function groupIn(search: string, state: DocqetState): Group {

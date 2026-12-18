@@ -1,6 +1,7 @@
 import SpaceDashboardOutlinedIcon from "@mui/icons-material/SpaceDashboardOutlined";
 import { type ReactNode } from "react";
 import BoltOutlinedIcon from "@mui/icons-material/BoltOutlined";
+import BookmarkBorderRoundedIcon from "@mui/icons-material/BookmarkBorderRounded";
 import ExtensionOutlinedIcon from "@mui/icons-material/ExtensionOutlined";
 import HubOutlinedIcon from "@mui/icons-material/HubOutlined";
 import ReportOutlinedIcon from "@mui/icons-material/ReportOutlined";
@@ -36,6 +37,11 @@ export const plural = (n: number, one: string, many: string) => `${n} ${n === 1 
 /* A problem's mark, wherever one is named. */
 export function ProblemIcon({ size = 16 }: { size?: number }) {
   return <ReportOutlinedIcon sx={{ fontSize: size, flex: "none", color: "problem.main" }} />;
+}
+
+/* An entry's mark, wherever one is named: a bookmark to concepts' book, in a cyan close to their teal, since an entry is one of the things a concept names. */
+export function EntryIcon({ size = 16 }: { size?: number }) {
+  return <BookmarkBorderRoundedIcon sx={{ fontSize: size, flex: "none", color: "entry.main" }} />;
 }
 
 /* An area's mark, wherever one is named. */

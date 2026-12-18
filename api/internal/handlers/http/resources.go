@@ -30,6 +30,8 @@ import "github.com/docqet/docqet/api/internal/state"
 //	GET /products/{product}/rules/{id}                          RuleResource
 //	GET /products/{product}/concepts                            []ConceptResource
 //	GET /products/{product}/concepts/{id}                       ConceptResource
+//	GET /products/{product}/entries                 []EntryResource
+//	GET /products/{product}/entries/{id}            EntryResource
 //	GET /products/{product}/personas                []PersonaResource
 //	GET /products/{product}/personas/{id}           PersonaResource
 //	GET /products/{product}/problems                []ProblemResource
@@ -355,6 +357,7 @@ type CountsResource struct {
 	Capabilities map[string]int `json:"capabilities"` // by level: draft, prototype, alpha, beta, ga
 	Rules        int            `json:"rules"`
 	Concepts     int            `json:"concepts"`
+	Entries      int            `json:"entries"`
 	Personas     int            `json:"personas"`
 	Problems     int            `json:"problems"`
 	Initiatives  int            `json:"initiatives"`
@@ -471,6 +474,7 @@ type CapabilityResource struct {
 	Feature     *string          `json:"feature"`
 	Rules       []string         `json:"rules"`
 	Concepts    []string         `json:"concepts"`
+	Entries     []string         `json:"entries"`
 	Gaps        []string         `json:"gaps"`
 	Tradeoffs   []string         `json:"tradeoffs"`
 	Decisions   []string         `json:"decisions"`
@@ -510,11 +514,24 @@ type RuleResource struct {
 	Standings    map[string]string   `json:"standings"` // by what follows it, as a reference
 }
 
-// ConceptResource is a concept.
+// ConceptResource is a concept. Entries is those that say they are one.
 type ConceptResource struct {
 	DocResource
+	Entries      []string `json:"entries"`
 	Capabilities []string `json:"capabilities"`
 	Rules        []string `json:"rules"`
+}
+
+// EntryResource is an entry, one of the known things a concept names. Is is
+// the concept that says what kind of thing it is, Within the bigger entry it's
+// part of, Parts those directly within it, and Capabilities those that use it
+// itself.
+type EntryResource struct {
+	DocResource
+	Is           *string  `json:"is"`
+	Within       *string  `json:"within"`
+	Parts        []string `json:"parts"`
+	Capabilities []string `json:"capabilities"`
 }
 
 // PersonaResource is a persona, with the figures of the capabilities they use.

@@ -1,0 +1,100 @@
+term:
+  name: Entry
+  summary: >-
+    One of the known things a concept names, such as card, a payment method.
+  expanded: >-
+    A [concept](concept) says what a kind of thing is, and its entries are
+    which ones there are, so people can understand what each one takes in and
+    how they relate. Most products need none. They help when there are
+    many of a kind, and people ask where in the product each one comes up.
+    [Capabilities](capability) name the entries they use beside their
+    concepts, and an [initiative](initiative)'s entries are those its
+    capabilities use. An entry can be within a bigger one, as addition is
+    within math. Adding one is a decision about the product, not something
+    people do while using it. Like a concept, it's there to be read, not
+    tracked: it has no stability level or readiness, and no gaps, tradeoffs
+    or open decisions, which go on the capabilities that use it.
+  example: >-
+    Card and cash, the payment methods a hotel takes. Taking a deposit uses
+    only card, so nobody has to ask whether a deposit can be paid in cash.
+  see: [concept, capability, initiative]
+
+doc:
+  choosing:
+    - ask: Is it the word for a kind of thing, such as payment method?
+      instead: concept
+    - ask: Do people add them while using the software, such as a booking or room 204?
+      instead: nothing
+      why: That's the software's data, which changes without anyone deciding anything about the product.
+    - ask: Is it something someone can do, such as paying by link?
+      instead: capability
+      why: A capability is an action. It can say which entries it uses.
+      examples:
+        - wrong: An entry, practice addition
+          right: The entry addition, which the capability Practice with flash cards uses.
+    - ask: Is it a service or vendor the software is built with, that the people served never choose or ask for by name?
+      instead: technical-docs
+      examples:
+        - wrong: An entry for the company that processes card payments
+          right: The component that calls it. Card is the entry, since guests choose to pay by it.
+    - ask: Is its name in a list enough, with nobody asking where in the product it comes up?
+      instead: nothing
+      do: List it in the body of the concept it is, or of the bigger entry it's part of.
+      why: An entry is worth a file of its own only when people look it up, or something links to it.
+    - ask: Has nobody decided it's part of the product?
+      instead: nothing
+      do: Ask them.
+    - ask: Does an entry already say it, in this project or another of the product?
+      instead: nothing
+      why: Link to that one by ID.
+  writing:
+    named-by:
+      - ask: Does a capability do its action for it, or with it?
+        to: [capability.uses]
+      - ask: Is a smaller entry part of it?
+        to: [entry.within]
+    fields:
+      name:
+        writing: What people call it, without its kind, which `is` already says.
+        examples:
+          - wrong: Card payment method
+            right: Card
+      description:
+        writing: What it takes in, in a sentence or two that fit under its name.
+        examples:
+          - Paying with a credit or debit card, in person or online.
+      is:
+        writing: >-
+          The concept that says what kind of thing it is, the most exact one
+          there is.
+        choosing:
+          - ask: Does no concept say what kind of thing it is?
+            do: Write that concept first.
+        examples:
+          - wrong: Payment, for card
+            right: Payment method, for card
+            why: Card isn't a payment. It's a way to make one.
+      within:
+        writing: The one bigger entry it's part of, if any.
+        choosing:
+          - ask: Is it only related to the other, or needed before it?
+            do: Leave it out, and say so in the body.
+        examples:
+          - right: Math, for addition
+          - wrong: Addition, for multiplication, since it's learned first
+            right: Math, for both
+    body:
+      writing: >-
+        What it includes and leaves out, where that isn't obvious, and any
+        list of smaller things that need no doc of their own. Never which
+        capabilities use it, or when, which Docqet works out.
+      examples:
+        - Gift cards aren't part of it. They're paid for as a product.
+  revisiting:
+    - ask: Has a person decided it's no longer part of the product?
+      instead: nothing
+      do: Delete it, and take it out of each capability's uses.
+    - ask: Is it really two things, each used by different capabilities?
+      do: Split it, and name the right one in each capability's uses.
+    - ask: Do people now look up something its body lists, or does something need to link to it?
+      do: Write that as an entry within it, and take it out of the list.

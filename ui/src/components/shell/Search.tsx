@@ -14,10 +14,11 @@ import { StabilityTrack } from "../stability/StabilityTrack";
 import { ConceptIcon } from "../Concepts";
 import { PersonaIcon } from "../Personas";
 import { InitiativeIcon } from "./Scope";
-import { AreaIcon, ProblemIcon, TECHNICAL_NAMES } from "../names";
+import { AreaIcon, EntryIcon, ProblemIcon, TECHNICAL_NAMES } from "../names";
 import { LeftMark } from "../left/LeftMark";
 import { ProjectIcon } from "./ProductPicker";
 import { plainText } from "../markdown/Markdown";
+import { entryPlace } from "../Entries";
 import { docHref } from "../../routes";
 import { searchProduct, type SearchResultResource } from "../../services/docqet/search";
 import {
@@ -26,6 +27,7 @@ import {
   initiativesShowing,
   docProjects,
   projectName,
+  projectsChosen,
   ruleAppliesTo,
   type DocqetState,
   type Level,
@@ -50,6 +52,7 @@ type Kind =
   | "capability"
   | "rule"
   | "concept"
+  | "entry"
   | "persona"
   | "problem"
   | "initiative"
@@ -79,6 +82,7 @@ const GROUPS: { kind: Kind; label: string }[] = [
   { kind: "capability", label: "Capabilities" },
   { kind: "rule", label: "Rules" },
   { kind: "concept", label: "Concepts" },
+  { kind: "entry", label: "Entries" },
   { kind: "persona", label: "Personas" },
   { kind: "problem", label: "Problems" },
   { kind: "initiative", label: "Initiatives" },
@@ -117,6 +121,7 @@ function appliesTo(state: DocqetState, rule: Rule): string {
  */
 function index(state: DocqetState, all: Project[]): Entry[] {
   const several = state.projects.length > 1;
+  const chosen = projectsChosen(state);
   const from = (...ids: string[]) => (several ? ids.map((id) => projectName(state, id)).join(", ") : undefined);
   const projects: Entry[] =
     all.length > 1
@@ -124,8 +129,8 @@ function index(state: DocqetState, all: Project[]): Entry[] {
           key: `project:${p.id}`,
           kind: "project" as const,
           title: p.name,
-          context: state.projects.some((x) => x.id === p.id)
-            ? state.projects.length === 1
+          context: chosen.some((x) => x.id === p.id)
+            ? chosen.length === 1
               ? "Showing"
               : "Showing · choose to show only this"
             : "Not showing · choose to show only this",
@@ -180,6 +185,14 @@ function entries(state: DocqetState): (Entry & { projects: string[] })[] {
       context: c.description ?? plural(c.capabilities.length, "capability", "capabilities"),
       target: { pick: { kind: "concept" as const, id: c.id } },
       projects: docProjects(c),
+    })),
+    ...state.entries.map((e) => ({
+      key: `entry:${e.id}`,
+      kind: "entry" as const,
+      title: e.name,
+      context: entryPlace(state, e) || plainText(e.description),
+      target: { href: docHref("entry", e.id) },
+      projects: docProjects(e),
     })),
     ...state.personas.map((p) => ({
       key: `persona:${p.id}`,
@@ -294,7 +307,7 @@ function highlight(title: string, terms: string[]): ReactNode {
 const MOD = typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.userAgent) ? "⌘" : "Ctrl";
 
 /*
- * Search across projects, areas, features, capabilities, rules, concepts,
+ * Search across projects, areas, features, capabilities, rules, concepts, entries,
  * personas, problems, initiatives, mechanisms, components,
  * gaps, decisions and tradeoffs. The header only says how to open it; `/` or Ctrl/⌘ +
  * K, or clicking that, opens it in the middle of the page over a blurred
@@ -474,7 +487,7 @@ export default function Search({ state, all, onSelect }: { state: DocqetState; a
             type="search"
             value={query}
             placeholder={placeholder}
-            aria-label="Search projects, areas, features, capabilities, rules, concepts, personas, problems, initiatives, mechanisms, components, gaps, decisions and tradeoffs"
+            aria-label="Search projects, areas, features, capabilities, rules, concepts, entries, personas, problems, initiatives, mechanisms, components, gaps, decisions and tradeoffs"
             aria-expanded={q.length > 0}
             aria-controls="search-results"
             aria-activedescendant={flat[active] ? `result-${flat[active].key}` : undefined}
@@ -658,6 +671,7 @@ function KindIcon({ kind }: { kind: Kind }) {
   if (kind === "feature") return <WidgetsOutlinedIcon sx={{ ...sx, color: "secondary.main" }} />;
   if (kind === "capability") return <BoltOutlinedIcon sx={{ ...sx, color: "primary.main" }} />;
   if (kind === "concept") return <ConceptIcon />;
+  if (kind === "entry") return <EntryIcon />;
   if (kind === "persona") return <PersonaIcon />;
   if (kind === "problem") return <ProblemIcon />;
   if (kind === "initiative") return <InitiativeIcon />;

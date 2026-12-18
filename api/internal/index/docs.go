@@ -329,6 +329,7 @@ var fieldsOf = map[string][]string{
 	state.TypeCapability: {"docqet", "id", "name", "description", "stability", "within", "used-by", "included-in", "follows", "uses"},
 	state.TypeRule:       {"docqet", "id", "name", "kind", "description", "source", "references", "uses"},
 	state.TypeConcept:    {"docqet", "id", "name", "description", "confused-with"},
+	state.TypeEntry:      {"docqet", "id", "name", "description", "is", "within"},
 	state.TypePersona:    {"docqet", "id", "name", "description", "role", "title", "image"},
 	state.TypeProblem:    {"docqet", "id", "name", "description", "felt-by"},
 	state.TypeInitiative: {"docqet", "id", "name", "description", "for"},
@@ -414,7 +415,7 @@ func unknownFields(file, typ string, node *yaml.Node, at func(int) int) []state.
 
 func isDocType(t string) bool {
 	switch t {
-	case state.TypeArea, state.TypeFeature, state.TypeCapability, state.TypeRule, state.TypeConcept,
+	case state.TypeArea, state.TypeFeature, state.TypeCapability, state.TypeRule, state.TypeConcept, state.TypeEntry,
 		state.TypePersona, state.TypeProblem, state.TypeInitiative, state.TypeMechanism, state.TypeComponent, state.TypeArchetype,
 		state.TypeGap, state.TypeTradeoff, state.TypeDecision, state.TypeContribution:
 		return true

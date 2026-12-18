@@ -102,7 +102,7 @@ knows its own docs. Showing several projects of one product together
 ## Declared once
 
 Each product doc, of every type, is **declared** in exactly one project of
-the product: its areas, features, capabilities, rules, concepts, personas,
+the product: its areas, features, capabilities, rules, concepts, entries, personas,
 problems, initiatives, archetypes and decisions. Its ID is the
 product's, so any project links to it by ID without declaring it again.
 

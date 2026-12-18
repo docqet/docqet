@@ -1,0 +1,28 @@
+get:
+  operationId: getEntry
+  x-stability: prototype
+  summary: Get an entry
+  description: >-
+    An entry, with what kind of thing it is, what it's within, its parts and
+    the capabilities that use it.
+  tags:
+    - Products
+  parameters:
+    - $ref: "../../schemas.yml#/components/parameters/Product"
+    - $ref: "../../schemas.yml#/components/parameters/DocID"
+    - $ref: "../../schemas.yml#/components/parameters/ProjectsShown"
+    - $ref: "../../schemas.yml#/components/parameters/Initiative"
+    - $ref: "../../schemas.yml#/components/parameters/Area"
+    - $ref: "../../schemas.yml#/components/parameters/Feature"
+    - $ref: "../../schemas.yml#/components/parameters/Persona"
+  responses:
+    "200":
+      description: The entry.
+      content:
+        application/json:
+          schema:
+            $ref: "../../schemas.yml#/components/schemas/Entry"
+    "400":
+      $ref: "../../schemas.yml#/components/responses/InvalidQuery"
+    "404":
+      $ref: "../../schemas.yml#/components/responses/DocNotFound"

@@ -43,7 +43,7 @@ var feedbackTypes = []string{"issue", "idea", "question", "praise"}
 
 // docRefPattern is a reference to a doc, as the server keys it: one scoped to
 // its project in a product has that project before its ID.
-var docRefPattern = regexp.MustCompile(`^(?:area|feature|capability|concept|persona|problem|initiative|rule|mechanism|component|gap|tradeoff|decision):[a-z0-9-]+(?:/[a-z0-9-]+)?$`)
+var docRefPattern = regexp.MustCompile(`^(?:area|feature|capability|concept|entry|persona|problem|initiative|rule|mechanism|component|gap|tradeoff|decision):[a-z0-9-]+(?:/[a-z0-9-]+)?$`)
 
 // safeImages are the pictures a browser can show as they are. Anything else a
 // user adds is only ever downloaded.

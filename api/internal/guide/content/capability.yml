@@ -10,7 +10,7 @@ term:
     must hold is a rule, what's missing a gap, what it gives up a tradeoff,
     and a result it doesn't produce yet another capability, as a draft.
   example: Book a room, in Reservations, whose result is a guest with a room held for their stay.
-  see: [feature, rule, gap, stability]
+  see: [feature, rule, entry, gap, stability]
 
 doc:
   choosing:
@@ -32,6 +32,12 @@ doc:
         - wrong: A capability, calculate tax
           right: Bill a guest for their stay, following the city-tax rules.
           why: Nobody comes to the software to calculate tax.
+    - ask: Is it one of the things an action is done with, such as a payment method, rather than an action?
+      instead: entry
+      examples:
+        - wrong: A capability, card payments
+          right: Take a deposit, which uses the entry card.
+          why: A capability is what someone can do. Card is a thing they do it with.
     - ask: Is it a step toward a result, with no result of its own, such as picking dates?
       instead: nothing
       why: It's part of the capability it leads to.
@@ -106,7 +112,17 @@ doc:
             do: Add that rule, unless its area already follows it and it's no more about this capability than any other.
           - ask: Does it fall short of one it should keep?
             do: Keep it in follows, and write a gap on the capability, affecting it.
-      uses: The concepts it works with.
+      uses:
+        writing: >-
+          The concepts it works with, and any entry it does its action for or
+          with, such as the payment methods a guest can pay a deposit with.
+        choosing:
+          - ask: Does it work with everything within a bigger entry?
+            do: Add the bigger one alone.
+          - ask: Does it work with only some of what a concept names, or of what's within a bigger entry?
+            do: Add those entries, and not the bigger one.
+        examples:
+          - right: On Take a deposit, the concept payment and the entry card, since deposits are only taken by card.
     body:
       writing: >-
         What else people do with it: the same action in another situation,

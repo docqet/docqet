@@ -54,13 +54,14 @@ GET /api/v1/products/{product}/capabilities?stability=beta&initiative=mvp
 GET /api/v1/products/{product}/capabilities/{id}
 GET /api/v1/products/{product}/rules/{id}
 GET /api/v1/products/{product}/concepts/{id}
+GET /api/v1/products/{product}/entries/{id}
 GET /api/v1/products/{product}/gaps?sort=risk&impact=blocking,damaging
 GET /api/v1/products/{product}/gaps/{id}
 GET /api/v1/products/{product}/gaps/{project}/{id}
 GET /api/v1/products/{product}/components/{project}/{id}, mechanisms, tradeoffs: the same
 GET /api/v1/products/{product}/search?q=refund
 GET /api/v1/products/{product}/areas, features, personas, problems,
-    initiatives, rules, concepts, mechanisms, components, archetypes, decisions, tradeoffs,
+    initiatives, rules, concepts, entries, mechanisms, components, archetypes, decisions, tradeoffs,
     findings, and each one by ID
 ```
 

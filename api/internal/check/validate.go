@@ -51,6 +51,9 @@ func Validate(st *state.State) error {
 	for _, c := range st.Concepts {
 		entry("concept", c.ID, c.File)
 	}
+	for _, e := range st.Entries {
+		entry("entry", e.ID, e.File)
+	}
 	for _, p := range st.Personas {
 		entry("persona", p.ID, p.File)
 	}

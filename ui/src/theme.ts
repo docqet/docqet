@@ -13,6 +13,8 @@ type DocqetPalette = {
   surface: { dot: string; panel: string; borderStrong: string; accentSoft: string; shadow: string };
   /* Concepts: a teal of their own, apart from features and capabilities. */
   concept: { main: string; soft: string };
+  /* Entries' icon: a bright cyan beside concepts' teal, since each is an example of one, and lighter than decisions' cyan. For icons only: it's too light for text. */
+  entry: { main: string };
   /* Personas: a blue of their own, apart from concepts, features and capabilities. */
   persona: { main: string; soft: string };
   /* Problems: a calm sky blue of their own, beside personas in the problem space: they say why the software exists, so they read as information, never as alarms. */
@@ -107,6 +109,7 @@ const theme = createTheme({
           shadow: "0 1px 2px rgb(30 16 70 / 0.05), 0 8px 24px -8px rgb(60 30 140 / 0.14)",
         },
         concept: { main: "#0f766e", soft: "rgb(15 118 110 / 0.09)" },
+        entry: { main: "#0891b2" },
         persona: { main: "#1d4ed8", soft: "rgb(29 78 216 / 0.08)" },
         problem: { main: "#0369a1", soft: "rgb(3 105 161 / 0.08)" },
         code: { type: "#8a5a2b" },
@@ -141,6 +144,7 @@ const theme = createTheme({
           shadow: "0 1px 2px rgb(0 0 0 / 0.4), 0 12px 32px -12px rgb(0 0 0 / 0.7)",
         },
         concept: { main: "#2dd4bf", soft: "rgb(45 212 191 / 0.1)" },
+        entry: { main: "#8beaf5" },
         persona: { main: "#60a5fa", soft: "rgb(96 165 250 / 0.12)" },
         problem: { main: "#38bdf8", soft: "rgb(56 189 248 / 0.12)" },
         code: { type: "#d6a46c" },

@@ -314,8 +314,9 @@ working tree, and never `--remote` alone.
 ### `docqet show`
 
 One doc, with its frontmatter, its links in both directions, its evidence,
-its gaps scored by risk, and its body as written. A feature shows the
-concepts its capabilities use. Each place in its evidence
+its gaps scored by risk, and its body as written. A feature or an
+initiative shows the concepts and entries its capabilities use.
+Each place in its evidence
 is its file and lines, such as `src/booking/stay.ts:11-24`, since a state
 holds no code. With `--remote`, its evidence also shows the latest test and
 QA results for what verifies it.
@@ -332,7 +333,8 @@ Docs of one kind, or gaps, decisions or tradeoffs, with the same filters
 the UI's views have. `--for none` lists the features or capabilities that
 solve no problem, each capability with its level and how many places
 implement and verify it: what keeping it costs, if nothing turns out to need
-it.
+it. `list entries` says what kind of thing each entry is, what it's within, and
+how many capabilities use it or anything within it.
 
 ```sh
 docqet list capabilities --stability alpha
@@ -343,6 +345,8 @@ docqet list gaps --initiative mvp --sort risk --product
 docqet list gaps --for persona:front-desk-clerk --impact damaging,blocking
 docqet list decisions --area guest-stays --remote
 docqet list tradeoffs --on component:ledger
+docqet list entries --is payment-method
+docqet list entries --within math            # and within its parts
 ```
 
 ### `docqet status`

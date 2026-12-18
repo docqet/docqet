@@ -62,6 +62,7 @@ const (
 	TypeCapability = "capability"
 	TypeRule       = "rule"
 	TypeConcept    = "concept"
+	TypeEntry      = "entry"
 	TypePersona    = "persona"
 	TypeProblem    = "problem"
 	TypeInitiative = "initiative"

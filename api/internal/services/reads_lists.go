@@ -165,6 +165,9 @@ func (v *View) Search(q string) []SearchResult {
 	for _, c := range v.Concepts {
 		add("concept", c.Doc)
 	}
+	for _, e := range v.Entries {
+		add("entry", e.Doc)
+	}
 	for _, p := range v.Personas {
 		add("persona", p.Doc)
 	}

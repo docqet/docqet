@@ -173,7 +173,8 @@ func Narrow(states []*state.State, sc Scope) []*state.State {
 		}
 	}
 	in := keep{capabilities: kept, personas: personas, problems: problems, features: features, areas: areas}
-	in.rules, in.concepts = linked(states, kept, areas)
+	in.entries = usedEntries(states, kept)
+	in.rules, in.concepts = linked(states, kept, areas, in.entries)
 	out := make([]*state.State, 0, len(states))
 	for _, st := range states {
 		out = append(out, scope(st, in))
@@ -308,6 +309,9 @@ func narrowFindings(states []*state.State, kept map[string]bool) {
 		for _, x := range st.Concepts {
 			add(state.TypeConcept, x.ID)
 		}
+		for _, x := range st.Entries {
+			add(state.TypeEntry, x.ID)
+		}
 		for _, x := range st.Personas {
 			add(state.TypePersona, x.ID)
 		}
@@ -337,7 +341,7 @@ func narrowFindings(states []*state.State, kept map[string]bool) {
 		}
 	}
 	docTypes := map[string]bool{}
-	for _, t := range []string{state.TypeArea, state.TypeFeature, state.TypeCapability, state.TypeRule, state.TypeConcept, state.TypePersona, state.TypeProblem, state.TypeInitiative, state.TypeMechanism, state.TypeComponent, state.TypeArchetype, state.TypeGap, state.TypeTradeoff, state.TypeDecision} {
+	for _, t := range []string{state.TypeArea, state.TypeFeature, state.TypeCapability, state.TypeRule, state.TypeConcept, state.TypeEntry, state.TypePersona, state.TypeProblem, state.TypeInitiative, state.TypeMechanism, state.TypeComponent, state.TypeArchetype, state.TypeGap, state.TypeTradeoff, state.TypeDecision} {
 		docTypes[t] = true
 	}
 	for _, st := range states {
@@ -416,15 +420,20 @@ func personasIn(states []*state.State, initiative string, byArea bool, problems 
 // keep is what's in a scope, by reference, across every project.
 type keep struct {
 	capabilities, personas, problems, features, areas map[string]bool
-	rules, concepts                                   map[string]bool // by ID
+	rules, concepts, entries                          map[string]bool // by ID
 }
 
 // linked is the rules and concepts, by ID, that kept capabilities and areas
 // link to, in any project, since one project's capability can follow another's
-// rule, and the concepts those rules use.
-func linked(states []*state.State, kept, areas map[string]bool) (rules, concepts map[string]bool) {
+// rule, and the concepts those rules use, and those the kept entries are.
+func linked(states []*state.State, kept, areas, entries map[string]bool) (rules, concepts map[string]bool) {
 	rules, concepts = map[string]bool{}, map[string]bool{}
 	for _, st := range states {
+		for _, e := range st.Entries {
+			if entries[e.ID] && e.Is != nil {
+				concepts[idOf(*e.Is)] = true
+			}
+		}
 		for _, a := range st.Areas {
 			if areas[state.DocRef(state.TypeArea, a.ID)] {
 				for _, r := range a.Rules {
@@ -456,9 +465,37 @@ func linked(states []*state.State, kept, areas map[string]bool) (rules, concepts
 	return rules, concepts
 }
 
+// usedEntries is the entries, by ID, that kept capabilities use, in any
+// project, and the bigger entries those are within, so Addition left in still
+// shows in Math.
+func usedEntries(states []*state.State, kept map[string]bool) map[string]bool {
+	entries := map[string]bool{}
+	within := map[string]string{}
+	for _, st := range states {
+		for _, e := range st.Entries {
+			if e.Within != nil {
+				within[e.ID] = idOf(*e.Within)
+			}
+		}
+		for _, c := range st.Capabilities {
+			if kept[state.DocRef(state.TypeCapability, c.ID)] {
+				for _, raw := range c.Entries {
+					entries[idOf(raw)] = true
+				}
+			}
+		}
+	}
+	for id := range maps.Clone(entries) {
+		for parent, ok := within[id]; ok && !entries[parent]; parent, ok = within[parent] {
+			entries[parent] = true
+		}
+	}
+	return entries
+}
+
 // scope is one project's state with only what's kept, and the product docs
 // the kept capabilities reach. Rules and concepts no kept capability links
-// go. A persona in the initiative, or in any or none, stays even when
+// go, and entries none uses. A persona in the initiative, or in any or none, stays even when
 // they use nothing in it yet. A problem stays when a kept capability solves it. A gap,
 // tradeoff or decision goes when every product doc it's on went.
 // Mechanisms, components and findings stay for now, with what's
@@ -539,6 +576,13 @@ func scope(st *state.State, in keep) *state.State {
 	for _, c := range st.Concepts {
 		if in.concepts[c.ID] {
 			out.Concepts = append(out.Concepts, c)
+		}
+	}
+	out.Entries = []state.Entry{}
+	for _, e := range st.Entries {
+		if in.entries[e.ID] {
+			e.Capabilities = narrow(e.Capabilities)
+			out.Entries = append(out.Entries, e)
 		}
 	}
 	out.Personas = []state.Persona{}

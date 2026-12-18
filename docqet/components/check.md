@@ -17,6 +17,7 @@ serves:
   - capability:record-an-initiative
   - capability:record-a-rule
   - capability:record-a-concept
+  - capability:record-an-entry
   - capability:record-a-mechanism
   - capability:record-a-component
   - capability:record-an-archetype

@@ -9,7 +9,7 @@ follows:
   - rule:deposit-is-the-first-night
   - rule:deposit-counts-towards-the-bill
   - rule:card-numbers-are-never-kept
-uses: [concept:payment, concept:bill]
+uses: [concept:payment, concept:bill, entry:card]
 ---
 
 ## Includes

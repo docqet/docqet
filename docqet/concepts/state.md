@@ -57,7 +57,7 @@ with each list cut down to its keys:
     "findings": 5
   },
   "areas": [], "features": [], "personas": [], "problems": [], "initiatives": [],
-  "capabilities": [], "rules": [], "concepts": [], "mechanisms": [],
+  "capabilities": [], "rules": [], "concepts": [], "entries": [], "mechanisms": [],
   "components": [], "gaps": [], "tradeoffs": [], "decisions": [],
   "contributions": [], "elsewhere": [], "findings": [],
   "rubric": {}
@@ -77,7 +77,7 @@ with each list cut down to its keys:
   `docqet.yaml`, such as `docqet/concepts/bill.md`, not from
   the repository's root, so a project reads the same wherever it is.
 - **`summary`**: how many areas, features, personas, problems and initiatives there
-  are, capabilities per level with `draft` among them, how many rules, gaps,
+  are, capabilities per level with `draft` among them, how many rules, entries, gaps,
   tradeoffs, decisions, mechanisms, components and findings. This is the at-a-glance
   view.
 - **`areas`**: each of the project's area docs, with its `features`, those
@@ -94,7 +94,11 @@ with each list cut down to its keys:
   `tradeoffs` and `decisions` on it. Its `stability` can be
   `"draft"`. The problems it `solves`, those of its feature's claims that
   rely on it, and its `personas`, those of the problems it solves, are
-  worked out.
+  worked out. What it `uses` is split into its `concepts` and its `entries`.
+- **`entries`**: each with what it `is`, a concept, and what it's `within`, or
+  `null`, as references, its `parts`, the entries directly within it, and the
+  `capabilities` that use it itself, both worked out.
+  Each concept lists the `entries` that are one, worked out too.
 - **`personas`**: each with its `name`, `role` and `title`, `role` and
   `title` as `null` where it has none, the problems that name them, the
   capabilities they use, those whose `usedBy` names them, the features
@@ -108,6 +112,7 @@ with each list cut down to its keys:
   `null`, its `references`, each a `name` and a `url` or `null`, in the order
   written, the `concepts` it uses, the capabilities, drafts aside, the
   mechanisms and the components that follow it, its evidence and its body.
+  An area that follows it isn't listed: the area's own entry says so.
   Each capability, mechanism and component lists the `rules` it follows.
 - **`initiatives`**: each with its ID, file, `name`, `description`, the
   `personas` it names, the capabilities that list it, the features those are

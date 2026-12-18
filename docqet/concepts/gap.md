@@ -51,6 +51,7 @@ A gap is on what someone would notice it in. Its `kind` says who that is, and
 | [Initiative](initiative.md) | None | It's deleted once its work is done. The gap goes on its capabilities, and shows on the initiative through them. |
 | [Persona](persona.md), [problem](problem.md) | None | The problem space never names the software, and a gap is in the software. A problem's page shows the gaps on the capabilities solving it, and a persona's the product ones on the capabilities they use. |
 | [Rule](rule.md) | None | A rule is decided once its doc exists. A gap on whatever doesn't hold to it yet [affects](#affects) it. |
+| [Entry](entry.md) | None | One of the things a concept names, not something built. It's a gap on the capability that uses it, or a draft capability when none does. |
 | [Concept](concept.md) | None | A definition, not something built. A meaning that isn't settled is an [open decision](open-decision.md) on what uses the word. |
 | [Archetype](archetype.md) | None | A kind of component, not code. A shortfall in every component of a kind is a gap on a mechanism, or one gap on all those components. |
 

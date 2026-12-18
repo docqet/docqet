@@ -45,6 +45,7 @@ func Index(fsys fs.FS) (*state.State, error) {
 		Capabilities:  []state.Capability{},
 		Rules:         []state.Rule{},
 		Concepts:      []state.Concept{},
+		Entries:       []state.Entry{},
 		Mechanisms:    []state.Mechanism{},
 		Components:    []state.Component{},
 		Archetypes:    []state.Archetype{},
@@ -153,10 +154,11 @@ func addEntry(st *state.State, d *doc) {
 		})
 	// docqet:implements capability:record-a-capability
 	case state.TypeCapability:
+		concepts, entries := used(fm.Uses)
 		st.Capabilities = append(st.Capabilities, state.Capability{
 			ID: fm.ID, File: d.file, Name: name, Description: description,
 			Stability: fm.Stability, Feature: textPtr(fm.Within), Solves: []string{}, Personas: []string{}, UsedBy: list(fm.UsedBy), Initiatives: list(fm.IncludedIn),
-			Rules: list(fm.Follows), Concepts: list(fm.Uses),
+			Rules: list(fm.Follows), Concepts: concepts, Entries: entries,
 			Gaps: []string{}, Tradeoffs: []string{}, Decisions: []string{}, Evidence: evidence(), Body: d.body,
 		})
 	// docqet:implements capability:record-a-rule
@@ -179,7 +181,13 @@ func addEntry(st *state.State, d *doc) {
 		}
 		st.Concepts = append(st.Concepts, state.Concept{
 			ID: fm.ID, File: d.file, Name: name, Description: description,
-			Capabilities: []string{}, Rules: []string{}, ConfusedWith: confusions, Body: d.body,
+			Entries: []string{}, Capabilities: []string{}, Rules: []string{}, ConfusedWith: confusions, Body: d.body,
+		})
+	// docqet:implements capability:record-an-entry
+	case state.TypeEntry:
+		st.Entries = append(st.Entries, state.Entry{
+			ID: fm.ID, File: d.file, Name: name, Description: description,
+			Is: textPtr(fm.Is), Within: textPtr(fm.Within), Parts: []string{}, Capabilities: []string{}, Body: d.body,
 		})
 	// docqet:implements capability:record-a-persona
 	case state.TypePersona:
@@ -626,8 +634,51 @@ func linkBack(st *state.State) {
 		st.Mechanisms[i].Capabilities = append([]string{}, served...)
 	}
 
+	entryStructure(st)
 	componentStructure(st)
 	openOn(st)
+}
+
+// used splits what a capability uses into its entries and everything else, so
+// check reports a link that's neither a concept nor an entry.
+func used(refs []string) (concepts, entries []string) {
+	concepts, entries = []string{}, []string{}
+	for _, ref := range refs {
+		if strings.HasPrefix(ref, state.TypeEntry+":") {
+			entries = append(entries, ref)
+		} else {
+			concepts = append(concepts, ref)
+		}
+	}
+	return concepts, entries
+}
+
+// entryStructure works out each entry's parts, those within it, the
+// capabilities that use it, and each concept's entries, those that say they
+// are one.
+// docqet:implements capability:record-an-entry
+func entryStructure(st *state.State) {
+	for _, e := range st.Entries {
+		ref := state.DocRef(state.TypeEntry, e.ID)
+		for i := range st.Entries {
+			to := &st.Entries[i]
+			if e.Within != nil && to.ID != e.ID && names([]string{*e.Within}, state.TypeEntry, to.ID) {
+				to.Parts = appendNew(to.Parts, ref)
+			}
+		}
+		for i := range st.Concepts {
+			if e.Is != nil && names([]string{*e.Is}, state.TypeConcept, st.Concepts[i].ID) {
+				st.Concepts[i].Entries = appendNew(st.Concepts[i].Entries, ref)
+			}
+		}
+	}
+	for _, c := range st.Capabilities {
+		for i := range st.Entries {
+			if names(c.Entries, state.TypeEntry, st.Entries[i].ID) {
+				st.Entries[i].Capabilities = appendNew(st.Entries[i].Capabilities, state.DocRef(state.TypeCapability, c.ID))
+			}
+		}
+	}
 }
 
 // openOn works out each doc's gaps, tradeoffs and decisions: those that name
@@ -844,6 +895,7 @@ func summarize(st *state.State) state.Summary {
 		Problems:    len(st.Problems),
 		Initiatives: len(st.Initiatives),
 		Rules:       len(st.Rules),
+		Entries:     len(st.Entries),
 		Gaps:        len(st.Gaps),
 		Findings:    len(st.Findings),
 		Tradeoffs:   len(st.Tradeoffs),

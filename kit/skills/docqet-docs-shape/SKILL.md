@@ -83,7 +83,7 @@ Before proposing anything, find what's declared that it might be, or touch:
 
 - `docqet status` for the shape of the project, and `docqet list <kind>` for
   each kind the idea could be: `areas`, `features`, `capabilities`,
-  `personas`, `problems`, `rules`, `concepts`, narrowed with
+  `personas`, `problems`, `rules`, `concepts`, `entries`, narrowed with
   `--area` or `--for` when the project is big. Read the names and
   descriptions for anything close.
 - `docqet show` each doc that's close: what it's within, what it solves, the
@@ -157,8 +157,11 @@ haven't said:
   its own. What's one result, a capability, and what's only a step of one.
   What it must always or never do, a product rule, as
   [finding the rules](#finding-the-rules) says. Words they use in
-  a particular sense, concepts. What they've chosen not to do, a tradeoff,
-  and what they mean to do later, a gap or a draft capability.
+  a particular sense, concepts. A list of the things of one kind goes in that
+  concept's body, or is entries when people look each one up or capabilities
+  need to name them, as `docqet guide concept --choosing` says. A list of
+  what one body of work has to cover goes in its initiative's body. What
+  they've chosen not to do, a tradeoff, and what they mean to do later, a gap or a draft capability.
 - **How**, only where the code can't say it: a component, a mechanism, or a
   technical tradeoff. Or a technical rule they state: what must always hold of
   how it's built or run. Ask whether they want technical docs at all. Most ideas

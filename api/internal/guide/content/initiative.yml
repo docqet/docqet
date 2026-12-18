@@ -63,7 +63,18 @@ doc:
         revisiting:
           - ask: Has a person added a persona to its work, or taken one out?
             do: Add or remove them.
-    body: Anything more about the work, such as what's in it and why.
+    body:
+      writing: >-
+        Anything more about the work: why it's being taken on, what it has to
+        cover or reach, and what it leaves out. Never a list of its
+        capabilities, or of the entries they use, which Docqet works out. It's deleted once the work no
+        longer needs seeing on its own, so what stays true after that goes in
+        a concept, a rule or a capability instead.
+      examples:
+        - Weddings and tour groups are part of it. Conferences, which need meeting rooms too, aren't.
+        - wrong: The amenities a room can have, listed in Busy season because it adds two
+          right: The list in the concept, amenity, and in Busy season only the two it adds.
+          why: The list is still true once the work is done.
   revisiting:
     - ask: Does its work no longer need seeing on its own?
       instead: nothing

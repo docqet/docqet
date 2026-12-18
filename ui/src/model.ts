@@ -11,6 +11,7 @@ import { isAbort, type Showing } from "./services/docqet/client";
 import { listComponents } from "./services/docqet/components";
 import { listDecisions } from "./services/docqet/decisions";
 import { listConcepts } from "./services/docqet/concepts";
+import { listEntries } from "./services/docqet/entries";
 import { listAreas } from "./services/docqet/areas";
 import { listFeatures } from "./services/docqet/features";
 import { listGaps, type GapResource } from "./services/docqet/gaps";
@@ -54,6 +55,7 @@ import {
   type Doc,
   type DocqetState,
   type Drag,
+  type Entry,
   type Area,
   type Evidence,
   type Exposure,
@@ -161,6 +163,7 @@ async function readProduct(showing: Showing, signal?: AbortSignal) {
     capabilities,
     rules,
     concepts,
+    entries,
     personas,
     problems,
     initiatives,
@@ -179,6 +182,7 @@ async function readProduct(showing: Showing, signal?: AbortSignal) {
     listCapabilities(showing, signal),
     listRules(showing, signal),
     listConcepts(showing, signal),
+    listEntries(showing, signal),
     listPersonas(showing, signal),
     listProblems(showing, signal),
     listInitiatives(showing, signal),
@@ -198,6 +202,7 @@ async function readProduct(showing: Showing, signal?: AbortSignal) {
     capabilities,
     rules,
     concepts,
+    entries,
     personas,
     problems,
     initiatives,
@@ -265,6 +270,7 @@ function modelOf(r: Awaited<ReturnType<typeof readProduct>>, showing: Showing): 
       feature: c.feature,
       rules: c.rules,
       concepts: c.concepts,
+      entries: c.entries ?? [],
       gaps: c.gaps,
       tradeoffs: c.tradeoffs,
       decisions: c.decisions,
@@ -293,7 +299,14 @@ function modelOf(r: Awaited<ReturnType<typeof readProduct>>, showing: Showing): 
       evidence: evidence(x.evidence),
       standings: x.standings as Record<string, RuleStanding>,
     })),
-    concepts: r.concepts.map((x): Concept => ({ ...doc(x), capabilities: x.capabilities, rules: x.rules })),
+    concepts: r.concepts.map((x): Concept => ({ ...doc(x), capabilities: x.capabilities, rules: x.rules, entries: x.entries ?? [] })),
+    entries: r.entries.map((e): Entry => ({
+      ...doc(e),
+      is: e.is ?? null,
+      within: e.within ?? null,
+      parts: e.parts ?? [],
+      capabilities: e.capabilities ?? [],
+    })),
     personas: r.personas.map((p): Persona => ({
       ...doc(p),
       role: p.role,

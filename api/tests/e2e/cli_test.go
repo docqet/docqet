@@ -86,6 +86,17 @@ func TestRecordAConcept(t *testing.T) {
 		t.Errorf("show feature:reservations doesn't say %q:\n%s", "concept:booking", out)
 	}
 
+	// So does an initiative.
+	out, code = run(t, "hotel-bookings", "show", "initiative:busy-season")
+	if code != 0 {
+		t.Fatalf("show exited %d, want 0:\n%s", code, out)
+	}
+	for _, want := range []string{"concept:booking", "concept:room"} {
+		if !strings.Contains(out, want) {
+			t.Errorf("show initiative:busy-season doesn't say %q:\n%s", want, out)
+		}
+	}
+
 	out, code = run(t, "hotel-billing", "show", "concept:billed-stay")
 	if code != 0 {
 		t.Fatalf("show exited %d, want 0:\n%s", code, out)
@@ -94,6 +105,43 @@ func TestRecordAConcept(t *testing.T) {
 		if !strings.Contains(out, want) {
 			t.Errorf("show concept:billed-stay doesn't say %q:\n%s", want, out)
 		}
+	}
+}
+
+// Each entry says what kind of thing it is and what uses it, and a
+// capability which entries it uses.
+// docqet:verifies capability:record-an-entry capability:view-entries
+func TestRecordAnEntry(t *testing.T) {
+	tests := []struct {
+		args []string
+		want []string
+		not  string
+	}{
+		{args: []string{"check"}, not: "docqet/entries/"},
+		{args: []string{"show", "entry:card"}, want: []string{"Card", "concept:payment-method", "used by", "capability:deposits", "capability:refunds"}},
+		{args: []string{"show", "concept:payment-method"}, want: []string{"entry:card", "entry:cash"}},
+		{args: []string{"show", "capability:deposits"}, want: []string{"entries concept:payment-method", "entry:card"}, not: "entry:cash"},
+		{args: []string{"show", "feature:payments"}, want: []string{"entry:card", "entry:cash"}},
+		{args: []string{"list", "entries", "--is", "payment-method"}, want: []string{"used by 3", "used by 1"}},
+		{args: []string{"list", "entries", "--within", "entry:card"}, want: []string{"No entries"}, not: "entry:cash"},
+	}
+	for _, tt := range tests {
+		t.Run(strings.Join(tt.args, " "), func(t *testing.T) {
+			out, _ := run(t, "hotel-billing", tt.args...)
+			for _, want := range tt.want {
+				if !strings.Contains(out, want) {
+					t.Errorf("it doesn't say %q:\n%s", want, out)
+				}
+			}
+			if tt.not != "" && strings.Contains(out, tt.not) {
+				t.Errorf("it says %q, and shouldn't:\n%s", tt.not, out)
+			}
+		})
+	}
+
+	// A filter for a kind there isn't is refused, not answered with none.
+	if out, code := run(t, "hotel-billing", "list", "entries", "--is", "no-such-kind"); code == 0 {
+		t.Errorf("list entries --is no-such-kind exited 0, want an error:\n%s", out)
 	}
 }
 

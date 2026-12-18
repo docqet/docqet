@@ -104,7 +104,7 @@ gap on all of them, not one gap each.
 | Mechanism, component         | technical | technical | technical |
 | Initiative                   | no        | no        | no        |
 | Rule                         | no        | no        | no        |
-| Concept, archetype           | no        | no        | no        |
+| Concept, entry, archetype    | no        | no        | no        |
 
 Where it can't be, and what to write instead:
 
@@ -127,8 +127,9 @@ Where it can't be, and what to write instead:
   product gap, and a mechanism or component a technical one. A rule not
   settled yet is a decision on what it would apply to. A tradeoff can't be about a rule:
   not holding it can't be a choice.
-- **Nothing on a concept or archetype.** Neither is built, so nothing falls
-  short or is chosen in it. An unsettled meaning is a decision on what uses the word. A
+- **Nothing on a concept, entry or archetype.** None is built, so nothing falls
+  short or is chosen in it. What falls short for an entry is a gap on the
+  capability that uses it. An unsettled meaning is a decision on what uses the word. A
   question about a kind of component goes on a mechanism, or on the
   components.
 

@@ -15,12 +15,16 @@ import { STABILITY, STABILITY_LEVEL_IDS, levelColor } from "../stability/stabili
 import { stepCount } from "../steps/Steps";
 import type { TermRef } from "../../guide";
 import { gapsAcross } from "../../model";
+import { initiativesOf } from "../Initiatives";
+import { DocLink, byName } from "../indexParts";
 import { capabilitiesOn } from "../structure";
 import type { PeekAt } from "../../routes";
 import {
   affectedBy,
   areaCapabilities,
   decisionsById,
+  entriesOf,
+  entryCapabilities,
   featuresServing,
   find,
   followersOfRule,
@@ -32,6 +36,7 @@ import {
   type CapabilityLevel,
   type Decision,
   type Doc,
+  type Entry,
   type DocqetState,
   type EvidencePlace,
   type Gap,
@@ -41,6 +46,7 @@ import {
   type Risk,
   type RiskAcross,
   type RuleStanding,
+  withinOf,
 } from "../../state";
 import { KINDS, type MapKind } from "../../pages/map/kinds";
 
@@ -123,6 +129,7 @@ export const PEEK_KINDS: Record<PeekAt["kind"], { one: string; term: TermRef }> 
   feature: { one: "Feature", term: "feature" },
   capability: { one: "Capability", term: "capability" },
   concept: { one: "Concept", term: "concept" },
+  entry: { one: "Entry", term: "entry" },
   persona: { one: "Persona", term: "persona" },
   problem: { one: "Problem", term: "problem" },
   initiative: { one: "Initiative", term: "initiative" },
@@ -147,6 +154,8 @@ export function docsOf(state: DocqetState, kind: PeekAt["kind"]): Doc[] {
       return state.capabilities;
     case "concept":
       return state.concepts;
+    case "entry":
+      return state.entries;
     case "persona":
       return state.personas;
     case "problem":
@@ -287,6 +296,9 @@ const ruleRows = (state: DocqetState, ids: string[], standings: Record<string, R
   ats(state, "rule", ids)
     .sort((a, b) => Number(standings[b.id] === "gap") - Number(standings[a.id] === "gap"))
     .map((at) => ({ at, after: <StandingText standing={standings[at.id]} /> }));
+
+/* Entries, by name. */
+const entryRows = (entries: Entry[]): PeekRow[] => [...entries].sort(byName).map((e) => ({ at: { kind: "entry", id: e.id } }));
 
 /* Problems, least solved first. */
 const problemsRanked = (state: DocqetState, ids: string[]) => ids.flatMap((id) => find(state.problems, id) ?? []).sort(byReadiness);
@@ -429,6 +441,7 @@ function summary(state: DocqetState, at: PeekAt): Summary | null {
         sections: [
           rowsSection("capabilities", "Capabilities", "capability", capabilityRows(state, i.capabilities), "capabilities"),
           rowsSection("features", "Features", "feature", featureRows(state, i.features), "capabilities"),
+          rowsSection("entries", "Entries", "entry", entryRows(entriesOf(state, capabilities)), "entries"),
           rowsSection("personas", "For", "persona", personaRows(state, i.personas)),
           gapsSection(i.readiness.gaps, "gaps"),
           stepsSection(i.readiness),
@@ -498,6 +511,7 @@ function summary(state: DocqetState, at: PeekAt): Summary | null {
               note: f.solves.find((s) => s.problem === p.id)?.how,
             })),
           ),
+          rowsSection("entries", "Entries", "entry", entryRows(entriesOf(state, capabilities))),
           gapsSection(f.readiness.gaps, "gaps"),
           decisionsSection(decisionsById(state, f.decisions), "decisions"),
           tradeoffsSection(state, f.tradeoffs, "tradeoffs"),
@@ -529,6 +543,7 @@ function summary(state: DocqetState, at: PeekAt): Summary | null {
         ],
         sections: [
           rowsSection("rules", "Follows", "rule", follows, "rules"),
+          rowsSection("entries", "Entries", "entry", entryRows(entriesOf(state, [c]))),
           gapsSection(c.readiness.gaps, "gaps"),
           decisionsSection(decisionsById(state, c.decisions), "decisions"),
           tradeoffsSection(state, c.tradeoffs, "tradeoffs"),
@@ -598,7 +613,7 @@ function summary(state: DocqetState, at: PeekAt): Summary | null {
                 built.some((f) => f.kind === "mechanism") ? "mechanisms" : "components",
               ),
           gapsSection(gaps, "gaps"),
-          rowsSection("concepts", "Uses", "concept", rows(ats(state, "concept", r.concepts))),
+          rowsSection("concepts", "Concepts", "concept", rows(ats(state, "concept", r.concepts))),
         ],
       };
     }
@@ -632,7 +647,39 @@ function summary(state: DocqetState, at: PeekAt): Summary | null {
             "rules",
           ),
           rowsSection("capabilities", "Used by", "capability", capabilityRows(state, c.capabilities), "used"),
+          rowsSection("entries", "Entries", "entry", entryRows(c.entries.flatMap((id) => find(state.entries, id) ?? [])), "entries"),
           gapsSection(gaps, "rules"),
+        ],
+      };
+    }
+    case "entry": {
+      const e = find(state.entries, at.id)!;
+      const capabilities = entryCapabilities(state, e);
+      const parts = e.parts.flatMap((id) => find(state.entries, id) ?? []);
+      const initiatives = ats(state, "initiative", initiativesOf(state, capabilities));
+      const kind = e.is ? find(state.concepts, e.is) : undefined;
+      return {
+        ...base,
+        where: withinOf(state.entries, e.id).map((x): PeekAt => ({ kind: "entry", id: x.id })),
+        facts: kind ? [{ label: "What it is", value: <DocLink kind="concept" id={kind.id} name={kind.name} /> }] : undefined,
+        cards: [
+          { label: "Capabilities", value: capabilities.length, section: "capabilities" },
+          { label: "Entries within it", value: parts.length, section: "parts" },
+          { label: "Initiatives", value: initiatives.length, section: "initiatives" },
+        ],
+        sections: [
+          rowsSection(
+            "capabilities",
+            "Used by",
+            "capability",
+            capabilityRows(
+              state,
+              capabilities.map((c) => c.id),
+            ),
+            "capabilities",
+          ),
+          rowsSection("parts", "Entries within it", "entry", entryRows(parts), "parts"),
+          rowsSection("initiatives", "Initiatives", "initiative", rows(initiatives)),
         ],
       };
     }

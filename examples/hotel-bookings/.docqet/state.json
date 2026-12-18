@@ -29,6 +29,7 @@
       "ga": 1
     },
     "rules": 6,
+    "entries": 0,
     "gaps": 4,
     "findings": 5,
     "tradeoffs": 4,
@@ -432,6 +433,7 @@
       "concepts": [
         "concept:booking"
       ],
+      "entries": [],
       "gaps": [
         "late-cancellations-refunded-in-full"
       ],
@@ -470,6 +472,7 @@
         "concept:booking",
         "concept:room"
       ],
+      "entries": [],
       "gaps": [],
       "tradeoffs": [],
       "decisions": [],
@@ -507,6 +510,7 @@
         "concept:bill",
         "concept:billed-stay"
       ],
+      "entries": [],
       "gaps": [],
       "tradeoffs": [],
       "decisions": [],
@@ -538,6 +542,7 @@
       "concepts": [
         "concept:room"
       ],
+      "entries": [],
       "gaps": [],
       "tradeoffs": [],
       "decisions": [
@@ -575,6 +580,7 @@
       "concepts": [
         "concept:booking"
       ],
+      "entries": [],
       "gaps": [],
       "tradeoffs": [],
       "decisions": [
@@ -601,6 +607,7 @@
       "initiatives": [],
       "rules": [],
       "concepts": [],
+      "entries": [],
       "gaps": [],
       "tradeoffs": [],
       "decisions": [
@@ -641,6 +648,7 @@
         "concept:booking",
         "concept:room"
       ],
+      "entries": [],
       "gaps": [
         "calendar-needs-a-mouse"
       ],
@@ -690,6 +698,7 @@
       "concepts": [
         "concept:room"
       ],
+      "entries": [],
       "gaps": [],
       "tradeoffs": [],
       "decisions": [
@@ -727,6 +736,7 @@
         "concept:booking",
         "concept:room"
       ],
+      "entries": [],
       "gaps": [],
       "tradeoffs": [],
       "decisions": [
@@ -954,6 +964,7 @@
       "file": "docqet/concepts/booking.md",
       "name": "Booking",
       "description": "A guest's hold on one room for a stay, from a check-in date to a check-out date.",
+      "entries": [],
       "capabilities": [
         "capability:cancellations",
         "capability:check-in",
@@ -976,6 +987,7 @@
       "file": "docqet/concepts/room.md",
       "name": "Room",
       "description": "A room guests can stay in, known by its number.",
+      "entries": [],
       "capabilities": [
         "capability:check-in",
         "capability:cleaning-schedule",
@@ -990,6 +1002,7 @@
       "body": "Each room has a type, such as double or twin, which sets its rate. A room is\n[booked](booking.md) a night at a time."
     }
   ],
+  "entries": [],
   "mechanisms": [
     {
       "id": "deployment",

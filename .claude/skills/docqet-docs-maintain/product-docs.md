@@ -95,7 +95,7 @@ within: feature:reservations   # optional: the feature it's in, at most one
 used-by: [persona:front-desk-clerk]   # the personas who take its action themselves
 included-in: []
 follows: [rule:no-double-booking, rule:minimum-stay]   # the product rules it keeps to
-uses: [concept:booking]
+uses: [concept:booking]   # the concepts it works with, and any entries
 ---
 
 # Includes
@@ -237,8 +237,41 @@ confused-with:
 ---
 ```
 
-Whether it's a concept or a rule, and how to write `confused-with` and its
-body, is `docqet guide concept`.
+A concept is a word someone needs the meaning of. One of the things it names,
+such as one of the amenities a room can have, goes in its body, or is an
+[entry](#entry-docqet-entry) when people look it up or capabilities need to
+name it. Which it is, and how to write `confused-with` and its body, is
+`docqet guide concept`.
+
+## Entry: `docqet: entry`
+
+One of the known things a concept names, such as card, a payment method, so
+people can understand what each takes in, how they relate, and what uses
+them. Most products need none: they're for many things of one kind, that come
+up in different capabilities.
+
+```yaml
+---
+docqet: entry
+id: card
+name: Card
+description: Paying with a credit or debit card, at the desk or by link.
+is: concept:payment-method   # required: what kind of thing it is
+within: entry:electronic     # optional: the bigger entry it's part of
+---
+```
+
+Capabilities name it in `uses`, beside their concepts, and it never lists
+them. An initiative's entries are those its capabilities use. Like a concept,
+it's there to be read, not tracked: it has no level or readiness, and nothing
+is ever `on` it. A gap goes on the capability that uses it. What people add while using the
+software, such as a booking, isn't an entry. Nor is a vendor the people
+served never choose. Whether something is one is
+`docqet guide entry --choosing`, and adding one is a person's call: ask first.
+
+`docqet list entries` says how many capabilities use each, narrowed with
+`--is <concept>` or `--within <entry>`, and `docqet show initiative:<id>` lists
+the entries a body of work uses.
 
 ## Initiative: `docqet: initiative`
 

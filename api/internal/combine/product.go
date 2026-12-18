@@ -27,6 +27,7 @@ type Product struct {
 	Capabilities []*Capability
 	Rules        []*Rule
 	Concepts     []*Concept
+	Entries      []*Entry
 	Personas     []*Persona
 	Problems     []*Problem
 	Initiatives  []*Initiative
@@ -144,6 +145,7 @@ type Capability struct {
 	Feature   *string  // the feature it names, or nil
 	Rules     []string // the product rules it follows
 	Concepts  []string
+	Entries   []string
 	Gaps      []string
 	Tradeoffs []string
 	Decisions []string
@@ -173,11 +175,24 @@ type Rule struct {
 	Evidence     Evidence
 }
 
-// Concept is what a word means.
+// Concept is what a word means. Entries is those that say they are one.
 type Concept struct {
 	Doc
+	Entries      []string
 	Capabilities []string
 	Rules        []string
+}
+
+// Entry is one of the known things a concept names. Is is the concept that
+// says what kind of thing it is, and Within the bigger entry it's part of,
+// each an ID, or "". Parts is the entries directly within it, and
+// Capabilities those that use it itself.
+type Entry struct {
+	Doc
+	Is           string
+	Within       string
+	Parts        []string
+	Capabilities []string
 }
 
 // Persona is a type of person the product serves.
@@ -334,6 +349,11 @@ func (p *Product) Rule(key string) *Rule {
 // Concept returns the concept with id, or nil.
 func (p *Product) Concept(key string) *Concept {
 	return find(p.Concepts, key, func(c *Concept) string { return c.ID })
+}
+
+// Entry returns the entry with id, or nil.
+func (p *Product) Entry(id string) *Entry {
+	return find(p.Entries, id, func(e *Entry) string { return e.ID })
 }
 
 // Persona returns the persona with id, or nil.

@@ -15,13 +15,26 @@ term:
   example: >-
     A booking, a guest's hold on one room for a stay. To billing, what a
     guest is charged for a stay is a billed stay, a concept of its own.
-  see: [rule, capability, area]
+  see: [rule, capability, entry, area]
 
 doc:
   choosing:
     - ask: Does it say what must or can't happen to something?
       instead: rule
       why: A concept only says what it is.
+    - ask: Is it one of a kind of thing, such as card, a payment method, that people look up or capabilities need to name?
+      instead: entry
+      why: The kind is the concept. Each one of it is an entry.
+    - ask: Is it an item on a list, that nobody needs defined and nothing needs to name?
+      instead: nothing
+      do: >-
+        List it in the body of the concept it's one of, or, when it's only
+        what one body of work has to cover, in that initiative's body.
+      why: A concept is a word someone needs the meaning of, not everything the product has.
+      examples:
+        - wrong: A concept for each amenity a room can have, such as hair dryer and iron
+          right: One concept, amenity, with the list in its body.
+          why: Everyone knows what an iron is. What counts as an amenity needs saying.
     - ask: Does a concept already say it, in this project or another of the product?
       instead: nothing
       why: Change that one, or link to it by ID.
@@ -31,6 +44,8 @@ doc:
         to: [capability.uses]
       - ask: Is a rule written in its words?
         to: [rule.uses]
+      - ask: Is an entry one of it?
+        to: [entry.is]
     fields:
       description:
         writing: >-
@@ -74,3 +89,7 @@ doc:
       do: Change its description and body.
     - ask: Is the word now used in another sense, in another part of the business?
       do: Write that sense as a concept of its own, each confused with the other.
+    - ask: Does an item its body lists now need defining, or a rule to name it?
+      do: Write it as a concept of its own.
+    - ask: Do people now look up an item its body lists, or does a capability need to name it?
+      do: Write it as an entry that is this concept, and take it out of the list.

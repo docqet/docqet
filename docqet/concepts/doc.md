@@ -4,8 +4,8 @@ id: doc
 name: Doc
 description: >-
   One Markdown file describing one thing: an area, feature, capability, rule,
-  concept, persona, problem, initiative, mechanism, component, archetype,
-  gap, tradeoff or open decision.
+  concept, entry, persona, problem, initiative, mechanism, component,
+  archetype, gap, tradeoff or open decision.
 confused-with:
   - concept: "concept:state"
     summary: >-
@@ -135,6 +135,7 @@ its `docqet/` folder, with a folder per type:
 | capability | `docqet/capabilities/`  | `room-booking`                |
 | rule       | `docqet/rules/`         | `no-double-booking`           |
 | concept    | `docqet/concepts/`      | `booking`                     |
+| entry      | `docqet/entries/`       | `card`                        |
 | persona    | `docqet/personas/`      | `front-desk-clerk`            |
 | problem    | `docqet/problems/`      | `room-given-to-two-guests`    |
 | initiative | `docqet/initiatives/`   | `busy-season`                 |
@@ -243,6 +244,7 @@ What has no name, such as what a concept is confused with, is said in its
 | capability | `docqet`, `id`, `name`, `description`, `stability` (required), `within`, `used-by`, `included-in`, `follows`, `uses` | Anything more about what it does, such as what else it includes, or how we'll know it's working | [room-booking](../../examples/hotel-bookings/docqet/capabilities/room-booking.md) |
 | rule | `docqet`, `id`, `name`, `kind` (required), `description`, `source`, `references`, `uses` | What the description can't say: a word only it needs, the edge cases it settles, worked examples | [same-day-turnover](../../examples/hotel-bookings/docqet/rules/booking/same-day-turnover.md) |
 | concept | `docqet`, `id`, `name`, `description`, `confused-with` | Its details: what it's made of, how it relates to other concepts, and the states it moves through | [booking](../../examples/hotel-bookings/docqet/concepts/booking.md) |
+| entry | `docqet`, `id`, `name`, `description`, `is` (required), `within` | What it includes and leaves out, and any list of smaller things | [card](../../examples/hotel-billing/docqet/entries/card.md) |
 | persona | `docqet`, `id`, `name`, `description`, `role`, `title`, `image` | Anything more about who they are, such as what they know, their context, what they expect, and what they care about | [front-desk-clerk](../../examples/hotel-bookings/docqet/personas/front-desk-clerk.md) |
 | problem | `docqet`, `id`, `name`, `description`, `felt-by` (required) | Anything more about the pain, such as what it costs them or the business, when it happens and what people do about it today | [room-given-to-two-guests](../../examples/hotel-bookings/docqet/problems/room-given-to-two-guests.md) |
 | initiative | `docqet`, `id`, `name`, `description`, `for` | Anything more about the work, such as what's in it and why | [busy-season](../../examples/hotel-bookings/docqet/initiatives/busy-season.md) |
@@ -280,9 +282,12 @@ Each field is defined by the concept it's about:
   capability, or for an [area](area.md#rules-every-feature-keeps-to) whose
   every feature keeps to them, and technical ones for a mechanism or
   component.
-  **`uses`** lists the [concepts](concept.md) a capability or rule uses.
+- **`uses`** lists the [concepts](concept.md) a capability or rule uses, and
+  the [entries](entry.md) a capability does.
 - **`within`** on a component names the one bigger component it's part of,
-  and **`is`** the [archetype](archetype.md) it is.
+  and **`is`** the [archetype](archetype.md) it is. On an
+  [entry](entry.md), `within` names the one bigger entry it's part of, and
+  `is` the concept it is.
 - **`serves`** lists the capabilities a [component](component.md) serves:
   those that rely on it.
 - **No doc names its code**: [mechanisms](mechanism.md) and components are

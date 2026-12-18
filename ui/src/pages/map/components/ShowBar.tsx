@@ -16,9 +16,9 @@ import {
   KINDS,
   LAYERS,
   PRESETS,
-  SHOWABLE,
   groupsFor,
   kindsIn,
+  offeredKinds,
   presetOf,
   relationshipOf,
   withKind,
@@ -121,7 +121,7 @@ export function ShowBar({
       <Menu anchorEl={kinds} open={!!kinds} onClose={() => setKinds(null)} slotProps={{ paper: { sx: { mt: 0.75, width: 300 } } }}>
         {LAYERS.flatMap((layer) => [
           <MenuGroup key={layer.id}>{layer.name}</MenuGroup>,
-          ...SHOWABLE.filter((kind) => KINDS[kind].layer === layer.id).flatMap((kind) => {
+          ...offeredKinds(state, layer.id).flatMap((kind) => {
             const on = kind in shown;
             const relation = relationshipOf(kind, shown[kind] ?? null);
             const row = (

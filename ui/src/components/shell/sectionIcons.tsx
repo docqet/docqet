@@ -10,7 +10,7 @@ import WarningAmberRoundedIcon from "@mui/icons-material/WarningAmberRounded";
 import WidgetsOutlinedIcon from "@mui/icons-material/WidgetsOutlined";
 import { ConceptIcon } from "../Concepts";
 import { PersonaIcon } from "../Personas";
-import { ProblemIcon } from "../names";
+import { EntryIcon, ProblemIcon } from "../names";
 import { InitiativeIcon } from "./Scope";
 import { LeftMark } from "../left/LeftMark";
 import type { Section } from "../../routes";
@@ -33,7 +33,8 @@ export const SECTION_ICONS: Record<Section, ReactNode> = {
   initiatives: <InitiativeIcon size={20} />,
   rules: <RuleRoundedIcon sx={{ color: "text.secondary" }} />,
   "technical-rules": <RuleRoundedIcon sx={{ color: "text.secondary" }} />,
-  language: <ConceptIcon size={20} />,
+  concepts: <ConceptIcon size={20} />,
+  entries: <EntryIcon size={20} />,
   mechanisms: <HubOutlinedIcon sx={{ color: "text.secondary" }} />,
   components: <ExtensionOutlinedIcon sx={{ color: "text.secondary" }} />,
   gaps: <LeftMark kind="product-gap" decorative />,

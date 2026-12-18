@@ -109,7 +109,8 @@ low):
   Take each through `docqet guide rule --choosing`: what it says is a
   tradeoff, a gap or nothing goes there instead.
 - **Concepts**: the word, what it means here, and any other word or meaning
-  it's confused with.
+  it's confused with. Not each item on a list, such as every amenity:
+  `docqet guide concept --choosing` says which are, and which are entries.
 - **Gaps**: what falls short, as people using it would notice, and where it
   shows in the code, only those that get to "Every no" in
   `docqet guide gap --choosing`.

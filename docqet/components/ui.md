@@ -25,6 +25,7 @@ serves:
   - capability:view-tradeoffs
   - capability:view-rules
   - capability:view-concepts
+  - capability:view-entries
   - capability:search-the-docs
   - capability:view-mechanisms
   - capability:view-components

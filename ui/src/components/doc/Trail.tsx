@@ -2,7 +2,7 @@ import { type ReactNode } from "react";
 import { KindIcon } from "../indexParts";
 import { plainTitle } from "../left/LeftDoc";
 import { Crumb, KIND_NAMES, TrailSep } from "./DocPage";
-import { areaOfFeature, find, sectionIn, type DocqetState } from "../../state";
+import { areaOfFeature, find, sectionIn, withinOf, type DocqetState } from "../../state";
 import { docHref, sectionHref, type DocKind, type Route, type Section } from "../../routes";
 
 /* A doc: its kind and ID. */
@@ -16,7 +16,8 @@ const SECTION_LABELS: Partial<Record<Section, string>> = {
   initiatives: "Initiatives",
   rules: "Rules",
   "technical-rules": "Rules",
-  language: "Language",
+  concepts: "Concepts",
+  entries: "Entries",
   mechanisms: "Mechanisms",
   components: "Components",
   gaps: "Gaps",
@@ -31,6 +32,7 @@ const ICONS: Record<DocKind, ReactNode> = {
   feature: KIND_NAMES.feature.icon,
   capability: KIND_NAMES.capability.icon,
   concept: KIND_NAMES.concept.icon,
+  entry: KIND_NAMES.entry.icon,
   persona: KIND_NAMES.persona.icon,
   problem: KIND_NAMES.problem.icon,
   initiative: KIND_NAMES.initiative.icon,
@@ -51,6 +53,7 @@ function nameOf(state: DocqetState, { doc, id }: Step): string {
     feature: state.features,
     capability: state.capabilities,
     concept: state.concepts,
+    entry: state.entries,
     persona: state.personas,
     problem: state.problems,
     initiative: state.initiatives,
@@ -71,7 +74,7 @@ function nameOf(state: DocqetState, { doc, id }: Step): string {
  * The top of a doc page's trail: where it sits, the same however the reader
  * got here. First the section it's under, then, for a doc that sits in
  * something, what that is: a capability's area and feature, a feature's
- * area, a component's bigger components. A gap, decision, tradeoff, rule or
+ * area, a component's bigger components, the entries an entry is within. A gap, decision, tradeoff, rule or
  * concept can be on or used by several docs, so it sits in its section
  * alone, and what it's on is in the rail.
  */
@@ -98,7 +101,7 @@ function Sits({ step, state }: { step: Step; state: DocqetState }) {
   );
 }
 
-/* What a doc sits in, outermost first: a capability's area and feature, a feature's area, a component's bigger components. */
+/* What a doc sits in, outermost first: a capability's area and feature, a feature's area, a component's bigger components, the entries an entry is within. */
 function Home({ state, step }: { state: DocqetState; step: Step }) {
   if (step.doc === "capability") {
     const capability = find(state.capabilities, step.id);
@@ -131,18 +134,13 @@ function Home({ state, step }: { state: DocqetState; step: Step }) {
       </>
     );
   }
-  if (step.doc === "component") {
-    /* The bigger components it's within. A loop in what's within what stops where it would come round again. */
-    const chain: string[] = [];
-    const seen = new Set([step.id]);
-    for (let id = find(state.components, step.id)?.within; id && !seen.has(id); id = find(state.components, id)?.within) {
-      seen.add(id);
-      chain.unshift(id);
-    }
+  if (step.doc === "component" || step.doc === "entry") {
+    /* The bigger components, or entries, it's within. */
+    const doc = step.doc;
     return (
       <>
-        {chain.map((id) => (
-          <Sits key={id} state={state} step={{ doc: "component", id }} />
+        {withinOf<{ id: string; within: string | null }>(doc === "component" ? state.components : state.entries, step.id).map(({ id }) => (
+          <Sits key={id} state={state} step={{ doc, id }} />
         ))}
       </>
     );

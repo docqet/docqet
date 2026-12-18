@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"maps"
 	"slices"
 	"strings"
 	"text/tabwriter"
@@ -191,6 +192,7 @@ func showOf(p *combine.Product, ref string) (*shown, error) {
 		s.add("rules", rulesFollowed(p, c.Rules, func(r *combine.Rule) derive.RuleStanding { return derive.CapabilityRuleStanding(p, c, r) })...)
 		s.add("area's rules", prefixed("rule:", derive.RulesThroughArea(p, c))...)
 		s.add("concepts", prefixed("concept:", c.Concepts)...)
+		s.entries(p, c.Entries)
 		s.add("built by", c.BuiltBy...)
 		s.add("archetypes", prefixed("archetype:", c.Archetypes)...)
 		s.items(p, c.Gaps, c.Tradeoffs, c.Decisions)
@@ -228,6 +230,7 @@ func showOf(p *combine.Product, ref string) (*shown, error) {
 			return nil, notFound
 		}
 		s := docShown(c.Doc, r.Type, ref)
+		s.byWithin(p, "entries", c.Entries)
 		s.add("used by", prefixed("capability:", c.Capabilities)...)
 		s.add("rules", prefixed("rule:", c.Rules)...)
 		for _, f := range c.From {
@@ -276,22 +279,17 @@ func showOf(p *combine.Product, ref string) (*shown, error) {
 			}
 			s.add("solves", v)
 		}
-		var caps, concepts []string
+		var caps []string
 		for _, id := range f.Capabilities {
 			if c := p.Capability(id); c != nil {
 				caps = append(caps, fmt.Sprintf("capability:%s (%s)", id, c.Stability))
-				for _, cn := range c.Concepts {
-					if !slices.Contains(concepts, cn) {
-						concepts = append(concepts, cn)
-					}
-				}
 			} else {
 				caps = append(caps, "capability:"+id)
 			}
 		}
 		s.add("capabilities", caps...)
-		// A feature names no concepts: they're the ones its capabilities use.
-		s.add("concepts", prefixed("concept:", concepts)...)
+		s.add("concepts", prefixed("concept:", across(p, f.Capabilities, func(c *combine.Capability) []string { return c.Concepts }))...)
+		s.entries(p, across(p, f.Capabilities, func(c *combine.Capability) []string { return c.Entries }))
 		var rules []string
 		for _, id := range derive.AreaRules(p, f) {
 			rules = append(rules, "rule:"+id+" ("+featureStanding(p, f, id)+")")
@@ -334,6 +332,34 @@ func showOf(p *combine.Product, ref string) (*shown, error) {
 		s.add("capabilities", prefixed("capability:", pr.Capabilities)...)
 		s.items(p, nil, nil, pr.Decisions)
 		return s, nil
+	case state.TypeEntry:
+		e := p.Entry(r.ID)
+		if e == nil {
+			return nil, notFound
+		}
+		s := docShown(e.Doc, r.Type, ref)
+		if e.Is != "" {
+			s.add("is", "concept:"+e.Is)
+		}
+		if e.Within != "" {
+			s.add("within", "entry:"+e.Within)
+		}
+		s.add("parts", prefixed("entry:", e.Parts)...)
+		s.add("used by", prefixed("capability:", e.Capabilities)...)
+		var parts, initiatives []string
+		for _, c := range derive.EntryCapabilities(p, e) {
+			if !slices.Contains(e.Capabilities, c.ID) {
+				parts = append(parts, c.ID)
+			}
+			for _, i := range c.Initiatives {
+				if !slices.Contains(initiatives, i) {
+					initiatives = append(initiatives, i)
+				}
+			}
+		}
+		s.add("parts used by", prefixed("capability:", parts)...)
+		s.add("initiatives", prefixed("initiative:", initiatives)...)
+		return s, nil
 	case state.TypeInitiative:
 		in := p.Initiative(r.ID)
 		if in == nil {
@@ -342,6 +368,8 @@ func showOf(p *combine.Product, ref string) (*shown, error) {
 		s := docShown(in.Doc, r.Type, ref)
 		s.add("capabilities", prefixed("capability:", in.Capabilities)...)
 		s.add("features", prefixed("feature:", in.Features)...)
+		s.add("concepts", prefixed("concept:", across(p, in.Capabilities, func(c *combine.Capability) []string { return c.Concepts }))...)
+		s.entries(p, across(p, in.Capabilities, func(c *combine.Capability) []string { return c.Entries }))
 		s.add("personas", prefixed("persona:", in.Personas)...)
 		return s, nil
 	case state.TypeMechanism, state.TypeComponent:
@@ -383,7 +411,62 @@ func showOf(p *combine.Product, ref string) (*shown, error) {
 		s.add("builds", prefixed("capability:", a.Capabilities)...)
 		return s, nil
 	}
-	return nil, fmt.Errorf("%s isn't a type of doc: it's one of area, feature, capability, rule, concept, persona, problem, initiative, mechanism, component, archetype, gap, tradeoff, decision, or the rubric's quality or outcome", r.Type)
+	return nil, fmt.Errorf("%s isn't a type of doc: it's one of area, feature, capability, rule, concept, entry, persona, problem, initiative, mechanism, component, archetype, gap, tradeoff, decision, or the rubric's quality or outcome", r.Type)
+}
+
+// across is what each capability links to, once. A feature or an initiative
+// names no concepts or entries of its own.
+func across(p *combine.Product, capabilities []string, links func(*combine.Capability) []string) []string {
+	var out []string
+	for _, id := range capabilities {
+		c := p.Capability(id)
+		if c == nil {
+			continue
+		}
+		for _, link := range links(c) {
+			if !slices.Contains(out, link) {
+				out = append(out, link)
+			}
+		}
+	}
+	return out
+}
+
+// entries adds entries as one field for each kind of thing they are, then
+// for what they're within, since a product can have many.
+func (s *shown) entries(p *combine.Product, ids []string) {
+	byKind := map[string][]string{}
+	for _, id := range ids {
+		if e := p.Entry(id); e != nil {
+			byKind[e.Is] = append(byKind[e.Is], id)
+		}
+	}
+	for _, kind := range slices.Sorted(maps.Keys(byKind)) {
+		label := "entries"
+		if kind != "" {
+			label += " concept:" + kind
+		}
+		s.byWithin(p, label, byKind[kind])
+	}
+}
+
+// byWithin adds entries as one field for each entry they're within, then
+// those within none.
+func (s *shown) byWithin(p *combine.Product, name string, ids []string) {
+	byParent := map[string][]string{}
+	for _, id := range ids {
+		parent := ""
+		if e := p.Entry(id); e != nil {
+			parent = e.Within
+		}
+		byParent[parent] = append(byParent[parent], id)
+	}
+	for _, parent := range slices.Sorted(maps.Keys(byParent)) {
+		if parent != "" {
+			s.add(name, "within entry:"+parent+": "+strings.Join(prefixed("entry:", byParent[parent]), ", "))
+		}
+	}
+	s.add(name, prefixed("entry:", byParent[""])...)
 }
 
 // rulesFollowed is each rule a doc follows, by reference, with how it stands

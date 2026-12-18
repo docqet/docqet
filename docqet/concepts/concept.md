@@ -27,6 +27,14 @@ differs from the other. To the booking app, a booking is "a guest's hold on
 one room for a stay". To billing, it's "what a guest is charged for a stay",
 so billing's is the billed stay, `concept:billed-stay`.
 
+A concept is a word someone needs the meaning of, not everything the product
+has. One of the things it names isn't a concept: it's listed in the concept's
+body, or, when people ask where in the product it comes up, it's an
+[entry](entry.md).
+Amenity is a concept, and the iron and the hair dryer are in its list. Payment
+method is a concept, and card and cash are entries, since different
+[capabilities](capability.md) use each.
+
 ## How it's written
 
 A concept is a doc whose `docqet` is `concept`. Its frontmatter, in order, is

@@ -32,6 +32,7 @@ type State struct {
 	Capabilities []Capability `json:"capabilities"`
 	Rules        []Rule       `json:"rules"`
 	Concepts     []Concept    `json:"concepts"`
+	Entries      []Entry      `json:"entries"`
 	Mechanisms   []Mechanism  `json:"mechanisms"`
 	Components   []Component  `json:"components"`
 	Archetypes   []Archetype  `json:"archetypes"`
@@ -86,6 +87,7 @@ type Summary struct {
 	Initiatives  int             `json:"initiatives"`
 	Capabilities CapabilityTally `json:"capabilities"`
 	Rules        int             `json:"rules"`
+	Entries      int             `json:"entries"`
 	Gaps         int             `json:"gaps"`
 	Findings     int             `json:"findings"`
 	Tradeoffs    int             `json:"tradeoffs"`
@@ -223,6 +225,7 @@ type Capability struct {
 	Initiatives []string `json:"initiatives"`
 	Rules       []string `json:"rules"`
 	Concepts    []string `json:"concepts"`
+	Entries     []string `json:"entries"`
 	Gaps        []string `json:"gaps"`
 	Tradeoffs   []string `json:"tradeoffs"`
 	Decisions   []string `json:"decisions"`
@@ -261,16 +264,34 @@ type Reference struct {
 	URL  *string `json:"url"`
 }
 
-// Concept is a concept doc. Its ID is one across the product.
+// Concept is a concept doc. Its ID is one across the product. Its entries,
+// those that say they are one, are worked out.
 type Concept struct {
 	ID           string      `json:"id"`
 	File         string      `json:"file"`
 	Name         string      `json:"name"`
 	Description  string      `json:"description"`
+	Entries      []string    `json:"entries"`
 	Capabilities []string    `json:"capabilities"`
 	Rules        []string    `json:"rules"`
 	ConfusedWith []Confusion `json:"confusedWith"`
 	Body         string      `json:"body"`
+}
+
+// Entry is an entry doc: one of the known things a concept names. Its ID is
+// one across the product. Is is the concept that says what kind of thing it
+// is, and Within the bigger entry it's part of, as references. Its parts, the
+// entries within it, and the capabilities that use it are worked out.
+type Entry struct {
+	ID           string   `json:"id"`
+	File         string   `json:"file"`
+	Name         string   `json:"name"`
+	Description  string   `json:"description"`
+	Is           *string  `json:"is"`
+	Within       *string  `json:"within"`
+	Parts        []string `json:"parts"`
+	Capabilities []string `json:"capabilities"`
+	Body         string   `json:"body"`
 }
 
 // Confusion is something a concept is easily mistaken for: another concept,

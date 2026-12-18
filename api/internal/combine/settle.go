@@ -155,6 +155,9 @@ func declaredIn(st *state.State) []declared {
 	for _, x := range st.Concepts {
 		add(state.TypeConcept, x.ID, x.File)
 	}
+	for _, x := range st.Entries {
+		add(state.TypeEntry, x.ID, x.File)
+	}
 	for _, x := range st.Personas {
 		add(state.TypePersona, x.ID, x.File)
 	}

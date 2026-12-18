@@ -35,7 +35,9 @@ its scope, search, the stability rubric, and the guide to Docqet's words and wha
 picks which question you're asking. The overview, the map and findings
 span everything, so they come first, under no heading. Then the problem, why
 the software exists, then the solution in two parts: the product, what it
-does, and the technical side, how it's built. Each heading says which
+does, and the technical side, how it's built. The product's links end with a
+heading of their own, Language, over its concepts and, where it has any, the
+entries that are examples of them. Each other heading says which
 question it answers, so reading down goes from why to what to how: its
 "why", "what" or "how", underlined with dots, opens what that space holds
 and how it links to the others. The links carry no counts. Last come the
@@ -56,7 +58,8 @@ opens what they are. Each page shows every kind, and filters by it as
 | Product   | Features    | What can it do? Areas, features and capabilities as a tree                                                                                                                                                             | `/features`        |
 | Product   | Initiatives | Bodies of work, such as the MVP, how ready each is, and the step that would raise that most                                                                                                                            | `/initiatives`     |
 | Product   | Rules       | What it must always or never do: the product rules, how many capabilities keep to each, and its known gaps                                                                                                             | `/rules`           |
-| Product   | Language    | The product's words: its concepts, and what each means                                                                                                                                                                 | `/language`        |
+| Language  | Concepts    | The product's words: its concepts, and what each means                                                                                                                                                                 | `/concepts`        |
+| Language  | Entries     | The known things its concepts name, such as each topic or payment method, under what kind of thing each is and what it's within. A prototype, there only when the product has entries                                  | `/entries`         |
 | Technical | Rules       | What must always be true of how it's built: the technical rules, laid out as the product's are, with how many mechanisms and components keep to each                                                                   | `/technical-rules` |
 | Technical | Mechanisms  | How it works across a whole project or product, worst gap first                                                                                                                                                        | `/mechanisms`      |
 | Technical | Components  | The parts of the code and what relies on each, worst gap first                                                                                                                                                         | `/components`      |
@@ -64,7 +67,7 @@ opens what they are. Each page shows every kind, and filters by it as
 | Risks     | Decisions   | Every open decision, product or technical, on any doc it's on, to search, filter and order by any part of its risk                                                                                                     | `/decisions`       |
 | Risks     | Tradeoffs   | Every tradeoff, product or technical: what was chosen on purpose, to search, filter by kind and by whether its benefit is written down, and group by what it's on                                                      | `/tradeoffs`       |
 
-Every area, feature, capability, persona, problem, initiative, concept, rule,
+Every area, feature, capability, persona, problem, initiative, concept, entry, rule,
 mechanism, component, gap, open decision and tradeoff has a page of its own, such as
 `/capabilities/deposits`: a header saying what it is and how it's doing, then
 tabs, each answering one question about it, kept in the address as
@@ -98,12 +101,12 @@ A gap or decision has its Risk and what it Holds back, the strictest level
 waiting on it, the same whoever looks at it. A mechanism or component has
 the strictest level relying on it and its biggest risk; a rule
 how many things keep to it and its biggest risk among its known
-gaps. A concept and a tradeoff have none.
+gaps. A concept, an entry and a tradeoff have none.
 Nothing not started is ever shown as fine.
 Then, under the cards and always in sight, a rail of what it's related to
 across the hierarchy, as links, its groups always in the side nav's order,
 so where one sits says which space it's in: why (personas,
-problems), what (areas, features, capabilities, the words it uses), how
+problems), what (areas, features, capabilities, concepts, entries), how
 (mechanisms, components), work (initiatives), then risks (gaps,
 decisions, tradeoffs). A group with nothing in it isn't shown, and a long
 one shows five, then "+N more". Where it sits is the trail's, so the rail
@@ -168,9 +171,10 @@ breaks the doc down, and the rail shows what's beside it. A tab is the
 doc's own content (About, its risk, its stability, its evidence, its steps)
 or what its cards are made of: the capabilities its readiness
 comes from, the gaps and decisions its exposure comes from, the gaps a
-rule's known gaps count, a component's parts, a gap's or
+rule's known gaps count, a component's or an entry's parts, the entries an
+initiative uses or a concept names, a gap's or
 decision's readiness. So each card opens the tab that says more. A doc with no readiness, such
-as a concept, rule, mechanism or component, also has its reach
+as a concept, entry, rule, mechanism or component, also has its reach
 as a tab: what uses it, follows it or relies on it.
 Everything else it's linked to is in the rail, as names that link, each
 with at most a small mark of how it stands, such as a capability's level,
@@ -208,13 +212,13 @@ that would raise it most; exposure has a column only on a capability's
 row, beside its level, and a technical doc's risk one of its own; then
 counts of its gaps and decisions, then plain counts. A list of what has a
 readiness shows no maturity or exposure beside it: they're the parts its
-popover explains. Personas, problems, initiatives, features,
+popover explains. Personas, problems, initiatives, entries, features,
 mechanisms, components and gaps are tables. It's a list where people
 read each row's words, each row in the same slots: a mark at the left
 that matches the order, its name with any tags, its own words in two
 lines at most, a quiet line saying what it's on, and at most one figure
-at the right. Open decisions, tradeoffs, findings, concepts, rules
-and steps are lists. A kind's list on a doc page's tab has
+at the right. Open decisions, tradeoffs, findings, concepts, entries,
+rules and steps are lists. A kind's list on a doc page's tab has
 the same columns, filters and orders as its own list page, less what the
 page already says. Capabilities are one table wherever they're listed,
 the Features page's: on a tab, least ready first, or under the feature
@@ -222,7 +226,10 @@ each is in (not on a feature's own page, where they're all in it), under
 each level, or under each band of exposure. A feature's band there counts
 only the rows under it, since they're often only some of its
 capabilities; on an area's page, where they're all of them, it shows the
-feature's readiness too. What follows a
+feature's readiness too. Entries are one list too, on their own page and on
+an entry's, a concept's and an initiative's tabs, under what kind of thing each
+is, then what it's within, less whichever the page already says; an
+initiative's says which of its capabilities use each. What follows a
 rule is listed under how each holds to it, not held yet first, and can be
 filtered by that. An area's rules are one list too, a row for each started
 feature on each rule, under how it's held, under each rule or under each

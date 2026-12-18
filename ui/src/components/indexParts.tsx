@@ -8,7 +8,7 @@ import HubOutlinedIcon from "@mui/icons-material/HubOutlined";
 import RuleRoundedIcon from "@mui/icons-material/RuleRounded";
 import WidgetsOutlinedIcon from "@mui/icons-material/WidgetsOutlined";
 import { ConceptIcon } from "./Concepts";
-import { AreaIcon, ProblemIcon } from "./names";
+import { AreaIcon, EntryIcon, ProblemIcon } from "./names";
 import { PersonaAvatar, PersonaIcon } from "./Personas";
 import { InitiativeIcon } from "./shell/Scope";
 import { LEFT_KINDS, LeftMark, type LeftKind } from "./left/LeftMark";
@@ -100,6 +100,8 @@ export function KindIcon({ kind, size = 15 }: { kind: DocKind; size?: number }) 
       return <BoltOutlinedIcon sx={{ fontSize: size, flex: "none", color: "primary.main" }} />;
     case "concept":
       return <ConceptIcon size={size} />;
+    case "entry":
+      return <EntryIcon size={size} />;
     case "persona":
       return <PersonaIcon size={size} />;
     case "problem":

@@ -29,9 +29,10 @@ and it's for the front desk clerk and the housekeeper.
   capabilities drop the link and the doc is deleted.
 - **[Capabilities](capability.md) link to it**, and it links to the
   [personas](persona.md) its work is for. It lists no capabilities. Its
-  features, areas, rules, gaps and [problems](problem.md) are worked out from
-  its capabilities: a problem is in it when one of its capabilities solves
-  it.
+  features, areas, rules, [concepts](concept.md), [entries](entry.md), gaps and
+  [problems](problem.md) are worked out from its capabilities: a problem is in
+  it when one of its capabilities solves it, and a concept or an entry when one
+  uses it.
 - **It cuts across features and [areas](area.md)**, so like a persona it's
   written once for the whole product. A capability or persona can be part of
   several initiatives, or none.

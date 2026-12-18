@@ -1,7 +1,7 @@
 // docqet:implements capability:view-problems-at-a-glance
 import { Term } from "../../components/term/Term";
 import { initiativesOf } from "../../components/Initiatives";
-import { featureConcepts, find, type DocqetState, type Feature } from "../../state";
+import { entriesOf, featureConcepts, find, type DocqetState, type Feature } from "../../state";
 import { type Route } from "../../routes";
 import { Empty, Section, Tabs, currentTab, type TabDef } from "../../components/shell/layout";
 import { DocHeader, docTrail, DocView, docGo, type DocPageProps } from "../../components/doc/DocPage";
@@ -18,6 +18,7 @@ import {
   relatedConcepts,
   personasOfCapabilities,
   relatedClaims,
+  relatedEntries,
   relatedInitiatives,
   relatedPersonas,
   usersOfCapabilities,
@@ -38,8 +39,8 @@ export default function FeatureView({ state, id, route }: { state: DocqetState; 
  * A feature, laid out as every doc page is: where it sits, its name and
  * sentence, and three cards: how ready it is, with how far along its
  * capabilities are in words, the step that would raise it most, and its
- * biggest risk. Beside its tabs, who uses it, who it serves, what it solves, the concepts
- * it uses and the initiatives it's in. Its tabs are what it is, its capabilities, the
+ * biggest risk. Beside its tabs, who uses it, who it serves, what it solves, the concepts and
+ * entries it uses and the initiatives it's in. Its tabs are what it is, its capabilities, the
  * tradeoffs it's made, which support reaches for most, its steps, its gaps
  * and decisions, and last its exposure, what's behind it.
  */
@@ -83,6 +84,7 @@ export function FeaturePage({ feature, route, ...go }: DocPageProps & { feature:
             <RelatedGroup through label="Serves" term="serves" items={relatedPersonas(personas)} />
             <RelatedGroup label="Solves" term="problem" items={relatedClaims(state, feature)} />
             <RelatedGroup through label="Concepts" term="concept" items={relatedConcepts(concepts)} />
+            <RelatedGroup through label="Entries" term="entry" items={relatedEntries(state, entriesOf(state, capabilities))} />
             <RelatedGroup through label="Initiatives" term="initiative" items={relatedInitiatives(state, initiativesOf(state, capabilities))} />
           </>
         }

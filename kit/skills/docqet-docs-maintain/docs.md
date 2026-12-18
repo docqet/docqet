@@ -7,12 +7,12 @@ whether to write it, and which type it is, with `docqet guide`, as
 each field as `docqet guide <type> --writing` says, or one field, as
 `docqet guide <type> <field>` does.
 
-| Docs                          | Types                                                       | File                                           |
-| ----------------------------- | ----------------------------------------------------------- | ---------------------------------------------- |
-| Problem docs                  | Personas and problems                                       | [problem-docs.md](problem-docs.md)             |
-| Product docs                  | Areas, features, capabilities, rules, concepts, initiatives | [product-docs.md](product-docs.md)             |
-| Technical docs                | Mechanisms, components, archetypes and technical rules      | [technical-docs.md](technical-docs.md)         |
-| Gaps, tradeoffs and decisions | Gaps, tradeoffs and decisions, each on docs above           | [gaps-and-decisions.md](gaps-and-decisions.md) |
+| Docs                          | Types                                                                | File                                           |
+| ----------------------------- | -------------------------------------------------------------------- | ---------------------------------------------- |
+| Problem docs                  | Personas and problems                                                | [problem-docs.md](problem-docs.md)             |
+| Product docs                  | Areas, features, capabilities, rules, concepts, entries, initiatives | [product-docs.md](product-docs.md)             |
+| Technical docs                | Mechanisms, components, archetypes and technical rules               | [technical-docs.md](technical-docs.md)         |
+| Gaps, tradeoffs and decisions | Gaps, tradeoffs and decisions, each on docs above                    | [gaps-and-decisions.md](gaps-and-decisions.md) |
 
 ## Every doc
 
@@ -29,7 +29,7 @@ each field as `docqet guide <type> --writing` says, or one field, as
 - **Where a file is means nothing.** Put a new doc where the project keeps
   others of its type, named after its ID. In a new project, use the
   recommended layout: a folder per type in `docqet/`: `areas/`, `features/`,
-  `capabilities/`, `rules/`, `concepts/`, `personas/`, `problems/`,
+  `capabilities/`, `rules/`, `concepts/`, `entries/`, `personas/`, `problems/`,
   `initiatives/`, `mechanisms/`, `components/`, `archetypes/`,
   `gaps/`, `tradeoffs/` and `decisions/`. Subfolders
   inside any of them are yours to use, and mean nothing to tools. The name is what it's called.
@@ -74,11 +74,13 @@ capability within       a feature
            used-by      personas
            included-in  initiatives
            follows      product rules
-           uses         concepts
+           uses         concepts and entries
 initiative for          personas
 problem    felt-by      personas
 rule       uses         concepts
 concept    confused-with concepts
+entry      is           a concept
+           within       an entry
 component  within       a component
            is           an archetype
            serves       capabilities

@@ -9,5 +9,5 @@ stability: draft
 within: feature:payments
 used-by: [persona:front-desk-clerk]
 follows: [rule:overpayments-are-refunded]
-uses: [concept:payment, concept:bill]
+uses: [concept:payment, concept:bill, entry:card, entry:cash]
 ---

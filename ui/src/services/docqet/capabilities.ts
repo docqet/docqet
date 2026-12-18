@@ -27,6 +27,8 @@ export type CapabilityResource = DocResource & {
   /* The product rules it follows. */
   rules: string[];
   concepts: string[];
+  /* The entries it uses, by ID; an older server leaves them out. */
+  entries?: string[];
   /* The gaps, tradeoffs and open decisions on it, by ID. */
   gaps: string[];
   tradeoffs: string[];

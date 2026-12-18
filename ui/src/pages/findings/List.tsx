@@ -220,6 +220,8 @@ function docsOf(state: DocqetState, kind: DocKind): Doc[] {
       return state.capabilities;
     case "concept":
       return state.concepts;
+    case "entry":
+      return state.entries;
     case "persona":
       return state.personas;
     case "problem":

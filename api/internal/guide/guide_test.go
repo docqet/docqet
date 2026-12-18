@@ -15,7 +15,7 @@ import (
 
 // docTypes is every doc type, as the format names them.
 var docTypes = []string{
-	state.TypeArea, state.TypeFeature, state.TypeCapability, state.TypeRule, state.TypeConcept,
+	state.TypeArea, state.TypeFeature, state.TypeCapability, state.TypeRule, state.TypeConcept, state.TypeEntry,
 	state.TypePersona, state.TypeProblem, state.TypeInitiative,
 	state.TypeMechanism, state.TypeComponent, state.TypeArchetype,
 	state.TypeGap, state.TypeTradeoff, state.TypeDecision, state.TypeContribution,

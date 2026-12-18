@@ -12,6 +12,7 @@ const KIND_OF_TERM: Partial<Record<string, DocKind>> = {
   capability: "capability",
   rule: "rule",
   concept: "concept",
+  entry: "entry",
   persona: "persona",
   problem: "problem",
   initiative: "initiative",

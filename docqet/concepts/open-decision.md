@@ -42,6 +42,7 @@ does, and `on` names one doc or more of the types its kind allows:
 | [Mechanism](mechanism.md), [component](component.md) | Technical | One whose answer becomes a tradeoff, a gap, or a mechanism or component. |
 | [Initiative](initiative.md) | None | It's deleted once its work is done, and a question on it would go with it. One about its scope, such as whether it includes something, is about the product, so it goes on the feature or area. Order and timing are planning, which Docqet doesn't do. |
 | [Rule](rule.md) | None | A rule is decided once its doc exists. Something nobody has committed to yet is a question on what it would apply to, not a rule. |
+| [Entry](entry.md) | None | It's decided once its doc exists. Whether to use it is a question on the capability that would. |
 | [Concept](concept.md) | None | A meaning that isn't settled is a question on what uses the word. |
 | [Archetype](archetype.md) | None | A question about a kind of component goes on a mechanism, or on the components. |
 

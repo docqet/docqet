@@ -10,7 +10,8 @@ import TradeoffPage from "./pages/tradeoffs/View";
 import TradeoffsPage from "./pages/tradeoffs/List";
 import GuidePage from "./pages/guide/View";
 import RubricPage from "./pages/rubric/View";
-import LanguagePage from "./pages/language/List";
+import ConceptsPage from "./pages/concepts/List";
+import EntriesPage from "./pages/entries/List";
 import MapPage from "./pages/map/View";
 import OverviewPage from "./pages/overview/View";
 import InitiativesPage from "./pages/initiatives/List";
@@ -22,6 +23,7 @@ import FindingsPage from "./pages/findings/List";
 import RulePage from "./pages/rules/View";
 import CapabilityView from "./pages/capabilities/View";
 import ConceptView from "./pages/concepts/View";
+import EntryView from "./pages/entries/View";
 import AreaView from "./pages/areas/View";
 import FeatureView from "./pages/features/View";
 import InitiativeView from "./pages/initiatives/View";
@@ -307,6 +309,8 @@ function content(state: DocqetState, route: Route, layoutKey: string): ReactNode
         return <InitiativeView key={id} {...props} />;
       case "concept":
         return <ConceptView key={id} {...props} />;
+      case "entry":
+        return <EntryView key={id} {...props} />;
       case "mechanism":
       case "component":
         return <TechnicalView key={`${doc}:${id}`} kind={doc} {...props} />;
@@ -332,8 +336,10 @@ function content(state: DocqetState, route: Route, layoutKey: string): ReactNode
       return <RulesPage key="product" state={state} kind="product" />;
     case "technical-rules":
       return <RulesPage key="technical" state={state} kind="technical" />;
-    case "language":
-      return <LanguagePage state={state} route={route} />;
+    case "concepts":
+      return <ConceptsPage state={state} route={route} />;
+    case "entries":
+      return <EntriesPage state={state} route={route} />;
     case "mechanisms":
       return <TechnicalListPage state={state} kind="mechanism" />;
     case "components":

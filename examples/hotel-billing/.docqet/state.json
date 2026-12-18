@@ -25,6 +25,7 @@
       "ga": 2
     },
     "rules": 16,
+    "entries": 2,
     "gaps": 5,
     "findings": 15,
     "tradeoffs": 4,
@@ -399,6 +400,7 @@
       "concepts": [
         "concept:business-day"
       ],
+      "entries": [],
       "gaps": [],
       "tradeoffs": [],
       "decisions": [
@@ -436,6 +438,7 @@
         "concept:bill",
         "concept:charge"
       ],
+      "entries": [],
       "gaps": [
         "children-corrected-by-hand"
       ],
@@ -470,6 +473,7 @@
       "concepts": [
         "concept:company-account"
       ],
+      "entries": [],
       "gaps": [],
       "tradeoffs": [],
       "decisions": [],
@@ -503,6 +507,7 @@
         "concept:business-day",
         "concept:charge"
       ],
+      "entries": [],
       "gaps": [],
       "tradeoffs": [],
       "decisions": [],
@@ -533,6 +538,9 @@
       "concepts": [
         "concept:payment",
         "concept:bill"
+      ],
+      "entries": [
+        "entry:card"
       ],
       "gaps": [],
       "tradeoffs": [],
@@ -585,6 +593,7 @@
         "concept:bill",
         "concept:company-account"
       ],
+      "entries": [],
       "gaps": [],
       "tradeoffs": [
         "whole-bill-moves"
@@ -623,6 +632,7 @@
         "concept:bill",
         "concept:charge"
       ],
+      "entries": [],
       "gaps": [],
       "tradeoffs": [],
       "decisions": [],
@@ -655,6 +665,7 @@
       "concepts": [
         "concept:company-account"
       ],
+      "entries": [],
       "gaps": [
         "no-payment-reminders"
       ],
@@ -693,6 +704,7 @@
         "concept:bill",
         "concept:charge"
       ],
+      "entries": [],
       "gaps": [],
       "tradeoffs": [],
       "decisions": [],
@@ -727,6 +739,9 @@
       "concepts": [
         "concept:payment",
         "concept:bill"
+      ],
+      "entries": [
+        "entry:card"
       ],
       "gaps": [],
       "tradeoffs": [
@@ -772,6 +787,10 @@
         "concept:payment",
         "concept:bill"
       ],
+      "entries": [
+        "entry:card",
+        "entry:cash"
+      ],
       "gaps": [],
       "tradeoffs": [],
       "decisions": [
@@ -808,6 +827,7 @@
         "concept:bill",
         "concept:charge"
       ],
+      "entries": [],
       "gaps": [],
       "tradeoffs": [],
       "decisions": [
@@ -1351,6 +1371,7 @@
       "file": "docqet/concepts/bill.md",
       "name": "Bill",
       "description": "Everything a guest owes for one stay, and everything they've paid towards it.",
+      "entries": [],
       "capabilities": [
         "capability:city-tax",
         "capability:deposits",
@@ -1385,6 +1406,7 @@
       "file": "docqet/concepts/billed-stay.md",
       "name": "Billed stay",
       "description": "What a guest is charged for a stay: its nights, at the rate agreed when it was booked.",
+      "entries": [],
       "capabilities": [],
       "rules": [],
       "confusedWith": [
@@ -1401,6 +1423,7 @@
       "file": "docqet/concepts/business-day.md",
       "name": "Business day",
       "description": "The hotel's day for its accounts, from one night audit to the next.",
+      "entries": [],
       "capabilities": [
         "capability:accounting-export",
         "capability:daily-takings",
@@ -1418,6 +1441,7 @@
       "file": "docqet/concepts/charge.md",
       "name": "Charge",
       "description": "One amount a guest owes, such as a night's room, a breakfast or a night's city tax.",
+      "entries": [],
       "capabilities": [
         "capability:city-tax",
         "capability:daily-takings",
@@ -1443,6 +1467,7 @@
       "file": "docqet/concepts/company-account.md",
       "name": "Company account",
       "description": "A company that pays for its staff's stays, and what it owes the hotel.",
+      "entries": [],
       "capabilities": [
         "capability:company-accounts",
         "capability:direct-billing",
@@ -1456,10 +1481,31 @@
       "body": "A company account has a credit limit, and names the guests whose\n[bills](bill.md) it pays. It's invoiced once a month for the bills moved to it."
     },
     {
+      "id": "payment-method",
+      "file": "docqet/concepts/payment-method.md",
+      "name": "Payment method",
+      "description": "A way a guest can pay, such as by card or in cash.",
+      "entries": [
+        "entry:card",
+        "entry:cash"
+      ],
+      "capabilities": [],
+      "rules": [],
+      "confusedWith": [
+        {
+          "concept": "concept:payment",
+          "term": null,
+          "summary": "money a guest has paid, whichever way they paid it."
+        }
+      ],
+      "body": ""
+    },
+    {
       "id": "payment",
       "file": "docqet/concepts/payment.md",
       "name": "Payment",
       "description": "Money a guest has paid towards their bill, by card or in cash.",
+      "entries": [],
       "capabilities": [
         "capability:deposits",
         "capability:pay-by-link"
@@ -1473,6 +1519,36 @@
       ],
       "confusedWith": [],
       "body": "A deposit is a payment taken before the guest arrives. A card payment is\nknown by the provider's reference, never by the card's number.\n\n## Lifecycle\n\n1. Pending\n2. Paid\n\nA pending card payment can instead be Declined."
+    }
+  ],
+  "entries": [
+    {
+      "id": "card",
+      "file": "docqet/entries/card.md",
+      "name": "Card",
+      "description": "Paying with a credit or debit card, at the desk or by link.",
+      "is": "concept:payment-method",
+      "within": null,
+      "parts": [],
+      "capabilities": [
+        "capability:deposits",
+        "capability:pay-by-link",
+        "capability:refunds"
+      ],
+      "body": ""
+    },
+    {
+      "id": "cash",
+      "file": "docqet/entries/cash.md",
+      "name": "Cash",
+      "description": "Paying with notes and coins, at the desk.",
+      "is": "concept:payment-method",
+      "within": null,
+      "parts": [],
+      "capabilities": [
+        "capability:refunds"
+      ],
+      "body": ""
     }
   ],
   "mechanisms": [],

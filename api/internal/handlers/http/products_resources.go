@@ -339,6 +339,7 @@ func newStatusResource(v *services.View, within, in []*combine.Capability, by de
 		Capabilities: map[string]int{combine.Draft: 0},
 		Rules:        len(p.Rules),
 		Concepts:     len(p.Concepts),
+		Entries:      len(p.Entries),
 		Personas:     len(p.Personas),
 		Problems:     len(p.Problems),
 		Initiatives:  len(p.Initiatives),
@@ -411,6 +412,7 @@ func newCapabilityResource(p *combine.Product, c *combine.Capability) Capability
 		Feature:     c.Feature,
 		Rules:       list(c.Rules),
 		Concepts:    list(c.Concepts),
+		Entries:     list(c.Entries),
 		Gaps:        list(c.Gaps),
 		Tradeoffs:   list(c.Tradeoffs),
 		Decisions:   list(c.Decisions),
@@ -514,6 +516,7 @@ func newRuleResource(p *combine.Product, rule *combine.Rule) RuleResource {
 func newConceptResource(c *combine.Concept) ConceptResource {
 	return ConceptResource{
 		DocResource:  newDocResource(c.Doc),
+		Entries:      list(c.Entries),
 		Capabilities: list(c.Capabilities),
 		Rules:        list(c.Rules),
 	}
@@ -535,6 +538,16 @@ func newPersonaResource(p *combine.Product, persona *combine.Persona) PersonaRes
 		Maturity:     newMaturityResource(derive.CapabilitiesMaturity(p, caps)),
 		Readiness:    newReadinessResource(p, readiness),
 		Exposure:     newExposureResource(p, readiness.Exposure),
+	}
+}
+
+func newEntryResource(e *combine.Entry) EntryResource {
+	return EntryResource{
+		DocResource:  newDocResource(e.Doc),
+		Is:           idPtr(e.Is),
+		Within:       idPtr(e.Within),
+		Parts:        list(e.Parts),
+		Capabilities: list(e.Capabilities),
 	}
 }
 

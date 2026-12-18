@@ -4,9 +4,18 @@ import { STABILITY } from "../../components/stability/stability";
 import { StabilityMark } from "../../components/stability/StabilityMark";
 import { Term } from "../../components/term/Term";
 import { DRAFT, levelName } from "../../components/stability/stability";
-import { outcomesOf, builtOn, find, nextLevel, type Capability, type DocqetState } from "../../state";
+import { outcomesOf, builtOn, entriesOf, find, nextLevel, type Capability, type DocqetState } from "../../state";
 import { BiggestRiskFigure, EXPOSURE_TAB, ExposureTab, NextStepFigure, ReadinessFigure } from "../../components/doc/Standing";
-import { DocBody, RelatedGroup, relatedConcepts, relatedInitiatives, relatedPersonas, relatedProblems, relatedTechnical } from "../../components/doc/Related";
+import {
+  DocBody,
+  RelatedGroup,
+  relatedConcepts,
+  relatedEntries,
+  relatedInitiatives,
+  relatedPersonas,
+  relatedProblems,
+  relatedTechnical,
+} from "../../components/doc/Related";
 import { type Route } from "../../routes";
 import { Section, Tabs, currentTab, type TabDef } from "../../components/shell/layout";
 import { type DocPageProps } from "../../components/doc/DocPage";
@@ -39,7 +48,7 @@ export default function CapabilityView({ state, id, route }: { state: DocqetStat
  * outcomes it meets, what it does in a sentence, and three cards: how
  * ready it is, the step that would raise it most and its biggest risk.
  * Then, beside its tabs, always in sight, what it's related to: who
- * uses it, who it serves, what it solves, the concepts it uses, what it's built on and the
+ * uses it, who it serves, what it solves, the concepts and entries it uses, what it's built on and the
  * initiatives it's in. Its tabs are what it is, its fields and body; then
  * what's under it: the rules it follows, where it stands against its level's outcomes in the rubric, its
  * evidence and its tradeoffs, each when it has any; its steps; its
@@ -141,6 +150,7 @@ export function CapabilityPage({ capability, route, ...go }: DocPageProps & { ca
             <RelatedGroup through label="Serves" term="serves" items={relatedPersonas(personas)} />
             <RelatedGroup through label="Solves" term="problem" items={relatedProblems(problems)} />
             <RelatedGroup label="Concepts" term="concept" items={relatedConcepts(concepts)} />
+            <RelatedGroup label="Entries" term="entry" items={relatedEntries(state, entriesOf(state, [capability]))} />
             <RelatedGroup label="Built on" term="component" items={relatedTechnical(on)} />
             <RelatedGroup label="Initiatives" term="initiative" items={relatedInitiatives(state, capability.initiatives)} />
           </>

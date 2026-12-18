@@ -12,7 +12,7 @@ is the map it works on.
 | Space              | Docs                                                                            | Say                                                    | In whose words                |
 | ------------------ | ------------------------------------------------------------------------------- | ------------------------------------------------------ | ----------------------------- |
 | **Problem space**  | **Problem docs**: personas and problems                                         | **Why**: the pain, and who has it                      | The persona's                 |
-| **Solution space** | **Product docs**: areas, features, capabilities, product rules, concepts and initiatives | **What** the software does, seen from outside          | The business's                |
+| **Solution space** | **Product docs**: areas, features, capabilities, product rules, concepts, entries and initiatives | **What** the software does, seen from outside          | The business's                |
 |                    | **Technical docs**: mechanisms, components, archetypes and technical rules      | **How** it's built, seen from inside                   | The code's                    |
 
 - **Problem docs never name the software.** They'd still be true if it

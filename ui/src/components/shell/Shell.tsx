@@ -22,7 +22,7 @@ import { ConceptIcon } from "../Concepts";
 import { ColorSchemeToggle } from "./ColorSchemeToggle";
 import Logo from "./Logo";
 import { PersonaIcon } from "../Personas";
-import { ProblemIcon } from "../names";
+import { EntryIcon, ProblemIcon } from "../names";
 import ProductPicker, { type ProductChoice } from "./ProductPicker";
 import { GuideNav } from "./GuideNav";
 import { InitiativeIcon, ScopeButton, ScopeDrawer, ScopeNotice, type ScopePart } from "./Scope";
@@ -201,8 +201,10 @@ export default function Shell({
 type NavItem = { section: Section; label: string; icon: ReactNode; question: string };
 /* Which question a heading answers, such as "why", and the word that says what that means. */
 type NavTagged = { tag: string; term: TermRef };
-/* A run of links, under a sub-heading if it has one, such as "Product · what". */
-type NavPart = { label?: string; tag?: NavTagged; items: NavItem[] };
+/* Links of one kind of thing within a part, set in under their own heading, such as Language. */
+type NavSet = { label: string; items: NavItem[] };
+/* A run of links, under a sub-heading if it has one, such as "Product · what", then any sets of them. */
+type NavPart = { label?: string; tag?: NavTagged; items: NavItem[]; sets?: NavSet[] };
 /*
  * A group of the side nav: its heading, if any, with the question it answers,
  * such as "Problem · why", or, for one that answers none, the word its heading
@@ -217,7 +219,9 @@ type NavGroup = { label?: string; tag?: NavTagged; term?: TermRef; parts: NavPar
  * software exists, then the solution, in two parts: the product, what it
  * does seen from outside, and the technical side, how it's built seen from
  * inside. Each side has its own Rules: what the software must always do,
- * and what must always be true of how it's built. Reading down goes from why to what to how, and each heading says
+ * and what must always be true of how it's built. The product's end with
+ * its language: its concepts, and the entries that are examples of them,
+ * where there are any. Reading down goes from why to what to how, and each heading says
  * which, its "why", "what" or "how" opening what that space holds and how
  * it links to the others. Last come the risks: gaps, decisions and
  * tradeoffs, which can be on docs anywhere, product or technical, so they're
@@ -300,11 +304,28 @@ function SideNav({ state, at, onGo }: { state: DocqetState; at: Section; onGo: (
               icon: <RuleRoundedIcon />,
               question: "What it must always or never do, and whether each rule holds",
             },
+          ],
+          sets: [
             {
-              section: "language",
               label: "Language",
-              icon: <ConceptIcon size={20} />,
-              question: "The product's words: what each concept means",
+              items: [
+                {
+                  section: "concepts",
+                  label: "Concepts",
+                  icon: <ConceptIcon size={20} />,
+                  question: "The product's words: what each concept means",
+                },
+                ...(state.entries.length
+                  ? [
+                      {
+                        section: "entries" as const,
+                        label: "Entries",
+                        icon: <EntryIcon size={20} />,
+                        question: "The known things its concepts name, such as each topic or payment method. A prototype",
+                      },
+                    ]
+                  : []),
+              ],
             },
           ],
         },
@@ -425,6 +446,15 @@ function SideNav({ state, at, onGo }: { state: DocqetState; at: Section; onGo: (
                 </Box>
               ) : null}
               {p.items.map(link)}
+              {p.sets?.map((s) => (
+                <Box key={s.label} component="section" aria-label={s.label} sx={{ display: "flex", flexDirection: "column" }}>
+                  <Box sx={{ px: 1.25, pt: 1, pb: 0.5, fontSize: 12, fontWeight: 600, color: "text.secondary" }}>{s.label}</Box>
+                  {/* Set in beside a line, so they read as the heading's own and not more of the part's. */}
+                  <Box sx={{ display: "flex", flexDirection: "column", gap: "1px", ml: 1.5, pl: 0.75, borderLeft: 1, borderColor: "divider" }}>
+                    {s.items.map(link)}
+                  </Box>
+                </Box>
+              ))}
             </Box>
           ))}
         </Box>

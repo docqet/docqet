@@ -109,6 +109,26 @@ func ProblemCapabilities(p *combine.Product, problem *combine.Problem) []*combin
 	return CapabilitiesByID(p, problem.Capabilities)
 }
 
+// EntryCapabilities returns the capabilities that use an entry or anything
+// within it, at any depth.
+// docqet:implements capability:view-entries
+func EntryCapabilities(p *combine.Product, entry *combine.Entry) []*combine.Capability {
+	var ids []string
+	seen := map[string]bool{}
+	next := []string{entry.ID}
+	for len(next) > 0 {
+		e := p.Entry(next[0])
+		next = next[1:]
+		if e == nil || seen[e.ID] {
+			continue
+		}
+		seen[e.ID] = true
+		ids = appendNew(ids, e.Capabilities...)
+		next = append(next, e.Parts...)
+	}
+	return CapabilitiesByID(p, ids)
+}
+
 // PersonaCapabilitiesIn returns the capabilities in a feature a persona
 // uses: what a figure for the feature, for that persona, counts.
 func PersonaCapabilitiesIn(p *combine.Product, persona *combine.Persona, f *combine.Feature) []*combine.Capability {

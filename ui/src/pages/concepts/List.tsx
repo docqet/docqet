@@ -10,18 +10,18 @@ import { CountStat, FirstStat, ListPage, SpreadStat } from "../../components/lis
 import { listHref } from "../../components/list/controls";
 
 /*
- * The product's language: what its words mean. A list, since each concept
+ * The product's concepts: what its words mean. A list, since each concept
  * is read for what it means, like a dictionary: A to Z, each with what it
  * means and how many capabilities and rules use it. Its rules have a page
  * of their own.
  */
-export default function LanguagePage({ state }: { state: DocqetState; route: Route }) {
+export default function ConceptsPage({ state }: { state: DocqetState; route: Route }) {
   const concepts = state.concepts;
   const unused = concepts.filter((c) => !c.capabilities.length).length;
   const most = [...concepts].sort((a, b) => b.capabilities.length - a.capabilities.length)[0];
   return (
     <ListPage
-      title="Language"
+      title="Concepts"
       lede={
         <>
           What do the words mean? The product&rsquo;s concepts, A to Z, each in the business&rsquo;s words. The promises it keeps are under{" "}

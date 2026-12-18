@@ -26,7 +26,8 @@ export const SECTIONS = [
   "problems",
   "initiatives",
   "rules",
-  "language",
+  "concepts",
+  "entries",
   "technical-rules",
   "mechanisms",
   "components",
@@ -54,6 +55,7 @@ export const DOC_KINDS: DocKind[] = [
   "feature",
   "capability",
   "concept",
+  "entry",
   "persona",
   "problem",
   "initiative",
@@ -95,7 +97,8 @@ export const SECTION_OF_DOC: Record<DocKind, Section> = {
   persona: "personas",
   problem: "problems",
   initiative: "initiatives",
-  concept: "language",
+  concept: "concepts",
+  entry: "entries",
   rule: "rules",
   mechanism: "mechanisms",
   component: "components",
@@ -112,6 +115,7 @@ const SEGMENT: Record<DocKind, string> = {
   feature: "features",
   capability: "capabilities",
   concept: "concepts",
+  entry: "entries",
   persona: "personas",
   problem: "problems",
   initiative: "initiatives",
@@ -165,6 +169,8 @@ export function routeOf(pathname: string, search: string): Route {
     if ((SECTIONS as readonly string[]).includes(name)) return { kind: "section", section: name as Section, tab };
     /* The guide, once the glossary. */
     if (name === "glossary") return { kind: "section", section: "guide", tab };
+    /* Concepts, once Language, now the heading over them and Entries. */
+    if (name === "language") return { kind: "section", section: "concepts", tab };
     const kind = KIND_OF_SEGMENT[name];
     return kind ? { kind: "section", section: SECTION_OF_DOC[kind], tab } : OVERVIEW;
   }
@@ -216,6 +222,7 @@ function legacyRoute(params: URLSearchParams, tab: string | null): Route | null 
   if (view === "glossary") return { kind: "section", section: "guide", tab };
   /* Rules, once a tab of Language. */
   if (view === "language" && tab === "rules") return { kind: "section", section: "rules", tab: null };
+  if (view === "language") return { kind: "section", section: "concepts", tab };
   if (view === null) return null;
   const section = (SECTIONS as readonly string[]).includes(view) ? (view as Section) : "overview";
   return { kind: "section", section, tab };
@@ -249,6 +256,7 @@ export function upgradedHref(pathname: string, search: string, hash: string): st
     return `${term ? guideTermPath(term) : sectionPath("guide")}${params.size ? `?${params}` : ""}`;
   }
   if (pathname === "/glossary") return `${sectionPath("guide")}${search}`;
+  if (pathname === "/language") return `${sectionPath("concepts")}${search}${hash}`;
   if (pathname !== "/" || !LEGACY_PARAMS.some((k) => params.has(k))) return null;
   const route = routeOf(pathname, search);
   const rest = new URLSearchParams(search);

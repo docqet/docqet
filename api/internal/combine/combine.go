@@ -43,6 +43,7 @@ func Combine(states []*state.State) *Product {
 	c.solvesThrough()
 	c.solvedProblems()
 	c.technicalRules()
+	c.entryStructure()
 	c.componentStructure()
 	c.personasAndInitiatives()
 
@@ -87,6 +88,7 @@ type combiner struct {
 	capabilities map[string]*Capability
 	rules        map[string]*Rule
 	concepts     map[string]*Concept
+	entries      map[string]*Entry
 	personas     map[string]*Persona
 	problems     map[string]*Problem
 	initiatives  map[string]*Initiative
@@ -113,6 +115,7 @@ func newCombiner() *combiner {
 			Capabilities: []*Capability{},
 			Rules:        []*Rule{},
 			Concepts:     []*Concept{},
+			Entries:      []*Entry{},
 			Personas:     []*Persona{},
 			Problems:     []*Problem{},
 			Initiatives:  []*Initiative{},
@@ -129,6 +132,7 @@ func newCombiner() *combiner {
 		capabilities: map[string]*Capability{},
 		rules:        map[string]*Rule{},
 		concepts:     map[string]*Concept{},
+		entries:      map[string]*Entry{},
 		personas:     map[string]*Persona{},
 		problems:     map[string]*Problem{},
 		initiatives:  map[string]*Initiative{},
@@ -190,6 +194,7 @@ func (c *combiner) add(st *state.State) {
 				Feature:     idPtr(cp.Feature),
 				Rules:       ids(cp.Rules),
 				Concepts:    ids(cp.Concepts),
+				Entries:     ids(cp.Entries),
 				Gaps:        []string{},
 				Tradeoffs:   []string{},
 				Decisions:   []string{},
@@ -227,7 +232,13 @@ func (c *combiner) add(st *state.State) {
 			from.ConfusedWith = append(from.ConfusedWith, w)
 		}
 		declare(&c.p.Concepts, c.concepts, cn.ID, from, func(base Doc) *Concept {
-			return &Concept{Doc: base, Capabilities: []string{}, Rules: []string{}}
+			return &Concept{Doc: base, Entries: []string{}, Capabilities: []string{}, Rules: []string{}}
+		})
+	}
+
+	for _, e := range st.Entries {
+		declare(&c.p.Entries, c.entries, e.ID, written(project, e.File, e.Name, e.Description, e.Body), func(base Doc) *Entry {
+			return &Entry{Doc: base, Is: optionalID(e.Is), Within: optionalID(e.Within), Parts: []string{}, Capabilities: []string{}}
 		})
 	}
 
@@ -715,6 +726,38 @@ func (c *combiner) technicalRules() {
 			if r := c.rules[id]; r != nil {
 				r.Components = union(r.Components, t.ID)
 			}
+		}
+	}
+}
+
+// optionalID is the ID a link names, or "" for none.
+func optionalID(ref *string) string {
+	if ref == nil {
+		return ""
+	}
+	return idOf(*ref)
+}
+
+// entryStructure works out, across every project, each entry's parts and the
+// capabilities that use it, and each concept's entries. A link to an entry
+// or concept that isn't showing is left out.
+func (c *combiner) entryStructure() {
+	for _, e := range c.p.Entries {
+		if kind := c.concepts[e.Is]; kind == nil {
+			e.Is = ""
+		} else {
+			kind.Entries = union(kind.Entries, e.ID)
+		}
+		if parent := c.entries[e.Within]; parent == nil || parent == e {
+			e.Within = ""
+		} else {
+			parent.Parts = union(parent.Parts, e.ID)
+		}
+	}
+	for _, cp := range c.p.Capabilities {
+		cp.Entries = slices.DeleteFunc(cp.Entries, func(id string) bool { return c.entries[id] == nil })
+		for _, id := range cp.Entries {
+			c.entries[id].Capabilities = union(c.entries[id].Capabilities, cp.ID)
 		}
 	}
 }

@@ -11,7 +11,7 @@ used-by: [persona:guest]
 follows:
   - rule:card-numbers-are-never-kept
   - rule:closed-bills-dont-change
-uses: [concept:payment, concept:bill]
+uses: [concept:payment, concept:bill, entry:card]
 ---
 
 ## Includes

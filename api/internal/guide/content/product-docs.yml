@@ -3,8 +3,8 @@ term:
   name: Product docs · What
   summary: >-
     What the software does, seen from outside, in the business's words: its
-    areas, features, capabilities, product rules, concepts and initiatives,
-    and the product gaps, tradeoffs and decisions on them.
+    areas, features, capabilities, product rules, concepts, entries and
+    initiatives, and the product gaps, tradeoffs and decisions on them.
   expanded: >-
     They'd be the same if the software were rebuilt any other way. They
     differ from technical docs by what can be seen, not by detail: "a room
@@ -12,7 +12,7 @@ term:
   see: [problem-docs, technical-docs]
 
 doc:
-  includes: [area, feature, capability, concept, initiative]
+  includes: [area, feature, capability, concept, entry, initiative]
   kind: product
   choosing:
     - ask: Does nothing say yet whether the software should do it, or is that in question?
@@ -38,6 +38,8 @@ doc:
       examples:
         - wrong: A rule, guests under 16 are children
           right: A concept, child, which rules such as "children pay no city tax" use.
+    - ask: Is it one of the known things a concept names, such as a payment method the product takes, that people look up or capabilities need to name?
+      instead: entry
     - ask: Is it a named body of work, such as the MVP?
       instead: initiative
     - ask: Is it a part of the product someone comes to, and would name?

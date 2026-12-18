@@ -1,6 +1,7 @@
 package commands
 
 import (
+	"cmp"
 	"context"
 	"errors"
 	"fmt"
@@ -16,7 +17,7 @@ import (
 )
 
 // listKinds are what list lists, each by its plural.
-var listKinds = []string{"areas", "features", "capabilities", "rules", "concepts", "personas", "problems", "initiatives", "mechanisms", "components", "archetypes", "gaps", "tradeoffs", "decisions", "qualities", "outcomes"}
+var listKinds = []string{"areas", "features", "capabilities", "rules", "concepts", "entries", "personas", "problems", "initiatives", "mechanisms", "components", "archetypes", "gaps", "tradeoffs", "decisions", "qualities", "outcomes"}
 
 // ListCommand lists docs of one kind, or gaps, tradeoffs or decisions.
 // docqet:implements capability:look-up-a-doc
@@ -39,6 +40,8 @@ expects. A filter that doesn't apply to a kind is refused.`,
 			&cli.StringFlag{Name: "for", Usage: "only what affects `REF`, such as persona:front-desk-clerk, or features and capabilities for no problem (none)"},
 			&cli.StringFlag{Name: "on", Usage: "only what's on `REF`, such as component:ledger"},
 			&cli.StringFlag{Name: "kind", Usage: "only rules, gaps, tradeoffs or decisions of `KIND`, product or technical"},
+			&cli.StringFlag{Name: "is", Usage: "only entries that are a `CONCEPT`, such as payment-method"},
+			&cli.StringFlag{Name: "within", Usage: "only entries within `ENTRY`, such as card, or within its parts"},
 			&cli.StringSliceFlag{Name: "impact", Usage: "only gaps with these `IMPACTS`, such as damaging,blocking"},
 			&cli.StringFlag{Name: "sort", Usage: "order by `FIELD`, such as risk"},
 		),
@@ -95,6 +98,8 @@ func listFlagsFit(cmd *cli.Command, kind string) error {
 		"on":        {"gaps", "tradeoffs", "decisions"},
 		"kind":      {"rules", "gaps", "tradeoffs", "decisions"},
 		"impact":    {"gaps"},
+		"is":        {"entries"},
+		"within":    {"entries"},
 		"sort":      {"gaps"},
 		"area":      {"features", "capabilities", "gaps", "tradeoffs", "decisions"},
 	}
@@ -207,6 +212,8 @@ func listRows(lo local, cmd *cli.Command, kind string) ([]listRow, error) {
 		for _, c := range p.Concepts {
 			rows = append(rows, listRow{Ref: "concept:" + c.ID, Name: c.Name})
 		}
+	case "entries":
+		return entryRows(p, cmd.String("is"), cmd.String("within"))
 	case "personas":
 		for _, pe := range p.Personas {
 			detail := ""
@@ -272,6 +279,59 @@ func listRows(lo local, cmd *cli.Command, kind string) ([]listRow, error) {
 		}
 	}
 	return rows, nil
+}
+
+// entryRows is the entries that are an is and within a within, when they're
+// given, each kind's together, by what they're within, with how many
+// capabilities use each, or anything within it.
+// docqet:implements capability:view-entries
+func entryRows(p *combine.Product, is, within string) ([]listRow, error) {
+	is, within = strings.TrimPrefix(is, "concept:"), strings.TrimPrefix(within, "entry:")
+	if is != "" && p.Concept(is) == nil {
+		return nil, fmt.Errorf("--is %s: there's no such concept", is)
+	}
+	if within != "" && p.Entry(within) == nil {
+		return nil, fmt.Errorf("--within %s: there's no such entry", within)
+	}
+	entries := slices.DeleteFunc(slices.Clone(p.Entries), func(e *combine.Entry) bool {
+		return is != "" && e.Is != is || within != "" && !isWithin(p, e, within)
+	})
+	slices.SortStableFunc(entries, func(a, b *combine.Entry) int {
+		return cmp.Or(cmp.Compare(a.Is, b.Is), cmp.Compare(a.Within, b.Within))
+	})
+	rows := make([]listRow, 0, len(entries))
+	for _, e := range entries {
+		var detail []string
+		if e.Is != "" {
+			detail = append(detail, "is concept:"+e.Is)
+		}
+		if e.Within != "" {
+			detail = append(detail, "within entry:"+e.Within)
+		}
+		rows = append(rows, listRow{Ref: "entry:" + e.ID, Name: e.Name, Detail: strings.Join(append(detail, usedBy(p, e)), ", ")})
+	}
+	return rows, nil
+}
+
+// usedBy says how many capabilities use an entry, or anything within it.
+func usedBy(p *combine.Product, e *combine.Entry) string {
+	if n := len(derive.EntryCapabilities(p, e)); n > 0 {
+		return fmt.Sprintf("used by %d", n)
+	}
+	return "used by nothing"
+}
+
+// isWithin reports whether an entry is within the one with id, or within one
+// of its parts.
+func isWithin(p *combine.Product, e *combine.Entry, id string) bool {
+	seen := map[string]bool{}
+	for at := e; at != nil && at.Within != "" && !seen[at.ID]; at = p.Entry(at.Within) {
+		if at.Within == id {
+			return true
+		}
+		seen[at.ID] = true
+	}
+	return false
 }
 
 // keepCost says what a capability nothing says anyone needs costs to keep:

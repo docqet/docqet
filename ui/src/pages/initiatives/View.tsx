@@ -1,6 +1,7 @@
 // docqet:implements capability:narrow-to-an-initiative
-import { areasOf, conceptsOf, find, initiativesShowing, type DocqetState, type Initiative, capabilitiesById } from "../../state";
+import { areasOf, conceptsOf, entriesOf, find, initiativesShowing, type DocqetState, type Initiative, capabilitiesById } from "../../state";
 import { type Route } from "../../routes";
+import { EntryList } from "../../components/Entries";
 import { Section, Tabs, currentTab, type TabDef } from "../../components/shell/layout";
 import { DocHeader, docTrail, DocView, docGo, tabHref, type DocPageProps } from "../../components/doc/DocPage";
 import { DECISIONS_TAB, DecisionsTab, GAPS_TAB, GapsTab, openAcross, openTabs, StepsTab } from "../../components/doc/Open";
@@ -44,7 +45,7 @@ export default function InitiativeView({ state, id, route }: { state: DocqetStat
  * it solves, the areas and features its capabilities are in, and the words
  * they use. Its tabs
  * are what it is; its capabilities in one list, least ready first, each
- * naming its feature; its steps; its product gaps and decisions, each when
+ * naming its feature; the entries they use, when they use any; its steps; its product gaps and decisions, each when
  * it has any; and last its exposure. Like a persona's page, everything on it counts only its
  * capabilities.
  */
@@ -52,6 +53,7 @@ export function InitiativePage({ initiative, route, ...go }: DocPageProps & { in
   const { state } = go;
   const capabilities = capabilitiesById(state, initiative.capabilities);
   const concepts = conceptsOf(state, initiative.capabilities);
+  const entries = entriesOf(state, capabilities);
   const features = initiative.features.flatMap((id) => find(state.features, id) ?? []);
   const areas = areasOf(state, capabilities).flatMap((id) => find(state.areas, id) ?? []);
   const readiness = initiative.readiness;
@@ -62,6 +64,7 @@ export function InitiativePage({ initiative, route, ...go }: DocPageProps & { in
   const tabs: TabDef[] = [
     ABOUT_TAB,
     { id: "capabilities", label: "Capabilities", term: "capability", count: capabilities.length },
+    ...(entries.length ? [{ id: "entries", label: "Entries", term: "entry" as const, count: entries.length }] : []),
     { id: STEPS_TAB, label: "Steps", term: "step", count: stepCount(readiness) || undefined },
     ...openTabs(open),
     ...feedback.tab,
@@ -102,6 +105,10 @@ export function InitiativePage({ initiative, route, ...go }: DocPageProps & { in
         ) : tab === "capabilities" ? (
           <Section title="Capabilities" term="capability" note="The work it's made of, in whichever feature.">
             <CapabilityList state={state} capabilities={capabilities} empty="None of its capabilities is in the scope showing." />
+          </Section>
+        ) : tab === "entries" ? (
+          <Section title="Entries" term="entry" note="Those its capabilities use, with which use each.">
+            <EntryList state={state} entries={entries} by={capabilities} />
           </Section>
         ) : tab === GAPS_TAB ? (
           <GapsTab state={state} open={open} />

@@ -1263,7 +1263,7 @@ components:
     Counts:
       type: object
       description: How many of each there are, showing.
-      required: [areas, features, capabilities, rules, concepts, personas, problems, initiatives, mechanisms, components, archetypes, gaps, tradeoffs, decisions, findings]
+      required: [areas, features, capabilities, rules, concepts, entries, personas, problems, initiatives, mechanisms, components, archetypes, gaps, tradeoffs, decisions, findings]
       properties:
         areas:
           type: integer
@@ -1283,6 +1283,8 @@ components:
         rules:
           type: integer
         concepts:
+          type: integer
+        entries:
           type: integer
         personas:
           type: integer
@@ -1486,7 +1488,7 @@ components:
       allOf:
         - $ref: "#/components/schemas/Doc"
         - type: object
-          required: [solves, personas, usedBy, initiatives, stability, levels, feature, rules, concepts, dependsOn, dependedOnBy, gaps, tradeoffs, decisions, builtBy, archetypes, evidence, readiness, exposure, risk, open, ruleStandings, outcomes]
+          required: [solves, personas, usedBy, initiatives, stability, levels, feature, rules, concepts, entries, dependsOn, dependedOnBy, gaps, tradeoffs, decisions, builtBy, archetypes, evidence, readiness, exposure, risk, open, ruleStandings, outcomes]
           properties:
             solves:
               description: >-
@@ -1524,6 +1526,11 @@ components:
                 - $ref: "#/components/schemas/StringList"
             concepts:
               $ref: "#/components/schemas/StringList"
+            entries:
+              description: The entries it uses, by ID.
+              allOf:
+                - $ref: "#/components/schemas/StringList"
+              example: [card]
             dependsOn:
               description: The capabilities it depends on, by ID.
               allOf:
@@ -1638,12 +1645,45 @@ components:
       allOf:
         - $ref: "#/components/schemas/Doc"
         - type: object
-          required: [capabilities, rules]
+          required: [entries, capabilities, rules]
           properties:
+            entries:
+              description: The entries that say they are one, by ID.
+              allOf:
+                - $ref: "#/components/schemas/StringList"
             capabilities:
               $ref: "#/components/schemas/StringList"
             rules:
               $ref: "#/components/schemas/StringList"
+
+    Entry:
+      description: >-
+        An entry, one of the known things a concept names. Like a concept, it
+        has no figures.
+      allOf:
+        - $ref: "#/components/schemas/Doc"
+        - type: object
+          required: [is, within, parts, capabilities]
+          properties:
+            is:
+              type: string
+              nullable: true
+              description: The concept that says what kind of thing it is, by ID.
+              example: payment-method
+            within:
+              type: string
+              nullable: true
+              description: The bigger entry it's part of, by ID.
+            parts:
+              description: The entries directly within it.
+              allOf:
+                - $ref: "#/components/schemas/StringList"
+            capabilities:
+              description: >-
+                The capabilities that use it itself. Those that use only its
+                parts are on those.
+              allOf:
+                - $ref: "#/components/schemas/StringList"
 
     Persona:
       description: A persona, with the figures of the capabilities they use.
@@ -1973,7 +2013,7 @@ components:
       properties:
         kind:
           type: string
-          enum: [project, area, feature, capability, rule, concept, persona, problem, initiative, mechanism, component, gap, tradeoff, decision]
+          enum: [project, area, feature, capability, rule, concept, entry, persona, problem, initiative, mechanism, component, gap, tradeoff, decision]
         id:
           type: string
           example: room-booking

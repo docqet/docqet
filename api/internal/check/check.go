@@ -34,6 +34,7 @@ func Check(st *state.State) []state.Finding {
 	c.capabilities()
 	c.rules()
 	c.concepts()
+	c.entries()
 	c.personas()
 	c.problems()
 	c.initiatives()
@@ -165,7 +166,8 @@ func (c *checker) capabilities() {
 		c.links(s, "used-by", cp.UsedBy, state.TypePersona)
 		c.links(s, "included-in", cp.Initiatives, state.TypeInitiative)
 		c.follows(s, cp.Rules, state.KindProduct)
-		c.links(s, "uses", cp.Concepts, state.TypeConcept)
+		c.links(s, "uses", cp.Concepts, state.TypeConcept, state.TypeEntry)
+		c.links(s, "uses", cp.Entries, state.TypeEntry)
 	}
 
 	// Why a capability exists is the problems its feature solves through it.
@@ -314,6 +316,26 @@ func (c *checker) concepts() {
 	}
 }
 
+// docqet:implements capability:record-an-entry
+func (c *checker) entries() {
+	within := map[string]string{}
+	for _, e := range c.st.Entries {
+		addParent(within, e.ID, e.Within, state.TypeEntry)
+	}
+	for _, e := range c.st.Entries {
+		s := subject{ref: state.DocRef(state.TypeEntry, e.ID), file: e.File}
+		c.common(s, e.ID, e.Name, e.Description, true)
+		if e.Is == nil {
+			c.add(state.InvalidFrontmatter, s, "An entry says what kind of thing it is, with is: concept:<id>.")
+		}
+		c.link(s, "is", e.Is, state.TypeConcept)
+		c.link(s, "within", e.Within, state.TypeEntry)
+		if comesBack(within, e.ID) {
+			c.add(state.InvalidFrontmatter, s, "It's within itself, through within: an entry is within one bigger entry, and never its own parts.")
+		}
+	}
+}
+
 // docqet:implements capability:record-a-persona
 func (c *checker) personas() {
 	for _, p := range c.st.Personas {
@@ -361,6 +383,10 @@ func (c *checker) mechanisms() {
 
 // docqet:implements capability:record-a-component
 func (c *checker) components() {
+	within := map[string]string{}
+	for _, cp := range c.st.Components {
+		addParent(within, cp.ID, cp.Within, state.TypeComponent)
+	}
 	for _, cp := range c.st.Components {
 		s := subject{ref: state.DocRef(state.TypeComponent, cp.ID), file: cp.File}
 		c.common(s, cp.ID, cp.Name, cp.Description, true)
@@ -369,24 +395,25 @@ func (c *checker) components() {
 		c.links(s, "serves", cp.Capabilities, state.TypeCapability)
 		c.follows(s, cp.Rules, state.KindTechnical)
 		c.outcomes(s, "meets", cp.Meets)
-		if c.withinItself(cp.ID) {
+		if comesBack(within, cp.ID) {
 			c.add(state.InvalidFrontmatter, s, "It's within itself, through within: a component is within one bigger component, and never its own parts.")
 		}
 	}
 }
 
-// withinItself reports whether following within from the component with id
-// comes back to it.
-func (c *checker) withinItself(id string) bool {
-	parent := map[string]string{}
-	for _, cp := range c.st.Components {
-		if cp.Within == nil {
-			continue
-		}
-		if ref, ok := state.ParseRef(*cp.Within); ok && ref.Type == state.TypeComponent {
-			parent[cp.ID] = ref.ID
-		}
+// addParent notes, in parent, the doc of type typ that ref names for id.
+func addParent(parent map[string]string, id string, ref *string, typ string) {
+	if ref == nil {
+		return
 	}
+	if r, ok := state.ParseRef(*ref); ok && r.Type == typ {
+		parent[id] = r.ID
+	}
+}
+
+// comesBack reports whether following each doc's parent from the one with id
+// comes back to it.
+func comesBack(parent map[string]string, id string) bool {
 	seen := map[string]bool{}
 	for at, ok := parent[id]; ok && !seen[at]; at, ok = parent[at] {
 		if at == id {
@@ -573,16 +600,19 @@ func notOn(typ, kind, docType string) string {
 		"gap.problem":         "the problem space never names the software, and a gap is in the software. Put it on the capabilities solving it, and it shows on its page.",
 		"gap.rule":            "a rule is decided once its doc exists. A gap on what follows it and doesn't hold to it yet affects the rule: product on a capability, technical on a mechanism or component.",
 		"gap.concept":         "a concept is a definition, not something built. A meaning that isn't settled is an open decision on what uses the word.",
+		"gap.entry":           "an entry is a definition, not something built. Put it on the capability that uses it, or write a draft capability when none does.",
 		"gap.archetype":       "an archetype is a kind of component, not code. A shortfall in every component of a kind is a mechanism's gap, or one gap on each of those components.",
 		"tradeoff.initiative": "an initiative is temporary. A choice made for a stretch of work is about the product, so it goes on its features or capabilities.",
 		"tradeoff.persona":    "the problem space isn't chosen: it's the world the software answers to.",
 		"tradeoff.problem":    "the problem space isn't chosen: it's the world the software answers to.",
 		"tradeoff.rule":       "a rule must always hold, so not holding it can't be a choice. Either the rule changes, or it's a gap.",
 		"tradeoff.concept":    "nothing is built in a concept to choose about.",
+		"tradeoff.entry":      "nothing is built in an entry to choose about. Put it on the capability that uses it.",
 		"tradeoff.archetype":  "nothing is built in an archetype to choose about. Put it on a mechanism, or on the components.",
 		"decision.initiative": "an initiative is temporary, so a decision on it would vanish with it. A question about its scope is about the product, so it goes on the feature or area.",
 		"decision.rule":       "a rule is decided once its doc exists. Something nobody has committed to yet is a question on what it would apply to, not a rule.",
 		"decision.concept":    "a meaning that isn't settled is a question on what uses the word.",
+		"decision.entry":      "an entry is decided once its doc exists. A question about using it goes on the capability that would.",
 		"decision.archetype":  "a question about a kind of component goes on a mechanism, or on the components.",
 	}
 	if r, ok := reasons[typ+"."+docType]; ok {
@@ -599,10 +629,27 @@ func withArticle(typ string) string {
 	return "a " + typ
 }
 
+// plural is a doc type, for more than one of it.
+func plural(typ string) string {
+	if stem, ok := strings.CutSuffix(typ, "y"); ok {
+		return stem + "ies"
+	}
+	return typ + "s"
+}
+
+// either is doc types, each as named says it, as a choice of them.
+func either(types []string, named func(string) string) string {
+	out := make([]string, len(types))
+	for i, typ := range types {
+		out[i] = named(typ)
+	}
+	return strings.Join(out, " or ")
+}
+
 // knownType reports whether typ is a doc type.
 func (c *checker) knownType(typ string) bool {
 	switch typ {
-	case state.TypeArea, state.TypeFeature, state.TypeCapability, state.TypeRule, state.TypeConcept, state.TypePersona,
+	case state.TypeArea, state.TypeFeature, state.TypeCapability, state.TypeRule, state.TypeConcept, state.TypeEntry, state.TypePersona,
 		state.TypeProblem, state.TypeInitiative, state.TypeMechanism, state.TypeComponent,
 		state.TypeArchetype, state.TypeGap, state.TypeTradeoff, state.TypeDecision:
 		return true
@@ -671,31 +718,31 @@ func (c *checker) link(s subject, field string, ref *string, typ string) {
 	}
 }
 
-// links checks each link in field is a reference to a doc of type typ that
+// links checks each link in field is a reference to a doc of one of types that
 // exists. Every doc's ID is one across the project, rules and concepts too,
 // so a link names no domain.
 // docqet:implements rule:links-point-toward-why
-func (c *checker) links(s subject, field string, refs []string, typ string) {
+func (c *checker) links(s subject, field string, refs []string, types ...string) {
 	for _, raw := range refs {
 		ref, ok := state.ParseRef(raw)
 		if !ok || ref.Key != "" {
-			c.add(state.InvalidFrontmatter, s, "%s lists %q, which isn't a reference to a %s: it's %s:<id>.", field, raw, typ, typ)
+			c.add(state.InvalidFrontmatter, s, "%s lists %q, which isn't a reference to %s: it's %s:<id>.", field, raw, either(types, withArticle), strings.Join(types, ":<id> or "))
 			continue
 		}
-		if ref.Type != typ {
-			c.add(state.InvalidFrontmatter, s, "%s lists %s, which is a %s: it lists %ss.", field, raw, ref.Type, typ)
+		if !slices.Contains(types, ref.Type) {
+			c.add(state.InvalidFrontmatter, s, "%s lists %s, which is %s: it lists %s.", field, raw, withArticle(ref.Type), either(types, plural))
 			continue
 		}
 		if ref.Domain != "" {
 			c.add(state.InvalidFrontmatter, s, "%s lists %s: rules and concepts have no domain now: write %s.", field, raw, state.DocRef(ref.Type, ref.ID))
 			continue
 		}
-		if !c.exists(typ, ref.ID) {
+		if !c.exists(ref.Type, ref.ID) {
 			// In a product, a doc whose ID is one across it may be declared
 			// in another of its projects. A component, mechanism, gap or
 			// tradeoff is always this project's own.
-			if c.st.Product != nil && !state.Scoped(typ) {
-				c.elsewhereIn(s, state.DocRef(typ, ref.ID), "%s lists %s, which this project doesn't declare: check --product finds it in another project of the product.", field, raw)
+			if c.st.Product != nil && !state.Scoped(ref.Type) {
+				c.elsewhereIn(s, state.DocRef(ref.Type, ref.ID), "%s lists %s, which this project doesn't declare: check --product finds it in another project of the product.", field, raw)
 				continue
 			}
 			c.add(state.UnknownID, s, "%s lists %s, which doesn't exist.", field, raw)
@@ -755,6 +802,8 @@ func (c *checker) fileOf(typ, id string) string {
 		return find(len(st.Rules), func(i int) (string, string) { return st.Rules[i].ID, st.Rules[i].File })
 	case state.TypeConcept:
 		return find(len(st.Concepts), func(i int) (string, string) { return st.Concepts[i].ID, st.Concepts[i].File })
+	case state.TypeEntry:
+		return find(len(st.Entries), func(i int) (string, string) { return st.Entries[i].ID, st.Entries[i].File })
 	case state.TypePersona:
 		return find(len(st.Personas), func(i int) (string, string) { return st.Personas[i].ID, st.Personas[i].File })
 	case state.TypeProblem:
@@ -905,6 +954,9 @@ func (c *checker) duplicates() {
 	}
 	for _, cn := range c.st.Concepts {
 		check(state.TypeConcept, cn.ID, cn.File)
+	}
+	for _, e := range c.st.Entries {
+		check(state.TypeEntry, e.ID, e.File)
 	}
 	for _, p := range c.st.Personas {
 		check(state.TypePersona, p.ID, p.File)

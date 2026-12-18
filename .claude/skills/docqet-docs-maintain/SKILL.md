@@ -1,6 +1,6 @@
 ---
 name: docqet-docs-maintain
-description: How to read and keep current a repository's Docqet docs (capabilities, features, areas, rules, concepts, personas, problems, initiatives, mechanisms, components, archetypes, gaps, tradeoffs, open decisions, stability levels) and its docqet:implements, verifies, gap and tradeoff annotations. Use in any repository with a docqet.yaml, before changing its code, tests or docs, to learn what the change touches and what it must keep; while changing them, to update the docs and annotations in the same change; and when a product decision is needed that nobody has made. Also use when someone asks which gap, tradeoff or decision to take on next. To bring Docqet to a repository with no docs yet, use docqet-project-adopt. To settle a gap, use docqet-gap-resolve, to weigh a tradeoff, docqet-tradeoff-evaluate, and to answer a decision or make a choice, docqet-decision-make. To turn an idea into docs, use docqet-docs-shape.
+description: How to read and keep current a repository's Docqet docs (capabilities, features, areas, rules, concepts, entries, personas, problems, initiatives, mechanisms, components, archetypes, gaps, tradeoffs, open decisions, stability levels) and its docqet:implements, verifies, gap and tradeoff annotations. Use in any repository with a docqet.yaml, before changing its code, tests or docs, to learn what the change touches and what it must keep; while changing them, to update the docs and annotations in the same change; and when a product decision is needed that nobody has made. Also use when someone asks which gap, tradeoff or decision to take on next. To bring Docqet to a repository with no docs yet, use docqet-project-adopt. To settle a gap, use docqet-gap-resolve, to weigh a tradeoff, docqet-tradeoff-evaluate, and to answer a decision or make a choice, docqet-decision-make. To turn an idea into docs, use docqet-docs-shape.
 ---
 
 # Docqet
@@ -61,6 +61,7 @@ docqet/
 ├── capabilities/                           one result it produces, naming its feature; the only docs with a level
 ├── rules/                                  one rule per file, what must always hold: product, on what the software does, or technical, on how it's built
 ├── concepts/                               what a word means in the product
+├── entries/                                one of the known things a concept names, such as a payment method, when there are many to look up
 ├── initiatives/                            bodies of work, such as the MVP, naming the personas they're for
 ├── mechanisms/                             how something works across the whole project
 ├── components/                             one area of the code, the capabilities relying on it, and the bigger component it's within
@@ -74,14 +75,14 @@ docqet/
 
 Personas and problems are the problem space: why the software
 exists, never naming the software. The rest is the
-solution space. Areas, features, capabilities, product rules, concepts and
+solution space. Areas, features, capabilities, product rules, concepts, entries and
 initiatives are product docs: what it does, seen from outside, in the
 business's words. Mechanisms, components, archetypes and technical rules are technical docs: how it's meant
 to be built, seen from inside, in the code's words. Gaps, tradeoffs and open
 decisions are each `product` or `technical`, and name the docs they're `on`.
 Links only point toward why: technical docs to capabilities, features to the problems they
-solve. Within a space they point up: a capability names its feature and the product
-rules it follows, a feature its area, an area the product rules
+solve. Within a space they point up: a capability names its feature, the product
+rules it follows and the concepts and entries it uses, a feature its area, an area the product rules
 every feature in it keeps to, and a mechanism or component the technical
 rules it follows.
 
@@ -243,6 +244,7 @@ changed, not docs to fill in the structure.
 | A new kind of component appears, such as the first job                     | An archetype, named by the component with `is`                                                                                            |
 | How something already documented works has changed                         | Its body, so it no longer says something untrue                                                                                           |
 | A business word is used in a new sense, or a new one appears               | A concept, or a change to it                                                                                                              |
+| A capability started or stopped using an entry                             | Its `uses`, and an entry for a thing that has none, once the user agrees it's part of the product                                         |
 | Work was grouped into an initiative, or taken out of one                   | The capability's `included-in`, or the initiative's `for`, added or removed, and a doc for a new initiative, deleted once nothing links it         |
 | A doc's ID needs to change                                                 | The new ID, and every link and annotation `docqet show` lists naming the old one, changed in the same change                              |
 | Code that an annotation is on was changed, deleted or moved                | Each annotation on it, through `docqet guide annotation --revisiting`                                                                     |

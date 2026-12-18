@@ -153,6 +153,10 @@ paths:
     $ref: "./paths/products/concepts.yml"
   /products/{product}/concepts/{id}:
     $ref: "./paths/products/concept.yml"
+  /products/{product}/entries:
+    $ref: "./paths/products/entries.yml"
+  /products/{product}/entries/{id}:
+    $ref: "./paths/products/entry.yml"
   /products/{product}/personas:
     $ref: "./paths/products/personas.yml"
   /products/{product}/personas/{id}:

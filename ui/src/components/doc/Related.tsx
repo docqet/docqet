@@ -8,7 +8,7 @@ import RuleRoundedIcon from "@mui/icons-material/RuleRounded";
 import type { Theme } from "@mui/material/styles";
 import type { SystemStyleObject } from "@mui/system";
 import { ConceptIcon } from "../Concepts";
-import { AreaIcon, NAMES, ProblemIcon, TECHNICAL_NAMES } from "../names";
+import { AreaIcon, EntryIcon, NAMES, ProblemIcon, TECHNICAL_NAMES } from "../names";
 import { PersonaAvatar } from "../Personas";
 import { InitiativeIcon } from "../shell/Scope";
 import { CapabilityStability } from "../CapabilityLabel";
@@ -23,6 +23,7 @@ import {
   type Capability,
   type Concept,
   type DocqetState,
+  type Entry,
   type Feature,
   type Persona,
   type Problem,
@@ -40,7 +41,7 @@ import {
  * where a group sits says which space it's in:
  *
  * 1. Why: personas and problems.
- * 2. What: areas, features, capabilities and concepts.
+ * 2. What: areas, features, capabilities, concepts and entries.
  * 3. How: mechanisms, components, and what a component is or holds.
  * 4. Work: initiatives.
  * 5. Risks: gaps, open decisions and tradeoffs that bear on it.
@@ -324,6 +325,16 @@ export const relatedFeatures = (features: Feature[]): RelatedItem[] =>
 
 export const relatedConcepts = (concepts: Concept[]): RelatedItem[] =>
   concepts.map((c) => ({ key: c.id, href: docHref("concept", c.id), icon: <ConceptIcon size={15} />, name: c.name }));
+
+/* Entries, each with its kind on hover, since two of different kinds can share a name. */
+export const relatedEntries = (state: DocqetState, entries: Entry[]): RelatedItem[] =>
+  entries.map((e) => ({
+    key: e.id,
+    href: docHref("entry", e.id),
+    icon: <EntryIcon size={15} />,
+    name: e.name,
+    note: e.is ? find(state.concepts, e.is)?.name : undefined,
+  }));
 
 export const relatedCapabilities = (capabilities: Capability[]): RelatedItem[] =>
   capabilities.map((c) => ({

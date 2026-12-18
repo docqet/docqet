@@ -1,6 +1,7 @@
 // docqet:implements capability:view-concepts
 import Box from "@mui/material/Box";
 import { related } from "../../components/Concepts";
+import { EntryList } from "../../components/Entries";
 import { Term } from "../../components/term/Term";
 import { initiativesOf } from "../../components/Initiatives";
 import { find, type Concept, type DocqetState, capabilitiesById } from "../../state";
@@ -40,7 +41,8 @@ export default function ConceptView({ state, id, route }: { state: DocqetState; 
  * standing of its own, so it has no figures. Its first tab is what it
  * means, its fields and body, and the file it's written in, unless that says
  * nothing more than the header; the rest are the capabilities that use it,
- * least ready first, and the rules that refer to it. A concept is small, so
+ * least ready first, the rules that refer to it, and the entries it says the
+ * kind of. A concept is small, so
  * a tab with nothing in it is left out.
  */
 export function ConceptPage({ concept, route, ...go }: DocPageProps & { concept: Concept }) {
@@ -48,12 +50,14 @@ export function ConceptPage({ concept, route, ...go }: DocPageProps & { concept:
   const capabilities = capabilitiesById(state, concept.capabilities);
   const features = featuresOfCapabilities(state, capabilities);
   const rules = concept.rules.flatMap((id) => find(state.rules, id) ?? []);
+  const entries = concept.entries.flatMap((id) => find(state.entries, id) ?? []);
   const others = related(state, concept);
   const feedback = useFeedbackTab(state, { kind: "concept", id: concept.id });
   const tabs: TabDef[] = [
     ABOUT_TAB,
     ...(capabilities.length ? [{ id: "capabilities", label: "Capabilities", term: "capability" as const, count: capabilities.length }] : []),
     ...(rules.length ? [{ id: "rules", label: "Rules", term: "rule" as const, count: rules.length }] : []),
+    ...(entries.length ? [{ id: "entries", label: "Entries", term: "entry" as const, count: entries.length }] : []),
     ...feedback.tab,
   ];
   const landing = landingTab(tabs, aboutIsEmpty("concept", concept, go));
@@ -87,6 +91,10 @@ export function ConceptPage({ concept, route, ...go }: DocPageProps & { concept:
         ) : tab === "capabilities" ? (
           <Section title="Capabilities" term="capability" note="Those that use the word, in whichever feature.">
             <CapabilityList state={state} capabilities={capabilities} />
+          </Section>
+        ) : tab === "entries" ? (
+          <Section title="Entries" term="entry" note="The known things it names.">
+            <EntryList state={state} entries={entries} of={concept.id} />
           </Section>
         ) : (
           <Section

@@ -258,9 +258,9 @@ export const slotSx: SystemStyleObject<Theme> = {
 };
 
 /* The kinds that are each a lane of small cards, above the areas or below them, in order. */
-const LANES: MapKind[] = ["persona", "problem", "initiative", "rule", "concept", "component", "mechanism"];
+const LANES: MapKind[] = ["persona", "problem", "initiative", "rule", "concept", "entry", "component", "mechanism"];
 const ABOVE: MapKind[] = ["persona", "problem", "initiative"];
-const BELOW: MapKind[] = ["rule", "concept", "component", "mechanism"];
+const BELOW: MapKind[] = ["rule", "concept", "entry", "component", "mechanism"];
 
 /* Every card of a lane's kind, whether or not it's drawn. */
 const laneCards = (state: DocqetState, kind: MapKind) => KINDS[kind].list(state).map((d) => cardOf({ kind, id: d.id }));

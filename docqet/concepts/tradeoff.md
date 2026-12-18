@@ -84,7 +84,7 @@ the types its kind allows:
 | [Initiative](initiative.md) | None | It's deleted once its work is done. A choice made for a stretch of work is about the product, so it goes on its features or capabilities. |
 | [Persona](persona.md), [problem](problem.md) | None | The problem space isn't chosen: it's the world the software answers to. |
 | [Rule](rule.md) | None | A rule is a promise the software keeps, so not holding it can't be a choice. Either the rule changes, or it's a gap. |
-| [Concept](concept.md), [archetype](archetype.md) | None | Nothing is built in them to choose about. |
+| [Concept](concept.md), [entry](entry.md), [archetype](archetype.md) | None | Nothing is built in them to choose about. |
 
 A doc in `on` that its kind doesn't allow, or an `on` that mixes kinds, is
 `invalid-frontmatter`. One choice is one tradeoff, on one side, as one

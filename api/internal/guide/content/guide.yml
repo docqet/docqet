@@ -108,7 +108,7 @@ categories:
     ids: [problem-docs, persona, serves, uses, problem]
   - id: solution-space
     name: The solution space
-    ids: [solution-space, product-docs, area, feature, capability, rule, concept, initiative, technical-docs, mechanism, applies, component, archetype]
+    ids: [solution-space, product-docs, area, feature, capability, rule, concept, entry, initiative, technical-docs, mechanism, applies, component, archetype]
   - id: risk
     name: Where intention and reality differ
     ids: [decision, gap, tradeoff, product-or-technical, affects, risks, risk, impact, likelihood, reach, verdict]

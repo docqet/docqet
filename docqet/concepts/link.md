@@ -21,11 +21,12 @@ and a feature its area.
 ```text
 area                       → product rules             (follows)
 feature                    → area, problems (solves), each through its own capabilities
-capability                 → feature, personas (used-by), initiatives, product rules (follows), concepts
+capability                 → feature, personas (used-by), initiatives, product rules (follows), concepts, entries (uses)
 initiative                 → personas
 problem                    → personas                  (felt-by)
 rule                       → concepts                  (uses)
 concept                    → concepts                  (confused-with)
+entry                      → concept (is), the bigger entry it's part of (within)
 gap                        → docs (on), outcomes, rules (affects)
 tradeoff                   → docs (on), outcomes       (affects)
 decision                   → docs (on), outcomes       (affects)
