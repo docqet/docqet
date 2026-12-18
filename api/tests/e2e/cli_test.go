@@ -77,6 +77,15 @@ func TestRecordAConcept(t *testing.T) {
 		}
 	}
 
+	// A feature shows the concepts its capabilities use.
+	out, code = run(t, "hotel-bookings", "show", "feature:reservations")
+	if code != 0 {
+		t.Fatalf("show exited %d, want 0:\n%s", code, out)
+	}
+	if !strings.Contains(out, "concept:booking") {
+		t.Errorf("show feature:reservations doesn't say %q:\n%s", "concept:booking", out)
+	}
+
 	out, code = run(t, "hotel-billing", "show", "concept:billed-stay")
 	if code != 0 {
 		t.Fatalf("show exited %d, want 0:\n%s", code, out)

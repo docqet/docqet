@@ -309,7 +309,8 @@ working tree, and never `--remote` alone.
 ### `docqet show`
 
 One doc, with its frontmatter, its links in both directions, its evidence,
-its gaps scored by risk, and its body as written. Each place in its evidence
+its gaps scored by risk, and its body as written. A feature shows the
+concepts its capabilities use. Each place in its evidence
 is its file and lines, such as `src/booking/stay.ts:11-24`, since a state
 holds no code. With `--remote`, its evidence also shows the latest test and
 QA results for what verifies it.

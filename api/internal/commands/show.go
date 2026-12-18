@@ -271,15 +271,22 @@ func showOf(p *combine.Product, ref string) (*shown, error) {
 			}
 			s.add("solves", v)
 		}
-		var caps []string
+		var caps, concepts []string
 		for _, id := range f.Capabilities {
 			if c := p.Capability(id); c != nil {
 				caps = append(caps, fmt.Sprintf("capability:%s (%s)", id, c.Stability))
+				for _, cn := range c.Concepts {
+					if !slices.Contains(concepts, cn) {
+						concepts = append(concepts, cn)
+					}
+				}
 			} else {
 				caps = append(caps, "capability:"+id)
 			}
 		}
 		s.add("capabilities", caps...)
+		// A feature names no concepts: they're the ones its capabilities use.
+		s.add("concepts", prefixed("concept:", concepts)...)
 		s.items(p, nil, f.Tradeoffs, f.Decisions)
 		return s, nil
 	case state.TypePersona:
