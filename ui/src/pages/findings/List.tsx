@@ -163,6 +163,10 @@ const TYPES: Record<string, { name: string; note: string }> = {
   "invalid-frontmatter": { name: "Invalid fields", note: "A required field is missing, or a value isn't allowed, such as a link of the wrong type." },
   "broken-link": { name: "Broken links", note: "A relative link in a doc's body or a text value doesn't resolve." },
   "unlinked-rule": { name: "Rules nothing follows", note: "No capability follows the product rule." },
+  "followed-elsewhere": {
+    name: "Followed elsewhere",
+    note: "No capability in this project follows the product rule, for one in another project of the product to.",
+  },
   "solves-no-problem": {
     name: "Solves no problem",
     note: "A feature that names no problem it solves, or a capability no problem its feature solves relies on, so nothing says who it's for: write the problem down, or consider taking it out.",

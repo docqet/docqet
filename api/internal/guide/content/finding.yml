@@ -21,7 +21,10 @@ term:
       another project of the product is to declare.
     - **broken-link:** a relative link in a doc's body or a text value
       doesn't resolve.
-    - **unlinked-rule:** no capability follows a product rule.
+    - **unlinked-rule:** no capability follows a product rule, in any
+      project of the product.
+    - **followed-elsewhere:** no capability in this project follows a
+      product rule it declares, which another project's may.
     - **invalid-annotation:** an annotation names something it can't.
     - **unknown-outcome:** an outcome named in `affects` or `meets` isn't in
       [the rubric](rubric).
@@ -30,8 +33,8 @@ term:
     - **kept-by-nothing:** no mechanism or component follows a technical
       rule yet.
 
-    **Advisory** ones, defined-elsewhere, solves-no-problem and
-    kept-by-nothing, are shown and counted like any other, but never fail
+    **Advisory** ones, defined-elsewhere, followed-elsewhere,
+    solves-no-problem and kept-by-nothing, are shown and counted like any other, but never fail
     `docqet check`, so a project can adopt what they ask for one doc at a
     time. Never invent a problem to clear one: propose it to a person, or
     propose taking out the part nothing seems to need.

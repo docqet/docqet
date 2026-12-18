@@ -172,7 +172,10 @@ only link between a rule and the rest:
   way. One that holds across a whole project is followed by the mechanism
   that says how it's done.
 - **A product rule has to be followed.** One no capability follows governs
-  nothing, and is an `unlinked-rule` [finding](finding.md). A technical rule
+  nothing, and is an `unlinked-rule` [finding](finding.md). In a
+  [product](product.md), any project's capability will do: one this project's
+  own don't follow is an advisory `followed-elsewhere` until the whole product
+  is checked. A technical rule
   can be written before anything that would follow it is built, so one
   nothing follows yet is `kept-by-nothing`, which is only advice.
 - **It keeps its ID as what follows it changes.**

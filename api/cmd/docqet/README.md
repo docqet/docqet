@@ -261,11 +261,14 @@ docqet check --product               # with the rest of the product
 - **`--product`** settles what only the whole product can: it drops each
   `defined-elsewhere` whose doc another project declares and turns the rest
   into `unknown-id`, checks each contribution's `to`, reports a product doc
-  declared in this project and another as `duplicate-id`, and drops an
-  `unlinked-rule`, `kept-by-nothing` or `solves-no-problem` another project
-  settles. Without it, in a project that's part of a product, a link or
-  annotation naming a product doc this project doesn't declare is an advisory
-  `defined-elsewhere`, which doesn't fail the check. With `--changed`, the
+  declared in this project and another as `duplicate-id`, drops each
+  `followed-elsewhere` whose rule another project's capability follows and
+  turns the rest into `unlinked-rule`, and drops a `kept-by-nothing` or
+  `solves-no-problem` another project settles. Without it, in a project
+  that's part of a product, a link or annotation naming a product doc this
+  project doesn't declare is an advisory `defined-elsewhere`, and a product
+  rule none of its capabilities follow an advisory `followed-elsewhere`:
+  neither fails the check. With `--changed`, the
   main branch's findings are settled against the same other projects.
 
 ### `docqet touches`

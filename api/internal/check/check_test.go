@@ -264,6 +264,10 @@ func TestRulesFollowedByTheirKind(t *testing.T) {
 		{name: "a product rule nothing follows fails", change: func(st *state.State) {
 			st.Capabilities[0].Rules = nil
 		}, want: []string{"unlinked-rule No capability follows this rule"}},
+		{name: "in a product, another project's capability may follow it, so it's advice", change: func(st *state.State) {
+			st.Capabilities[0].Rules = nil
+			st.Product = &state.Ident{ID: "hotel", Name: "Hotel"}
+		}, want: []string{"followed-elsewhere No capability in this project follows this rule"}},
 		{name: "a technical rule nothing follows yet is advice", change: func(st *state.State) {
 			st.Components[0].Rules, st.Rules[1].Components = nil, nil
 		}, want: []string{"kept-by-nothing Nothing keeps to this rule yet"}},

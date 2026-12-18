@@ -206,8 +206,9 @@ func sameDoc(raw, typ, id string) bool {
 }
 
 // rules checks each rule: its kind, where it comes from, and that something
-// follows it. A product rule no capability follows governs nothing. A
-// technical one can be written before what's built to keep to it is, so one
+// follows it. A product rule no capability follows governs nothing, though in
+// a product another project's may, which only a check of the whole product can
+// tell. A technical one can be written before what's built to keep to it is, so one
 // nothing follows yet is only advice.
 // docqet:implements capability:record-a-rule
 func (c *checker) rules() {
@@ -233,6 +234,8 @@ func (c *checker) rules() {
 		switch {
 		case r.Kind == state.KindTechnical && len(r.Mechanisms) == 0 && len(r.Components) == 0:
 			c.add(state.KeptByNothing, s, "Nothing keeps to this rule yet: follow it from the mechanisms or components that do.")
+		case r.Kind != state.KindTechnical && len(s.capabilities) == 0 && c.st.Product != nil:
+			c.add(state.FollowedElsewhere, s, "No capability in this project follows this rule: check --product finds one in another project of the product.")
 		case r.Kind != state.KindTechnical && len(s.capabilities) == 0:
 			c.add(state.UnlinkedRule, s, "No capability follows this rule.")
 		}

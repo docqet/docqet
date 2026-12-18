@@ -446,7 +446,7 @@ components:
       properties:
         type:
           type: string
-          enum: [unknown-id, invalid-frontmatter, duplicate-id, broken-link, unlinked-rule, in-two-features, contradiction, invalid-annotation, unknown-outcome, solves-no-problem, kept-by-nothing]
+          enum: [unknown-id, invalid-frontmatter, duplicate-id, broken-link, unlinked-rule, in-two-features, contradiction, invalid-annotation, unknown-outcome, solves-no-problem, kept-by-nothing, defined-elsewhere, followed-elsewhere]
         subject:
           type: string
           description: >-

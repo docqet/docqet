@@ -19,6 +19,7 @@ uses: [concept:product, concept:project, concept:contribution]
 - A contribution says a project's part of another project's capability.
 - Annotations name another project's capability or rule, and become its evidence.
 - A part that falls short of the capability's level is a gap on it.
-- `docqet check` passes with links to docs declared elsewhere, as advisory
-  findings, and `docqet check --product` settles them against the rest of the
-  product on the server.
+- `docqet check` passes with links to docs declared elsewhere, and with rules
+  only another project's capabilities follow, as advisory findings, and
+  `docqet check --product` settles them against the rest of the product on the
+  server.

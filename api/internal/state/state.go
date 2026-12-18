@@ -483,15 +483,21 @@ const (
 	SolvesNoProblem    = "solves-no-problem"
 	KeptByNothing      = "kept-by-nothing"
 	DefinedElsewhere   = "defined-elsewhere"
+	FollowedElsewhere  = "followed-elsewhere"
 )
 
 // Advisory reports whether findings of type typ are advisory: shown and
 // counted like any other, but never failing a check, so a project can adopt
-// what they ask for one doc at a time. A defined-elsewhere finding is one
-// this project can't settle alone: a check of the whole product settles it, or
-// makes it an unknown-id.
+// what they ask for one doc at a time. A defined-elsewhere or
+// followed-elsewhere finding is one this project can't settle alone: a check
+// of the whole product settles it, or makes it an unknown-id or an
+// unlinked-rule.
 func Advisory(typ string) bool {
-	return typ == SolvesNoProblem || typ == KeptByNothing || typ == DefinedElsewhere
+	switch typ {
+	case SolvesNoProblem, KeptByNothing, DefinedElsewhere, FollowedElsewhere:
+		return true
+	}
+	return false
 }
 
 // Rubric is the stability rubric: what each stability level expects, as the

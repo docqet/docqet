@@ -18,7 +18,9 @@ import (
 //   - A product doc declared in more than one project is a duplicate-id in
 //     each of them.
 //   - A rule nothing follows, and a capability no problem relies on, are
-//     settled when another project's docs follow or rely on them.
+//     settled when another project's docs follow or rely on them. A
+//     followed-elsewhere rule no project's capability follows is an
+//     unlinked-rule.
 //
 // Each finding stays with its own project, so a check of the whole product
 // reports a project's own, and a view of it shows them all.
@@ -78,8 +80,11 @@ func Settle(states []*state.State) []*state.State {
 				f.Type = state.UnknownID
 				before, _, _ := strings.Cut(f.Message, ", which")
 				f.Message = before + ", which no project of the product declares."
-			case f.Type == state.UnlinkedRule && followed[id]:
+			case (f.Type == state.FollowedElsewhere || f.Type == state.UnlinkedRule) && followed[id]:
 				continue
+			case f.Type == state.FollowedElsewhere:
+				f.Type = state.UnlinkedRule
+				f.Message = "No capability of the product follows this rule."
 			case f.Type == state.KeptByNothing && kept[id]:
 				continue
 			case f.Type == state.SolvesNoProblem && typ == state.TypeCapability && reliedOn(st, id):

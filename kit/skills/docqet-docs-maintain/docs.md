@@ -127,3 +127,7 @@ others never declare it again:
   `defined-elsewhere` findings. `docqet check --product` reads the other
   projects from the server and settles them, failing on any no project
   declares.
+- A product rule only other projects' capabilities follow can be declared
+  here. It's an advisory `followed-elsewhere` finding, which
+  `docqet check --product` settles the same way, failing when no project's
+  capability follows it.

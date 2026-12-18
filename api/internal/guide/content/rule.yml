@@ -82,7 +82,7 @@ doc:
         examples:
           - wrong: A rule, late cancellation fee, that no capability names
             right: Cancel a booking follows rule:late-cancellation-fee.
-            why: A product rule nothing follows governs nothing, and check reports it as an unlinked-rule.
+            why: A product rule nothing follows governs nothing, and check reports it as an unlinked-rule, unless another project of the product follows it.
       - ask: Is it a technical rule a mechanism or component has to keep?
         to: [mechanism.follows, component.follows]
         why: >-

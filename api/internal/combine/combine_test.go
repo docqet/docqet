@@ -154,10 +154,12 @@ func TestSettle(t *testing.T) {
 	bookings.Rules = []state.Rule{
 		{ID: "closed-bills", File: "r.md", Name: "Closed bills", Kind: state.KindProduct},
 		{ID: "data-stays-here", File: "d.md", Name: "Guests' data stays in one country", Kind: state.KindTechnical},
+		{ID: "quiet-hours", File: "q.md", Name: "Quiet hours", Kind: state.KindProduct},
 	}
 	bookings.Personas = []state.Persona{{ID: "clerk", File: "clerk.md", Name: "Clerk"}}
 	bookings.Findings = []state.Finding{
-		{Type: state.UnlinkedRule, Subject: "rule:closed-bills"},
+		{Type: state.FollowedElsewhere, Subject: "rule:closed-bills"},
+		{Type: state.FollowedElsewhere, Subject: "rule:quiet-hours"},
 		{Type: state.KeptByNothing, Subject: "rule:data-stays-here"},
 	}
 
@@ -200,8 +202,11 @@ func TestSettle(t *testing.T) {
 	if got := billingFound[state.SolvesNoProblem]; len(got) != 0 {
 		t.Errorf("solves-no-problem left: %+v, but bookings' feature relies on it", got)
 	}
-	if got := bookingsFound[state.UnlinkedRule]; len(got) != 0 {
-		t.Errorf("unlinked-rule left: %+v, but billing's capability follows it", got)
+	if got := bookingsFound[state.FollowedElsewhere]; len(got) != 0 {
+		t.Errorf("followed-elsewhere left: %+v", got)
+	}
+	if got := bookingsFound[state.UnlinkedRule]; len(got) != 1 || got[0].Subject != "rule:quiet-hours" {
+		t.Errorf("unlinked-rule = %+v, want only rule:quiet-hours: billing's capability follows rule:closed-bills", got)
 	}
 	if got := bookingsFound[state.KeptByNothing]; len(got) != 0 {
 		t.Errorf("kept-by-nothing left: %+v, but billing's mechanism follows it", got)

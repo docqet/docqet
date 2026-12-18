@@ -320,8 +320,10 @@ Then follow the skill for the one they pick, in the table under
    resolve, a product rule no capability follows, an outcome that isn't in the
    rubric. Leave findings that were there before your change alone, unless
    the task is to fix them. In a product, a link or annotation naming a doc
-   another project declares is an advisory `defined-elsewhere`:
-   `docqet check --product` confirms it's declared there. An advisory
+   another project declares is an advisory `defined-elsewhere`, and a product
+   rule none of this project's capabilities follow an advisory
+   `followed-elsewhere`: `docqet check --product` confirms another project
+   declares the one and follows the other. An advisory
    finding, such as a feature that solves no problem yet, doesn't fail the
    check: never invent a problem to clear one. Propose it to the user
    instead, or propose taking the part out if nothing seems to need it.
