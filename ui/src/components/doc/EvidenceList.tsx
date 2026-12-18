@@ -13,7 +13,7 @@ export function EvidenceList({ state, places, icon, open = true }: { state: Docq
   return (
     <Box component="ul" sx={{ display: "flex", flexDirection: "column", gap: open ? 1.5 : 1 }}>
       {places.map((p) => (
-        <CodePlace key={`${p.project}:${p.file}:${p.line}`} state={state} place={p} icon={icon} open={open} />
+        <CodePlace key={`${p.project}:${p.file}:${p.line}:${p.scope?.join() ?? ""}`} state={state} place={p} icon={icon} open={open} />
       ))}
     </Box>
   );

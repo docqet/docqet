@@ -300,7 +300,9 @@ For a gap:
   share of [maturity](maturity.md#what-a-capability-earns). A rule it
   affects shows as not held in its standing, and one the capability follows,
   from Alpha, leaves "Holds to its rules" unmet, an outcome
-  worked out from what a capability follows, which nothing names. What it
+  worked out from what a capability follows, which nothing names. So does one
+  its [area](area.md#rules-every-feature-keeps-to) follows, whether or not the
+  capability lists it. What it
   affects never changes its [risk](risk.md).
 - **A rule written before it's built** is followed with a gap affecting it,
   on whatever doesn't hold to it yet, since following a rule

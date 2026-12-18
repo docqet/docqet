@@ -34,7 +34,9 @@ them a database constraint.
 - **It's optional at every level.** A rule or capability with none still
   holds, on trust, unless a [gap](gap.md) says it doesn't. Missing evidence
   is neither a finding nor something left to do.
-- **A rule's evidence is about everything that follows it.**
+- **A rule's evidence is about everything that follows it**, unless its
+  annotation gives it a [scope](annotation.md#scope): an area, feature or
+  capability it's about, and nothing else's.
 - **A mechanism's or component's evidence is also the evidence for the
   [stability rubric](rubric.md) outcomes it `meets`.**
 
@@ -56,6 +58,9 @@ double-booking's evidence, in Hotel Bookings' [state](state.md), shortened:
   ]
 }
 ```
+
+A place whose annotation has a scope lists it, such as
+`"scope": ["feature:memory-match"]`. One without has no `scope`.
 
 A one-line constraint is a block of one line. A function and a Gherkin
 `Rule:` run to the end of their bodies. A reader that shows the code reads it

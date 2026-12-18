@@ -21,7 +21,7 @@ An annotation is written in a comment, in whatever comment syntax the file
 uses:
 
 ```text
-docqet:<verb> <reference> [<reference> ...]
+docqet:<verb> <reference> [<reference> ...] [scope:<reference> ...]
 ```
 
 ```ts
@@ -54,6 +54,36 @@ behind it:
   -- docqet:tradeoff tradeoff:constraint-not-lock
   EXCLUDE USING gist (room_id WITH =, nights WITH &&) WHERE (status <> 'cancelled')
 ```
+
+## Scope
+
+A rule's evidence is about everything that follows it. Often that's right:
+one constraint keeps a room from being double-booked, whichever capability
+books it. Where each follower has code of its own, it's wrong: a test of one
+game says nothing of another. `scope:` says what a place is evidence for:
+
+```ts
+// docqet:verifies rule:sound-never-plays-alone scope:feature:memory-match
+it("shows a cue with every sound", () => {
+```
+
+- **It's optional.** With none, the place counts for everything that follows
+  the rule.
+- **It names an [area](area.md), a [feature](feature.md) or a
+  [capability](capability.md)**, as a reference: `scope:feature:memory-match`.
+  An area covers its features, and a feature its capabilities.
+- **Repeat it for several**, of any of the three types, and the place counts
+  for each: `scope:feature:memory-match scope:feature:word-race`.
+- **It narrows only the rules beside it.** A capability, mechanism or
+  component on the same line is named exactly already.
+- **It's for the whole line.** Where two rules hold for different things, give
+  each a line of its own, stacked.
+- **It has to be remembered.** One left off counts everywhere the rule is
+  followed, as [the tradeoff](../tradeoffs/unscoped-evidence-counts-everywhere.md)
+  says.
+
+It has nothing to do with the scope a reader chooses, which narrows the docs
+they see. This one is written in the code, and says what evidence is about.
 
 ## Verbs
 
@@ -137,7 +167,8 @@ code is, never the code, as
 [A client's code stays in its own repository](../rules/client-code-stays-with-the-client.md)
 requires. They're a rule's, capability's, mechanism's or component's evidence
 in state, as [Evidence](evidence.md#how-its-written) shows, and a gap's or
-tradeoff's `places`, in the same shape.
+tradeoff's `places`, in the same shape. A rule's place also has the `scope` it
+was given, if any.
 
 **Readers read the code from the repository** when they show it: the UI reads
 it straight from the repository's host, in the browser, through the `source`
@@ -154,6 +185,10 @@ claim:
   left behind after it closed, or an ID that's since changed.
 - **One naming a rule or concept with `@<domain>` after its ID**, as
   annotations once did, is `invalid-annotation`: the ID alone names it.
+- **A `scope:` with no rule beside it**, or naming anything but an area,
+  feature or capability, is `invalid-annotation`: there's nothing for it to
+  narrow. One naming a doc that doesn't exist is `unknown-id`, or
+  `defined-elsewhere` in a product, like any other reference.
 - **One naming a gap or tradeoff by its doc and a key**, such as
   `docqet:gap component:bookings#clashes-logged-as-unknown`, as annotations
   did before gaps and tradeoffs were docs of their own, is

@@ -1,7 +1,8 @@
 import CheckRoundedIcon from "@mui/icons-material/CheckRounded";
+import HighlightOffRoundedIcon from "@mui/icons-material/HighlightOffRounded";
 import RadioButtonUncheckedRoundedIcon from "@mui/icons-material/RadioButtonUncheckedRounded";
 import TaskAltRoundedIcon from "@mui/icons-material/TaskAltRounded";
-import { GapIcon, LEFT_KINDS } from "../left/LeftMark";
+import { LEFT_KINDS } from "../left/LeftMark";
 import Box from "@mui/material/Box";
 import Tooltip from "@mui/material/Tooltip";
 import type { Theme } from "@mui/material/styles";
@@ -46,17 +47,28 @@ export const STANDING_COLORS: Record<Standing, string | ((theme: Theme) => strin
   "not-expected": "text.disabled",
 };
 
+/*
+ * A standing's mark. Not held is a grey crossed circle, never a gap's dotted
+ * amber one: the gap that says so is a doc of its own, often beside it. Its
+ * part of a bar stays amber, where color is all there is to tell them apart.
+ */
 export function StandingMark({ standing, label }: { standing: Standing; label: string }) {
   return (
     <Tooltip title={label}>
       {/* sc-standing: a hook for the lists and legends that line it up with their text. */}
-      <Box component="span" className="sc-standing" role="img" aria-label={label} sx={{ display: "inline-flex", mt: "2px", color: STANDING_COLORS[standing] }}>
+      <Box
+        component="span"
+        className="sc-standing"
+        role="img"
+        aria-label={label}
+        sx={{ display: "inline-flex", mt: "2px", color: standing === "gap" ? "text.secondary" : STANDING_COLORS[standing] }}
+      >
         {standing === "evidence" ? (
           <TaskAltRoundedIcon sx={{ fontSize: 16 }} />
         ) : standing === "trust" ? (
           <CheckRoundedIcon sx={{ fontSize: 16 }} />
         ) : standing === "gap" ? (
-          <GapIcon sx={{ fontSize: 15 }} />
+          <HighlightOffRoundedIcon sx={{ fontSize: 16 }} />
         ) : standing === "tradeoff" ? (
           <TradeoffIcon sx={{ fontSize: 15 }} />
         ) : standing === "open" ? (

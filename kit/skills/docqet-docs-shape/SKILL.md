@@ -185,8 +185,8 @@ limits. Whatever they call it, what must always hold is a rule:
 
 - **Product or technical** is by what it's about, never by what they called
   it or who set it, as `docqet guide rule kind` asks. Say which you chose in
-  the sketch, since it decides what follows it: capabilities, or mechanisms
-  and components. A technical rule can be written before either exists.
+  the sketch, since it decides what follows it: capabilities, or the area when
+  every feature in it must, or mechanisms and components. A technical rule can be written before either exists.
 - **Ask where it comes from** only when it sounds imposed. A law, a contract
   or a policy set elsewhere is its `source`. Their own decision has none.
 - **"We have to" isn't always a rule.** A technology or a limit the team chose

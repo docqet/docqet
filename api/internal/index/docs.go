@@ -324,7 +324,7 @@ func fileFinding(typ, file string, line int, msg string) state.Finding {
 // Each link field reads as a sentence from the doc that writes it: a
 // capability is within a feature, solves a problem and follows a rule.
 var fieldsOf = map[string][]string{
-	state.TypeArea:       {"docqet", "id", "name", "description"},
+	state.TypeArea:       {"docqet", "id", "name", "description", "follows"},
 	state.TypeFeature:    {"docqet", "id", "name", "description", "within", "solves"},
 	state.TypeCapability: {"docqet", "id", "name", "description", "stability", "within", "used-by", "included-in", "follows", "uses"},
 	state.TypeRule:       {"docqet", "id", "name", "kind", "description", "source", "references", "uses"},

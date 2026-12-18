@@ -231,6 +231,7 @@ function modelOf(r: Awaited<ReturnType<typeof readProduct>>, showing: Showing): 
     })),
     areas: r.areas.map((a): Area => ({
       ...doc(a),
+      rules: a.rules,
       features: a.features,
       capabilities: a.capabilities,
       tradeoffs: a.tradeoffs,
@@ -283,6 +284,8 @@ function modelOf(r: Awaited<ReturnType<typeof readProduct>>, showing: Showing): 
       source: x.source,
       references: x.references,
       capabilities: x.capabilities,
+      areas: x.areas,
+      features: x.features,
       mechanisms: x.mechanisms,
       components: x.components,
       concepts: x.concepts,

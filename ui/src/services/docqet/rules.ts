@@ -12,6 +12,9 @@ export type RuleResource = DocResource & {
   references: ReferenceResource[];
   /* What follows it, by ID: capabilities for a product rule, mechanisms and components for a technical one. */
   capabilities: string[];
+  /* The areas that follow it for every feature in them, and those features with something started. */
+  areas: string[];
+  features: string[];
   mechanisms: string[];
   components: string[];
   concepts: string[];

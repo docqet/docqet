@@ -100,12 +100,13 @@ const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one :
  * Front desk: Check a guest in". Capabilities in no feature are named on their own.
  */
 function appliesTo(state: DocqetState, rule: Rule): string {
+  const areas = rule.areas.flatMap((id) => find(state.areas, id) ?? []).map((a) => `Every feature in ${a.name}`);
   const groups = new Map<string | null, string[]>();
   for (const { capability, feature } of ruleAppliesTo(state, rule)) {
     const key = feature?.name ?? null;
     groups.set(key, [...(groups.get(key) ?? []), capability.name]);
   }
-  return [...groups].map(([feature, names]) => (feature ? `${feature}: ${names.join(", ")}` : names.join(", "))).join(" · ");
+  return [...areas, ...[...groups].map(([feature, names]) => (feature ? `${feature}: ${names.join(", ")}` : names.join(", ")))].join(" · ");
 }
 
 /*
@@ -168,7 +169,7 @@ function entries(state: DocqetState): (Entry & { projects: string[] })[] {
       key: `rule:${r.id}`,
       kind: "rule" as const,
       title: r.name,
-      context: r.capabilities.length ? appliesTo(state, r) : r.description || "Nothing follows it yet",
+      context: r.capabilities.length || r.areas.length ? appliesTo(state, r) : r.description || "Nothing follows it yet",
       target: { rule: r.id },
       projects: docProjects(r),
     })),

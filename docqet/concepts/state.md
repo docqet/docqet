@@ -81,7 +81,9 @@ with each list cut down to its keys:
   tradeoffs, decisions, mechanisms, components and findings. This is the at-a-glance
   view.
 - **`areas`**: each of the project's area docs, with its `features`, those
-  that name it, worked out, and the `tradeoffs` and `decisions` on it.
+  that name it, worked out, and the `tradeoffs` and `decisions` on it. One
+  that follows rules for its features also has `rules`, as references, which
+  is left out when it follows none.
 - **`features`**: each with its `area`, as a reference, or `null`, the
   problems it `solves`, each a `problem` reference with its `how`, or
   `null`, and its `through`, the capability references written, empty when
@@ -133,7 +135,8 @@ with each list cut down to its keys:
 - **Evidence**: each rule's, capability's, mechanism's and component's entry
   also has `evidence`, with `verifies` and `implements` lists of each place's
   `file`, `line` and `text`, as [annotation](annotation.md) describes. Both
-  are empty when it has none.
+  are empty when it has none. A rule's place also has `scope`, the references
+  its annotation says it's evidence for, left out when it names none.
 - **The gaps, tradeoffs and decisions on a doc** are worked out from the
   `on` of each, by ID, since the docs they're on never list them.
 - **`gaps`**: each gap doc, with its ID, file, `name`, `description`,

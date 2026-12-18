@@ -103,7 +103,7 @@ doc:
           where it doesn't yet, a gap on it affects that rule.
         choosing:
           - ask: Must it keep a product rule that a doc already says?
-            do: Add that rule.
+            do: Add that rule, unless its area already follows it and it's no more about this capability than any other.
           - ask: Does it fall short of one it should keep?
             do: Keep it in follows, and write a gap on the capability, affecting it.
       uses: The concepts it works with.

@@ -31,7 +31,7 @@ import { docHref, followLink, navigate, sectionHref, type Route, type Section } 
 import Search, { type Selection } from "./Search";
 import Version from "./Version";
 import FloatingPeek from "../peek/FloatingPeek";
-import { sectionIn, type DocqetState, type Product } from "../../state";
+import { projectsChosen, sectionIn, type DocqetState, type Product } from "../../state";
 import { GapIcon } from "../left/LeftMark";
 import { Term } from "../term/Term";
 import type { TermRef } from "../../guide";
@@ -77,7 +77,7 @@ export default function Shell({
   const [drawer, setDrawer] = useState(false);
   /* The scope's panel, open at one of its parts, or closed. */
   const [scoping, setScoping] = useState<{ focus: ScopePart | null } | null>(null);
-  const scopeProps = { scope, choices, product, showing: state.projects, onProjects };
+  const scopeProps = { scope, choices, product, showing: projectsChosen(state), onProjects };
   const select = (s: Selection) => {
     if ("pick" in s) navigate(docHref(s.pick.kind, s.pick.id));
     else if ("rule" in s) navigate(docHref("rule", s.rule));

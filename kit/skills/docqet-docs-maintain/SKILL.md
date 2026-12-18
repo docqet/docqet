@@ -81,7 +81,8 @@ to be built, seen from inside, in the code's words. Gaps, tradeoffs and open
 decisions are each `product` or `technical`, and name the docs they're `on`.
 Links only point toward why: technical docs to capabilities, features to the problems they
 solve. Within a space they point up: a capability names its feature and the product
-rules it follows, a feature its area, and a mechanism or component the technical
+rules it follows, a feature its area, an area the product rules
+every feature in it keeps to, and a mechanism or component the technical
 rules it follows.
 
 Every doc starts by saying what it is: `docqet`, its type, and `id`, its ID,
@@ -103,12 +104,12 @@ nothing reads. [docs.md](docs.md) says which file has each type's fields.
 1. **Find what the change touches.** Run `docqet touches` on the files or
    folders you're about to change. It lists what their annotations name, the
    capabilities relying on the components there, and each capability's level,
-   rules, gaps, tradeoffs and open decisions. When a task is described in
+   rules, its area's rules, gaps, tradeoffs and open decisions. When a task is described in
    product terms, find its capabilities with `docqet list capabilities`, and
    look for the code through the components that list them.
 2. **Read each capability it touches** with `docqet show`: its `stability`,
    the personas who use it, the problems it solves, through its feature, and the personas who have them, the product
-   rules it `follows`, its gaps, tradeoffs and open decisions, worked
+   rules it `follows` and those its area does for every feature, its gaps, tradeoffs and open decisions, worked
    out from those that name it in `on`, and the evidence for each. Show those
    rules too, for their description, each gap, tradeoff or decision whose detail matters, such as
    `docqet show gap:calendar-needs-a-mouse`, and the concepts for any term
@@ -228,7 +229,7 @@ changed, not docs to fill in the structure.
 | The software can now do something new for someone                          | A capability, at the level the user gives, in the feature it's part of. A new part of the product is a new feature, with the problems it `solves` and how. Ask which when it isn't clear. |
 | Someone has a pain the software is meant to solve, and the user confirmed it | A problem, naming the personas who have it, in the `solves` of every feature that solves it                                               |
 | A capability was asked for and not started                                 | A capability with `stability: draft`                                                                                                      |
-| Something the software does must always or never be so, and the user said so | A rule with `kind: product`, named in the `follows` of every capability that keeps to it, with its `source` when it's from outside, such as a law |
+| Something the software does must always or never be so, and the user said so | A rule with `kind: product`, named in the `follows` of every capability that keeps to it, or of the area when every feature in it must, with its `source` when it's from outside, such as a law |
 | Something about how it's built or run must always or never be so, and the user said so | A rule with `kind: technical`, named in the `follows` of the mechanisms and components that keep to it, with its `source` when it's from outside, such as a contract |
 | A rule is followed but not held yet                                        | A gap of the rule's kind with the rule in its `affects`: product, `on` the capabilities that don't hold it, or technical, `on` the mechanisms or components |
 | Something the software should do, by a capability, rule or its level, and doesn't yet | A gap, a doc of its own with its `kind` and the docs it's `on`: product, on the capabilities, if people using them would notice, however it's shown; technical, on the component or mechanism, if only someone working on the code would |
@@ -237,7 +238,7 @@ changed, not docs to fill in the structure.
 | A decision was made                                                        | Delete its file, and write the answer as whatever it became |
 | A tradeoff is questioned, or a gap turns out to be unsettled               | Delete it and its annotations, and write the open decision in its place, its body saying what the software does now |
 | A gap was closed                                                           | Delete its file and its `docqet:gap` annotations, which `docqet show gap:<id>` lists |
-| Code now implements or verifies a rule, capability, mechanism or component | An annotation on it, as `docqet guide annotation --choosing` says. See [annotations.md](annotations.md)                                  |
+| Code now implements or verifies a rule, capability, mechanism or component | An annotation on it, with a `scope:` when it's about only some of what follows a rule, as `docqet guide annotation --choosing` says. See [annotations.md](annotations.md) |
 | A new area of code has something the code can't say                        | A component, with `docqet:implements` on its entry points, `within` the bigger component it's part of, if any. Most code needs no doc        |
 | A new kind of component appears, such as the first job                     | An archetype, named by the component with `is`                                                                                            |
 | How something already documented works has changed                         | Its body, so it no longer says something untrue                                                                                           |
@@ -317,11 +318,11 @@ Then follow the skill for the one they pick, in the table under
 
 1. **Run `docqet check --changed`** and fix every finding that fails it in what
    you changed: invalid frontmatter, a link or annotation that doesn't
-   resolve, a product rule no capability follows, an outcome that isn't in the
+   resolve, a product rule no capability or area follows, an outcome that isn't in the
    rubric. Leave findings that were there before your change alone, unless
    the task is to fix them. In a product, a link or annotation naming a doc
    another project declares is an advisory `defined-elsewhere`, and a product
-   rule none of this project's capabilities follow an advisory
+   rule none of this project's capabilities or areas follow an advisory
    `followed-elsewhere`: `docqet check --product` confirms another project
    declares the one and follows the other. An advisory
    finding, such as a feature that solves no problem yet, doesn't fail the

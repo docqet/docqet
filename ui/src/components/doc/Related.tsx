@@ -7,6 +7,7 @@ import HubOutlinedIcon from "@mui/icons-material/HubOutlined";
 import RuleRoundedIcon from "@mui/icons-material/RuleRounded";
 import type { Theme } from "@mui/material/styles";
 import type { SystemStyleObject } from "@mui/system";
+import { ConceptIcon } from "../Concepts";
 import { AreaIcon, NAMES, ProblemIcon, TECHNICAL_NAMES } from "../names";
 import { PersonaAvatar } from "../Personas";
 import { InitiativeIcon } from "../shell/Scope";
@@ -16,7 +17,18 @@ import { Term } from "../term/Term";
 import type { TermRef } from "../../guide";
 import { docHref } from "../../routes";
 import { DocMap, type DocMapAt } from "../../pages/map/components/DocMap";
-import { find, type Area, type Capability, type DocqetState, type Feature, type Persona, type Problem, type Rule, type TechnicalDoc } from "../../state";
+import {
+  find,
+  type Area,
+  type Capability,
+  type Concept,
+  type DocqetState,
+  type Feature,
+  type Persona,
+  type Problem,
+  type Rule,
+  type TechnicalDoc,
+} from "../../state";
 
 /*
  * Every doc page, laid out: its trail across the top; under it, its
@@ -28,7 +40,7 @@ import { find, type Area, type Capability, type DocqetState, type Feature, type 
  * where a group sits says which space it's in:
  *
  * 1. Why: personas and problems.
- * 2. What: areas, features, capabilities and the words it uses.
+ * 2. What: areas, features, capabilities and concepts.
  * 3. How: mechanisms, components, and what a component is or holds.
  * 4. Work: initiatives.
  * 5. Risks: gaps, open decisions and tradeoffs that bear on it.
@@ -309,6 +321,9 @@ export const relatedAreas = (areas: Area[]): RelatedItem[] =>
 
 export const relatedFeatures = (features: Feature[]): RelatedItem[] =>
   features.map((f) => ({ key: f.id, href: docHref("feature", f.id), icon: NAMES.feature.icon, name: f.name }));
+
+export const relatedConcepts = (concepts: Concept[]): RelatedItem[] =>
+  concepts.map((c) => ({ key: c.id, href: docHref("concept", c.id), icon: <ConceptIcon size={15} />, name: c.name }));
 
 export const relatedCapabilities = (capabilities: Capability[]): RelatedItem[] =>
   capabilities.map((c) => ({

@@ -307,16 +307,18 @@ function OutcomeNote({ label, decision = false, children }: { label: ReactNode; 
 }
 
 /*
- * The rules a capability follows, under the outcome worked
- * out from them, those not held first, then by name: each with its standing's
+ * The rules a capability follows, and any its area follows that a gap says
+ * it doesn't hold, under the outcome worked out from them, those not held first, then by name: each with its standing's
  * mark, its name, and how it stands in words, with, where it isn't held, the
  * gaps that say so. One a gap says doesn't hold leaves the outcome unmet.
  */
 function Followed({ followed, capability, standing }: { followed: Rule[]; capability: Capability; standing: OutcomeStanding }) {
-  if (!followed.length) {
+  const through = standing.unheld.map((u) => u.rule).filter((r) => !followed.some((f) => f.id === r.id));
+  const shown = [...followed, ...through];
+  if (!shown.length) {
     return <Box sx={{ mt: 0.5, fontSize: 12.5, color: "text.disabled" }}>It follows no rules.</Box>;
   }
-  const rows = followed.map((rule) => {
+  const rows = shown.map((rule) => {
     const unheld = standing.unheld.find((u) => u.rule.id === rule.id);
     return { rule, gaps: unheld?.gaps ?? [], standing: unheld ? ("gap" as const) : (capability.ruleStandings[rule.id] ?? "trust") };
   });

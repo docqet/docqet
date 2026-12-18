@@ -162,16 +162,42 @@ func (v *View) ProjectMaturity(project string) *derive.Maturity {
 	return derive.ProductMaturity(combine.Combine(forProjects(v.all, []string{project})))
 }
 
-// forProjects is the states of the chosen projects, and, from each other
-// project, only its declarations of the capabilities the chosen ones
-// contribute to or annotate, with the features and areas they're in, so a
-// project shown alone shows its part of them, at their levels. What the
-// other project's code does for them stays out.
+// forProjects is the states of the chosen projects, and what the others lend
+// them, so a project shown alone shows all of what it says:
+//
+//   - The capabilities the chosen ones contribute to or annotate, with the
+//     features and areas they're in, at their levels. What the other project's
+//     code does for them stays out.
+//   - The areas its features are in that follow rules for every feature.
+//   - The rules anything showing follows, those areas among them, wherever
+//     they're declared. A rule stands as it does in the whole product, so it
+//     comes with every project's evidence for it, and the gaps that say a
+//     capability showing doesn't hold it yet.
+//
+// docqet:implements capability:see-each-projects-part
 func forProjects(all []*state.State, chosen []string) []*state.State {
-	parts := map[string]bool{} // capabilities the chosen projects take part in, by ID
-	var out []*state.State
+	parts := map[string]bool{}    // capabilities the chosen projects take part in, by ID
+	showing := map[string]bool{}  // every capability showing, by reference
+	own := map[string]bool{}      // rules the chosen projects declare, by reference
+	followed := map[string]bool{} // rules anything showing follows, by reference
+	follow := func(rules []string) {
+		for _, r := range rules {
+			followed[r] = true
+		}
+	}
+	// The area each feature is in, and the areas showing, by reference.
+	areaOf, areas := map[string]string{}, map[string]bool{}
+	for _, st := range all {
+		for _, f := range st.Features {
+			if f.Area != nil {
+				areaOf[state.DocRef(state.TypeFeature, f.ID)] = *f.Area
+			}
+		}
+	}
+	var out, others []*state.State
 	for _, st := range all {
 		if !slices.Contains(chosen, st.Project.ID) {
+			others = append(others, st)
 			continue
 		}
 		out = append(out, st)
@@ -185,42 +211,103 @@ func forProjects(all []*state.State, chosen []string) []*state.State {
 				parts[r.ID] = true
 			}
 		}
-	}
-	for _, st := range all {
-		if slices.Contains(chosen, st.Project.ID) {
-			continue
-		}
-		lent := state.State{Docqet: st.Docqet, Project: st.Project, Product: st.Product, Commit: st.Commit, Branch: st.Branch, Source: st.Source, IndexedAt: st.IndexedAt}
-		features, areas := map[string]bool{}, map[string]bool{}
 		for _, c := range st.Capabilities {
-			if !parts[c.ID] {
-				continue
-			}
-			c.Evidence = state.Evidence{Implements: []state.Place{}, Verifies: []state.Place{}}
-			lent.Capabilities = append(lent.Capabilities, c)
-			if c.Feature != nil {
-				features[strings.TrimPrefix(*c.Feature, state.TypeFeature+":")] = true
-			}
+			showing[state.DocRef(state.TypeCapability, c.ID)] = true
+			follow(c.Rules)
 		}
-		if len(lent.Capabilities) == 0 {
-			continue
+		for _, m := range st.Mechanisms {
+			follow(m.Rules)
+		}
+		for _, c := range st.Components {
+			follow(c.Rules)
+		}
+		for _, r := range st.Rules {
+			own[state.DocRef(state.TypeRule, r.ID)] = true
 		}
 		for _, f := range st.Features {
-			if features[f.ID] {
-				lent.Features = append(lent.Features, f)
-				if f.Area != nil {
-					areas[strings.TrimPrefix(*f.Area, state.TypeArea+":")] = true
+			areas[areaOf[state.DocRef(state.TypeFeature, f.ID)]] = true
+		}
+		for _, a := range st.Areas {
+			areas[state.DocRef(state.TypeArea, a.ID)] = true
+		}
+	}
+	for _, st := range others {
+		for _, c := range st.Capabilities {
+			if parts[c.ID] {
+				showing[state.DocRef(state.TypeCapability, c.ID)] = true
+				follow(c.Rules)
+				if c.Feature != nil {
+					areas[areaOf[*c.Feature]] = true
 				}
 			}
 		}
+	}
+	for _, st := range all {
 		for _, a := range st.Areas {
-			if areas[a.ID] {
+			if areas[state.DocRef(state.TypeArea, a.ID)] {
+				follow(a.Rules)
+			}
+		}
+	}
+	for _, st := range others {
+		lent := state.State{Docqet: st.Docqet, Project: st.Project, Product: st.Product, Commit: st.Commit, Branch: st.Branch, Source: st.Source, IndexedAt: st.IndexedAt}
+		lendCapabilities(&lent, st, parts)
+		for _, a := range st.Areas {
+			there := slices.ContainsFunc(lent.Areas, func(x state.Area) bool { return x.ID == a.ID })
+			if len(a.Rules) > 0 && areas[state.DocRef(state.TypeArea, a.ID)] && !there {
 				lent.Areas = append(lent.Areas, a)
 			}
 		}
-		out = append(out, &lent)
+		for _, r := range st.Rules {
+			if ref := state.DocRef(state.TypeRule, r.ID); followed[ref] && !own[ref] {
+				lent.Rules = append(lent.Rules, r)
+			}
+		}
+		for _, e := range st.Elsewhere {
+			if followed[e.Ref] || own[e.Ref] {
+				lent.Elsewhere = append(lent.Elsewhere, e)
+			}
+		}
+		for _, g := range st.Gaps {
+			if slices.ContainsFunc(g.On, func(ref string) bool { return showing[ref] }) &&
+				slices.ContainsFunc(g.Affects, func(ref string) bool { return followed[ref] }) {
+				lent.Gaps = append(lent.Gaps, g)
+			}
+		}
+		if len(lent.Capabilities)+len(lent.Areas)+len(lent.Rules)+len(lent.Elsewhere)+len(lent.Gaps) > 0 {
+			out = append(out, &lent)
+		}
 	}
 	return out
+}
+
+// lendCapabilities adds to lent each capability of st's in parts, by ID,
+// without its evidence, and the features and areas they're in.
+func lendCapabilities(lent, st *state.State, parts map[string]bool) {
+	features, areas := map[string]bool{}, map[string]bool{}
+	for _, c := range st.Capabilities {
+		if !parts[c.ID] {
+			continue
+		}
+		c.Evidence = state.Evidence{Implements: []state.Place{}, Verifies: []state.Place{}}
+		lent.Capabilities = append(lent.Capabilities, c)
+		if c.Feature != nil {
+			features[strings.TrimPrefix(*c.Feature, state.TypeFeature+":")] = true
+		}
+	}
+	for _, f := range st.Features {
+		if features[f.ID] {
+			lent.Features = append(lent.Features, f)
+			if f.Area != nil {
+				areas[strings.TrimPrefix(*f.Area, state.TypeArea+":")] = true
+			}
+		}
+	}
+	for _, a := range st.Areas {
+		if areas[a.ID] {
+			lent.Areas = append(lent.Areas, a)
+		}
+	}
 }
 
 // hasPlaceIn reports whether any of e's places is in project's files.

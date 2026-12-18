@@ -97,7 +97,7 @@ func shortfallsOf(p *combine.Product, c *combine.Capability) []shortfall {
 				continue
 			}
 			s := shortfall{outcome: o}
-			gaps, tradeoffs, decisions, _ := affecting(c, src, o)
+			gaps, tradeoffs, decisions, _ := affecting(src, o)
 			for _, g := range gaps {
 				s.by = append(s.by, exposedTo{key: GapRef(g), gap: g})
 			}
@@ -214,7 +214,7 @@ func ProductMaturity(p *combine.Product) *Maturity {
 }
 
 // Unmet is an expected outcome a gap leaves unmet on a capability, and, for
-// one worked out from what the capability follows, the rules the gap says
+// one worked out from what the capability or its area follows, the rules the gap says
 // don't hold there, by reference.
 type Unmet struct {
 	Capability *combine.Capability
@@ -236,7 +236,7 @@ func UnmetBy(p *combine.Product, g *combine.Gap) []Unmet {
 			}
 			u := Unmet{Capability: c, Outcome: s.outcome}
 			if s.outcome.From != nil {
-				_, _, _, unheld := affecting(c, outcomeSourcesOf(p, c), s.outcome)
+				_, _, _, unheld := affecting(outcomeSourcesOf(p, c), s.outcome)
 				for _, h := range unheld {
 					if slices.Contains(h.Gaps, g) {
 						u.Through = append(u.Through, h.Ref)

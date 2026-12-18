@@ -104,6 +104,8 @@ export type Doc = Fields & {
 
 /* A group of features, so a large product can be seen a part at a time. It has no language of its own. */
 export type Area = Doc & {
+  /* The product rules every feature in it keeps to, by ID; most areas have none. */
+  rules: string[];
   /* The features that name it, by name. */
   features: string[];
   /* Every capability in those features. */
@@ -221,7 +223,14 @@ export type TechnicalDoc = Doc & {
  * test or not. It never holds the code: that's read from the working tree or
  * the repository. `project` is the project the file is in.
  */
-export type EvidencePlace = { project?: string; file: string; line: number; end: number };
+export type EvidencePlace = {
+  project?: string;
+  file: string;
+  line: number;
+  end: number;
+  /* What a rule's evidence is for, as references, or none when it's for everything that follows the rule. */
+  scope?: string[];
+};
 
 /* What a rule, capability, mechanism or component has as evidence, if anyone gave it any: the places annotated as implementing it, and as verifying it. */
 export type Evidence = { implements: EvidencePlace[]; verifies: EvidencePlace[] };
@@ -230,7 +239,8 @@ export type Evidence = { implements: EvidencePlace[]; verifies: EvidencePlace[] 
  * A constraint on the solution that must always hold, one across the
  * product: a product rule, on what the software does, which capabilities
  * follow, or a technical rule, on how it's built, which mechanisms and
- * components follow. A feature's rules are its capabilities'.
+ * components follow. A feature's rules are its capabilities', and those
+ * its area follows for every feature in it.
  */
 export type Rule = Doc & {
   kind: Side;
@@ -240,6 +250,9 @@ export type Rule = Doc & {
   references: Reference[];
   /* What follows it, worked out from their `rules`: capabilities for a product rule, mechanisms and components for a technical one. */
   capabilities: string[];
+  /* The areas that follow it for every feature in them, and those features with something started. */
+  areas: string[];
+  features: string[];
   mechanisms: string[];
   components: string[];
   concepts: string[];
@@ -255,6 +268,7 @@ export type Reference = { name: string; url: string | null };
 
 /* What follows a rule, as references, such as `capability:invoices`. */
 export const followersOfRule = (r: Rule): string[] => [
+  ...r.features.map((id) => `feature:${id}`),
   ...r.capabilities.map((id) => `capability:${id}`),
   ...r.mechanisms.map((id) => `mechanism:${id}`),
   ...r.components.map((id) => `component:${id}`),
@@ -537,6 +551,14 @@ export const docProjects = (doc: Doc) => [...new Set(doc.from.map((f) => f.proje
 export const areaName = (state: DocqetState, id: string) => find(state.areas, id)?.name ?? id;
 export const projectName = (state: DocqetState, id: string) => find(state.projects, id)?.name ?? id;
 
+/*
+ * The projects chosen to show: all of them, unless the page is narrowed to
+ * some. Any others in `projects` only lend what the chosen ones rely on, such
+ * as a rule they follow, and are there to name and link it.
+ */
+export const projectsChosen = (state: DocqetState): Project[] =>
+  state.showing.projects.length ? state.projects.filter((p) => state.showing.projects.includes(p.id)) : state.projects;
+
 /* The area a feature names, if it's showing. */
 export const areaOfFeature = (state: DocqetState, feature: Feature | undefined) => (feature?.area ? find(state.areas, feature.area) : undefined);
 
@@ -584,6 +606,15 @@ export function ruleAppliesTo(state: DocqetState, rule: Rule): { capability: Cap
     if (!capability) return [];
     return [{ capability, feature: capability.feature ? (find(state.features, capability.feature) ?? null) : null }];
   });
+}
+
+/* The gaps that say a feature doesn't hold to a rule its area follows: those on its capabilities, but for drafts, which claim nothing. */
+export function featureGapsOn(state: DocqetState, feature: Feature, rule: Rule): Gap[] {
+  const on = feature.capabilities.flatMap((id) => find(state.capabilities, id) ?? []).filter((c) => c.stability);
+  return gapsById(
+    state,
+    rule.gaps.filter((g) => on.some((c) => c.gaps.includes(g))),
+  );
 }
 
 /* Where something is on the canvas: its cards or regions, and the rows in them, if any. */

@@ -136,7 +136,7 @@ export type WrittenResource = {
   title?: string | null;
   confusedWith?: { concept: string | null; term: string | null; summary: string }[];
 };
-export type PlaceResource = { project: string; file: string; line: number; end: number };
+export type PlaceResource = { project: string; file: string; line: number; end: number; scope?: string[] };
 export type EvidenceResource = { implements: PlaceResource[]; verifies: PlaceResource[] };
 /* What every doc has: what its declaration says, its declaring project, and what's written about it, the declaration first, then each contribution. */
 export type DocResource = {

@@ -67,6 +67,7 @@ words anyone can follow: a feature *solves* a problem, and a capability is
 *within* a feature and *follows* a rule.
 
 ```text
+area       follows      product rules, for every feature in it
 feature    within       an area
            solves       problems, each with how and through capabilities
 capability within       a feature
@@ -127,7 +128,11 @@ others never declare it again:
   `defined-elsewhere` findings. `docqet check --product` reads the other
   projects from the server and settles them, failing on any no project
   declares.
-- A product rule only other projects' capabilities follow can be declared
-  here. It's an advisory `followed-elsewhere` finding, which
-  `docqet check --product` settles the same way, failing when no project's
-  capability follows it.
+- A product rule only other projects' capabilities or areas follow can be
+  declared here. It's an advisory `followed-elsewhere` finding, which
+  `docqet check --product` settles the same way, failing when nothing in any
+  project follows it.
+- An area another project declares can follow rules for your features too:
+  `docqet show feature:<id> --product` says which, and how it stands on each.
+  Where each feature has code of its own, give your evidence for those rules
+  a `scope:`, as [annotations.md](annotations.md) says.

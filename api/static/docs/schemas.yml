@@ -1126,6 +1126,15 @@ components:
             The last line of its block, worked out from indentation, or
             `line` again for a block of one line.
           example: 51
+        scope:
+          type: array
+          description: >-
+            What a rule's evidence is for: areas, features and capabilities,
+            as references. Left out when it's for everything that follows the
+            rule, as most is.
+          items:
+            type: string
+          example: ["feature:front-desk"]
 
     Evidence:
       type: object
@@ -1323,8 +1332,14 @@ components:
       allOf:
         - $ref: "#/components/schemas/Doc"
         - type: object
-          required: [features, capabilities, tradeoffs, decisions, maturity, readiness, exposure]
+          required: [rules, features, capabilities, tradeoffs, decisions, maturity, readiness, exposure]
           properties:
+            rules:
+              description: >-
+                The product rules every feature in it keeps to. Each rule's
+                `standings` say how each feature does.
+              allOf:
+                - $ref: "#/components/schemas/StringList"
             features:
               $ref: "#/components/schemas/StringList"
             capabilities:
@@ -1559,7 +1574,7 @@ components:
       allOf:
         - $ref: "#/components/schemas/Doc"
         - type: object
-          required: [kind, source, references, capabilities, mechanisms, components, concepts, gaps, evidence, standings]
+          required: [kind, source, references, capabilities, areas, features, mechanisms, components, concepts, gaps, evidence, standings]
           properties:
             kind:
               type: string
@@ -1583,6 +1598,16 @@ components:
                 $ref: "#/components/schemas/Reference"
             capabilities:
               description: The capabilities that follow it, when it's a product rule.
+              allOf:
+                - $ref: "#/components/schemas/StringList"
+            areas:
+              description: The areas that follow it for every feature in them.
+              allOf:
+                - $ref: "#/components/schemas/StringList"
+            features:
+              description: >-
+                The features in those areas with something started, which all
+                keep to it.
               allOf:
                 - $ref: "#/components/schemas/StringList"
             mechanisms:
@@ -2349,7 +2374,9 @@ components:
       required: false
       description: >-
         Show only these of the product's projects, by ID, separated by
-        commas. A project that isn't the product's is a 400.
+        commas. What they rely on from another shows too, such as a rule
+        they follow, and that project is listed with them. A project that
+        isn't the product's is a 400.
       style: form
       explode: false
       schema:

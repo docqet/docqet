@@ -21,11 +21,13 @@ term:
       another project of the product is to declare.
     - **broken-link:** a relative link in a doc's body or a text value
       doesn't resolve.
-    - **unlinked-rule:** no capability follows a product rule, in any
+    - **unlinked-rule:** no capability or area follows a product rule, in any
       project of the product.
-    - **followed-elsewhere:** no capability in this project follows a
+    - **followed-elsewhere:** no capability or area in this project follows a
       product rule it declares, which another project's may.
-    - **invalid-annotation:** an annotation names something it can't.
+    - **invalid-annotation:** an annotation names something it can't, or
+      has a scope that isn't an area, feature or capability, or with no rule
+      beside it.
     - **unknown-outcome:** an outcome named in `affects` or `meets` isn't in
       [the rubric](rubric).
     - **solves-no-problem:** a feature solves no problem yet, or a

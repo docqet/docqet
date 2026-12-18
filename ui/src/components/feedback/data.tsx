@@ -14,7 +14,7 @@ import {
   type FeedbackGroup,
 } from "../../services/docqet/feedback";
 import { getVersion } from "../../services/docqet/version";
-import { refParts, type DocqetState } from "../../state";
+import { projectsChosen, refParts, type DocqetState } from "../../state";
 import { peekDoc, PEEK_KINDS } from "../peek/summary";
 import type { PeekAt } from "../../routes";
 import { entriesOf, type Entry } from "./pieces";
@@ -74,7 +74,8 @@ export function FeedbackProvider({ state, children }: { state: DocqetState; chil
     if (!all) return null;
     const { initiative, areas, features, personas } = state.showing;
     const narrowed = Boolean(initiative || areas.length || features.length || personas.length);
-    return all.filter((f) => state.projects.some((p) => p.id === f.project) && (!narrowed || f.docs.some((ref) => docAt(state, ref))));
+    const projects = projectsChosen(state);
+    return all.filter((f) => projects.some((p) => p.id === f.project) && (!narrowed || f.docs.some((ref) => docAt(state, ref))));
   }, [all, state]);
 
   const entries = useMemo(() => entriesOf(all ?? []).filter((e) => e.items.some((f) => items?.includes(f))), [all, items]);

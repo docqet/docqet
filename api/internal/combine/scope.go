@@ -173,7 +173,7 @@ func Narrow(states []*state.State, sc Scope) []*state.State {
 		}
 	}
 	in := keep{capabilities: kept, personas: personas, problems: problems, features: features, areas: areas}
-	in.rules, in.concepts = linked(states, kept)
+	in.rules, in.concepts = linked(states, kept, areas)
 	out := make([]*state.State, 0, len(states))
 	for _, st := range states {
 		out = append(out, scope(st, in))
@@ -419,12 +419,19 @@ type keep struct {
 	rules, concepts                                   map[string]bool // by ID
 }
 
-// linked is the rules and concepts, by ID, that kept capabilities link to, in
-// any project, since one project's capability can follow another's rule, and
-// the concepts those rules use.
-func linked(states []*state.State, kept map[string]bool) (rules, concepts map[string]bool) {
+// linked is the rules and concepts, by ID, that kept capabilities and areas
+// link to, in any project, since one project's capability can follow another's
+// rule, and the concepts those rules use.
+func linked(states []*state.State, kept, areas map[string]bool) (rules, concepts map[string]bool) {
 	rules, concepts = map[string]bool{}, map[string]bool{}
 	for _, st := range states {
+		for _, a := range st.Areas {
+			if areas[state.DocRef(state.TypeArea, a.ID)] {
+				for _, r := range a.Rules {
+					rules[idOf(r)] = true
+				}
+			}
+		}
 		for _, c := range st.Capabilities {
 			if !kept[state.DocRef(state.TypeCapability, c.ID)] {
 				continue

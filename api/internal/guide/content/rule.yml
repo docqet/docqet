@@ -8,8 +8,9 @@ term:
 
     - **A product rule**, often called a business rule, holds however the
       software is built. Someone using the software, or running the business,
-      could notice it broken. [Capabilities](capability) follow it, and it
-      needs at least one that does.
+      could notice it broken. [Capabilities](capability) follow it, or an
+      [area](area) does for every feature in it, and it needs at least one
+      that does.
     - **A technical rule** holds whatever the software is used for. Only
       someone working on the code or running it could notice it broken.
       [Mechanisms](mechanism) and [components](component) follow it. It can be
@@ -26,7 +27,7 @@ term:
   example: >-
     A late cancellation costs the first night, a product rule. Only the
     ledger writes to a bill, a technical one.
-  see: [product-or-technical, concept, capability, mechanism, component, tradeoff]
+  see: [product-or-technical, concept, capability, area, mechanism, component, tradeoff]
 
 doc:
   choosing:
@@ -83,6 +84,9 @@ doc:
           - wrong: A rule, late cancellation fee, that no capability names
             right: Cancel a booking follows rule:late-cancellation-fee.
             why: A product rule nothing follows governs nothing, and check reports it as an unlinked-rule, unless another project of the product follows it.
+      - ask: Is it a product rule that every feature in an area keeps to, as a whole?
+        to: [area.follows]
+        why: It's said once, and a feature added later keeps to it too.
       - ask: Is it a technical rule a mechanism or component has to keep?
         to: [mechanism.follows, component.follows]
         why: >-

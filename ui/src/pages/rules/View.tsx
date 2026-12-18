@@ -2,7 +2,6 @@
 import Box from "@mui/material/Box";
 import OpenInNewRoundedIcon from "@mui/icons-material/OpenInNewRounded";
 import RuleRoundedIcon from "@mui/icons-material/RuleRounded";
-import { ConceptChips } from "../../components/Concepts";
 import { plural } from "../../components/names";
 import { Excerpt, InlineMarkdown } from "../../components/markdown/Markdown";
 import { SIDE_NAMES, type Route } from "../../routes";
@@ -13,13 +12,14 @@ import { ABOUT_TAB, About } from "../../components/doc/About";
 import {
   DocBody,
   RelatedGroup,
+  relatedConcepts,
   areasOfFeatures,
   featuresOfCapabilities,
   relatedAreas,
   relatedFeatures,
   relatedInitiatives,
 } from "../../components/doc/Related";
-import { Followers, RuleEvidence, TechnicalFollowers } from "../../components/doc/Followers";
+import { FeatureFollowers, Followers, RuleEvidence, TechnicalFollowers } from "../../components/doc/Followers";
 import { keptBy, placesOf, standingCounts } from "../../components/doc/RuleList";
 import { KeptByStat, KnownRiskFigure } from "../../components/doc/Kept";
 import { GAPS_TAB, GapsTab } from "../../components/doc/Open";
@@ -44,17 +44,18 @@ export default function RulePage({ state, id, route }: { state: DocqetState; id:
  * it's in the words of, and, for a product rule, the features and areas of
  * the capabilities that follow it, and their initiatives. Its first tab is
  * what it is, its fields and body; the rest are what follows it, the
- * capabilities for a product rule, or the mechanisms and the components for
+ * capabilities for a product rule, with the features whose area follows it for them all, or the mechanisms and the components for
  * a technical one, the evidence that it holds, and its known gaps, when it
  * has any.
  */
 function RuleView({ rule, route, ...go }: DocGo & { rule: Rule; route: Route }) {
-  const { state, onConcept } = go;
+  const { state } = go;
   const technical = rule.kind === "technical";
   const capabilities = capabilitiesById(state, rule.capabilities);
   const mechanisms = rule.mechanisms.flatMap((id) => find(state.mechanisms, id) ?? []);
   const components = rule.components.flatMap((id) => find(state.components, id) ?? []);
-  const features = featuresOfCapabilities(state, capabilities);
+  const through = rule.features.flatMap((id) => find(state.features, id) ?? []);
+  const features = [...new Set([...through, ...featuresOfCapabilities(state, capabilities)])];
   const gaps = gapsById(state, rule.gaps);
   const counts = standingCounts(state, rule);
   const concepts = rule.concepts.flatMap((cid) => find(state.concepts, cid) ?? []);
@@ -65,8 +66,12 @@ function RuleView({ rule, route, ...go }: DocGo & { rule: Rule; route: Route }) 
         { tab: "mechanisms", n: mechanisms.length, words: plural(mechanisms.length, "mechanism", "mechanisms") },
         { tab: "components", n: components.length, words: plural(components.length, "component", "components") },
       ].filter((f) => f.n)
-    : [{ tab: "capabilities", n: capabilities.length, words: plural(capabilities.length, "capability", "capabilities") }];
-  const notHeld = technical ? `${counts.gap} of ${followersOfRule(rule).length} that follow it` : plural(counts.gap, "capability", "capabilities");
+    : [
+        { tab: "features", n: through.length, words: plural(through.length, "feature", "features") },
+        { tab: "capabilities", n: capabilities.length, words: plural(capabilities.length, "capability", "capabilities") },
+      ].filter((f) => f.n || (f.tab === "capabilities" && !through.length));
+  const notHeld =
+    technical || through.length ? `${counts.gap} of ${followersOfRule(rule).length} that follow it` : plural(counts.gap, "capability", "capabilities");
 
   const feedback = useFeedbackTab(state, { kind: "rule", id: rule.id });
   const tabs: TabDef[] = [
@@ -77,7 +82,13 @@ function RuleView({ rule, route, ...go }: DocGo & { rule: Rule; route: Route }) 
           ...(mechanisms.length ? [{ id: "mechanisms", label: "Mechanisms", term: "mechanism" as const, count: mechanisms.length }] : []),
           ...(components.length || !mechanisms.length ? [{ id: "components", label: "Components", term: "component" as const, count: components.length }] : []),
         ]
-      : [{ id: "capabilities", label: "Capabilities", term: "capability" as const, count: capabilities.length }]),
+      : [
+          ...(through.length ? [{ id: "features", label: "Features", term: "feature" as const, count: through.length }] : []),
+          /* One nothing follows keeps a tab to say so on. */
+          ...(capabilities.length || !through.length
+            ? [{ id: "capabilities", label: "Capabilities", term: "capability" as const, count: capabilities.length }]
+            : []),
+        ]),
     { id: "evidence", label: "Evidence", term: "evidence", count: placesOf(rule) },
     ...(gaps.length ? [{ id: GAPS_TAB, label: "Gaps", term: "gap" as const, count: gaps.length }] : []),
     ...feedback.tab,
@@ -103,11 +114,7 @@ function RuleView({ rule, route, ...go }: DocGo & { rule: Rule; route: Route }) 
         }
         related={
           <>
-            {concepts.length ? (
-              <RelatedGroup label="Uses" term="concept">
-                <ConceptChips concepts={concepts} onOpen={onConcept} />
-              </RelatedGroup>
-            ) : null}
+            <RelatedGroup label="Concepts" term="concept" items={relatedConcepts(concepts)} />
             <RelatedGroup through label="Features" term="feature" items={relatedFeatures(features)} />
             <RelatedGroup through label="Areas" term="area" items={relatedAreas(areasOfFeatures(state, features))} />
             <RelatedGroup through label="Initiatives" term="initiative" items={relatedInitiatives(state, initiativesOf(state, capabilities))} />
@@ -119,6 +126,8 @@ function RuleView({ rule, route, ...go }: DocGo & { rule: Rule; route: Route }) 
           <About {...go} kind="rule" doc={rule} />
         ) : tab === FEEDBACK_TAB ? (
           feedback.body
+        ) : tab === "features" ? (
+          <FeatureFollowers state={state} rule={rule} features={through} />
         ) : tab === "capabilities" ? (
           <Followers state={state} rule={rule} />
         ) : tab === "mechanisms" ? (

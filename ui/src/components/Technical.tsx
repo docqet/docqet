@@ -6,7 +6,8 @@ import { Listing, type ListColumn, type ListFilter, type ListGroup, type ListOrd
 import { OpenCell, RiskCell } from "./list/cells";
 import { VERDICT_NAMES } from "./risk/RiskScore";
 import { docHref } from "../routes";
-import { VERDICTS, pageHref, type TechnicalDoc, type TechnicalKind, type Verdict } from "../state";
+import { VERDICTS, pageHref, type RuleStanding, type TechnicalDoc, type TechnicalKind, type Verdict } from "../state";
+import { heldFilter, heldOrder } from "./doc/held";
 import { TECHNICAL_NAMES, plural } from "./names";
 
 /*
@@ -133,11 +134,13 @@ export function TechnicalList({
   kind,
   docs,
   extra = [],
+  held,
   empty,
 }: {
   kind: TechnicalKind;
   docs: TechnicalDoc[];
   extra?: ListColumn<TechnicalDoc>[];
+  held?: (d: TechnicalDoc) => RuleStanding | undefined;
   empty: string;
 }) {
   const [name, ...rest] = technicalColumns(kind);
@@ -150,8 +153,8 @@ export function TechnicalList({
       of={{ one, many: `${one}s` }}
       title={null}
       search={technicalText}
-      filters={technicalFilters(kind)}
-      orders={TECHNICAL_ORDERS}
+      filters={[...(held ? [heldFilter(held)] : []), ...technicalFilters(kind)]}
+      orders={held ? [heldOrder(held, byName), ...TECHNICAL_ORDERS] : TECHNICAL_ORDERS}
       columns={[name, ...extra, ...rest]}
       empty={empty}
     />

@@ -166,5 +166,6 @@ solves:
 Book a room, Cancel a booking, Book rooms for a group and Waitlist a guest each name it
 with `within: feature:reservations`. A feature lists no capabilities, no
 rules, and no tradeoffs or decisions: its rules are the ones its
-capabilities follow. Its maturity and
+capabilities follow, and those its [area](area.md#rules-every-feature-keeps-to)
+follows for every feature in it. Its maturity and
 readiness are worked out, never written here.

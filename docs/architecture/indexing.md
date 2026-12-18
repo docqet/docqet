@@ -41,6 +41,11 @@ func Index(project fs.FS) (*state.State, error)
   indentation, never the text, as the
   [annotation](../../docqet/concepts/annotation.md) concept says. Every file
   is scanned in path order, so evidence is ordered by file, then line.
+- **What a rule's evidence is for.** A `scope:` in an annotation goes on the
+  place, as `scope`, for the rules it names and nothing else. `derive` uses it
+  for standings: evidence with none counts for everything that follows the
+  rule. Both it and an area's `rules` are left out of a state when there are
+  none, so one that uses neither is the same as before they existed.
 - **Branch and source.** `source` is copied from `docqet.yaml`, whose
   templates `state.Source.Check` checks, as `check.Validate` does again on
   the server. The branch, like the commit, is the caller's: `index` and

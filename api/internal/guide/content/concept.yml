@@ -61,7 +61,10 @@ doc:
     body:
       writing: >-
         Its details, in whatever shape suits it: what it's made of, how it
-        relates to other concepts, and the states it moves through.
+        relates to other concepts, and the states it moves through. What it's
+        made of can be a list of items that need no concept of their own.
+        Leave out what the software's own code or data already lists, since
+        the two would come to differ.
       examples:
         - >-
           A booking is for one room. Its nights run from the check-in date up

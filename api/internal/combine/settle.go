@@ -19,7 +19,7 @@ import (
 //     each of them.
 //   - A rule nothing follows, and a capability no problem relies on, are
 //     settled when another project's docs follow or rely on them. A
-//     followed-elsewhere rule no project's capability follows is an
+//     followed-elsewhere rule no project's capability or area follows is an
 //     unlinked-rule.
 //
 // Each finding stays with its own project, so a check of the whole product
@@ -29,13 +29,18 @@ func Settle(states []*state.State) []*state.State {
 	states = byProject(states)
 	declared := declarations(states)
 
-	// A product rule is followed by capabilities, and a technical one by
+	// A product rule is followed by capabilities and areas, and a technical one by
 	// mechanisms and components.
 	followed, kept := map[string]bool{}, map[string]bool{}
 	features := map[string]state.Feature{} // the declared one, by ID
 	for _, st := range states {
 		for _, cp := range st.Capabilities {
 			for _, r := range cp.Rules {
+				followed[idOf(r)] = true
+			}
+		}
+		for _, a := range st.Areas {
+			for _, r := range a.Rules {
 				followed[idOf(r)] = true
 			}
 		}
@@ -84,7 +89,7 @@ func Settle(states []*state.State) []*state.State {
 				continue
 			case f.Type == state.FollowedElsewhere:
 				f.Type = state.UnlinkedRule
-				f.Message = "No capability of the product follows this rule."
+				f.Message = "No capability of the product follows this rule, and no area does."
 			case f.Type == state.KeptByNothing && kept[id]:
 				continue
 			case f.Type == state.SolvesNoProblem && typ == state.TypeCapability && reliedOn(st, id):

@@ -43,6 +43,9 @@
       "file": "docqet/areas/guest-stays.md",
       "name": "Guest stays",
       "description": "Looking after guests from their booking to their check-out.",
+      "rules": [
+        "rule:no-double-booking"
+      ],
       "features": [
         "feature:front-desk",
         "feature:reservations"

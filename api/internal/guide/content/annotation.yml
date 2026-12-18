@@ -8,7 +8,9 @@ term:
     component as [evidence](evidence), or marks where a [gap](gap) or
     [tradeoff](tradeoff) shows. It's written in whatever comment syntax the
     file uses: `docqet:`, its verb, then one or more references, such as
-    `docqet:implements capability:room-booking component:bookings`.
+    `docqet:implements capability:room-booking component:bookings`. One
+    naming a [rule](rule) can end with `scope:` and an area, feature or
+    capability, when it's evidence for that alone, as `scope:feature:<id>`.
 
     It's on the first line below it that isn't blank or another annotation,
     and runs to the end of that line's block, worked out from indentation, so
@@ -25,7 +27,7 @@ term:
   example: >-
     `docqet:implements rule:no-double-booking component:bookings`, above the
     bookings table's exclusion constraint.
-  see: [evidence, gap, tradeoff, finding]
+  see: [evidence, rule, gap, tradeoff, finding]
   values:
     implements:
       name: docqet:implements
@@ -91,6 +93,23 @@ doc:
         - >-
           `docqet:implements capability:room-booking component:bookings`,
           above `saveBooking`.
+    - ask: >-
+        Is it evidence for a rule, but only for some of what follows it, such
+        as a test of one game when every game keeps the rule in code of its own?
+      do: >-
+        Add `scope:` and the area, feature or capability it's about, once for
+        each. An area covers its features, and a feature its capabilities.
+      why: >-
+        Without one, it counts for everything that follows the rule, so a
+        check of one would look like a check of all. Code that keeps the rule
+        for everything, such as one constraint they all share, has no scope.
+      examples:
+        - >-
+          `docqet:verifies rule:sound-never-plays-alone scope:feature:memory-match`,
+          above a test of that game.
+        - wrong: "`docqet:implements rule:no-double-booking scope:capability:room-booking`, on the constraint every booking goes through"
+          right: "`docqet:implements rule:no-double-booking`"
+          why: It keeps the rule for group bookings too.
     - ask: Does a gap that's written show here, such as in the code that causes it?
       do: Add `docqet:gap`, naming it, in place of a bare TODO.
     - ask: Does a tradeoff that's written show here, in code that may look wrong?
@@ -107,7 +126,11 @@ doc:
       about something, annotate only that part; one at the top of a file is
       for a file that's wholly about it. Name each doc as `<type>:<id>`, as
       everywhere else. One annotation can name several of the types its verb
-      takes, and several can stack on one place, one per line. Then check
+      takes, and several can stack on one place, one per line. A scope is
+      for every rule on its line, and nothing else there, so give rules with
+      different scopes a line each. Naming a capability beside a rule says
+      it's evidence for both, and doesn't narrow the rule: only a scope does.
+      Then check
       with `docqet touches <file>` that each lands on what you meant.
     examples:
       - >-
@@ -121,6 +144,8 @@ doc:
         Does the code no longer do what it names, such as a test that no
         longer checks the rule, or code that no longer enforces it?
       do: Delete it, or change it to name what the code does now.
+    - ask: Does it check or make a rule hold for more, or less, than its scope says?
+      do: Change the scope, or take it out when it's now for everything that follows the rule.
     - ask: Did an ID it names change?
       do: Change it with the ID, in the same change.
     - ask: Was the gap it names closed, or the tradeoff it names reversed?

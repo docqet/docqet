@@ -4,7 +4,9 @@ term:
     A part of the product that groups the features belonging together, so a
     large product can be seen a part at a time.
   expanded: >-
-    It's a plain grouping. [Features](feature) name it, and it lists none.
+    It's a plain grouping. [Features](feature) name it, and it doesn't list
+    them. It can follow product [rules](rule) for all of them at once, where
+    each one as a whole keeps to the rule, and new features keep to it too.
     It holds features, never other areas, and offers nothing but what they
     offer, so one with no features is a part of the business the software
     doesn't serve yet. It doesn't follow how the software is packaged:
@@ -20,7 +22,7 @@ term:
   example: >-
     Guest stays, looking after guests from their booking to their
     check-out, with Reservations and Front desk in it.
-  see: [feature, project, concept]
+  see: [feature, project, concept, rule]
 
 doc:
   choosing:
@@ -58,6 +60,28 @@ doc:
           - wrong: The guest app
             right: Guest stays
             why: It named an app, not the part of the business.
+      follows:
+        writing: >-
+          The product rules every feature in it keeps to, each taken as a
+          whole. Most areas have none. One that binds only some features, or
+          one capability in particular, is for those capabilities to follow.
+        choosing:
+          - ask: Must every feature in it keep a product rule, those added later too?
+            do: Add that rule, and leave it out of capabilities that only followed it because every feature does.
+            examples:
+              - >-
+                Every game in an arcade keeps to a sound never plays alone,
+                so the area, Games, follows it.
+              - wrong: The area, Guest stays, follows a late cancellation costs the first night
+                right: Cancel a booking follows it.
+                why: Only cancelling does it. Front desk has nothing to keep.
+          - ask: Does one of its features not hold to it yet?
+            do: Keep it in follows, and write a gap on that feature's capabilities that fall short, affecting it.
+        revisiting:
+          - ask: Is there a feature in it now that the rule doesn't bind?
+            do: >-
+              Make the exception part of the rule, or take the rule off the
+              area and follow it from the capabilities it binds.
     body: Anything more about the part of the business.
   revisiting:
     - ask: Has the software been repackaged, or the teams that build it reorganized?

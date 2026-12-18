@@ -76,7 +76,8 @@ declares:
 - **The rules it follows count as one outcome**, "Holds to
   its rules" (`outcome:functionality/alpha/holds-its-rules`), first expected
   at Alpha. Nobody names it: it's unmet when a gap affects any rule
-  the capability follows, and costs its share once, however many
+  the capability follows, or its [area](area.md#rules-every-feature-keeps-to)
+  does, and costs its share once, however many
   there are. A tradeoff or decision can't affect a rule, so only a gap can
   leave it unmet.
 

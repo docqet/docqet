@@ -45,6 +45,7 @@ func Check(st *state.State) []state.Finding {
 	c.decisions()
 	c.contributions()
 	c.elsewhere()
+	c.scopes()
 	c.duplicates()
 	return c.findings
 }
@@ -102,6 +103,7 @@ func (c *checker) areas() {
 	for _, a := range c.st.Areas {
 		s := subject{ref: state.DocRef(state.TypeArea, a.ID), file: a.File}
 		c.common(s, a.ID, a.Name, a.Description, true)
+		c.follows(s, a.Rules, state.KindProduct)
 	}
 }
 
@@ -206,7 +208,7 @@ func sameDoc(raw, typ, id string) bool {
 }
 
 // rules checks each rule: its kind, where it comes from, and that something
-// follows it. A product rule no capability follows governs nothing, though in
+// follows it. A product rule no capability or area follows governs nothing, though in
 // a product another project's may, which only a check of the whole product can
 // tell. A technical one can be written before what's built to keep to it is, so one
 // nothing follows yet is only advice.
@@ -231,21 +233,30 @@ func (c *checker) rules() {
 			}
 		}
 		c.links(s, "uses", r.Concepts, state.TypeConcept)
+		followed := len(s.capabilities) > 0 || c.followedByArea(r)
 		switch {
 		case r.Kind == state.KindTechnical && len(r.Mechanisms) == 0 && len(r.Components) == 0:
 			c.add(state.KeptByNothing, s, "Nothing keeps to this rule yet: follow it from the mechanisms or components that do.")
-		case r.Kind != state.KindTechnical && len(s.capabilities) == 0 && c.st.Product != nil:
-			c.add(state.FollowedElsewhere, s, "No capability in this project follows this rule: check --product finds one in another project of the product.")
-		case r.Kind != state.KindTechnical && len(s.capabilities) == 0:
-			c.add(state.UnlinkedRule, s, "No capability follows this rule.")
+		case r.Kind != state.KindTechnical && !followed && c.st.Product != nil:
+			c.add(state.FollowedElsewhere, s, "No capability in this project follows this rule, and no area does: check --product finds one in another project of the product.")
+		case r.Kind != state.KindTechnical && !followed:
+			c.add(state.UnlinkedRule, s, "No capability follows this rule, and no area does.")
 		}
 	}
 }
 
-// follows checks the rules a doc follows, each of kind: a capability follows
-// product rules, and a mechanism or component technical ones.
+// followedByArea reports whether an area follows r for its features.
+func (c *checker) followedByArea(r state.Rule) bool {
+	return slices.ContainsFunc(c.st.Areas, func(a state.Area) bool {
+		return slices.ContainsFunc(a.Rules, func(raw string) bool { return sameDoc(raw, state.TypeRule, r.ID) })
+	})
+}
+
+// follows checks the rules a doc follows, each of kind: a capability or area
+// follows product rules, and a mechanism or component technical ones.
 func (c *checker) follows(s subject, rules []string, kind string) {
 	c.links(s, "follows", rules, state.TypeRule)
+	typ, _, _ := strings.Cut(s.ref, ":")
 	for _, raw := range rules {
 		ref, ok := state.ParseRef(raw)
 		if !ok || ref.Type != state.TypeRule {
@@ -253,7 +264,7 @@ func (c *checker) follows(s subject, rules []string, kind string) {
 		}
 		switch is := c.kindOf(ref.ID); {
 		case kind == state.KindProduct && is == state.KindTechnical:
-			c.add(state.InvalidFrontmatter, s, "follows lists %s, a technical rule: a capability follows product rules. Follow it from the mechanisms or components that keep to it.", raw)
+			c.add(state.InvalidFrontmatter, s, "follows lists %s, a technical rule: %s follows product rules. Follow it from the mechanisms or components that keep to it.", raw, withArticle(typ))
 		case kind == state.KindTechnical && is == state.KindProduct:
 			c.add(state.InvalidFrontmatter, s, "follows lists %s, a product rule: a mechanism or component follows technical rules. Follow it from the capabilities that keep to it, and name it in the code with docqet:implements.", raw)
 		}
@@ -815,6 +826,52 @@ func (c *checker) elsewhere() {
 			s.file = places[0].File
 		}
 		c.elsewhereIn(s, e.Ref, "Annotations name %s, which this project doesn't declare: check --product finds it in another project of the product.", e.Ref)
+	}
+}
+
+// scopes checks what each piece of a rule's evidence says it's for: an area,
+// feature or capability that exists, and only for a product rule, since
+// nothing in an area, feature or capability follows a technical one.
+// docqet:implements capability:point-code-at-docs
+func (c *checker) scopes() {
+	elsewhere := map[string]bool{} // scopes another project is to declare, each reported once
+	check := func(ref string, e state.Evidence) {
+		for _, pl := range slices.Concat(e.Implements, e.Verifies) {
+			for _, raw := range pl.Scope {
+				c.scope(subject{ref: ref, file: pl.File}, pl.Line, raw, elsewhere)
+			}
+		}
+	}
+	for _, r := range c.st.Rules {
+		check(state.DocRef(state.TypeRule, r.ID), r.Evidence)
+	}
+	for _, e := range c.st.Elsewhere {
+		if strings.HasPrefix(e.Ref, state.TypeRule+":") {
+			check(e.Ref, e.Evidence)
+		}
+	}
+}
+
+// scope checks one scope of a piece of the rule s's evidence, at line.
+func (c *checker) scope(s subject, line int, raw string, elsewhere map[string]bool) {
+	before := len(c.findings)
+	ref, ok := state.ParseRef(raw)
+	scoped := ok && ref.Domain == "" && ref.Key == "" && slices.Contains([]string{state.TypeArea, state.TypeFeature, state.TypeCapability}, ref.Type)
+	_, rule, _ := strings.Cut(s.ref, ":")
+	switch {
+	case !scoped:
+		c.add(state.InvalidAnnotation, s, "An annotation for %s has scope:%s: a scope names an area, feature or capability, such as scope:feature:<id>.", s.ref, raw)
+	case c.kindOf(rule) == state.KindTechnical:
+		c.add(state.InvalidAnnotation, s, "An annotation for %s, a technical rule, has scope:%s: mechanisms and components follow a technical rule, so it has no scope.", s.ref, raw)
+	case c.exists(ref.Type, ref.ID) || elsewhere[raw]:
+	case c.st.Product != nil:
+		elsewhere[raw] = true
+		c.elsewhereIn(s, raw, "An annotation for %s has scope:%s, which this project doesn't declare: check --product finds it in another project of the product.", s.ref, raw)
+	default:
+		c.add(state.UnknownID, s, "An annotation for %s has scope:%s, which doesn't exist.", s.ref, raw)
+	}
+	if len(c.findings) > before {
+		c.findings[before].Line = line
 	}
 }
 

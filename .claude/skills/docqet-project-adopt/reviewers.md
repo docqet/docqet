@@ -104,8 +104,8 @@ low):
 - **Rules**: the rule's name, kind and description, as
   `docqet guide rule --writing` says, with the reason if anything says it, the
   edges the code settles, such as what happens at exactly a bound, the
-  capabilities that follow it, or the mechanisms and components for a
-  technical one, and whether the code holds it everywhere.
+  capabilities that follow it, or the area when every feature in it does, or
+  the mechanisms and components for a technical one, and whether the code holds it everywhere.
   Take each through `docqet guide rule --choosing`: what it says is a
   tradeoff, a gap or nothing goes there instead.
 - **Concepts**: the word, what it means here, and any other word or meaning

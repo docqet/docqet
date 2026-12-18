@@ -95,9 +95,10 @@ type Evidence struct {
 }
 
 // Area is a grouping of features. Its features are those that name it, by
-// name.
+// name, and its rules the product rules every one of them keeps to.
 type Area struct {
 	Doc
+	Rules     []string
 	Features  []string
 	Tradeoffs []string
 	Decisions []string
@@ -161,9 +162,10 @@ type Rule struct {
 	Kind       string // state.KindProduct or state.KindTechnical, as written
 	Source     *string
 	References []state.Reference
-	// What follows it: capabilities, for a product rule, or mechanisms and
-	// components, for a technical one.
+	// What follows it: capabilities, and areas for every feature in them, for
+	// a product rule, or mechanisms and components, for a technical one.
 	Capabilities []string
+	Areas        []string
 	Mechanisms   []string
 	Components   []string
 	Concepts     []string

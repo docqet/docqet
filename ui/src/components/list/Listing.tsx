@@ -101,8 +101,8 @@ type Shape<T> =
 export type ListingProps<T> = Shape<T> & {
   rows: T[];
   rowKey: (row: T) => string;
-  /* Its page, which a click anywhere on the row opens; undefined for a row with none, such as a finding about something that isn't showing. */
-  href: (row: T) => string | undefined;
+  /* Its page, which a click anywhere on the row opens; undefined for a row with none, such as a finding about something that isn't showing. A row of two docs can open the one its group isn't. */
+  href: (row: T, at: RowContext) => string | undefined;
   of: ListOf;
   /* The section's title, with its count; the rows' own name by default. Null for none, where the page already says what they are, such as a tab. */
   title?: ReactNode | null;
@@ -312,7 +312,7 @@ function TableParts<T>({
   columns: ListColumn<T>[];
   parts: Part<T>[];
   rowKey: (row: T) => string;
-  href: (row: T) => string | undefined;
+  href: (row: T, at: RowContext) => string | undefined;
   countOf: (g: ListGroup<T>) => number;
 }) {
   const cellSx = (c: ListColumn<T>): SystemStyleObject<Theme>[] => [
@@ -376,7 +376,11 @@ function TableParts<T>({
                 </TableRow>
               );
             return (
-              <TableRow key={`${rowKey(p.row)}:${i}`} {...linkOf(href(p.row))} sx={href(p.row) ? { cursor: "pointer" } : undefined}>
+              <TableRow
+                key={`${rowKey(p.row)}:${i}`}
+                {...linkOf(href(p.row, { here: p.here }))}
+                sx={href(p.row, { here: p.here }) ? { cursor: "pointer" } : undefined}
+              >
                 {columns.map((c, n) => (
                   <TableCell key={c.id} align={c.align} sx={[...cellSx(c), n === 0 && p.depth >= 2 ? { pl: `${12 + indent(p.depth) * 8}px` } : {}]}>
                     {c.cell(p.row, { here: p.here })}
@@ -405,7 +409,7 @@ function ListParts<T>({
   figureWidth?: number;
   parts: Part<T>[];
   rowKey: (row: T) => string;
-  href: (row: T) => string | undefined;
+  href: (row: T, at: RowContext) => string | undefined;
   countOf: (g: ListGroup<T>) => number;
 }) {
   const ruleSx: SystemStyleObject<Theme> = { "& + &": { borderTop: 1, borderColor: "divider" } };
@@ -445,7 +449,7 @@ function ListParts<T>({
           <ListLine
             key={`${rowKey(p.row)}:${i}`}
             item={item(p.row, { here: p.here })}
-            href={href(p.row)}
+            href={href(p.row, { here: p.here })}
             leadWidth={leadWidth}
             figureWidth={figureWidth}
             sx={[ruleSx, { pl: `${14 + indent(p.depth) * 8}px` }]}

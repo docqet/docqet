@@ -10,7 +10,7 @@ import Tooltip from "@mui/material/Tooltip";
 import type { Theme } from "@mui/material/styles";
 import type { SystemStyleObject } from "@mui/system";
 import { projectOf, useCodeFile } from "../../code";
-import { viewURL } from "../../services/repository";
+import { rawURL, viewURL } from "../../services/repository";
 import { projectName, type DocqetState, type EvidencePlace } from "../../state";
 import { ReadFallback } from "../ReadFallback";
 import { Code } from "./Code";
@@ -22,7 +22,7 @@ const SHOWN_LINES = 12;
 const lines = (p: EvidencePlace) => (p.end > p.line ? `${p.line}–${p.end}` : `${p.line}`);
 
 /* Where a place is, as file:line, or file:line–end for a block. */
-const where = (p: EvidencePlace) => `${p.file}:${lines(p)}`;
+export const where = (p: EvidencePlace) => `${p.file}:${lines(p)}`;
 
 /* A faint wash of the text color, for the card's header and its code. */
 const wash = (percent: number) => (t: Theme) => `color-mix(in srgb, ${t.vars.palette.text.primary} ${percent}%, transparent)`;
@@ -59,10 +59,7 @@ const footSx: SystemStyleObject<Theme> = {
 export function CodePlace({ state, place, icon, open: openAtFirst = true }: { state: DocqetState; place: EvidencePlace; icon: ReactNode; open?: boolean }) {
   const [open, setOpen] = useState(openAtFirst);
   const body = useId();
-  const project = projectOf(state, place);
-  const link = project ? viewURL(project.source, project.commit, place.file, place.line, place.end) : null;
   const several = state.projects.length > 1;
-  const slash = place.file.lastIndexOf("/") + 1;
   return (
     <Box component="li" sx={{ minWidth: 0, bgcolor: "background.paper", border: 1, borderColor: "divider", borderRadius: "10px", overflow: "hidden" }}>
       <Box sx={{ display: "flex", alignItems: "center", gap: 0.5, pr: 0.75, bgcolor: wash(2.5) }}>
@@ -99,56 +96,88 @@ export function CodePlace({ state, place, icon, open: openAtFirst = true }: { st
           <Box component="span" sx={{ display: "inline-flex", flex: "none", color: "text.disabled", "& svg": { fontSize: 15 } }}>
             {icon}
           </Box>
-          <Box component="span" sx={{ minWidth: 0, fontFamily: "fontFamilyMono", fontSize: 12.5, overflowWrap: "anywhere" }}>
-            <Box component="span" sx={{ color: "text.secondary" }}>
-              {place.file.slice(0, slash)}
-            </Box>
-            <Box component="span" className="place-file" sx={{ fontWeight: 600, color: "text.primary" }}>
-              {place.file.slice(slash)}
-            </Box>
-          </Box>
-          <Box
-            component="span"
-            sx={{
-              flex: "none",
-              px: 0.75,
-              borderRadius: "6px",
-              fontFamily: "fontFamilyMono",
-              fontSize: 11.5,
-              lineHeight: "20px",
-              color: "text.secondary",
-              bgcolor: wash(6),
-            }}
-          >
-            {place.end > place.line ? "Lines" : "Line"} {lines(place)}
-          </Box>
+          <PlaceName place={place} />
           {several && place.project ? (
             <Box component="span" sx={{ flex: "none", fontSize: 12, color: "text.disabled" }}>
               {projectName(state, place.project)}
             </Box>
           ) : null}
         </Box>
-        {link ? (
-          <Tooltip title={`Open at ${project!.commit.slice(0, 7)} on ${new URL(link).host}`}>
-            <IconButton
-              component="a"
-              href={link}
-              target="_blank"
-              rel="noopener noreferrer"
-              size="small"
-              aria-label={`Open ${where(place)} in the repository`}
-              sx={{ flex: "none", color: "text.disabled", "&:hover": { color: "text.primary" } }}
-            >
-              <OpenInNewRoundedIcon sx={{ fontSize: 15 }} />
-            </IconButton>
-          </Tooltip>
-        ) : null}
+        <PlaceLink state={state} place={place} />
       </Box>
       {open ? (
         <Box id={body} sx={{ borderTop: 1, borderColor: "divider" }}>
           <PlaceCode state={state} place={place} />
         </Box>
       ) : null}
+    </Box>
+  );
+}
+
+/* A place's file, the folder it's in faint and its name bold, then its lines. */
+export function PlaceName({ place }: { place: EvidencePlace }) {
+  const slash = place.file.lastIndexOf("/") + 1;
+  return (
+    <>
+      <Box component="span" sx={{ minWidth: 0, fontFamily: "fontFamilyMono", fontSize: 12.5, overflowWrap: "anywhere" }}>
+        <Box component="span" sx={{ color: "text.secondary" }}>
+          {place.file.slice(0, slash)}
+        </Box>
+        <Box component="span" className="place-file" sx={{ fontWeight: 600, color: "text.primary" }}>
+          {place.file.slice(slash)}
+        </Box>
+      </Box>
+      <Box
+        component="span"
+        sx={{
+          flex: "none",
+          px: 0.75,
+          borderRadius: "6px",
+          fontFamily: "fontFamilyMono",
+          fontSize: 11.5,
+          lineHeight: "20px",
+          color: "text.secondary",
+          bgcolor: wash(6),
+        }}
+      >
+        {place.end > place.line ? "Lines" : "Line"} {lines(place)}
+      </Box>
+    </>
+  );
+}
+
+/* A link to a place in the repository at the project's commit, when its docqet.yaml says where. */
+export function PlaceLink({ state, place }: { state: DocqetState; place: EvidencePlace }) {
+  const project = projectOf(state, place);
+  const link = project ? viewURL(project.source, project.commit, place.file, place.line, place.end) : null;
+  return link ? (
+    <Tooltip title={`Open at ${project!.commit.slice(0, 7)} on ${new URL(link).host}`}>
+      <IconButton
+        component="a"
+        href={link}
+        target="_blank"
+        rel="noopener noreferrer"
+        size="small"
+        aria-label={`Open ${where(place)} in the repository`}
+        sx={{ flex: "none", color: "text.disabled", "&:hover": { color: "text.primary" } }}
+      >
+        <OpenInNewRoundedIcon sx={{ fontSize: 15 }} />
+      </IconButton>
+    </Tooltip>
+  ) : null;
+}
+
+/* Whether there's anywhere to read a place's code from: only where its project's docqet.yaml says. */
+export function canRead(state: DocqetState, place: EvidencePlace): boolean {
+  const project = projectOf(state, place);
+  return Boolean(project && rawURL(project.source, project.commit, place.file));
+}
+
+/* A place's code under its row in a list, in a box of its own. */
+export function CodeBox({ state, place, id }: { state: DocqetState; place: EvidencePlace; id: string }) {
+  return (
+    <Box id={id} sx={{ mt: 0.5, border: 1, borderColor: "divider", borderRadius: "8px", overflow: "hidden" }}>
+      <PlaceCode state={state} place={place} />
     </Box>
   );
 }

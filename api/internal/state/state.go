@@ -153,6 +153,10 @@ type Place struct {
 	File string `json:"file"`
 	Line int    `json:"line"`
 	End  int    `json:"end"`
+	// Scope is the areas, features and capabilities a rule's evidence is
+	// for, as references, or empty when it's for everything that follows the
+	// rule.
+	Scope []string `json:"scope,omitempty"`
 }
 
 // Evidence is the places that verify or implement a doc.
@@ -162,12 +166,14 @@ type Evidence struct {
 }
 
 // Area is an area doc: a plain grouping of features. Its features, those
-// that name it, are worked out, not declared.
+// that name it, are worked out, not declared. Rules is the product rules it
+// follows for every feature in it, left out when it follows none.
 type Area struct {
 	ID          string   `json:"id"`
 	File        string   `json:"file"`
 	Name        string   `json:"name"`
 	Description string   `json:"description"`
+	Rules       []string `json:"rules,omitempty"`
 	Features    []string `json:"features"`
 	Tradeoffs   []string `json:"tradeoffs"`
 	Decisions   []string `json:"decisions"`

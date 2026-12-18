@@ -165,23 +165,28 @@ only link between a rule and the rest:
   several. It's written once and applies to every
   [capability](capability.md) that lists it. No double-booking applies to room booking and group bookings in
   Reservations, and to check-in in Front desk.
+- **An area can follow one for all its features**, when every feature in it
+  keeps to it, as [area](area.md#rules-every-feature-keeps-to) says. The rule
+  is written once, and no capability has to list it.
 - **A feature has no rules of its own.** Its rules are the ones its
-  capabilities follow. Features don't list rules, and `state.json` doesn't
-  either: a reader works them out from the feature's capabilities.
+  capabilities follow, and those its area does. Features don't list rules,
+  and `state.json` doesn't either: a reader works them out.
 - **A technical rule can apply to many mechanisms and components**, the same
   way. One that holds across a whole project is followed by the mechanism
   that says how it's done.
-- **A product rule has to be followed.** One no capability follows governs
-  nothing, and is an `unlinked-rule` [finding](finding.md). In a
-  [product](product.md), any project's capability will do: one this project's
-  own don't follow is an advisory `followed-elsewhere` until the whole product
-  is checked. A technical rule
+- **A product rule has to be followed.** One no capability or area follows
+  governs nothing, and is an `unlinked-rule` [finding](finding.md). In a
+  [product](product.md), any project's capability or area will do: one this
+  project's own don't follow is an advisory `followed-elsewhere` until the
+  whole product is checked. A technical rule
   can be written before anything that would follow it is built, so one
   nothing follows yet is `kept-by-nothing`, which is only advice.
 - **It keeps its ID as what follows it changes.**
 - **Its [evidence](evidence.md) is the rule's, wherever it applies.** What
   verifies no double-booking is about every capability that follows it, even
-  if it only goes through room booking.
+  if it only goes through room booking. Where each follower keeps a rule with
+  code of its own, as separate games do, an annotation can say
+  [which it's about](annotation.md#scope).
 - **Its ID is one across the product.** Anything that follows it, in any
   feature, area or project, does so by naming it, so one rule can govern work that
   crosses parts of the business. Two rules that say different things have
@@ -197,8 +202,16 @@ only link between a rule and the rest:
 For each doc that follows it, a rule has a standing:
 
 - **Not held**, when a gap on that doc affects it.
-- **Held with evidence**, when anything verifies or implements it.
-- **Held on trust**, when no gap affects it and nothing points at it.
+- **Held with evidence**, when anything verifies or implements it there:
+  evidence with no [scope](annotation.md#scope), or with one that covers that
+  doc.
+- **Held on trust**, when no gap affects it and no evidence covers it.
+
+**A feature has one too, on each rule its [area](area.md) follows.** It's not
+held when a gap on any of its capabilities affects the rule, and held with
+evidence when evidence covers the feature, its area or any of its
+capabilities. A feature whose capabilities are all drafts claims nothing yet,
+so it has none.
 
 A gap wins over evidence. A rule written before it's built is followed with a
 gap affecting it, on whatever doesn't hold to it yet, and closing the gap
@@ -286,8 +299,9 @@ A booking cancelled exactly 48 hours before check-in is refunded in full, as
 ```
 
 Capabilities follow it by listing it, as cancelling a booking does with
-`follows: [rule:free-cancellation-window, rule:late-cancellation-fee]`. A
-component follows a technical rule the same way, as
+`follows: [rule:free-cancellation-window, rule:late-cancellation-fee]`. An
+area follows one for all its features the same way. A
+component follows a technical rule so too, as
 [`ledger.md`](../../examples/hotel-billing/docqet/components/ledger.md) does
 with `follows: [rule:only-the-ledger-writes-to-a-bill]`.
 Places in the repository point at a rule as evidence, such as this Gherkin

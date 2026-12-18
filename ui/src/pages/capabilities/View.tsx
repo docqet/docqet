@@ -1,13 +1,12 @@
 // docqet:implements capability:view-problems-at-a-glance
 import { StabilityStanding } from "./components/Rubric";
-import { ConceptChips } from "../../components/Concepts";
 import { STABILITY } from "../../components/stability/stability";
 import { StabilityMark } from "../../components/stability/StabilityMark";
 import { Term } from "../../components/term/Term";
 import { DRAFT, levelName } from "../../components/stability/stability";
 import { outcomesOf, builtOn, find, nextLevel, type Capability, type DocqetState } from "../../state";
 import { BiggestRiskFigure, EXPOSURE_TAB, ExposureTab, NextStepFigure, ReadinessFigure } from "../../components/doc/Standing";
-import { DocBody, RelatedGroup, relatedInitiatives, relatedPersonas, relatedProblems, relatedTechnical } from "../../components/doc/Related";
+import { DocBody, RelatedGroup, relatedConcepts, relatedInitiatives, relatedPersonas, relatedProblems, relatedTechnical } from "../../components/doc/Related";
 import { type Route } from "../../routes";
 import { Section, Tabs, currentTab, type TabDef } from "../../components/shell/layout";
 import { type DocPageProps } from "../../components/doc/DocPage";
@@ -20,7 +19,7 @@ import { ForNoProblemNote, forNoProblem } from "../../components/doc/ForNoProble
 import { ABOUT_TAB, About, aboutIsEmpty, landingTab } from "../../components/doc/About";
 import { TradeoffsTab } from "../../components/doc/TradeoffsTab";
 import { RuleList } from "../../components/doc/RuleList";
-import { EvidencePair } from "../../components/doc/EvidencePair";
+import { EvidenceListing } from "../../components/doc/EvidenceListing";
 import { Missing } from "../../components/doc/Missing";
 import { docGo, tabHref } from "../../components/doc/DocPage";
 import { Trail } from "../../components/doc/Trail";
@@ -40,7 +39,7 @@ export default function CapabilityView({ state, id, route }: { state: DocqetStat
  * outcomes it meets, what it does in a sentence, and three cards: how
  * ready it is, the step that would raise it most and its biggest risk.
  * Then, beside its tabs, always in sight, what it's related to: who
- * uses it, who it serves, what it solves, the words it uses, what it's built on and the
+ * uses it, who it serves, what it solves, the concepts it uses, what it's built on and the
  * initiatives it's in. Its tabs are what it is, its fields and body; then
  * what's under it: the rules it follows, where it stands against its level's outcomes in the rubric, its
  * evidence and its tradeoffs, each when it has any; its steps; its
@@ -48,7 +47,7 @@ export default function CapabilityView({ state, id, route }: { state: DocqetStat
  * and rated decision on it, most first.
  */
 export function CapabilityPage({ capability, route, ...go }: DocPageProps & { capability: Capability }) {
-  const { state, onConcept } = go;
+  const { state } = go;
   const concepts = capability.concepts.flatMap((id) => find(state.concepts, id) ?? []);
   const rules = capability.rules.flatMap((id) => find(state.rules, id) ?? []);
   const personas = capability.personas.flatMap((id) => find(state.personas, id) ?? []);
@@ -141,11 +140,7 @@ export function CapabilityPage({ capability, route, ...go }: DocPageProps & { ca
             <RelatedGroup label="Used by" term="uses" items={relatedPersonas(users)} />
             <RelatedGroup through label="Serves" term="serves" items={relatedPersonas(personas)} />
             <RelatedGroup through label="Solves" term="problem" items={relatedProblems(problems)} />
-            {concepts.length ? (
-              <RelatedGroup label="Words it uses" term="concept">
-                <ConceptChips concepts={concepts} onOpen={onConcept} />
-              </RelatedGroup>
-            ) : null}
+            <RelatedGroup label="Concepts" term="concept" items={relatedConcepts(concepts)} />
             <RelatedGroup label="Built on" term="component" items={relatedTechnical(on)} />
             <RelatedGroup label="Initiatives" term="initiative" items={relatedInitiatives(state, capability.initiatives)} />
           </>
@@ -181,7 +176,7 @@ export function CapabilityPage({ capability, route, ...go }: DocPageProps & { ca
             title={<Term id="evidence">Evidence</Term>}
             note="Places in the code that name the capability itself, not one of its rules. What it's built on is beside this, under Related."
           >
-            <EvidencePair state={state} doc={capability} />
+            <EvidenceListing state={state} evidence={capability.evidence} />
           </Section>
         ) : tab === "tradeoffs" ? (
           <TradeoffsTab

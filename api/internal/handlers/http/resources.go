@@ -294,6 +294,9 @@ type PlaceResource struct {
 	File    string `json:"file"`
 	Line    int    `json:"line"`
 	End     int    `json:"end"`
+	// Scope is what a rule's evidence is for, as references, or left out when
+	// it's for everything that follows the rule.
+	Scope []string `json:"scope,omitempty"`
 }
 
 // EvidenceResource is the places that implement or verify a doc.
@@ -377,9 +380,11 @@ type StatusResource struct {
 }
 
 // AreaResource is an area, with the maturity, readiness and exposure of
-// every capability in its features, each a plain average over them.
+// every capability in its features, each a plain average over them, and the
+// rules every one of its features keeps to.
 type AreaResource struct {
 	DocResource
+	Rules        []string          `json:"rules"`
 	Features     []string          `json:"features"`
 	Capabilities []string          `json:"capabilities"`
 	Tradeoffs    []string          `json:"tradeoffs"`
@@ -486,8 +491,8 @@ type CapabilityResource struct {
 
 // RuleResource is a rule, product or technical, with where it comes from, if
 // that's outside, and how everything that follows it stands on it: the
-// capabilities, for a product rule, or the mechanisms and components, for a
-// technical one. A rule whose own kind is neither, which its finding
+// capabilities, and the features whose area does, for a product rule, or the
+// mechanisms and components, for a technical one. A rule whose own kind is neither, which its finding
 // reports, is here as product.
 type RuleResource struct {
 	DocResource
@@ -495,6 +500,8 @@ type RuleResource struct {
 	Source       *string             `json:"source"`
 	References   []ReferenceResource `json:"references"`
 	Capabilities []string            `json:"capabilities"`
+	Areas        []string            `json:"areas"`
+	Features     []string            `json:"features"`
 	Mechanisms   []string            `json:"mechanisms"`
 	Components   []string            `json:"components"`
 	Concepts     []string            `json:"concepts"`

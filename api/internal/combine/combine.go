@@ -168,7 +168,7 @@ func (c *combiner) add(st *state.State) {
 
 	for _, a := range st.Areas {
 		declare(&c.p.Areas, c.areas, a.ID, written(project, a.File, a.Name, a.Description, a.Body), func(base Doc) *Area {
-			return &Area{Doc: base, Features: []string{}, Tradeoffs: []string{}, Decisions: []string{}}
+			return &Area{Doc: base, Rules: ids(a.Rules), Features: []string{}, Tradeoffs: []string{}, Decisions: []string{}}
 		})
 	}
 
@@ -207,7 +207,7 @@ func (c *combiner) add(st *state.State) {
 		rule, ok := declare(&c.p.Rules, c.rules, r.ID, from, func(base Doc) *Rule {
 			return &Rule{
 				Doc: base, Kind: r.Kind, Source: r.Source, References: r.References,
-				Capabilities: []string{}, Mechanisms: []string{}, Components: []string{}, Concepts: ids(r.Concepts),
+				Capabilities: []string{}, Areas: []string{}, Mechanisms: []string{}, Components: []string{}, Concepts: ids(r.Concepts),
 				Gaps: []string{}, Evidence: newEvidence(),
 			}
 		})
@@ -439,6 +439,9 @@ func (c *combiner) resolveLinks() {
 		cp.Rules = known(rules, cp.Rules)
 		cp.Concepts = known(concepts, cp.Concepts)
 	}
+	for _, a := range c.p.Areas {
+		a.Rules = known(rules, a.Rules)
+	}
 	for _, r := range c.p.Rules {
 		r.Concepts = known(concepts, r.Concepts)
 	}
@@ -459,6 +462,13 @@ func (c *combiner) reverseLinks() {
 		for _, key := range cp.Concepts {
 			if cn := c.concepts[key]; cn != nil {
 				cn.Capabilities = union(cn.Capabilities, cp.ID)
+			}
+		}
+	}
+	for _, a := range c.p.Areas {
+		for _, key := range a.Rules {
+			if r := c.rules[key]; r != nil {
+				r.Areas = union(r.Areas, a.ID)
 			}
 		}
 	}
@@ -829,7 +839,7 @@ func addEvidence(into *Evidence, from state.Evidence, project string) {
 	add := func(list []Place, places []state.Place) []Place {
 		for _, pl := range places {
 			if !slices.ContainsFunc(list, func(x Place) bool {
-				return x.Project == project && x.File == pl.File && x.Line == pl.Line
+				return x.Project == project && x.File == pl.File && x.Line == pl.Line && slices.Equal(x.Scope, pl.Scope)
 			}) {
 				list = append(list, Place{Project: project, Place: pl})
 			}

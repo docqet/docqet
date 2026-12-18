@@ -188,7 +188,8 @@ func showOf(p *combine.Product, ref string) (*shown, error) {
 		s.add("used by", prefixed("persona:", c.UsedBy)...)
 		s.add("serves", prefixed("persona:", c.Personas)...)
 		s.add("initiatives", prefixed("initiative:", c.Initiatives)...)
-		s.add("rules", rulesFollowed(p, c.Rules, c.Gaps)...)
+		s.add("rules", rulesFollowed(p, c.Rules, func(r *combine.Rule) derive.RuleStanding { return derive.CapabilityRuleStanding(p, c, r) })...)
+		s.add("area's rules", prefixed("rule:", derive.RulesThroughArea(p, c))...)
 		s.add("concepts", prefixed("concept:", c.Concepts)...)
 		s.add("built by", c.BuiltBy...)
 		s.add("archetypes", prefixed("archetype:", c.Archetypes)...)
@@ -215,7 +216,7 @@ func showOf(p *combine.Product, ref string) (*shown, error) {
 				s.add("reference", rf.Name)
 			}
 		}
-		s.add("followed by", slices.Concat(prefixed("capability:", rule.Capabilities),
+		s.add("followed by", slices.Concat(prefixed("area:", rule.Areas), prefixed("capability:", rule.Capabilities),
 			prefixed("mechanism:", rule.Mechanisms), prefixed("component:", rule.Components))...)
 		s.add("concepts", prefixed("concept:", rule.Concepts)...)
 		s.add("gaps affecting it", prefixed("gap:", rule.Gaps)...)
@@ -249,6 +250,10 @@ func showOf(p *combine.Product, ref string) (*shown, error) {
 		}
 		s := docShown(a.Doc, r.Type, ref)
 		s.add("features", prefixed("feature:", a.Features)...)
+		for _, id := range a.Rules {
+			// One field each, with how every feature stands on it.
+			s.add("rule", "rule:"+id+": "+strings.Join(featuresOn(p, a, id), ", "))
+		}
 		s.items(p, nil, a.Tradeoffs, a.Decisions)
 		return s, nil
 	case state.TypeFeature:
@@ -287,6 +292,11 @@ func showOf(p *combine.Product, ref string) (*shown, error) {
 		s.add("capabilities", caps...)
 		// A feature names no concepts: they're the ones its capabilities use.
 		s.add("concepts", prefixed("concept:", concepts)...)
+		var rules []string
+		for _, id := range derive.AreaRules(p, f) {
+			rules = append(rules, "rule:"+id+" ("+featureStanding(p, f, id)+")")
+		}
+		s.add("area's rules", rules...)
 		s.items(p, nil, f.Tradeoffs, f.Decisions)
 		return s, nil
 	case state.TypePersona:
@@ -342,7 +352,7 @@ func showOf(p *combine.Product, ref string) (*shown, error) {
 		s := docShown(t.Doc, r.Type, ref)
 		if t.Kind == combine.KindMechanism {
 			s.add("applies", "every capability the "+t.Applies+" serves")
-			s.add("rules", rulesFollowed(p, t.Rules, t.Gaps)...)
+			s.add("rules", rulesFollowed(p, t.Rules, func(r *combine.Rule) derive.RuleStanding { return derive.TechnicalRuleStanding(t, r) })...)
 		} else {
 			if t.Within != "" {
 				s.add("within", "component:"+t.Within)
@@ -356,7 +366,7 @@ func showOf(p *combine.Product, ref string) (*shown, error) {
 			}
 			s.add("parts", prefixed("component:", t.Parts)...)
 			s.add("capabilities", prefixed("capability:", t.Capabilities)...)
-			s.add("rules", rulesFollowed(p, t.Rules, t.Gaps)...)
+			s.add("rules", rulesFollowed(p, t.Rules, func(r *combine.Rule) derive.RuleStanding { return derive.TechnicalRuleStanding(t, r) })...)
 			s.add("gaps in its parts", partGaps(p, t)...)
 		}
 		s.add("meets", t.Meets...)
@@ -377,17 +387,55 @@ func showOf(p *combine.Product, ref string) (*shown, error) {
 }
 
 // rulesFollowed is each rule a doc follows, by reference, with how it stands
-// on it, given the gaps, by ID, on the doc.
-func rulesFollowed(p *combine.Product, rules, gaps []string) []string {
+// on it.
+func rulesFollowed(p *combine.Product, rules []string, standingOf func(*combine.Rule) derive.RuleStanding) []string {
 	out := make([]string, 0, len(rules))
 	for _, id := range rules {
 		standing := ""
 		if rule := p.Rule(id); rule != nil {
-			standing = " (" + string(derive.RuleStandingOf(gaps, rule)) + ")"
+			standing = " (" + string(standingOf(rule)) + ")"
 		}
 		out = append(out, "rule:"+id+standing)
 	}
 	return out
+}
+
+// featuresOn is each feature of an area, by reference, with how it stands on
+// a rule the area follows, then how many haven't started.
+// docqet:implements capability:see-which-features-keep-to-an-areas-rules
+func featuresOn(p *combine.Product, a *combine.Area, rule string) []string {
+	out := []string{}
+	waiting := 0
+	for _, id := range a.Features {
+		f := p.Feature(id)
+		if f == nil {
+			continue
+		}
+		if standing := featureStanding(p, f, rule); standing != notStarted {
+			out = append(out, "feature:"+id+" ("+standing+")")
+		} else {
+			waiting++
+		}
+	}
+	if waiting > 0 || len(out) == 0 {
+		out = append(out, fmt.Sprintf("%d %s", waiting, notStarted))
+	}
+	return out
+}
+
+// notStarted is what show says of a feature with nothing but drafts, which
+// claim nothing.
+const notStarted = "not started"
+
+// featureStanding is how a feature stands on a rule its area follows, as show
+// says it.
+func featureStanding(p *combine.Product, f *combine.Feature, rule string) string {
+	if r := p.Rule(rule); r != nil {
+		if standing, ok := derive.FeatureRuleStanding(p, f, r); ok {
+			return string(standing)
+		}
+	}
+	return notStarted
 }
 
 // partGaps is the gaps on a component's parts, and on theirs, so what's
@@ -558,10 +606,10 @@ func (s *shown) print(out io.Writer) {
 func printPlaces(out io.Writer, verb string, places []placeView) {
 	for _, p := range places {
 		if p.Project != "" {
-			_, _ = fmt.Fprintf(out, "  %s  %s  (%s)\n", verb, lines(p.Place), p.Project)
+			_, _ = fmt.Fprintf(out, "  %s  %s  (%s)\n", verb, lines(p.Place)+scopeText(p.Scope), p.Project)
 			continue
 		}
-		_, _ = fmt.Fprintf(out, "  %s  %s\n", verb, lines(p.Place))
+		_, _ = fmt.Fprintf(out, "  %s  %s\n", verb, lines(p.Place)+scopeText(p.Scope))
 	}
 }
 

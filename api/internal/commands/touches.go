@@ -91,6 +91,8 @@ type touchedAnnotation struct {
 	End  int    `json:"end"`
 	Verb string `json:"verb"`
 	Ref  string `json:"ref"`
+	// Scope is what a rule's evidence is for, as references.
+	Scope []string `json:"scope,omitempty"`
 }
 
 type touchedFile struct {
@@ -107,10 +109,12 @@ type touchedTechnical struct {
 }
 
 type touchedCapability struct {
-	Ref       string         `json:"ref"`
-	Name      string         `json:"name"`
-	Stability string         `json:"stability"`
-	Rules     []string       `json:"rules"`
+	Ref       string   `json:"ref"`
+	Name      string   `json:"name"`
+	Stability string   `json:"stability"`
+	Rules     []string `json:"rules"`
+	// AreaRules is the rules its area follows for every feature in it.
+	AreaRules []string       `json:"areaRules,omitempty"`
 	Gaps      []gapView      `json:"gaps"`
 	Tradeoffs []tradeoffView `json:"tradeoffs"`
 	Decisions []decisionView `json:"decisions"`
@@ -148,7 +152,7 @@ func touchesOf(p *combine.Product, st *state.State, paths []string) touches {
 			// Another project's file can have the same path.
 			if pl.Project == st.Project.ID && inPaths(pl.File) {
 				f := fileOf(pl.File)
-				f.Annotations = append(f.Annotations, touchedAnnotation{Line: pl.Line, End: pl.End, Verb: verb, Ref: ref})
+				f.Annotations = append(f.Annotations, touchedAnnotation{Line: pl.Line, End: pl.End, Verb: verb, Ref: ref, Scope: pl.Scope})
 				named[ref] = true
 			}
 		}
@@ -203,8 +207,8 @@ func touchesOf(p *combine.Product, st *state.State, paths []string) touches {
 		t.Files = append(t.Files, *f)
 	}
 
-	// The capabilities the change is about: those named, those following a
-	// rule named, those relying on a component named, and those a gap or
+	// The capabilities the change is about: those named, those a rule named is
+	// about, following it themselves or through their area, those relying on a component named, and those a gap or
 	// tradeoff named is on.
 	touched := map[string]bool{}
 	openNamed := func(gaps, tradeoffs []string) bool {
@@ -217,9 +221,21 @@ func touchesOf(p *combine.Product, st *state.State, paths []string) touches {
 		}
 	}
 	for _, r := range p.Rules {
-		if named[state.DocRef(state.TypeRule, r.ID)] {
-			for _, c := range r.Capabilities {
-				touched[c] = true
+		if !named[state.DocRef(state.TypeRule, r.ID)] {
+			continue
+		}
+		follow := slices.Clone(r.Capabilities)
+		for _, f := range derive.FeaturesThroughArea(p, r) {
+			follow = append(follow, f.Capabilities...)
+		}
+		for _, c := range derive.CapabilitiesByID(p, follow) {
+			if c.Stability == combine.Draft && !slices.Contains(r.Capabilities, c.ID) {
+				continue
+			}
+			for _, pl := range slices.Concat(r.Evidence.Implements, r.Evidence.Verifies) {
+				if pl.Project == st.Project.ID && inPaths(pl.File) && derive.CoversCapability(p, c, pl) {
+					touched[c.ID] = true
+				}
 			}
 		}
 	}
@@ -252,6 +268,7 @@ func touchesOf(p *combine.Product, st *state.State, paths []string) touches {
 			Decisions: decisionViews(p, derive.DecisionsByID(p, c.Decisions)),
 		}
 		tc.Rules = append(tc.Rules, c.Rules...)
+		tc.AreaRules = derive.RulesThroughArea(p, c)
 		for _, g := range gapsOf(p, c.Gaps) {
 			tc.Gaps = append(tc.Gaps, gapViewOf(p, g))
 		}
@@ -266,6 +283,16 @@ func touchesOf(p *combine.Product, st *state.State, paths []string) touches {
 	return t
 }
 
+// scopeText is what a piece of evidence is for, as its annotation says it, or
+// "" when it's for everything.
+func scopeText(scope []string) string {
+	var b strings.Builder
+	for _, ref := range scope {
+		b.WriteString(" scope:" + ref)
+	}
+	return b.String()
+}
+
 func (t touches) print(out io.Writer) {
 	if len(t.Files) == 0 && len(t.Capabilities) == 0 {
 		_, _ = fmt.Fprintln(out, "Nothing in these files is named in Docqet.")
@@ -277,7 +304,7 @@ func (t touches) print(out io.Writer) {
 			if a.End > a.Line {
 				at = fmt.Sprintf("%d-%d", a.Line, a.End)
 			}
-			_, _ = fmt.Fprintf(out, "  %s  %s %s\n", at, a.Verb, a.Ref)
+			_, _ = fmt.Fprintf(out, "  %s  %s %s%s\n", at, a.Verb, a.Ref, scopeText(a.Scope))
 		}
 		for _, pr := range f.Findings {
 			_, _ = fmt.Fprintf(out, "  finding: %s\n", pr)
@@ -302,6 +329,9 @@ func (t touches) print(out io.Writer) {
 		_, _ = fmt.Fprintf(out, "%s   %s\n", c.Ref, c.Stability)
 		tw := tabwriter.NewWriter(out, 0, 0, 2, ' ', 0)
 		_, _ = fmt.Fprintf(tw, "  rules\t%s\n", orNone(c.Rules))
+		if len(c.AreaRules) > 0 {
+			_, _ = fmt.Fprintf(tw, "  area's rules\t%s\n", strings.Join(c.AreaRules, ", "))
+		}
 		var gaps []string
 		for _, g := range c.Gaps {
 			gaps = append(gaps, fmt.Sprintf("%s (%s)", g.ID, g.ratings()))

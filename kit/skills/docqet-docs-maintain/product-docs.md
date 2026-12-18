@@ -19,8 +19,17 @@ docqet: area
 id: guest-stays
 name: Guest stays
 description: Looking after guests from their booking to their check-out.
+follows: [rule:no-double-booking]   # optional: the product rules every feature in it keeps to
 ---
 ```
+
+`follows` is for a rule every feature in the area keeps to, taken as a whole,
+such as the design rules all the games in an arcade share. New features keep
+to it without saying so, no capability has to list it, and
+`docqet show area:<id>` says how each feature stands on it. Most areas have
+none. A rule only some features keep to stays on their capabilities. Where a
+feature doesn't hold to one yet, write a gap on its capabilities that fall
+short, affecting the rule: `docqet guide area follows`.
 
 A question about the area as a whole, whose answer becomes a rule or
 concept, is a decision on it. A choice across all of it is a tradeoff on it.
@@ -58,7 +67,7 @@ that solves no problem yet is an advisory finding: shown, but never failing
 `docqet check`, and it serves nobody until it solves one.
 
 A feature has no level, rules or gaps. Its maturity and readiness come from
-its capabilities, its rules are theirs, and a capability it lacks is a draft
+its capabilities, its rules are theirs and any its area follows, and a capability it lacks is a draft
 capability. A capability we've decided not to
 build is a tradeoff on it, and a question about it is a decision on it, each a
 doc of its own: see [gaps-and-decisions.md](gaps-and-decisions.md). Its capabilities name it; it lists
@@ -175,10 +184,11 @@ those are the cases its evidence checks.
   that owns the software nor the team building it could change just by
   deciding to: `docqet guide rule source`. Each thing a law or contract makes
   the software do is a rule of its own, with the same source.
-- **Who can follow it**: capabilities follow product rules, and mechanisms
-  and components technical ones. `docqet check` reports the wrong kind.
+- **Who can follow it**: capabilities follow product rules, or an area does
+  for every feature in it, and mechanisms and components technical ones.
+  `docqet check` reports the wrong kind.
 
-Every product rule needs at least one capability that follows it.
+Every product rule needs at least one capability or area that follows it.
 
 ### What its body gives
 
@@ -246,7 +256,10 @@ for: [persona:front-desk-clerk]   # the personas its work is for
 ---
 ```
 
-The body is optional, and can say more, such as what the work is and why.
+The body is optional, and can say more, such as why the work is being taken
+on, what it has to cover and what it leaves out. What stays true once the work
+is done goes in a concept, a rule or a capability instead, as
+`docqet guide initiative --writing` says.
 Capabilities link to it with `included-in`, and it names the personas its
 work is for with `for`. It has no level, gaps, tradeoffs or decisions, and no
 dates or order. A capability or persona in no initiative shows only when

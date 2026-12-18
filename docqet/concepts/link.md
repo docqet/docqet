@@ -19,6 +19,7 @@ can skip a space. Within a space, it's up: a capability names its feature,
 and a feature its area.
 
 ```text
+area                       → product rules             (follows)
 feature                    → area, problems (solves), each through its own capabilities
 capability                 → feature, personas (used-by), initiatives, product rules (follows), concepts
 initiative                 → personas
@@ -31,6 +32,7 @@ decision                   → docs (on), outcomes       (affects)
 component                  → capabilities, outcomes (meets), technical rules (follows)
 mechanism                  → outcomes (meets), technical rules (follows)
 annotation                 → rules, capabilities, mechanisms, components    (docqet:verifies, docqet:implements)
+                           → areas, features, capabilities a rule's evidence is for  (scope)
                            → gaps, tradeoffs           (docqet:gap, docqet:tradeoff)
 ```
 

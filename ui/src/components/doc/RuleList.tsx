@@ -31,7 +31,8 @@ type Follower = Capability | TechnicalDoc;
 /* Whether a doc a rule names as following it is showing. */
 function isShowing(state: DocqetState, ref: string): boolean {
   const { type, id } = refParts(ref);
-  const docs: { id: string }[] = type === "capability" ? state.capabilities : type === "mechanism" ? state.mechanisms : state.components;
+  const docs: { id: string }[] =
+    type === "feature" ? state.features : type === "capability" ? state.capabilities : type === "mechanism" ? state.mechanisms : state.components;
   return Boolean(find(docs, id));
 }
 

@@ -21,36 +21,47 @@ func AnnotationVerbs() []string {
 	return []string{verbImplements, verbVerifies, verbGap, verbTradeoff}
 }
 
-// annotation is one docqet:<verb> comment, with the place it's on.
+// scopePrefix starts a word in an annotation that says what a rule's evidence
+// is for: scope:<reference>.
+const scopePrefix = "scope:"
+
+// annotation is one docqet:<verb> comment, with the place it's on. Its scopes
+// are what it's evidence for, as references, as written.
 type annotation struct {
-	verb  string
-	refs  []string
-	file  string
-	line  int // the annotation's own line
-	place state.Place
+	verb   string
+	refs   []string
+	scopes []string
+	file   string
+	line   int // the annotation's own line
+	place  state.Place
 }
 
 var annotationPattern = regexp.MustCompile(`docqet:(verifies|implements|gap|tradeoff)[ \t]+(.*)$`)
 
-// parseAnnotation finds an annotation on a line: its verb and the references
-// it names. Nothing is parsed around it, so it works in any comment syntax:
-// the references are the words after the verb that are written as
-// references, up to the first that isn't, such as a comment's closing */.
-func parseAnnotation(line string) (verb string, refs []string, ok bool) {
+// parseAnnotation finds an annotation on a line: its verb, the references it
+// names and the scopes it gives them. Nothing is parsed around it, so it works
+// in any comment syntax: the references are the words after the verb that are
+// written as references, or as scopes, up to the first that isn't, such as a
+// comment's closing */.
+func parseAnnotation(line string) (verb string, refs, scopes []string, ok bool) {
 	m := annotationPattern.FindStringSubmatch(line)
 	if m == nil {
-		return "", nil, false
+		return "", nil, nil, false
 	}
 	for word := range strings.FieldsSeq(m[2]) {
+		if scope, isScope := strings.CutPrefix(word, scopePrefix); isScope {
+			scopes = append(scopes, scope)
+			continue
+		}
 		if _, isRef := state.ParseRef(word); !isRef {
 			break
 		}
 		refs = append(refs, word)
 	}
-	if len(refs) == 0 {
-		return "", nil, false
+	if len(refs) == 0 && len(scopes) == 0 {
+		return "", nil, nil, false
 	}
-	return m[1], refs, true
+	return m[1], refs, scopes, true
 }
 
 // scanAnnotations finds every annotation in a file that isn't a Docqet doc.
@@ -65,17 +76,17 @@ func scanAnnotations(file string, data []byte) []annotation {
 	lines := strings.Split(strings.ReplaceAll(string(data), "\r\n", "\n"), "\n")
 	var found []annotation
 	for i, line := range lines {
-		verb, refs, ok := parseAnnotation(line)
+		verb, refs, scopes, ok := parseAnnotation(line)
 		if !ok {
 			continue
 		}
-		a := annotation{verb: verb, refs: refs, file: file, line: i + 1}
+		a := annotation{verb: verb, refs: refs, scopes: scopes, file: file, line: i + 1}
 		a.place = state.Place{File: file, Line: i + 1, End: i + 1}
 		for j := i + 1; j < len(lines); j++ {
 			if strings.TrimSpace(lines[j]) == "" {
 				continue
 			}
-			if _, _, isAnnotation := parseAnnotation(lines[j]); isAnnotation {
+			if _, _, _, isAnnotation := parseAnnotation(lines[j]); isAnnotation {
 				continue
 			}
 			a.place.Line, a.place.End = j+1, blockEnd(lines, j)+1

@@ -44,6 +44,7 @@ import {
   type Project,
   type Readiness,
   type RiskAcross,
+  projectsChosen,
 } from "../../state";
 
 /* What isn't there yet, said quietly: "Nothing started", "None yet". */
@@ -61,7 +62,8 @@ const ellipsisSx: SystemStyleObject<Theme> = { minWidth: 0, overflow: "hidden", 
  * Summary only: what a figure is made of is counted and linked, never listed.
  */
 export default function OverviewPage({ state }: { state: DocqetState; route: Route }) {
-  const several = state.projects.length > 1;
+  const projects = projectsChosen(state);
+  const several = projects.length > 1;
   const { maturity, readiness } = state.status;
   /* Open at the section the address names, such as #steps, where the Gaps and Decisions pages link. */
   useEffect(() => {
@@ -131,11 +133,11 @@ export default function OverviewPage({ state }: { state: DocqetState; route: Rou
               By <Term id="project">project</Term>
             </>
           }
-          count={state.projects.length}
+          count={projects.length}
           note="Each project's part of the product: the capabilities it declares, contributes to or has evidence for."
         >
           <Breakdown>
-            {state.projects.map((p) => (
+            {projects.map((p) => (
               <ProjectRow key={p.id} state={state} project={p} />
             ))}
           </Breakdown>
@@ -193,8 +195,9 @@ export default function OverviewPage({ state }: { state: DocqetState; route: Rou
 
 /* Under the title: how much there is. */
 function Lede({ state }: { state: DocqetState }) {
+  const projects = projectsChosen(state).length;
   const sizes = [
-    ...(state.projects.length > 1 ? [plural(state.projects.length, "project", "projects")] : []),
+    ...(projects > 1 ? [plural(projects, "project", "projects")] : []),
     ...(state.areas.length ? [plural(state.areas.length, "area", "areas")] : []),
     plural(state.features.length, "feature", "features"),
     plural(state.capabilities.length, "capability", "capabilities"),

@@ -111,7 +111,8 @@ Where it can't be, and what to write instead:
 - **No gap on a feature.** A capability it lacks is a draft capability, so it
   can be seen, given a level and planned. A shortfall across several of its
   capabilities is one gap on those capabilities.
-- **No gap on an area.** A limit across an area is a rule, or a tradeoff. A
+- **No gap on an area.** A limit across an area is a rule, which the area can
+  follow, or a tradeoff. A
   shortfall in several capabilities is one gap on all of them.
 - **No gap or tradeoff on a persona or problem.** The problem
   space never names the software, and isn't chosen: it's the world the

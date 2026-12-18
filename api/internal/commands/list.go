@@ -197,7 +197,7 @@ func listRows(lo local, cmd *cli.Command, kind string) ([]listRow, error) {
 			if k := cmd.String("kind"); k != "" && r.Kind != k {
 				continue
 			}
-			detail := fmt.Sprintf("%s, followed by %d", r.Kind, len(r.Capabilities)+len(r.Mechanisms)+len(r.Components))
+			detail := fmt.Sprintf("%s, followed by %d", r.Kind, len(r.Capabilities)+len(r.Areas)+len(r.Mechanisms)+len(r.Components))
 			if r.Source != nil {
 				detail += ", from " + oneLine(*r.Source, 60)
 			}

@@ -549,7 +549,7 @@ function summary(state: DocqetState, at: PeekAt): Summary | null {
       const r = find(state.rules, at.id)!;
       const followers = refsOf(state, followersOfRule(r));
       const refs = followers.map((f) => `${f.kind}:${f.id}`);
-      const built = followers.filter((f) => f.kind !== "capability");
+      const built = followers.filter((f) => f.kind === "mechanism" || f.kind === "component");
       const standingOn = (f: PeekAt) => r.standings[`${f.kind}:${f.id}`];
       const gaps = gapsAcross(gapsById(state, r.gaps));
       return {
@@ -566,6 +566,15 @@ function summary(state: DocqetState, at: PeekAt): Summary | null {
           { label: "Concepts", value: ats(state, "concept", r.concepts).length, section: "concepts" },
         ],
         sections: [
+          rowsSection(
+            "features",
+            "Features that keep to it",
+            "feature",
+            ats(state, "feature", r.features)
+              .sort((a, b) => Number(standingOn(b) === "gap") - Number(standingOn(a) === "gap"))
+              .map((at) => ({ at, after: <StandingText standing={standingOn(at)} /> })),
+            "features",
+          ),
           r.kind === "product"
             ? rowsSection(
                 "followers",

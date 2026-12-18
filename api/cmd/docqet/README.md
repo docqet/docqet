@@ -262,12 +262,12 @@ docqet check --product               # with the rest of the product
   `defined-elsewhere` whose doc another project declares and turns the rest
   into `unknown-id`, checks each contribution's `to`, reports a product doc
   declared in this project and another as `duplicate-id`, drops each
-  `followed-elsewhere` whose rule another project's capability follows and
+  `followed-elsewhere` whose rule another project's capability or area follows and
   turns the rest into `unlinked-rule`, and drops a `kept-by-nothing` or
   `solves-no-problem` another project settles. Without it, in a project
   that's part of a product, a link or annotation naming a product doc this
   project doesn't declare is an advisory `defined-elsewhere`, and a product
-  rule none of its capabilities follow an advisory `followed-elsewhere`:
+  rule none of its capabilities or areas follow an advisory `followed-elsewhere`:
   neither fails the check. With `--changed`, the
   main branch's findings are settled against the same other projects.
 
@@ -278,8 +278,10 @@ mechanisms and components their annotations name, the capabilities relying on
 those components, and each capability's level, gaps, tradeoffs and open
 decisions. It's the kit's "Find what the change touches" step as one call.
 Each capability's level is its JSON's `stability`: one, from the project that
-declares it. An annotation naming a doc another project declares is listed
-too, and `--product` adds that doc's level, gaps and decisions.
+declares it. Evidence with a `scope:` shows it, and reaches only the
+capabilities it's for, and a capability whose area follows rules for every
+feature lists those too, as `area's rules`. An annotation naming a doc another
+project declares is listed too, and `--product` adds that doc's level, gaps and decisions.
 
 ```sh
 docqet touches src/booking/                  # files or folders

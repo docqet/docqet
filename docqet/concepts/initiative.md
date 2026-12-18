@@ -63,8 +63,10 @@ and it's for the front desk clerk and the housekeeper.
 An initiative is a doc whose `docqet` is `initiative`. Its frontmatter, in
 order, is `docqet`, `id`, `name`, `description`, which say what the work is,
 and `for`, optional, the personas its work is for, so showing it shows
-only its people. Its body, optional, can say more, such as what's in it and
-why. It's declared in one project of a product, and capabilities in any of
+only its people. Its body, optional, can say more, such as why the work is
+being taken on, what it has to cover or reach, and what it leaves out. It's
+deleted with the initiative, so what stays true once the work is done is said
+in a concept, a rule or a capability instead. It's declared in one project of a product, and capabilities in any of
 them name it in `included-in`.
 [`busy-season.md`](../../examples/hotel-bookings/docqet/initiatives/busy-season.md):
 

@@ -43,40 +43,6 @@ func AffectedBy(p *combine.Product, affects []string) []Affected {
 	return out
 }
 
-// RuleStanding is whether a capability, mechanism or component holds to a rule
-// it follows.
-type RuleStanding string
-
-// The standings a doc can have on a rule it follows: not yet, when one of its
-// gaps names the rule; with evidence, when something verifies or implements
-// the rule; or on trust, when nothing says either way. A gap wins over
-// evidence, since a rule's evidence is about everything that follows it.
-const (
-	RuleGap      RuleStanding = "gap"
-	RuleEvidence RuleStanding = "evidence"
-	RuleTrust    RuleStanding = "trust"
-)
-
-// RuleStandingOf returns whether what follows a rule, with gaps of its own,
-// by ID, holds to it. Following a rule claims it holds, so on trust is the
-// usual standing, not a warning.
-func RuleStandingOf(gaps []string, r *combine.Rule) RuleStanding {
-	for _, id := range r.Gaps {
-		if slices.Contains(gaps, id) {
-			return RuleGap
-		}
-	}
-	if hasEvidence(r.Evidence) {
-		return RuleEvidence
-	}
-	return RuleTrust
-}
-
-// hasEvidence reports whether anything implements or verifies a doc.
-func hasEvidence(e combine.Evidence) bool {
-	return len(e.Verifies) > 0 || len(e.Implements) > 0
-}
-
 func gapsByID(p *combine.Product, ids []string) []*combine.Gap {
 	var out []*combine.Gap
 	for _, id := range ids {
@@ -182,22 +148,19 @@ type OutcomeStanding struct {
 	Unheld []Unheld
 }
 
-// Unheld is a rule, by reference, that a capability follows and the gaps that
-// say it doesn't hold yet.
+// Unheld is a rule, by reference, that a capability or its area follows and
+// the gaps that say it doesn't hold yet.
 type Unheld struct {
 	Ref  string
 	Gaps []*combine.Gap
 }
 
-// unheldOf returns the rules a capability follows that a gap among some says
-// don't hold, each with those gaps.
-func unheldOf(c *combine.Capability, gaps []*combine.Gap) []Unheld {
-	var refs []string
-	for _, id := range c.Rules {
-		refs = append(refs, state.DocRef(state.TypeRule, id))
-	}
+// unheldOf returns which of some rules, by ID, a gap among some says don't
+// hold, each with those gaps.
+func unheldOf(rules []string, gaps []*combine.Gap) []Unheld {
 	var out []Unheld
-	for _, ref := range refs {
+	for _, id := range rules {
+		ref := state.DocRef(state.TypeRule, id)
 		u := Unheld{Ref: ref}
 		for _, g := range gaps {
 			if slices.Contains(g.Affects, ref) {
@@ -213,11 +176,11 @@ func unheldOf(c *combine.Capability, gaps []*combine.Gap) []Unheld {
 
 // affecting returns the gaps, tradeoffs and decisions among some sources
 // that say where an outcome stands for a capability. For one worked out
-// from what it follows, that's the gaps on any rule it follows, each
-// once, and never a tradeoff or decision, which can't affect one; otherwise, those whose affects names it.
-func affecting(c *combine.Capability, src outcomeSources, o state.Outcome) ([]*combine.Gap, []*combine.Tradeoff, []*combine.Decision, []Unheld) {
+// from what it follows, that's the gaps on any rule it or its area follows,
+// each once, and never a tradeoff or decision, which can't affect one; otherwise, those whose affects names it.
+func affecting(src outcomeSources, o state.Outcome) ([]*combine.Gap, []*combine.Tradeoff, []*combine.Decision, []Unheld) {
 	if o.From != nil && *o.From == state.FromFollows {
-		unheld := unheldOf(c, src.gaps)
+		unheld := unheldOf(src.rules, src.gaps)
 		var gaps []*combine.Gap
 		for _, u := range unheld {
 			for _, g := range u.Gaps {
@@ -251,8 +214,10 @@ func affecting(c *combine.Capability, src outcomeSources, o state.Outcome) ([]*c
 
 // outcomeSources are the gaps, tradeoffs and decisions that can say where a
 // capability's expected outcomes stand: its own, and those of the
-// mechanisms and components it's built on, which can say they meet one.
+// mechanisms and components it's built on, which can say they meet one. Its
+// rules, by ID, are those it follows, then those its area does.
 type outcomeSources struct {
+	rules     []string
 	gaps      []*combine.Gap
 	tradeoffs []*combine.Tradeoff
 	decisions []*combine.Decision
@@ -267,7 +232,7 @@ func outcomeSourcesOf(p *combine.Product, c *combine.Capability) outcomeSources 
 		tradeoffIDs = appendNew(tradeoffIDs, t.Tradeoffs...)
 		decisionIDs = appendNew(decisionIDs, t.Decisions...)
 	}
-	return outcomeSources{gaps: gapsByID(p, gapIDs), tradeoffs: tradeoffsByID(p, tradeoffIDs), decisions: DecisionsByID(p, decisionIDs), builtOn: on}
+	return outcomeSources{rules: slices.Concat(c.Rules, RulesThroughArea(p, c)), gaps: gapsByID(p, gapIDs), tradeoffs: tradeoffsByID(p, tradeoffIDs), decisions: DecisionsByID(p, decisionIDs), builtOn: on}
 }
 
 // OutcomeStandingOf returns where an expected outcome stands for a
@@ -281,7 +246,7 @@ func OutcomeStandingOf(p *combine.Product, c *combine.Capability, o state.Outcom
 			s.By = append(s.By, t)
 		}
 	}
-	s.Gaps, s.Tradeoffs, s.Decisions, s.Unheld = affecting(c, src, o)
+	s.Gaps, s.Tradeoffs, s.Decisions, s.Unheld = affecting(src, o)
 	switch {
 	case !AppliesAt(o, c.Stability):
 		s.Standing = StandingNotExpected

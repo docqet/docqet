@@ -238,7 +238,7 @@ What has no name, such as what a concept is confused with, is said in its
 
 | Type | Frontmatter, in order | Its body, if it has one | Example |
 | --- | --- | --- | --- |
-| area | `docqet`, `id`, `name`, `description` | Anything more about the part of the business | [guest-stays](../../examples/hotel-bookings/docqet/areas/guest-stays.md) |
+| area | `docqet`, `id`, `name`, `description`, `follows` | Anything more about the part of the business | [guest-stays](../../examples/hotel-bookings/docqet/areas/guest-stays.md) |
 | feature | `docqet`, `id`, `name`, `description`, `within`, `solves` | Anything more about what it offers | [reservations](../../examples/hotel-bookings/docqet/features/reservations.md) |
 | capability | `docqet`, `id`, `name`, `description`, `stability` (required), `within`, `used-by`, `included-in`, `follows`, `uses` | Anything more about what it does, such as what else it includes, or how we'll know it's working | [room-booking](../../examples/hotel-bookings/docqet/capabilities/room-booking.md) |
 | rule | `docqet`, `id`, `name`, `kind` (required), `description`, `source`, `references`, `uses` | What the description can't say: a word only it needs, the edge cases it settles, worked examples | [same-day-turnover](../../examples/hotel-bookings/docqet/rules/booking/same-day-turnover.md) |
@@ -277,7 +277,9 @@ Each field is defined by the concept it's about:
 - **`included-in`** lists the [initiatives](initiative.md) a capability is
   part of.
 - **`follows`** lists the [rules](rule.md) a doc keeps to: product rules for a
-  capability, and technical ones for a mechanism or component.
+  capability, or for an [area](area.md#rules-every-feature-keeps-to) whose
+  every feature keeps to them, and technical ones for a mechanism or
+  component.
   **`uses`** lists the [concepts](concept.md) a capability or rule uses.
 - **`within`** on a component names the one bigger component it's part of,
   and **`is`** the [archetype](archetype.md) it is.

@@ -258,6 +258,7 @@ func (t touches) refs(l local) []string {
 	for _, c := range t.Capabilities {
 		refs = append(refs, c.Ref)
 		refs = append(refs, prefixed("rule:", c.Rules)...)
+		refs = append(refs, prefixed("rule:", c.AreaRules)...)
 		for _, g := range c.Gaps {
 			refs = append(refs, g.ID)
 		}

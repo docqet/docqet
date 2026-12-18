@@ -1,5 +1,5 @@
 // docqet:implements capability:narrow-to-an-initiative
-import { areasOf, find, initiativesShowing, type DocqetState, type Initiative, capabilitiesById } from "../../state";
+import { areasOf, conceptsOf, find, initiativesShowing, type DocqetState, type Initiative, capabilitiesById } from "../../state";
 import { type Route } from "../../routes";
 import { Section, Tabs, currentTab, type TabDef } from "../../components/shell/layout";
 import { DocHeader, docTrail, DocView, docGo, tabHref, type DocPageProps } from "../../components/doc/DocPage";
@@ -8,7 +8,16 @@ import { STEPS_TAB, stepCount } from "../../components/steps/Steps";
 import { ABOUT_TAB, About, aboutIsEmpty, landingTab } from "../../components/doc/About";
 import { CapabilityList } from "../../components/doc/CapabilityList";
 import { Missing, throughInitiative } from "../../components/doc/Missing";
-import { DocBody, RelatedGroup, problemsOfCapabilities, relatedAreas, relatedFeatures, relatedPersonas, relatedProblems } from "../../components/doc/Related";
+import {
+  DocBody,
+  RelatedGroup,
+  relatedConcepts,
+  problemsOfCapabilities,
+  relatedAreas,
+  relatedFeatures,
+  relatedPersonas,
+  relatedProblems,
+} from "../../components/doc/Related";
 import { BiggestRiskFigure, EXPOSURE_TAB, ExposureTab, NextStepFigure, ReadinessFigure } from "../../components/doc/Standing";
 import { Trail } from "../../components/doc/Trail";
 import { FEEDBACK_TAB, useFeedbackTab } from "../../components/feedback/FeedbackTab";
@@ -32,7 +41,8 @@ export default function InitiativeView({ state, id, route }: { state: DocqetStat
  * nav, its name and sentence, and three cards: how ready it is, with how far
  * along its capabilities are in words, the step that would raise it most,
  * and its biggest risk. Beside its tabs, who its work is for, the problems
- * it solves, and the areas and features its capabilities are in. Its tabs
+ * it solves, the areas and features its capabilities are in, and the words
+ * they use. Its tabs
  * are what it is; its capabilities in one list, least ready first, each
  * naming its feature; its steps; its product gaps and decisions, each when
  * it has any; and last its exposure. Like a persona's page, everything on it counts only its
@@ -41,6 +51,7 @@ export default function InitiativeView({ state, id, route }: { state: DocqetStat
 export function InitiativePage({ initiative, route, ...go }: DocPageProps & { initiative: Initiative }) {
   const { state } = go;
   const capabilities = capabilitiesById(state, initiative.capabilities);
+  const concepts = conceptsOf(state, initiative.capabilities);
   const features = initiative.features.flatMap((id) => find(state.features, id) ?? []);
   const areas = areasOf(state, capabilities).flatMap((id) => find(state.areas, id) ?? []);
   const readiness = initiative.readiness;
@@ -77,6 +88,7 @@ export function InitiativePage({ initiative, route, ...go }: DocPageProps & { in
             <RelatedGroup through label="Solves" term="problem" items={relatedProblems(problemsOfCapabilities(state, capabilities))} />
             <RelatedGroup through label="Areas" term="area" items={relatedAreas(areas)} />
             <RelatedGroup through label="Features" term="feature" items={relatedFeatures(features)} />
+            <RelatedGroup through label="Concepts" term="concept" items={relatedConcepts(concepts)} />
           </>
         }
       >

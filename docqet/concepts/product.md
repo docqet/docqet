@@ -37,7 +37,10 @@ Bookings, with check-in and check-out, and Hotel Billing's
   each, a project's own included: two products can each have a project `ui`.
 - **One is shown at a time.** You choose a product, then which of its
   projects to show. Showing only some of them works out maturity and readiness
-  from what those projects say, as for any set of projects.
+  from what those projects say, as for any set of projects. The rules they
+  follow show too, wherever they're declared, and stand as they do in the
+  whole product: with every project's evidence, and any gap that says one of
+  their capabilities doesn't hold one yet.
 - **A project without one is its own.** A project whose `docqet.yaml` names
   no product is a product of one project, named after it.
 - **It isn't a repository either.** Its projects can be in one repository or
@@ -145,8 +148,8 @@ Billing can each have a `component:api`, and they're two components.
 A project's own [check](finding.md) can't tell whether a link to a doc it
 doesn't declare is declared by another project of the product. It raises an
 advisory `defined-elsewhere` for each such link and annotation, and passes.
-Nor can it tell whether another project's capability follows a product rule
-none of its own do, so it raises an advisory `followed-elsewhere` for each.
+Nor can it tell whether another project's capability or area follows a product
+rule none of its own do, so it raises an advisory `followed-elsewhere` for each.
 `docqet check --product` reads the product's other projects from the
 [server](state.md), and settles them:
 
@@ -154,8 +157,8 @@ none of its own do, so it raises an advisory `followed-elsewhere` for each.
   One no project declares becomes an `unknown-id`, and so does a
   contribution to a capability no project declares.
 - **A doc declared in two projects** is a `duplicate-id` in each.
-- **A `followed-elsewhere` whose rule another project's capability follows is
-  dropped.** One no project's capability follows becomes an `unlinked-rule`,
+- **A `followed-elsewhere` whose rule another project's capability or area
+  follows is dropped.** One nothing in any project follows becomes an `unlinked-rule`,
   which fails.
 - **A `kept-by-nothing` or `solves-no-problem`** is dropped when another
   project's docs settle it, such as a technical rule only another project's

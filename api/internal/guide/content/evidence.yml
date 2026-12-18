@@ -17,7 +17,9 @@ term:
     - **It's optional at every level.** A rule or capability with none still
       holds, on trust, unless a [gap](gap) says it doesn't. Missing evidence
       is neither a [finding](finding) nor something left to do.
-    - **A rule's evidence is about everything that follows it.**
+    - **A rule's evidence is about everything that follows it**, unless its
+      annotation has a `scope:`, naming the area, feature or capability it's
+      about.
     - **A mechanism's or component's** is also the evidence for the
       [outcomes](outcome) it meets.
   example: >-

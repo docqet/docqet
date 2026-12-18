@@ -18,7 +18,7 @@ import { CapabilityList } from "../../components/doc/CapabilityList";
 import { TradeoffsTab } from "../../components/doc/TradeoffsTab";
 import { RuleList } from "../../components/doc/RuleList";
 import { TechnicalList } from "../../components/Technical";
-import { EvidencePair } from "../../components/doc/EvidencePair";
+import { EvidenceListing } from "../../components/doc/EvidenceListing";
 import { Missing } from "../../components/doc/Missing";
 import { Trail } from "../../components/doc/Trail";
 import { FEEDBACK_TAB, useFeedbackTab } from "../../components/feedback/FeedbackTab";
@@ -158,7 +158,7 @@ export function TechnicalPage({ doc, route, ...go }: DocPageProps & { doc: Techn
           />
         ) : (
           <Section title="Evidence" term="evidence" note="Where the code says it implements or verifies it, from its annotations.">
-            <EvidencePair state={state} doc={doc} />
+            <EvidenceListing state={state} evidence={doc.evidence} />
           </Section>
         )}
       </DocBody>

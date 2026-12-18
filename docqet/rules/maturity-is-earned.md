@@ -25,7 +25,8 @@ earned = declared × (1 − share of an unmet outcome) × (1 − share of the ne
 - **An outcome a tradeoff affects counts as met**: someone weighed it and
   chose. So does one held on trust, and one the capability's level no longer
   expects.
-- **The rules a capability follows are one outcome**,
+- **The rules a capability follows are one outcome**, with those its area
+  follows for every feature in it:
   `outcome:functionality/alpha/holds-its-rules`, which nobody names. It's
   unmet when a gap on the capability, or on what it's built on, affects any
   of them, and costs its share once, however many there are.

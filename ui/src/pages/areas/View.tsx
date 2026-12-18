@@ -1,6 +1,5 @@
 // docqet:implements capability:view-problems-at-a-glance
 import { Term } from "../../components/term/Term";
-import { ConceptChips } from "../../components/Concepts";
 import { initiativesOf } from "../../components/Initiatives";
 import { Excerpt } from "../../components/markdown/Markdown";
 import { CapabilityList } from "../../components/doc/CapabilityList";
@@ -16,6 +15,7 @@ import { Missing } from "../../components/doc/Missing";
 import {
   DocBody,
   RelatedGroup,
+  relatedConcepts,
   personasOfCapabilities,
   problemsOfCapabilities,
   relatedInitiatives,
@@ -25,6 +25,7 @@ import {
 } from "../../components/doc/Related";
 import { BiggestRiskFigure, EXPOSURE_TAB, ExposureTab, NextStepFigure, ReadinessFigure } from "../../components/doc/Standing";
 import { Trail } from "../../components/doc/Trail";
+import { AreaRules } from "./components/AreaRules";
 import { FEEDBACK_TAB, useFeedbackTab } from "../../components/feedback/FeedbackTab";
 
 /* An area's page, or what shows when it isn't in the projects showing. */
@@ -41,14 +42,16 @@ export default function AreaView({ state, id, route }: { state: DocqetState; id:
  * biggest risk. Beside its tabs, what its capabilities are related to: who
  * uses them, who they serve, what they solve, the words they use and the initiatives they're in. Its features aren't there: they're its
  * parts, on a tab of their own. Its tabs are what it is, its features, each
- * with its capabilities, as capabilities are listed everywhere, the
+ * with its capabilities, as capabilities are listed everywhere, the rules
+ * they all keep to, with which of them do, when it follows any, the
  * tradeoffs it's made, its steps, its gaps and
  * decisions, each when it has any, and last its exposure.
  */
 export function AreaPage({ area, route, ...go }: DocPageProps & { area: Area }) {
-  const { state, onConcept } = go;
+  const { state } = go;
   const features = area.features.flatMap((id) => find(state.features, id) ?? []);
   const capabilities = areaCapabilities(state, area);
+  const rules = area.rules.flatMap((id) => find(state.rules, id) ?? []);
   const concepts = conceptsOf(state, area.capabilities);
   const readiness = area.readiness;
   const open = openAcross(state, capabilities, readiness, area);
@@ -57,6 +60,7 @@ export function AreaPage({ area, route, ...go }: DocPageProps & { area: Area }) 
   const tabs: TabDef[] = [
     ABOUT_TAB,
     { id: "features", label: "Features", term: "feature", count: features.length },
+    ...(rules.length ? [{ id: "rules", label: "Rules", term: "rule" as const, count: rules.length }] : []),
     ...(tradeoffs ? [{ id: "tradeoffs", label: "Tradeoffs", term: "tradeoff" as const, count: tradeoffs }] : []),
     { id: STEPS_TAB, label: "Steps", term: "step", count: stepCount(readiness) || undefined },
     ...openTabs(open),
@@ -83,11 +87,7 @@ export function AreaPage({ area, route, ...go }: DocPageProps & { area: Area }) 
             <RelatedGroup through label="Used by" term="uses" items={relatedPersonas(usersOfCapabilities(state, capabilities))} />
             <RelatedGroup through label="Serves" term="serves" items={relatedPersonas(personasOfCapabilities(state, capabilities))} />
             <RelatedGroup through label="Solves" term="problem" items={relatedProblems(problemsOfCapabilities(state, capabilities))} />
-            {concepts.length ? (
-              <RelatedGroup through label="Words it uses" term="concept">
-                <ConceptChips concepts={concepts} onOpen={onConcept} />
-              </RelatedGroup>
-            ) : null}
+            <RelatedGroup through label="Concepts" term="concept" items={relatedConcepts(concepts)} />
             <RelatedGroup through label="Initiatives" term="initiative" items={relatedInitiatives(state, initiativesOf(state, capabilities))} />
           </>
         }
@@ -109,6 +109,10 @@ export function AreaPage({ area, route, ...go }: DocPageProps & { area: Area }) 
             ) : (
               <Empty>No feature names it yet.</Empty>
             )}
+          </Section>
+        ) : tab === "rules" ? (
+          <Section title={<Term id="rule">Rules</Term>} note="What every feature in it keeps to, and whether each one does.">
+            <AreaRules state={state} rules={rules} features={features} />
           </Section>
         ) : tab === "tradeoffs" ? (
           <TradeoffsTab

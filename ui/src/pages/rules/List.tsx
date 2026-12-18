@@ -8,8 +8,8 @@ import { RULE_FIGURE, RULE_LEAD, ruleCards, ruleFilters, ruleItem, ruleOrders } 
 /* What each side's page says: what its rules are about, and who keeps to them. */
 const SAYS: Record<Side, { lede: string; nobody: string; empty: string }> = {
   product: {
-    lede: "What must the software always do, or never do? Each rule, how many capabilities keep to it, and whether a known gap says one doesn't yet.",
-    nobody: "no capability follows",
+    lede: "What must the software always do, or never do? Each rule, how many features and capabilities keep to it, and whether a known gap says one doesn't yet.",
+    nobody: "no capability or area follows",
     empty: "No product rules are written down yet.",
   },
   technical: {

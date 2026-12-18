@@ -222,7 +222,14 @@ each is in (not on a feature's own page, where they're all in it), under
 each level, or under each band of exposure. A feature's band there counts
 only the rows under it, since they're often only some of its
 capabilities; on an area's page, where they're all of them, it shows the
-feature's readiness too. A click anywhere on a row opens its page, or
+feature's readiness too. What follows a
+rule is listed under how each holds to it, not held yet first, and can be
+filtered by that. An area's rules are one list too, a row for each started
+feature on each rule, under how it's held, under each rule or under each
+feature, never a column for each feature, since there can be any number. An
+Evidence tab lists places in the code the same way on every page, under
+whether they verify or implement the doc, or, on a rule where any say what
+they're for, under what that is, each place once however many it's for. A click anywhere on a row opens its page, or
 on a doc's page or the overview peeks at it, unless it's
 on something of its own in the row, such as a link or a mark that opens
 a popover. `src/components/list/` draws all of it.
@@ -242,7 +249,9 @@ from that edge: one search across every part, what's in scope now, then a
 section per part that folds open and shut, each offering only what's
 within the parts above it (projects hold areas, areas hold features;
 initiatives and personas need something in the features left) and saying
-how many it hides and why. A change that leaves something below outside
+how many it hides and why. Areas start with none ticked, which is
+everything, since ticking every one still leaves out the features in no
+area. A change that leaves something below outside
 its parent takes it out and says so, as does opening an address that
 does. Every page shows only what's in all of it, every number counts only
 that, and the address says which:

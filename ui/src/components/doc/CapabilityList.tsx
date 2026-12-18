@@ -9,7 +9,8 @@ import { DocLink, LevelMark, PersonaFaces, byName, whereSx } from "../indexParts
 import { Listing, type ListColumn, type ListFilter, type ListGroup, type ListOrder } from "../list/Listing";
 import { StepsCell, byReadiness } from "../list/cells";
 import { docHref } from "../../routes";
-import { areaName, find, isExposed, RISK_BANDS, type Capability, type CapabilityLevel, type DocqetState, type Feature } from "../../state";
+import { heldFilter, heldOrder } from "./held";
+import { areaName, find, isExposed, RISK_BANDS, type Capability, type CapabilityLevel, type DocqetState, type Feature, type RuleStanding } from "../../state";
 
 /*
  * Capabilities as a table, the same wherever they're listed: on the
@@ -210,7 +211,9 @@ function featureOrder(state: DocqetState, bands?: FeatureBand[]): ListOrder<Capa
  * feature, under each level, or under each band of exposure. With
  * `features`, the bands that order shows, with the first order theirs, such
  * as the features solving the problem whose page it's on. `inFeature`
- * leaves out filtering and ordering by feature, for a feature's own page. The tab's section says what they are, so the list
+ * leaves out filtering and ordering by feature, for a feature's own page.
+ * `held`, how each holds to the rule whose page it's on, filters and groups
+ * by that first. The tab's section says what they are, so the list
  * has no title of its own. `name` keeps its params in the address apart
  * from another list's on the same tab.
  */
@@ -220,6 +223,7 @@ export function CapabilityList({
   features,
   inFeature = false,
   extra,
+  held,
   empty = "None showing yet.",
   name,
 }: {
@@ -228,15 +232,17 @@ export function CapabilityList({
   features?: FeatureBand[];
   inFeature?: boolean;
   extra?: ListColumn<Capability>[];
+  held?: (c: Capability) => RuleStanding | undefined;
   empty?: ReactNode;
   name?: string;
 }) {
   const byFeature = featureOrder(state, features);
-  const orders = inFeature
+  const standard = inFeature
     ? [leastReadyOrder, stabilityOrder, exposureOrder]
     : features
       ? [byFeature, leastReadyOrder, stabilityOrder, exposureOrder]
       : [leastReadyOrder, byFeature, stabilityOrder, exposureOrder];
+  const orders = held ? [heldOrder(held, byName), ...standard] : standard;
   return (
     <Listing
       rows={capabilities}
@@ -245,7 +251,7 @@ export function CapabilityList({
       of={{ one: "capability", many: "capabilities" }}
       title={null}
       search={capabilityText(state)}
-      filters={inFeature ? [stabilityFilter] : [stabilityFilter, featureFilter(state, capabilities)]}
+      filters={[...(held ? [heldFilter(held)] : []), stabilityFilter, ...(inFeature ? [] : [featureFilter(state, capabilities)])]}
       orders={orders}
       columns={capabilityColumns(state, { extra })}
       empty={empty}

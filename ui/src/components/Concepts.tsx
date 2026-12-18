@@ -53,7 +53,8 @@ export function ConceptIcon({ size = 16 }: { size?: number }) {
 }
 
 /*
- * Concepts as a row of small chips, each opening the concept in the panel.
+ * Concepts as a row of small chips, each opening the concept in the panel,
+ * for the map alone: anywhere else they're listed as every other kind is.
  * With `popovers`, hovering one shows what it means first; inside a popover
  * of its own, it doesn't.
  */

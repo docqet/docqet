@@ -154,7 +154,8 @@ One outcome is worked out rather than written:
 `outcome:functionality/alpha/holds-its-rules`, "every rule
 it follows holds". The rubric marks it with `from: follows`. It's not met
 when a gap on the capability, or on what it relies on, affects a rule
-the capability follows, and met on trust otherwise, so it counts
+the capability follows, or one its area follows for every feature in it, and
+met on trust otherwise, so it counts
 the same however many rules are behind it. Its standing names each rule
 not held, with its gaps: City tax doesn't hold to "children pay
 no city tax", so at Alpha, it doesn't hold to its rules. Tradeoffs and

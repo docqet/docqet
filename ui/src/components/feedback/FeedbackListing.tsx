@@ -14,7 +14,7 @@ import { Listing, type ListFilter, type ListOrder, type ListGroup } from "../lis
 import { nameOf } from "../peek/PeekBody";
 import { ReadError, useDelayed } from "../ReadFallback";
 import { feedbackGroupHref, feedbackHref } from "../../routes";
-import { projectName, type DocqetState } from "../../state";
+import { projectName, projectsChosen, type DocqetState } from "../../state";
 import type { Feedback } from "../../services/docqet/feedback";
 import { docAt, useFeedback } from "./data";
 import { GroupForm } from "./GroupForm";
@@ -39,7 +39,7 @@ export function FeedbackListing({ state, entries, sorting = false, about }: { st
   const flip = (list: string[], id: string) => (list.includes(id) ? list.filter((x) => x !== id) : [...list, id]);
 
   const refs = docsIn(entries.flatMap((e) => e.items));
-  const projects = state.projects.map((p) => p.id);
+  const projects = projectsChosen(state).map((p) => p.id);
   const nameOfRef = (ref: string) => {
     const at = docAt(state, ref);
     return at ? nameOf(state, at) : ref;

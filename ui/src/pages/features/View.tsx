@@ -1,5 +1,4 @@
 // docqet:implements capability:view-problems-at-a-glance
-import { ConceptChips } from "../../components/Concepts";
 import { Term } from "../../components/term/Term";
 import { initiativesOf } from "../../components/Initiatives";
 import { featureConcepts, find, type DocqetState, type Feature } from "../../state";
@@ -16,6 +15,7 @@ import { Missing } from "../../components/doc/Missing";
 import {
   DocBody,
   RelatedGroup,
+  relatedConcepts,
   personasOfCapabilities,
   relatedClaims,
   relatedInitiatives,
@@ -38,13 +38,13 @@ export default function FeatureView({ state, id, route }: { state: DocqetState; 
  * A feature, laid out as every doc page is: where it sits, its name and
  * sentence, and three cards: how ready it is, with how far along its
  * capabilities are in words, the step that would raise it most, and its
- * biggest risk. Beside its tabs, who uses it, who it serves, what it solves, the words it uses and the
- * initiatives it's in. Its tabs are what it is, its capabilities, the
+ * biggest risk. Beside its tabs, who uses it, who it serves, what it solves, the concepts
+ * it uses and the initiatives it's in. Its tabs are what it is, its capabilities, the
  * tradeoffs it's made, which support reaches for most, its steps, its gaps
  * and decisions, and last its exposure, what's behind it.
  */
 export function FeaturePage({ feature, route, ...go }: DocPageProps & { feature: Feature }) {
-  const { state, onConcept } = go;
+  const { state } = go;
   const capabilities = feature.capabilities.flatMap((id) => find(state.capabilities, id) ?? []);
   const concepts = featureConcepts(state, feature);
   const users = usersOfCapabilities(state, capabilities);
@@ -82,11 +82,7 @@ export function FeaturePage({ feature, route, ...go }: DocPageProps & { feature:
             <RelatedGroup through label="Used by" term="uses" items={relatedPersonas(users)} />
             <RelatedGroup through label="Serves" term="serves" items={relatedPersonas(personas)} />
             <RelatedGroup label="Solves" term="problem" items={relatedClaims(state, feature)} />
-            {concepts.length ? (
-              <RelatedGroup through label="Words it uses" term="concept">
-                <ConceptChips concepts={concepts} onOpen={onConcept} />
-              </RelatedGroup>
-            ) : null}
+            <RelatedGroup through label="Concepts" term="concept" items={relatedConcepts(concepts)} />
             <RelatedGroup through label="Initiatives" term="initiative" items={relatedInitiatives(state, initiativesOf(state, capabilities))} />
           </>
         }

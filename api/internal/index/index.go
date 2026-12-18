@@ -142,7 +142,7 @@ func addEntry(st *state.State, d *doc) {
 	// docqet:implements capability:record-an-area
 	case state.TypeArea:
 		st.Areas = append(st.Areas, state.Area{
-			ID: fm.ID, File: d.file, Name: name, Description: description,
+			ID: fm.ID, File: d.file, Name: name, Description: description, Rules: fm.Follows,
 			Features: []string{}, Tradeoffs: []string{}, Decisions: []string{}, Body: d.body,
 		})
 	// docqet:implements capability:record-a-feature
@@ -328,11 +328,19 @@ func legacyAffects(st *state.State) {
 func attachAnnotations(st *state.State, annotations []annotation) []state.Finding {
 	var findings []state.Finding
 	for _, a := range annotations {
+		bad := func(typ, msg string) {
+			findings = append(findings, fileFinding(typ, a.file, a.line, msg))
+		}
+		evidence := a.verb == verbVerifies || a.verb == verbImplements
+		namesRule := slices.ContainsFunc(a.refs, func(raw string) bool {
+			ref, _ := state.ParseRef(raw)
+			return ref.Type == state.TypeRule
+		})
+		if len(a.scopes) > 0 && (!evidence || !namesRule) {
+			bad(state.InvalidAnnotation, fmt.Sprintf("docqet:%s has scope:%s with no rule beside it: a scope says what evidence for a rule is about.", a.verb, a.scopes[0]))
+		}
 		for _, raw := range a.refs {
 			ref, _ := state.ParseRef(raw)
-			bad := func(typ, msg string) {
-				findings = append(findings, fileFinding(typ, a.file, a.line, msg))
-			}
 			switch a.verb {
 			case verbVerifies, verbImplements:
 				if ref.Domain != "" {
@@ -343,14 +351,21 @@ func attachAnnotations(st *state.State, annotations []annotation) []state.Findin
 					bad(state.InvalidAnnotation, fmt.Sprintf("docqet:%s names %s, a gap or tradeoff: it names a rule, capability, mechanism or component. Mark where a gap or tradeoff shows with docqet:gap or docqet:tradeoff.", a.verb, raw))
 					continue
 				}
-				found, err := addEvidence(st, ref, a.verb, a.place)
+				// Only a rule's evidence has a scope: anything else is named
+				// exactly already. check finds a scope that isn't one.
+				// docqet:implements capability:point-code-at-docs
+				place := a.place
+				if ref.Type == state.TypeRule {
+					place.Scope = a.scopes
+				}
+				found, err := addEvidence(st, ref, a.verb, place)
 				switch {
 				case err != nil:
 					bad(state.InvalidAnnotation, fmt.Sprintf("docqet:%s names %s: %s", a.verb, raw, err))
 				case !found && st.Product != nil && declaredAnywhere(ref.Type):
 					// Another project of the product may declare it: the
 					// evidence is kept for when the product is put together.
-					addElsewhere(st, state.DocRef(ref.Type, ref.ID), a.verb, a.place)
+					addElsewhere(st, state.DocRef(ref.Type, ref.ID), a.verb, place)
 				case !found:
 					bad(state.UnknownID, fmt.Sprintf("docqet:%s names %s, which doesn't exist.", a.verb, raw))
 				}

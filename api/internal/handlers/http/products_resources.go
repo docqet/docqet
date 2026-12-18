@@ -238,7 +238,7 @@ func newStepResource(p *combine.Product, s derive.Step) StepResource {
 func newPlaceResources(places []combine.Place) []PlaceResource {
 	out := make([]PlaceResource, len(places))
 	for i, p := range places {
-		out[i] = PlaceResource{Project: p.Project, File: p.File, Line: p.Line, End: p.End}
+		out[i] = PlaceResource{Project: p.Project, File: p.File, Line: p.Line, End: p.End, Scope: p.Scope}
 	}
 	return out
 }
@@ -371,6 +371,7 @@ func newAreaResource(p *combine.Product, a *combine.Area) AreaResource {
 	readiness := derive.ReadinessOf(p, caps, derive.ByFeature)
 	return AreaResource{
 		DocResource:  newDocResource(a.Doc),
+		Rules:        list(a.Rules),
 		Features:     list(a.Features),
 		Capabilities: capabilityIDs(caps),
 		Tradeoffs:    list(a.Tradeoffs),
@@ -424,7 +425,7 @@ func newCapabilityResource(p *combine.Product, c *combine.Capability) Capability
 			Gaps:      gapIDs(open.Gaps),
 			Technical: make([]TechnicalGapResource, len(open.Technical)),
 		},
-		RuleStandings: ruleStandings(p, c.Rules, c.Gaps),
+		RuleStandings: ruleStandings(p, c.Rules, func(r *combine.Rule) derive.RuleStanding { return derive.CapabilityRuleStanding(p, c, r) }),
 		Outcomes:      []OutcomeStandingResource{},
 	}
 	for i, t := range open.Technical {
@@ -450,12 +451,12 @@ func newCapabilityResource(p *combine.Product, c *combine.Capability) Capability
 }
 
 // ruleStandings is how a doc stands on each of the rules it follows, by the
-// rule's ID, given the gaps, by ID, on the doc.
-func ruleStandings(p *combine.Product, rules, gaps []string) map[string]string {
+// rule's ID.
+func ruleStandings(p *combine.Product, rules []string, standing func(*combine.Rule) derive.RuleStanding) map[string]string {
 	out := map[string]string{}
 	for _, id := range rules {
 		if rule := p.Rule(id); rule != nil {
-			out[id] = string(derive.RuleStandingOf(gaps, rule))
+			out[id] = string(standing(rule))
 		}
 	}
 	return out
@@ -479,11 +480,18 @@ func newRuleResource(p *combine.Product, rule *combine.Rule) RuleResource {
 	}
 	standings := map[string]string{}
 	for _, c := range derive.CapabilitiesByID(p, rule.Capabilities) {
-		standings[state.DocRef(state.TypeCapability, c.ID)] = string(derive.RuleStandingOf(c.Gaps, rule))
+		standings[state.DocRef(state.TypeCapability, c.ID)] = string(derive.CapabilityRuleStanding(p, c, rule))
+	}
+	features := []string{}
+	for _, f := range derive.FeaturesThroughArea(p, rule) {
+		features = append(features, f.ID)
+		if standing, ok := derive.FeatureRuleStanding(p, f, rule); ok {
+			standings[state.DocRef(state.TypeFeature, f.ID)] = string(standing)
+		}
 	}
 	for _, ref := range slices.Concat(prefixed(state.TypeMechanism, rule.Mechanisms), prefixed(state.TypeComponent, rule.Components)) {
 		if t := p.Technical(ref); t != nil {
-			standings[ref] = string(derive.RuleStandingOf(t.Gaps, rule))
+			standings[ref] = string(derive.TechnicalRuleStanding(t, rule))
 		}
 	}
 	return RuleResource{
@@ -492,6 +500,8 @@ func newRuleResource(p *combine.Product, rule *combine.Rule) RuleResource {
 		Source:       rule.Source,
 		References:   references,
 		Capabilities: list(rule.Capabilities),
+		Areas:        list(rule.Areas),
+		Features:     features,
 		Mechanisms:   list(rule.Mechanisms),
 		Components:   list(rule.Components),
 		Concepts:     list(rule.Concepts),
@@ -585,7 +595,7 @@ func newTechnicalResource(p *combine.Product, t *combine.Technical) TechnicalRes
 		Kind:          t.Kind,
 		Applies:       t.Applies,
 		Rules:         list(t.Rules),
-		RuleStandings: ruleStandings(p, t.Rules, t.Gaps),
+		RuleStandings: ruleStandings(p, t.Rules, func(r *combine.Rule) derive.RuleStanding { return derive.TechnicalRuleStanding(t, r) }),
 		Within:        idPtr(t.Within),
 		Is:            idPtr(t.Is),
 		Archetype:     idPtr(t.Archetype),

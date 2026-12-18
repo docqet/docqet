@@ -1,10 +1,10 @@
 // docqet:implements capability:view-concepts
 import Box from "@mui/material/Box";
-import { ConceptIcon, related } from "../../components/Concepts";
+import { related } from "../../components/Concepts";
 import { Term } from "../../components/term/Term";
 import { initiativesOf } from "../../components/Initiatives";
 import { find, type Concept, type DocqetState, capabilitiesById } from "../../state";
-import { docHref, type Route } from "../../routes";
+import { type Route } from "../../routes";
 import { Section, Tabs, currentTab, type TabDef } from "../../components/shell/layout";
 import { DocHeader, docTrail, DocView, docGo, faintSx, type DocPageProps } from "../../components/doc/DocPage";
 import { ABOUT_TAB, About, aboutIsEmpty, landingTab } from "../../components/doc/About";
@@ -14,8 +14,8 @@ import {
   areasOfFeatures,
   featuresOfCapabilities,
   relatedAreas,
+  relatedConcepts,
   relatedInitiatives,
-  type RelatedItem,
 } from "../../components/doc/Related";
 import { CapabilityList } from "../../components/doc/CapabilityList";
 import { RuleList } from "../../components/doc/RuleList";
@@ -67,7 +67,7 @@ export function ConceptPage({ concept, route, ...go }: DocPageProps & { concept:
         related={
           <>
             <RelatedGroup through label="Areas" term="area" items={relatedAreas(areasOfFeatures(state, features))} />
-            <RelatedGroup label="Related concepts" term="concept" items={relatedConcepts(others)} />
+            <RelatedGroup label="Concepts" term="concept" items={relatedConcepts(others)} />
             <RelatedGroup through label="Initiatives" term="initiative" items={relatedInitiatives(state, initiativesOf(state, capabilities))} />
           </>
         }
@@ -103,7 +103,3 @@ export function ConceptPage({ concept, route, ...go }: DocPageProps & { concept:
     </DocView>
   );
 }
-
-/* Related concepts as the rail lists them: a link each, with the concept icon. */
-const relatedConcepts = (concepts: Concept[]): RelatedItem[] =>
-  concepts.map((c) => ({ key: c.id, href: docHref("concept", c.id), icon: <ConceptIcon size={15} />, name: c.name }));

@@ -9,7 +9,8 @@ term:
       name: Product
       summary: Someone using the software would notice it, however it's shown.
       expanded: >-
-        It's in the business's words. A rule is followed by capabilities, and
+        It's in the business's words. A rule is followed by capabilities, or by
+        an area for all its features, and
         anything else is on product or problem docs.
       example: A room calendar that can't be used from the keyboard.
     technical:
