@@ -13,10 +13,11 @@ included-in: [initiative:mvp]
 uses: [concept:area, concept:initiative]
 ---
 
-Choosing areas keeps the capabilities in features within them. Chosen with
-an initiative, only what's in both stays. The personas who stay are those
-with a problem something left in solves, and, with an initiative, those it
-names too.
+Choosing areas keeps the capabilities in features within them, and leaves
+out those in no area, so even a product's only area can be chosen. Choosing
+none narrows nothing. Chosen with an initiative, only what's in both stays.
+The personas who stay are those with a problem something left in solves,
+and, with an initiative, those it names too.
 
 How it's built, what was chosen on purpose and what's wrong in the docs
 narrow the same way: a mechanism or component stays when something left in

@@ -406,11 +406,15 @@ function ScopePanel(props: ScopeProps & { focus: ScopePart | null; onClose: () =
     });
   const section = (part: ScopePart) => ({ query: q, expanded: q !== "" || expanded.has(part), onToggle: () => toggle(part) });
 
-  /* Every one offered ticked is no scope by that kind. */
+  /*
+   * Every one offered ticked is no scope by that kind. Not so for areas:
+   * every area still leaves out the features in none, so those ticked are
+   * the scope, and none ticked is no scope.
+   */
   const setMany = (kind: ScopeKind, picked: string[]) => {
     const all = offered[kind].size;
     const key = kind === "area" ? "areas" : kind === "feature" ? "features" : "personas";
-    change({ ...scope, [key]: picked.length && picked.length < all ? picked : [] }, props);
+    change({ ...scope, [key]: kind === "area" || picked.length < all ? picked : [] }, props);
   };
   const ticked = (kind: ScopeKind) => (scopedOf(scope, kind).length ? scopedOf(scope, kind) : [...offered[kind]]);
 
@@ -437,7 +441,8 @@ function ScopePanel(props: ScopeProps & { focus: ScopePart | null; onClose: () =
         onChange={onProjects}
       />,
     );
-  if (choices.area.length > 1 || scope.areas.length)
+  /* Even a product's only area is worth choosing, since features can be in none. */
+  if (choices.area.length || scope.areas.length)
     parts.push(
       <Many
         key="area"
@@ -446,7 +451,8 @@ function ScopePanel(props: ScopeProps & { focus: ScopePart | null; onClose: () =
         items={choices.area.filter((a) => offered.area.has(a.id)).map((a) => ({ id: a.id, name: a.name, hint: a.hint ?? "Area" }))}
         hidden={choices.area.filter((a) => !offered.area.has(a.id)).map((a) => a.name)}
         why="aren't in the projects showing"
-        ticked={ticked("area")}
+        ticked={scope.areas}
+        optional="Everything, including what's in no area"
         onChange={(picked) => setMany("area", picked)}
       />,
     );
@@ -632,6 +638,10 @@ type Item = { id: string; name: string; hint: ReactNode; group?: string };
  * option Only, to tick just it. Nothing ticked would show nothing, so after
  * None nothing changes until one is ticked again. While searching, it lists
  * only what matches, and is left out when nothing does.
+ *
+ * An `optional` part starts with nothing ticked, which is everything, as
+ * its All says, and ticking any narrows to those. It's for a part whose
+ * options don't cover everything, so every one ticked still narrows.
  */
 function Many({
   part,
@@ -642,6 +652,7 @@ function Many({
   hidden = [],
   why = "",
   ticked,
+  optional,
   onChange,
 }: SectionProps & {
   part: ScopePart;
@@ -649,18 +660,19 @@ function Many({
   hidden?: string[];
   why?: string;
   ticked: string[];
+  optional?: string;
   onChange: (ids: string[]) => void;
 }) {
   const [cleared, setCleared] = useState(false);
   const shown = cleared ? [] : ticked.filter((id) => items.some((i) => i.id === id));
-  const every = shown.length === items.length;
+  const every = optional ? !shown.length : shown.length === items.length;
   const choose = (ids: string[]) => {
     setCleared(false);
     onChange(items.map((i) => i.id).filter((id) => ids.includes(id)));
   };
   const toggle = (id: string) => {
     if (!shown.includes(id)) return choose([...shown, id]);
-    if (shown.length === 1) return setCleared(true);
+    if (shown.length === 1 && !optional) return setCleared(true);
     choose(shown.filter((x) => x !== id));
   };
   const matching = items.filter((i) => matches(query, i.name, i.hint));
@@ -668,12 +680,22 @@ function Many({
   return (
     <Box component="section" aria-labelledby={`scope-part-${part}`} sx={{ mb: 0.5 }}>
       <PartHead part={part} note={every ? `All ${items.length}` : `${shown.length} of ${items.length}`} expanded={expanded} onToggle={onToggle}>
-        <Box component="button" type="button" sx={quickSx} disabled={every} onClick={() => choose(items.map((i) => i.id))}>
-          All
-        </Box>
-        <Box component="button" type="button" sx={quickSx} disabled={!shown.length} onClick={() => setCleared(true)}>
-          None
-        </Box>
+        {optional ? (
+          <Tooltip title={optional} placement="top">
+            <Box component="button" type="button" sx={quickSx} aria-pressed={every} onClick={() => choose([])}>
+              All
+            </Box>
+          </Tooltip>
+        ) : (
+          <>
+            <Box component="button" type="button" sx={quickSx} disabled={every} onClick={() => choose(items.map((i) => i.id))}>
+              All
+            </Box>
+            <Box component="button" type="button" sx={quickSx} disabled={!shown.length} onClick={() => setCleared(true)}>
+              None
+            </Box>
+          </>
+        )}
       </PartHead>
       {expanded ? (
         <Box id={`scope-part-${part}-options`} sx={{ pl: 2.5 }}>
