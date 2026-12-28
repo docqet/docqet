@@ -67,6 +67,7 @@ function App() {
       product="hotel"
       project="hotel-bookings"
       app="Front desk"
+      email="help@example.com"
       logo={<Logo />}
       user={clerk}
       metadata={{ Version: "4.12.0", Role: "Front desk" }}

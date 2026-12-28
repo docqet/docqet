@@ -30,6 +30,7 @@ server, where your team sorts it and sees it beside the docs it's about.
    `docqet serve --feedback --config config.yaml`, or `FEEDBACK=true` and
    `CONFIG_FILE`. Everything the file can say is in
    [Server configuration](../../docqet/concepts/server-configuration.md).
+
 2. Install it in your app, from GitHub Packages. GitHub asks for a token even
    for public packages, so make a
    [personal access token (classic)](https://github.com/settings/tokens) with
@@ -134,6 +135,7 @@ choose it:
 | Prop          | What it changes                                                                                                                                                                                                                            |
 | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `app`, `logo` | Your app's name and logo, at the top of the form                                                                                                                                                                                           |
+| `email`       | An address people can write to as well, such as `"help@example.com"`. The form offers it before they send, after, and when sending fails                                                                                                   |
 | `types`       | What users can say it is. Each counts as one of Docqet's four, such as `{ as: "issue", name: "Broken", icon, description, question, color }`, and `color: false` leaves it in the theme's accent. `false` doesn't ask. All four by default |
 | `summary`     | Whether the form has a line to sum it up in. Off by default, as your team can write one in Docqet                                                                                                                                          |
 | `theme`       | Colors, corners, shadow and font, such as `{ accent: "#b3246f", radius: "18px" }`. Each is a CSS variable too, such as `--feedback-accent` on `.fbk`                                                                                       |

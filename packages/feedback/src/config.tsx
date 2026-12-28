@@ -77,6 +77,8 @@ export const DEFAULT_TEXT = {
   retry: "Try again",
   sent: "Thanks, we’ve got it",
   sentMore: (app: string) => `The people who build ${app} will read it.`,
+  /* Shown when the app gives an email address, which is passed in as a link. */
+  email: (address: ReactNode): ReactNode => <>You can also email us at {address}.</>,
   again: "Say something else",
   close: "Close",
 };
@@ -103,6 +105,8 @@ export type FeedbackConfig = {
   /* The app's name and logo, at the top of the form. */
   app?: string;
   logo?: ReactNode;
+  /* An address users can write to as well, which the form offers beside itself. */
+  email?: string;
   /* The types users are offered, or false not to ask. */
   types?: FeedbackType[] | false;
   /* Whether the form has a line to sum it up in. Off by default: the team can write one in Docqet. */

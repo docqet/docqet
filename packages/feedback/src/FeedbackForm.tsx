@@ -59,6 +59,7 @@ function Panel({
   const empty = !draft.words.trim() && !draft.files.length;
   const sending = status === "sending";
   const unsent = status === "failed" || status === "busy";
+  const email = config.email ? text.email(<a href={`mailto:${config.email}`}>{config.email}</a>) : null;
 
   useEffect(
     () => () => {
@@ -137,7 +138,9 @@ function Panel({
                 <Icon name="check" size={26} />
               </span>
               <strong>{text.sent}</strong>
-              <span>{text.sentMore(config.app ?? "this")}</span>
+              <span>
+                {text.sentMore(config.app ?? "this")} {email}
+              </span>
             </div>
             <div className="fbk-row">
               <button type="button" className="fbk-button fbk-line" autoFocus onClick={() => setStatus("writing")}>
@@ -251,7 +254,9 @@ function Panel({
             {refused || unsent ? (
               <p role="alert" className="fbk-alert">
                 <Icon name="warning" />
-                {status === "busy" ? text.busy : status === "failed" ? text.failed : refused}
+                <span>
+                  {status === "busy" ? text.busy : status === "failed" ? text.failed : refused} {unsent ? email : null}
+                </span>
               </p>
             ) : null}
 
@@ -264,6 +269,9 @@ function Panel({
                 {sending ? text.sending : unsent ? text.retry : text.send}
               </button>
             </div>
+
+            {/* When it didn't send, the alert says it instead. */}
+            {email && !unsent ? <p className="fbk-email">{email}</p> : null}
           </form>
         )}
       </section>
