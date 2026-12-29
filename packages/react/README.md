@@ -1,12 +1,13 @@
 # Docqet for React apps
 
-Puts two things from your Docqet server in your app:
+Puts three things from Docqet in your app:
 
 - **[Feedback](#feedback)**: the people using it say what's broken, missing or
   good.
 - **[What's new](#whats-new)**: they read what's changed in it.
+- **[Stability](#stability)**: they see how stable each part of it is.
 
-Use either or both. Each has its own import and styles, so an app gets only
+Use any of them. Each has its own import and styles, so an app gets only
 what it uses.
 
 > **Prototype.** It may change completely or be removed. Use it only with
@@ -14,6 +15,8 @@ what it uses.
 > feedback as your app, and read what's published for it.
 
 ## Set it up
+
+For feedback and what's new. [Stability](#stability) needs only step 2.
 
 1. Let your app in, in the server's configuration file, with a key you make up,
    such as with `openssl rand -hex 16`:
@@ -185,6 +188,98 @@ earlier counts as read.
 | `text`        | Any of its words, such as `{ title: "Fresh out of the oven", new: "Fresh" }`                                                                              |
 | `locale`      | The language dates are written in. The browser's by default                                                                                               |
 
+## Stability
+
+Marks the parts of your app with the stability level their capabilities have in
+Docqet, and says what that means. You name the capability and never a level, so
+when your team promotes it, the mark changes the next time your app is built.
+
+It needs [`docqet`](../../docs/installing.md) wherever your app is built, your CI
+included, and Vite.
+
+1. Add the plugin, which reads the levels from the docs beside your app:
+
+   ```ts
+   // vite.config.ts
+   import { docqet } from "@docqet/react/stability/vite";
+
+   export default defineConfig({ plugins: [react(), docqet()] });
+   ```
+
+   - `root`: your Docqet project's folder, from your app's, when `docqet.yaml`
+     isn't in it or above it.
+   - `product: true`: read your product's other projects too, for capabilities
+     another repository declares. They come from your Docqet server, so the build
+     needs its address and a way in, as `docqet` does anywhere: `DOCQET_SERVER`
+     and `DOCQET_TOKEN`, or your `docqet login`. Build your app again when one of
+     them changes level.
+
+2. Put the provider around your app:
+
+   ```tsx
+   import levels from "@docqet/react/stability/levels";
+   import { StabilityProvider } from "@docqet/react/stability";
+   import "@docqet/react/stability/styles.css";
+
+   <StabilityProvider levels={levels}>
+     <App />
+   </StabilityProvider>;
+   ```
+
+3. Put a mark beside each part, naming its capability:
+
+   ```tsx
+   <h2>
+     Groups <StabilityMark of="capability:group-bookings" />
+   </h2>
+   ```
+
+A capability your app names that Docqet doesn't have fails the build, as long as
+its reference is written out whole somewhere in your code, such as
+`"capability:group-bookings"`. The levels are read once, so start your dev server
+again to see one you've changed.
+
+**Your app's code has the name and level of every capability that's been
+started**, marked or not, and anyone using it can find them. Drafts are left out.
+
+### Where a mark goes
+
+Beside the thing it's about:
+
+- **A page that is one capability** has it on its title, `size="extra-long"`, and
+  in your navigation, `size="short"`.
+- **A page with several** has none of its own. Each button or section has its own.
+
+What's GA has no mark unless you set `showGa`, and a draft never has one.
+
+### The mark
+
+| Prop          | What it does                                                                                                             | If left out           |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------ | --------------------- |
+| `of`          | The capability                                                                                                           | Required              |
+| `name`        | What your app calls it                                                                                                   | The capability's name |
+| `size`        | `short`, the cells alone, for buttons and navigation, `long`, with the level's name, or `extra-long`, for a page's title | `long`                |
+| `popover`     | `false` leaves it out. In a link or a button it opens on hover alone                                                     | `true`                |
+| `colorScheme` | For a mark on something darker or lighter than the app around it, such as a dark button                                  | The provider's        |
+
+### The banner
+
+`<StabilityBanner of="capability:group-bookings" />` is for the few places where
+missing the level would cost someone something, such as data that's made up. It
+takes `name` too, `title` and what's inside it for your own words, and `action`,
+a button of yours.
+
+### Make them yours
+
+On the provider:
+
+| Prop          | What it changes                                                                                                                                                                                                             |
+| ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `showGa`      | Whether what's GA is marked too                                                                                                                                                                                             |
+| `theme`       | The popover's and banner's surface, corners, shadow and font, such as `{ card: "#fffdf8", radius: "18px" }`. Each is a CSS variable too, such as `--stability-card` on `.stb`. The levels' colors are the same in every app |
+| `colorScheme` | `light`, the default, `dark`, or `auto`, which follows the device                                                                                                                                                           |
+| `text`        | Any of its words, to translate them                                                                                                                                                                                         |
+
 ## Replace its key, or cut it off
 
 Each takes a change to the server's file, and a restart.
@@ -215,5 +310,5 @@ make run              # the server, with both on, on localhost:8080
 make examples         # the hotel examples, once the server is up
 make feedback-samples # some made-up feedback, to sort
 make updates-samples  # some made-up updates
-make feedback-demo    # a made-up app with both, on localhost:5180
+make feedback-demo    # a made-up app with all three, on localhost:5180
 ```

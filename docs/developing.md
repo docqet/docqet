@@ -102,6 +102,15 @@ The team's side is at `/updates`, and `docqet updates` is the same from a
 terminal. How to add them to an app is in
 [the library's README](../packages/react/README.md#whats-new).
 
+## Trying stability marks
+
+The same demo app marks its parts with the levels the
+[hotel bookings example](../examples/hotel-bookings/)'s docs declare. It runs your
+installed `docqet` to read them, so `make install` first. Change a capability's
+`stability` there, start `make feedback-demo` again, and its mark follows. How to
+add them to an app is in
+[the library's README](../packages/react/README.md#stability).
+
 ## Configuration
 
 `docqet serve` and `docqet migrate` read these, each also a flag:

@@ -83,7 +83,7 @@ ui-lint: ## Lint the UI and check its formatting: cd ui && npm run format fixes 
 
 ## --- Feedback and updates, prototypes ---
 
-feedback-demo: ## Run a made-up app to give feedback and read what's new in, on localhost:5180, over the local server: make run, then make examples
+feedback-demo: ## Run a made-up app to give feedback, read what's new and see how stable each part is in, on localhost:5180, over the local server: make install, make run, then make examples
 	cd packages/react && npm install && DOCQET_SERVER=$(DOCQET_SERVER) npm run demo
 
 feedback-samples: ## Give the local server some made-up feedback, to sort

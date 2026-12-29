@@ -1,0 +1,185 @@
+/*
+ * How a stability mark, its popover and a banner look. The surfaces are
+ * variables, given no weight, so an app sets them with the provider's `theme`,
+ * or on `.stb` in its own CSS. The levels' colors aren't: they're Docqet's, the
+ * same in every app.
+ */
+:where(.stb) {
+  --stability-card: light-dark(#ffffff, #14111b);
+  --stability-ink: light-dark(#16121f, #f4f1fa);
+  --stability-muted: light-dark(#615a74, #aaa2bd);
+  --stability-line: light-dark(#e6e2f2, #2b2537);
+  --stability-accent: light-dark(#7c3aed, #a78bfa);
+  --stability-radius: 10px;
+  --stability-shadow: 0 2px 6px rgb(20 10 50 / 0.08), 0 20px 44px -16px rgb(40 20 100 / 0.32);
+  --stability-font: inherit;
+}
+
+.stb {
+  color-scheme: light;
+  box-sizing: border-box;
+  font-family: var(--stability-font);
+}
+.stb[data-scheme="dark"] {
+  color-scheme: dark;
+}
+.stb[data-scheme="auto"] {
+  color-scheme: light dark;
+}
+.stb[data-level="prototype"] {
+  --stb-level: light-dark(#6f6982, #aaa4ba);
+}
+.stb[data-level="alpha"] {
+  --stb-level: light-dark(#db2777, #f472b6);
+}
+.stb[data-level="beta"] {
+  --stb-level: light-dark(#2563eb, #60a5fa);
+}
+.stb[data-level="ga"] {
+  --stb-level: light-dark(#047857, #34d399);
+}
+
+/* ——— The mark: text, not a badge, sized by the text it's beside ——— */
+
+.stb-mark {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+  font-size: max(12px, min(0.86em, 15px));
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: normal;
+  white-space: nowrap;
+  vertical-align: middle;
+  color: var(--stb-level);
+  border-radius: 3px;
+}
+.stb-mark[tabindex] {
+  position: relative;
+  cursor: help;
+}
+/* Room for a finger, without moving what's around it. */
+.stb-mark[tabindex]::after {
+  content: "";
+  position: absolute;
+  inset: -14px -8px;
+}
+.stb-mark:focus-visible {
+  outline: 2px solid var(--stability-accent);
+  outline-offset: 3px;
+}
+.stb-track {
+  display: inline-flex;
+  flex: none;
+  gap: 2px;
+}
+.stb-track > span {
+  width: 4px;
+  height: 4px;
+  border-radius: 1px;
+  background: color-mix(in srgb, currentColor 28%, transparent);
+}
+.stb-track > [data-lit] {
+  background: currentColor;
+}
+.stb-word {
+  font-weight: 400;
+}
+
+/* ——— Its popover ——— */
+
+.stb-popover {
+  position: fixed;
+  z-index: 1500;
+  display: block;
+  width: 320px;
+  max-width: calc(100vw - 16px);
+  padding: 16px 18px;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.45;
+  text-align: left;
+  color: var(--stability-ink);
+  background: var(--stability-card);
+  border: 1px solid var(--stability-line);
+  border-radius: var(--stability-radius);
+  box-shadow: var(--stability-shadow);
+}
+.stb-popover strong {
+  font-weight: 600;
+}
+.stb-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px;
+  color: var(--stb-level);
+}
+.stb-head strong {
+  font-size: 16px;
+  font-weight: 700;
+}
+.stb-levels {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  margin: 12px 0 14px;
+  font-size: 12px;
+  text-align: center;
+  color: var(--stability-muted);
+}
+.stb-levels > span::before {
+  content: "";
+  display: block;
+  height: 12px;
+  margin-bottom: 6px;
+  border-radius: 3px;
+  background: var(--stability-line);
+}
+.stb-levels > [data-lit]::before {
+  background: var(--stb-level);
+}
+.stb-levels > [data-here] {
+  font-weight: 700;
+  color: var(--stb-level);
+}
+.stb-line {
+  display: block;
+}
+.stb-line + .stb-line {
+  margin-top: 6px;
+}
+.stb-muted {
+  color: var(--stability-muted);
+}
+
+/* ——— The banner ——— */
+
+.stb-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 20px;
+  padding: 16px 20px;
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--stability-ink);
+  background: var(--stability-card);
+  border: 1px solid color-mix(in srgb, var(--stb-level) 32%, var(--stability-card));
+  border-radius: var(--stability-radius);
+}
+.stb-banner > div {
+  flex: 1 1 280px;
+  min-width: 0;
+}
+.stb-banner .stb-mark {
+  font-size: 14px;
+}
+.stb-banner p {
+  margin: 6px 0 0;
+}
+.stb-banner .stb-title {
+  margin-top: 10px;
+  font-size: 15px;
+  font-weight: 600;
+}

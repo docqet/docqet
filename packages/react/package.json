@@ -1,7 +1,7 @@
 {
   "name": "@docqet/react",
   "version": "0.0.0",
-  "description": "Put your Docqet server's feedback form and what's new panel in your React app. A prototype.",
+  "description": "Put your Docqet server's feedback form and what's new panel, and your docs' stability levels, in your React app. A prototype.",
   "license": "MIT",
   "repository": {
     "type": "git",
@@ -22,7 +22,20 @@
       "types": "./dist/updates/index.d.ts",
       "default": "./dist/updates/index.js"
     },
-    "./updates/styles.css": "./dist/updates/styles.css"
+    "./updates/styles.css": "./dist/updates/styles.css",
+    "./stability": {
+      "types": "./dist/stability/index.d.ts",
+      "default": "./dist/stability/index.js"
+    },
+    "./stability/levels": {
+      "types": "./dist/stability/levels.d.ts",
+      "default": "./dist/stability/levels.js"
+    },
+    "./stability/vite": {
+      "types": "./dist/stability/vite.d.ts",
+      "default": "./dist/stability/vite.js"
+    },
+    "./stability/styles.css": "./dist/stability/styles.css"
   },
   "files": [
     "dist"
@@ -31,14 +44,20 @@
     "*.css"
   ],
   "scripts": {
-    "build": "tsc -p tsconfig.build.json && cp src/feedback/styles.css dist/feedback/ && cp src/updates/styles.css dist/updates/",
+    "build": "tsc -p tsconfig.build.json && cp src/feedback/styles.css dist/feedback/ && cp src/updates/styles.css dist/updates/ && cp src/stability/styles.css dist/stability/",
     "prepare": "npm run build",
     "check": "tsc -p tsconfig.json",
     "demo": "vite demo --port 5180"
   },
   "peerDependencies": {
     "react": ">=18",
-    "react-dom": ">=18"
+    "react-dom": ">=18",
+    "vite": ">=6"
+  },
+  "peerDependenciesMeta": {
+    "vite": {
+      "optional": true
+    }
   },
   "devDependencies": {
     "@types/node": "^24.19.5",

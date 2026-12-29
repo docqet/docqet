@@ -1,5 +1,6 @@
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
+import { docqet } from "@docqet/react/stability/vite";
 
 const server = process.env.DOCQET_SERVER ?? "http://localhost:8080";
 
@@ -14,7 +15,7 @@ async function splitTheBill(): Promise<string> {
 
 /* The demo sends feedback to DOCQET_SERVER, or else the server `make run` starts. */
 export default defineConfig(async () => ({
-  plugins: [react()],
+  plugins: [docqet({ root: "../../../examples/hotel-bookings" }), react()],
   define: { __DOCQET_SERVER__: JSON.stringify(server), __SPLIT_THE_BILL__: JSON.stringify(await splitTheBill()) },
   server: { fs: { allow: [".."] } },
 }));

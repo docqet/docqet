@@ -42,7 +42,7 @@ shows them in the browser, as you edit them.
 | [`api/static/docs/`](../api/static/docs/) | The OpenAPI spec the API's docs are built from |
 | [`api/tests/`](../api/tests/)   | The suites that test `docqet` from outside: `acceptance/`, the Gherkin of its rules, `e2e/`, end to end on the examples, and `kiteval/`, which scores agents following the kit |
 | [`ui/`](../ui/)                 | The UI `docqet` serves, built into the binary                                                                |
-| [`packages/react/`](../packages/react/) | The React library an app installs to take feedback and show its users what's changed, a prototype, with a demo app |
+| [`packages/react/`](../packages/react/) | The React library an app installs to take feedback, and show its users what's changed and how stable each part is, a prototype, with a demo app |
 
 `go.mod` is at the root, not in `api/`, so run `go` commands from the root.
 The binary embeds `ui/` and `kit/`, and Go can only embed files from its own

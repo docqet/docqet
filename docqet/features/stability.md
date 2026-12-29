@@ -17,3 +17,6 @@ level expects, and [seeing what its level expects](../capabilities/view-level-cl
 says whether the capability lives up to it. What it meets feeds
 [readiness](readiness.md): an outcome a gap or open decision leaves unmet
 earns the capability none of its maturity.
+
+An app can [mark its parts](../capabilities/mark-stability-in-an-app.md) with
+the same levels, so the people using it know what to rely on too.

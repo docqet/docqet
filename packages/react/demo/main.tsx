@@ -1,15 +1,19 @@
 import { StrictMode, useState, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 import { FeedbackButton, FeedbackProvider, useFeedback, useFeedbackPage, type FeedbackConfig } from "../src/feedback";
+import levels from "@docqet/react/stability/levels";
+import { StabilityBanner, StabilityMark, StabilityProvider, type StabilityTheme } from "../src/stability";
 import { UpdatesButton, UpdatesProvider, useUpdates, type UpdatesConfig } from "../src/updates";
 import "../src/feedback/styles.css";
+import "../src/stability/styles.css";
 import "../src/updates/styles.css";
 import "./demo.css";
 
 /*
- * A made-up front desk app for the hotel examples, to try giving feedback and
- * reading what's new in: each way into both, and a few of the looks and
- * choices an app has.
+ * A made-up front desk app for the hotel examples, to try giving feedback,
+ * reading what's new and seeing how stable each part is in: each way into
+ * them, and a few of the looks and choices an app has. The stability levels are
+ * the ones the hotel bookings example's own docs declare.
  * Everything in it is made up.
  */
 
@@ -66,6 +70,13 @@ const NEWS_LOOKS: Record<string, Pick<UpdatesConfig, "colorScheme" | "theme" | "
   },
 };
 
+/* The demo itself stays light, so its marks do too. */
+const STABILITY_LOOKS: Record<string, StabilityTheme> = {
+  "The app’s own": { card: "#fff8fc", ink: "#3b1735", muted: "#7a5472", line: "#f3dcea", accent: "#b3246f", radius: "18px", font: "Georgia, serif" },
+};
+
+const PAGES = ["Check-out", "Reservations", "Rooms to clean", "Room calendar"] as const;
+
 const Logo = () => (
   <svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true">
     <rect width="36" height="36" rx="9" fill="#0f4c5c" />
@@ -81,7 +92,7 @@ const Logo = () => (
 );
 
 function App() {
-  const [page, setPage] = useState<"Check-out" | "Room calendar">("Check-out");
+  const [page, setPage] = useState<(typeof PAGES)[number]>("Check-out");
   const [clerk, setClerk] = useState(CLERKS[0]);
   const [look, setLook] = useState("As it comes");
   const [asks, setAsks] = useState(true);
@@ -89,52 +100,60 @@ function App() {
   const chosen = LOOKS[look];
 
   return (
-    <FeedbackProvider
-      url={__DOCQET_SERVER__}
-      appKey="made-up-front-desk-key"
-      product="hotel"
-      project="hotel-bookings"
-      app="Front desk"
-      email="help@example.com"
-      logo={<Logo />}
-      user={clerk}
-      metadata={{ Version: "4.12.0", Role: "Front desk" }}
-      summary={summary}
-      {...chosen}
-      types={asks ? chosen.types : false}
-    >
-      <News look={look}>
-        <div className="app">
-          <nav aria-label="Front desk">
-            <strong>
-              <Logo />
-              Front desk
-              <UpdatesButton />
-            </strong>
-            {(["Check-out", "Room calendar"] as const).map((name) => (
-              <button key={name} type="button" aria-current={page === name ? "page" : undefined} onClick={() => setPage(name)}>
-                {name}
-              </button>
-            ))}
-            <Menu clerk={clerk} />
-          </nav>
-          <main>{page === "Check-out" ? <CheckOut /> : <RoomCalendar />}</main>
-          <aside aria-label="Try it as">
-            <h2>Try it as</h2>
-            <Choice label="Signed in as" value={clerk} values={CLERKS} onChange={setClerk} />
-            <Choice label="Look" value={look} values={Object.keys(LOOKS)} onChange={setLook} />
-            <label className="check">
-              <input type="checkbox" checked={asks} onChange={(e) => setAsks(e.target.checked)} /> Ask what type it is
-            </label>
-            <label className="check">
-              <input type="checkbox" checked={summary} onChange={(e) => setSummary(e.target.checked)} /> Ask for a summary
-            </label>
-            <p>Feedback goes to {__DOCQET_SERVER__}. It’s a prototype, so make up what you say.</p>
-          </aside>
-        </div>
-      </News>
-      <FeedbackButton />
-    </FeedbackProvider>
+    <StabilityProvider levels={levels} theme={STABILITY_LOOKS[look]}>
+      <FeedbackProvider
+        url={__DOCQET_SERVER__}
+        appKey="made-up-front-desk-key"
+        product="hotel"
+        project="hotel-bookings"
+        app="Front desk"
+        email="help@example.com"
+        logo={<Logo />}
+        user={clerk}
+        metadata={{ Version: "4.12.0", Role: "Front desk" }}
+        summary={summary}
+        {...chosen}
+        types={asks ? chosen.types : false}
+      >
+        <News look={look}>
+          <div className="app">
+            <nav aria-label="Front desk">
+              <strong>
+                <Logo />
+                Front desk
+                <UpdatesButton />
+              </strong>
+              {PAGES.map((name) => (
+                <button key={name} type="button" aria-current={page === name ? "page" : undefined} onClick={() => setPage(name)}>
+                  {name}
+                  {name === "Rooms to clean" ? <StabilityMark of="capability:cleaning-schedule" name={name} size="short" /> : null}
+                </button>
+              ))}
+              <Menu clerk={clerk} />
+            </nav>
+            <main>
+              {page === "Check-out" ? <CheckOut /> : null}
+              {page === "Reservations" ? <Reservations /> : null}
+              {page === "Rooms to clean" ? <RoomsToClean /> : null}
+              {page === "Room calendar" ? <RoomCalendar /> : null}
+            </main>
+            <aside aria-label="Try it as">
+              <h2>Try it as</h2>
+              <Choice label="Signed in as" value={clerk} values={CLERKS} onChange={setClerk} />
+              <Choice label="Look" value={look} values={Object.keys(LOOKS)} onChange={setLook} />
+              <label className="check">
+                <input type="checkbox" checked={asks} onChange={(e) => setAsks(e.target.checked)} /> Ask what type it is
+              </label>
+              <label className="check">
+                <input type="checkbox" checked={summary} onChange={(e) => setSummary(e.target.checked)} /> Ask for a summary
+              </label>
+              <p>Feedback goes to {__DOCQET_SERVER__}. It’s a prototype, so make up what you say.</p>
+            </aside>
+          </div>
+        </News>
+        <FeedbackButton />
+      </FeedbackProvider>
+    </StabilityProvider>
   );
 }
 
@@ -199,6 +218,53 @@ function CheckOut() {
         </FeedbackButton>
         <UpdatesButton update={__SPLIT_THE_BILL__} />
       </section>
+    </>
+  );
+}
+
+/* A page with several capabilities, each at a level of its own, so each has its own mark and the page has none. */
+function Reservations() {
+  useFeedbackPage({ page: "Reservations", address: "/reservations", about: "capability:room-booking" });
+  const { open } = useFeedback();
+  return (
+    <>
+      <h1>Reservations</h1>
+      <p>Mr Okafor, double room, 2 to 5 January</p>
+      <div className="actions">
+        <button type="button" className="main">
+          Book a room <StabilityMark of="capability:room-booking" size="short" colorScheme="dark" />
+        </button>
+        <button type="button">
+          Cancel booking <StabilityMark of="capability:cancellations" size="short" />
+        </button>
+      </div>
+      <h2>
+        Groups <StabilityMark of="capability:group-bookings" />
+      </h2>
+      <StabilityBanner
+        of="capability:group-bookings"
+        title="Try it, but don’t book real groups here yet"
+        action={
+          <button type="button" className="plain" onClick={() => open({ page: "Groups", about: "capability:group-bookings" })}>
+            Give feedback
+          </button>
+        }
+      >
+        Nothing you enter is kept. Tell us what would make this work for you.
+      </StabilityBanner>
+    </>
+  );
+}
+
+/* A page that is one capability, so its title and its place in the navigation have the mark. */
+function RoomsToClean() {
+  useFeedbackPage({ page: "Rooms to clean", address: "/cleaning", about: "capability:cleaning-schedule" });
+  return (
+    <>
+      <h1>
+        Rooms to clean <StabilityMark of="capability:cleaning-schedule" name="Rooms to clean" size="extra-long" />
+      </h1>
+      <p>Rooms 112, 204 and 207, before two o’clock</p>
     </>
   );
 }
