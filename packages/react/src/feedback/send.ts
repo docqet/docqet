@@ -22,7 +22,8 @@ export async function send(config: FeedbackConfig, said: Said): Promise<void> {
   const { files, ...rest } = said;
   const metadata = Object.entries(config.metadata ?? {}).map(([name, value]) => ({ name, value }));
   const form = new FormData();
-  form.set("feedback", JSON.stringify({ ...rest, type: rest.type ?? "", user: config.user ?? "", metadata }));
+  /* An update only when there is one, as a server from before there were any refuses it. */
+  form.set("feedback", JSON.stringify({ ...rest, update: rest.update || undefined, type: rest.type ?? "", user: config.user ?? "", metadata }));
   for (const file of files) form.append("files", file);
   const path = `/api/v1/products/${encodeURIComponent(config.product ?? config.project)}/projects/${encodeURIComponent(config.project)}/feedback?key=${encodeURIComponent(config.appKey)}`;
   const response = await fetch(config.url.replace(/\/+$/, "") + path, { method: "POST", body: form, credentials: "omit", referrerPolicy: "no-referrer" });
