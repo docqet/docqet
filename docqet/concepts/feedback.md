@@ -22,7 +22,7 @@ Each piece is from one of two:
 - **A user**, who gives it in the app, or tells someone on the team, who adds
   it for them.
 - **The team**, who add what they notice themselves. An agent adds it on behalf
-  of the engineer it's working for, so it's the team's too.
+  of the person it's working for, so it's the team's too.
 
 Only users are [counted](../rules/a-user-counts-once.md), so how many said
 something is never raised by the people who build it.

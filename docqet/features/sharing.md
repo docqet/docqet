@@ -15,4 +15,9 @@ solves:
       is reviewed, people and agents can read and make it, and the same file
       always gives the same server.
     through: [capability:configure-a-server]
+  - problem: problem:product-re-explained-to-assistants
+    how: >-
+      The assistant someone already uses reads the product's docs itself, as
+      the team's server last had them.
+    through: [capability:connect-an-assistant]
 ---

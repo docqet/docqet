@@ -28,5 +28,5 @@ for everything else on the team's server.
   they add it.
 - Its metadata says how it was added and by whom, so the rest of the team
   knows who to ask about it.
-- An agent adds it on behalf of the engineer it's working for, who decides
+- An agent adds it on behalf of the person it's working for, who decides
   that it's added. It never adds any on its own.

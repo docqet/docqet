@@ -16,7 +16,7 @@ uses: [concept:feedback]
 
 Nothing has to be closed. Feedback can stay open for good, such as praise.
 
-An agent closes feedback only when the engineer it's working for says to, even
+An agent closes feedback only when the person it's working for says to, even
 once it has fixed what the feedback was about.
 
 Closing a group closes all the feedback in it. The group itself is never open

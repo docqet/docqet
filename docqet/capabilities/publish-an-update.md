@@ -30,4 +30,4 @@ open unless whoever publishes says so.
 ## Agents
 
 An agent publishes an update, or marks one to publish once it's live, only when
-the engineer it's working for says to.
+the person it's working for says to.
