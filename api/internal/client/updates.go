@@ -30,9 +30,10 @@ type Update struct {
 	PublishedAt *time.Time `json:"publishedAt"`
 }
 
-// UpdateFile is an image or video on an update.
+// UpdateFile is an image or video on an update, which is the object with its
+// ID.
 type UpdateFile struct {
-	ID          string `json:"id"`
+	ObjectID    string `json:"objectId"`
 	Name        string `json:"name"`
 	Description string `json:"description"`
 	Size        int64  `json:"size"`
@@ -91,10 +92,20 @@ func (c *Client) EditUpdate(ctx context.Context, product, id string, change Upda
 	return out, err
 }
 
-// AttachFile puts an image or video on an update, published or not.
-func (c *Client) AttachFile(ctx context.Context, product, id, name, description string, data []byte) error {
-	target := updatesPath(product) + "/" + url.PathEscape(id) + "/files?" + url.Values{"name": {name}, "description": {description}}.Encode()
-	_, err := c.do(ctx, http.MethodPost, target, data, nil)
+// AttachFile uploads an image or video of project's and puts it on an update,
+// published or not. When the update can't take it, it isn't kept.
+func (c *Client) AttachFile(ctx context.Context, product, project, id, name, description string, data []byte) error {
+	objects := "/products/" + url.PathEscape(product) + "/objects"
+	var object struct {
+		ID string `json:"id"`
+	}
+	if _, err := c.do(ctx, http.MethodPost, objects+"?"+url.Values{"project": {project}, "name": {name}}.Encode(), data, &object); err != nil {
+		return err
+	}
+	_, err := c.do(ctx, http.MethodPost, updatesPath(product)+"/"+url.PathEscape(id)+"/files", map[string]string{"objectId": object.ID, "description": description}, nil)
+	if err != nil {
+		_, _ = c.do(context.WithoutCancel(ctx), http.MethodDelete, objects+"/"+url.PathEscape(object.ID), nil, nil)
+	}
 	return err
 }
 

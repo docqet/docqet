@@ -19,7 +19,8 @@ import { SECTION_ICONS } from "../../components/shell/sectionIcons";
 import { StabilityMark } from "../../components/stability/StabilityMark";
 import { feedbackGroupHref, feedbackHref, sectionHref } from "../../routes";
 import type { DocqetState } from "../../state";
-import { feedbackFileHref, type Feedback } from "../../services/docqet/feedback";
+import type { Feedback } from "../../services/docqet/feedback";
+import { objectHref } from "../../services/docqet/objects";
 
 /* A piece of feedback's page, or that it isn't there. */
 export default function FeedbackView({ state, id }: { state: DocqetState; id: string }) {
@@ -66,10 +67,10 @@ function Piece({ state, piece: f }: { state: DocqetState; piece: Feedback }) {
         {f.files.length ? (
           <Box component="ul" aria-label="Attached" sx={{ display: "flex", flexWrap: "wrap", gap: 1.5, mt: 3 }}>
             {f.files.map((file) => (
-              <Box component="li" key={file.id} sx={{ width: 220 }}>
+              <Box component="li" key={file.objectId} sx={{ width: 220 }}>
                 <Box
                   component="a"
-                  href={feedbackFileHref(product, f.id, file.id)}
+                  href={objectHref(product, file.objectId)}
                   target="_blank"
                   rel="noopener"
                   sx={{
@@ -84,7 +85,7 @@ function Piece({ state, piece: f }: { state: DocqetState; piece: Feedback }) {
                     "&:hover": { borderColor: "surface.borderStrong" },
                   }}
                 >
-                  <FilePicture href={file.image ? feedbackFileHref(product, f.id, file.id) : null} height={140} />
+                  <FilePicture href={file.image ? objectHref(product, file.objectId) : null} height={140} />
                   <Box component="span" sx={{ display: "block", px: 1.5, py: 1.25 }}>
                     <Box component="span" sx={{ display: "block", fontSize: 13.5, fontWeight: 550, overflowWrap: "anywhere" }}>
                       {file.name}

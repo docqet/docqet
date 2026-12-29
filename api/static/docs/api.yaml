@@ -115,6 +115,10 @@ tags:
       What a product's apps tell their users has changed, written by the team.
       It's there only on a server started with `FEATURE_UPDATES_ENABLED=true`. It's a
       prototype, so use only made-up data.
+  - name: Objects
+    description: >-
+      The files people upload. Whatever has one, such as an update, has its ID as
+      `objectId`. It's there when Feedback or Updates is.
 paths:
   /readyz:
     $ref: "./paths/health/readyz.yml"
@@ -208,16 +212,14 @@ paths:
     $ref: "./paths/feedback/list.yml"
   /products/{product}/feedback/{id}:
     $ref: "./paths/feedback/piece.yml"
-  /products/{product}/feedback/{id}/files/{file}:
-    $ref: "./paths/feedback/file.yml"
   /products/{product}/feedback-groups:
     $ref: "./paths/feedback/groups.yml"
   /products/{product}/feedback-groups/{id}:
     $ref: "./paths/feedback/group.yml"
   /products/{product}/projects/{project}/updates:
     $ref: "./paths/updates/published.yml"
-  /products/{product}/projects/{project}/updates/{id}/files/{file}:
-    $ref: "./paths/updates/published-file.yml"
+  /products/{product}/projects/{project}/objects/{id}/content:
+    $ref: "./paths/objects/published-content.yml"
   /products/{product}/updates:
     $ref: "./paths/updates/list.yml"
   /products/{product}/updates/{id}:
@@ -226,9 +228,15 @@ paths:
     $ref: "./paths/updates/publish.yml"
   /products/{product}/updates/{id}/take-back:
     $ref: "./paths/updates/take-back.yml"
+  /products/{product}/objects:
+    $ref: "./paths/objects/objects.yml"
+  /products/{product}/objects/{id}:
+    $ref: "./paths/objects/object.yml"
+  /products/{product}/objects/{id}/content:
+    $ref: "./paths/objects/content.yml"
   /products/{product}/updates/{id}/files:
     $ref: "./paths/updates/files.yml"
-  /products/{product}/updates/{id}/files/{file}:
+  /products/{product}/updates/{id}/files/{object}:
     $ref: "./paths/updates/file.yml"
   /products/{product}/releases:
     $ref: "./paths/updates/releases.yml"

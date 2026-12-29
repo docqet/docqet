@@ -529,8 +529,8 @@ the UI.`,
 			if err != nil {
 				return err
 			}
-			if info.Size() > services.MaxUpdateFileBytes {
-				return fmt.Errorf("%s is over %d MB", path, services.MaxUpdateFileBytes>>20)
+			if info.Size() > services.MaxObjectBytes {
+				return fmt.Errorf("%s is over %d MB", path, services.MaxObjectBytes>>20)
 			}
 			data, err := os.ReadFile(path)
 			if err != nil {
@@ -543,7 +543,7 @@ the UI.`,
 			if u == nil {
 				return errors.New("attach takes an update: a release has no images or videos of its own")
 			}
-			if err := h.srv.AttachFile(ctx, h.key.Product, u.ID, filepath.Base(path), description, data); err != nil {
+			if err := h.srv.AttachFile(ctx, h.key.Product, u.Project, u.ID, filepath.Base(path), description, data); err != nil {
 				return err
 			}
 			return h.done(ctx, cmd, u.ID)

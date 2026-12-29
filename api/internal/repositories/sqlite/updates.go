@@ -42,7 +42,7 @@ const selectUpdate = `
 
 const newestFirst = ` ORDER BY coalesce(published_at, created_at) DESC, id DESC`
 
-// List returns a product's updates, newest first, without their files' bodies.
+// List returns a product's updates, newest first.
 func (r *UpdateRepository) List(ctx context.Context, product string) ([]repositories.Update, error) {
 	files, err := r.files(ctx, `u.product = ?`, product)
 	if err != nil {
@@ -65,8 +65,7 @@ func (r *UpdateRepository) List(ctx context.Context, product string) ([]reposito
 	return all, rows.Err()
 }
 
-// Get returns one of a product's updates, without its files' bodies, or
-// repositories.ErrNotFound.
+// Get returns one of a product's updates, or repositories.ErrNotFound.
 func (r *UpdateRepository) Get(ctx context.Context, product, id string) (repositories.Update, error) {
 	u, err := scanUpdate(on(ctx, r.db).QueryRowContext(ctx, selectUpdate+` WHERE product = ? AND id = ?`, product, id))
 	if errors.Is(err, sql.ErrNoRows) {
@@ -93,7 +92,7 @@ func (r *UpdateRepository) Update(ctx context.Context, u repositories.Update) er
 	return err
 }
 
-// Delete deletes an update and its files.
+// Delete deletes an update, letting go of its files, whose objects stay.
 func (r *UpdateRepository) Delete(ctx context.Context, id string) error {
 	q := on(ctx, r.db)
 	if _, err := q.ExecContext(ctx, `DELETE FROM update_files WHERE update_id = ?`, id); err != nil {
@@ -103,31 +102,29 @@ func (r *UpdateRepository) Delete(ctx context.Context, id string) error {
 	return err
 }
 
-// AddFile stores a file on an update.
-func (r *UpdateRepository) AddFile(ctx context.Context, update string, f repositories.UpdateFile) error {
-	_, err := on(ctx, r.db).ExecContext(ctx, `
-		INSERT INTO update_files (id, update_id, name, description, content_type, size, body)
-		VALUES (?, ?, ?, ?, ?, ?, ?)`,
-		f.ID, update, f.Name, f.Description, f.ContentType, f.Size, f.Body)
+// GetByFile returns the one of a product's updates that has an object, or
+// repositories.ErrNotFound.
+func (r *UpdateRepository) GetByFile(ctx context.Context, product, object string) (repositories.Update, error) {
+	var id string
+	err := on(ctx, r.db).QueryRowContext(ctx, `SELECT update_id FROM update_files WHERE object_id = ?`, object).Scan(&id)
+	if errors.Is(err, sql.ErrNoRows) {
+		return repositories.Update{}, repositories.ErrNotFound
+	}
+	if err != nil {
+		return repositories.Update{}, err
+	}
+	return r.Get(ctx, product, id)
+}
+
+// AddFile puts an object on an update.
+func (r *UpdateRepository) AddFile(ctx context.Context, update, object, description string) error {
+	_, err := on(ctx, r.db).ExecContext(ctx, `INSERT INTO update_files (update_id, object_id, description) VALUES (?, ?, ?)`, update, object, description)
 	return err
 }
 
-// GetFile returns a file on an update, with its body, or
-// repositories.ErrNotFound.
-func (r *UpdateRepository) GetFile(ctx context.Context, update, id string) (repositories.UpdateFile, error) {
-	var f repositories.UpdateFile
-	err := on(ctx, r.db).QueryRowContext(ctx, `
-		SELECT id, name, description, content_type, size, body FROM update_files WHERE update_id = ? AND id = ?`, update, id).
-		Scan(&f.ID, &f.Name, &f.Description, &f.ContentType, &f.Size, &f.Body)
-	if errors.Is(err, sql.ErrNoRows) {
-		return f, repositories.ErrNotFound
-	}
-	return f, err
-}
-
-// DeleteFile deletes a file on an update.
-func (r *UpdateRepository) DeleteFile(ctx context.Context, update, id string) error {
-	_, err := on(ctx, r.db).ExecContext(ctx, `DELETE FROM update_files WHERE update_id = ? AND id = ?`, update, id)
+// RemoveFile takes an object off an update. The object stays.
+func (r *UpdateRepository) RemoveFile(ctx context.Context, update, object string) error {
+	_, err := on(ctx, r.db).ExecContext(ctx, `DELETE FROM update_files WHERE update_id = ? AND object_id = ?`, update, object)
 	return err
 }
 
@@ -186,13 +183,12 @@ func (r *UpdateRepository) DeleteRelease(ctx context.Context, id string) error {
 }
 
 // files returns the files on the updates where picks, by the update's ID, in
-// the order they were added, without their bodies. where is never made from
-// input.
+// the order they were uploaded. where is never made from input.
 func (r *UpdateRepository) files(ctx context.Context, where string, arg any) (map[string][]repositories.UpdateFile, error) {
 	rows, err := on(ctx, r.db).QueryContext(ctx, `
-		SELECT f.update_id, f.id, f.name, f.description, f.content_type, f.size
-		FROM update_files AS f JOIN updates AS u ON u.id = f.update_id
-		WHERE `+where+` ORDER BY f.id`, arg)
+		SELECT f.update_id, f.description, `+objectColumns+`
+		FROM update_files AS f JOIN updates AS u ON u.id = f.update_id JOIN objects AS o ON o.id = f.object_id
+		WHERE `+where+` ORDER BY f.object_id`, arg)
 	if err != nil {
 		return nil, err
 	}
@@ -203,7 +199,7 @@ func (r *UpdateRepository) files(ctx context.Context, where string, arg any) (ma
 			update string
 			f      repositories.UpdateFile
 		)
-		if err := rows.Scan(&update, &f.ID, &f.Name, &f.Description, &f.ContentType, &f.Size); err != nil {
+		if f.Object, err = scanObject(rows, &update, &f.Description); err != nil {
 			return nil, err
 		}
 		files[update] = append(files[update], f)

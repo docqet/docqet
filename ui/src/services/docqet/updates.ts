@@ -1,4 +1,5 @@
-import { apiHref, getAll, remove, send, sendFile } from "./client";
+import { getAll, remove, send } from "./client";
+import { deleteObject, uploadObject } from "./objects";
 
 /*
  * What the users of the product's apps are told has changed, for the team to
@@ -7,7 +8,7 @@ import { apiHref, getAll, remove, send, sendFile } from "./client";
  */
 
 export type UpdateKind = "new" | "improved" | "fixed";
-export type UpdateFile = { id: string; name: string; description: string; size: number; video: boolean };
+export type UpdateFile = { objectId: string; name: string; description: string; size: number; video: boolean };
 export type Update = {
   id: string;
   project: string;
@@ -39,7 +40,6 @@ export type UpdateChange = Partial<
 >;
 
 export const MAX_UPDATE_FILES = 5;
-export const MAX_UPDATE_FILE_BYTES = 10 * 1024 * 1024;
 
 const at = (product: string, ...path: string[]) => `/products/${[product, ...path].map(encodeURIComponent).join("/")}`;
 
@@ -54,11 +54,17 @@ export const publishUpdate = (product: string, id: string, closeFeedback: boolea
 export const takeBackUpdate = (product: string, id: string) => send<Update>("POST", at(product, "updates", id, "take-back"), {});
 export const deleteUpdate = (product: string, id: string) => remove(at(product, "updates", id));
 
-/* Puts an image or video on an update, described for people who can't see it. */
-export const attachToUpdate = (product: string, id: string, file: File, description: string) =>
-  sendFile<Update>(`${at(product, "updates", id, "files")}?${new URLSearchParams({ name: file.name, description })}`, file);
-export const detachFromUpdate = (product: string, id: string, file: string) => remove(at(product, "updates", id, "files", file));
-export const updateFileHref = (product: string, id: string, file: string) => apiHref(at(product, "updates", id, "files", file));
+/* Uploads an image or video and puts it on an update, described for people who can't see it. When the update can't take it, it isn't kept. */
+export async function attachToUpdate(product: string, project: string, id: string, file: File, description: string) {
+  const object = await uploadObject(product, project, file);
+  try {
+    return await send<Update>("POST", at(product, "updates", id, "files"), { objectId: object.id, description });
+  } catch (e) {
+    await deleteObject(product, object.id).catch(() => {});
+    throw e;
+  }
+}
+export const detachFromUpdate = (product: string, id: string, object: string) => remove(at(product, "updates", id, "files", object));
 
 export const startRelease = (product: string, project: string, name: string, intro: string) =>
   send<Release>("POST", at(product, "releases"), { project, name, intro });

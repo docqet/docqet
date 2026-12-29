@@ -114,7 +114,6 @@ POST  /api/v1/products/{product}/projects/{project}/feedback    give: what a use
 GET   /api/v1/products/{product}/feedback                       everything said, newest first
 POST  /api/v1/products/{product}/feedback                       add, as the team: their own, or what a user told them
 PATCH /api/v1/products/{product}/feedback/{id}                  sort: its type, summary, docs, group, and whether it's closed
-GET   /api/v1/products/{product}/feedback/{id}/files/{file}     a file on it
 POST  /api/v1/products/{product}/feedback-groups                group two or more
 PATCH /api/v1/products/{product}/feedback-groups/{id}           rename a group
 ```
@@ -129,9 +128,8 @@ PATCH /api/v1/products/{product}/feedback-groups/{id}           rename a group
 - **Everything but giving it is behind sign-in**, where there is one. The UI's
   changes carry its cookie, which counts only
   [from the server's own pages](../../docqet/mechanisms/oidc-authentication.md#what-a-request-carries).
-- **What's sent is never trusted.** The UI shows it only as text. A file's type
-  is worked out from its bytes, only pictures are shown, and the rest are
-  downloaded.
+- **What's sent is never trusted.** The UI shows it only as text. Its files are
+  [objects](#objects-the-files-people-upload).
 - **The team adds it through a route of its own**, behind sign-in, with no app
   key. Who added it comes from their token, never from what they send.
 - **The UI and the command count and group it**, unlike docs' figures, since
@@ -145,16 +143,15 @@ started with `FEATURE_UPDATES_ENABLED=true`._
 
 ```text
 GET    /api/v1/products/{product}/projects/{project}/updates                     what an app shows: published updates and releases
-GET    /api/v1/products/{product}/projects/{project}/updates/{id}/files/{file}   an image or video on one
+GET    /api/v1/products/{product}/projects/{project}/objects/{id}/content          an image or video on one
 GET    /api/v1/products/{product}/updates                       every update, drafts among them, newest first
 POST   /api/v1/products/{product}/updates                       draft one
 PATCH  /api/v1/products/{product}/updates/{id}                  change one, published or not
 DELETE /api/v1/products/{product}/updates/{id}                  delete a draft
 POST   /api/v1/products/{product}/updates/{id}/publish          show it to users, closing what it answers if asked
 POST   /api/v1/products/{product}/updates/{id}/take-back        make it a draft again
-POST   /api/v1/products/{product}/updates/{id}/files            attach an image or video, as its bytes
-GET    /api/v1/products/{product}/updates/{id}/files/{file}     a file on it, for the team
-DELETE /api/v1/products/{product}/updates/{id}/files/{file}     take it off
+POST   /api/v1/products/{product}/updates/{id}/files            attach an image or video, an object already uploaded
+DELETE /api/v1/products/{product}/updates/{id}/files/{object}   take it off, and delete it
 ```
 
 Releases are the same, at `/releases`, without files.
@@ -166,8 +163,32 @@ Releases are the same, at `/releases`, without files.
   commit or whose feedback it answers. Everything else is behind sign-in, where
   there is one.
 - **Who's read what stays in their browser.** The server is never told.
-- **A file's type is worked out from its bytes**, and only images and videos
-  are kept.
+- **Only images and videos can be attached.** An app can read an object only
+  while it's on a published update of its own project, and any other is a 404.
+
+## Objects, the files people upload
+
+_There on a server started with either feature above._
+
+```text
+POST   /api/v1/products/{product}/objects                 upload a file, as its bytes, for ?project=, called ?name=
+GET    /api/v1/products/{product}/objects/{id}            what it is: its name, type and size
+GET    /api/v1/products/{product}/objects/{id}/content    the file itself
+DELETE /api/v1/products/{product}/objects/{id}            delete one nothing has
+```
+
+- **Whatever has a file has its `objectId`**, and the file is always read here.
+  What an app's user adds to feedback is sent with it, and becomes an object.
+- **An object is on one thing at most**, and goes when that lets go of it, so a
+  picture on feedback can't end up on an update.
+- **All of it is behind sign-in**, where there is one. An app has only the
+  route above, with its key.
+- **Files come through the server, never from the store's own address**, so
+  taking an update back takes its files back too. Where one is stored is never
+  shown.
+- **A file's type is worked out from its bytes**, never from what it's called.
+  Images and videos are shown, anything else is downloaded, and nothing in
+  either can run in the browser. The most one can be is 10 MB.
 
 ## Time
 

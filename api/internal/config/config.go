@@ -105,6 +105,18 @@ type file struct {
 			Enabled *string `yaml:"enabled"`
 		} `yaml:"updates"`
 	} `yaml:"feature"`
+	Storage struct {
+		Provider *string `yaml:"provider"`
+		LocalDir *string `yaml:"local-dir"`
+	} `yaml:"storage"`
+	S3 struct {
+		Endpoint        *string `yaml:"endpoint"`
+		Region          *string `yaml:"region"`
+		Bucket          *string `yaml:"bucket"`
+		AccessKeyID     *string `yaml:"access-key-id"`
+		SecretAccessKey *string `yaml:"secret-access-key"`
+		UsePathStyle    *string `yaml:"use-path-style"`
+	} `yaml:"s3"`
 }
 
 // Load reads the configuration file at path, filling in its variables with
@@ -209,6 +221,14 @@ func resolve(f file, v values) (Config, error) {
 	if err := errors.Join(
 		v.toggle("feature.feedback.enabled", f.Feature.Feedback.Enabled, c.Flags),
 		v.toggle("feature.updates.enabled", f.Feature.Updates.Enabled, c.Flags),
+		v.setting("storage.provider", f.Storage.Provider, c.Flags),
+		v.setting("storage.local-dir", f.Storage.LocalDir, c.Flags),
+		v.setting("s3.endpoint", f.S3.Endpoint, c.Flags),
+		v.setting("s3.region", f.S3.Region, c.Flags),
+		v.setting("s3.bucket", f.S3.Bucket, c.Flags),
+		v.setting("s3.access-key-id", f.S3.AccessKeyID, c.Flags),
+		v.setting("s3.secret-access-key", f.S3.SecretAccessKey, c.Flags),
+		v.toggle("s3.use-path-style", f.S3.UsePathStyle, c.Flags),
 	); err != nil {
 		return c, err
 	}

@@ -11,7 +11,8 @@ import { Cells, Fold, OpenPage, relationSx } from "../peek/PeekBody";
 import { PEEK_KINDS } from "../peek/summary";
 import { feedbackGroupHref, feedbackHref, peekRef, type FeedbackAt, type PeekAt } from "../../routes";
 import type { DocqetState } from "../../state";
-import { feedbackFileHref, type Feedback } from "../../services/docqet/feedback";
+import type { Feedback } from "../../services/docqet/feedback";
+import { objectHref } from "../../services/docqet/objects";
 import { FilePicture } from "../../pages/feedback/View";
 import { UpdateLines, useUpdatesOf } from "../updates/parts";
 import { useFeedback, type FeedbackData } from "./data";
@@ -119,8 +120,8 @@ function PiecePeek({ state, piece: f, relation }: { state: DocqetState; piece: F
           {f.files.map((file) => (
             <Box
               component="a"
-              key={file.id}
-              href={feedbackFileHref(product, f.id, file.id)}
+              key={file.objectId}
+              href={objectHref(product, file.objectId)}
               target="_blank"
               rel="noopener"
               aria-label={file.name}
@@ -134,7 +135,7 @@ function PiecePeek({ state, piece: f, relation }: { state: DocqetState; piece: F
                 "&:hover": { borderColor: "surface.borderStrong" },
               }}
             >
-              <FilePicture href={file.image ? feedbackFileHref(product, f.id, file.id) : null} height={56} />
+              <FilePicture href={file.image ? objectHref(product, file.objectId) : null} height={56} />
             </Box>
           ))}
         </Box>

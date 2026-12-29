@@ -36,16 +36,11 @@ type Update struct {
 	PublishedAt *time.Time
 }
 
-// UpdateFile is an image or video on an update. Body is only there when the
-// file itself is asked for.
+// UpdateFile is an image or video on an update.
 type UpdateFile struct {
-	ID   string
-	Name string
+	Object
 	// Description says what it shows, for people who can't see it.
 	Description string
-	ContentType string
-	Size        int64
-	Body        []byte
 }
 
 // Release is a named set of updates that go out together.
@@ -64,21 +59,21 @@ type UpdateRepository interface {
 	// Create stores u, with no files.
 	Create(ctx context.Context, u Update) error
 	// List returns a product's updates, newest first by when they were
-	// published, or else drafted, without their files' bodies.
+	// published, or else drafted.
 	List(ctx context.Context, product string) ([]Update, error)
-	// Get returns one of a product's updates, without its files' bodies, or
-	// ErrNotFound.
+	// Get returns one of a product's updates, or ErrNotFound.
 	Get(ctx context.Context, product, id string) (Update, error)
 	// Update stores everything about u but its files and who drafted it when.
 	Update(ctx context.Context, u Update) error
-	// Delete deletes an update and its files.
+	// Delete deletes an update, letting go of its files, whose objects stay.
 	Delete(ctx context.Context, id string) error
-	// AddFile stores a file on an update.
-	AddFile(ctx context.Context, update string, f UpdateFile) error
-	// GetFile returns a file on an update, with its body, or ErrNotFound.
-	GetFile(ctx context.Context, update, id string) (UpdateFile, error)
-	// DeleteFile deletes a file on an update.
-	DeleteFile(ctx context.Context, update, id string) error
+	// GetByFile returns the one of a product's updates that has an object, or
+	// ErrNotFound.
+	GetByFile(ctx context.Context, product, object string) (Update, error)
+	// AddFile puts an object on an update.
+	AddFile(ctx context.Context, update, object, description string) error
+	// RemoveFile takes an object off an update. The object stays.
+	RemoveFile(ctx context.Context, update, object string) error
 
 	// CreateRelease stores r.
 	CreateRelease(ctx context.Context, r Release) error

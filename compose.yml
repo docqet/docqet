@@ -12,13 +12,23 @@ services:
       # This stack is for local development, so the server migrates its
       # database as it starts. It's off by default everywhere else.
       MIGRATE: "true"
+      # Uploaded files, on the same volume as the database. For a bucket, set
+      # STORAGE_PROVIDER=s3 and the S3_ variables.
+      STORAGE_LOCAL_DIR: /var/lib/docqet/objects
       # These are passed on from your shell or a .env file, only when set
       # there, so the configuration file can set them otherwise. Every one is
       # in docs/developing.md.
       FEATURE_FEEDBACK_ENABLED:
       FEATURE_UPDATES_ENABLED:
-    # The server's SQLite database lives on the docqet-data volume, so it
-    # survives restarts; `docker compose down -v` wipes it.
+      STORAGE_PROVIDER:
+      S3_ENDPOINT:
+      S3_REGION:
+      S3_BUCKET:
+      S3_ACCESS_KEY_ID:
+      S3_SECRET_ACCESS_KEY:
+      S3_USE_PATH_STYLE:
+    # The server's SQLite database and uploaded files live on the docqet-data
+    # volume, so they survive restarts; `docker compose down -v` wipes it.
     volumes:
       - docqet-data:/var/lib/docqet
     # Lets the app reach services published on the host as
@@ -77,6 +87,23 @@ services:
       # Over TCP: while the image sets itself up, Postgres listens only on its
       # socket, then restarts.
       test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "docqet"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+      start_interval: 1s
+
+  # S3's API, for the s3 storage provider's integration test
+  # (`make test-integration`), started only by name, as libsql is. It takes any
+  # access key and keeps nothing between runs.
+  ministack:
+    image: ministackorg/ministack:1.5.28
+    profiles: [test]
+    # 8093, beside postgres's 8092.
+    ports:
+      - "127.0.0.1:8093:4566"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as r; r.urlopen('http://127.0.0.1:4566/_ministack/ready')"]
       interval: 30s
       timeout: 5s
       retries: 3

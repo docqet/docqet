@@ -1,41 +1,15 @@
-get:
-  operationId: getUpdateFile
-  x-stability: prototype
-  summary: Get an image or video on an update
-  description: >-
-    For the team, so drafts' too.
-  tags:
-    - Updates
-  parameters:
-    - $ref: "../../schemas.yml#/components/parameters/Product"
-    - $ref: "../../schemas.yml#/components/parameters/UpdateID"
-    - $ref: "../../schemas.yml#/components/parameters/UpdateFileID"
-  responses:
-    "200":
-      description: The image or video, or the part of it asked for.
-      content:
-        "*/*":
-          schema:
-            type: string
-            format: binary
-    "404":
-      description: There's no such file.
-      content:
-        application/json:
-          schema:
-            $ref: "../../schemas.yml#/components/schemas/Error"
 delete:
   operationId: removeUpdateFile
   x-stability: prototype
   summary: Take an image or video off an update
   description: >-
-    Whether or not the update is published.
+    Whether or not the update is published. The object is deleted too.
   tags:
     - Updates
   parameters:
     - $ref: "../../schemas.yml#/components/parameters/Product"
     - $ref: "../../schemas.yml#/components/parameters/UpdateID"
-    - $ref: "../../schemas.yml#/components/parameters/UpdateFileID"
+    - $ref: "../../schemas.yml#/components/parameters/FileObjectID"
   responses:
     "200":
       description: The update, without it.
@@ -44,7 +18,7 @@ delete:
           schema:
             $ref: "../../schemas.yml#/components/schemas/Update"
     "404":
-      description: There's no such update.
+      description: There's no such update, or no such file on it.
       content:
         application/json:
           schema:

@@ -1,0 +1,26 @@
+get:
+  operationId: getObjectContent
+  x-stability: prototype
+  summary: Get a file
+  description: >-
+    For the team, so those on drafts and feedback too. An image or video is
+    shown, and anything else downloaded. Nothing in it can run in the browser.
+  tags:
+    - Objects
+  parameters:
+    - $ref: "../../schemas.yml#/components/parameters/Product"
+    - $ref: "../../schemas.yml#/components/parameters/ObjectID"
+  responses:
+    "200":
+      description: The file, or the part of it asked for.
+      content:
+        "*/*":
+          schema:
+            type: string
+            format: binary
+    "404":
+      description: There's no such file.
+      content:
+        application/json:
+          schema:
+            $ref: "../../schemas.yml#/components/schemas/Error"

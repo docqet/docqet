@@ -1,4 +1,4 @@
-import { apiHref, getAll, send } from "./client";
+import { getAll, send } from "./client";
 
 /*
  * What users of the product's apps and the team say, and the team's sorting of it. It's
@@ -6,7 +6,7 @@ import { apiHref, getAll, send } from "./client";
  */
 
 export type FeedbackType = "issue" | "idea" | "question" | "praise";
-export type FeedbackFile = { id: string; name: string; size: number; image: boolean };
+export type FeedbackFile = { objectId: string; name: string; size: number; image: boolean };
 export type FeedbackGroup = { id: string; name: string };
 export type Feedback = {
   id: string;
@@ -52,7 +52,3 @@ export const makeFeedbackGroup = (product: string, name: string, feedback: strin
 
 export const renameFeedbackGroup = (product: string, id: string, name: string) =>
   send<FeedbackGroup>("PATCH", under(product, `/feedback-groups/${encodeURIComponent(id)}`), { name });
-
-/* Where a file on a piece is. */
-export const feedbackFileHref = (product: string, feedback: string, file: string) =>
-  apiHref(under(product, `/feedback/${encodeURIComponent(feedback)}/files/${encodeURIComponent(file)}`));

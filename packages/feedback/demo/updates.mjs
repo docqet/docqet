@@ -84,11 +84,8 @@ const split = await draft({
   askedFor: !!asked?.length,
   release: winter.id,
 });
-await call(
-  `updates/${split.id}/files?name=bill.png&description=${encodeURIComponent("A bill in two halves, one for each guest")}`,
-  picture(),
-  "application/octet-stream",
-);
+const bill = await call("objects?project=hotel-bookings&name=bill.png", picture(), "application/octet-stream");
+await call(`updates/${split.id}/files`, { objectId: bill.id, description: "A bill in two halves, one for each guest" });
 await draft({
   kind: "new",
   title: "Book rooms for a group",

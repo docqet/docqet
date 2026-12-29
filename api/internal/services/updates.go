@@ -4,7 +4,6 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"net/http"
 	"regexp"
 	"slices"
 	"strings"
@@ -19,8 +18,7 @@ var (
 	// ErrInvalidUpdate is returned for an update or a release, or a change to
 	// one, that can't be kept.
 	ErrInvalidUpdate = errors.New("services: invalid update")
-	// ErrUpdateNotFound is returned for an update, or a file on it, that a
-	// product doesn't have, or that an app's users can't see.
+	// ErrUpdateNotFound is returned for an update a product doesn't have.
 	ErrUpdateNotFound = errors.New("services: update not found")
 	// ErrReleaseNotFound is returned for a release a product doesn't have.
 	ErrReleaseNotFound = errors.New("services: release not found")
@@ -28,19 +26,16 @@ var (
 
 // How much one update can hold.
 const (
-	MaxUpdateFiles     = 5
-	MaxUpdateFileBytes = 10 << 20
-	maxTitle           = 80
-	maxBody            = 2_000
-	maxIntro           = 300
+	MaxUpdateFiles = 5
+	maxTitle       = 80
+	maxBody        = 2_000
+	maxIntro       = 300
 )
 
 var (
 	updateKinds = []string{"new", "improved", "fixed"}
-	// shownTypes are the images and videos every browser can show.
-	shownTypes = append(slices.Clone(safeImages), "video/mp4", "video/webm")
-	heading    = regexp.MustCompile(`(?m)^ {0,3}#{1,6}(\s|$)`)
-	commitSHA  = regexp.MustCompile(`^[0-9a-f]{7,64}$`)
+	heading     = regexp.MustCompile(`(?m)^ {0,3}#{1,6}(\s|$)`)
+	commitSHA   = regexp.MustCompile(`^[0-9a-f]{7,64}$`)
 )
 
 // UpdateService keeps what the team tells an app's users has changed, and
@@ -48,15 +43,17 @@ var (
 type UpdateService struct {
 	updates  repositories.UpdateRepository
 	feedback repositories.FeedbackRepository
+	objects  *ObjectService
 	states   repositories.StateRepository
 	uow      repositories.UnitOfWork
 	now      func() time.Time
 }
 
 // NewUpdateService returns an UpdateService over updates, answering what's in
-// feedback, for the projects in states, writing in uow's transactions.
-func NewUpdateService(updates repositories.UpdateRepository, feedback repositories.FeedbackRepository, states repositories.StateRepository, uow repositories.UnitOfWork) *UpdateService {
-	return &UpdateService{updates: updates, feedback: feedback, states: states, uow: uow, now: time.Now}
+// feedback, with files in objects, for the projects in states, writing in
+// uow's transactions.
+func NewUpdateService(updates repositories.UpdateRepository, feedback repositories.FeedbackRepository, objects *ObjectService, states repositories.StateRepository, uow repositories.UnitOfWork) *UpdateService {
+	return &UpdateService{updates: updates, feedback: feedback, objects: objects, states: states, uow: uow, now: time.Now}
 }
 
 // Published returns what a project's app shows its users: its published
@@ -91,18 +88,22 @@ func (s *UpdateService) Published(ctx context.Context, project state.ProjectKey)
 	return updates, releases, nil
 }
 
-// PublishedFile returns a file on one of a project's updates, or
-// ErrUpdateNotFound, including for one that isn't published.
+// PublishedObject returns an object on one of a project's updates, or
+// ErrObjectNotFound for any other, including one on an update that isn't
+// published, or on feedback.
 // docqet:implements rule:only-published-updates-show
-func (s *UpdateService) PublishedFile(ctx context.Context, project state.ProjectKey, id, file string) (repositories.UpdateFile, error) {
-	u, err := s.get(ctx, project.Product, id)
+func (s *UpdateService) PublishedObject(ctx context.Context, project state.ProjectKey, id string) (repositories.Object, error) {
+	u, err := s.updates.GetByFile(ctx, project.Product, id)
+	if errors.Is(err, repositories.ErrNotFound) {
+		return repositories.Object{}, ErrObjectNotFound
+	}
 	if err != nil {
-		return repositories.UpdateFile{}, err
+		return repositories.Object{}, err
 	}
 	if u.Project != project || u.PublishedAt == nil {
-		return repositories.UpdateFile{}, ErrUpdateNotFound
+		return repositories.Object{}, ErrObjectNotFound
 	}
-	return s.file(ctx, id, file)
+	return s.objects.Get(ctx, project.Product, id)
 }
 
 // List returns a product's updates, drafts among them, newest first.
@@ -311,44 +312,76 @@ func (s *UpdateService) takeBack(ctx context.Context, u *repositories.Update) er
 	return s.updates.Update(ctx, *u)
 }
 
-// Delete deletes a draft. One that users can see has to be taken back first.
+// Delete deletes a draft and its files. One that users can see has to be taken
+// back first.
 func (s *UpdateService) Delete(ctx context.Context, product, id string) error {
-	return s.uow.Do(ctx, func(ctx context.Context) error {
+	draft := func(ctx context.Context) (repositories.Update, error) {
 		u, err := s.get(ctx, product, id)
+		if err == nil && u.PublishedAt != nil {
+			err = invalidUpdate("it's published: take it back before deleting it")
+		}
+		return u, err
+	}
+	u, err := draft(ctx)
+	if err != nil {
+		return err
+	}
+	for _, f := range u.Files {
+		if err := s.objects.erase(ctx, f.Object); err != nil {
+			return err
+		}
+	}
+	return s.uow.Do(ctx, func(ctx context.Context) error {
+		u, err := draft(ctx)
 		if err != nil {
 			return err
 		}
-		if u.PublishedAt != nil {
-			return invalidUpdate("it's published: take it back before deleting it")
+		if err := s.updates.Delete(ctx, id); err != nil {
+			return err
 		}
-		return s.updates.Delete(ctx, id)
+		for _, f := range u.Files {
+			if err := s.objects.objects.Delete(ctx, f.ID); err != nil {
+				return err
+			}
+		}
+		return nil
 	})
 }
 
-// AddFile puts an image or video on an update. What it is comes from what's in
-// it, never from what it says it is.
+// AddFile puts an image or video, already uploaded for the update's project,
+// on an update. An object is only ever on one thing, so taking it off that
+// deletes it, and a picture on feedback never reaches an app's users.
 // docqet:implements capability:write-an-update
-func (s *UpdateService) AddFile(ctx context.Context, product, id string, f repositories.UpdateFile) (u repositories.Update, err error) {
-	f.ID, f.Size, f.ContentType = newID(), int64(len(f.Body)), http.DetectContentType(f.Body)
-	f.Name, f.Description = cleanText(f.Name), cleanText(f.Description)
+func (s *UpdateService) AddFile(ctx context.Context, product, id, object, description string) (u repositories.Update, err error) {
+	description = cleanText(description)
 	switch {
-	case !slices.Contains(shownTypes, f.ContentType):
-		return u, invalidUpdate("only images (PNG, JPEG, GIF, WebP) and videos (MP4, WebM) can be attached")
-	case len(f.Body) > MaxUpdateFileBytes:
-		return u, invalidUpdate("the file is over %d MB", MaxUpdateFileBytes>>20)
-	case f.Description == "":
+	case description == "":
 		return u, invalidUpdate("say what the file shows, for people who can't see it")
-	case utf8.RuneCountInString(f.Description) > maxShort || utf8.RuneCountInString(f.Name) > maxShort:
-		return u, invalidUpdate("the file's name or description is longer than %d characters", maxShort)
+	case utf8.RuneCountInString(description) > maxShort:
+		return u, invalidUpdate("the file's description is longer than %d characters", maxShort)
 	}
 	err = s.uow.Do(ctx, func(ctx context.Context) error {
 		if u, err = s.get(ctx, product, id); err != nil {
 			return err
 		}
-		if len(u.Files) >= MaxUpdateFiles {
+		o, err := s.objects.Get(ctx, product, object)
+		if err != nil {
+			return err
+		}
+		used, err := s.objects.objects.InUse(ctx, object)
+		switch {
+		case err != nil:
+			return err
+		case o.Project != u.Project:
+			return invalidUpdate("the file was uploaded for another project")
+		case used:
+			return invalidUpdate("the file is already on something: upload it again")
+		case !slices.Contains(shownTypes, o.ContentType):
+			return invalidUpdate("only images (PNG, JPEG, GIF, WebP) and videos (MP4, WebM) can be attached")
+		case len(u.Files) >= MaxUpdateFiles:
 			return invalidUpdate("it has %d files, the most it can", MaxUpdateFiles)
 		}
-		if err := s.updates.AddFile(ctx, id, f); err != nil {
+		if err := s.updates.AddFile(ctx, id, object, description); err != nil {
 			return err
 		}
 		u, err = s.get(ctx, product, id)
@@ -357,27 +390,30 @@ func (s *UpdateService) AddFile(ctx context.Context, product, id string, f repos
 	return u, err
 }
 
-// RemoveFile takes a file off an update.
-func (s *UpdateService) RemoveFile(ctx context.Context, product, id, file string) (u repositories.Update, err error) {
-	err = s.uow.Do(ctx, func(ctx context.Context) error {
-		if _, err := s.get(ctx, product, id); err != nil {
-			return err
-		}
-		if err := s.updates.DeleteFile(ctx, id, file); err != nil {
-			return err
-		}
-		u, err = s.get(ctx, product, id)
-		return err
-	})
-	return u, err
-}
-
-// GetFile returns a file on an update, for the team, or ErrUpdateNotFound.
-func (s *UpdateService) GetFile(ctx context.Context, product, id, file string) (repositories.UpdateFile, error) {
-	if _, err := s.get(ctx, product, id); err != nil {
-		return repositories.UpdateFile{}, err
+// RemoveFile takes a file off an update, and deletes it. It returns
+// ErrObjectNotFound for one that isn't on it.
+func (s *UpdateService) RemoveFile(ctx context.Context, product, id, object string) (u repositories.Update, err error) {
+	if u, err = s.get(ctx, product, id); err != nil {
+		return u, err
 	}
-	return s.file(ctx, id, file)
+	i := slices.IndexFunc(u.Files, func(f repositories.UpdateFile) bool { return f.ID == object })
+	if i < 0 {
+		return u, ErrObjectNotFound
+	}
+	if err := s.objects.erase(ctx, u.Files[i].Object); err != nil {
+		return u, err
+	}
+	err = s.uow.Do(ctx, func(ctx context.Context) error {
+		if err := s.updates.RemoveFile(ctx, id, object); err != nil {
+			return err
+		}
+		if err := s.objects.objects.Delete(ctx, object); err != nil {
+			return err
+		}
+		u, err = s.get(ctx, product, id)
+		return err
+	})
+	return u, err
 }
 
 // ReleaseChange is what the team changes of a release. Anything nil stays as
@@ -521,14 +557,6 @@ func (s *UpdateService) getRelease(ctx context.Context, product, id string) (rep
 		return r, ErrReleaseNotFound
 	}
 	return r, err
-}
-
-func (s *UpdateService) file(ctx context.Context, id, file string) (repositories.UpdateFile, error) {
-	f, err := s.updates.GetFile(ctx, id, file)
-	if errors.Is(err, repositories.ErrNotFound) {
-		return f, ErrUpdateNotFound
-	}
-	return f, err
 }
 
 // set sets to to what value says, when it says anything.

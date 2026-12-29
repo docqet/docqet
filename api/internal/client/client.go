@@ -214,10 +214,10 @@ type FeedbackGroup struct {
 
 // FeedbackFile is a picture or document on feedback.
 type FeedbackFile struct {
-	ID    string `json:"id"`
-	Name  string `json:"name"`
-	Size  int64  `json:"size"`
-	Image bool   `json:"image"`
+	ObjectID string `json:"objectId"`
+	Name     string `json:"name"`
+	Size     int64  `json:"size"`
+	Image    bool   `json:"image"`
 }
 
 // NewFeedback is feedback someone on the team adds. From is user or team.

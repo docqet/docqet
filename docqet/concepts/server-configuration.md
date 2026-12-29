@@ -29,6 +29,14 @@ feature:
   updates:
     enabled: true
 
+storage:
+  provider: s3
+s3:
+  endpoint: https://nyc3.digitaloceanspaces.com
+  bucket: docqet-files
+  access-key-id: ${FILES_KEY_ID}
+  secret-access-key: ${FILES_SECRET}
+
 feedback:
   limits:
     per-address:
@@ -72,6 +80,25 @@ the file. It's written as Docker Compose writes it:
 [feedback](feedback.md) and [updates](update.md) on for the whole server. Each
 is off by default. They're also `FEATURE_FEEDBACK_ENABLED` and
 `FEATURE_UPDATES_ENABLED`.
+
+## Where uploaded files are kept
+
+`storage.provider` says where the images, videos and documents on feedback and
+updates go. Each setting is a variable and a flag too, so `bucket` in `s3` is
+`S3_BUCKET` and `--s3-bucket`.
+
+| Setting | What it is | Default |
+| --- | --- | --- |
+| `storage.provider` | `local`, a directory; `s3`, any S3-compatible bucket; or `memory`, gone when the server stops | `local` |
+| `storage.local-dir` | The directory, for `local` | `data/objects` |
+| `s3.endpoint` | The service's URL | Amazon S3's own |
+| `s3.region` | The bucket's region | `us-east-1` |
+| `s3.bucket` | The bucket, already there and private | |
+| `s3.access-key-id`, `s3.secret-access-key` | The access key | |
+| `s3.use-path-style` | Whether the bucket is named in the URL's path, as MinIO needs | `false` |
+
+`s3` needs its bucket and access key, and the server doesn't start without
+them. Changing the provider doesn't move the files already kept.
 
 ## Trusted proxies
 

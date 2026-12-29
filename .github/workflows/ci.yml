@@ -71,12 +71,14 @@ jobs:
         with:
           go-version-file: go.mod
       # compose.yml's libsql service, Turso's server, for the turso provider,
-      # and postgres, for the postgres provider.
-      - run: docker compose up -d --wait libsql postgres
+      # postgres, for the postgres provider, and ministack, S3's API, for the
+      # s3 storage provider.
+      - run: docker compose up -d --wait libsql postgres ministack
       - run: go test -tags integration ./...
         env:
           TEST_TURSO_URL: http://127.0.0.1:8091
           TEST_POSTGRES_URL: postgres://docqet:docqet@127.0.0.1:8092/docqet
+          TEST_S3_URL: http://127.0.0.1:8093
 
   acceptance-test:
     name: Acceptance tests

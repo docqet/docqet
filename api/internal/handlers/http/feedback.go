@@ -24,7 +24,7 @@ import (
 const (
 	// maxFeedbackBytes bounds what one piece of feedback can send: every file
 	// at its largest, and room for its words.
-	maxFeedbackBytes = services.MaxFeedbackFiles*services.MaxFeedbackFileBytes + 1<<20
+	maxFeedbackBytes = services.MaxFeedbackFiles*services.MaxObjectBytes + 1<<20
 	// maxFeedbackMemory is how much of it is held in memory at once. The rest
 	// waits in temporary files.
 	maxFeedbackMemory = 8 << 20
@@ -64,7 +64,6 @@ func (h *FeedbackHandler) RegisterRoutes(r chi.Router) {
 	r.Get("/api/v1/products/{product}/feedback", h.ListFeedback)
 	r.Post("/api/v1/products/{product}/feedback", h.AddFeedback)
 	r.Patch("/api/v1/products/{product}/feedback/{id}", h.UpdateFeedback)
-	r.Get("/api/v1/products/{product}/feedback/{id}/files/{file}", h.GetFile)
 	r.Post("/api/v1/products/{product}/feedback-groups", h.CreateGroup)
 	r.Patch("/api/v1/products/{product}/feedback-groups/{id}", h.RenameGroup)
 }
@@ -110,13 +109,13 @@ const (
 	fromTeam = "team"
 )
 
-// FeedbackFileResource is a picture or document added to feedback. Image says
-// whether a browser can show it.
+// FeedbackFileResource is a picture or document added to feedback, which is
+// the object with its ID. Image says whether a browser can show it.
 type FeedbackFileResource struct {
-	ID    string `json:"id"`
-	Name  string `json:"name"`
-	Size  int64  `json:"size"`
-	Image bool   `json:"image"`
+	ObjectID string `json:"objectId"`
+	Name     string `json:"name"`
+	Size     int64  `json:"size"`
+	Image    bool   `json:"image"`
 }
 
 // FeedbackGroupResource is a group of feedback about the same thing.
@@ -141,7 +140,7 @@ func NewFeedbackResource(f repositories.Feedback) FeedbackResource {
 		r.Group = &FeedbackGroupResource{ID: f.Group.ID, Name: f.Group.Name}
 	}
 	for i, file := range f.Files {
-		r.Files[i] = FeedbackFileResource{ID: file.ID, Name: file.Name, Size: file.Size, Image: strings.HasPrefix(file.ContentType, "image/")}
+		r.Files[i] = FeedbackFileResource{ObjectID: file.ID, Name: file.Name, Size: file.Size, Image: strings.HasPrefix(file.ContentType, "image/")}
 	}
 	return r
 }
@@ -182,6 +181,7 @@ func (h *FeedbackHandler) GiveFeedback(w http.ResponseWriter, r *http.Request) {
 		Type: req.Type, Words: req.Words, Summary: req.Summary, Page: req.Page, Address: req.Address,
 		User: req.User, Metadata: req.Metadata, Docs: req.About, Update: req.Update,
 	}
+	var files []services.Upload
 	for _, header := range r.MultipartForm.File["files"] {
 		file, err := header.Open()
 		if err != nil {
@@ -194,9 +194,9 @@ func (h *FeedbackHandler) GiveFeedback(w http.ResponseWriter, r *http.Request) {
 			h.writeFeedbackError(w, r, err)
 			return
 		}
-		f.Files = append(f.Files, repositories.FeedbackFile{Name: header.Filename, Body: body})
+		files = append(files, services.Upload{Name: header.Filename, Body: body})
 	}
-	if err := h.feedback.Give(r.Context(), projectKey(r), f); err != nil {
+	if err := h.feedback.Give(r.Context(), projectKey(r), f, files); err != nil {
 		h.writeFeedbackError(w, r, err)
 		return
 	}
@@ -315,28 +315,6 @@ func (h *FeedbackHandler) UpdateFeedback(w http.ResponseWriter, r *http.Request)
 		return
 	}
 	render.JSON(w, r, NewFeedbackResource(f))
-}
-
-// GetFile returns a file on a piece of feedback. Only a picture is shown.
-// Anything else is downloaded, and nothing in either can run.
-func (h *FeedbackHandler) GetFile(w http.ResponseWriter, r *http.Request) {
-	file, err := h.feedback.GetFile(r.Context(), chi.URLParam(r, "product"), chi.URLParam(r, "id"), chi.URLParam(r, "file"))
-	if err != nil {
-		h.writeFeedbackError(w, r, err)
-		return
-	}
-	shown := "attachment"
-	if strings.HasPrefix(file.ContentType, "image/") {
-		shown = "inline"
-	}
-	if disposition := mime.FormatMediaType(shown, map[string]string{"filename": file.Name}); disposition != "" {
-		shown = disposition
-	}
-	w.Header().Set("Content-Type", file.ContentType)
-	w.Header().Set("Content-Disposition", shown)
-	w.Header().Set("Content-Security-Policy", "default-src 'none'; sandbox")
-	w.Header().Set("X-Content-Type-Options", "nosniff")
-	_, _ = w.Write(file.Body)
 }
 
 // CreateGroupRequest is a new group, and the feedback that starts it.

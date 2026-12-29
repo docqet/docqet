@@ -1,0 +1,50 @@
+get:
+  operationId: getObject
+  x-stability: prototype
+  summary: Get what a file is
+  description: >-
+    Its name, type and size, without the file itself.
+  tags:
+    - Objects
+  parameters:
+    - $ref: "../../schemas.yml#/components/parameters/Product"
+    - $ref: "../../schemas.yml#/components/parameters/ObjectID"
+  responses:
+    "200":
+      description: What it is.
+      content:
+        application/json:
+          schema:
+            $ref: "../../schemas.yml#/components/schemas/Object"
+    "404":
+      description: There's no such file.
+      content:
+        application/json:
+          schema:
+            $ref: "../../schemas.yml#/components/schemas/Error"
+delete:
+  operationId: deleteObject
+  x-stability: prototype
+  summary: Delete a file nothing has
+  description: >-
+    One that's on an update goes when it's taken off that.
+  tags:
+    - Objects
+  parameters:
+    - $ref: "../../schemas.yml#/components/parameters/Product"
+    - $ref: "../../schemas.yml#/components/parameters/ObjectID"
+  responses:
+    "204":
+      description: It's deleted.
+    "404":
+      description: There's no such file.
+      content:
+        application/json:
+          schema:
+            $ref: "../../schemas.yml#/components/schemas/Error"
+    "409":
+      description: Something has it.
+      content:
+        application/json:
+          schema:
+            $ref: "../../schemas.yml#/components/schemas/Error"

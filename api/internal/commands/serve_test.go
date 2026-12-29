@@ -12,6 +12,7 @@ import (
 	"github.com/docqet/docqet/api/internal/auth/oidctest"
 	settings "github.com/docqet/docqet/api/internal/config"
 	"github.com/docqet/docqet/api/internal/database"
+	"github.com/docqet/docqet/api/internal/storage/memory"
 )
 
 // docqet:verifies mechanism:oidc-authentication
@@ -31,7 +32,7 @@ func TestRouterWithSignInLeavesOnlyTheProbeOpen(t *testing.T) {
 		t.Fatal(err)
 	}
 	t.Cleanup(func() { _ = db.Close() })
-	h, err := router(slog.New(slog.DiscardHandler), "dev", db, config.Provider, authn, settings.Config{}, false, false)
+	h, err := router(slog.New(slog.DiscardHandler), "dev", db, config.Provider, nil, authn, settings.Config{}, false, false)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -64,7 +65,7 @@ func TestOnlyWhatAppsDoIsOutsideSignIn(t *testing.T) {
 		t.Fatal(err)
 	}
 	t.Cleanup(func() { _ = db.Close() })
-	h, err := router(slog.New(slog.DiscardHandler), "dev", db, c.Provider, authn, settings.Config{}, true, true)
+	h, err := router(slog.New(slog.DiscardHandler), "dev", db, c.Provider, memory.NewProvider(), authn, settings.Config{}, true, true)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -76,16 +77,19 @@ func TestOnlyWhatAppsDoIsOutsideSignIn(t *testing.T) {
 		{"reading where it's given", http.MethodGet, "/api/v1/products/h/projects/p/feedback", http.StatusUnauthorized},
 		{"listing it", http.MethodGet, "/api/v1/products/h/feedback", http.StatusUnauthorized},
 		{"adding it as the team", http.MethodPost, "/api/v1/products/h/feedback", http.StatusUnauthorized},
-		{"a file on it", http.MethodGet, "/api/v1/products/h/feedback/1/files/2", http.StatusUnauthorized},
+		{"uploading a file", http.MethodPost, "/api/v1/products/h/objects", http.StatusUnauthorized},
+		{"what a file is", http.MethodGet, "/api/v1/products/h/objects/1", http.StatusUnauthorized},
+		{"a file, as the team", http.MethodGet, "/api/v1/products/h/objects/1/content", http.StatusUnauthorized},
+		{"deleting a file", http.MethodDelete, "/api/v1/products/h/objects/1", http.StatusUnauthorized},
 		{"sorting it", http.MethodPatch, "/api/v1/products/h/feedback/1", http.StatusUnauthorized},
 		{"grouping it", http.MethodPost, "/api/v1/products/h/feedback-groups", http.StatusUnauthorized},
 		{"another route, with slashes escaped to look like giving it", http.MethodPost, "/api/v1/products/h%2Fprojects%2Fp/feedback", http.StatusUnauthorized},
 		{"reading published updates, with no app's key", http.MethodGet, "/api/v1/products/h/projects/p/updates", http.StatusForbidden},
-		{"a file on one, with no app's key", http.MethodGet, "/api/v1/products/h/projects/p/updates/1/files/2", http.StatusForbidden},
+		{"a file on one, with no app's key", http.MethodGet, "/api/v1/products/h/projects/p/objects/1/content", http.StatusForbidden},
 		{"listing every update", http.MethodGet, "/api/v1/products/h/updates", http.StatusUnauthorized},
 		{"drafting one", http.MethodPost, "/api/v1/products/h/updates", http.StatusUnauthorized},
 		{"publishing one", http.MethodPost, "/api/v1/products/h/updates/1/publish", http.StatusUnauthorized},
-		{"a file on a draft", http.MethodGet, "/api/v1/products/h/updates/1/files/2", http.StatusUnauthorized},
+		{"putting a file on one", http.MethodPost, "/api/v1/products/h/updates/1/files", http.StatusUnauthorized},
 		{"listing releases", http.MethodGet, "/api/v1/products/h/releases", http.StatusUnauthorized},
 		{"another route, with slashes escaped to look like reading them", http.MethodGet, "/api/v1/products/h%2Fprojects%2Fp/updates", http.StatusUnauthorized},
 		{"sending a state", http.MethodPut, "/api/v1/products/h/projects/p/commits/c", http.StatusUnauthorized},

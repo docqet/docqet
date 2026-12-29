@@ -106,19 +106,32 @@ terminal. How to add them to an app is in
 
 `docqet serve` and `docqet migrate` read these, each also a flag:
 
-| Variable              | Flag                    | Default          | What it does                                                |
-| --------------------- | ----------------------- | ---------------- | ----------------------------------------------------------- |
-| `PORT`                | `--port`                | `8080`           | The port `serve` listens on                                 |
-| `LOG_LEVEL`           | `--log-level`           | `info`           | The lowest level logged: debug, info, warn, error           |
-| `LOG_FORMAT`          | `--log-format`          | `json`           | `json` for log pipelines, `text` for reading                |
-| `DATABASE_PROVIDER`   | `--database-provider`   | `sqlite`         | Where the server keeps its data: `sqlite`, `turso` or `postgres` |
-| `DATABASE_PATH`       | `--database`            | `data/docqet.db` | The server's SQLite database                                |
-| `DATABASE_URL`        | `--database-url`        |                  | The server's Turso or Postgres database, `libsql://<host>` or `postgres://<user>:<password>@<host>/<database>` |
-| `DATABASE_AUTH_TOKEN` | `--database-auth-token` |                  | A token for the Turso database                              |
-| `MIGRATE`             | `--migrate`             | `false`          | `serve` migrates the database before it starts              |
-| `FEATURE_FEEDBACK_ENABLED` | `--feature-feedback-enabled` | `false`     | `serve` takes feedback, a prototype                         |
-| `FEATURE_UPDATES_ENABLED` | `--feature-updates-enabled` | `false`       | `serve` keeps updates, a prototype                          |
-| `CONFIG_FILE`         | `--config`              |                  | `serve`'s configuration file, such as `/etc/docqet/config.yaml` |
+| Variable                   | Flag                         | Default          | What it does |
+| -------------------------- | ---------------------------- | ---------------- | --- |
+| `PORT`                     | `--port`                     | `8080`           | The port `serve` listens on |
+| `LOG_LEVEL`                | `--log-level`                | `info`           | The lowest level logged: debug, info, warn, error |
+| `LOG_FORMAT`               | `--log-format`               | `json`           | `json` for log pipelines, `text` for reading |
+| `DATABASE_PROVIDER`        | `--database-provider`        | `sqlite`         | Where the server keeps its data: `sqlite`, `turso` or `postgres` |
+| `DATABASE_PATH`            | `--database`                 | `data/docqet.db` | The server's SQLite database |
+| `DATABASE_URL`             | `--database-url`             |                  | The server's Turso or Postgres database, `libsql://<host>` or `postgres://<user>:<password>@<host>/<database>` |
+| `DATABASE_AUTH_TOKEN`      | `--database-auth-token`      |                  | A token for the Turso database |
+| `MIGRATE`                  | `--migrate`                  | `false`          | `serve` migrates the database before it starts |
+| `FEATURE_FEEDBACK_ENABLED` | `--feature-feedback-enabled` | `false`          | `serve` takes feedback, a prototype |
+| `FEATURE_UPDATES_ENABLED`  | `--feature-updates-enabled`  | `false`          | `serve` keeps updates, a prototype |
+| `STORAGE_PROVIDER`         | `--storage-provider`         | `local`          | Where `serve` keeps uploaded files: `local`, `s3` or `memory` |
+| `STORAGE_LOCAL_DIR`        | `--storage-local-dir`        | `data/objects`   | The directory `local` keeps them in |
+| `S3_ENDPOINT`              | `--s3-endpoint`              |                  | The S3-compatible service's URL. Unset, it's Amazon S3's own |
+| `S3_REGION`                | `--s3-region`                | `us-east-1`      | The bucket's region |
+| `S3_BUCKET`                | `--s3-bucket`                |                  | The bucket, already there and private. Required with `s3` |
+| `S3_ACCESS_KEY_ID`         | `--s3-access-key-id`         |                  | The access key's ID. Required with `s3` |
+| `S3_SECRET_ACCESS_KEY`     | `--s3-secret-access-key`     |                  | The access key's secret. Required with `s3` |
+| `S3_USE_PATH_STYLE`        | `--s3-use-path-style`        | `false`          | Name the bucket in the path, as MinIO needs |
+| `CONFIG_FILE`              | `--config`                   |                  | `serve`'s configuration file, such as `/etc/docqet/config.yaml` |
+
+The features' and files' settings, `FEATURE_`, `STORAGE_` and `S3_`, can be in
+the configuration file too. A flag wins over a variable, and a variable over
+the file. Set a secret by its variable, never its flag, which others on the
+machine can see.
 
 Setting up Postgres is in [Storage](architecture/storage.md#postgres).
 

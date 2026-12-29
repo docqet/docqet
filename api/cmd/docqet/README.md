@@ -777,7 +777,7 @@ docqet serve --config /etc/docqet/config.yaml
 
 - **It keeps what it holds in SQLite**, in one file, so it runs with nothing
   else beside it, or in a Turso or Postgres database, so it keeps
-  nothing on its own disk.
+  nothing on its own disk but uploaded files, which can go in a bucket.
 - **It serves one client.** Each client gets a server of their own, so one
   never holds another's projects. Until sign-in is set up, it must only be
   reachable by that client's people, such as on a private network.
@@ -791,6 +791,9 @@ docqet serve --config /etc/docqet/config.yaml
   projects are, and **`--feature-updates-enabled` has it keep updates** for
   those apps to show. Each is a prototype, for made-up data only, so it's off
   unless asked for.
+- **`--storage-provider` says where uploaded files go**: a directory, or an
+  S3-compatible bucket. Every setting is in
+  [Developing](../../../docs/developing.md#configuration).
 - **`--config` names its configuration file**, which says which apps can send
   feedback and show updates, and how much, and can turn those on. It's read when the server starts, and a mistake in it
   stops the server from starting. What goes in it is in

@@ -22,9 +22,9 @@ import { useUpdates } from "../../components/updates/data";
 import { AsUsersSee, UPDATE_KIND_IDS, UpdateKindIcon, UpdatesPending, answeredBy, kindName, useSaidAbout } from "../../components/updates/parts";
 import { PublishOrTakeBack, SaidLines } from "../../components/updates/UpdatePeek";
 import { NEW_UPDATE, navigate, sectionHref, updateHref } from "../../routes";
+import { MAX_OBJECT_BYTES } from "../../services/docqet/objects";
 import {
   MAX_UPDATE_FILES,
-  MAX_UPDATE_FILE_BYTES,
   attachToUpdate,
   deleteUpdate,
   detachFromUpdate,
@@ -143,7 +143,7 @@ function Write({ state, update }: { state: DocqetState; update?: Update }) {
             update={update}
             disabled={!ready}
             onAttach={(file, description) => {
-              const attach = (id: string) => attachToUpdate(product, id, file, description);
+              const attach = (id: string) => attachToUpdate(product, project, id, file, description);
               /* Users see a published one's words as they're saved, so attaching to it leaves any still being written unsaved. */
               return published ? save(() => attach(update!.id)) : keep(attach);
             }}
@@ -272,18 +272,18 @@ function Attachments({ update, disabled, onAttach }: { update?: Update; disabled
   const [file, setFile] = useState<File | null>(null);
   const [description, setDescription] = useState("");
   const files = update?.files ?? [];
-  const tooLarge = (file?.size ?? 0) > MAX_UPDATE_FILE_BYTES;
+  const tooLarge = (file?.size ?? 0) > MAX_OBJECT_BYTES;
   return (
     <Labelled name="Attachments">
       {files.length ? (
         <Box component="ul" sx={{ display: "flex", flexDirection: "column", gap: 0.75 }}>
           {files.map((f) => (
-            <Box component="li" key={f.id} sx={{ display: "flex", alignItems: "center", gap: 1, fontSize: 13.5 }}>
+            <Box component="li" key={f.objectId} sx={{ display: "flex", alignItems: "center", gap: 1, fontSize: 13.5 }}>
               <Box sx={{ flex: 1, minWidth: 0, overflowWrap: "anywhere" }}>
                 <strong>{f.name}</strong>
                 <Box sx={{ color: "text.secondary" }}>{f.description}</Box>
               </Box>
-              <IconButtonTip label={`Remove ${f.name}`} onClick={() => save(() => detachFromUpdate(product, update!.id, f.id))}>
+              <IconButtonTip label={`Remove ${f.name}`} onClick={() => save(() => detachFromUpdate(product, update!.id, f.objectId))}>
                 <CloseRoundedIcon />
               </IconButtonTip>
             </Box>

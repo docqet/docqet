@@ -1,10 +1,8 @@
 package http
 
 import (
-	"bytes"
 	"cmp"
 	"errors"
-	"io"
 	"log/slog"
 	"net/http"
 	"strings"
@@ -24,13 +22,14 @@ import (
 type UpdatesHandler struct {
 	logger  *slog.Logger
 	updates *services.UpdateService
+	objects *services.ObjectService
 	apps    *services.FeedbackApps
 }
 
-// NewUpdatesHandler returns an UpdatesHandler over updates, shown in the apps
-// let in.
-func NewUpdatesHandler(logger *slog.Logger, updates *services.UpdateService, apps *services.FeedbackApps) *UpdatesHandler {
-	return &UpdatesHandler{logger: logger, updates: updates, apps: apps}
+// NewUpdatesHandler returns an UpdatesHandler over updates, whose files are in
+// objects, shown in the apps let in.
+func NewUpdatesHandler(logger *slog.Logger, updates *services.UpdateService, objects *services.ObjectService, apps *services.FeedbackApps) *UpdatesHandler {
+	return &UpdatesHandler{logger: logger, updates: updates, objects: objects, apps: apps}
 }
 
 // RegisterAppRoutes mounts reading what's published on r, which is all an
@@ -38,11 +37,11 @@ func NewUpdatesHandler(logger *slog.Logger, updates *services.UpdateService, app
 // app's key instead.
 func (h *UpdatesHandler) RegisterAppRoutes(r chi.Router) {
 	r.Get("/api/v1/products/{product}/projects/{project}/updates", h.ListPublished)
-	r.Get("/api/v1/products/{product}/projects/{project}/updates/{id}/files/{file}", h.GetPublishedFile)
+	r.Get("/api/v1/products/{product}/projects/{project}/objects/{id}/content", h.GetPublishedObject)
 }
 
 // RegisterRoutes mounts the team's routes on r, which has to be behind
-// sign-in. They answer with no CORS headers, and take only bodies that a
+// sign-in. They answer with no CORS headers, and take only JSON, which a
 // browser won't send to another site without them.
 func (h *UpdatesHandler) RegisterRoutes(r chi.Router) {
 	const updates, releases = "/api/v1/products/{product}/updates", "/api/v1/products/{product}/releases"
@@ -53,8 +52,7 @@ func (h *UpdatesHandler) RegisterRoutes(r chi.Router) {
 	r.Post(updates+"/{id}/publish", h.PublishUpdate)
 	r.Post(updates+"/{id}/take-back", h.TakeBackUpdate)
 	r.Post(updates+"/{id}/files", h.AddFile)
-	r.Get(updates+"/{id}/files/{file}", h.GetFile)
-	r.Delete(updates+"/{id}/files/{file}", h.RemoveFile)
+	r.Delete(updates+"/{id}/files/{object}", h.RemoveFile)
 	r.Get(releases, h.ListReleases)
 	r.Post(releases, h.StartRelease)
 	r.Patch(releases+"/{id}", h.EditRelease)
@@ -85,9 +83,10 @@ type PublishedUpdateResource struct {
 	PublishedAt time.Time `json:"publishedAt"`
 }
 
-// PublishedFileResource is an image or video on an update.
+// PublishedFileResource is an image or video on an update, which is the object
+// with its ID.
 type PublishedFileResource struct {
-	ID          string `json:"id"`
+	ObjectID    string `json:"objectId"`
 	Description string `json:"description"`
 	Video       bool   `json:"video"`
 }
@@ -118,7 +117,7 @@ func (h *UpdatesHandler) ListPublished(w http.ResponseWriter, r *http.Request) {
 	for i, u := range updates {
 		files := make([]PublishedFileResource, len(u.Files))
 		for n, f := range u.Files {
-			files[n] = PublishedFileResource{ID: f.ID, Description: f.Description, Video: isVideo(f)}
+			files[n] = PublishedFileResource{ObjectID: f.ID, Description: f.Description, Video: isVideo(f)}
 		}
 		body.Updates[i] = PublishedUpdateResource{
 			ID: u.ID, Kind: u.Kind, Title: u.Title, Body: u.Body, Files: files, AskedFor: u.AskedFor && len(u.Answers) > 0,
@@ -132,18 +131,22 @@ func (h *UpdatesHandler) ListPublished(w http.ResponseWriter, r *http.Request) {
 	render.JSON(w, r, body)
 }
 
-// GetPublishedFile gives an app an image or video on a published update.
-// docqet:implements capability:read-updates
-func (h *UpdatesHandler) GetPublishedFile(w http.ResponseWriter, r *http.Request) {
+// GetPublishedObject gives an app an image or video on a published update, and
+// no other object. The file's name is the team's, so it isn't told.
+// docqet:implements capability:read-updates rule:only-updates-reach-users
+func (h *UpdatesHandler) GetPublishedObject(w http.ResponseWriter, r *http.Request) {
 	if !h.letIn(w, r) {
 		return
 	}
-	f, err := h.updates.PublishedFile(r.Context(), projectKey(r), chi.URLParam(r, "id"), chi.URLParam(r, "file"))
+	o, err := h.updates.PublishedObject(r.Context(), projectKey(r), chi.URLParam(r, "id"))
 	if err != nil {
 		h.writeUpdateError(w, r, err)
 		return
 	}
-	writeUpdateFile(w, r, f)
+	o.Name = ""
+	if err := writeObject(w, r, h.objects, o); err != nil {
+		h.writeUpdateError(w, r, err)
+	}
 }
 
 // letIn says whether r has the key of an app that's this project and can show
@@ -176,9 +179,10 @@ type UpdateResource struct {
 	PublishedAt     *time.Time           `json:"publishedAt"`
 }
 
-// UpdateFileResource is an image or video on an update, as the team sees it.
+// UpdateFileResource is an image or video on an update, as the team sees it,
+// which is the object with its ID.
 type UpdateFileResource struct {
-	ID          string `json:"id"`
+	ObjectID    string `json:"objectId"`
 	Name        string `json:"name"`
 	Description string `json:"description"`
 	Size        int64  `json:"size"`
@@ -193,7 +197,7 @@ func NewUpdateResource(u repositories.Update) UpdateResource {
 		DraftedBy: u.DraftedBy, PublishedBy: u.PublishedBy, CreatedAt: u.CreatedAt.UTC(), PublishedAt: utc(u.PublishedAt),
 	}
 	for i, f := range u.Files {
-		r.Files[i] = UpdateFileResource{ID: f.ID, Name: f.Name, Description: f.Description, Size: f.Size, Video: isVideo(f)}
+		r.Files[i] = UpdateFileResource{ObjectID: f.ID, Name: f.Name, Description: f.Description, Size: f.Size, Video: isVideo(f)}
 	}
 	return r
 }
@@ -304,44 +308,27 @@ func (h *UpdatesHandler) TakeBackUpdate(w http.ResponseWriter, r *http.Request) 
 	h.answer(w, r, http.StatusOK, NewUpdateResource(u), err)
 }
 
-// AddFile puts an image or video, which is the whole body, on an update. Its
-// name and description are in the query. The body has to be sent as
-// application/octet-stream, which a page on another site can't do.
+// AddUpdateFileRequest is an image or video to put on an update: an object
+// already uploaded, and what it shows.
+type AddUpdateFileRequest struct {
+	ObjectID    string `json:"objectId"`
+	Description string `json:"description"`
+}
+
+// AddFile puts an uploaded image or video on an update.
 func (h *UpdatesHandler) AddFile(w http.ResponseWriter, r *http.Request) {
-	if r.Header.Get("Content-Type") != "application/octet-stream" {
-		writeError(w, r, http.StatusUnsupportedMediaType, "send the file itself, as application/octet-stream")
+	var req AddUpdateFileRequest
+	if !decodeChange(w, r, &req) {
 		return
 	}
-	body, err := io.ReadAll(http.MaxBytesReader(w, r.Body, services.MaxUpdateFileBytes))
-	var tooLarge *http.MaxBytesError
-	if errors.As(err, &tooLarge) {
-		writeError(w, r, http.StatusRequestEntityTooLarge, "the file is over 10 MB")
-		return
-	}
-	if err != nil {
-		writeError(w, r, http.StatusBadRequest, "the file couldn't be read")
-		return
-	}
-	q := r.URL.Query()
-	u, err := h.updates.AddFile(r.Context(), chi.URLParam(r, "product"), chi.URLParam(r, "id"),
-		repositories.UpdateFile{Name: q.Get("name"), Description: q.Get("description"), Body: body})
+	u, err := h.updates.AddFile(r.Context(), chi.URLParam(r, "product"), chi.URLParam(r, "id"), req.ObjectID, req.Description)
 	h.answer(w, r, http.StatusCreated, NewUpdateResource(u), err)
 }
 
-// RemoveFile takes a file off an update.
+// RemoveFile takes a file off an update, and deletes it.
 func (h *UpdatesHandler) RemoveFile(w http.ResponseWriter, r *http.Request) {
-	u, err := h.updates.RemoveFile(r.Context(), chi.URLParam(r, "product"), chi.URLParam(r, "id"), chi.URLParam(r, "file"))
+	u, err := h.updates.RemoveFile(r.Context(), chi.URLParam(r, "product"), chi.URLParam(r, "id"), chi.URLParam(r, "object"))
 	h.answer(w, r, http.StatusOK, NewUpdateResource(u), err)
-}
-
-// GetFile returns a file on an update, drafts' too.
-func (h *UpdatesHandler) GetFile(w http.ResponseWriter, r *http.Request) {
-	f, err := h.updates.GetFile(r.Context(), chi.URLParam(r, "product"), chi.URLParam(r, "id"), chi.URLParam(r, "file"))
-	if err != nil {
-		h.writeUpdateError(w, r, err)
-		return
-	}
-	writeUpdateFile(w, r, f)
 }
 
 // ListReleases lists a product's releases, drafts among them, newest first.
@@ -447,20 +434,12 @@ func (h *UpdatesHandler) writeUpdateError(w http.ResponseWriter, r *http.Request
 		writeError(w, r, http.StatusNotFound, "there's no such update")
 	case errors.Is(err, services.ErrReleaseNotFound):
 		writeError(w, r, http.StatusNotFound, "there's no such release")
+	case errors.Is(err, services.ErrObjectNotFound):
+		writeError(w, r, http.StatusNotFound, "there's no such file")
 	default:
 		h.logger.ErrorContext(r.Context(), "request failed", "method", r.Method, "path", r.URL.Path, "error", err)
 		writeError(w, r, http.StatusInternalServerError, "something went wrong")
 	}
-}
-
-// writeUpdateFile writes an image or video, in parts when a player asks for
-// them. Its type was worked out from what's in it, and nothing in it can run.
-func writeUpdateFile(w http.ResponseWriter, r *http.Request, f repositories.UpdateFile) {
-	w.Header().Set("Content-Type", f.ContentType)
-	w.Header().Set("Content-Security-Policy", "default-src 'none'; sandbox")
-	w.Header().Set("X-Content-Type-Options", "nosniff")
-	w.Header().Set("Cache-Control", "no-cache")
-	http.ServeContent(w, r, "", time.Time{}, bytes.NewReader(f.Body))
 }
 
 func isVideo(f repositories.UpdateFile) bool { return strings.HasPrefix(f.ContentType, "video/") }

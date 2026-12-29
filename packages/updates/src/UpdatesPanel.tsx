@@ -3,7 +3,7 @@ import { createPortal } from "react-dom";
 import { themeStyle, type UpdateKind } from "./config";
 import { dates, dayOf, yearOf } from "./dates";
 import { Icon } from "./icons";
-import { fileAddress, type Loaded, type Release, type Update } from "./load";
+import { objectAddress, type Loaded, type Release, type Update } from "./load";
 import { useUpdatesContext } from "./provider";
 import { isUnread } from "./read";
 import { Words } from "./Words";
@@ -419,11 +419,11 @@ function Note({ update, heading: Heading, kind = false, time = false }: { update
       {update.files.length ? (
         <div className="upd-files" data-many={update.files.length > 1 || undefined}>
           {update.files.map((f) => {
-            const address = fileAddress(config, update.id, f.id);
+            const address = objectAddress(config, f.objectId);
             return f.video ? (
-              <video key={f.id} controls playsInline preload="metadata" aria-label={f.description} src={address} />
+              <video key={f.objectId} controls playsInline preload="metadata" aria-label={f.description} src={address} />
             ) : (
-              <img key={f.id} src={address} alt={f.description} loading="lazy" />
+              <img key={f.objectId} src={address} alt={f.description} loading="lazy" />
             );
           })}
         </div>

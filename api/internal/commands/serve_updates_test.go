@@ -13,6 +13,7 @@ import (
 	"github.com/docqet/docqet/api/internal/config"
 	"github.com/docqet/docqet/api/internal/database"
 	"github.com/docqet/docqet/api/internal/state"
+	"github.com/docqet/docqet/api/internal/storage/memory"
 )
 
 // docqet:verifies rule:only-published-updates-show rule:only-updates-reach-users
@@ -31,7 +32,7 @@ func TestAppsReadOnlyWhatsPublished(t *testing.T) {
 		{ID: "bills", Project: state.ProjectKey{Product: "hotel", Project: "hotel-billing"}, Sites: []string{"https://bills.example.com"}, Keys: []string{"bills-key"}, ShowsUpdates: true},
 		{ID: "kiosk", Project: state.ProjectKey{Product: "hotel", Project: "hotel-bookings"}, Sites: []string{"https://kiosk.example.com"}, Keys: []string{"kiosk-key"}, SendsFeedback: true},
 	}}}
-	h, err := router(slog.New(slog.DiscardHandler), "dev", db, c.Provider, nil, settings, true, true)
+	h, err := router(slog.New(slog.DiscardHandler), "dev", db, c.Provider, memory.NewProvider(), nil, settings, true, true)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -81,22 +82,34 @@ func TestAppsReadOnlyWhatsPublished(t *testing.T) {
 	draft := `{"project":"hotel-bookings","kind":"new","title":"Split a bill","docs":["capability:check-out"],"commits":["4f2c9e1"]}`
 	split := idOf(team(http.StatusCreated, http.MethodPost, "/updates", draft))
 	const png = "\x89PNG\x0D\x0A\x1A\x0A"
-	call(http.StatusCreated, http.MethodPost, "/updates/"+split+"/files?name=secret-name.png&description=A+bill", "application/octet-stream", png)
-	call(http.StatusBadRequest, http.MethodPost, "/updates/"+split+"/files?name=a.pdf&description=A+bill", "application/octet-stream", "%PDF-1.7")
-	var kept struct {
-		Items []struct{ ID string } `json:"files"`
+	upload := func(name, body string) string {
+		t.Helper()
+		return idOf(call(http.StatusCreated, http.MethodPost, "/objects?project=hotel-bookings&name="+name, "application/octet-stream", body))
 	}
-	if err := json.Unmarshal([]byte(team(http.StatusOK, http.MethodPatch, "/updates/"+split, `{}`)), &kept); err != nil || len(kept.Items) != 1 {
-		t.Fatalf("files = %v, want one, and the PDF refused", kept.Items)
+	attach := func(want int, object string) {
+		t.Helper()
+		team(want, http.MethodPost, "/updates/"+split+"/files", `{"objectId":"`+object+`","description":"A bill"}`)
 	}
-	file := "/projects/hotel-bookings/updates/" + split + "/files/" + kept.Items[0].ID + "?key=desk-key"
+	picture, pdf := upload("secret-name.png", png), upload("a.pdf", "%PDF-1.7")
+	attach(http.StatusCreated, picture)
+	attach(http.StatusBadRequest, picture)
+	attach(http.StatusBadRequest, pdf)
+	team(http.StatusConflict, http.MethodDelete, "/objects/"+picture, "")
+	content := func(object string) string {
+		return "/projects/hotel-bookings/objects/" + object + "/content?key=desk-key"
+	}
+	file := content(picture)
 
 	sees("as a draft", false, "Split a bill")
 	call(http.StatusNotFound, http.MethodGet, file, "", "")
 
 	team(http.StatusOK, http.MethodPost, "/updates/"+split+"/publish", `{}`)
 	sees("published", true, "Split a bill")
-	call(http.StatusOK, http.MethodGet, file, "", "")
+	if got := call(http.StatusOK, http.MethodGet, file, "", ""); got != png {
+		t.Errorf("the picture = %q, want what was uploaded", got)
+	}
+	call(http.StatusNotFound, http.MethodGet, content(pdf), "", "")
+	call(http.StatusForbidden, http.MethodGet, strings.Replace(file, "desk-key", "bills-key", 1), "", "")
 	call(http.StatusForbidden, http.MethodGet, "/projects/hotel-bookings/updates?key=kiosk-key", "", "")
 	for _, private := range []string{"check-out", "4f2c9e1", "secret-name", "draftedBy", "answers", "hotel-bookings"} {
 		sees("published", false, private)
@@ -126,4 +139,10 @@ func TestAppsReadOnlyWhatsPublished(t *testing.T) {
 	sees("once it's taken back", false, "Winter release")
 	sees("once it's taken back", false, "Split a bill")
 	call(http.StatusNotFound, http.MethodGet, file, "", "")
+
+	// Deleting a draft deletes its files with it.
+	team(http.StatusOK, http.MethodGet, "/objects/"+picture+"/content", "")
+	team(http.StatusOK, http.MethodPatch, "/updates/"+split, `{"release":""}`)
+	team(http.StatusNoContent, http.MethodDelete, "/updates/"+split, "")
+	team(http.StatusNotFound, http.MethodGet, "/objects/"+picture, "")
 }

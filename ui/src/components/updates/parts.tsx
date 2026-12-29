@@ -10,7 +10,8 @@ import ReactMarkdown from "react-markdown";
 import { ellipsisSx } from "../indexParts";
 import { ReadError, useDelayed } from "../ReadFallback";
 import { updateHref } from "../../routes";
-import { updateFileHref, type Update, type UpdateKind } from "../../services/docqet/updates";
+import { objectHref } from "../../services/docqet/objects";
+import type { Update, UpdateKind } from "../../services/docqet/updates";
 import type { Feedback } from "../../services/docqet/feedback";
 import { useFeedback } from "../feedback/data";
 import { When } from "../feedback/parts";
@@ -120,11 +121,11 @@ export function AsUsersSee({
         </Box>
       ) : null}
       {u.files.map((f) => {
-        const href = updateFileHref(product, u.id, f.id);
+        const href = objectHref(product, f.objectId);
         return f.video ? (
-          <Box component="video" key={f.id} controls preload="metadata" aria-label={f.description} src={href} sx={mediaSx} />
+          <Box component="video" key={f.objectId} controls preload="metadata" aria-label={f.description} src={href} sx={mediaSx} />
         ) : (
-          <Box component="img" key={f.id} src={href} alt={f.description} sx={mediaSx} />
+          <Box component="img" key={f.objectId} src={href} alt={f.description} sx={mediaSx} />
         );
       })}
     </Box>

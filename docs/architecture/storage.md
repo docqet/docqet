@@ -1,7 +1,7 @@
 # Storage
 
 _How the server keeps what it's sent: repositories, SQLite, Turso and Postgres,
-and keeping states small. Part of [how `docqet` is built](README.md)._
+object storage for files, and keeping states small. Part of [how `docqet` is built](README.md)._
 
 The server keeps what it's sent in SQLite, in Turso, which is SQLite over
 the network, or in Postgres, behind repositories. The state
@@ -104,17 +104,47 @@ placeholders, named for now by what they hold (see
 
 - **Feedback is in tables of its own**, `feedback`, `feedback_groups` and
   `feedback_files`, since it's neither in a repository nor derived, so it can't
-  be rebuilt by applying. Files are kept in the database while it's a
-  [prototype](../../docqet/features/feedback.md).
+  be rebuilt by applying.
 - **So are updates**, in `updates`, `releases` and `update_files`, for the
   [same reason](../../docqet/tradeoffs/updates-kept-on-the-server.md). An
   update's docs and answers are lists on it, never checked again once a doc or
   a piece of feedback is gone.
+- **Uploaded files are in `objects`**, a record of each, which `feedback_files`
+  and `update_files` point at by `object_id`. Their bytes are in
+  [object storage](#object-storage).
+
+## Object storage
+
+- **`api/internal/storage` is the boundary**: a `Provider` keeps bytes under a
+  key, and knows nothing else about them. Each is in a folder of its own, and
+  only that folder uses its SDK. `serve` picks one by `STORAGE_PROVIDER`:
+
+  | Provider | Keeps files in | For |
+  | --- | --- | --- |
+  | `local`, the default | A directory, `STORAGE_LOCAL_DIR` | One server whose disk is kept. Compose has it on the database's volume |
+  | `s3` | Any S3-compatible bucket: Amazon S3, DigitalOcean Spaces, Cloudflare R2, MinIO | Several servers, or a disk that isn't kept, as with Turso or Postgres |
+  | `memory` | The server's memory, until it stops | Tests |
+
+- **`ObjectService` keeps the record of each file**, in the database, with the
+  provider and key its bytes are under. Bytes are stored before the record and
+  deleted before it, so a delete that fails can be tried again. A failure in
+  between can leave bytes that nothing points at.
+- **The bucket has to be there already, and be private.** Only the server reads
+  it. Its access key needs to read, write and delete objects, and to list the
+  bucket, which readiness checks.
+- **Changing the provider moves nothing.** Files kept under the old one can't
+  be read until they're copied to the new one, under the same keys.
+- **All the settings** are in [Developing](../developing.md#configuration), and
+  can be in the [configuration file](../../docqet/concepts/server-configuration.md#where-uploaded-files-are-kept)
+  too.
+- **The S3 provider's integration test** runs against `compose.yml`'s
+  `ministack` service, with `make test-integration`.
 
 ## Turso
 
 - **Turso is SQLite over the network**, so the server keeps nothing on its
-  own disk and needs no volume. `DATABASE_PROVIDER=turso`, with the database
+  own disk and needs no volume, as long as any uploaded files are in a
+  [bucket](#object-storage). `DATABASE_PROVIDER=turso`, with the database
   in `DATABASE_URL` (`libsql://<host>`) and a token for it in
   `DATABASE_AUTH_TOKEN`. Logs and `migrate` name its host, never the token.
 - **The driver is `libsql-client-go`**, Turso's pure-Go one, over HTTP, so the

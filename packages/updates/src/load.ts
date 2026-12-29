@@ -1,6 +1,6 @@
 import type { UpdateKind, UpdatesConfig } from "./config";
 
-export type UpdateFile = { id: string; description: string; video: boolean };
+export type UpdateFile = { objectId: string; description: string; video: boolean };
 export type Update = {
   id: string;
   kind: UpdateKind;
@@ -16,14 +16,14 @@ export type Release = { id: string; name: string; intro: string; publishedAt: st
 export type Loaded = { updates: Update[]; releases: Release[] };
 
 const at = ({ url, product, project }: UpdatesConfig) =>
-  `${url.replace(/\/+$/, "")}/api/v1/products/${encodeURIComponent(product ?? project)}/projects/${encodeURIComponent(project)}/updates`;
+  `${url.replace(/\/+$/, "")}/api/v1/products/${encodeURIComponent(product ?? project)}/projects/${encodeURIComponent(project)}`;
 
 /* Everything published for the app. It sends the app's key, and nothing about who's reading. */
 export async function load(config: UpdatesConfig, signal: AbortSignal): Promise<Loaded> {
-  const response = await fetch(`${at(config)}?key=${encodeURIComponent(config.appKey)}`, { credentials: "omit", referrerPolicy: "no-referrer", signal });
+  const response = await fetch(`${at(config)}/updates?key=${encodeURIComponent(config.appKey)}`, { credentials: "omit", referrerPolicy: "no-referrer", signal });
   if (!response.ok) throw new Error(`${response.status} ${response.statusText}`);
   return (await response.json()) as Loaded;
 }
 
-export const fileAddress = (config: UpdatesConfig, update: string, file: string) =>
-  `${at(config)}/${encodeURIComponent(update)}/files/${encodeURIComponent(file)}?key=${encodeURIComponent(config.appKey)}`;
+export const objectAddress = (config: UpdatesConfig, object: string) =>
+  `${at(config)}/objects/${encodeURIComponent(object)}/content?key=${encodeURIComponent(config.appKey)}`;

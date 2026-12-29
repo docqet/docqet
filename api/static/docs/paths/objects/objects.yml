@@ -1,0 +1,56 @@
+post:
+  operationId: createObject
+  x-stability: prototype
+  summary: Upload a file
+  description: >-
+    It's then put on something by its ID, such as an update. What it is comes
+    from what's in it.
+  tags:
+    - Objects
+  parameters:
+    - $ref: "../../schemas.yml#/components/parameters/Product"
+    - name: project
+      in: query
+      required: true
+      description: The ID of the project it's for.
+      schema:
+        type: string
+        example: hotel-bookings
+    - name: name
+      in: query
+      description: What it's called, which only the team sees.
+      schema:
+        type: string
+        example: bill.png
+  requestBody:
+    required: true
+    content:
+      application/octet-stream:
+        schema:
+          type: string
+          format: binary
+  responses:
+    "201":
+      description: What it is.
+      content:
+        application/json:
+          schema:
+            $ref: "../../schemas.yml#/components/schemas/Object"
+    "404":
+      description: Nothing has been applied for this project.
+      content:
+        application/json:
+          schema:
+            $ref: "../../schemas.yml#/components/schemas/Error"
+    "413":
+      description: It's over 10 MB.
+      content:
+        application/json:
+          schema:
+            $ref: "../../schemas.yml#/components/schemas/Error"
+    "415":
+      description: It wasn't sent as application/octet-stream.
+      content:
+        application/json:
+          schema:
+            $ref: "../../schemas.yml#/components/schemas/Error"

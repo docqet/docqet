@@ -35,9 +35,10 @@ type Feedback struct {
 	Group *FeedbackGroup
 	// Update is the ID of the update the user was reading when they gave it, or
 	// empty.
-	Update  string
-	Closed  bool
-	Files   []FeedbackFile
+	Update string
+	Closed bool
+	// Files are the pictures and documents added to it.
+	Files   []Object
 	GivenAt time.Time
 }
 
@@ -48,16 +49,6 @@ type Metadata struct {
 	Value string `json:"value"`
 }
 
-// FeedbackFile is a picture or document added to feedback. Body is only there
-// when the file itself is asked for.
-type FeedbackFile struct {
-	ID          string
-	Name        string
-	ContentType string
-	Size        int64
-	Body        []byte
-}
-
 // FeedbackGroup is what feedback about the same thing is put together in.
 type FeedbackGroup struct {
 	ID   string
@@ -66,20 +57,15 @@ type FeedbackGroup struct {
 
 // FeedbackRepository keeps each product's feedback.
 type FeedbackRepository interface {
-	// Create stores f, with its files.
+	// Create stores f, with its files, whose objects are already stored.
 	Create(ctx context.Context, f Feedback) error
-	// List returns a product's feedback, newest first, without its files'
-	// bodies.
+	// List returns a product's feedback, newest first.
 	List(ctx context.Context, product string) ([]Feedback, error)
-	// Get returns a piece of a product's feedback, without its files'
-	// bodies, or ErrNotFound.
+	// Get returns a piece of a product's feedback, or ErrNotFound.
 	Get(ctx context.Context, product, id string) (Feedback, error)
 	// Update stores what the team can change of f: its type, summary, docs,
 	// group and whether it's closed.
 	Update(ctx context.Context, f Feedback) error
-	// GetFile returns a file on a piece of a product's feedback, with its
-	// body, or ErrNotFound.
-	GetFile(ctx context.Context, product, feedback, id string) (FeedbackFile, error)
 	// CreateGroup stores a product's group, with nothing in it.
 	CreateGroup(ctx context.Context, product string, g FeedbackGroup) error
 	// GetGroup returns a product's group, or ErrNotFound.

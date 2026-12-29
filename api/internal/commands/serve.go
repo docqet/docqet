@@ -28,6 +28,7 @@ import (
 	"github.com/docqet/docqet/api/internal/repositories/sqlite"
 	"github.com/docqet/docqet/api/internal/services"
 	"github.com/docqet/docqet/api/internal/state"
+	"github.com/docqet/docqet/api/internal/storage"
 )
 
 // shutdownTimeout bounds how long in-flight requests have to finish once
@@ -82,7 +83,7 @@ func ServeCommand() *cli.Command {
 				Usage:   "keep updates, what an app's users are told has changed, for the team to write and the apps the configuration file lets in to show. A prototype: try it with made-up data",
 				Sources: cli.EnvVars("FEATURE_UPDATES_ENABLED"),
 			},
-		}, slices.Concat(databaseFlags(), oidcFlags())...),
+		}, slices.Concat(storageFlags(), databaseFlags(), oidcFlags())...),
 		Action: func(ctx context.Context, cmd *cli.Command) error {
 			logger := logs.New(os.Stderr, cmd.String("log-level"), cmd.String("log-format"))
 			settings, err := config.Load(cmd.String("config"), os.LookupEnv)
@@ -108,6 +109,13 @@ func ServeCommand() *cli.Command {
 			case !on && len(apps) > 0:
 				logger.WarnContext(ctx, "the configuration file lets apps in, but feedback and updates are off: turn them on with FEATURE_FEEDBACK_ENABLED and FEATURE_UPDATES_ENABLED")
 			}
+			objects, err := objectStorage(cmd, feedback || updates)
+			if err != nil {
+				return err
+			}
+			if objects != nil {
+				logger.InfoContext(ctx, "keeping uploaded files", "storage_provider", objects.Name())
+			}
 			authn, err := authenticator(ctx, cmd, logger)
 			if err != nil {
 				return err
@@ -116,6 +124,10 @@ func ServeCommand() *cli.Command {
 			logger.InfoContext(ctx, "starting docqet server", "version", cmd.Root().Version, "database_provider", c.Provider, "database", c.Name())
 			if c.Provider == database.SQLite && c.URL != "" {
 				logger.WarnContext(ctx, "DATABASE_URL is set but not used, since the database provider is sqlite: set DATABASE_PROVIDER to turso or postgres to use it")
+			}
+
+			if objects != nil && objects.Name() == storage.ProviderLocal && c.Provider != database.SQLite {
+				logger.WarnContext(ctx, "uploaded files are kept on this server's own disk, though its database isn't: set STORAGE_PROVIDER to s3 unless there's one server and its disk is kept", "dir", cmd.String("storage-local-dir"))
 			}
 
 			db, err := database.Open(ctx, c)
@@ -136,7 +148,7 @@ func ServeCommand() *cli.Command {
 				return err
 			}
 
-			handler, err := router(logger, cmd.Root().Version, db, c.Provider, authn, settings, feedback, updates)
+			handler, err := router(logger, cmd.Root().Version, db, c.Provider, objects, authn, settings, feedback, updates)
 			if err != nil {
 				return err
 			}
@@ -164,12 +176,13 @@ func setFromFile(cmd *cli.Command, file map[string]string) error {
 // the server's database of the database provider names, its docs under /docs,
 // and the UI under everything else, which reads only the API. With authn,
 // every request but the readiness probe and sign-in needs a token it accepts.
-// Without it, the server is open. version is the docqet running, which the
+// Without it, the server is open. Uploaded files' bytes are in objects, which
+// only feedback and updates need. version is the docqet running, which the
 // API reports for the UI to show. With feedback, the apps settings lets in can
 // send it, with no token, and the UI shows it. With updates, those apps can
 // read what's published, with no token either, and the UI is where it's
 // written.
-func router(logger *slog.Logger, version string, db *sql.DB, provider string, authn *auth.Authenticator, settings config.Config, feedback, updates bool) (http.Handler, error) {
+func router(logger *slog.Logger, version string, db *sql.DB, provider string, objects storage.Provider, authn *auth.Authenticator, settings config.Config, feedback, updates bool) (http.Handler, error) {
 	uiHandler, err := httphandlers.NewUIHandler()
 	if err != nil {
 		return nil, err
@@ -188,7 +201,10 @@ func router(logger *slog.Logger, version string, db *sql.DB, provider string, au
 	health := httphandlers.NewHealthHandler(logger)
 	health.AddServer("http", func(context.Context) error { return nil })
 	health.AddDependency("database", provider, db.PingContext)
-	repos := newStorage(db, provider)
+	if p, ok := objects.(interface{ Ping(context.Context) error }); ok {
+		health.AddDependency("storage", string(objects.Name()), p.Ping)
+	}
+	repos := newRepositories(db, provider)
 	stateService := services.NewStateService(repos.states, repos.uow)
 	projects := httphandlers.NewProjectsHandler(logger, stateService)
 	products := httphandlers.NewProductsHandler(logger, services.NewReadService(latestStates(stateService)))
@@ -218,13 +234,15 @@ func router(logger *slog.Logger, version string, db *sql.DB, provider string, au
 	// and an exception could read one path two ways, and let in another route.
 	outer := chi.NewRouter()
 	apps := services.NewFeedbackApps(settings.Feedback)
+	objectService := services.NewObjectService(repos.objects, objects, repos.states)
+	httphandlers.NewObjectsHandler(logger, objectService).RegisterRoutes(outer.With(signIn.MiddlewareForUI))
 	if feedback {
-		feedbackHandler := httphandlers.NewFeedbackHandler(logger, services.NewFeedbackService(repos.feedback, repos.states, repos.uow), apps, settings.TrustedProxies)
+		feedbackHandler := httphandlers.NewFeedbackHandler(logger, services.NewFeedbackService(repos.feedback, objectService, repos.states, repos.uow), apps, settings.TrustedProxies)
 		feedbackHandler.RegisterAppRoutes(outer)
 		feedbackHandler.RegisterRoutes(outer.With(signIn.MiddlewareForUI))
 	}
 	if updates {
-		updatesHandler := httphandlers.NewUpdatesHandler(logger, services.NewUpdateService(repos.updates, repos.feedback, repos.states, repos.uow), apps)
+		updatesHandler := httphandlers.NewUpdatesHandler(logger, services.NewUpdateService(repos.updates, repos.feedback, objectService, repos.states, repos.uow), objectService, apps)
 		updatesHandler.RegisterAppRoutes(outer)
 		updatesHandler.RegisterRoutes(outer.With(signIn.MiddlewareForUI))
 	}
@@ -232,28 +250,31 @@ func router(logger *slog.Logger, version string, db *sql.DB, provider string, au
 	return outer, nil
 }
 
-// storage is where the server keeps what it's sent.
-type storage struct {
+// repos are where the server keeps what it's sent, but for files' bytes.
+type repos struct {
 	states   repositories.StateRepository
 	feedback repositories.FeedbackRepository
 	updates  repositories.UpdateRepository
+	objects  repositories.ObjectRepository
 	uow      repositories.UnitOfWork
 }
 
-// newStorage is the storage on db, of the database provider names. Turso is
-// SQLite over the network, so it has SQLite's.
-func newStorage(db *sql.DB, provider string) storage {
+// newRepositories are the repositories on db, of the database provider names.
+// Turso is SQLite over the network, so it has SQLite's.
+func newRepositories(db *sql.DB, provider string) repos {
 	if provider == database.Postgres {
-		return storage{
+		return repos{
 			states:   postgres.NewStateRepository(db),
 			feedback: postgres.NewFeedbackRepository(db),
+			objects:  postgres.NewObjectRepository(db),
 			updates:  postgres.NewUpdateRepository(db),
 			uow:      postgres.NewUnitOfWork(db),
 		}
 	}
-	return storage{
+	return repos{
 		states:   sqlite.NewStateRepository(db),
 		feedback: sqlite.NewFeedbackRepository(db),
+		objects:  sqlite.NewObjectRepository(db),
 		updates:  sqlite.NewUpdateRepository(db),
 		uow:      sqlite.NewUnitOfWork(db),
 	}

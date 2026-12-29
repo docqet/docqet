@@ -126,12 +126,13 @@ components:
     PublishedUpdateFile:
       type: object
       required:
-        - id
+        - objectId
         - description
         - video
       properties:
-        id:
+        objectId:
           type: string
+          description: The object it is, by ID.
         description:
           type: string
           description: What it shows.
@@ -242,14 +243,15 @@ components:
     UpdateFile:
       type: object
       required:
-        - id
+        - objectId
         - name
         - description
         - size
         - video
       properties:
-        id:
+        objectId:
           type: string
+          description: The object it is, by ID.
         name:
           type: string
         description:
@@ -260,6 +262,49 @@ components:
           description: In bytes.
         video:
           type: boolean
+
+    AddUpdateFileRequest:
+      type: object
+      required:
+        - objectId
+        - description
+      properties:
+        objectId:
+          type: string
+          description: The object to put on it, by ID.
+        description:
+          type: string
+          maxLength: 500
+          description: What it shows, for people who can't see it.
+
+    Object:
+      type: object
+      required:
+        - id
+        - project
+        - name
+        - contentType
+        - size
+        - createdAt
+      properties:
+        id:
+          type: string
+        project:
+          type: string
+          example: hotel-bookings
+        name:
+          type: string
+          example: bill.png
+        contentType:
+          type: string
+          description: Worked out from what's in it. It's application/octet-stream for anything but an image or video.
+          example: image/png
+        size:
+          type: integer
+          description: In bytes.
+        createdAt:
+          type: string
+          format: date-time
 
     EditUpdateRequest:
       type: object
@@ -558,13 +603,14 @@ components:
     FeedbackFile:
       type: object
       required:
-        - id
+        - objectId
         - name
         - size
         - image
       properties:
-        id:
+        objectId:
           type: string
+          description: The object it is, by ID.
         name:
           type: string
           example: guest-bill.jpg
@@ -2757,11 +2803,18 @@ components:
       description: The update's ID.
       schema:
         type: string
-    UpdateFileID:
-      name: file
+    ObjectID:
+      name: id
       in: path
       required: true
-      description: The file's ID.
+      description: The object's ID.
+      schema:
+        type: string
+    FileObjectID:
+      name: object
+      in: path
+      required: true
+      description: The object's ID.
       schema:
         type: string
     ReleaseID:

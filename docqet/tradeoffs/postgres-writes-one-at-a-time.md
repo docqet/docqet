@@ -11,7 +11,7 @@ benefit: >-
   No change is lost when two people change the same thing at once, and nothing
   has to be retried.
 drawback: >-
-  One slow write, such as a large file, holds up every other, for every project
+  One slow write, such as a large state, holds up every other, for every project
   on the server.
 ---
 

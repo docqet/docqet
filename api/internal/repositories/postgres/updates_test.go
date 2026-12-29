@@ -39,16 +39,23 @@ func TestUpdates(t *testing.T) {
 	must(t, updates.Create(ctx, draft))
 	update.Title, update.PublishedBy, update.PublishedAt = "Faster", "bo", &published
 	must(t, updates.Update(ctx, update))
-	file := repositories.UpdateFile{ID: "file", Name: "a.png", Description: "A room", ContentType: "image/png", Size: 3, Body: []byte{0, 1, 0xff}}
-	must(t, updates.AddFile(ctx, "1", file))
-	if got, err := updates.GetFile(ctx, "1", "file"); err != nil || !reflect.DeepEqual(got, file) {
-		t.Errorf("GetFile = %+v, %v, want %+v", got, err, file)
+	objects := postgres.NewObjectRepository(db)
+	object := repositories.Object{ID: "file", Project: project, Provider: "memory", ExternalReferenceID: "objects/file", Name: "a.png", ContentType: "image/png", Size: 3, CreatedAt: at}
+	must(t, objects.Create(ctx, object))
+	if got, err := objects.Get(ctx, project.Product, "file"); err != nil || got != object {
+		t.Errorf("Get an object = %+v, %v, want %+v", got, err, object)
 	}
-	// Files come without their bodies unless asked for.
-	file.Body = nil
+	must(t, updates.AddFile(ctx, "1", "file", "A room"))
+	if used, err := objects.InUse(ctx, "file"); err != nil || !used {
+		t.Errorf("InUse = %t, %v, want the update to have it", used, err)
+	}
+	file := repositories.UpdateFile{Object: object, Description: "A room"}
 	update.Files = []repositories.UpdateFile{file}
 	if got, err := updates.Get(ctx, project.Product, "1"); err != nil || !reflect.DeepEqual(got, update) {
 		t.Errorf("Get = %+v, %v, want %+v", got, err, update)
+	}
+	if got, err := updates.GetByFile(ctx, project.Product, "file"); err != nil || got.ID != "1" {
+		t.Errorf("GetByFile = %+v, %v, want the update that has it", got, err)
 	}
 	if got, err := updates.List(ctx, project.Product); err != nil || !reflect.DeepEqual(got, []repositories.Update{update, draft}) {
 		t.Errorf("List = %+v, %v, want the one published last first", got, err)
@@ -58,13 +65,18 @@ func TestUpdates(t *testing.T) {
 	if got, err := updates.Get(ctx, project.Product, "1"); err != nil || got.Release != "" {
 		t.Errorf("Get after DeleteRelease = %+v, %v, want it in none", got, err)
 	}
-	must(t, updates.DeleteFile(ctx, "1", "file"))
-	_, fileErr := updates.GetFile(ctx, "1", "file")
-	must(t, updates.AddFile(ctx, "1", repositories.UpdateFile{ID: "again", Body: []byte{1}}))
+	must(t, updates.RemoveFile(ctx, "1", "file"))
+	_, fileErr := updates.GetByFile(ctx, project.Product, "file")
+	if used, err := objects.InUse(ctx, "file"); err != nil || used {
+		t.Errorf("InUse after RemoveFile = %t, %v, want nothing to have it", used, err)
+	}
+	must(t, updates.AddFile(ctx, "1", "file", "Again"))
 	must(t, updates.Delete(ctx, "1"))
+	must(t, objects.Delete(ctx, "file"))
+	_, objectErr := objects.Get(ctx, project.Product, "file")
 	_, getErr := updates.Get(ctx, project.Product, "1")
 	_, releaseErr := updates.GetRelease(ctx, project.Product, "r1")
-	for name, err := range map[string]error{"GetFile": fileErr, "Get": getErr, "GetRelease": releaseErr} {
+	for name, err := range map[string]error{"GetByFile": fileErr, "Get an object": objectErr, "Get": getErr, "GetRelease": releaseErr} {
 		if !errors.Is(err, repositories.ErrNotFound) {
 			t.Errorf("%s of one deleted = %v, want ErrNotFound", name, err)
 		}

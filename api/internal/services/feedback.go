@@ -4,7 +4,6 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"net/http"
 	"regexp"
 	"slices"
 	"strings"
@@ -21,8 +20,7 @@ var (
 	// ErrInvalidFeedback is returned for feedback, or a change to it, that
 	// can't be kept.
 	ErrInvalidFeedback = errors.New("services: invalid feedback")
-	// ErrFeedbackNotFound is returned for feedback, or a file on it, that a
-	// product doesn't have.
+	// ErrFeedbackNotFound is returned for feedback a product doesn't have.
 	ErrFeedbackNotFound = errors.New("services: feedback not found")
 	// ErrFeedbackGroupNotFound is returned for a group a product doesn't have.
 	ErrFeedbackGroupNotFound = errors.New("services: feedback group not found")
@@ -30,12 +28,11 @@ var (
 
 // How much one piece of feedback can hold.
 const (
-	MaxFeedbackFiles     = 5
-	MaxFeedbackFileBytes = 10 << 20
-	maxWords             = 10_000
-	maxShort             = 500
-	maxSummary           = 120
-	maxListed            = 20
+	MaxFeedbackFiles = 5
+	maxWords         = 10_000
+	maxShort         = 500
+	maxSummary       = 120
+	maxListed        = 20
 )
 
 // feedbackTypes are the types a piece can have. One without has none of them.
@@ -45,10 +42,6 @@ var feedbackTypes = []string{"issue", "idea", "question", "praise"}
 // its project in a product has that project before its ID.
 var docRefPattern = regexp.MustCompile(`^(?:area|feature|capability|concept|entry|persona|problem|initiative|rule|mechanism|component|gap|tradeoff|decision):[a-z0-9-]+(?:/[a-z0-9-]+)?$`)
 
-// safeImages are the pictures a browser can show as they are. Anything else a
-// user adds is only ever downloaded.
-var safeImages = []string{"image/png", "image/jpeg", "image/gif", "image/webp"}
-
 // FeedbackService takes what an app's users say, and what the team adds, and
 // lets the team sort it:
 // type it, summarize it, tie it to docs, group it and close it. None of it
@@ -56,26 +49,27 @@ var safeImages = []string{"image/png", "image/jpeg", "image/gif", "image/webp"}
 // docqet:implements rule:feedback-changes-no-intention
 type FeedbackService struct {
 	feedback repositories.FeedbackRepository
+	objects  *ObjectService
 	states   repositories.StateRepository
 	uow      repositories.UnitOfWork
 	now      func() time.Time
 }
 
-// NewFeedbackService returns a FeedbackService over feedback, for the projects
-// in states, writing in uow's transactions.
-func NewFeedbackService(feedback repositories.FeedbackRepository, states repositories.StateRepository, uow repositories.UnitOfWork) *FeedbackService {
-	return &FeedbackService{feedback: feedback, states: states, uow: uow, now: time.Now}
+// NewFeedbackService returns a FeedbackService over feedback, whose files are
+// in objects, for the projects in states, writing in uow's transactions.
+func NewFeedbackService(feedback repositories.FeedbackRepository, objects *ObjectService, states repositories.StateRepository, uow repositories.UnitOfWork) *FeedbackService {
+	return &FeedbackService{feedback: feedback, objects: objects, states: states, uow: uow, now: time.Now}
 }
 
 // Give keeps a piece of feedback from a user of project's app, open and in no
-// group. Its ID, when it was given, and each file's ID, type and size are the
-// server's to say. It returns ErrInvalidFeedback for one that can't be kept,
-// and ErrProjectNotFound for a project with nothing applied.
+// group, with the files they added. Its ID, when it was given, and what each
+// file is are the server's to say. It returns ErrInvalidFeedback for one that
+// can't be kept, and ErrProjectNotFound for a project with nothing applied.
 // docqet:implements capability:give-feedback
 // docqet:gap gap:feedback-keeps-what-an-app-sends
-func (s *FeedbackService) Give(ctx context.Context, project state.ProjectKey, f repositories.Feedback) error {
+func (s *FeedbackService) Give(ctx context.Context, project state.ProjectKey, f repositories.Feedback, files []Upload) error {
 	f.FromTeam = false
-	_, err := s.keep(ctx, project, f)
+	_, err := s.keep(ctx, project, f, files)
 	return err
 }
 
@@ -88,24 +82,21 @@ func (s *FeedbackService) Add(ctx context.Context, project state.ProjectKey, f r
 	if f.FromTeam && f.User != "" {
 		return f, invalidFeedback("it's either a user's or the team's own, not both")
 	}
-	return s.keep(ctx, project, f)
+	return s.keep(ctx, project, f, nil)
 }
 
 // keep checks f and stores it, open and in no group, as Give says.
-func (s *FeedbackService) keep(ctx context.Context, project state.ProjectKey, f repositories.Feedback) (repositories.Feedback, error) {
+func (s *FeedbackService) keep(ctx context.Context, project state.ProjectKey, f repositories.Feedback, files []Upload) (repositories.Feedback, error) {
 	f.Project = project
 	f.Words, f.Summary = cleanText(f.Words), cleanText(f.Summary)
 	f.Page, f.Address, f.User, f.Update = withoutNUL(f.Page), withoutNUL(f.Address), withoutNUL(f.User), withoutNUL(f.Update)
 	for i, m := range f.Metadata {
 		f.Metadata[i] = repositories.Metadata{Name: withoutNUL(m.Name), Value: withoutNUL(m.Value)}
 	}
-	for i := range f.Files {
-		f.Files[i].Name = withoutNUL(f.Files[i].Name)
-	}
-	if f.Words == "" && len(f.Files) == 0 {
+	if f.Words == "" && len(files) == 0 {
 		return f, invalidFeedback("it says nothing and has nothing added")
 	}
-	if len(f.Files) > MaxFeedbackFiles {
+	if len(files) > MaxFeedbackFiles {
 		return f, invalidFeedback("it has more than %d files", MaxFeedbackFiles)
 	}
 	if len(f.Metadata) > maxListed {
@@ -117,9 +108,6 @@ func (s *FeedbackService) keep(ctx context.Context, project state.ProjectKey, f 
 	short := []string{f.Page, f.Address, f.User, f.Update}
 	for _, m := range f.Metadata {
 		short = append(short, m.Name, m.Value)
-	}
-	for _, file := range f.Files {
-		short = append(short, file.Name)
 	}
 	for _, text := range short {
 		if utf8.RuneCountInString(text) > maxShort {
@@ -135,34 +123,35 @@ func (s *FeedbackService) keep(ctx context.Context, project state.ProjectKey, f 
 		return f, err
 	}
 
-	f.ID, f.GivenAt, f.Closed, f.Group, f.Docs = newID(), s.now(), false, nil, distinct(f.Docs)
-	for i := range f.Files {
-		file := &f.Files[i]
-		if len(file.Body) > MaxFeedbackFileBytes {
-			return f, invalidFeedback("%s is over %d MB", file.Name, MaxFeedbackFileBytes>>20)
+	f.ID, f.GivenAt, f.Closed, f.Group, f.Docs, f.Files = newID(), s.now(), false, nil, distinct(f.Docs), nil
+	for _, file := range files {
+		o, err := s.objects.put(ctx, project, file)
+		if err != nil {
+			s.objects.discard(ctx, f.Files)
+			if errors.Is(err, ErrInvalidObject) {
+				return f, invalidFeedback("%s", strings.TrimPrefix(err.Error(), ErrInvalidObject.Error()+": "))
+			}
+			return f, err
 		}
-		file.ID, file.Size = newID(), int64(len(file.Body))
-		// What it is comes from what's in it, never from what it says it is.
-		file.ContentType = http.DetectContentType(file.Body)
-		if !slices.Contains(safeImages, file.ContentType) {
-			file.ContentType = "application/octet-stream"
-		}
+		f.Files = append(f.Files, o)
 	}
-	return f, s.uow.Do(ctx, func(ctx context.Context) error { return s.feedback.Create(ctx, f) })
+	err := s.uow.Do(ctx, func(ctx context.Context) error {
+		for _, o := range f.Files {
+			if err := s.objects.objects.Create(ctx, o); err != nil {
+				return err
+			}
+		}
+		return s.feedback.Create(ctx, f)
+	})
+	if err != nil {
+		s.objects.discard(ctx, f.Files)
+	}
+	return f, err
 }
 
 // List returns a product's feedback, newest first.
 func (s *FeedbackService) List(ctx context.Context, product string) ([]repositories.Feedback, error) {
 	return s.feedback.List(ctx, product)
-}
-
-// GetFile returns a file on a piece of feedback, or ErrFeedbackNotFound.
-func (s *FeedbackService) GetFile(ctx context.Context, product, feedback, id string) (repositories.FeedbackFile, error) {
-	file, err := s.feedback.GetFile(ctx, product, feedback, id)
-	if errors.Is(err, repositories.ErrNotFound) {
-		return file, ErrFeedbackNotFound
-	}
-	return file, err
 }
 
 // FeedbackChange is what the team changes of a piece. Anything nil stays as
