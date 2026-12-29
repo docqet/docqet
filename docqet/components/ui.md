@@ -37,6 +37,11 @@ serves:
   - capability:relate-feedback-to-docs
   - capability:group-matching-feedback
   - capability:close-feedback
+  - capability:view-updates
+  - capability:write-an-update
+  - capability:relate-an-update
+  - capability:group-updates-into-a-release
+  - capability:publish-an-update
 follows: [rule:ui-reads-only-the-api]
 ---
 

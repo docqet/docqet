@@ -26,6 +26,11 @@ serves:
   - capability:relate-feedback-to-docs
   - capability:group-matching-feedback
   - capability:close-feedback
+  - capability:view-updates
+  - capability:write-an-update
+  - capability:relate-an-update
+  - capability:group-updates-into-a-release
+  - capability:publish-an-update
 ---
 
 The commands are in `api/internal/commands`, one file each, and `api/cmd/docqet` only
@@ -50,6 +55,7 @@ Each capability it serves is a command, or a few:
 | Remove a project | `docqet remove` |
 | Index a project | `docqet index` |
 | View, add, categorize, relate, group and close feedback | `docqet feedback`, with a subcommand for each job |
+| View, write, relate, group and publish updates | `docqet updates`, with a subcommand for each job |
 
 `docqet results` will send test results, and says it isn't built yet.
 

@@ -42,6 +42,12 @@ serves:
   - capability:group-matching-feedback
   - capability:close-feedback
   - capability:take-feedback-in-an-app
+  - capability:view-updates
+  - capability:write-an-update
+  - capability:relate-an-update
+  - capability:group-updates-into-a-release
+  - capability:publish-an-update
+  - capability:read-updates
   - capability:configure-a-server
 follows: [rule:only-the-cli-indexes]
 ---
