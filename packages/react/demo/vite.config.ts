@@ -16,7 +16,5 @@ async function splitTheBill(): Promise<string> {
 export default defineConfig(async () => ({
   plugins: [react()],
   define: { __DOCQET_SERVER__: JSON.stringify(server), __SPLIT_THE_BILL__: JSON.stringify(await splitTheBill()) },
-  /* The updates library beside this one is the demo's too, with the one React. */
-  resolve: { dedupe: ["react", "react-dom"] },
-  server: { fs: { allow: ["../.."] } },
+  server: { fs: { allow: [".."] } },
 }));

@@ -1,9 +1,9 @@
 import { StrictMode, useState, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
-import { FeedbackButton, FeedbackProvider, useFeedback, useFeedbackPage, type FeedbackConfig } from "../src";
-import { UpdatesButton, UpdatesProvider, useUpdates, type UpdatesConfig } from "../../updates/src";
-import "../src/styles.css";
-import "../../updates/src/styles.css";
+import { FeedbackButton, FeedbackProvider, useFeedback, useFeedbackPage, type FeedbackConfig } from "../src/feedback";
+import { UpdatesButton, UpdatesProvider, useUpdates, type UpdatesConfig } from "../src/updates";
+import "../src/feedback/styles.css";
+import "../src/updates/styles.css";
 import "./demo.css";
 
 /*

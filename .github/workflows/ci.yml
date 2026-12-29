@@ -181,6 +181,24 @@ jobs:
       # Lints api/static/docs with redocly.yaml and .redocly.lint-ignore.yaml.
       - run: npx redocly lint
 
+  react-library:
+    name: React library
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: packages/react
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: packages/react/package-lock.json
+      # Installing builds it too, as it does when it's published.
+      - run: npm ci
+      # Type checks it, with its demo app.
+      - run: npm run check
+
   docker-build:
     name: Docker build
     runs-on: ubuntu-latest

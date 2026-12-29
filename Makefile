@@ -35,7 +35,7 @@ migrate: ## Bring the local server's database, data/docqet.db, up to date
 	go run ./api/cmd/docqet migrate
 
 run: ## Run the server locally, outside Docker, on localhost:8080, with its API docs at /docs/api and feedback and updates on, migrating its database first
-	go run ./api/cmd/docqet serve --migrate --feature-feedback-enabled --feature-updates-enabled --config packages/feedback/demo/config.yaml
+	go run ./api/cmd/docqet serve --migrate --feature-feedback-enabled --feature-updates-enabled --config packages/react/demo/config.yaml
 
 DOCQET_SERVER ?= http://localhost:8080
 
@@ -84,13 +84,13 @@ ui-lint: ## Lint the UI and check its formatting: cd ui && npm run format fixes 
 ## --- Feedback and updates, prototypes ---
 
 feedback-demo: ## Run a made-up app to give feedback and read what's new in, on localhost:5180, over the local server: make run, then make examples
-	(cd packages/updates && npm install) && cd packages/feedback && npm install && DOCQET_SERVER=$(DOCQET_SERVER) npm run demo
+	cd packages/react && npm install && DOCQET_SERVER=$(DOCQET_SERVER) npm run demo
 
 feedback-samples: ## Give the local server some made-up feedback, to sort
-	DOCQET_SERVER=$(DOCQET_SERVER) node packages/feedback/demo/samples.mjs
+	DOCQET_SERVER=$(DOCQET_SERVER) node packages/react/demo/samples.mjs
 
 updates-samples: ## Publish some made-up updates on the local server, to read, then start the demo app
-	DOCQET_SERVER=$(DOCQET_SERVER) node packages/feedback/demo/updates.mjs
+	DOCQET_SERVER=$(DOCQET_SERVER) node packages/react/demo/updates.mjs
 
 ## --- Quality ---
 

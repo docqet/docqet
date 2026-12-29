@@ -73,7 +73,7 @@ curl localhost:8080/api/v1/products/docqet/status   # its figures, as the API se
 
 Feedback is a prototype, off unless the server is started with
 `FEATURE_FEEDBACK_ENABLED=true`, as `make run` does with its flag. `make run` also reads
-[`packages/feedback/demo/config.yaml`](../packages/feedback/demo/config.yaml),
+[`packages/react/demo/config.yaml`](../packages/react/demo/config.yaml),
 which lets the demo app in. Use only made-up data.
 
 ```sh
@@ -85,7 +85,7 @@ make feedback-demo      # a made-up app to give more in, on localhost:5180
 
 The team's side is at `/feedback`, in the UI from `make ui`, or from
 `make ui-build` before `make run`. How to add it to an app is in
-[the library's README](../packages/feedback/README.md).
+[the library's README](../packages/react/README.md#feedback).
 
 ## Trying updates
 
@@ -100,7 +100,7 @@ make feedback-demo      # started after them, so its button beside the bill find
 
 The team's side is at `/updates`, and `docqet updates` is the same from a
 terminal. How to add them to an app is in
-[the library's README](../packages/updates/README.md).
+[the library's README](../packages/react/README.md#whats-new).
 
 ## Configuration
 

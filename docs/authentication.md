@@ -16,8 +16,8 @@ Okta or Keycloak. Once you do:
 - **Allow rules** say exactly who gets in: a domain, a group, a repository.
 - **The server keeps nothing**: no users, sessions, passwords or API keys. It
   checks the provider's signed token on every request. The exceptions, both
-  prototypes, are an app sending [feedback](../packages/feedback/README.md) or
-  showing [updates](../packages/updates/README.md), whose users never sign in.
+  prototypes, are an app sending [feedback](../packages/react/README.md#feedback) or
+  showing [updates](../packages/react/README.md#whats-new), whose users never sign in.
 
 Without it, keep the server where only your team can reach it, such as on a
 private network or behind access you already run. A server on your own

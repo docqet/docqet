@@ -20,7 +20,11 @@ const at = ({ url, product, project }: UpdatesConfig) =>
 
 /* Everything published for the app. It sends the app's key, and nothing about who's reading. */
 export async function load(config: UpdatesConfig, signal: AbortSignal): Promise<Loaded> {
-  const response = await fetch(`${at(config)}/updates?key=${encodeURIComponent(config.appKey)}`, { credentials: "omit", referrerPolicy: "no-referrer", signal });
+  const response = await fetch(`${at(config)}/updates?key=${encodeURIComponent(config.appKey)}`, {
+    credentials: "omit",
+    referrerPolicy: "no-referrer",
+    signal,
+  });
   if (!response.ok) throw new Error(`${response.status} ${response.statusText}`);
   return (await response.json()) as Loaded;
 }

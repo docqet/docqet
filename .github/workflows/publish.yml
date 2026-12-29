@@ -4,8 +4,8 @@ name: Publish
 # ghcr.io/<owner>/docqet, tagged with its commit SHA, :latest, and the git tag
 # when the commit has one. Nothing deploys it yet.
 #
-# Publishes the feedback library, packages/feedback, to GitHub Packages' npm
-# registry too, as @docqet/feedback.
+# Publishes the React library, packages/react, to GitHub Packages' npm registry
+# too, as @docqet/react.
 
 on:
   # Runs after CI finishes on main, rather than in parallel with it, so a
@@ -119,13 +119,13 @@ jobs:
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
-  publish-feedback:
-    name: Publish feedback library
+  publish-react:
+    name: Publish React library
     runs-on: ubuntu-latest
     if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     defaults:
       run:
-        working-directory: packages/feedback
+        working-directory: packages/react
     steps:
       - uses: actions/checkout@v4
         with:
@@ -135,7 +135,7 @@ jobs:
         with:
           node-version: 24
           cache: npm
-          cache-dependency-path: packages/feedback/package-lock.json
+          cache-dependency-path: packages/react/package-lock.json
           registry-url: https://npm.pkg.github.com
           scope: "@docqet"
 
@@ -150,7 +150,7 @@ jobs:
           NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           VERSION="0.0.0-$(TZ=UTC git show -s --format=%cd-%H --date=format-local:%Y%m%d%H%M%S | cut -c1-27)"
-          if npm view "@docqet/feedback@$VERSION" version 2>/dev/null | grep -q .; then
+          if npm view "@docqet/react@$VERSION" version 2>/dev/null | grep -q .; then
             echo "$VERSION is already published"
             exit 0
           fi

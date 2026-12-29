@@ -15,4 +15,4 @@ services:
     #   FEATURE_UPDATES_ENABLED: "true"
     #   CONFIG_FILE: /etc/docqet/config.yaml
     # volumes:
-    #   - ./packages/feedback/demo/config.yaml:/etc/docqet/config.yaml:ro
+    #   - ./packages/react/demo/config.yaml:/etc/docqet/config.yaml:ro
