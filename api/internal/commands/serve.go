@@ -211,6 +211,11 @@ func webhookSender(ctx context.Context, logger *slog.Logger, publicURL string, o
 	ids := make([]string, len(hooks))
 	for i, h := range hooks {
 		ids[i] = h.ID
+		// A product may not be applied yet, so one that's mistyped can only be
+		// seen here.
+		if len(h.Products) > 0 {
+			logger.InfoContext(ctx, "a webhook is told only about some products", "webhook", h.ID, "products", h.Products)
+		}
 		if strings.HasPrefix(strings.ToLower(h.URL), "http:") {
 			logger.WarnContext(ctx, "a webhook's address isn't https, so what's sent to it can be read on the way: use one only on a network of your own", "webhook", h.ID)
 		}

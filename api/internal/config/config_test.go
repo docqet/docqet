@@ -96,6 +96,9 @@ webhooks:
 	if w.ID != "inbox" || w.URL != "https://inbox.example.com/hook" || !slices.Equal(w.Secrets, []string{madeUpSecret}) || !slices.Equal(w.Events, []string{"feedback.received"}) {
 		t.Errorf("Webhooks[0] = %v", w)
 	}
+	if len(w.Products) > 0 {
+		t.Errorf("it's told only about %v, though the file doesn't say to", w.Products)
+	}
 	if w.Images {
 		t.Error("it shows images, though the file doesn't say to")
 	}
@@ -103,12 +106,15 @@ webhooks:
 		t.Errorf("its format is %q, want standard, since the file doesn't say", w.Format)
 	}
 
-	c, err = load(t, "webhooks: {chat: {url: 'https://discord.example.com/hook', format: discord, images: true, events: [feedback.received]}}", nil)
+	c, err = load(t, "webhooks: {chat: {url: 'https://discord.example.com/hook', format: discord, images: true, products: [hotel, '${SECOND}'], events: [feedback.received]}}", map[string]string{"SECOND": "spa"})
 	if err != nil {
 		t.Fatal(err)
 	}
 	if len(c.Webhooks) != 1 || c.Webhooks[0].Format != "discord" || !c.Webhooks[0].Images {
 		t.Errorf("Webhooks = %v, want one for Discord that shows images", c.Webhooks)
+	}
+	if got := c.Webhooks[0].Products; !slices.Equal(got, []string{"hotel", "spa"}) {
+		t.Errorf("it's told about %v, want hotel and spa", got)
 	}
 }
 
@@ -128,6 +134,10 @@ func TestWebhooksItCantUse(t *testing.T) {
 		"a format there isn't":      {"  inbox: {url: '" + url + "', format: telegram, events: [" + event + "]}\n", "webhooks.inbox.format"},
 		"a secret for Discord":      {"  inbox: {url: '" + url + "', format: discord, secrets: ['" + madeUpSecret + "'], events: [" + event + "]}\n", "webhooks.inbox.secrets"},
 		"images, but for Discord":   {"  inbox: {url: '" + url + "', images: true, secrets: ['" + madeUpSecret + "'], events: [" + event + "]}\n", "webhooks.inbox.images"},
+		"no product":                {"  inbox: {url: '" + url + "', format: discord, products: [], events: [" + event + "]}\n", "webhooks.inbox.products"},
+		"products left blank":       {"  inbox:\n    url: '" + url + "'\n    format: discord\n    products:\n    events: [" + event + "]\n", "webhooks.inbox.products"},
+		"products that aren't IDs":  {"  inbox: {url: '" + url + "', format: discord, products: [hotel, 'The Hotel'], events: [" + event + "]}\n", "webhooks.inbox.products, item 2"},
+		"products not in a list":    {"  inbox: {url: '" + url + "', format: discord, products: hotel, events: [" + event + "]}\n", "webhooks.inbox.products"},
 		"a secret two share":        {hook("inbox", url, madeUpSecret, event) + hook("other", url, madeUpSecret, event), "webhooks.other.secrets, item 1"},
 	} {
 		_, err := load(t, "webhooks:\n"+tt.hooks, nil)

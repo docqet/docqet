@@ -64,6 +64,7 @@ webhooks:
   team-discord:
     url: ${DISCORD_WEBHOOK_URL}
     format: discord
+    products: [hotel]
     events: [feedback.received]
 ```
 
@@ -178,6 +179,9 @@ sends [events](event.md) to:
   gets a copy, which everyone in the channel sees and Docqet can't delete.
 - **`events`**: the types of event it's sent, at least one. The only type so far
   is `feedback.received`, which needs the feedback [feature](#features) on.
+- **`products`**: the IDs of the products it's told about. Left out, it's told about
+  every product on the server. It can't be empty. A project in no product is named
+  by its own ID.
 
 With no entries, nothing is sent. Links to feedback and its files need the server's own
 address, `PUBLIC_URL`. How to make a secret, check an event and answer it is in

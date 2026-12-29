@@ -10,6 +10,7 @@ for people to read. For anything else it follows
 receive with [its libraries](https://github.com/standard-webhooks/standard-webhooks/tree/main/libraries).
 
 - [Set one up](#set-one-up)
+- [Choose which products](#choose-which-products)
 - [Post to Discord](#post-to-discord)
 - [Events](#events): [`feedback.received`](#feedbackreceived)
 - [What a request looks like](#what-a-request-looks-like)
@@ -51,6 +52,25 @@ Feedback has to be on too, with `FEATURE_FEEDBACK_ENABLED=true`.
 their own, and [Discord's is the only one built in](../docqet/tradeoffs/message-formats-built-in.md).
 For another, or a message in your own words, put something that translates in
 between, such as n8n, Zapier or a small function.
+
+## Choose which products
+
+A webhook is told about every product on the server. To tell it about only some,
+such as when each team has a channel of its own, list their IDs in `products`:
+
+```yaml
+webhooks:
+  hotel-inbox:
+    url: ${HOTEL_WEBHOOK_URL}
+    secrets:
+      - ${HOTEL_WEBHOOK_SECRET}
+    products: [hotel]
+    events: [feedback.received]
+```
+
+A project in no product is listed by its own ID. One that's in a product can't be
+listed on its own. An ID the server doesn't know isn't an error, since the product
+may come later, so check the ones it logs when it starts.
 
 ## Post to Discord
 
@@ -126,7 +146,8 @@ which are the same.
 | --- | --- |
 | [`feedback.received`](#feedbackreceived) | New feedback is kept, from an app's user or added by the team |
 
-A webhook is sent only the events it lists.
+A webhook is sent only the events it lists, and only about
+[its products](#choose-which-products), if it names any.
 
 ### `feedback.received`
 
@@ -285,4 +306,4 @@ secret, or what was sent.
 | `event not sent, trying again` | Nothing yet: `error` says why it failed |
 | `event lost` | `error` says why. The feedback is still in Docqet |
 | `webhook stopped until the server restarts` | Your tool answered `410 Gone`, or the webhook was deleted in Discord. Fix it, then restart the server |
-| Nothing for new feedback | Check for `webhooks are on` at the start of the log, and that the webhook lists `feedback.received` |
+| Nothing for new feedback | Check for `webhooks are on` at the start of the log, and that the webhook lists `feedback.received`. If it has `products`, check their IDs in the line `a webhook is told only about some products` |

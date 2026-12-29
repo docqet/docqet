@@ -107,6 +107,8 @@ type file struct {
 		Images  bool     `yaml:"images"`
 		Secrets []string `yaml:"secrets"`
 		Events  []string `yaml:"events"`
+		// Products is a node to tell one left out from one left empty.
+		Products yaml.Node `yaml:"products"`
 	} `yaml:"webhooks"`
 	Feature struct {
 		Feedback struct {
@@ -411,9 +413,41 @@ func resolveWebhooks(f file, v values) ([]webhooks.Webhook, error) {
 		if len(hook.Events) == 0 {
 			return nil, fmt.Errorf("%s.events: it needs at least one: %s", at, strings.Join(webhooks.EventTypes, ", "))
 		}
+		if hook.Products, err = resolveProducts(at+".products", raw.Products, v); err != nil {
+			return nil, err
+		}
 		hooks = append(hooks, hook)
 	}
 	return hooks, nil
+}
+
+// resolveProducts is the products a webhook is told about, which the file has
+// at at, or none when it's left out. One that's there but empty is refused: it
+// would otherwise tell of every product, when the file seems to say none.
+func resolveProducts(at string, raw yaml.Node, v values) ([]string, error) {
+	if raw.IsZero() {
+		return nil, nil
+	}
+	var listed []string
+	if err := raw.Decode(&listed); err != nil {
+		return nil, fmt.Errorf("%s: it's a list of products' IDs", at)
+	}
+	if len(listed) == 0 {
+		return nil, fmt.Errorf("%s: it's empty: name at least one, or leave it out for every product", at)
+	}
+	var products []string
+	for i, rawProduct := range listed {
+		place := fmt.Sprintf("%s, item %d", at, i+1)
+		product, err := v.fill(place, rawProduct)
+		if err != nil {
+			return nil, err
+		}
+		if !docID.MatchString(product) {
+			return nil, fmt.Errorf("%s: a product's ID is lowercase, with hyphens", place)
+		}
+		products = append(products, product)
+	}
+	return products, nil
 }
 
 // How long a webhook's secret is, as Standard Webhooks has it.

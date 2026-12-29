@@ -9,6 +9,7 @@ import (
 	"log/slog"
 	"net/http"
 	"net/http/httptest"
+	"slices"
 	"strings"
 	"sync"
 	"testing"
@@ -170,6 +171,42 @@ func TestLogsSayNothingSecret(t *testing.T) {
 		if strings.Contains(logged, secret) {
 			t.Errorf("it logged %q, which has %q in it", logged, secret)
 		}
+	}
+}
+
+func TestAWebhookIsToldOnlyAboutItsProducts(t *testing.T) {
+	spa := made()
+	spa.ID, spa.Project = "f2", state.ProjectKey{Product: "spa", Project: "spa-bookings"}
+	for name, tt := range map[string]struct {
+		products []string
+		want     []string
+	}{
+		"none named":  {nil, []string{"f1", "f2"}},
+		"one":         {[]string{"spa"}, []string{"f2"}},
+		"both":        {[]string{"hotel", "spa"}, []string{"f1", "f2"}},
+		"a project's": {[]string{"spa-bookings"}, nil},
+	} {
+		t.Run(name, func(t *testing.T) {
+			rc := newReceiver(t, http.StatusOK)
+			s, err := NewSender(slog.New(slog.DiscardHandler), "", nil, []Webhook{{ID: "inbox", URL: rc.URL, Format: FormatStandard, Secrets: []string{newSecret}, Events: []string{FeedbackReceived}, Products: tt.products}})
+			if err != nil {
+				t.Fatal(err)
+			}
+			s.FeedbackReceived(made())
+			s.FeedbackReceived(spa)
+			s.Close(t.Context())
+			var got []string
+			for _, r := range rc.got {
+				var e struct{ Data struct{ ID string } }
+				if err := json.Unmarshal(r.body, &e); err != nil {
+					t.Fatal(err)
+				}
+				got = append(got, e.Data.ID)
+			}
+			if !slices.Equal(got, tt.want) {
+				t.Errorf("it was told of %v, want %v", got, tt.want)
+			}
+		})
 	}
 }
 

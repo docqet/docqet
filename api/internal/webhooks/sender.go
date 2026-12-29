@@ -82,6 +82,9 @@ type Webhook struct {
 	Images bool
 	// Events are the types of event it's sent.
 	Events []string
+	// Products are the IDs of the products it's told about, or none for every
+	// one.
+	Products []string
 }
 
 // Sender sends events to webhooks in the background, so what an event is about
@@ -183,7 +186,7 @@ func (s *Sender) FeedbackReceived(f repositories.Feedback) {
 		return
 	}
 	data := newFeedbackReceived(f, s.publicURL)
-	s.send(FeedbackReceived, func(w Webhook) (event, error) {
+	s.send(FeedbackReceived, f.Project.Product, func(w Webhook) (event, error) {
 		if w.Format == FormatDiscord {
 			return newDiscordEvent(newDiscordFeedback(data, f.GivenAt, s.publicURL), f.Files, w.Images)
 		}
@@ -192,14 +195,14 @@ func (s *Sender) FeedbackReceived(f repositories.Feedback) {
 	})
 }
 
-// send queues an event for each webhook that asks for its type, as write
-// writes it for that webhook.
-func (s *Sender) send(kind string, write func(Webhook) (event, error)) {
+// send queues an event about product for each webhook that asks for its type
+// and is told about that product, as write writes it for that webhook.
+func (s *Sender) send(kind, product string, write func(Webhook) (event, error)) {
 	id := uuid.Must(uuid.NewV7()).String()
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	for _, h := range s.hooks {
-		if !slices.Contains(h.Events, kind) {
+		if !slices.Contains(h.Events, kind) || len(h.Products) > 0 && !slices.Contains(h.Products, product) {
 			continue
 		}
 		e, err := write(h.Webhook)

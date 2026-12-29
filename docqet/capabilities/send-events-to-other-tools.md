@@ -17,7 +17,7 @@ uses:
 
 ## Includes
 
-- They choose which events each tool is told of.
+- They choose which events each tool is told of, and about which products.
 - They can tell several tools about the same event.
 - They can have new feedback posted in a Discord channel, as a message people can
   read at a glance, with a link to open it in Docqet.

@@ -14,7 +14,8 @@ confused-with:
 A webhook is part of the [server's configuration](server-configuration.md#webhooks),
 and is told only of what happens from when the server starts with it. It's sent
 only the types of event it names, so a new type never reaches a tool that didn't
-ask for it.
+ask for it. It can also name the products it's told about. Unless it does, it's
+told about every product on the server.
 
 Its format is how what it's sent is written:
 
