@@ -207,12 +207,25 @@ included, and Vite.
    ```
 
    - `root`: your Docqet project's folder, from your app's, when `docqet.yaml`
-     isn't in it or above it.
+     isn't in it or above it. When your repository has several projects, list
+     their folders, or globs that match them:
+
+     ```ts
+     docqet({ root: [".", "src/site", "src/games/*"] });
+     ```
+
+     Their capabilities are read together from the files beside your app, so a
+     build shows what its own commit says, with no server. A glob takes only the
+     folders with a `docqet.yaml` of their own, and needs Node 22 or later. One
+     that matches none fails the build, and so does a capability that two
+     projects declare differently. Add the plugin once, with every folder, not
+     once for each.
+
    - `product: true`: read your product's other projects too, for capabilities
      another repository declares. They come from your Docqet server, so the build
      needs its address and a way in, as `docqet` does anywhere: `DOCQET_SERVER`
      and `DOCQET_TOKEN`, or your `docqet login`. Build your app again when one of
-     them changes level.
+     them changes level. It takes a single project as its `root`.
 
 2. Put the provider around your app:
 

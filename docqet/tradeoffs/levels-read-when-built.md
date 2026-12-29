@@ -20,7 +20,8 @@ to show says the opposite of what it should. Asking the server each time would
 fail that way whenever it couldn't be reached.
 
 It also keeps the server out of it for an app that has its docs beside its code:
-building it needs only the docs. Only one whose capabilities other projects
-declare reads them from the server, as it's built.
+building it needs only the docs, even when they're several projects'. Only one
+whose capabilities another repository declares reads them from the server, as
+it's built.
 
 Look again if apps are often left showing a level that's since changed.

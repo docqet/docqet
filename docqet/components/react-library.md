@@ -34,8 +34,9 @@ app gets only what it uses. One that uses feedback and updates hands the panel's
 feedback" to the feedback form itself.
 
 The stability part never talks to the server. `@docqet/react/stability/vite`, a
-Vite plugin, runs `docqet list capabilities --json` as the app is built, and puts
-each started capability's name and level where the app imports
+Vite plugin, runs `docqet list capabilities --json` as the app is built, in each
+project's folder when the app gives it several, and puts each started
+capability's name and level where the app imports
 `@docqet/react/stability/levels`. So a change to that command's output changes
 the plugin too. It also looks through the app's code for the capabilities it
 names, and fails the build on one that isn't declared. Node runs the plugin's

@@ -1,5 +1,7 @@
 import { execFileSync } from "node:child_process";
-import { resolve } from "node:path";
+/* Whole, since Node before 22 has no globSync, and naming it here would stop the plugin loading there at all. */
+import fs from "node:fs";
+import { dirname, resolve } from "node:path";
 import type { Plugin } from "vite";
 import type { CapabilityRef, StabilityLevel, StabilityLevels } from "./config";
 
@@ -13,9 +15,9 @@ const MADE = `\0${LEVELS_MODULE}`;
 const NAMED = /\/\*[\s\S]*?\*\/|(?<!:)\/\/.*|(["'`])(capability:(?:(?!\1).)+)\1/g;
 
 export type DocqetOptions = {
-  /* The Docqet project's folder, from the app's. The app's own by default. */
-  root?: string;
-  /* Reads the product's other projects too, from the Docqet server, for an app whose capabilities another repository declares. */
+  /* The Docqet project's folder, from the app's, or several, each a folder or a glob. The app's own by default. */
+  root?: string | string[];
+  /* Reads the product's other projects too, from the Docqet server, for an app whose capabilities another repository declares. Takes one root. */
   product?: boolean;
 };
 
@@ -29,15 +31,15 @@ type Declared = Map<string, { name: string; level: StabilityLevel | "draft" }>;
  * docqet:tradeoff levels-read-when-built
  */
 export function docqet({ root = ".", product = false }: DocqetOptions = {}): Plugin {
-  let folder = root;
+  let app = ".";
   let declared: Declared | undefined;
-  const read = () => (declared ??= ask(folder, product));
+  const read = () => (declared ??= readAll(projects(app, [root].flat()), product));
   return {
     name: "docqet",
     /* Before the app's code is compiled, and before the stand-in is found. */
     enforce: "pre",
     configResolved(config) {
-      folder = resolve(config.root, root);
+      app = config.root;
     },
     resolveId: (id) => (id === LEVELS_MODULE ? MADE : undefined),
     load(id) {
@@ -57,6 +59,33 @@ export function docqet({ root = ".", product = false }: DocqetOptions = {}): Plu
       }
     },
   };
+}
+
+/* A folder is taken as it is, since docqet looks above it for docqet.yaml too. A glob matches only folders with their own. */
+function projects(app: string, roots: string[]): string[] {
+  const folders = roots.flatMap((root) => {
+    if (fs.existsSync(resolve(app, root))) return [resolve(app, root)];
+    const found = fs.globSync(`${root}/docqet.yaml`, { cwd: app }).map((file) => resolve(app, dirname(file)));
+    if (!found.length) throw new Error(`Found no Docqet project at ${root}, from ${app}.`);
+    return found;
+  });
+  return [...new Set(folders)];
+}
+
+function readAll(folders: string[], product: boolean): Declared {
+  /* Each would bring the server's copy of the others, at levels that may not be this commit's. */
+  if (product && folders.length > 1) throw new Error("docqet() takes one root with product: true, which reads the product's other projects from the server.");
+  const all: Declared = new Map();
+  for (const folder of folders) {
+    for (const [ref, said] of ask(folder, product)) {
+      const before = all.get(ref);
+      if (before && (before.level !== said.level || before.name !== said.name)) {
+        throw new Error(`${ref} is declared twice, and differently: the second is in ${folder}. Only one project can declare it.`);
+      }
+      all.set(ref, said);
+    }
+  }
+  return all;
 }
 
 function ask(folder: string, product: boolean): Declared {
