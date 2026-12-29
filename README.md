@@ -104,6 +104,8 @@ people in through your identity provider and let CI send states.
   their own server, signing people in through Google, Entra ID, Okta,
   Keycloak or any OIDC provider, and letting CI send states with its own
   short-lived token.
+- **[Publishing updates when they're live](docs/publishing-updates.md):** for
+  teams whose apps deploy all the time
 - **[This repository](docs/repository.md):** Docqet is documented with
   Docqet, so here's what's Docqet's own docs, what's the format, and what's
   an example.

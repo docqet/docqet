@@ -105,6 +105,56 @@ func FirstParents(ctx context.Context, dir, from, to string) ([]string, error) {
 	return strings.Fields(string(out)), nil
 }
 
+// Entry is a commit as its author described it.
+type Entry struct {
+	SHA         string    `json:"sha"`
+	CommittedAt time.Time `json:"committedAt"`
+	Subject     string    `json:"subject"`
+	Body        string    `json:"body"`
+}
+
+// History returns the SHA of every commit in rev's history, newest first. A
+// shallow clone is an error, since it would leave some out.
+func History(ctx context.Context, dir, rev string) ([]string, error) {
+	shallow, err := run(ctx, dir, "rev-parse", "--is-shallow-repository")
+	if err != nil {
+		return nil, err
+	}
+	if strings.TrimSpace(string(shallow)) == "true" {
+		return nil, errors.New("this clone has only part of the history: fetch all of it, as git fetch --unshallow does")
+	}
+	out, err := run(ctx, dir, "rev-list", rev, "--")
+	if err != nil {
+		return nil, err
+	}
+	return strings.Fields(string(out)), nil
+}
+
+// Log returns the commits since base that changed something in dir, newest
+// first, without merges, whose changes are other commits'.
+func Log(ctx context.Context, dir, base string) ([]Entry, error) {
+	out, err := run(ctx, dir, "log", "--no-merges", "-z", "--format=%H%n%cI%n%s%n%b", base+"..HEAD", "--", ".")
+	if err != nil {
+		return nil, err
+	}
+	var entries []Entry
+	for text := range strings.SplitSeq(string(out), "\x00") {
+		if text == "" {
+			continue
+		}
+		parts := strings.SplitN(text, "\n", 4)
+		if len(parts) != 4 {
+			return nil, errors.New("git log: unexpected output")
+		}
+		at, err := time.Parse(time.RFC3339, parts[1])
+		if err != nil {
+			return nil, err
+		}
+		entries = append(entries, Entry{SHA: parts[0], CommittedAt: at, Subject: parts[2], Body: strings.TrimSpace(parts[3])})
+	}
+	return entries, nil
+}
+
 // IsAncestor reports whether commit a is in b's history.
 func IsAncestor(ctx context.Context, dir, a, b string) (bool, error) {
 	cmd := exec.CommandContext(ctx, "git", "merge-base", "--is-ancestor", a, b)

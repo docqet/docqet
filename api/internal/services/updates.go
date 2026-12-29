@@ -141,7 +141,10 @@ type UpdateChange struct {
 	Answers  *[]string
 	AskedFor *bool
 	Commits  *[]string
-	Release  *string
+	// PublishWhenLive is refused where it could never happen: without a
+	// commit, in a release, or once it's published.
+	PublishWhenLive *bool
+	Release         *string
 }
 
 // Edit changes an update, whether or not users can see it already.
@@ -168,6 +171,11 @@ func (s *UpdateService) apply(ctx context.Context, u *repositories.Update, chang
 	set(&u.Body, change.Body)
 	set(&u.AskedFor, change.AskedFor)
 	set(&u.Release, change.Release)
+	set(&u.PublishWhenLive, change.PublishWhenLive)
+	if u.Release != "" && change.PublishWhenLive == nil {
+		// A release is always published by hand, with all that's in it.
+		u.PublishWhenLive = false
+	}
 	u.Title, u.Body = cleanText(u.Title), cleanText(u.Body)
 	for to, list := range map[*[]string]*[]string{&u.Docs: change.Docs, &u.Answers: change.Answers, &u.Commits: change.Commits} {
 		if list != nil {
@@ -190,6 +198,12 @@ func (s *UpdateService) apply(ctx context.Context, u *repositories.Update, chang
 		return invalidUpdate("it's longer than %d characters", maxBody)
 	case heading.MatchString(u.Body):
 		return invalidUpdate("it has a heading: use lists and short paragraphs")
+	case u.PublishWhenLive && u.PublishedAt != nil:
+		return invalidUpdate("it's published already, so it can't be published once it's live")
+	case u.PublishWhenLive && u.Release != "":
+		return invalidUpdate("it's in a release, which is always published by hand")
+	case u.PublishWhenLive && len(u.Commits) == 0:
+		return invalidUpdate("it names no commit, so nothing says when it's live")
 	}
 	for _, ref := range u.Docs {
 		if !docRefPattern.MatchString(ref) {
@@ -254,7 +268,8 @@ func (s *UpdateService) Publish(ctx context.Context, product, id, by string, clo
 
 func (s *UpdateService) publish(ctx context.Context, u *repositories.Update, at time.Time, by string, closeFeedback bool) error {
 	if u.PublishedAt == nil {
-		u.PublishedAt, u.PublishedBy = &at, by
+		// Taken back later, it stays a draft until someone says otherwise.
+		u.PublishedAt, u.PublishedBy, u.PublishWhenLive = &at, by, false
 		if err := s.updates.Update(ctx, *u); err != nil {
 			return err
 		}

@@ -158,21 +158,22 @@ func (h *UpdatesHandler) letIn(w http.ResponseWriter, r *http.Request) bool {
 
 // UpdateResource is an update, as the team sees it.
 type UpdateResource struct {
-	ID          string               `json:"id"`
-	Project     string               `json:"project"`
-	Kind        string               `json:"kind"`
-	Title       string               `json:"title"`
-	Body        string               `json:"body"`
-	Files       []UpdateFileResource `json:"files"`
-	Docs        []string             `json:"docs"`
-	Answers     []string             `json:"answers"`
-	AskedFor    bool                 `json:"askedFor"`
-	Commits     []string             `json:"commits"`
-	Release     *string              `json:"release"`
-	DraftedBy   string               `json:"draftedBy"`
-	PublishedBy string               `json:"publishedBy"`
-	CreatedAt   time.Time            `json:"createdAt"`
-	PublishedAt *time.Time           `json:"publishedAt"`
+	ID              string               `json:"id"`
+	Project         string               `json:"project"`
+	Kind            string               `json:"kind"`
+	Title           string               `json:"title"`
+	Body            string               `json:"body"`
+	Files           []UpdateFileResource `json:"files"`
+	Docs            []string             `json:"docs"`
+	Answers         []string             `json:"answers"`
+	AskedFor        bool                 `json:"askedFor"`
+	Commits         []string             `json:"commits"`
+	PublishWhenLive bool                 `json:"publishWhenLive"`
+	Release         *string              `json:"release"`
+	DraftedBy       string               `json:"draftedBy"`
+	PublishedBy     string               `json:"publishedBy"`
+	CreatedAt       time.Time            `json:"createdAt"`
+	PublishedAt     *time.Time           `json:"publishedAt"`
 }
 
 // UpdateFileResource is an image or video on an update, as the team sees it.
@@ -188,7 +189,7 @@ type UpdateFileResource struct {
 func NewUpdateResource(u repositories.Update) UpdateResource {
 	r := UpdateResource{
 		ID: u.ID, Project: u.Project.Project, Kind: u.Kind, Title: u.Title, Body: u.Body, Files: make([]UpdateFileResource, len(u.Files)),
-		Docs: list(u.Docs), Answers: list(u.Answers), AskedFor: u.AskedFor, Commits: list(u.Commits), Release: ptr(u.Release),
+		Docs: list(u.Docs), Answers: list(u.Answers), AskedFor: u.AskedFor, Commits: list(u.Commits), PublishWhenLive: u.PublishWhenLive, Release: ptr(u.Release),
 		DraftedBy: u.DraftedBy, PublishedBy: u.PublishedBy, CreatedAt: u.CreatedAt.UTC(), PublishedAt: utc(u.PublishedAt),
 	}
 	for i, f := range u.Files {
@@ -234,14 +235,15 @@ func (h *UpdatesHandler) ListUpdates(w http.ResponseWriter, r *http.Request) {
 // EditUpdateRequest is what the team changes of an update. Only the fields
 // sent change. An empty release is none.
 type EditUpdateRequest struct {
-	Kind     *string   `json:"kind"`
-	Title    *string   `json:"title"`
-	Body     *string   `json:"body"`
-	Docs     *[]string `json:"docs"`
-	Answers  *[]string `json:"answers"`
-	AskedFor *bool     `json:"askedFor"`
-	Commits  *[]string `json:"commits"`
-	Release  *string   `json:"release"`
+	Kind            *string   `json:"kind"`
+	Title           *string   `json:"title"`
+	Body            *string   `json:"body"`
+	Docs            *[]string `json:"docs"`
+	Answers         *[]string `json:"answers"`
+	AskedFor        *bool     `json:"askedFor"`
+	Commits         *[]string `json:"commits"`
+	PublishWhenLive *bool     `json:"publishWhenLive"`
+	Release         *string   `json:"release"`
 }
 
 // DraftUpdateRequest is a new update, for one of the product's projects.

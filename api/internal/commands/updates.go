@@ -5,6 +5,8 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"os"
+	"path/filepath"
 	"slices"
 	"strings"
 	"text/tabwriter"
@@ -13,6 +15,8 @@ import (
 	"github.com/urfave/cli/v3"
 
 	"github.com/docqet/docqet/api/internal/client"
+	"github.com/docqet/docqet/api/internal/git"
+	"github.com/docqet/docqet/api/internal/services"
 )
 
 // UpdatesCommand views, writes and publishes the updates a server keeps.
@@ -23,19 +27,20 @@ func UpdatesCommand() *cli.Command {
 		Usage:    "Write and publish what an app's users are told has changed (Prototype)",
 		Description: `Updates are kept on the server, never in the repository, so every one of these
 needs one that keeps them, signed in with docqet login when it has sign-in.
-Name an update or a release by its ID, or by the end of it, as list shows.
-Images and videos are attached in the UI.`,
+Name an update or a release by its ID, or by the end of it, as list shows.`,
 		Commands: []*cli.Command{
 			updatesListCommand(),
 			updatesShowCommand(),
+			updatesPendingCommand(),
 			updatesDraftCommand(),
 			updatesEditCommand(),
+			updatesAttachCommand(),
 			updatesStartReleaseCommand(),
 			updatesPublishCommand(),
 			updatesTakeBackCommand(),
 		},
 		Action: func(_ context.Context, cmd *cli.Command) error {
-			const all = "list, show, draft, edit, start-release, publish or take-back"
+			const all = "list, show, pending, draft, edit, attach, start-release, publish or take-back"
 			if arg := cmd.Args().First(); arg != "" {
 				return fmt.Errorf("updates has no %q: it's %s", arg, all)
 			}
@@ -168,7 +173,7 @@ func (h updatesHere) print(cmd *cli.Command, updates []client.Update, releases [
 		if u.Release != nil {
 			in = "in " + shortOf(*u.Release)
 		}
-		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\t%s\n", shortOf(u.ID), u.Kind, publishedOn(u.PublishedAt), oneLine(clean(u.Title), 80), strings.Join(u.Docs, ", "), in)
+		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\t%s\n", shortOf(u.ID), u.Kind, stateOfUpdate(u), oneLine(clean(u.Title), 80), strings.Join(u.Docs, ", "), in)
 	}
 	for _, r := range releases {
 		n := len(h.in(r.ID))
@@ -179,6 +184,13 @@ func (h updatesHere) print(cmd *cli.Command, updates []client.Update, releases [
 		_, _ = fmt.Fprintf(tw, "%s\trelease\t%s\t%s\t\t%s\n", shortOf(r.ID), publishedOn(r.PublishedAt), oneLine(clean(r.Name), 80), holds)
 	}
 	return tw.Flush()
+}
+
+func stateOfUpdate(u client.Update) string {
+	if u.PublishWhenLive {
+		return "draft, when live"
+	}
+	return publishedOn(u.PublishedAt)
 }
 
 func publishedOn(at *time.Time) string {
@@ -233,7 +245,7 @@ func printUpdate(out io.Writer, u client.Update) {
 	}
 	field("title", u.Title)
 	field("kind", u.Kind)
-	field("published", publishedOn(u.PublishedAt))
+	field("published", stateOfUpdate(u))
 	field("published by", u.PublishedBy)
 	field("drafted by", u.DraftedBy)
 	field("about", strings.Join(u.Docs, ", "))
@@ -254,6 +266,82 @@ func printUpdate(out io.Writer, u client.Update) {
 	}
 }
 
+// updatesPendingCommand lists the commits no update is from. Which of them
+// users would notice is for whoever reads it to say.
+// docqet:implements capability:write-an-update
+func updatesPendingCommand() *cli.Command {
+	return &cli.Command{
+		Name:  "pending",
+		Usage: "Commits no update names yet, newest first",
+		Description: `Compares this project's history with its updates on the server, drafts among
+them. It starts after the newest commit one of them names, so an older commit
+that never got an update isn't listed: look further back with --base. Most
+commits need no update. One whose SHA changed after its update was drafted, as
+a squash or rebase does, is listed again. Nothing is sent to the server.`,
+		ArgValidator: maxArgs(0),
+		Flags:        []cli.Flag{&cli.StringFlag{Name: "base", Usage: "every commit since `REV`, such as the last release's tag"}},
+		Action: func(ctx context.Context, cmd *cli.Command) error {
+			h, err := readUpdatesHere(ctx, cmd)
+			if err != nil {
+				return err
+			}
+			// Another project's update tells its own app's users, not this one's.
+			var told []string
+			for _, u := range h.updates {
+				if u.Project == h.key.Project {
+					told = append(told, u.Commits...)
+				}
+			}
+			isTold := func(sha string) bool {
+				return slices.ContainsFunc(told, func(t string) bool { return strings.HasPrefix(sha, t) })
+			}
+			var base string
+			if cmd.IsSet("base") {
+				base, err = git.Resolve(ctx, h.root, cmd.String("base"))
+			} else {
+				base, err = lastTold(ctx, h.root, isTold)
+			}
+			if err != nil {
+				return err
+			}
+			commits, err := git.Log(ctx, h.root, base)
+			if err != nil {
+				return err
+			}
+			commits = slices.DeleteFunc(commits, func(c git.Entry) bool { return isTold(c.SHA) })
+
+			out := h.writer(cmd.Root().Writer)
+			if cmd.Bool("json") {
+				writeJSON(out, map[string]any{"server": h.server, "project": h.key.Project, "base": base, "commits": append([]git.Entry{}, commits...)})
+				return nil
+			}
+			_, _ = fmt.Fprintf(out, "%s · since %s\n\n", h.line(), base[:10])
+			if len(commits) == 0 {
+				_, _ = fmt.Fprintln(out, "No commits are pending.")
+				return nil
+			}
+			for _, c := range commits {
+				_, _ = fmt.Fprintf(out, "%s  %s  %s\n", c.SHA[:10], c.CommittedAt.Local().Format(time.DateOnly), oneLine(clean(c.Subject), 100))
+			}
+			return nil
+		},
+	}
+}
+
+// lastTold is the newest commit in root's history that isTold says an update
+// names.
+func lastTold(ctx context.Context, root string, isTold func(sha string) bool) (string, error) {
+	history, err := git.History(ctx, root, "HEAD")
+	if err != nil {
+		return "", err
+	}
+	i := slices.IndexFunc(history, isTold)
+	if i < 0 {
+		return "", errors.New("no update names a commit in this history: say where to start with --base REV, such as a tag")
+	}
+	return history[i], nil
+}
+
 // updateFlags are what draft and edit both set.
 func updateFlags() []cli.Flag {
 	return []cli.Flag{
@@ -263,6 +351,7 @@ func updateFlags() []cli.Flag {
 		&cli.StringSliceFlag{Name: "answers", Usage: "feedback it answers, by the `ID` of a piece or a group"},
 		&cli.BoolFlag{Name: "asked-for", Usage: "tell users that people asked for it, never who or how many"},
 		&cli.StringSliceFlag{Name: "commit", Usage: "a commit that made the change, by `SHA`"},
+		&cli.BoolFlag{Name: "when-live", Usage: "publish it once all its commits are live, as publish --live says. --when-live=false stops that"},
 		&cli.StringFlag{Name: "release", Usage: "put it in release `ID`, or none to take it out of the one it's in"},
 		productOnly(),
 	}
@@ -282,6 +371,10 @@ func (h updatesHere) changeFrom(ctx context.Context, cmd *cli.Command, was clien
 	if cmd.IsSet("asked-for") {
 		asked := cmd.Bool("asked-for")
 		c.AskedFor = &asked
+	}
+	if cmd.IsSet("when-live") {
+		whenLive := cmd.Bool("when-live")
+		c.PublishWhenLive = &whenLive
 	}
 	add := func(to **[]string, old, more []string) {
 		if len(more) > 0 {
@@ -414,6 +507,50 @@ func updatesEditCommand() *cli.Command {
 	}
 }
 
+// updatesAttachCommand puts an image or video on an update.
+// docqet:implements capability:write-an-update
+func updatesAttachCommand() *cli.Command {
+	return &cli.Command{
+		Name:      "attach",
+		Usage:     "Put an image or video on an update, even one users can already see",
+		ArgsUsage: "<id> <file>",
+		Description: `Up to 5 on an update, 10 MB each: PNG, JPEG, GIF, WebP, MP4 or WebM. It's kept
+as it is, a photo's location included, and anyone with the app's key can see it
+once the update is published, so show no real person's data. Take one off in
+the UI.`,
+		ArgValidator: maxArgs(2),
+		Flags:        []cli.Flag{&cli.StringFlag{Name: "description", Usage: "what it shows, in `WORDS`, for people who can't see it"}},
+		Action: func(ctx context.Context, cmd *cli.Command) error {
+			path, description := cmd.Args().Get(1), cmd.String("description")
+			if path == "" || strings.TrimSpace(description) == "" {
+				return errors.New("attach needs an update's ID, a file, and --description saying what it shows")
+			}
+			info, err := os.Stat(path)
+			if err != nil {
+				return err
+			}
+			if info.Size() > services.MaxUpdateFileBytes {
+				return fmt.Errorf("%s is over %d MB", path, services.MaxUpdateFileBytes>>20)
+			}
+			data, err := os.ReadFile(path)
+			if err != nil {
+				return err
+			}
+			h, u, _, err := namedUpdate(ctx, cmd)
+			if err != nil {
+				return err
+			}
+			if u == nil {
+				return errors.New("attach takes an update: a release has no images or videos of its own")
+			}
+			if err := h.srv.AttachFile(ctx, h.key.Product, u.ID, filepath.Base(path), description, data); err != nil {
+				return err
+			}
+			return h.done(ctx, cmd, u.ID)
+		},
+	}
+}
+
 // namedUpdate is this project, and the update or release cmd's argument names.
 func namedUpdate(ctx context.Context, cmd *cli.Command) (updatesHere, *client.Update, *client.Release, error) {
 	if !cmd.Args().Present() {
@@ -475,12 +612,30 @@ func updatesPublishCommand() *cli.Command {
 	return &cli.Command{
 		Name:      "publish",
 		Usage:     "Show an update to the app's users, or a release with every update in it",
-		ArgsUsage: "<id>",
+		ArgsUsage: "[<id>]",
 		Description: `Publish once users have the change. An agent does it only when the person it's
-working for says to.`,
+working for says to.
+
+--live is for the pipeline that deploys the app, run once a deploy succeeds,
+with the commit deployed. It publishes this project's drafts marked
+--when-live, once every commit each names is in that commit's history, and says
+which still wait. One in a release never is. It needs the whole history, not a
+shallow clone. Running it again is harmless.`,
 		ArgValidator: maxArgs(1),
-		Flags:        []cli.Flag{&cli.BoolFlag{Name: "close-feedback", Usage: "close the feedback it answers too"}},
+		Flags: []cli.Flag{
+			&cli.StringFlag{Name: "live", Usage: "in place of an ID, publish what's marked --when-live and is live now that `REV` is"},
+			&cli.BoolFlag{Name: "dry-run", Usage: "with --live, show what would be published, without publishing it"},
+			&cli.BoolFlag{Name: "close-feedback", Usage: "close the feedback it answers too"},
+		},
 		Action: func(ctx context.Context, cmd *cli.Command) error {
+			switch {
+			case cmd.IsSet("live") && cmd.Args().Present():
+				return errors.New("give an ID or --live: only one of them")
+			case cmd.IsSet("live"):
+				return publishLive(ctx, cmd)
+			case cmd.Bool("dry-run"):
+				return errors.New("--dry-run goes with --live")
+			}
 			h, u, r, err := namedUpdate(ctx, cmd)
 			if err != nil {
 				return err
@@ -497,6 +652,76 @@ working for says to.`,
 			return h.done(ctx, cmd, u.ID)
 		},
 	}
+}
+
+// waitingUpdate is an update marked to publish once it's live that isn't, and
+// which of its commits aren't.
+type waitingUpdate struct {
+	client.Update
+	NotLive []string `json:"notLive"`
+}
+
+// publishLive publishes what's marked to be published once it's live, and is,
+// now that --live's commit is.
+// docqet:implements capability:publish-an-update
+// docqet:tradeoff pipelines-say-whats-live
+func publishLive(ctx context.Context, cmd *cli.Command) error {
+	h, err := readUpdatesHere(ctx, cmd)
+	if err != nil {
+		return err
+	}
+	live, err := git.Resolve(ctx, h.root, cmd.String("live"))
+	if err != nil {
+		return err
+	}
+	history, err := git.History(ctx, h.root, live)
+	if err != nil {
+		return err
+	}
+	published, waiting, dry := []client.Update{}, []waitingUpdate{}, cmd.Bool("dry-run")
+	for _, u := range h.updates {
+		if !u.PublishWhenLive || u.Project != h.key.Project {
+			continue
+		}
+		notLive := slices.DeleteFunc(slices.Clone(u.Commits), func(named string) bool {
+			return slices.ContainsFunc(history, func(sha string) bool { return strings.HasPrefix(sha, named) })
+		})
+		if len(notLive) > 0 {
+			waiting = append(waiting, waitingUpdate{Update: u, NotLive: notLive})
+			continue
+		}
+		if !dry {
+			if err := h.srv.PublishUpdate(ctx, h.key.Product, u.ID, cmd.Bool("close-feedback")); err != nil {
+				return fmt.Errorf("publishing %s: %w", shortOf(u.ID), err)
+			}
+		}
+		published = append(published, u)
+	}
+
+	out := h.writer(cmd.Root().Writer)
+	if cmd.Bool("json") {
+		ids := make([]string, len(published))
+		for i, u := range published {
+			ids[i] = u.ID
+		}
+		writeJSON(out, map[string]any{"server": h.server, "project": h.key.Project, "live": live, "dryRun": dry, "published": ids, "waiting": waiting})
+		return nil
+	}
+	did := "Published"
+	if dry {
+		did = "Would publish"
+	}
+	_, _ = fmt.Fprintf(out, "%s · live at %s\n\n", h.line(), live[:10])
+	if len(published)+len(waiting) == 0 {
+		_, _ = fmt.Fprintln(out, "No draft is marked to publish once it's live.")
+	}
+	for _, u := range published {
+		_, _ = fmt.Fprintf(out, "%s  %s  %s\n", did, shortOf(u.ID), oneLine(clean(u.Title), 80))
+	}
+	for _, w := range waiting {
+		_, _ = fmt.Fprintf(out, "Waiting  %s  %s, for %s\n", shortOf(w.ID), oneLine(clean(w.Title), 80), strings.Join(w.NotLive, ", "))
+	}
+	return nil
 }
 
 // updatesTakeBackCommand makes an update, or a release, a draft again.

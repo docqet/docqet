@@ -169,6 +169,7 @@ components:
         - answers
         - askedFor
         - commits
+        - publishWhenLive
         - release
         - files
         - draftedBy
@@ -210,6 +211,11 @@ components:
           items:
             type: string
           description: The commits that made the change, by SHA.
+        publishWhenLive:
+          type: boolean
+          description: >-
+            Whether docqet updates publish --live publishes it once all its commits are live. Only a draft in no
+            release that names a commit can be, and publishing it or putting it in a release ends it.
         release:
           type: string
           nullable: true
@@ -287,6 +293,11 @@ components:
           items:
             type: string
           description: The commits that made the change, by SHA.
+        publishWhenLive:
+          type: boolean
+          description: >-
+            Whether docqet updates publish --live publishes it once all its commits are live. Only a draft in no
+            release that names a commit can be, and publishing it or putting it in a release ends it.
         release:
           type: string
           description: The release it's in, by ID, or empty for none.
@@ -329,6 +340,11 @@ components:
           items:
             type: string
           description: The commits that made the change, by SHA.
+        publishWhenLive:
+          type: boolean
+          description: >-
+            Whether docqet updates publish --live publishes it once all its commits are live. Only a draft in no
+            release that names a commit can be, and publishing it or putting it in a release ends it.
         release:
           type: string
           description: The release it's in, by ID, or empty for none.

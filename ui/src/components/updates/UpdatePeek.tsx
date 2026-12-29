@@ -124,7 +124,7 @@ function OneUpdate({ state, update: u, here }: { state: DocqetState; update: Upd
       ) : null}
       <Cells
         cells={[
-          { label: "State", value: u.publishedAt ? "Published" : "Draft" },
+          { label: "State", value: u.publishedAt ? "Published" : u.publishWhenLive ? "Publishes once it’s live" : "Draft" },
           { label: u.publishedAt ? "When" : "Drafted", value: <When at={dateOf(u)} /> },
           {
             label: "Release",

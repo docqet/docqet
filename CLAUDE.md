@@ -51,6 +51,7 @@ other skills are beside it, each for when its work comes up:
 - `docqet-gap-resolve`: settle what to do about a gap.
 - `docqet-tradeoff-evaluate`: weigh whether a tradeoff still stands.
 - `docqet-decision-make`: answer an open decision, or make a choice.
+- `docqet-updates-draft`: tell an app's users what's changed, only when asked.
 
 While you work:
 

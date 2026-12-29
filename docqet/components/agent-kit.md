@@ -11,6 +11,9 @@ serves:
   - capability:adopt-a-repository
   - capability:resolve-a-gap-tradeoff-or-decision
   - capability:shape-intention-into-docs
+  - capability:write-an-update
+  - capability:group-updates-into-a-release
+  - capability:publish-an-update
 ---
 
 Its source is [kit/](../../kit/), plain Markdown that agents read, embedded
@@ -18,7 +21,7 @@ into `docqet` by `kit/kit.go`, so each release carries the kit written for its
 own commands. The [CLI](cli.md)'s `docqet kit` writes it where each agent
 reads it, and the kit's [README](../../kit/README.md) says where that is.
 
-Each skill serves one capability:
+Each skill serves one capability, except the one for updates:
 
 | Skill | Capability |
 | --- | --- |
@@ -26,6 +29,7 @@ Each skill serves one capability:
 | `docqet-docs-shape` | Shape intention into docs |
 | `docqet-project-adopt` | Adopt a repository |
 | `docqet-gap-resolve`, `docqet-tradeoff-evaluate`, `docqet-decision-make` | Resolve a gap, tradeoff or decision |
+| `docqet-updates-draft` | Write an update, group updates into a release, and publish an update |
 
 The three for a gap, a tradeoff and a decision follow the same steps, in
 `docqet-docs-maintain`'s `resolving.md`, and each holds only what's

@@ -29,15 +29,15 @@ func (r *UpdateRepository) Create(ctx context.Context, u repositories.Update) er
 		return err
 	}
 	_, err = on(ctx, r.db).ExecContext(ctx, `
-		INSERT INTO updates (id, product, project, kind, title, body, docs, answers, asked_for, commits, release_id, drafted_by, published_by, created_at, published_at)
-		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-		u.ID, u.Project.Product, u.Project.Project, u.Kind, u.Title, u.Body, docs, answers, u.AskedFor, commits,
+		INSERT INTO updates (id, product, project, kind, title, body, docs, answers, asked_for, commits, when_live, release_id, drafted_by, published_by, created_at, published_at)
+		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+		u.ID, u.Project.Product, u.Project.Project, u.Kind, u.Title, u.Body, docs, answers, u.AskedFor, commits, u.PublishWhenLive,
 		orNull(u.Release), u.DraftedBy, u.PublishedBy, formatTime(u.CreatedAt), timeOrNull(u.PublishedAt))
 	return err
 }
 
 const selectUpdate = `
-	SELECT id, product, project, kind, title, body, docs, answers, asked_for, commits, release_id, drafted_by, published_by, created_at, published_at
+	SELECT id, product, project, kind, title, body, docs, answers, asked_for, commits, when_live, release_id, drafted_by, published_by, created_at, published_at
 	FROM updates`
 
 const newestFirst = ` ORDER BY coalesce(published_at, created_at) DESC, id DESC`
@@ -87,9 +87,9 @@ func (r *UpdateRepository) Update(ctx context.Context, u repositories.Update) er
 		return err
 	}
 	_, err = on(ctx, r.db).ExecContext(ctx, `
-		UPDATE updates SET kind = ?, title = ?, body = ?, docs = ?, answers = ?, asked_for = ?, commits = ?, release_id = ?, published_by = ?, published_at = ?
+		UPDATE updates SET kind = ?, title = ?, body = ?, docs = ?, answers = ?, asked_for = ?, commits = ?, when_live = ?, release_id = ?, published_by = ?, published_at = ?
 		WHERE id = ?`,
-		u.Kind, u.Title, u.Body, docs, answers, u.AskedFor, commits, orNull(u.Release), u.PublishedBy, timeOrNull(u.PublishedAt), u.ID)
+		u.Kind, u.Title, u.Body, docs, answers, u.AskedFor, commits, u.PublishWhenLive, orNull(u.Release), u.PublishedBy, timeOrNull(u.PublishedAt), u.ID)
 	return err
 }
 
@@ -217,7 +217,7 @@ func scanUpdate(row interface{ Scan(dest ...any) error }) (repositories.Update, 
 		docs, answers, commits, created string
 		release, published              *string
 	)
-	err := row.Scan(&u.ID, &u.Project.Product, &u.Project.Project, &u.Kind, &u.Title, &u.Body, &docs, &answers, &u.AskedFor, &commits,
+	err := row.Scan(&u.ID, &u.Project.Product, &u.Project.Project, &u.Kind, &u.Title, &u.Body, &docs, &answers, &u.AskedFor, &commits, &u.PublishWhenLive,
 		&release, &u.DraftedBy, &u.PublishedBy, &created, &published)
 	if err != nil {
 		return u, err

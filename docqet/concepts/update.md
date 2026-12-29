@@ -18,7 +18,8 @@ confused-with:
 
 It belongs to a change, not to a version, so an app that ships all day has
 updates as much as one with numbered [releases](release.md). It's a **draft**
-until the team publishes it, and dated by when they do. It's kept on the server,
+until the team publishes it, or it's live when they've marked it to publish
+then, and dated by when that is. It's kept on the server,
 never in a repository.
 
 Most changes have none, since users wouldn't notice them. Each update has:

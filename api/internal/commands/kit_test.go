@@ -14,7 +14,7 @@ import (
 // its SKILL.md, as the kit README's "Naming a skill" says, and is installed.
 // docqet:verifies component:agent-kit
 func TestKitSkillsAreNamedForTheirCategoryAndAction(t *testing.T) {
-	named := regexp.MustCompile(`^docqet-(docs|project|gap|tradeoff|decision)-[a-z0-9]+$`)
+	named := regexp.MustCompile(`^docqet-(docs|project|gap|tradeoff|decision|updates)-[a-z0-9]+$`)
 	dirs, err := fs.ReadDir(kit.Files, "skills")
 	if err != nil {
 		t.Fatal(err)

@@ -40,6 +40,7 @@ var kitSkills = []string{
 	"docqet-gap-resolve",
 	"docqet-tradeoff-evaluate",
 	"docqet-decision-make",
+	"docqet-updates-draft",
 }
 
 // retiredKitSkills are skills an earlier kit installed and this one doesn't,

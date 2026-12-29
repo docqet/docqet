@@ -42,7 +42,7 @@ export const kindMix = (updates: Update[]) =>
 export const updatesCount = (n: number) => (n === 1 ? "1 update" : `${n} updates`);
 
 /* That users can't see it yet. Published is the usual, so it isn't said. */
-export function Draft() {
+export function Draft({ whenLive = false }: { whenLive?: boolean }) {
   return (
     <Box
       component="span"
@@ -58,7 +58,7 @@ export function Draft() {
         borderRadius: 999,
       }}
     >
-      Draft
+      {whenLive ? "Draft, publishes once it’s live" : "Draft"}
     </Box>
   );
 }
@@ -146,7 +146,7 @@ export function UpdateLines({ updates, after }: { updates: Update[]; after?: (u:
           >
             {u.title}
           </Box>
-          {u.publishedAt ? null : <Draft />}
+          {u.publishedAt ? null : <Draft whenLive={u.publishWhenLive} />}
           {after ? after(u) : <When at={dateOf(u)} />}
         </Box>
       ))}

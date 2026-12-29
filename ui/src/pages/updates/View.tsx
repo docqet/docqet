@@ -58,8 +58,8 @@ export default function UpdateView({ state, id }: { state: DocqetState; id: stri
   );
 }
 
-type Written = Pick<Update, "kind" | "title" | "body" | "docs" | "answers" | "askedFor"> & { release: string };
-const EMPTY: Written = { kind: "new", title: "", body: "", docs: [], answers: [], askedFor: false, release: "" };
+type Written = Pick<Update, "kind" | "title" | "body" | "docs" | "answers" | "askedFor" | "commits" | "publishWhenLive"> & { release: string };
+const EMPTY: Written = { kind: "new", title: "", body: "", docs: [], answers: [], askedFor: false, commits: [], publishWhenLive: false, release: "" };
 const writtenOf = (u: Update): Written => ({
   kind: u.kind,
   title: u.title,
@@ -67,6 +67,8 @@ const writtenOf = (u: Update): Written => ({
   docs: u.docs,
   answers: u.answers,
   askedFor: u.askedFor,
+  commits: u.commits,
+  publishWhenLive: u.publishWhenLive,
   release: u.release ?? "",
 });
 
@@ -78,11 +80,13 @@ const writtenOf = (u: Update): Written => ({
 function Write({ state, update }: { state: DocqetState; update?: Update }) {
   const { product, releases, save } = useUpdates();
   const { on: takesFeedback, all: feedback } = useFeedback();
-  const [form, setForm] = useState<Written>(update ? writtenOf(update) : EMPTY);
+  const [written, setForm] = useState<Written>(update ? writtenOf(update) : EMPTY);
   const [project, setProject] = useState(update?.project ?? projectsChosen(state)[0]?.id ?? "");
   const [saving, setSaving] = useState(false);
   const set = (change: Partial<Written>) => setForm((now) => ({ ...now, ...change }));
 
+  /* Once it's published, by a pipeline while this is open or by hand, there's nothing left to wait for. */
+  const form = update?.publishedAt ? { ...written, publishWhenLive: false } : written;
   const dirty = JSON.stringify(form) !== JSON.stringify(update ? writtenOf(update) : EMPTY);
   const answers = answeredBy(form, feedback);
   const said = useSaidAbout(update?.id ?? NEW_UPDATE);
@@ -175,7 +179,7 @@ function Write({ state, update }: { state: DocqetState; update?: Update }) {
             size="small"
             label="Release"
             value={form.release}
-            onChange={(e) => set({ release: e.target.value })}
+            onChange={(e) => set({ release: e.target.value, ...(e.target.value ? { publishWhenLive: false } : {}) })}
             helperText={form.release && !published ? "Publishing the release publishes this too." : undefined}
           >
             <MenuItem value="">In no release</MenuItem>
@@ -188,6 +192,22 @@ function Write({ state, update }: { state: DocqetState; update?: Update }) {
                 </MenuItem>
               ))}
           </TextField>
+          <CommitsChoice value={form.commits} onChange={(commits) => set({ commits, ...(commits.length ? {} : { publishWhenLive: false }) })} />
+          {published || form.release ? null : (
+            <Box>
+              <FormControlLabel
+                disabled={!form.commits.length}
+                control={<Checkbox size="small" checked={form.publishWhenLive} onChange={(e) => set({ publishWhenLive: e.target.checked })} />}
+                label="Publish once it’s live"
+                sx={{ "& .MuiFormControlLabel-label": { fontSize: 13.5 } }}
+              />
+              <Box component="p" sx={{ fontSize: 12.5, color: "text.secondary" }}>
+                {form.commits.length
+                  ? "When the pipeline that deploys the app says all its commits are live. An app whose pipeline doesn’t say so needs it published by hand."
+                  : "Needs a commit, to know when it’s live."}
+              </Box>
+            </Box>
+          )}
         </Part>
       </Box>
       <Box sx={{ position: { md: "sticky" }, top: 0, display: "flex", flexDirection: "column", gap: 1.5, minWidth: 0 }}>
@@ -195,6 +215,7 @@ function Write({ state, update }: { state: DocqetState; update?: Update }) {
           {update ? (
             <Box sx={{ fontSize: 13.5, color: "text.secondary" }}>
               {published ? "Users can see it. " : "Only the team can see it. "}
+              {update.publishWhenLive ? "It publishes once it’s live. " : ""}
               {published ? "Published " : "Drafted "}
               <When at={update.publishedAt ?? update.createdAt} />
               {(published ? update.publishedBy : update.draftedBy) ? ` by ${published ? update.publishedBy : update.draftedBy}` : ""}.
@@ -220,7 +241,11 @@ function Write({ state, update }: { state: DocqetState; update?: Update }) {
               answers={answers}
               disabled={!ready}
               onPublish={(close) => keep((id) => publishUpdate(product, id, close))}
-              onTakeBack={() => update && save(() => takeBackUpdate(product, update.id))}
+              onTakeBack={() => {
+                /* It stays a draft until someone chooses again. */
+                set({ publishWhenLive: false });
+                if (update) void save(() => takeBackUpdate(product, update.id));
+              }}
             />
           </Box>
         </Part>
@@ -347,6 +372,46 @@ function AnswersChoice({ project, value, onChange }: { project: string; value: s
           {...params}
           placeholder="Find feedback it answers"
           slotProps={{ ...params.slotProps, htmlInput: { ...params.slotProps.htmlInput, "aria-label": "Feedback it answers" } }}
+        />
+      )}
+    />
+  );
+}
+
+const COMMIT = /^[0-9a-f]{7,64}$/;
+
+/* The commits that made the change, each typed or pasted by its SHA. */
+function CommitsChoice({ value, onChange }: { value: string[]; onChange: (commits: string[]) => void }) {
+  const [typed, setTyped] = useState("");
+  const wrong = !!typed.trim() && !COMMIT.test(typed.trim().toLowerCase());
+  return (
+    <Autocomplete
+      multiple
+      freeSolo
+      size="small"
+      options={[] as string[]}
+      value={value}
+      inputValue={typed}
+      autoSelect
+      onInputChange={(_e, text, reason) => {
+        /* Not when it clears what was entered, so a mistyped one stays to be fixed. */
+        if (reason === "input" || reason === "clear") setTyped(text);
+      }}
+      getOptionLabel={(sha) => sha.slice(0, 10)}
+      onChange={(_e, chosen) => {
+        const shas = chosen.map((c) => c.trim().toLowerCase());
+        if (!shas.every((sha) => COMMIT.test(sha))) return;
+        onChange([...new Set(shas)]);
+        setTyped("");
+      }}
+      renderInput={(params) => (
+        <TextField
+          {...params}
+          label="Commits"
+          error={wrong}
+          helperText={
+            wrong ? "A commit’s SHA is at least 7 letters and digits, 0 to 9 and a to f." : "The commits that made the change, by SHA. Press Enter after each."
+          }
         />
       )}
     />

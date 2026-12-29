@@ -22,6 +22,8 @@ export type Update = {
   /* Whether users are told that people asked for it. */
   askedFor: boolean;
   commits: string[];
+  /* Whether a draft is published once all its commits are live, as a deploy's pipeline says. */
+  publishWhenLive: boolean;
   release: string | null;
   draftedBy: string;
   publishedBy: string;
@@ -32,7 +34,9 @@ export type Update = {
 export type Release = { id: string; project: string; name: string; intro: string; createdAt: string; publishedAt: string | null };
 
 /* What to change of an update. An empty release is none. */
-export type UpdateChange = Partial<Pick<Update, "kind" | "title" | "body" | "docs" | "answers" | "askedFor"> & { release: string }>;
+export type UpdateChange = Partial<
+  Pick<Update, "kind" | "title" | "body" | "docs" | "answers" | "askedFor" | "commits" | "publishWhenLive"> & { release: string }
+>;
 
 export const MAX_UPDATE_FILES = 5;
 export const MAX_UPDATE_FILE_BYTES = 10 * 1024 * 1024;

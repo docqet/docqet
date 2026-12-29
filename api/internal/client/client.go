@@ -303,14 +303,18 @@ func (c *Client) GroupFeedback(ctx context.Context, product, name string, ids []
 
 // do sends a request to the API with body as JSON, and the token creds
 // gives, and decodes a successful response into out. An error response
-// becomes an error with the server's message.
+// becomes an error with the server's message. A body of []byte is sent as it
+// is, not as JSON.
 func (c *Client) do(ctx context.Context, method, path string, body, out any) (int, error) {
 	return c.call(ctx, method, c.base+path, body, out)
 }
 
 func (c *Client) call(ctx context.Context, method, target string, body, out any) (int, error) {
 	var reader io.Reader
-	if body != nil {
+	contentType := "application/json"
+	if raw, ok := body.([]byte); ok {
+		reader, contentType = bytes.NewReader(raw), "application/octet-stream"
+	} else if body != nil {
 		data, err := json.Marshal(body)
 		if err != nil {
 			return 0, err
@@ -322,7 +326,7 @@ func (c *Client) call(ctx context.Context, method, target string, body, out any)
 		return 0, err
 	}
 	if body != nil {
-		req.Header.Set("Content-Type", "application/json")
+		req.Header.Set("Content-Type", contentType)
 	}
 	if c.creds != nil && !strings.HasPrefix(target, c.root+"/auth/") {
 		token, err := c.creds(ctx)

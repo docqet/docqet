@@ -10,20 +10,22 @@ import (
 // Update is what an app's users are told about one change, as the team sees
 // it.
 type Update struct {
-	ID          string       `json:"id"`
-	Project     string       `json:"project"`
-	Kind        string       `json:"kind"`
-	Title       string       `json:"title"`
-	Body        string       `json:"body"`
-	Files       []UpdateFile `json:"files"`
-	Docs        []string     `json:"docs"`
-	Answers     []string     `json:"answers"`
-	AskedFor    bool         `json:"askedFor"`
-	Commits     []string     `json:"commits"`
-	Release     *string      `json:"release"`
-	DraftedBy   string       `json:"draftedBy"`
-	PublishedBy string       `json:"publishedBy"`
-	CreatedAt   time.Time    `json:"createdAt"`
+	ID       string       `json:"id"`
+	Project  string       `json:"project"`
+	Kind     string       `json:"kind"`
+	Title    string       `json:"title"`
+	Body     string       `json:"body"`
+	Files    []UpdateFile `json:"files"`
+	Docs     []string     `json:"docs"`
+	Answers  []string     `json:"answers"`
+	AskedFor bool         `json:"askedFor"`
+	Commits  []string     `json:"commits"`
+	// PublishWhenLive is whether it's published once its commits are live.
+	PublishWhenLive bool      `json:"publishWhenLive"`
+	Release         *string   `json:"release"`
+	DraftedBy       string    `json:"draftedBy"`
+	PublishedBy     string    `json:"publishedBy"`
+	CreatedAt       time.Time `json:"createdAt"`
 	// PublishedAt is nil while it's a draft.
 	PublishedAt *time.Time `json:"publishedAt"`
 }
@@ -41,15 +43,16 @@ type UpdateFile struct {
 // is only for a new one. Anything nil stays as it is, and an empty Release is
 // none.
 type UpdateChange struct {
-	Project  string    `json:"project,omitempty"`
-	Kind     *string   `json:"kind,omitempty"`
-	Title    *string   `json:"title,omitempty"`
-	Body     *string   `json:"body,omitempty"`
-	Docs     *[]string `json:"docs,omitempty"`
-	Answers  *[]string `json:"answers,omitempty"`
-	AskedFor *bool     `json:"askedFor,omitempty"`
-	Commits  *[]string `json:"commits,omitempty"`
-	Release  *string   `json:"release,omitempty"`
+	Project         string    `json:"project,omitempty"`
+	Kind            *string   `json:"kind,omitempty"`
+	Title           *string   `json:"title,omitempty"`
+	Body            *string   `json:"body,omitempty"`
+	Docs            *[]string `json:"docs,omitempty"`
+	Answers         *[]string `json:"answers,omitempty"`
+	AskedFor        *bool     `json:"askedFor,omitempty"`
+	Commits         *[]string `json:"commits,omitempty"`
+	PublishWhenLive *bool     `json:"publishWhenLive,omitempty"`
+	Release         *string   `json:"release,omitempty"`
 }
 
 // Release is a named set of updates that go out together. What's in it is
@@ -86,6 +89,13 @@ func (c *Client) EditUpdate(ctx context.Context, product, id string, change Upda
 	var out Update
 	_, err := c.do(ctx, http.MethodPatch, updatesPath(product)+"/"+url.PathEscape(id), change, &out)
 	return out, err
+}
+
+// AttachFile puts an image or video on an update, published or not.
+func (c *Client) AttachFile(ctx context.Context, product, id, name, description string, data []byte) error {
+	target := updatesPath(product) + "/" + url.PathEscape(id) + "/files?" + url.Values{"name": {name}, "description": {description}}.Encode()
+	_, err := c.do(ctx, http.MethodPost, target, data, nil)
+	return err
 }
 
 // PublishUpdate shows an update to the app's users, and closes the feedback it

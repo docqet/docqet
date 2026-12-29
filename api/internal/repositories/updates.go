@@ -25,6 +25,9 @@ type Update struct {
 	// AskedFor is whether users are told that people asked for it.
 	AskedFor bool
 	Commits  []string
+	// PublishWhenLive is whether a draft is published once all its commits
+	// are live, as a deploy's pipeline says.
+	PublishWhenLive bool
 	// Release is the ID of the release it's in, or empty.
 	Release                string
 	DraftedBy, PublishedBy string

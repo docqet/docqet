@@ -118,7 +118,7 @@ export function UpdatesListing({ state, updates, about }: { state: DocqetState; 
             <UpdateKindIcon kind={first.kind} size={19} />
           ),
           title: r.release ? r.release.name : first.title,
-          tags: r.draft ? <Draft /> : null,
+          tags: r.draft ? <Draft whenLive={!r.release && first.publishWhenLive} /> : null,
           body: <Excerpt text={r.release ? r.release.intro : first.body} lines={1} />,
           meta: <Meta state={state} row={r} about={about} />,
           figure: <When at={r.at} />,

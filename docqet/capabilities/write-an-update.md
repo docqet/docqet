@@ -18,5 +18,8 @@ uses: [concept:update]
   they're told to show no real customer's data.
 - Engineers and agents draft one from the terminal, while they're making the
   change.
+- They see which commits no update is from yet.
 - Agents draft them from what was committed lately, for someone to go over.
+- Agents take a screenshot or a short video for one, where they can run the app
+  with made-up data. Where they can't, they say which updates want one.
 - They correct an update users can already see.

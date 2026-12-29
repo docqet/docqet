@@ -36,7 +36,7 @@ agents now read:
 - **`AGENTS.md`**, which Codex, Cursor, GitHub Copilot, Windsurf and Claude
   Code load in every session. The kit's part is short: what Docqet is, and
   the handful of things an agent must always do.
-- **Six [Agent Skills](https://agentskills.io) skills**, which agents load
+- **Seven [Agent Skills](https://agentskills.io) skills**, which agents load
   when the work calls for them:
   - `docqet-docs-maintain` has the details of everyday work: which command to
     run when, what to update when, what to ask, how to decide with
@@ -57,8 +57,13 @@ agents now read:
     stands: keep it, reword it, reverse it, or question it.
   - `docqet-decision-make` helps a person answer an open decision, or make a
     choice that isn't written down yet.
+  - `docqet-updates-draft` drafts what an app's users are told has changed. It
+    compares what's been committed with the updates on the server, proposes the
+    ones users would notice, saves what a person accepts, with a picture where
+    one can be taken, and groups them into a release or publishes them when
+    they say to.
 
-The last three follow the same steps, in `docqet-docs-maintain`'s
+The three for a gap, a tradeoff and a decision follow the same steps, in `docqet-docs-maintain`'s
 `resolving.md`: gather what the item is on and what it affects, lay out the
 directions the person could take and what each would change, recommend one,
 and once they've chosen, write what it became. They can help plan the
@@ -90,8 +95,10 @@ kit/
     │   └── SKILL.md             # what a gap asks, its directions, and what to write and delete
     ├── docqet-tradeoff-evaluate/
     │   └── SKILL.md             # the same, for a tradeoff
-    └── docqet-decision-make/
-        └── SKILL.md             # the same, for a decision, or a choice not written down
+    ├── docqet-decision-make/
+    │   └── SKILL.md             # the same, for a decision, or a choice not written down
+    └── docqet-updates-draft/
+        └── SKILL.md             # finding what users haven't been told, writing it, pictures, releases, publishing
 ```
 
 These files are the kit's source. They're built into `docqet`, so each
@@ -119,6 +126,7 @@ what it works on and what it does.
   - `docs`: writing docs and annotations, and keeping them true.
   - `project`: bringing Docqet to a repository.
   - `gap`, `tradeoff` and `decision`: choosing what becomes of one.
+  - `updates`: telling an app's users what's changed.
 - **The action is what it does**, one verb, such as `shape` or `resolve`.
 - **`go test ./api/internal/commands/` checks the name**, and that the skill's
   folder and its `name` are the same.
