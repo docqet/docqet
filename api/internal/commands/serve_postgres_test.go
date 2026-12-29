@@ -28,7 +28,7 @@ func TestRouterKeepsEverythingInPostgres(t *testing.T) {
 	if _, _, err := database.Migrate(t.Context(), db, c.Provider); err != nil {
 		t.Fatal(err)
 	}
-	h, err := router(slog.New(slog.DiscardHandler), "dev", db, c.Provider, memory.NewProvider(), nil, config.Config{}, true, true)
+	h, err := router(slog.New(slog.DiscardHandler), "dev", db, c.Provider, memory.NewProvider(), nil, config.Config{}, features{feedback: true, updates: true})
 	if err != nil {
 		t.Fatal(err)
 	}

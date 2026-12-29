@@ -22,6 +22,7 @@ import (
 	"github.com/docqet/docqet/api/internal/database"
 	"github.com/docqet/docqet/api/internal/guide"
 	httphandlers "github.com/docqet/docqet/api/internal/handlers/http"
+	mcphandlers "github.com/docqet/docqet/api/internal/handlers/mcp"
 	"github.com/docqet/docqet/api/internal/logs"
 	"github.com/docqet/docqet/api/internal/repositories"
 	"github.com/docqet/docqet/api/internal/repositories/postgres"
@@ -83,6 +84,11 @@ func ServeCommand() *cli.Command {
 				Usage:   "keep updates, what an app's users are told has changed, for the team to write and the apps the configuration file lets in to show. A prototype: try it with made-up data",
 				Sources: cli.EnvVars("FEATURE_UPDATES_ENABLED"),
 			},
+			&cli.BoolFlag{
+				Name:    "feature-assistants-enabled",
+				Usage:   "let people connect an AI assistant, Claude or ChatGPT, to act for them at /mcp. What it reads goes to the company behind it. Needs sign-in, so the issuer too",
+				Sources: cli.EnvVars("FEATURE_ASSISTANTS_ENABLED"),
+			},
 		}, slices.Concat(storageFlags(), databaseFlags(), oidcFlags())...),
 		Action: func(ctx context.Context, cmd *cli.Command) error {
 			logger := logs.New(os.Stderr, cmd.String("log-level"), cmd.String("log-format"))
@@ -120,6 +126,14 @@ func ServeCommand() *cli.Command {
 			if err != nil {
 				return err
 			}
+			assistants := cmd.Bool("feature-assistants-enabled")
+			if assistants {
+				// An assistant acts for someone, so there has to be a someone.
+				if authn == nil {
+					return errors.New("FEATURE_ASSISTANTS_ENABLED needs sign-in, so an assistant acts only for someone who's let in: set OIDC_ISSUER too")
+				}
+				logger.InfoContext(ctx, "people can connect AI assistants, and what one reads goes to the company behind it", "url", authn.PublicURL()+httphandlers.AssistantsPath)
+			}
 			c := databaseConfig(cmd)
 			logger.InfoContext(ctx, "starting docqet server", "version", cmd.Root().Version, "database_provider", c.Provider, "database", c.Name())
 			if c.Provider == database.SQLite && c.URL != "" {
@@ -148,7 +162,7 @@ func ServeCommand() *cli.Command {
 				return err
 			}
 
-			handler, err := router(logger, cmd.Root().Version, db, c.Provider, objects, authn, settings, feedback, updates)
+			handler, err := router(logger, cmd.Root().Version, db, c.Provider, objects, authn, settings, features{feedback: feedback, updates: updates, assistants: assistants})
 			if err != nil {
 				return err
 			}
@@ -172,6 +186,9 @@ func setFromFile(cmd *cli.Command, file map[string]string) error {
 	return nil
 }
 
+// features are what's off unless a server turns it on.
+type features struct{ feedback, updates, assistants bool }
+
 // router builds the handler `serve` serves: the API under /api/v1, over db,
 // the server's database of the database provider names, its docs under /docs,
 // and the UI under everything else, which reads only the API. With authn,
@@ -181,8 +198,9 @@ func setFromFile(cmd *cli.Command, file map[string]string) error {
 // API reports for the UI to show. With feedback, the apps settings lets in can
 // send it, with no token, and the UI shows it. With updates, those apps can
 // read what's published, with no token either, and the UI is where it's
-// written.
-func router(logger *slog.Logger, version string, db *sql.DB, provider string, objects storage.Provider, authn *auth.Authenticator, settings config.Config, feedback, updates bool) (http.Handler, error) {
+// written. With assistants, which needs authn, AI assistants can sign in for
+// someone, and reach the API through /mcp.
+func router(logger *slog.Logger, version string, db *sql.DB, provider string, objects storage.Provider, authn *auth.Authenticator, settings config.Config, on features) (http.Handler, error) {
 	uiHandler, err := httphandlers.NewUIHandler()
 	if err != nil {
 		return nil, err
@@ -222,7 +240,7 @@ func router(logger *slog.Logger, version string, db *sql.DB, provider string, ob
 		// Health stays public so infrastructure probes, such as Compose's
 		// healthcheck, reach it without a token.
 		health.RegisterRoutes(api)
-		httphandlers.NewVersionHandler(version, feedback, updates).RegisterRoutes(api)
+		httphandlers.NewVersionHandler(version, on.feedback, on.updates).RegisterRoutes(api)
 		httphandlers.NewGuideHandler(g).RegisterRoutes(api)
 		projects.RegisterRoutes(api)
 		products.RegisterRoutes(api)
@@ -232,28 +250,37 @@ func router(logger *slog.Logger, version string, db *sql.DB, provider string, ob
 	})
 	docsHandler.RegisterRoutes(r)
 	uiHandler.RegisterRoutes(r)
-	if !feedback && !updates {
+	if on == (features{}) {
 		return r, nil
 	}
 
-	// What apps send and read is all that's outside sign-in, so it's beside the
-	// router that asks for it, not an exception made by its path: the router
-	// and an exception could read one path two ways, and let in another route.
+	// What apps send and read, and how an assistant signs in, is all that's
+	// outside sign-in, so it's beside the router that asks for it, not an
+	// exception made by its path: the router and an exception could read one
+	// path two ways, and let in another route.
 	outer := chi.NewRouter()
+	if on.assistants {
+		assistants := httphandlers.NewAssistantsHandler(signIn, nil)
+		assistants.RegisterRoutes(outer)
+		outer.With(assistants.Middleware).Handle(httphandlers.AssistantsPath, mcphandlers.NewHandler(logger, outer, version, on.feedback, on.updates))
+	}
+	outer.Mount("/", r)
+	if !on.feedback && !on.updates {
+		return outer, nil
+	}
 	apps := services.NewFeedbackApps(settings.Feedback)
 	objectService := services.NewObjectService(repos.objects, objects, repos.states)
 	httphandlers.NewObjectsHandler(logger, objectService).RegisterRoutes(outer.With(signIn.MiddlewareForUI))
-	if feedback {
+	if on.feedback {
 		feedbackHandler := httphandlers.NewFeedbackHandler(logger, services.NewFeedbackService(repos.feedback, objectService, repos.states, repos.uow), apps, settings.TrustedProxies)
 		feedbackHandler.RegisterAppRoutes(outer)
 		feedbackHandler.RegisterRoutes(outer.With(signIn.MiddlewareForUI))
 	}
-	if updates {
+	if on.updates {
 		updatesHandler := httphandlers.NewUpdatesHandler(logger, services.NewUpdateService(repos.updates, repos.feedback, objectService, repos.states, repos.uow), objectService, apps)
 		updatesHandler.RegisterAppRoutes(outer)
 		updatesHandler.RegisterRoutes(outer.With(signIn.MiddlewareForUI))
 	}
-	outer.Mount("/", r)
 	return outer, nil
 }
 

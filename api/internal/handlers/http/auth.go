@@ -227,6 +227,8 @@ type loginState struct {
 	// Allow is the token signing in is to allow, for the command line, in
 	// place of signing the browser itself in.
 	Allow *cliRequest `json:"allow,omitempty"`
+	// Assistant is the same, for an assistant.
+	Assistant *assistantRequest `json:"assistant,omitempty"`
 }
 
 // Login starts a browser's sign-in at the provider: the sign-in page's
@@ -253,7 +255,7 @@ func (h *AuthHandler) setLoginState(w http.ResponseWriter, ls loginState) {
 }
 
 // Callback is where the provider sends the browser back. A sign-in that's to
-// allow the command line a token sends it a code for one. A browser's own has
+// allow the command line or an assistant a token sends it a code for one. A browser's own has
 // its ID token kept in a cookie, whole. The cookie lasts until the browser
 // closes, past the token, so a token that runs out while the browser is open
 // is renewed without the sign-in page: an expired one lets nothing in.
@@ -268,6 +270,10 @@ func (h *AuthHandler) Callback(w http.ResponseWriter, r *http.Request) {
 	}
 	if ls.Allow != nil {
 		h.allow(w, r, ls)
+		return
+	}
+	if ls.Assistant != nil {
+		h.allowAssistant(w, r, ls)
 		return
 	}
 	if e := q.Get("error"); e != "" {
@@ -445,7 +451,7 @@ func (h *AuthHandler) Token(w http.ResponseWriter, r *http.Request) {
 	if !decodeAuthRequest(w, r, &req) {
 		return
 	}
-	secret, t, err := h.tokens.Redeem(r.Context(), req.Code, req.Verifier)
+	secret, t, err := h.tokens.Redeem(r.Context(), req.Code, req.Verifier, "")
 	if err != nil {
 		if errors.Is(err, services.ErrTokenCodeRefused) {
 			writeError(w, r, http.StatusUnauthorized, "that code has run out, been used, or isn't yours: start again")

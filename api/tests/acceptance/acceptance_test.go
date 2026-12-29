@@ -4,7 +4,7 @@
 // rule doc it verifies, against Docqet's own code: docs indexed from a
 // project in memory, combined into a product, and its figures worked out, and
 // a server's configuration, with who it lets send feedback, and what a tool
-// acting for someone can do on it.
+// or assistant acting for someone can do on it.
 package acceptance
 
 import (

@@ -117,6 +117,11 @@ h1{margin:4px 0 0;font-size:22px;font-weight:650;letter-spacing:-.02em}
 .muted{margin:0;color:var(--muted);font-size:13px}
 .name{overflow-wrap:anywhere}
 form{display:contents}
+.choices{margin:0;padding:0;border:0;display:flex;flex-direction:column;gap:8px}
+.choices legend{padding:0;margin-bottom:8px;font-size:14px;font-weight:550}
+.choices label{display:flex;align-items:flex-start;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font-size:14px;cursor:pointer}
+.choices input{margin:3px 0 0;accent-color:var(--accent)}
+.choices small{display:block;color:var(--muted);font-size:13px}
 button.provider{width:100%;font:inherit;font-weight:550;cursor:pointer}
 </style>`
 	pageBrand = `<div class="brand"><svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><defs><linearGradient id="docqet-tile" x1="4" y1="2" x2="28" y2="30" gradientUnits="userSpaceOnUse"><stop stop-color="#a78bfa"/><stop offset=".55" stop-color="#7c3aed"/><stop offset="1" stop-color="#5b21b6"/></linearGradient></defs><rect x="1" y="1" width="30" height="30" rx="9" fill="url(#docqet-tile)"/><rect x="1.5" y="1.5" width="29" height="29" rx="8.5" stroke="#fff" stroke-opacity=".2"/><path d="M12 7H15.5C21.3 7 25 10.9 25 16.2C25 21.5 21.3 25.5 15.5 25.5H9A1.5 1.5 0 0 1 7.5 24V11.5Z" fill="#fff"/><path d="M12 7V11.5H7.5Z" fill="#cab9fc"/><rect x="10.7" y="13.55" width="10.77" height="2.4" rx="1.2" fill="#ae85f4"/><rect x="10.7" y="18.15" width="10.14" height="2.4" rx="1.2" fill="#eae0fc"/><rect x="10.7" y="18.15" width="5.07" height="2.4" rx="1.2" fill="#ae85f4"/></svg>docqet</div>`
@@ -180,6 +185,53 @@ var allowPage = template.Must(template.New("allow").Parse(`<!DOCTYPE html>
 <button class="provider" type="submit">{{.Provider.Logo}}<span>Allow, with {{.Provider.Name}}</span></button>
 </form>
 <p class="muted">Didn't just start this from a terminal? Close this page, and nothing is allowed.</p>
+</main>
+</body>
+</html>
+`))
+
+// assistantView is what the page asking someone to let an assistant in shows.
+type assistantView struct {
+	Provider provider
+	Request  assistantRequest
+	// Resource is the MCP endpoint's address.
+	Resource string
+	Days     int
+}
+
+// assistantPage asks someone whether to let an assistant act for them, and
+// whether only to look, before they sign in. It says where their sign-in goes,
+// and that what's read goes to the company behind the assistant.
+var assistantPage = template.Must(template.New("assistant").Parse(`<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Connect {{.Request.Name}} · Docqet</title>
+` + pageStyle + `
+</head>
+<body>
+<main>
+` + pageBrand + `
+<h1>Connect <span class="name">{{.Request.Name}}</span>?</h1>
+<p class="notice"><strong class="name">{{.Request.Name}}</strong>, from {{.Request.ClientSite}}, is asking to act for you.{{if .Request.OnThisComputer}} It says it's a program on this computer. Go on only if you just started connecting it.{{else}} You'll go back to <strong>{{.Request.RedirectHost}}</strong>.{{end}}</p>
+<form method="post" action="/auth/authorize">
+<fieldset class="choices"><legend>What it can do</legend>
+<label><input type="radio" name="access" value="look" checked><span>Look<small>Read everything on this server</small></span></label>
+<label><input type="radio" name="access" value="change"><span>Look and change<small>Also change feedback and updates, and publish updates to users</small></span></label>
+</fieldset>
+<ul class="allows"><li>What it reads goes to the company behind it</li><li>It lasts {{.Days}} days, or until you cut it off</li></ul>
+<input type="hidden" name="response_type" value="code">
+<input type="hidden" name="client_id" value="{{.Request.Client}}">
+<input type="hidden" name="redirect_uri" value="{{.Request.Redirect}}">
+<input type="hidden" name="state" value="{{.Request.State}}">
+<input type="hidden" name="code_challenge" value="{{.Request.Challenge}}">
+<input type="hidden" name="code_challenge_method" value="S256">
+<input type="hidden" name="resource" value="{{.Resource}}">
+<button class="provider" type="submit">{{.Provider.Logo}}<span>Allow, with {{.Provider.Name}}</span></button>
+</form>
+<p class="muted">Didn't just start this from {{.Request.Name}}? Close this page, and nothing is allowed.</p>
 </main>
 </body>
 </html>

@@ -3,7 +3,9 @@
 _The endpoints the CLI sends and reads whole states through, and the resources
 the UI reads. Part of [how `docqet` is built](README.md)._
 
-The server has two kinds of callers, so it has two kinds of endpoint.
+The server has two kinds of callers, so it has two kinds of endpoint. AI
+assistants are a third, and have [tools](#tools-for-assistants) over the same
+resources the UI reads.
 
 ## Whole states, for the CLI
 
@@ -189,6 +191,29 @@ DELETE /api/v1/products/{product}/objects/{id}            delete one nothing has
 - **A file's type is worked out from its bytes**, never from what it's called.
   Images and videos are shown, anything else is downloaded, and nothing in
   either can run in the browser. The most one can be is 10 MB.
+
+## Tools for assistants
+
+`/mcp` serves the Model Context Protocol over HTTP, with its
+[Go SDK](https://github.com/modelcontextprotocol/go-sdk), on a server started with
+`FEATURE_ASSISTANTS_ENABLED=true`. It keeps no session, so any server sharing
+the database can answer any request. The code is in `api/internal/handlers/mcp`.
+
+| Tools | For |
+| --- | --- |
+| `list_products`, `get_status`, `search_docs`, `list_docs`, `get_doc`, `get_guide` | Any assistant |
+| `list_feedback`, `list_updates`, `list_releases` | Any, where feedback or updates are on |
+| `add_feedback`, `edit_feedback`, `group_feedback`, `rename_feedback_group` | One let change things, where feedback is on |
+| `draft_update`, `edit_update`, `publish_update`, `take_back_update`, and the same four for a release | One let change things, where updates are on |
+
+- **A tool calls the API** in the same process, with the assistant's own token,
+  so it can do nothing the API wouldn't let that token do. Add what a tool needs to
+  the API first.
+- **Lists give 50 at a time**, with the few fields that say what each is. The
+  whole of the UI's resources would be too much for an assistant to read.
+- **Nothing is deleted** from here, and no tool changes a doc.
+- **What users see changing is marked destructive**, so an assistant asks the
+  person before it publishes, takes back, or edits.
 
 ## Time
 

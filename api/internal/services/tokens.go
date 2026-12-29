@@ -74,6 +74,9 @@ type TokenRequest struct {
 	Days   int
 	// Challenge is the PKCE challenge of whoever will swap the code for it.
 	Challenge string
+	// Client is the assistant it's for, by its OAuth client ID, or empty for
+	// the command line.
+	Client string
 }
 
 // Check returns r with its name tidied, or ErrInvalidToken.
@@ -125,7 +128,7 @@ func (s *TokenService) Allow(ctx context.Context, req TokenRequest, owner auth.I
 	}
 	now := s.now()
 	code := rand.Text() + rand.Text()
-	hash := hashSecret(code)
+	hash := hashCode(code, req.Client)
 	refresh, err := seal(code, hash, refreshToken)
 	if err != nil {
 		return "", err
@@ -142,10 +145,10 @@ func (s *TokenService) Allow(ctx context.Context, req TokenRequest, owner auth.I
 
 // Redeem swaps a code for its token, which is returned this once and never
 // kept. A code works once, and only with the PKCE verifier it was asked for
-// with. It returns ErrTokenCodeRefused.
+// with, by the client it's for. It returns ErrTokenCodeRefused.
 // docqet:implements capability:let-a-tool-act-for-you
-func (s *TokenService) Redeem(ctx context.Context, code, verifier string) (string, repositories.Token, error) {
-	c, err := s.tokens.TakeCode(ctx, hashSecret(code))
+func (s *TokenService) Redeem(ctx context.Context, code, verifier, client string) (string, repositories.Token, error) {
+	c, err := s.tokens.TakeCode(ctx, hashCode(code, client))
 	if errors.Is(err, repositories.ErrNotFound) {
 		return "", repositories.Token{}, ErrTokenCodeRefused
 	}
@@ -339,6 +342,30 @@ func (s *TokenService) CutOff(ctx context.Context, id auth.Identity, tokenID str
 func hashSecret(secret string) string {
 	sum := sha256.Sum256([]byte(secret))
 	return hex.EncodeToString(sum[:])
+}
+
+// End ends the token secret is, for whoever holds it and is done with it, such
+// as an assistant someone signs out of. One that's no token, or has ended
+// already, is no error: either way it doesn't work.
+// docqet:implements capability:connect-an-assistant
+func (s *TokenService) End(ctx context.Context, secret string) error {
+	t, err := s.tokens.GetByHash(ctx, hashSecret(secret))
+	if err == nil {
+		err = s.tokens.Delete(ctx, t.Owner, t.ID)
+	}
+	if errors.Is(err, repositories.ErrNotFound) {
+		return nil
+	}
+	return err
+}
+
+// hashCode is how a code is looked up. It's hashed with the client it's for,
+// so to any other client it's no code at all.
+func hashCode(code, client string) string {
+	if client == "" {
+		return hashSecret(code)
+	}
+	return hashSecret(code + "\n" + client)
 }
 
 // seal encrypts a refresh token with a key only secret gives, bound to hash,

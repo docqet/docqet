@@ -24,7 +24,7 @@ and an open server asks for none. `docqet preview` never sends one. The tests si
 ## Routes
 
 With sign-in on, every route except `/api/v1/readyz` and `/auth/*` needs the
-`docqet_id` cookie or a bearer token. Without one, UI routes redirect to
+`docqet_id` cookie or a bearer token, but for what an assistant reads to sign in, below. Without one, UI routes redirect to
 `/auth/sign-in?return=…`, and API calls get a 401, which the UI answers by
 loading `/auth/sign-in?return=<current path>`. Sending states and
 removing a project take a bearer token only.
@@ -38,6 +38,13 @@ removing a project take a bearer token only.
 | `GET /auth/cli?port=…&state=…&code_challenge=…&name=…&access=…&days=…` | Shows the page saying what token the CLI is asking for. `access` is `look`, `change` or `all` |
 | `POST /auth/cli` | The page's button, taken only from the server's own page. Keeps the request in `docqet_login`, and redirects to the provider, asking for a refresh token: `offline_access` if discovery lists it, and `access_type=offline`, which only Google reads |
 | `POST /auth/token` | Takes the code the callback gave the CLI, and its verifier, and returns the token, once |
+| `GET /.well-known/oauth-protected-resource`, and the same with `/mcp` after it | With assistants on, says `/mcp` is signed in to at this server (RFC 9728) |
+| `GET /.well-known/oauth-authorization-server` | With assistants on, says how: the three routes below, PKCE, and client ID metadata documents (RFC 8414) |
+| `GET /auth/authorize?client_id=…&redirect_uri=…&…` | Reads the assistant's document, and shows the page asking whether to let it in, and to do what |
+| `POST /auth/authorize` | The page's button, taken only from the server's own page. Goes on to the provider as `POST /auth/cli` does |
+| `POST /auth/assistant-token` | Takes the code and verifier as a form, and returns the token, once, as OAuth has it |
+| `POST /auth/assistant-sign-out` | Takes a token as a form, and ends it: `200` whether or not it was one (RFC 7009) |
+| `/mcp` | What an assistant asks, over MCP. Takes only a token Docqet issued. See [the server's API](api.md#tools-for-assistants) |
 | `GET /api/v1/tokens` | Lists the tokens acting for whoever asks, never the tokens themselves. Needs access `all` |
 | `DELETE /api/v1/tokens/{id}` | Cuts one of them off. `current` is the one the request came with |
 

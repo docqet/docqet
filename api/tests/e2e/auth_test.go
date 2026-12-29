@@ -306,3 +306,31 @@ func TestLetAToolActAndCutItOff(t *testing.T) {
 		t.Fatalf("GET /api/v1/products with it cut off = %v, %v, want 401", resp, err)
 	}
 }
+
+// An assistant someone let in finds a product over MCP.
+// docqet:verifies capability:connect-an-assistant
+func TestAnAssistantReachesTheServer(t *testing.T) {
+	provider := oidctest.New(t)
+	srv := server(t, append(signIn(provider), "FEATURE_ASSISTANTS_ENABLED=true")...)
+	mine := allowToken(t, provider, srv, "all")
+	if out, ok := apply(t, project(t, "hotel-bookings"), srv, "DOCQET_TOKEN="+mine); !ok {
+		t.Fatalf("apply failed:\n%s", out)
+	}
+
+	req, err := http.NewRequestWithContext(t.Context(), http.MethodPost, srv+"/mcp",
+		strings.NewReader(`{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"list_products","arguments":{}}}`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	req.Header.Set("Content-Type", "application/json")
+	req.Header.Set("Accept", "application/json, text/event-stream")
+	bearer(allowToken(t, provider, srv, "look"))(req)
+	resp, err := http.DefaultClient.Do(req)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = resp.Body.Close() }()
+	if body, err := io.ReadAll(resp.Body); err != nil || resp.StatusCode != http.StatusOK || !strings.Contains(string(body), "hotel-bookings") {
+		t.Fatalf("list_products = %d, %v: %s", resp.StatusCode, err, body)
+	}
+}

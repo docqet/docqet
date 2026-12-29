@@ -81,6 +81,11 @@ the file. It's written as Docker Compose writes it:
 is off by default. They're also `FEATURE_FEEDBACK_ENABLED` and
 `FEATURE_UPDATES_ENABLED`.
 
+`feature.assistants.enabled`, or `FEATURE_ASSISTANTS_ENABLED`, lets people
+[connect an AI assistant](../capabilities/connect-an-assistant.md) to the server.
+It's off by default, because what an assistant reads goes to the company behind
+it. The server doesn't start with it on and no sign-in set up.
+
 ## Where uploaded files are kept
 
 `storage.provider` says where the images, videos and documents on feedback and

@@ -265,7 +265,8 @@ It acts for you, so it stops working within about an hour of your provider, or
 the allow rules, no longer letting you in. If your provider can't be reached, it
 goes on working until four hours after the provider last answered.
 
-`docqet token list` shows each machine you're signed in on too. If you lose
+`docqet token list` shows each machine you're signed in on too, and each AI
+assistant [you've connected](connecting-an-assistant.md). If you lose
 one, revoke its login the same way.
 
 ## Sending states from CI

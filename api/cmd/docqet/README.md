@@ -810,6 +810,10 @@ docqet serve --config /etc/docqet/config.yaml
   projects are, and **`--feature-updates-enabled` has it keep updates** for
   those apps to show. Each is a prototype, for made-up data only, so it's off
   unless asked for.
+- **`--feature-assistants-enabled` lets people connect an AI assistant**,
+  Claude or ChatGPT, to act for them. What it reads goes to the company behind
+  it, so it's off unless asked for, and it needs sign-in set up. See
+  [Connecting an AI assistant](../../../docs/connecting-an-assistant.md).
 - **`--storage-provider` says where uploaded files go**: a directory, or an
   S3-compatible bucket. Every setting is in
   [Developing](../../../docs/developing.md#configuration).

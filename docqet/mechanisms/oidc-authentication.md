@@ -13,12 +13,14 @@ How to set it up, with examples for each provider and CI, is in
 in [OIDC authentication](../../docs/architecture/oidc-authentication.md). It's
 built in `api/internal/auth`, which checks issuers' tokens and talks to the provider,
 `api/internal/services/tokens.go`, Docqet's own tokens,
-`api/internal/handlers/http/auth.go`, the middleware and the sign-in routes, and
+`api/internal/handlers/http/auth.go`, the middleware and the sign-in routes,
+`api/internal/handlers/http/assistants.go`, how an assistant signs in, and
 `api/internal/login`, how the CLI is given a token, and its stored logins.
 
 A server is open until `OIDC_ISSUER` names the team's identity provider, so a
 server run locally, as for `docqet preview`, needs no sign-in. Once it's set, every
-request except the readiness probe, the sign-in routes under `/auth` and
+request except the readiness probe, the sign-in routes under `/auth`, the pages
+an assistant [reads how to sign in from](#connecting-an-assistant) and
 [what an app sends and shows](#what-apps-send) must carry a token. It's one of two kinds:
 
 - **One an OIDC issuer signed**, from a browser or CI. The server decides from
@@ -46,8 +48,8 @@ What a request may do also depends on the access its token was given:
 
 | Access | From | Reads | Changes feedback and updates | Sends states, removes a project | Lists and cuts off tokens |
 | --- | --- | --- | --- | --- | --- |
-| `look` | `docqet token create` | Yes | No | No | No |
-| `change` | `docqet token create --change` | Yes | Yes | No | No |
+| `look` | `docqet token create`, or an assistant | Yes | No | No | No |
+| `change` | `docqet token create --change`, or an assistant let change things | Yes | Yes | No | No |
 | `all` | `docqet login`, or any issuer's token | Yes | Yes | Yes | Yes |
 
 A token that may not gets a 403 saying so. None can make another token: that
@@ -233,6 +235,50 @@ What would surprise you:
   command whose login is missing, or has run out, exits non-zero saying to run
   `docqet login`. An agent can't finish a browser sign-in, and a tab opening in
   the middle of its work would surprise the person.
+
+## Connecting an assistant
+
+With `FEATURE_ASSISTANTS_ENABLED`, an AI assistant such as Claude or ChatGPT
+reaches the server at `/mcp`, over the
+[Model Context Protocol](https://modelcontextprotocol.io). It signs in with
+OAuth, as that protocol asks, which Docqet answers itself in front of the
+provider. The server doesn't start with it on and no `OIDC_ISSUER`.
+
+1. The assistant asks `/mcp` for something with no token. The 401 names
+   `/.well-known/oauth-protected-resource/mcp`, which names the server as where
+   to sign in, and `/.well-known/oauth-authorization-server` says how.
+2. It opens `/auth/authorize` in the person's browser. Its client ID is the
+   address of a document on its company's site, which the server reads for its
+   name and where its code may go. Only
+   [sites Docqet knows](../tradeoffs/only-assistants-docqet-knows.md) are read,
+   over https, with no redirect followed.
+3. The page says which assistant it is and where the person goes back to, and
+   asks whether it can look, or look and change. Whatever it asked for, looking
+   is what's chosen until they change it, and `all` is never offered.
+4. Its button goes on to the provider, as for the command line, and the callback
+   sends the assistant a code of the server's own.
+5. The assistant swaps the code, with its verifier, at `/auth/assistant-token`.
+   What it gets is a token like any other, listed and cut off with the rest. It
+   lasts [90 days](../tradeoffs/assistants-connect-again.md).
+6. When the person signs out of Docqet in the assistant, it sends its token to
+   `/auth/assistant-sign-out`, which ends it. Holding a token is enough to end it,
+   and the answer never says whether it was one. An assistant that doesn't send
+   it leaves the token working until it's cut off or runs out.
+
+What would surprise you:
+
+- **`/mcp` takes only Docqet's own tokens**, in a header: never the cookie, nor
+  an issuer's token, CI's included. So a page in a browser can't use it as
+  someone signed in there. A token from `docqet token create` works too.
+- **A code is stored hashed with the client it's for**, so to any other client,
+  the command line included, it isn't a code at all.
+- **Where a code goes is checked again as it's sent**, not only when it's asked
+  for. What's asked for waits in a cookie, and a neighboring site can plant one.
+- **A code can go to a program on the person's own computer**, as Claude Code
+  needs, on any port. Nothing proves which program is listening, so the page
+  says so.
+- **An assistant that only looks isn't shown the tools that change things.**
+  The API would refuse it anyway.
 
 ## Credentials in the command line
 

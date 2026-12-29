@@ -21,6 +21,7 @@ func TestSettingsTheFileGives(t *testing.T) {
 feature:
   feedback: {enabled: true}
   updates: {enabled: false}
+  assistants: {enabled: true}
 storage: {provider: s3}
 s3:
   bucket: ${BUCKET}
@@ -31,7 +32,7 @@ s3:
 		t.Fatal(err)
 	}
 	want := map[string]string{
-		"feature-feedback-enabled": "true", "feature-updates-enabled": "false",
+		"feature-feedback-enabled": "true", "feature-updates-enabled": "false", "feature-assistants-enabled": "true",
 		"storage-provider": "s3", "s3-bucket": "files", "s3-use-path-style": "true",
 	}
 	if !maps.Equal(c.Flags, want) {

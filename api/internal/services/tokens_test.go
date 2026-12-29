@@ -87,7 +87,7 @@ func (tt *tokenTest) issue(t *testing.T, refreshToken string, days int) string {
 	if err != nil {
 		t.Fatal(err)
 	}
-	secret, _, err := tt.Redeem(t.Context(), code, "verifier")
+	secret, _, err := tt.Redeem(t.Context(), code, "verifier", "")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -245,7 +245,7 @@ func TestACodeRunsOut(t *testing.T) {
 		t.Fatal(err)
 	}
 	tt.pass(codeTTL)
-	if _, _, err := tt.Redeem(t.Context(), code, "verifier"); !errors.Is(err, ErrTokenCodeRefused) {
+	if _, _, err := tt.Redeem(t.Context(), code, "verifier", ""); !errors.Is(err, ErrTokenCodeRefused) {
 		t.Fatalf("Redeem after it ran out = %v, want ErrTokenCodeRefused", err)
 	}
 }

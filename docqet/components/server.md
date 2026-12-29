@@ -54,6 +54,7 @@ serves:
   - capability:programmatic-access
   - capability:let-a-tool-act-for-you
   - capability:cut-off-a-tool
+  - capability:connect-an-assistant
 follows: [rule:only-the-cli-indexes]
 ---
 
@@ -61,3 +62,10 @@ How it works is in [Storage](../../docs/architecture/storage.md) and
 [the server's API](../../docs/architecture/api.md). Who it lets in, and the
 tokens it issues, are the [OIDC authentication](../mechanisms/oidc-authentication.md)
 mechanism.
+
+`/mcp`, for AI assistants, is a second way to the same API. Each of its tools,
+in `api/internal/handlers/mcp`, makes a request to the API inside the server,
+with the assistant's own token, so the API's checks are the only ones and the
+two can't differ. A tool leaves out what an assistant doesn't need: where a doc's
+code is, the figures behind the UI's charts, who gave feedback, and who wrote an
+update.

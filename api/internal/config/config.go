@@ -104,6 +104,9 @@ type file struct {
 		Updates struct {
 			Enabled *string `yaml:"enabled"`
 		} `yaml:"updates"`
+		Assistants struct {
+			Enabled *string `yaml:"enabled"`
+		} `yaml:"assistants"`
 	} `yaml:"feature"`
 	Storage struct {
 		Provider *string `yaml:"provider"`
@@ -221,6 +224,7 @@ func resolve(f file, v values) (Config, error) {
 	if err := errors.Join(
 		v.toggle("feature.feedback.enabled", f.Feature.Feedback.Enabled, c.Flags),
 		v.toggle("feature.updates.enabled", f.Feature.Updates.Enabled, c.Flags),
+		v.toggle("feature.assistants.enabled", f.Feature.Assistants.Enabled, c.Flags),
 		v.setting("storage.provider", f.Storage.Provider, c.Flags),
 		v.setting("storage.local-dir", f.Storage.LocalDir, c.Flags),
 		v.setting("s3.endpoint", f.S3.Endpoint, c.Flags),

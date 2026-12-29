@@ -127,6 +127,7 @@ add them to an app is in
 | `MIGRATE`                  | `--migrate`                  | `false`          | `serve` migrates the database before it starts |
 | `FEATURE_FEEDBACK_ENABLED` | `--feature-feedback-enabled` | `false`          | `serve` takes feedback, a prototype |
 | `FEATURE_UPDATES_ENABLED`  | `--feature-updates-enabled`  | `false`          | `serve` keeps updates, a prototype |
+| `FEATURE_ASSISTANTS_ENABLED` | `--feature-assistants-enabled` | `false`      | People can connect Claude or ChatGPT to `serve`: see [Connecting an AI assistant](connecting-an-assistant.md) |
 | `STORAGE_PROVIDER`         | `--storage-provider`         | `local`          | Where `serve` keeps uploaded files: `local`, `s3` or `memory` |
 | `STORAGE_LOCAL_DIR`        | `--storage-local-dir`        | `data/objects`   | The directory `local` keeps them in |
 | `S3_ENDPOINT`              | `--s3-endpoint`              |                  | The S3-compatible service's URL. Unset, it's Amazon S3's own |

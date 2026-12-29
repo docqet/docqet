@@ -121,6 +121,7 @@ type Authenticator struct {
 	offline   bool
 	http      *http.Client
 	secure    bool
+	publicURL string
 }
 
 // New discovers the provider and every issuer the rules name, and returns an
@@ -156,6 +157,7 @@ func New(ctx context.Context, c Config) (*Authenticator, error) {
 		verifiers: map[string]*oidc.IDTokenVerifier{},
 		http:      client,
 		secure:    public.Scheme == "https",
+		publicURL: trimSlash(c.PublicURL),
 	}
 	for _, r := range rules {
 		a.rules[r.Issuer()] = append(a.rules[r.Issuer()], r)
@@ -209,6 +211,11 @@ func (a *Authenticator) LetsEveryoneIn() bool {
 // Issuer is the team's identity provider's issuer URL.
 func (a *Authenticator) Issuer() string {
 	return a.issuer
+}
+
+// PublicURL is the server's address as people reach it, with no slash after it.
+func (a *Authenticator) PublicURL() string {
+	return a.publicURL
 }
 
 // Secure reports whether the server is reached over https, so its cookies

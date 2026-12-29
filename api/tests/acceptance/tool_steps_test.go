@@ -25,9 +25,11 @@ import (
 	"github.com/docqet/docqet/api/internal/config"
 	"github.com/docqet/docqet/api/internal/database"
 	httphandlers "github.com/docqet/docqet/api/internal/handlers/http"
+	mcphandlers "github.com/docqet/docqet/api/internal/handlers/mcp"
 	"github.com/docqet/docqet/api/internal/repositories"
 	"github.com/docqet/docqet/api/internal/repositories/sqlite"
 	"github.com/docqet/docqet/api/internal/services"
+	"github.com/docqet/docqet/api/internal/state"
 	"github.com/docqet/docqet/api/internal/storage/memory"
 )
 
@@ -47,14 +49,20 @@ type tool struct {
 	tokens   *services.TokenService
 	issued   repositories.TokenRepository
 	feedback repositories.FeedbackRepository
+	updates  repositories.UpdateRepository
 
 	owner    auth.Identity
 	secret   string
 	answered int
+	// askErr is why an assistant's last call wasn't answered, and page what
+	// Ada was last shown.
+	askErr error
+	page   *httptest.ResponseRecorder
 }
 
 func (s *tool) steps(sc *godog.ScenarioContext, t *testing.T) {
 	s.t = t
+	s.assistantSteps(sc)
 	sc.Step(`^a piece of feedback that's open$`, s.openFeedback)
 	sc.Step(`^Ada has let a tool look$`, func(ctx context.Context) error { return s.let(ctx, auth.AccessLook) })
 	sc.Step(`^Ada has let a tool look and change feedback and updates$`, func(ctx context.Context) error { return s.let(ctx, auth.AccessChange) })
@@ -97,15 +105,32 @@ func (s *tool) start(ctx context.Context) error {
 	logger := slog.New(slog.DiscardHandler)
 	states, uow := sqlite.NewStateRepository(db), sqlite.NewUnitOfWork(db)
 	s.feedback, s.issued = sqlite.NewFeedbackRepository(db), sqlite.NewTokenRepository(db)
+	s.updates = sqlite.NewUpdateRepository(db)
 	s.tokens = services.NewTokenService(s.issued, s.authn)
 	signIn := httphandlers.NewAuthHandler(logger, s.authn, s.tokens)
 	objects := services.NewObjectService(sqlite.NewObjectRepository(db), memory.NewProvider(), states)
 	r := chi.NewRouter()
 	httphandlers.NewFeedbackHandler(logger, services.NewFeedbackService(s.feedback, objects, states, uow), services.NewFeedbackApps(config.Feedback{}), nil).
 		RegisterRoutes(r.With(signIn.MiddlewareForUI))
+	updates := httphandlers.NewUpdatesHandler(logger, services.NewUpdateService(s.updates, s.feedback, objects, states, uow), objects, services.NewFeedbackApps(desk))
+	updates.RegisterAppRoutes(r)
+	updates.RegisterRoutes(r.With(signIn.MiddlewareForUI))
+	applied := services.NewStateService(states, uow)
+	latest := func(ctx context.Context) ([]*state.State, error) {
+		all, err := applied.ListLatest(ctx)
+		shown := make([]*state.State, len(all))
+		for i, a := range all {
+			shown[i] = a.State
+		}
+		return shown, err
+	}
 	r.Route("/api/v1", func(api chi.Router) {
-		httphandlers.NewProjectsHandler(logger, services.NewStateService(states, uow)).RegisterRoutes(api.With(signIn.Middleware))
+		httphandlers.NewProjectsHandler(logger, applied).RegisterRoutes(api.With(signIn.Middleware))
+		httphandlers.NewProductsHandler(logger, services.NewReadService(latest)).RegisterRoutes(api.With(signIn.Middleware))
 	})
+	assistants := httphandlers.NewAssistantsHandler(signIn, documents{})
+	assistants.RegisterRoutes(r)
+	r.With(assistants.Middleware).Handle(httphandlers.AssistantsPath, mcphandlers.NewHandler(logger, r, "test", true, true))
 	s.handler = r
 	return nil
 }
@@ -133,7 +158,7 @@ func (s *tool) let(ctx context.Context, access auth.Access) error {
 	if err != nil {
 		return err
 	}
-	s.secret, _, err = s.tokens.Redeem(ctx, code, verifier)
+	s.secret, _, err = s.tokens.Redeem(ctx, code, verifier, "")
 	return err
 }
 
