@@ -103,6 +103,8 @@ type file struct {
 	} `yaml:"feedback"`
 	Webhooks map[string]struct {
 		URL     string   `yaml:"url"`
+		Format  *string  `yaml:"format"`
+		Images  bool     `yaml:"images"`
 		Secrets []string `yaml:"secrets"`
 		Events  []string `yaml:"events"`
 	} `yaml:"webhooks"`
@@ -354,6 +356,24 @@ func resolveWebhooks(f file, v values) ([]webhooks.Webhook, error) {
 			return nil, fmt.Errorf("%s.url: it needs an http or https address", at)
 		}
 
+		hook.Format = webhooks.FormatStandard
+		if raw.Format != nil {
+			if hook.Format, err = v.fill(at+".format", *raw.Format); err != nil {
+				return nil, err
+			}
+			if !slices.Contains(webhooks.Formats, hook.Format) {
+				return nil, fmt.Errorf("%s.format: it isn't a format there is: %s", at, strings.Join(webhooks.Formats, ", "))
+			}
+		}
+		if raw.Images && hook.Format != webhooks.FormatDiscord {
+			return nil, fmt.Errorf("%s.images: only %s can show any", at, webhooks.FormatDiscord)
+		}
+		hook.Images = raw.Images
+		signed := hook.Format == webhooks.FormatStandard
+		if !signed && len(raw.Secrets) > 0 {
+			return nil, fmt.Errorf("%s.secrets: %s checks no signature, so it can't have any", at, hook.Format)
+		}
+
 		for i, rawSecret := range raw.Secrets {
 			place := fmt.Sprintf("%s.secrets, item %d", at, i+1)
 			secret, err := v.fill(place, rawSecret)
@@ -373,7 +393,7 @@ func resolveWebhooks(f file, v values) ([]webhooks.Webhook, error) {
 			usedBy[secret] = id
 			hook.Secrets = append(hook.Secrets, secret)
 		}
-		if len(hook.Secrets) == 0 {
+		if signed && len(hook.Secrets) == 0 {
 			return nil, fmt.Errorf("%s.secrets: it needs at least one that isn't empty", at)
 		}
 

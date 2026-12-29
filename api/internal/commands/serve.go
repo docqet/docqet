@@ -168,7 +168,7 @@ func ServeCommand() *cli.Command {
 				return err
 			}
 
-			hooks, err := webhookSender(ctx, logger, cmd.String("public-url"), settings.Webhooks, feedback)
+			hooks, err := webhookSender(ctx, logger, cmd.String("public-url"), objects, settings.Webhooks, feedback)
 			if err != nil {
 				return err
 			}
@@ -204,7 +204,7 @@ func setFromFile(cmd *cli.Command, file map[string]string) error {
 
 // webhookSender starts sending events to hooks, or is nil with none. It warns
 // about what would stop someone getting what they expect.
-func webhookSender(ctx context.Context, logger *slog.Logger, publicURL string, hooks []webhooks.Webhook, feedback bool) (*webhooks.Sender, error) {
+func webhookSender(ctx context.Context, logger *slog.Logger, publicURL string, objects storage.Provider, hooks []webhooks.Webhook, feedback bool) (*webhooks.Sender, error) {
 	if len(hooks) == 0 {
 		return nil, nil
 	}
@@ -220,11 +220,11 @@ func webhookSender(ctx context.Context, logger *slog.Logger, publicURL string, h
 		logger.WarnContext(ctx, "the configuration file has webhooks, but feedback, the only thing they tell of, is off: turn it on with FEATURE_FEEDBACK_ENABLED")
 	}
 	if publicURL == "" {
-		logger.WarnContext(ctx, "webhooks won't link to the files on feedback, since the server doesn't know its own address: set PUBLIC_URL")
+		logger.WarnContext(ctx, "webhooks won't link to feedback or the files on it, since the server doesn't know its own address: set PUBLIC_URL")
 	} else if u, err := url.Parse(publicURL); err != nil || (u.Scheme != "http" && u.Scheme != "https") || u.Host == "" {
 		return nil, errors.New("PUBLIC_URL isn't an http or https address")
 	}
-	return webhooks.NewSender(logger, publicURL, hooks)
+	return webhooks.NewSender(logger, publicURL, objects, hooks)
 }
 
 // features are what's off unless a server turns it on.
@@ -426,7 +426,7 @@ func oidcFlags() []cli.Flag {
 		},
 		&cli.StringFlag{
 			Name:    "public-url",
-			Usage:   "the server's `URL` as people reach it, required with the issuer: the provider redirects to it at /auth/callback. Webhooks link to files at it",
+			Usage:   "the server's `URL` as people reach it, required with the issuer: the provider redirects to it at /auth/callback. Webhooks link to feedback and its files at it",
 			Sources: cli.EnvVars("PUBLIC_URL"),
 		},
 		&cli.StringFlag{

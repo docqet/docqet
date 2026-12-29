@@ -61,6 +61,10 @@ webhooks:
       - ${SUPPORT_WEBHOOK_SECRET}
       - ${SUPPORT_WEBHOOK_OLD_SECRET:-}
     events: [feedback.received]
+  team-discord:
+    url: ${DISCORD_WEBHOOK_URL}
+    format: discord
+    events: [feedback.received]
 ```
 
 - **Each part of the server has a section**, such as `feedback`. What's about
@@ -161,14 +165,20 @@ sends [events](event.md) to:
 
 - **`url`**: the tool's address, `https` or `http`. Use `http` only on a network
   of your own, since what's sent can be read on the way.
-- **`secrets`**: what each event is signed with, so the tool can tell it came from
-  this server. Each is `whsec_` and then 24 to 64 random bytes in base64. There
+- **`format`**: how what's sent is written, `standard` or `discord`. Left out, it's
+  `standard`, the event as [Standard Webhooks](https://www.standardwebhooks.com)
+  has it.
+- **`secrets`**: only for `standard`, what each event is signed with, so the tool can
+  tell it came from this server. Each is `whsec_` and then 24 to 64 random bytes in base64. There
   can be several, so a new one works beside the old one while the tool moves to
-  it. An empty one is left out, a webhook needs at least one, and no two webhooks
-  share one.
+  it. An empty one is left out, a `standard` webhook needs at least one, and no two
+  webhooks share one. `discord` can't have any.
+- **`images`**: only for `discord`, whether a message shows the first image on the
+  feedback. Left out, it's `false`, and files stay in Docqet. With `true`, Discord
+  gets a copy, which everyone in the channel sees and Docqet can't delete.
 - **`events`**: the types of event it's sent, at least one. The only type so far
   is `feedback.received`, which needs the feedback [feature](#features) on.
 
-With no entries, nothing is sent. Links to files in an event need the server's own
+With no entries, nothing is sent. Links to feedback and its files need the server's own
 address, `PUBLIC_URL`. How to make a secret, check an event and answer it is in
 [Webhooks](../../docs/webhooks.md).

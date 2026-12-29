@@ -96,6 +96,20 @@ webhooks:
 	if w.ID != "inbox" || w.URL != "https://inbox.example.com/hook" || !slices.Equal(w.Secrets, []string{madeUpSecret}) || !slices.Equal(w.Events, []string{"feedback.received"}) {
 		t.Errorf("Webhooks[0] = %v", w)
 	}
+	if w.Images {
+		t.Error("it shows images, though the file doesn't say to")
+	}
+	if w.Format != "standard" {
+		t.Errorf("its format is %q, want standard, since the file doesn't say", w.Format)
+	}
+
+	c, err = load(t, "webhooks: {chat: {url: 'https://discord.example.com/hook', format: discord, images: true, events: [feedback.received]}}", nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(c.Webhooks) != 1 || c.Webhooks[0].Format != "discord" || !c.Webhooks[0].Images {
+		t.Errorf("Webhooks = %v, want one for Discord that shows images", c.Webhooks)
+	}
 }
 
 // docqet:verifies rule:no-start-on-bad-configuration
@@ -111,6 +125,9 @@ func TestWebhooksItCantUse(t *testing.T) {
 		"a secret with no prefix":   {hook("inbox", url, madeUpSecret[6:], event), "webhooks.inbox.secrets, item 1"},
 		"no event":                  {hook("inbox", url, madeUpSecret, ""), "webhooks.inbox.events"},
 		"an event there isn't":      {hook("inbox", url, madeUpSecret, "feedback.eaten"), "webhooks.inbox.events, item 1"},
+		"a format there isn't":      {"  inbox: {url: '" + url + "', format: telegram, events: [" + event + "]}\n", "webhooks.inbox.format"},
+		"a secret for Discord":      {"  inbox: {url: '" + url + "', format: discord, secrets: ['" + madeUpSecret + "'], events: [" + event + "]}\n", "webhooks.inbox.secrets"},
+		"images, but for Discord":   {"  inbox: {url: '" + url + "', images: true, secrets: ['" + madeUpSecret + "'], events: [" + event + "]}\n", "webhooks.inbox.images"},
 		"a secret two share":        {hook("inbox", url, madeUpSecret, event) + hook("other", url, madeUpSecret, event), "webhooks.other.secrets, item 1"},
 	} {
 		_, err := load(t, "webhooks:\n"+tt.hooks, nil)

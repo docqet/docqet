@@ -156,8 +156,17 @@ sends, and how a receiver checks it, is in [Webhooks](../webhooks.md). It's buil
   shared. An event is sent by whichever server took the feedback.
 - **When the server stops**, requests finish first. Then what's queued has five
   seconds, and whatever is left is logged as lost.
+- **A receiver that says when to try again**, with `Retry-After`, is left alone
+  until then, or given up on when that's more than five minutes.
+- **Each format writes the event its own way**, in a file such as `discord.go`. What
+  users wrote goes into a chat message only through `plain`, which stops it adding
+  links, mentions or formatting, and cuts it to fit. The author and footer of a
+  Discord message are only ever text, so there it's just cut.
+- **An image is read from storage when its message's turn comes**, never while it's
+  queued. If it can't be read, or sending it fails, the message goes without it.
 - **To add a type of event**, name it in `EventTypes`, with its data's own struct,
-  never a resource of the API's, so a change to one doesn't change the other. Then
+  never a resource of the API's, so a change to one doesn't change the other. Write
+  it in every format. Then
   describe it in [Webhooks](../webhooks.md#events) and the
   [event concept](../../docqet/concepts/event.md).
 

@@ -4,11 +4,13 @@ _[Webhooks](../docqet/capabilities/send-events-to-other-tools.md) are a
 prototype: use only made-up data. What they send can change without notice._
 
 A Docqet server can tell your other tools when something happens, by sending an
-HTTP request to an address you choose. It follows
+HTTP request to an address you choose. It can [post to Discord](#post-to-discord)
+for people to read. For anything else it follows
 [Standard Webhooks](https://www.standardwebhooks.com), so you can check what you
 receive with [its libraries](https://github.com/standard-webhooks/standard-webhooks/tree/main/libraries).
 
 - [Set one up](#set-one-up)
+- [Post to Discord](#post-to-discord)
 - [Events](#events): [`feedback.received`](#feedbackreceived)
 - [What a request looks like](#what-a-request-looks-like)
 - [Check that it's from your server](#check-that-its-from-your-server)
@@ -38,7 +40,7 @@ receive with [its libraries](https://github.com/standard-webhooks/standard-webho
    ```
 
 3. **Set `PUBLIC_URL`** to the server's address as people reach it, such as
-   `https://docqet.example.com`, so events can link to files. With sign-in on,
+   `https://docqet.example.com`, so events can link to feedback and its files. With sign-in on,
    it's already set.
 4. **Restart the server.** It logs `webhooks are on`, with their IDs. It doesn't
    start when it can't use one, and says which and why.
@@ -46,8 +48,77 @@ receive with [its libraries](https://github.com/standard-webhooks/standard-webho
 Feedback has to be on too, with `FEATURE_FEEDBACK_ENABLED=true`.
 
 **Slack, Microsoft Teams and other chat tools** take messages only in formats of
-their own. Put something that translates in between, such as n8n, Zapier or a
-small function.
+their own, and [Discord's is the only one built in](../docqet/tradeoffs/message-formats-built-in.md).
+For another, or a message in your own words, put something that translates in
+between, such as n8n, Zapier or a small function.
+
+## Post to Discord
+
+1. **Make the webhook in Discord**: in the channel's settings, under
+   **Integrations**, then **Webhooks**. Its name and picture there are what each
+   message is from. Copy its URL.
+2. **Add it** to the configuration file, with `format: discord` and no `secrets`:
+
+   ```yaml
+   webhooks:
+     team-discord:
+       url: ${DISCORD_WEBHOOK_URL}
+       format: discord
+       events: [feedback.received]
+   ```
+
+3. **Set `PUBLIC_URL`** and restart the server, as [above](#set-one-up).
+
+**Keep the URL secret.** Anyone who has it can post to your channel, which is why
+Discord needs nothing signed. Everyone in the channel can read the feedback, so
+choose one only your team is in.
+
+Each new piece of feedback is one message:
+
+- **At the top** are its type and where in the app the user was, such as "👎 Issue ·
+  Check out". The bar beside it is red for an issue, amber for an idea, blue for a
+  question, green for praise and gray for none.
+- **Its text** is the summary, if there is one, then what was said, cut short with
+  "…" after 350 characters.
+- **Open in Docqet** links to all of it, and takes signing in, where sign-in is on.
+  Beside it is how many files the feedback has. The files themselves stay in
+  Docqet, unless you [show images](#show-images-in-discord).
+- **At the bottom** are the project, whether it's from a user or the team, and the
+  doc it's about, named from its ID.
+
+What users write shows exactly as they wrote it. It can't mention anyone, format
+the message, or turn into a link.
+
+To post in a thread, add `?thread_id=<its ID>` to the URL.
+
+### Show images in Discord
+
+Add `images: true` to show the first image on a piece of feedback in its message:
+
+```yaml
+webhooks:
+  team-discord:
+    url: ${DISCORD_WEBHOOK_URL}
+    format: discord
+    images: true
+    events: [feedback.received]
+```
+
+It's off unless you ask for it, because **the server uploads a copy to Discord**:
+
+- Everyone in the channel sees it without signing in to Docqet, and a screenshot
+  can show something personal.
+- Deleting the feedback in Docqet leaves the copy in Discord. Delete the message
+  there too.
+- It's the file as the user added it, with anything saved inside it, such as where
+  a photo was taken. Only its name is left out.
+
+PNG, JPEG, GIF and WebP images show. Any other image, video or file is only
+counted. When the image can't be read or sent, the message is sent without it.
+
+The rest of this page is about the `standard` format, but for
+[what the log says](#when-somethings-wrong) and when a message is tried again,
+which are the same.
 
 ## Events
 
@@ -112,7 +183,8 @@ Each of `files` has:
 | `size` | Its size in bytes |
 | `url` | Where to open it. Left out when the server has no `PUBLIC_URL` |
 
-- **Files are linked, never sent.** Opening one takes
+- **Files are linked, never sent**, but for
+  [an image in Discord](#show-images-in-discord). Opening one takes
   [signing in](authentication.md), where the server has sign-in on, so a person
   can follow the link but
   [a tool can't fetch the file](../docqet/gaps/attached-files-need-sign-in.md).
@@ -123,7 +195,7 @@ Each of `files` has:
 
 ## What a request looks like
 
-It's a `POST` with a JSON body. Every event has the same three fields:
+In the `standard` format, it's a `POST` with a JSON body. Every event has the same three fields:
 
 | Field | What it is |
 | --- | --- |
@@ -176,6 +248,8 @@ Without one:
   followed. The event is tried three times in all: at once, 5 seconds later, and
   30 seconds after that. Then
   [it's lost](../docqet/gaps/events-lost-when-a-tool-is-down.md).
+- **Ask to be left alone for longer** with `Retry-After`, in seconds. The next try
+  waits at least that long. Ask for more than five minutes, and the event is lost.
 - **Answer `410 Gone`** to be sent nothing more until the server restarts.
 - **The same event can arrive twice**, such as when your answer is lost on the
   way. Keep each `webhook-id` you've handled, and skip one you've seen.
@@ -210,5 +284,5 @@ secret, or what was sent.
 | `event sent` | It arrived. Look in your tool, for the `webhook-id` that `event` gives |
 | `event not sent, trying again` | Nothing yet: `error` says why it failed |
 | `event lost` | `error` says why. The feedback is still in Docqet |
-| `webhook stopped until the server restarts` | Your tool answered `410 Gone`. Fix it, then restart the server |
+| `webhook stopped until the server restarts` | Your tool answered `410 Gone`, or the webhook was deleted in Discord. Fix it, then restart the server |
 | Nothing for new feedback | Check for `webhooks are on` at the start of the log, and that the webhook lists `feedback.received` |

@@ -59,8 +59,8 @@ func newReceiver(t *testing.T, answers ...int) *receiver {
 func sent(t *testing.T, url string, secrets []string, feedback ...repositories.Feedback) string {
 	t.Helper()
 	var logged bytes.Buffer
-	hooks := []Webhook{{ID: "inbox", URL: url, Secrets: secrets, Events: []string{FeedbackReceived}}}
-	s, err := newSender(slog.New(slog.NewTextHandler(&logged, nil)), "https://docqet.example.com/", hooks, []time.Duration{time.Millisecond, time.Millisecond})
+	hooks := []Webhook{{ID: "inbox", URL: url, Format: FormatStandard, Secrets: secrets, Events: []string{FeedbackReceived}}}
+	s, err := newSender(slog.New(slog.NewTextHandler(&logged, nil)), "https://docqet.example.com/", nil, hooks, []time.Duration{time.Millisecond, time.Millisecond})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -176,7 +176,7 @@ func TestLogsSayNothingSecret(t *testing.T) {
 func TestStoppingGivesUpOnWhatsLeft(t *testing.T) {
 	rc := newReceiver(t, http.StatusInternalServerError)
 	var logged bytes.Buffer
-	s, err := newSender(slog.New(slog.NewTextHandler(&logged, nil)), "", []Webhook{{ID: "inbox", URL: rc.URL, Secrets: []string{newSecret}, Events: []string{FeedbackReceived}}}, []time.Duration{time.Hour})
+	s, err := newSender(slog.New(slog.NewTextHandler(&logged, nil)), "", nil, []Webhook{{ID: "inbox", URL: rc.URL, Format: FormatStandard, Secrets: []string{newSecret}, Events: []string{FeedbackReceived}}}, []time.Duration{time.Hour})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -188,5 +188,34 @@ func TestStoppingGivesUpOnWhatsLeft(t *testing.T) {
 	s.FeedbackReceived(made())
 	if n := strings.Count(logged.String(), "event lost"); n != 3 {
 		t.Errorf("it logged %d events lost, want 3: %s", n, logged.String())
+	}
+}
+
+func TestAReceiverIsLeftAloneAsLongAsItAsks(t *testing.T) {
+	for name, tt := range map[string]struct {
+		header   string
+		requests int
+		atLeast  time.Duration
+	}{
+		"a second":     {"1", 2, time.Second},
+		"far too long": {"86400", 1, 0},
+	} {
+		t.Run(name, func(t *testing.T) {
+			var at []time.Time
+			rc := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+				if at = append(at, time.Now()); len(at) == 1 {
+					w.Header().Set("Retry-After", tt.header)
+					w.WriteHeader(http.StatusTooManyRequests)
+				}
+			}))
+			defer rc.Close()
+			sent(t, rc.URL, []string{newSecret}, made())
+			if len(at) != tt.requests {
+				t.Fatalf("it got %d requests, want %d", len(at), tt.requests)
+			}
+			if waited := at[len(at)-1].Sub(at[0]); waited < tt.atLeast {
+				t.Errorf("it was left alone for %s, want %s", waited, tt.atLeast)
+			}
+		})
 	}
 }

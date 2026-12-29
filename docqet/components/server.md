@@ -72,5 +72,6 @@ code is, the figures behind the UI's charts, who gave feedback, and who wrote an
 update.
 
 Events go out through `api/internal/webhooks`, in the background and only once
-what they're about is stored. How is in
+what they're about is stored. The same package writes each format a webhook can
+have. How is in
 [the server's API](../../docs/architecture/api.md#webhooks).

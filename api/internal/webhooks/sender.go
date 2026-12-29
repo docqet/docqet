@@ -1,7 +1,7 @@
 // Package webhooks tells other tools when something happens on the server, by
-// sending each event to the addresses its configuration gives. It follows
-// Standard Webhooks (https://www.standardwebhooks.com), so a receiver can
-// check what it gets with that specification's own libraries.
+// sending each event to the addresses its configuration gives. Unless a webhook
+// says otherwise it follows Standard Webhooks (https://www.standardwebhooks.com),
+// so a receiver can check what it gets with that specification's own libraries.
 package webhooks
 
 import (
@@ -24,6 +24,7 @@ import (
 	standardwebhooks "github.com/standard-webhooks/standard-webhooks/libraries/go"
 
 	"github.com/docqet/docqet/api/internal/repositories"
+	"github.com/docqet/docqet/api/internal/storage"
 )
 
 const (
@@ -40,15 +41,45 @@ const (
 // short because events wait only in memory, in turn.
 var retryWaits = []time.Duration{5 * time.Second, 30 * time.Second}
 
-// errGone is a receiver saying, with 410, that it wants nothing more.
-var errGone = errors.New("the receiver answered 410 Gone")
+// maxRetryAfter is the longest a receiver can ask to be left alone for. One
+// that asks for more is given up on, since the events behind would wait too.
+const maxRetryAfter = 5 * time.Minute
 
-// Webhook is one address to send events to. Every request is signed with each
-// of Secrets, so a receiver can move from an old one to a new one.
+// How what's sent is written.
+const (
+	// FormatStandard is the event as JSON, signed, as Standard Webhooks has it.
+	FormatStandard = "standard"
+	// FormatDiscord is a message in a Discord channel. Discord checks no
+	// signature: whoever has the address can post to it.
+	FormatDiscord = "discord"
+)
+
+// Formats are the formats a webhook can have.
+var Formats = []string{FormatStandard, FormatDiscord}
+
+// errGone is a receiver saying it wants nothing more.
+var errGone = errors.New("the receiver is gone")
+
+// refused is a receiver's answer that isn't a success, and how long it asked
+// to be left alone for, if it did.
+type refused struct {
+	status     int
+	retryAfter time.Duration
+}
+
+func (e *refused) Error() string { return fmt.Sprintf("the receiver answered %d", e.status) }
+
+// Webhook is one address to send events to, and how they're written. In
+// FormatStandard, every request is signed with each of Secrets, so a receiver
+// can move from an old one to a new one. No other format has any.
 type Webhook struct {
 	ID      string
 	URL     string
+	Format  string
 	Secrets []string
+	// Images is whether a message shows the first image on feedback, for
+	// FormatDiscord. Discord then has a copy of it that the server can't delete.
+	Images bool
 	// Events are the types of event it's sent.
 	Events []string
 }
@@ -67,6 +98,7 @@ type Webhook struct {
 type Sender struct {
 	logger    *slog.Logger
 	publicURL string
+	files     storage.Provider
 	client    *http.Client
 	waits     []time.Duration
 	hooks     []*hook
@@ -89,23 +121,37 @@ type hook struct {
 }
 
 // event is one event, ready to send. Its ID is the same for every webhook and
-// every attempt, so a receiver can tell one it already has.
+// every attempt, so a receiver can tell one it already has. Its body is as the
+// webhook it's queued for has it written.
 type event struct {
-	id   string
-	kind string
-	body []byte
+	id          string
+	kind        string
+	body        []byte
+	contentType string
+	// image is one to send with it, if there is one.
+	image *image
+}
+
+// image is an image to send with an event. It's read only when the event's
+// turn comes, so a queue never holds any. message is the event's body as it is
+// with the image, which is uploaded as name.
+type image struct {
+	object  repositories.Object
+	name    string
+	message []byte
 }
 
 // NewSender returns a Sender to hooks, and starts sending. publicURL is the
-// server's address as people reach it, for links to files, or empty. Close
-// stops it. It returns an error for a secret it can't sign with.
-func NewSender(logger *slog.Logger, publicURL string, hooks []Webhook) (*Sender, error) {
-	return newSender(logger, publicURL, hooks, retryWaits)
+// server's address as people reach it, for links to it, or empty. files is
+// where images on feedback are read from, and needed only when a webhook shows
+// them. Close stops it. It returns an error for a secret it can't sign with.
+func NewSender(logger *slog.Logger, publicURL string, files storage.Provider, hooks []Webhook) (*Sender, error) {
+	return newSender(logger, publicURL, files, hooks, retryWaits)
 }
 
-func newSender(logger *slog.Logger, publicURL string, hooks []Webhook, waits []time.Duration) (*Sender, error) {
+func newSender(logger *slog.Logger, publicURL string, files storage.Provider, hooks []Webhook, waits []time.Duration) (*Sender, error) {
 	s := &Sender{
-		logger: logger, publicURL: strings.TrimRight(publicURL, "/"), waits: waits,
+		logger: logger, publicURL: strings.TrimRight(publicURL, "/"), files: files, waits: waits,
 		client: &http.Client{
 			Timeout: attemptTimeout,
 			// What's sent goes to the address the team gave, or nowhere.
@@ -136,21 +182,30 @@ func (s *Sender) FeedbackReceived(f repositories.Feedback) {
 	if s == nil {
 		return
 	}
-	s.send(FeedbackReceived, f.GivenAt, newFeedbackReceived(f, s.publicURL))
+	data := newFeedbackReceived(f, s.publicURL)
+	s.send(FeedbackReceived, func(w Webhook) (event, error) {
+		if w.Format == FormatDiscord {
+			return newDiscordEvent(newDiscordFeedback(data, f.GivenAt, s.publicURL), f.Files, w.Images)
+		}
+		body, err := json.Marshal(payload{Type: FeedbackReceived, Timestamp: f.GivenAt.UTC(), Data: data})
+		return event{body: body, contentType: "application/json"}, err
+	})
 }
 
-// send queues an event for each webhook that asks for its type.
-func (s *Sender) send(kind string, at time.Time, data any) {
-	e := event{id: uuid.Must(uuid.NewV7()).String(), kind: kind}
-	var err error
-	if e.body, err = json.Marshal(payload{Type: kind, Timestamp: at.UTC(), Data: data}); err != nil {
-		s.logger.Error("event not sent", "event", e.id, "type", kind, "error", err)
-		return
-	}
+// send queues an event for each webhook that asks for its type, as write
+// writes it for that webhook.
+func (s *Sender) send(kind string, write func(Webhook) (event, error)) {
+	id := uuid.Must(uuid.NewV7()).String()
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	for _, h := range s.hooks {
 		if !slices.Contains(h.Events, kind) {
+			continue
+		}
+		e, err := write(h.Webhook)
+		e.id, e.kind = id, kind
+		if err != nil {
+			s.lost(h, e, err)
 			continue
 		}
 		if s.closed {
@@ -204,10 +259,19 @@ func (s *Sender) work(h *hook) {
 }
 
 // deliver sends e to h, trying again when it fails. It returns why the last
-// attempt failed, or errGone.
+// attempt failed, or errGone. An image that can't be read or sent never costs
+// the event: it's tried again without.
 func (s *Sender) deliver(h *hook, e event) error {
+	next := e
+	if e.image != nil {
+		var err error
+		if next, err = s.withImage(e); err != nil {
+			s.logger.Warn("event sent without its image, which can't be read", "webhook", h.ID, "event", e.id, "type", e.kind, "error", err)
+			next = e
+		}
+	}
 	for attempt := 0; ; attempt++ {
-		err := s.attempt(h, e)
+		err := s.attempt(h, next)
 		if err == nil {
 			s.logger.Info("event sent", "webhook", h.ID, "event", e.id, "type", e.kind, "attempt", attempt+1)
 			return nil
@@ -215,13 +279,36 @@ func (s *Sender) deliver(h *hook, e event) error {
 		if errors.Is(err, errGone) || attempt == len(s.waits) || s.sending.Err() != nil {
 			return err
 		}
-		s.logger.Warn("event not sent, trying again", "webhook", h.ID, "event", e.id, "type", e.kind, "attempt", attempt+1, "retry_in", s.waits[attempt], "error", err)
+		wait := s.waits[attempt]
+		no, ok := errors.AsType[*refused](err)
+		if ok {
+			if no.retryAfter > maxRetryAfter {
+				return err
+			}
+			wait = max(wait, no.retryAfter)
+		}
+		// The image may be why it failed, unless it was only told to wait.
+		if no == nil || no.status != http.StatusTooManyRequests {
+			next = e
+		}
+		s.logger.Warn("event not sent, trying again", "webhook", h.ID, "event", e.id, "type", e.kind, "attempt", attempt+1, "retry_in", wait, "error", err)
 		select {
-		case <-time.After(s.waits[attempt]):
+		case <-time.After(wait):
 		case <-s.sending.Done():
 			return err
 		}
 	}
+}
+
+// withImage is e with its image in its body.
+func (s *Sender) withImage(e event) (event, error) {
+	content, err := s.files.Get(s.sending, e.image.object.ExternalReferenceID)
+	if err != nil {
+		return e, err
+	}
+	defer func() { _ = content.Close() }()
+	e.body, e.contentType, err = e.image.upload(content)
+	return e, err
 }
 
 // attempt sends e to h once. Only an answer from 200 to 299 is a success. The
@@ -240,11 +327,18 @@ func (s *Sender) attempt(h *hook, e event) error {
 			return err
 		}
 	}
-	r.Header.Set("Content-Type", "application/json")
+	r.Header.Set("Content-Type", e.contentType)
 	r.Header.Set("User-Agent", "Docqet")
-	r.Header.Set(standardwebhooks.HeaderWebhookID, e.id)
-	r.Header.Set(standardwebhooks.HeaderWebhookTimestamp, strconv.FormatInt(now.Unix(), 10))
-	r.Header.Set(standardwebhooks.HeaderWebhookSignature, strings.Join(signatures, " "))
+	if h.Format == FormatDiscord {
+		// Without it, Discord says it took a message it didn't keep.
+		q := r.URL.Query()
+		q.Set("wait", "true")
+		r.URL.RawQuery = q.Encode()
+	} else {
+		r.Header.Set(standardwebhooks.HeaderWebhookID, e.id)
+		r.Header.Set(standardwebhooks.HeaderWebhookTimestamp, strconv.FormatInt(now.Unix(), 10))
+		r.Header.Set(standardwebhooks.HeaderWebhookSignature, strings.Join(signatures, " "))
+	}
 	resp, err := s.client.Do(r)
 	if err != nil {
 		return withoutURL(err)
@@ -253,12 +347,25 @@ func (s *Sender) attempt(h *hook, e event) error {
 	// Reading a short answer lets the connection be used again.
 	_, _ = io.CopyN(io.Discard, resp.Body, 4<<10)
 	switch {
-	case resp.StatusCode == http.StatusGone:
-		return errGone
+	case resp.StatusCode == http.StatusGone,
+		// Discord blocks whoever keeps sending to a webhook that was deleted.
+		h.Format == FormatDiscord && resp.StatusCode == http.StatusNotFound:
+		return fmt.Errorf("%w: it answered %d", errGone, resp.StatusCode)
 	case resp.StatusCode < 200 || resp.StatusCode > 299:
-		return fmt.Errorf("the receiver answered %d", resp.StatusCode)
+		return &refused{status: resp.StatusCode, retryAfter: retryAfter(resp.Header.Get("Retry-After"))}
 	}
 	return nil
+}
+
+// retryAfter is how long a Retry-After header in seconds asks for, or none for
+// anything else.
+func retryAfter(header string) time.Duration {
+	seconds, err := strconv.Atoi(header)
+	if err != nil || seconds < 0 {
+		return 0
+	}
+	// Past the longest, how much longer doesn't matter, and could overflow.
+	return time.Duration(min(seconds, int(maxRetryAfter/time.Second)+1)) * time.Second
 }
 
 func (s *Sender) lost(h *hook, e event, err error) {

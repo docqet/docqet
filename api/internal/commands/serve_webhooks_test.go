@@ -43,8 +43,8 @@ func TestNewFeedbackIsSentToWebhooks(t *testing.T) {
 	}))
 	defer receiver.Close()
 	logger := slog.New(slog.DiscardHandler)
-	hooks, err := webhookSender(t.Context(), logger, "", []webhooks.Webhook{{
-		ID: "inbox", URL: receiver.URL, Events: []string{webhooks.FeedbackReceived},
+	hooks, err := webhookSender(t.Context(), logger, "", nil, []webhooks.Webhook{{
+		ID: "inbox", URL: receiver.URL, Format: webhooks.FormatStandard, Events: []string{webhooks.FeedbackReceived},
 		Secrets: []string{"whsec_" + base64.StdEncoding.EncodeToString([]byte("made-up-secret-0123456789"))},
 	}}, true)
 	if err != nil {
