@@ -75,7 +75,7 @@ func readFeedbackHere(ctx context.Context, cmd *cli.Command) (feedbackHere, erro
 		return h, err
 	}
 	if !on.Feedback {
-		return h, fmt.Errorf("%s doesn't take feedback: it's a prototype, on only when the server is started with --feedback", h.server)
+		return h, fmt.Errorf("%s doesn't take feedback: it's a prototype, on only when the server is started with FEATURE_FEEDBACK_ENABLED=true", h.server)
 	}
 	return h, nil
 }

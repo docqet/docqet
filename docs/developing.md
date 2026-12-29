@@ -71,8 +71,8 @@ curl localhost:8080/api/v1/products/docqet/status   # its figures, as the API se
 
 ## Trying feedback
 
-Feedback is a prototype, off unless the server is started with `--feedback`, as
-`make run` does. `make run` also reads
+Feedback is a prototype, off unless the server is started with
+`FEATURE_FEEDBACK_ENABLED=true`, as `make run` does with its flag. `make run` also reads
 [`packages/feedback/demo/config.yaml`](../packages/feedback/demo/config.yaml),
 which lets the demo app in. Use only made-up data.
 
@@ -89,8 +89,8 @@ The team's side is at `/feedback`, in the UI from `make ui`, or from
 
 ## Trying updates
 
-Updates are a prototype, off unless the server is started with `--updates`, as
-`make run` does. They use the same demo app and the same configuration as
+Updates are a prototype, off unless the server is started with
+`FEATURE_UPDATES_ENABLED=true`, as `make run` does with its flag. They use the same demo app and the same configuration as
 feedback. Use only made-up data.
 
 ```sh
@@ -116,8 +116,8 @@ terminal. How to add them to an app is in
 | `DATABASE_URL`        | `--database-url`        |                  | The server's Turso or Postgres database, `libsql://<host>` or `postgres://<user>:<password>@<host>/<database>` |
 | `DATABASE_AUTH_TOKEN` | `--database-auth-token` |                  | A token for the Turso database                              |
 | `MIGRATE`             | `--migrate`             | `false`          | `serve` migrates the database before it starts              |
-| `FEEDBACK`            | `--feedback`            | `false`          | `serve` takes feedback, a prototype                         |
-| `UPDATES`             | `--updates`             | `false`          | `serve` keeps updates, a prototype                          |
+| `FEATURE_FEEDBACK_ENABLED` | `--feature-feedback-enabled` | `false`     | `serve` takes feedback, a prototype                         |
+| `FEATURE_UPDATES_ENABLED` | `--feature-updates-enabled` | `false`       | `serve` keeps updates, a prototype                          |
 | `CONFIG_FILE`         | `--config`              |                  | `serve`'s configuration file, such as `/etc/docqet/config.yaml` |
 
 Setting up Postgres is in [Storage](architecture/storage.md#postgres).

@@ -38,7 +38,7 @@ export default function UpdatesPage({ state, route }: { state: DocqetState; rout
       <View title="Updates">
         <PageHeader title="Updates" />
         <Empty>
-          This server doesn&rsquo;t keep updates. Start it with <code>docqet serve --updates</code> to try them.
+          This server doesn&rsquo;t keep updates. Start it with <code>FEATURE_UPDATES_ENABLED=true</code> to try them.
         </Empty>
       </View>
     );

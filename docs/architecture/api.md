@@ -107,7 +107,7 @@ route and resource.
 ## Feedback, from apps and for the team
 
 _A [prototype](../../docqet/features/feedback.md), there only on a server
-started with `docqet serve --feedback`._
+started with `FEATURE_FEEDBACK_ENABLED=true`._
 
 ```text
 POST  /api/v1/products/{product}/projects/{project}/feedback    give: what a user said, and any files, as a form
@@ -141,7 +141,7 @@ PATCH /api/v1/products/{product}/feedback-groups/{id}           rename a group
 ## Updates, for apps and for the team
 
 _A [prototype](../../docqet/features/updates.md), there only on a server
-started with `docqet serve --updates`._
+started with `FEATURE_UPDATES_ENABLED=true`._
 
 ```text
 GET    /api/v1/products/{product}/projects/{project}/updates                     what an app shows: published updates and releases

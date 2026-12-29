@@ -31,7 +31,7 @@ export default function FeedbackPage({ state, route }: { state: DocqetState; rou
       <View title="Feedback">
         <PageHeader title="Feedback" />
         <Empty>
-          This server doesn&rsquo;t take feedback. Start it with <code>docqet serve --feedback</code> to try it.
+          This server doesn&rsquo;t take feedback. Start it with <code>FEATURE_FEEDBACK_ENABLED=true</code> to try it.
         </Empty>
       </View>
     );

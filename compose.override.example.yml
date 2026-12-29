@@ -8,3 +8,11 @@ services:
   app:
     ports:
       - "8090:8080"
+    # To let apps send feedback and show updates, turn those on and give the
+    # server a configuration file, such as the demo app's:
+    # environment:
+    #   FEATURE_FEEDBACK_ENABLED: "true"
+    #   FEATURE_UPDATES_ENABLED: "true"
+    #   CONFIG_FILE: /etc/docqet/config.yaml
+    # volumes:
+    #   - ./packages/feedback/demo/config.yaml:/etc/docqet/config.yaml:ro

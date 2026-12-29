@@ -27,8 +27,8 @@ server, where your team sorts it and sees it beside the docs it's about.
    ```
 
    Then start the server with feedback on:
-   `docqet serve --feedback --config config.yaml`, or `FEEDBACK=true` and
-   `CONFIG_FILE`. Everything the file can say is in
+   `docqet serve --feature-feedback-enabled --config config.yaml`, or
+   `FEATURE_FEEDBACK_ENABLED=true` and `CONFIG_FILE`. Everything the file can say is in
    [Server configuration](../../docqet/concepts/server-configuration.md).
 
 2. Install it in your app, from GitHub Packages. GitHub asks for a token even

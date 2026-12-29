@@ -1,7 +1,7 @@
 # Publishing updates when they're live
 
 _[Updates](../docqet/features/updates.md) are a prototype, on only when the
-server is started with `docqet serve --updates`._
+server is started with `FEATURE_UPDATES_ENABLED=true`._
 
 An app that deploys on every merge can have its updates publish themselves. It's
 optional, and off until you add a step to your pipeline. Without it, someone

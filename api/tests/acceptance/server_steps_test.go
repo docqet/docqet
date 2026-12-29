@@ -64,7 +64,7 @@ func hotel(project string) state.ProjectKey {
 }
 
 func (s *server) letIn(id, key, project, site string) {
-	s.apps = append(s.apps, config.App{ID: id, Project: hotel(project), Sites: []string{site}, Keys: []string{key}})
+	s.apps = append(s.apps, config.App{ID: id, Project: hotel(project), Sites: []string{site}, Keys: []string{key}, SendsFeedback: true})
 }
 
 func (s *server) addKey(id, key string) error {

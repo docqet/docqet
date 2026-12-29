@@ -23,6 +23,12 @@ and never looks for it. Without either, there's no file.
 trusted-proxies:
   - 10.0.0.0/8
 
+feature:
+  feedback:
+    enabled: true
+  updates:
+    enabled: true
+
 feedback:
   limits:
     per-address:
@@ -38,6 +44,7 @@ feedback:
       keys:
         - ${FRONT_DESK_KEY}
         - ${FRONT_DESK_OLD_KEY:-}
+      allow: [feedback, updates]
 ```
 
 - **Each part of the server has a section**, such as `feedback`. What's about
@@ -58,6 +65,13 @@ the file. It's written as Docker Compose writes it:
 | `${NAME}` | The variable's value. The server doesn't start when it isn't set |
 | `${NAME:-default}` | The variable's value, or `default` when it isn't set or is empty |
 | `$$` | A plain `$` |
+
+## Features
+
+`feature.feedback.enabled` and `feature.updates.enabled` turn
+[feedback](feedback.md) and [updates](update.md) on for the whole server. Each
+is off by default. They're also `FEATURE_FEEDBACK_ENABLED` and
+`FEATURE_UPDATES_ENABLED`.
 
 ## Trusted proxies
 
@@ -95,5 +109,7 @@ show the [updates](update.md) published for its project:
 - **`keys`**: what the app sends to say which app it is. There can be several,
   so a new one works beside the old one while the app moves to it. An empty one
   is left out, and an app needs at least one.
+- **`allow`**: what the app can do, `feedback`, `updates` or both. Left out,
+  it's both. Either only works while its [feature](#features) is on.
 
 Taking an entry out cuts that app off, and no other.

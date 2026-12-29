@@ -35,8 +35,8 @@ const (
 	sweepEvery = time.Minute
 )
 
-// FeedbackApps says which apps can send feedback, and how much one address
-// can. What each address has sent is kept in memory, so it starts over with
+// FeedbackApps says which apps can send feedback and show updates, and how
+// much feedback one address can send. What each address has sent is kept in memory, so it starts over with
 // the server, and each server counts its own.
 type FeedbackApps struct {
 	byKey  map[string]config.App
@@ -69,7 +69,8 @@ func NewFeedbackApps(c config.Feedback) *FeedbackApps {
 }
 
 // LetIn returns the ID of the app whose key it is, or ErrAppNotLetIn when no
-// app has it, or the app doesn't run on site or isn't project's. A key is
+// app has it, or the app doesn't run on site, isn't project's or can't send
+// feedback. A key is
 // public, so this says which app it is, not that nobody is pretending.
 // docqet:implements rule:feedback-from-the-team-or-its-apps
 // docqet:tradeoff tradeoff:app-keys-are-public
@@ -82,16 +83,19 @@ func (a *FeedbackApps) LetIn(key, site string, project state.ProjectKey) (string
 		return app.ID, fmt.Errorf("%w: this site isn't one the app runs on", ErrAppNotLetIn)
 	case app.Project != project:
 		return app.ID, fmt.Errorf("%w: the app's key is for another project", ErrAppNotLetIn)
+	case !app.SendsFeedback:
+		return app.ID, fmt.Errorf("%w: the app isn't allowed to send feedback", ErrAppNotLetIn)
 	}
 	return app.ID, nil
 }
 
-// IsApp reports whether key is that of an app that's project, wherever it runs,
-// which is all it takes to read what the project's users can.
+// ShowsUpdates reports whether key is that of an app that's project and can
+// show its updates, wherever it runs, which is all it takes to read what the
+// project's users can.
 // docqet:tradeoff tradeoff:app-keys-are-public
-func (a *FeedbackApps) IsApp(key string, project state.ProjectKey) bool {
+func (a *FeedbackApps) ShowsUpdates(key string, project state.ProjectKey) bool {
 	app, ok := a.byKey[key]
-	return ok && app.Project == project
+	return ok && app.Project == project && app.ShowsUpdates
 }
 
 // Count counts a piece of feedback of this many bytes from address, or

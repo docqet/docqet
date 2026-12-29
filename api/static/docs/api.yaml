@@ -108,12 +108,12 @@ tags:
   - name: Feedback
     description: >-
       What users of a product's apps and its team say, and the team's sorting of it. It's
-      there only on a server started with `docqet serve --feedback`. It's a
+      there only on a server started with `FEATURE_FEEDBACK_ENABLED=true`. It's a
       prototype, so use only made-up data.
   - name: Updates
     description: >-
       What a product's apps tell their users has changed, written by the team.
-      It's there only on a server started with `docqet serve --updates`. It's a
+      It's there only on a server started with `FEATURE_UPDATES_ENABLED=true`. It's a
       prototype, so use only made-up data.
 paths:
   /readyz:

@@ -58,7 +58,7 @@ for (const [place, user, type, words] of said) {
   });
   if (!response.ok) {
     console.error(`${server} said ${response.status}: ${await response.text()}`);
-    console.error("It needs --feedback, config.yaml beside this, and the examples: make run, then make examples.");
+    console.error("It needs FEATURE_FEEDBACK_ENABLED, config.yaml beside this, and the examples: make run, then make examples.");
     process.exit(1);
   }
 }

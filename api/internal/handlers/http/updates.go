@@ -146,13 +146,13 @@ func (h *UpdatesHandler) GetPublishedFile(w http.ResponseWriter, r *http.Request
 	writeUpdateFile(w, r, f)
 }
 
-// letIn says whether r has the key of an app that's this project, and writes
-// the refusal itself when it doesn't.
+// letIn says whether r has the key of an app that's this project and can show
+// its updates, and writes the refusal itself when it doesn't.
 func (h *UpdatesHandler) letIn(w http.ResponseWriter, r *http.Request) bool {
-	if h.apps.IsApp(r.URL.Query().Get("key"), projectKey(r)) {
+	if h.apps.ShowsUpdates(r.URL.Query().Get("key"), projectKey(r)) {
 		return true
 	}
-	writeError(w, r, http.StatusForbidden, "no app that's this project has this key")
+	writeError(w, r, http.StatusForbidden, "no app that can show this project's updates has this key")
 	return false
 }
 

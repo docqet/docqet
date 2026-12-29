@@ -4,10 +4,13 @@ import (
 	"context"
 	"database/sql"
 	"errors"
+	"fmt"
 	"log/slog"
+	"maps"
 	"net"
 	"net/http"
 	"os"
+	"slices"
 	"strings"
 	"time"
 
@@ -70,23 +73,26 @@ func ServeCommand() *cli.Command {
 				Sources: cli.EnvVars("MIGRATE"),
 			},
 			&cli.BoolFlag{
-				Name:    "feedback",
+				Name:    "feature-feedback-enabled",
 				Usage:   "take feedback from the apps the configuration file lets in, and show it in the UI. A prototype: try it with made-up data",
-				Sources: cli.EnvVars("FEEDBACK"),
+				Sources: cli.EnvVars("FEATURE_FEEDBACK_ENABLED"),
 			},
 			&cli.BoolFlag{
-				Name:    "updates",
+				Name:    "feature-updates-enabled",
 				Usage:   "keep updates, what an app's users are told has changed, for the team to write and the apps the configuration file lets in to show. A prototype: try it with made-up data",
-				Sources: cli.EnvVars("UPDATES"),
+				Sources: cli.EnvVars("FEATURE_UPDATES_ENABLED"),
 			},
-		}, append(databaseFlags(), oidcFlags()...)...),
+		}, slices.Concat(databaseFlags(), oidcFlags())...),
 		Action: func(ctx context.Context, cmd *cli.Command) error {
 			logger := logs.New(os.Stderr, cmd.String("log-level"), cmd.String("log-format"))
 			settings, err := config.Load(cmd.String("config"), os.LookupEnv)
 			if err != nil {
 				return err
 			}
-			feedback, updates := cmd.Bool("feedback"), cmd.Bool("updates")
+			if err := setFromFile(cmd, settings.Flags); err != nil {
+				return err
+			}
+			feedback, updates := cmd.Bool("feature-feedback-enabled"), cmd.Bool("feature-updates-enabled")
 			apps := make([]string, len(settings.Feedback.Apps))
 			for i, app := range settings.Feedback.Apps {
 				apps[i] = app.ID
@@ -100,7 +106,7 @@ func ServeCommand() *cli.Command {
 			case on && len(apps) == 0:
 				logger.WarnContext(ctx, "no app can send feedback or show updates: let one in under feedback.apps in the configuration file, which --config names")
 			case !on && len(apps) > 0:
-				logger.WarnContext(ctx, "the configuration file lets apps in, but feedback and updates are off: turn them on with --feedback and --updates")
+				logger.WarnContext(ctx, "the configuration file lets apps in, but feedback and updates are off: turn them on with FEATURE_FEEDBACK_ENABLED and FEATURE_UPDATES_ENABLED")
 			}
 			authn, err := authenticator(ctx, cmd, logger)
 			if err != nil {
@@ -137,6 +143,21 @@ func ServeCommand() *cli.Command {
 			return run(ctx, logger, net.JoinHostPort("", cmd.String("port")), handler)
 		},
 	}
+}
+
+// setFromFile sets each flag that file, the configuration file, gives a value
+// for and that neither the command line nor its variable does.
+// docqet:implements rule:flags-win-over-the-file
+func setFromFile(cmd *cli.Command, file map[string]string) error {
+	for _, name := range slices.Sorted(maps.Keys(file)) {
+		if cmd.IsSet(name) {
+			continue
+		}
+		if err := cmd.Set(name, file[name]); err != nil {
+			return fmt.Errorf("configuration file: %s can't be set", name)
+		}
+	}
+	return nil
 }
 
 // router builds the handler `serve` serves: the API under /api/v1, over db,

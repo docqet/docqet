@@ -62,7 +62,7 @@ func readUpdatesHere(ctx context.Context, cmd *cli.Command) (updatesHere, error)
 		return updatesHere{}, err
 	}
 	if !on.Updates {
-		return updatesHere{}, fmt.Errorf("%s doesn't keep updates: they're a prototype, on only when the server is started with --updates", h.server)
+		return updatesHere{}, fmt.Errorf("%s doesn't keep updates: they're a prototype, on only when the server is started with FEATURE_UPDATES_ENABLED=true", h.server)
 	}
 	u := updatesHere{feedbackHere: h}
 	return u, u.read(ctx)

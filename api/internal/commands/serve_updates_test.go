@@ -27,8 +27,9 @@ func TestAppsReadOnlyWhatsPublished(t *testing.T) {
 		t.Fatal(err)
 	}
 	settings := config.Config{Feedback: config.Feedback{Apps: []config.App{
-		{ID: "desk", Project: state.ProjectKey{Product: "hotel", Project: "hotel-bookings"}, Sites: []string{"https://desk.example.com"}, Keys: []string{"desk-key"}},
-		{ID: "bills", Project: state.ProjectKey{Product: "hotel", Project: "hotel-billing"}, Sites: []string{"https://bills.example.com"}, Keys: []string{"bills-key"}},
+		{ID: "desk", Project: state.ProjectKey{Product: "hotel", Project: "hotel-bookings"}, Sites: []string{"https://desk.example.com"}, Keys: []string{"desk-key"}, ShowsUpdates: true},
+		{ID: "bills", Project: state.ProjectKey{Product: "hotel", Project: "hotel-billing"}, Sites: []string{"https://bills.example.com"}, Keys: []string{"bills-key"}, ShowsUpdates: true},
+		{ID: "kiosk", Project: state.ProjectKey{Product: "hotel", Project: "hotel-bookings"}, Sites: []string{"https://kiosk.example.com"}, Keys: []string{"kiosk-key"}, SendsFeedback: true},
 	}}}
 	h, err := router(slog.New(slog.DiscardHandler), "dev", db, c.Provider, nil, settings, true, true)
 	if err != nil {
@@ -96,6 +97,7 @@ func TestAppsReadOnlyWhatsPublished(t *testing.T) {
 	team(http.StatusOK, http.MethodPost, "/updates/"+split+"/publish", `{}`)
 	sees("published", true, "Split a bill")
 	call(http.StatusOK, http.MethodGet, file, "", "")
+	call(http.StatusForbidden, http.MethodGet, "/projects/hotel-bookings/updates?key=kiosk-key", "", "")
 	for _, private := range []string{"check-out", "4f2c9e1", "secret-name", "draftedBy", "answers", "hotel-bookings"} {
 		sees("published", false, private)
 	}

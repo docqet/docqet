@@ -11,10 +11,11 @@ it once it's published.
 ## Set it up
 
 1. Let your app in, in the server's configuration file, as
-   [for feedback](../feedback/README.md#set-it-up). One entry does for both.
+   [for feedback](../feedback/README.md#set-it-up). One entry does for both,
+   unless its `allow` says only one.
    Then start the server with updates on:
-   `docqet serve --updates --config config.yaml`, or `UPDATES=true` and
-   `CONFIG_FILE`.
+   `docqet serve --feature-updates-enabled --config config.yaml`, or
+   `FEATURE_UPDATES_ENABLED=true` and `CONFIG_FILE`.
 
 2. It isn't published to a registry yet. Build it, then install it from where
    it is:

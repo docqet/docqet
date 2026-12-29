@@ -41,12 +41,16 @@ type Config struct {
 	// from whatever connected to the server.
 	TrustedProxies []netip.Prefix
 	Feedback       Feedback
+	// Flags are what the file gives for the settings that are flags and
+	// variables too, by the flag's name. Either wins over what's here.
+	Flags map[string]string
 }
 
-// Feedback is who can send feedback, and how much.
+// Feedback is which apps can send feedback and show updates, and how much
+// feedback.
 type Feedback struct {
 	PerAddress AddressLimits
-	// Apps are the apps let in, ordered by ID. With none, no app can send any.
+	// Apps are the apps let in, ordered by ID. With none, no app can do either.
 	Apps []App
 }
 
@@ -60,12 +64,16 @@ type AddressLimits struct {
 }
 
 // App is an app that's let in to send feedback about its project, from its
-// sites, each an origin as a browser sends it, with any of its keys.
+// sites, each an origin as a browser sends it, with any of its keys, and to
+// show the project's updates.
 type App struct {
 	ID      string
 	Project state.ProjectKey
 	Sites   []string
 	Keys    []string
+	// SendsFeedback and ShowsUpdates are what it's allowed: both, unless the
+	// file names one.
+	SendsFeedback, ShowsUpdates bool
 }
 
 // file is the configuration file as it's written. Every value is text until
@@ -86,8 +94,17 @@ type file struct {
 			Project string   `yaml:"project"`
 			Sites   []string `yaml:"sites"`
 			Keys    []string `yaml:"keys"`
+			Allow   []string `yaml:"allow"`
 		} `yaml:"apps"`
 	} `yaml:"feedback"`
+	Feature struct {
+		Feedback struct {
+			Enabled *string `yaml:"enabled"`
+		} `yaml:"feedback"`
+		Updates struct {
+			Enabled *string `yaml:"enabled"`
+		} `yaml:"updates"`
+	} `yaml:"feature"`
 }
 
 // Load reads the configuration file at path, filling in its variables with
@@ -188,6 +205,14 @@ func resolve(f file, v values) (Config, error) {
 		return c, err
 	}
 
+	c.Flags = map[string]string{}
+	if err := errors.Join(
+		v.toggle("feature.feedback.enabled", f.Feature.Feedback.Enabled, c.Flags),
+		v.toggle("feature.updates.enabled", f.Feature.Updates.Enabled, c.Flags),
+	); err != nil {
+		return c, err
+	}
+
 	usedBy := map[string]string{}
 	for _, id := range slices.Sorted(maps.Keys(f.Feedback.Apps)) {
 		at, raw := "feedback.apps."+id, f.Feedback.Apps[id]
@@ -247,6 +272,27 @@ func resolve(f file, v values) (Config, error) {
 		}
 		if len(app.Keys) == 0 {
 			return c, fmt.Errorf("%s.keys: it needs at least one that isn't empty", at)
+		}
+
+		if raw.Allow == nil {
+			app.SendsFeedback, app.ShowsUpdates = true, true
+		} else if len(raw.Allow) == 0 {
+			return c, fmt.Errorf("%s.allow: it needs feedback, updates or both: leave it out for both", at)
+		}
+		for i, rawAllowed := range raw.Allow {
+			place := fmt.Sprintf("%s.allow, item %d", at, i+1)
+			allowed, err := v.fill(place, rawAllowed)
+			if err != nil {
+				return c, err
+			}
+			switch allowed {
+			case "feedback":
+				app.SendsFeedback = true
+			case "updates":
+				app.ShowsUpdates = true
+			default:
+				return c, fmt.Errorf("%s: it isn't feedback or updates", place)
+			}
 		}
 		c.Feedback.Apps = append(c.Feedback.Apps, app)
 	}
@@ -313,6 +359,32 @@ func (v values) fill(at, text string) (string, error) {
 		return value
 	})
 	return filled, wrong
+}
+
+// setting puts what raw says in flags, under the name of the flag for the
+// setting at at: feature.updates.enabled is --feature-updates-enabled. One left empty is as
+// if it weren't there.
+func (v values) setting(at string, raw *string, flags map[string]string) error {
+	if raw == nil {
+		return nil
+	}
+	text, err := v.fill(at, *raw)
+	if err != nil || text == "" {
+		return err
+	}
+	flags[strings.ReplaceAll(at, ".", "-")] = text
+	return nil
+}
+
+// toggle is setting, for one that's true or false.
+func (v values) toggle(at string, raw *string, flags map[string]string) error {
+	if err := v.setting(at, raw, flags); err != nil {
+		return err
+	}
+	if text, ok := flags[strings.ReplaceAll(at, ".", "-")]; ok && text != "true" && text != "false" {
+		return fmt.Errorf("%s: it isn't true or false", at)
+	}
+	return nil
 }
 
 // pieces sets to to how many pieces raw says, when the file gives it.

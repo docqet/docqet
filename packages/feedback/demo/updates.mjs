@@ -15,7 +15,7 @@ async function call(path, body, type = "application/json") {
   });
   if (!response.ok) {
     console.error(`${server} said ${response.status}: ${await response.text()}`);
-    console.error("It needs --updates, and the examples: make run, then make examples.");
+    console.error("It needs FEATURE_UPDATES_ENABLED, and the examples: make run, then make examples.");
     process.exit(1);
   }
   return response.json();

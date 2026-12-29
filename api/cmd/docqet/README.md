@@ -724,7 +724,7 @@ Results for a commit that's never applied are kept, and shown once it is.
 
 Views, adds and sorts the [feedback](../../../docqet/concepts/feedback.md) the
 server keeps for the project's product. It's a Prototype, and needs a server
-started with `--feedback`. Other commands that act on the server send what the
+started with `FEATURE_FEEDBACK_ENABLED=true`. Other commands that act on the server send what the
 repository holds. This one also reads, since feedback is never in a repository.
 
 ```sh
@@ -787,11 +787,12 @@ docqet serve --config /etc/docqet/config.yaml
   image runs any other command too, such as `docker run <image> apply` in a
   CI that works in containers.
 - **It never reads a repository.** Everything it holds was sent to it.
-- **`--feedback` has it take feedback** from the apps its projects are, and
-  show it in the UI. It's a prototype, for made-up data only, so it's off
+- **`--feature-feedback-enabled` has it take feedback** from the apps its
+  projects are, and **`--feature-updates-enabled` has it keep updates** for
+  those apps to show. Each is a prototype, for made-up data only, so it's off
   unless asked for.
 - **`--config` names its configuration file**, which says which apps can send
-  feedback, and how much. It's read when the server starts, and a mistake in it
+  feedback and show updates, and how much, and can turn those on. It's read when the server starts, and a mistake in it
   stops the server from starting. What goes in it is in
   [Server configuration](../../../docqet/concepts/server-configuration.md).
 
