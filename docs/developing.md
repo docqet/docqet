@@ -87,6 +87,23 @@ The team's side is at `/feedback`, in the UI from `make ui`, or from
 `make ui-build` before `make run`. How to add it to an app is in
 [the library's README](../packages/react/README.md#feedback).
 
+## Trying webhooks
+
+A server on your machine can send [events](webhooks.md) to a receiver there too. Add
+one to a copy of the demo's configuration, outside the repository, with a secret
+made as [Webhooks](webhooks.md#set-one-up) says:
+
+```yaml
+webhooks:
+  local:
+    url: http://localhost:9000/
+    secrets: ["whsec_…"]
+    events: [feedback.received]
+```
+
+Start the server with that file as `--config`, and anything that prints the
+requests it gets on port 9000, then run `make feedback-samples`.
+
 ## Trying updates
 
 Updates are a prototype, off unless the server is started with
@@ -136,6 +153,7 @@ add them to an app is in
 | `S3_ACCESS_KEY_ID`         | `--s3-access-key-id`         |                  | The access key's ID. Required with `s3` |
 | `S3_SECRET_ACCESS_KEY`     | `--s3-secret-access-key`     |                  | The access key's secret. Required with `s3` |
 | `S3_USE_PATH_STYLE`        | `--s3-use-path-style`        | `false`          | Name the bucket in the path, as MinIO needs |
+| `PUBLIC_URL`               | `--public-url`               |                  | The server's address as people reach it. [Webhooks](webhooks.md) link to files at it, and [sign-in](authentication.md#2-configure-the-server) needs it |
 | `CONFIG_FILE`              | `--config`                   |                  | `serve`'s configuration file, such as `/etc/docqet/config.yaml` |
 
 The features' and files' settings, `FEATURE_`, `STORAGE_` and `S3_`, can be in

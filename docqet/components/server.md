@@ -55,6 +55,7 @@ serves:
   - capability:let-a-tool-act-for-you
   - capability:cut-off-a-tool
   - capability:connect-an-assistant
+  - capability:send-events-to-other-tools
 follows: [rule:only-the-cli-indexes]
 ---
 
@@ -69,3 +70,7 @@ with the assistant's own token, so the API's checks are the only ones and the
 two can't differ. A tool leaves out what an assistant doesn't need: where a doc's
 code is, the figures behind the UI's charts, who gave feedback, and who wrote an
 update.
+
+Events go out through `api/internal/webhooks`, in the background and only once
+what they're about is stored. How is in
+[the server's API](../../docs/architecture/api.md#webhooks).

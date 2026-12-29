@@ -9,6 +9,7 @@ import (
 	"maps"
 	"net"
 	"net/http"
+	"net/url"
 	"os"
 	"slices"
 	"strings"
@@ -30,11 +31,16 @@ import (
 	"github.com/docqet/docqet/api/internal/services"
 	"github.com/docqet/docqet/api/internal/state"
 	"github.com/docqet/docqet/api/internal/storage"
+	"github.com/docqet/docqet/api/internal/webhooks"
 )
 
 // shutdownTimeout bounds how long in-flight requests have to finish once
 // shutdown starts, before the server stops waiting.
 const shutdownTimeout = 10 * time.Second
+
+// webhooksTimeout bounds how long events still waiting to be sent have, once
+// requests are done, before they're given up on.
+const webhooksTimeout = 5 * time.Second
 
 // ServeCommand runs the Docqet server: it takes each project's states from
 // `docqet apply`, keeps them in its database and hands them back, and serves the
@@ -162,7 +168,17 @@ func ServeCommand() *cli.Command {
 				return err
 			}
 
-			handler, err := router(logger, cmd.Root().Version, db, c.Provider, objects, authn, settings, features{feedback: feedback, updates: updates, assistants: assistants})
+			hooks, err := webhookSender(ctx, logger, cmd.String("public-url"), settings.Webhooks, feedback)
+			if err != nil {
+				return err
+			}
+			defer func() {
+				stopping, cancel := context.WithTimeout(context.WithoutCancel(ctx), webhooksTimeout)
+				defer cancel()
+				hooks.Close(stopping)
+			}()
+
+			handler, err := router(logger, cmd.Root().Version, db, c.Provider, objects, authn, hooks, settings, features{feedback: feedback, updates: updates, assistants: assistants})
 			if err != nil {
 				return err
 			}
@@ -186,6 +202,31 @@ func setFromFile(cmd *cli.Command, file map[string]string) error {
 	return nil
 }
 
+// webhookSender starts sending events to hooks, or is nil with none. It warns
+// about what would stop someone getting what they expect.
+func webhookSender(ctx context.Context, logger *slog.Logger, publicURL string, hooks []webhooks.Webhook, feedback bool) (*webhooks.Sender, error) {
+	if len(hooks) == 0 {
+		return nil, nil
+	}
+	ids := make([]string, len(hooks))
+	for i, h := range hooks {
+		ids[i] = h.ID
+		if strings.HasPrefix(strings.ToLower(h.URL), "http:") {
+			logger.WarnContext(ctx, "a webhook's address isn't https, so what's sent to it can be read on the way: use one only on a network of your own", "webhook", h.ID)
+		}
+	}
+	logger.WarnContext(ctx, "webhooks are on: they're a prototype, so use only made-up data. What's sent leaves this server", "webhooks", ids)
+	if !feedback {
+		logger.WarnContext(ctx, "the configuration file has webhooks, but feedback, the only thing they tell of, is off: turn it on with FEATURE_FEEDBACK_ENABLED")
+	}
+	if publicURL == "" {
+		logger.WarnContext(ctx, "webhooks won't link to the files on feedback, since the server doesn't know its own address: set PUBLIC_URL")
+	} else if u, err := url.Parse(publicURL); err != nil || (u.Scheme != "http" && u.Scheme != "https") || u.Host == "" {
+		return nil, errors.New("PUBLIC_URL isn't an http or https address")
+	}
+	return webhooks.NewSender(logger, publicURL, hooks)
+}
+
 // features are what's off unless a server turns it on.
 type features struct{ feedback, updates, assistants bool }
 
@@ -199,8 +240,9 @@ type features struct{ feedback, updates, assistants bool }
 // send it, with no token, and the UI shows it. With updates, those apps can
 // read what's published, with no token either, and the UI is where it's
 // written. With assistants, which needs authn, AI assistants can sign in for
-// someone, and reach the API through /mcp.
-func router(logger *slog.Logger, version string, db *sql.DB, provider string, objects storage.Provider, authn *auth.Authenticator, settings config.Config, on features) (http.Handler, error) {
+// someone, and reach the API through /mcp. New feedback is told to hooks, which
+// is nil with no webhooks.
+func router(logger *slog.Logger, version string, db *sql.DB, provider string, objects storage.Provider, authn *auth.Authenticator, hooks *webhooks.Sender, settings config.Config, on features) (http.Handler, error) {
 	uiHandler, err := httphandlers.NewUIHandler()
 	if err != nil {
 		return nil, err
@@ -272,7 +314,7 @@ func router(logger *slog.Logger, version string, db *sql.DB, provider string, ob
 	objectService := services.NewObjectService(repos.objects, objects, repos.states)
 	httphandlers.NewObjectsHandler(logger, objectService).RegisterRoutes(outer.With(signIn.MiddlewareForUI))
 	if on.feedback {
-		feedbackHandler := httphandlers.NewFeedbackHandler(logger, services.NewFeedbackService(repos.feedback, objectService, repos.states, repos.uow), apps, settings.TrustedProxies)
+		feedbackHandler := httphandlers.NewFeedbackHandler(logger, services.NewFeedbackService(repos.feedback, objectService, repos.states, repos.uow, hooks), apps, settings.TrustedProxies)
 		feedbackHandler.RegisterAppRoutes(outer)
 		feedbackHandler.RegisterRoutes(outer.With(signIn.MiddlewareForUI))
 	}
@@ -384,7 +426,7 @@ func oidcFlags() []cli.Flag {
 		},
 		&cli.StringFlag{
 			Name:    "public-url",
-			Usage:   "the server's `URL` as people reach it, required with the issuer: the provider redirects to it at /auth/callback",
+			Usage:   "the server's `URL` as people reach it, required with the issuer: the provider redirects to it at /auth/callback. Webhooks link to files at it",
 			Sources: cli.EnvVars("PUBLIC_URL"),
 		},
 		&cli.StringFlag{

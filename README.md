@@ -106,6 +106,9 @@ people in through your identity provider and let CI send states.
   short-lived token.
 - **[Connecting an AI assistant](docs/connecting-an-assistant.md):** for people
   who want Claude or ChatGPT to work with their team's Docqet server.
+- **[Webhooks](docs/webhooks.md):** for teams who want their other tools told
+  when something happens, such as new feedback: every event, what it holds, and
+  how to check it.
 - **[Publishing updates when they're live](docs/publishing-updates.md):** for
   teams whose apps deploy all the time
 - **[This repository](docs/repository.md):** Docqet is documented with

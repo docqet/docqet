@@ -14,6 +14,7 @@ import (
 
 	"github.com/docqet/docqet/api/internal/repositories"
 	"github.com/docqet/docqet/api/internal/state"
+	"github.com/docqet/docqet/api/internal/webhooks"
 )
 
 var (
@@ -52,13 +53,15 @@ type FeedbackService struct {
 	objects  *ObjectService
 	states   repositories.StateRepository
 	uow      repositories.UnitOfWork
+	webhooks *webhooks.Sender
 	now      func() time.Time
 }
 
 // NewFeedbackService returns a FeedbackService over feedback, whose files are
-// in objects, for the projects in states, writing in uow's transactions.
-func NewFeedbackService(feedback repositories.FeedbackRepository, objects *ObjectService, states repositories.StateRepository, uow repositories.UnitOfWork) *FeedbackService {
-	return &FeedbackService{feedback: feedback, objects: objects, states: states, uow: uow, now: time.Now}
+// in objects, for the projects in states, writing in uow's transactions, and
+// telling hooks, which can be nil, about each new piece.
+func NewFeedbackService(feedback repositories.FeedbackRepository, objects *ObjectService, states repositories.StateRepository, uow repositories.UnitOfWork, hooks *webhooks.Sender) *FeedbackService {
+	return &FeedbackService{feedback: feedback, objects: objects, states: states, uow: uow, webhooks: hooks, now: time.Now}
 }
 
 // Give keeps a piece of feedback from a user of project's app, open and in no
@@ -85,7 +88,8 @@ func (s *FeedbackService) Add(ctx context.Context, project state.ProjectKey, f r
 	return s.keep(ctx, project, f, nil)
 }
 
-// keep checks f and stores it, open and in no group, as Give says.
+// keep checks f and stores it, open and in no group, as Give says. Once it's
+// stored, other tools are told.
 func (s *FeedbackService) keep(ctx context.Context, project state.ProjectKey, f repositories.Feedback, files []Upload) (repositories.Feedback, error) {
 	f.Project = project
 	f.Words, f.Summary = cleanText(f.Words), cleanText(f.Summary)
@@ -145,8 +149,10 @@ func (s *FeedbackService) keep(ctx context.Context, project state.ProjectKey, f 
 	})
 	if err != nil {
 		s.objects.discard(ctx, f.Files)
+		return f, err
 	}
-	return f, err
+	s.webhooks.FeedbackReceived(f)
+	return f, nil
 }
 
 // List returns a product's feedback, newest first.

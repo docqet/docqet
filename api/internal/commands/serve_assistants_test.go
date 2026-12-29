@@ -72,7 +72,7 @@ func newAssistants(t *testing.T, on features) *assistants {
 	apps := config.Config{Feedback: config.Feedback{Apps: []config.App{
 		{ID: "desk", Project: state.ProjectKey{Product: "hotel", Project: "hotel-bookings"}, Sites: []string{"https://desk.example.com"}, Keys: []string{"k"}, SendsFeedback: true, ShowsUpdates: true},
 	}}}
-	h, err := router(slog.New(slog.DiscardHandler), "dev", db, c.Provider, memory.NewProvider(), authn, apps, on)
+	h, err := router(slog.New(slog.DiscardHandler), "dev", db, c.Provider, memory.NewProvider(), authn, nil, apps, on)
 	if err != nil {
 		t.Fatal(err)
 	}

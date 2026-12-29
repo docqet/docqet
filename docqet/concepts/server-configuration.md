@@ -53,6 +53,14 @@ feedback:
         - ${FRONT_DESK_KEY}
         - ${FRONT_DESK_OLD_KEY:-}
       allow: [feedback, updates]
+
+webhooks:
+  support-inbox:
+    url: ${SUPPORT_WEBHOOK_URL}
+    secrets:
+      - ${SUPPORT_WEBHOOK_SECRET}
+      - ${SUPPORT_WEBHOOK_OLD_SECRET:-}
+    events: [feedback.received]
 ```
 
 - **Each part of the server has a section**, such as `feedback`. What's about
@@ -145,3 +153,22 @@ show the [updates](update.md) published for its project:
   it's both. Either only works while its [feature](#features) is on.
 
 Taking an entry out cuts that app off, and no other.
+
+## Webhooks
+
+Each entry in `webhooks` is one [webhook](webhook.md), another tool the server
+sends [events](event.md) to:
+
+- **`url`**: the tool's address, `https` or `http`. Use `http` only on a network
+  of your own, since what's sent can be read on the way.
+- **`secrets`**: what each event is signed with, so the tool can tell it came from
+  this server. Each is `whsec_` and then 24 to 64 random bytes in base64. There
+  can be several, so a new one works beside the old one while the tool moves to
+  it. An empty one is left out, a webhook needs at least one, and no two webhooks
+  share one.
+- **`events`**: the types of event it's sent, at least one. The only type so far
+  is `feedback.received`, which needs the feedback [feature](#features) on.
+
+With no entries, nothing is sent. Links to files in an event need the server's own
+address, `PUBLIC_URL`. How to make a secret, check an event and answer it is in
+[Webhooks](../../docs/webhooks.md).

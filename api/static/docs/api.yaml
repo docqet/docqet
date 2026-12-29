@@ -64,6 +64,16 @@ info:
     A server with no sign-in set up, such as one run locally, lets in every
     call with no token. Each client gets a Docqet server of their own, so one
     never holds another's projects.
+
+
+    ## Webhooks
+
+
+    The server can also call you: it sends an event, such as
+    `feedback.received`, to each address its configuration file gives. It's a
+    Prototype. What each event holds, how to check that it's from your server,
+    and how retries work are in
+    [Webhooks](https://github.com/docqet/docqet/blob/main/docs/webhooks.md).
   version: 0.1.0
 security:
   - bearer: []

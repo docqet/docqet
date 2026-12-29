@@ -505,6 +505,11 @@ In the order to read them.
 - [Release](../concepts/release.md): a named set of updates that go out
   together.
 
+**What other tools are told**
+
+- [Event](../concepts/event.md): something that happened on the server.
+- [Webhook](../concepts/webhook.md): somewhere the server sends events.
+
 **Docqet itself**
 
 - [Doc](../concepts/doc.md): one Markdown file describing one thing.

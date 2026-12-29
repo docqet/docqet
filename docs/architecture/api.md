@@ -138,6 +138,29 @@ PATCH /api/v1/products/{product}/feedback-groups/{id}           rename a group
   none of it is derived from a state. They know to show feedback at all from `feedback` in
   `GET /version`.
 
+## Webhooks
+
+_A [prototype](../../docqet/capabilities/send-events-to-other-tools.md), off unless
+the configuration file has some._
+
+The server also makes requests of its own, to tell other tools of events. What it
+sends, and how a receiver checks it, is in [Webhooks](../webhooks.md). It's built in
+`api/internal/webhooks`:
+
+- **A service tells the sender once what it did is stored**, never before, so
+  there's no event for what was then rolled back. It doesn't wait for an answer.
+- **Each webhook has a queue and a worker of its own**, in memory, so one that's
+  slow doesn't hold up another. A queue holds 500 events, then drops new ones and
+  logs each.
+- **Several servers each send only their own events**, since a queue is never
+  shared. An event is sent by whichever server took the feedback.
+- **When the server stops**, requests finish first. Then what's queued has five
+  seconds, and whatever is left is logged as lost.
+- **To add a type of event**, name it in `EventTypes`, with its data's own struct,
+  never a resource of the API's, so a change to one doesn't change the other. Then
+  describe it in [Webhooks](../webhooks.md#events) and the
+  [event concept](../../docqet/concepts/event.md).
+
 ## Updates, for apps and for the team
 
 _A [prototype](../../docqet/features/updates.md), there only on a server

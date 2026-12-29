@@ -4,6 +4,8 @@ import (
 	"maps"
 	"os"
 	"path/filepath"
+	"slices"
+	"strings"
 	"testing"
 )
 
@@ -71,5 +73,56 @@ feedback:
 	}
 	if a := c.Feedback.Apps[1]; a.SendsFeedback || !a.ShowsUpdates {
 		t.Errorf("an app allowed updates = %+v, want only them", a)
+	}
+}
+
+const madeUpSecret = "whsec_bWFkZS11cC1zZWNyZXQtMDEyMzQ1Njc4OWFi"
+
+func TestWebhooks(t *testing.T) {
+	c, err := load(t, `
+webhooks:
+  inbox:
+    url: ${INBOX_URL}
+    secrets: ["${SECRET}", "${OLD_SECRET:-}"]
+    events: [feedback.received]
+`, map[string]string{"INBOX_URL": "https://inbox.example.com/hook", "SECRET": madeUpSecret})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(c.Webhooks) != 1 {
+		t.Fatalf("Webhooks = %v, want one", c.Webhooks)
+	}
+	w := c.Webhooks[0]
+	if w.ID != "inbox" || w.URL != "https://inbox.example.com/hook" || !slices.Equal(w.Secrets, []string{madeUpSecret}) || !slices.Equal(w.Events, []string{"feedback.received"}) {
+		t.Errorf("Webhooks[0] = %v", w)
+	}
+}
+
+// docqet:verifies rule:no-start-on-bad-configuration
+func TestWebhooksItCantUse(t *testing.T) {
+	hook := func(id, url, secret, events string) string {
+		return "  " + id + ": {url: '" + url + "', secrets: ['" + secret + "'], events: [" + events + "]}\n"
+	}
+	const url, event = "https://inbox.example.com/made-up-token", "feedback.received"
+	for name, tt := range map[string]struct{ hooks, place string }{
+		"an address that isn't one": {hook("inbox", "inbox.example.com/made-up-token", madeUpSecret, event), "webhooks.inbox.url"},
+		"no secret":                 {hook("inbox", url, "", event), "webhooks.inbox.secrets"},
+		"a secret too short":        {hook("inbox", url, "whsec_c2hvcnQ=", event), "webhooks.inbox.secrets, item 1"},
+		"a secret with no prefix":   {hook("inbox", url, madeUpSecret[6:], event), "webhooks.inbox.secrets, item 1"},
+		"no event":                  {hook("inbox", url, madeUpSecret, ""), "webhooks.inbox.events"},
+		"an event there isn't":      {hook("inbox", url, madeUpSecret, "feedback.eaten"), "webhooks.inbox.events, item 1"},
+		"a secret two share":        {hook("inbox", url, madeUpSecret, event) + hook("other", url, madeUpSecret, event), "webhooks.other.secrets, item 1"},
+	} {
+		_, err := load(t, "webhooks:\n"+tt.hooks, nil)
+		if err == nil {
+			t.Errorf("%s: it loaded, want an error", name)
+			continue
+		}
+		if !strings.Contains(err.Error(), tt.place) {
+			t.Errorf("%s: %q doesn't point to %s", name, err, tt.place)
+		}
+		if strings.Contains(err.Error(), "made-up-token") || strings.Contains(err.Error(), madeUpSecret[6:]) {
+			t.Errorf("%s: %q says a value", name, err)
+		}
 	}
 }

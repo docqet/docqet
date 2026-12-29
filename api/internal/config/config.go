@@ -6,6 +6,7 @@
 package config
 
 import (
+	"encoding/base64"
 	"errors"
 	"fmt"
 	"io"
@@ -21,6 +22,7 @@ import (
 	"go.yaml.in/yaml/v3"
 
 	"github.com/docqet/docqet/api/internal/state"
+	"github.com/docqet/docqet/api/internal/webhooks"
 )
 
 // What one address can send, where the file doesn't say. They slow a script
@@ -41,6 +43,8 @@ type Config struct {
 	// from whatever connected to the server.
 	TrustedProxies []netip.Prefix
 	Feedback       Feedback
+	// Webhooks are where the server sends events, ordered by ID.
+	Webhooks []webhooks.Webhook
 	// Flags are what the file gives for the settings that are flags and
 	// variables too, by the flag's name. Either wins over what's here.
 	Flags map[string]string
@@ -97,6 +101,11 @@ type file struct {
 			Allow   []string `yaml:"allow"`
 		} `yaml:"apps"`
 	} `yaml:"feedback"`
+	Webhooks map[string]struct {
+		URL     string   `yaml:"url"`
+		Secrets []string `yaml:"secrets"`
+		Events  []string `yaml:"events"`
+	} `yaml:"webhooks"`
 	Feature struct {
 		Feedback struct {
 			Enabled *string `yaml:"enabled"`
@@ -320,7 +329,84 @@ func resolve(f file, v values) (Config, error) {
 		}
 		c.Feedback.Apps = append(c.Feedback.Apps, app)
 	}
-	return c, nil
+	var err error
+	c.Webhooks, err = resolveWebhooks(f, v)
+	return c, err
+}
+
+// resolveWebhooks checks f's webhooks and fills in their values, in order of
+// ID, as resolve does its apps. Its errors never say an address, which can be
+// a secret as much as a secret is.
+func resolveWebhooks(f file, v values) ([]webhooks.Webhook, error) {
+	var hooks []webhooks.Webhook
+	usedBy := map[string]string{}
+	for _, id := range slices.Sorted(maps.Keys(f.Webhooks)) {
+		at, raw := "webhooks."+id, f.Webhooks[id]
+		if !docID.MatchString(id) {
+			return nil, fmt.Errorf("%s: a webhook's ID is lowercase, with hyphens", at)
+		}
+		hook := webhooks.Webhook{ID: id}
+		var err error
+		if hook.URL, err = v.fill(at+".url", raw.URL); err != nil {
+			return nil, err
+		}
+		if u, err := url.Parse(hook.URL); err != nil || (u.Scheme != "http" && u.Scheme != "https") || u.Hostname() == "" {
+			return nil, fmt.Errorf("%s.url: it needs an http or https address", at)
+		}
+
+		for i, rawSecret := range raw.Secrets {
+			place := fmt.Sprintf("%s.secrets, item %d", at, i+1)
+			secret, err := v.fill(place, rawSecret)
+			if err != nil {
+				return nil, err
+			}
+			// One left empty isn't there now, as with an app's keys.
+			if secret == "" || slices.Contains(hook.Secrets, secret) {
+				continue
+			}
+			if !isWebhookSecret(secret) {
+				return nil, fmt.Errorf("%s: it isn't whsec_ followed by %d to %d random bytes in base64", place, minSecretBytes, maxSecretBytes)
+			}
+			if other, ok := usedBy[secret]; ok {
+				return nil, fmt.Errorf("%s: it's a secret webhooks.%s has too", place, other)
+			}
+			usedBy[secret] = id
+			hook.Secrets = append(hook.Secrets, secret)
+		}
+		if len(hook.Secrets) == 0 {
+			return nil, fmt.Errorf("%s.secrets: it needs at least one that isn't empty", at)
+		}
+
+		for i, rawEvent := range raw.Events {
+			place := fmt.Sprintf("%s.events, item %d", at, i+1)
+			event, err := v.fill(place, rawEvent)
+			if err != nil {
+				return nil, err
+			}
+			if !slices.Contains(webhooks.EventTypes, event) {
+				return nil, fmt.Errorf("%s: it isn't an event there is: %s", place, strings.Join(webhooks.EventTypes, ", "))
+			}
+			hook.Events = append(hook.Events, event)
+		}
+		if len(hook.Events) == 0 {
+			return nil, fmt.Errorf("%s.events: it needs at least one: %s", at, strings.Join(webhooks.EventTypes, ", "))
+		}
+		hooks = append(hooks, hook)
+	}
+	return hooks, nil
+}
+
+// How long a webhook's secret is, as Standard Webhooks has it.
+const (
+	minSecretBytes = 24
+	maxSecretBytes = 64
+)
+
+// isWebhookSecret is whether text is a secret as Standard Webhooks writes one.
+func isWebhookSecret(text string) bool {
+	encoded, ok := strings.CutPrefix(text, "whsec_")
+	key, err := base64.StdEncoding.DecodeString(encoded)
+	return ok && err == nil && len(key) >= minSecretBytes && len(key) <= maxSecretBytes
 }
 
 // addresses is an address, or a range of them, as a range.

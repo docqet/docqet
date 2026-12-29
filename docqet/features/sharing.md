@@ -20,4 +20,9 @@ solves:
       The assistant someone already uses reads the product's docs itself, as
       the team's server last had them.
     through: [capability:connect-an-assistant]
+  - problem: problem:feedback-unseen-until-someone-looks
+    how: >-
+      The server tells the tools the team already watches as soon as feedback
+      arrives.
+    through: [capability:send-events-to-other-tools]
 ---

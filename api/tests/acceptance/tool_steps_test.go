@@ -110,7 +110,7 @@ func (s *tool) start(ctx context.Context) error {
 	signIn := httphandlers.NewAuthHandler(logger, s.authn, s.tokens)
 	objects := services.NewObjectService(sqlite.NewObjectRepository(db), memory.NewProvider(), states)
 	r := chi.NewRouter()
-	httphandlers.NewFeedbackHandler(logger, services.NewFeedbackService(s.feedback, objects, states, uow), services.NewFeedbackApps(config.Feedback{}), nil).
+	httphandlers.NewFeedbackHandler(logger, services.NewFeedbackService(s.feedback, objects, states, uow, nil), services.NewFeedbackApps(config.Feedback{}), nil).
 		RegisterRoutes(r.With(signIn.MiddlewareForUI))
 	updates := httphandlers.NewUpdatesHandler(logger, services.NewUpdateService(s.updates, s.feedback, objects, states, uow), objects, services.NewFeedbackApps(desk))
 	updates.RegisterAppRoutes(r)

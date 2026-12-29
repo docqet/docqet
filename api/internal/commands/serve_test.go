@@ -40,7 +40,7 @@ func TestRouterWithSignInLeavesOnlyTheProbeOpen(t *testing.T) {
 		t.Fatal(err)
 	}
 	t.Cleanup(func() { _ = db.Close() })
-	h, err := router(slog.New(slog.DiscardHandler), "dev", db, config.Provider, nil, authn, settings.Config{}, features{})
+	h, err := router(slog.New(slog.DiscardHandler), "dev", db, config.Provider, nil, authn, nil, settings.Config{}, features{})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -73,7 +73,7 @@ func TestOnlyWhatAppsDoIsOutsideSignIn(t *testing.T) {
 		t.Fatal(err)
 	}
 	t.Cleanup(func() { _ = db.Close() })
-	h, err := router(slog.New(slog.DiscardHandler), "dev", db, c.Provider, memory.NewProvider(), authn, settings.Config{}, features{feedback: true, updates: true})
+	h, err := router(slog.New(slog.DiscardHandler), "dev", db, c.Provider, memory.NewProvider(), authn, nil, settings.Config{}, features{feedback: true, updates: true})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -135,7 +135,7 @@ func TestAToolReachesOnlyWhatItWasAllowed(t *testing.T) {
 	if _, _, err := database.Migrate(t.Context(), db, c.Provider); err != nil {
 		t.Fatal(err)
 	}
-	h, err := router(slog.New(slog.DiscardHandler), "dev", db, c.Provider, memory.NewProvider(), authn, settings.Config{}, features{feedback: true, updates: true})
+	h, err := router(slog.New(slog.DiscardHandler), "dev", db, c.Provider, memory.NewProvider(), authn, nil, settings.Config{}, features{feedback: true, updates: true})
 	if err != nil {
 		t.Fatal(err)
 	}
