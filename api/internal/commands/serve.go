@@ -20,6 +20,8 @@ import (
 	"github.com/docqet/docqet/api/internal/guide"
 	httphandlers "github.com/docqet/docqet/api/internal/handlers/http"
 	"github.com/docqet/docqet/api/internal/logs"
+	"github.com/docqet/docqet/api/internal/repositories"
+	"github.com/docqet/docqet/api/internal/repositories/postgres"
 	"github.com/docqet/docqet/api/internal/repositories/sqlite"
 	"github.com/docqet/docqet/api/internal/services"
 	"github.com/docqet/docqet/api/internal/state"
@@ -30,7 +32,7 @@ import (
 const shutdownTimeout = 10 * time.Second
 
 // ServeCommand runs the Docqet server: it takes each project's states from
-// `docqet apply`, keeps them in SQLite and hands them back, and serves the
+// `docqet apply`, keeps them in its database and hands them back, and serves the
 // API's docs, a readiness probe and the UI, over each project's latest
 // applied state.
 func ServeCommand() *cli.Command {
@@ -106,6 +108,9 @@ func ServeCommand() *cli.Command {
 			}
 			c := databaseConfig(cmd)
 			logger.InfoContext(ctx, "starting docqet server", "version", cmd.Root().Version, "database_provider", c.Provider, "database", c.Name())
+			if c.Provider == database.SQLite && c.URL != "" {
+				logger.WarnContext(ctx, "DATABASE_URL is set but not used, since the database provider is sqlite: set DATABASE_PROVIDER to turso or postgres to use it")
+			}
 
 			db, err := database.Open(ctx, c)
 			if err != nil {
@@ -162,8 +167,8 @@ func router(logger *slog.Logger, version string, db *sql.DB, provider string, au
 	health := httphandlers.NewHealthHandler(logger)
 	health.AddServer("http", func(context.Context) error { return nil })
 	health.AddDependency("database", provider, db.PingContext)
-	stateRepository, uow := sqlite.NewStateRepository(db), sqlite.NewUnitOfWork(db)
-	stateService := services.NewStateService(stateRepository, uow)
+	repos := newStorage(db, provider)
+	stateService := services.NewStateService(repos.states, repos.uow)
 	projects := httphandlers.NewProjectsHandler(logger, stateService)
 	products := httphandlers.NewProductsHandler(logger, services.NewReadService(latestStates(stateService)))
 	health.Start()
@@ -192,19 +197,45 @@ func router(logger *slog.Logger, version string, db *sql.DB, provider string, au
 	// and an exception could read one path two ways, and let in another route.
 	outer := chi.NewRouter()
 	apps := services.NewFeedbackApps(settings.Feedback)
-	feedbackRepository := sqlite.NewFeedbackRepository(db)
 	if feedback {
-		feedbackHandler := httphandlers.NewFeedbackHandler(logger, services.NewFeedbackService(feedbackRepository, stateRepository, uow), apps, settings.TrustedProxies)
+		feedbackHandler := httphandlers.NewFeedbackHandler(logger, services.NewFeedbackService(repos.feedback, repos.states, repos.uow), apps, settings.TrustedProxies)
 		feedbackHandler.RegisterAppRoutes(outer)
 		feedbackHandler.RegisterRoutes(outer.With(signIn.MiddlewareForUI))
 	}
 	if updates {
-		updatesHandler := httphandlers.NewUpdatesHandler(logger, services.NewUpdateService(sqlite.NewUpdateRepository(db), feedbackRepository, stateRepository, uow), apps)
+		updatesHandler := httphandlers.NewUpdatesHandler(logger, services.NewUpdateService(repos.updates, repos.feedback, repos.states, repos.uow), apps)
 		updatesHandler.RegisterAppRoutes(outer)
 		updatesHandler.RegisterRoutes(outer.With(signIn.MiddlewareForUI))
 	}
 	outer.Mount("/", r)
 	return outer, nil
+}
+
+// storage is where the server keeps what it's sent.
+type storage struct {
+	states   repositories.StateRepository
+	feedback repositories.FeedbackRepository
+	updates  repositories.UpdateRepository
+	uow      repositories.UnitOfWork
+}
+
+// newStorage is the storage on db, of the database provider names. Turso is
+// SQLite over the network, so it has SQLite's.
+func newStorage(db *sql.DB, provider string) storage {
+	if provider == database.Postgres {
+		return storage{
+			states:   postgres.NewStateRepository(db),
+			feedback: postgres.NewFeedbackRepository(db),
+			updates:  postgres.NewUpdateRepository(db),
+			uow:      postgres.NewUnitOfWork(db),
+		}
+	}
+	return storage{
+		states:   sqlite.NewStateRepository(db),
+		feedback: sqlite.NewFeedbackRepository(db),
+		updates:  sqlite.NewUpdateRepository(db),
+		uow:      sqlite.NewUnitOfWork(db),
+	}
 }
 
 // latestStates is each project's latest applied state.

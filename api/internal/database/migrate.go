@@ -8,9 +8,10 @@ import (
 	"io/fs"
 
 	"github.com/pressly/goose/v3"
+	"github.com/pressly/goose/v3/lock"
 )
 
-//go:embed migrations/sqlite/*.sql
+//go:embed migrations/sqlite/*.sql migrations/postgres/*.sql
 var migrations embed.FS
 
 // ErrNotMigrated is returned when the database's schema is behind this
@@ -18,18 +19,29 @@ var migrations embed.FS
 // serve` needs --migrate.
 var ErrNotMigrated = errors.New("the database isn't migrated: run docqet migrate, or serve with --migrate")
 
-// provider is goose over SQLite's migrations, in the dialect of the database
-// provider names. Turso's libSQL is SQLite's, so it runs the same files.
+// provider is goose over the migrations of the database provider names, in its
+// dialect. Postgres has its own. Turso's libSQL is SQLite's, so it runs the
+// same files.
 func provider(db *sql.DB, name string) (*goose.Provider, error) {
-	sub, err := fs.Sub(migrations, "migrations/"+SQLite)
+	folder, dialect := SQLite, goose.DialectSQLite3
+	var options []goose.ProviderOption
+	switch name {
+	case Turso:
+		dialect = goose.DialectTurso
+	case Postgres:
+		folder, dialect = Postgres, goose.DialectPostgres
+		// Several servers can start on one database at once, each migrating it.
+		locker, err := lock.NewPostgresSessionLocker()
+		if err != nil {
+			return nil, err
+		}
+		options = append(options, goose.WithSessionLocker(locker))
+	}
+	sub, err := fs.Sub(migrations, "migrations/"+folder)
 	if err != nil {
 		return nil, err
 	}
-	dialect := goose.DialectSQLite3
-	if name == Turso {
-		dialect = goose.DialectTurso
-	}
-	return goose.NewProvider(dialect, db, sub)
+	return goose.NewProvider(dialect, db, sub, options...)
 }
 
 // Migrate applies every migration not yet applied to db, of the database

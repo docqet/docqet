@@ -19,7 +19,7 @@ func databaseFlags() []cli.Flag {
 	return []cli.Flag{
 		&cli.StringFlag{
 			Name:    "database-provider",
-			Usage:   "the `PROVIDER` the server keeps its database in: sqlite or turso",
+			Usage:   "the `PROVIDER` the server keeps its database in: sqlite, turso or postgres",
 			Value:   database.SQLite,
 			Sources: cli.EnvVars("DATABASE_PROVIDER"),
 		},
@@ -31,7 +31,7 @@ func databaseFlags() []cli.Flag {
 		},
 		&cli.StringFlag{
 			Name:    "database-url",
-			Usage:   "the `URL` of the server's Turso database, libsql://<host>",
+			Usage:   "the `URL` of the server's Turso or Postgres database, libsql://<host> or postgres://<user>:<password>@<host>/<database>: set DATABASE_URL rather than pass a password here",
 			Sources: cli.EnvVars("DATABASE_URL"),
 		},
 		&cli.StringFlag{

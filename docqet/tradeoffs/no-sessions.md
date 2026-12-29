@@ -9,7 +9,7 @@ description: >-
   token carry the provider's own ID token, which the server verifies on every
   request.
 benefit: >-
-  Nothing to store, migrate or clean up, the same on SQLite or Turso, and
+  Nothing to store, migrate or clean up, the same on every database, and
   nothing tying a person to one server process.
 drawback: >-
   The server can't end a sign-in: signing out clears one cookie or file, and
@@ -18,7 +18,7 @@ drawback: >-
 ---
 
 Sessions were the alternative: revocable, but a table, a migration and
-cleanup for both databases, for a server that otherwise stores only states.
+cleanup for every database, for a server that otherwise stores only states.
 
 Look again when someone needs to end a sign-in from the server, or tokens
 grow past what a cookie holds.

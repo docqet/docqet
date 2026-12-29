@@ -68,7 +68,7 @@ service could serve the figures the UI shows, and their callers come with it.
 | [Reads](reads.md)              | The read service and its sources of states, so every reader shows the same thing                    |
 | [The server's API](api.md)     | Whole states for the CLI, REST resources for the UI, and the plan for reading the past              |
 | [API docs](api-docs.md)        | The reference at `/docs/api`: the OpenAPI spec, rendered by Scalar with each endpoint's stability   |
-| [Storage](storage.md)          | Repositories, SQLite and migrations, and keeping states small                                       |
+| [Storage](storage.md)          | Repositories, databases and migrations, and keeping states small                                     |
 | [The UI](ui.md)                | Moving the UI to read only from the server's API                                                    |
 | [OIDC authentication](oidc-authentication.md) | OIDC sign-in and allow rules: the configuration, the routes, and examples for each provider and CI  |
 

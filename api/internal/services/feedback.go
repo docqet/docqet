@@ -94,7 +94,14 @@ func (s *FeedbackService) Add(ctx context.Context, project state.ProjectKey, f r
 // keep checks f and stores it, open and in no group, as Give says.
 func (s *FeedbackService) keep(ctx context.Context, project state.ProjectKey, f repositories.Feedback) (repositories.Feedback, error) {
 	f.Project = project
-	f.Words, f.Summary = strings.TrimSpace(f.Words), strings.TrimSpace(f.Summary)
+	f.Words, f.Summary = cleanText(f.Words), cleanText(f.Summary)
+	f.Page, f.Address, f.User, f.Update = withoutNUL(f.Page), withoutNUL(f.Address), withoutNUL(f.User), withoutNUL(f.Update)
+	for i, m := range f.Metadata {
+		f.Metadata[i] = repositories.Metadata{Name: withoutNUL(m.Name), Value: withoutNUL(m.Value)}
+	}
+	for i := range f.Files {
+		f.Files[i].Name = withoutNUL(f.Files[i].Name)
+	}
 	if f.Words == "" && len(f.Files) == 0 {
 		return f, invalidFeedback("it says nothing and has nothing added")
 	}
@@ -181,7 +188,7 @@ func (s *FeedbackService) Update(ctx context.Context, product, id string, change
 			f.Type = *change.Type
 		}
 		if change.Summary != nil {
-			f.Summary = strings.TrimSpace(*change.Summary)
+			f.Summary = cleanText(*change.Summary)
 		}
 		if change.Docs != nil {
 			f.Docs = distinct(*change.Docs)
@@ -213,7 +220,7 @@ func (s *FeedbackService) Update(ctx context.Context, product, id string, change
 // two, or no name, and ErrFeedbackNotFound.
 // docqet:implements capability:group-matching-feedback
 func (s *FeedbackService) Group(ctx context.Context, product, name string, ids []string) (repositories.FeedbackGroup, error) {
-	g := repositories.FeedbackGroup{ID: newID(), Name: strings.TrimSpace(name)}
+	g := repositories.FeedbackGroup{ID: newID(), Name: cleanText(name)}
 	if err := validateGroupName(g.Name); err != nil {
 		return g, err
 	}
@@ -241,7 +248,7 @@ func (s *FeedbackService) Group(ctx context.Context, product, name string, ids [
 // ErrInvalidFeedback for no name, and ErrFeedbackGroupNotFound.
 // docqet:implements capability:group-matching-feedback
 func (s *FeedbackService) RenameGroup(ctx context.Context, product, id, name string) (repositories.FeedbackGroup, error) {
-	name = strings.TrimSpace(name)
+	name = cleanText(name)
 	if err := validateGroupName(name); err != nil {
 		return repositories.FeedbackGroup{}, err
 	}
@@ -305,6 +312,17 @@ func validateSorting(f repositories.Feedback) error {
 		}
 	}
 	return nil
+}
+
+// cleanText is s with no space around it, or NUL characters in it.
+func cleanText(s string) string {
+	return strings.TrimSpace(withoutNUL(s))
+}
+
+// withoutNUL is s without NUL characters, which nobody types and not every
+// database keeps in text.
+func withoutNUL(s string) string {
+	return strings.ReplaceAll(s, "\x00", "")
 }
 
 // distinct returns refs in order, each once.

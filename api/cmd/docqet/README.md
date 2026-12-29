@@ -776,8 +776,8 @@ docqet serve --config /etc/docqet/config.yaml
 ```
 
 - **It keeps what it holds in SQLite**, in one file, so it runs with nothing
-  else beside it, or in a Turso database, so it keeps nothing on its own
-  disk.
+  else beside it, or in a Turso or Postgres database, so it keeps
+  nothing on its own disk.
 - **It serves one client.** Each client gets a server of their own, so one
   never holds another's projects. Until sign-in is set up, it must only be
   reachable by that client's people, such as on a private network.

@@ -53,5 +53,30 @@ services:
       start_period: 30s
       start_interval: 1s
 
+  # Postgres, for the postgres provider's integration tests
+  # (`make test-integration`), started only by name, as libsql is. It keeps
+  # nothing between runs, and its password guards only made-up data.
+  postgres:
+    image: postgres:18-alpine
+    profiles: [test]
+    environment:
+      POSTGRES_USER: docqet
+      POSTGRES_PASSWORD: docqet
+      POSTGRES_DB: docqet
+    # 8092, beside libsql's 8091.
+    ports:
+      - "127.0.0.1:8092:5432"
+    tmpfs:
+      - /var/lib/postgresql
+    healthcheck:
+      # Over TCP: while the image sets itself up, Postgres listens only on its
+      # socket, then restarts.
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "docqet"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+      start_interval: 1s
+
 volumes:
   docqet-data:

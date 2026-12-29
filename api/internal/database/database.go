@@ -21,6 +21,8 @@ const (
 	// Turso keeps the data in a Turso database instead, over the network, so
 	// the server keeps nothing on its own disk.
 	Turso = "turso"
+	// Postgres keeps the data in a Postgres database the team runs.
+	Postgres = "postgres"
 )
 
 // Config is the database to open: its provider, and where it is.
@@ -28,15 +30,21 @@ type Config struct {
 	Provider string
 	// Path is SQLite's file, created with its folder if it's missing.
 	Path string
-	// URL is Turso's database, libsql://<host>, and AuthToken a token for it.
+	// URL is Turso's database, libsql://<host>, or Postgres's,
+	// postgres://<user>:<password>@<host>/<database>. AuthToken is a token for
+	// Turso's.
 	URL       string
 	AuthToken string
 }
 
-// Name is the database for logs and output: SQLite's path, or Turso's host.
-// It never holds the token.
+// Name is the database for logs and output: SQLite's path, Turso's host, or
+// Postgres's host and database. It never holds the token or a password.
 func (c Config) Name() string {
-	if c.Provider != Turso {
+	switch c.Provider {
+	case Turso:
+	case Postgres:
+		return postgresName(c.URL)
+	default:
 		return c.Path
 	}
 	if u, err := url.Parse(c.URL); err == nil && u.Host != "" {
@@ -55,8 +63,14 @@ func Open(ctx context.Context, c Config) (*sql.DB, error) {
 			return nil, errors.New("the turso provider needs a database URL and an auth token: set DATABASE_URL and DATABASE_AUTH_TOKEN")
 		}
 		return openTurso(ctx, c.URL, c.AuthToken)
+	case Postgres:
+		// Without one, pgx would connect to whatever PGHOST names, or localhost.
+		if c.URL == "" {
+			return nil, errors.New("the postgres provider needs a database URL: set DATABASE_URL")
+		}
+		return openPostgres(ctx, c.URL)
 	default:
-		return nil, fmt.Errorf("database provider %q isn't supported: use %s or %s", c.Provider, SQLite, Turso)
+		return nil, fmt.Errorf("database provider %q isn't supported: use %s, %s or %s", c.Provider, SQLite, Turso, Postgres)
 	}
 }
 

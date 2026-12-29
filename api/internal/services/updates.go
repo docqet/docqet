@@ -168,7 +168,7 @@ func (s *UpdateService) apply(ctx context.Context, u *repositories.Update, chang
 	set(&u.Body, change.Body)
 	set(&u.AskedFor, change.AskedFor)
 	set(&u.Release, change.Release)
-	u.Title, u.Body = strings.TrimSpace(u.Title), strings.TrimSpace(u.Body)
+	u.Title, u.Body = cleanText(u.Title), cleanText(u.Body)
 	for to, list := range map[*[]string]*[]string{&u.Docs: change.Docs, &u.Answers: change.Answers, &u.Commits: change.Commits} {
 		if list != nil {
 			*to = distinct(*list)
@@ -315,7 +315,7 @@ func (s *UpdateService) Delete(ctx context.Context, product, id string) error {
 // docqet:implements capability:write-an-update
 func (s *UpdateService) AddFile(ctx context.Context, product, id string, f repositories.UpdateFile) (u repositories.Update, err error) {
 	f.ID, f.Size, f.ContentType = newID(), int64(len(f.Body)), http.DetectContentType(f.Body)
-	f.Name, f.Description = strings.TrimSpace(f.Name), strings.TrimSpace(f.Description)
+	f.Name, f.Description = cleanText(f.Name), cleanText(f.Description)
 	switch {
 	case !slices.Contains(shownTypes, f.ContentType):
 		return u, invalidUpdate("only images (PNG, JPEG, GIF, WebP) and videos (MP4, WebM) can be attached")
@@ -471,7 +471,7 @@ func (s *UpdateService) inRelease(ctx context.Context, product, id string, r *re
 func changeRelease(r *repositories.Release, change ReleaseChange) error {
 	set(&r.Name, change.Name)
 	set(&r.Intro, change.Intro)
-	r.Name, r.Intro = strings.TrimSpace(r.Name), strings.TrimSpace(r.Intro)
+	r.Name, r.Intro = cleanText(r.Name), cleanText(r.Intro)
 	switch {
 	case r.Name == "":
 		return invalidUpdate("a release needs a name")

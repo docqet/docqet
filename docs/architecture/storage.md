@@ -1,16 +1,16 @@
 # Storage
 
-_How the server keeps what it's sent: repositories, SQLite and Turso, and
-keeping states small. Part of [how `docqet` is built](README.md)._
+_How the server keeps what it's sent: repositories, SQLite, Turso and Postgres,
+and keeping states small. Part of [how `docqet` is built](README.md)._
 
-The server keeps what it's sent in SQLite, or in Turso, which is SQLite over
-the network, behind repositories. The state
+The server keeps what it's sent in SQLite, in Turso, which is SQLite over
+the network, or in Postgres, behind repositories. The state
 repository is built, storing each distinct state once by its hash. The results
 repository is still to come.
 
 **Code:** `api/internal/repositories` (each repository's interface in a file of
-its own, and what they share in `shared.go`), `api/internal/repositories/sqlite`
-(each implementation, in a file of the same name), `api/internal/database`
+its own, and what they share in `shared.go`), `api/internal/repositories/sqlite` and
+`api/internal/repositories/postgres` (each implementation, in a file of the same name), `api/internal/database`
 (opening the database, and its migrations), `api/internal/services` (what to
 store, and when).
 
@@ -23,8 +23,12 @@ The repositories follow these rules:
 - **`List` takes a query struct** of filters, each applied only when set, and
   a page.
 - **Their errors**, such as `ErrNotFound`, are declared beside their
-  interfaces in `repositories`, and the SQLite implementation in
-  `repositories/sqlite` translates the driver's into them.
+  interfaces in `repositories`, and each implementation translates its
+  driver's into them.
+- **Each database has its own implementation**, sharing only the interfaces.
+  `repositories/sqlite` and `repositories/postgres` have much the same SQL
+  today, but each changes for its own database's reasons. `serve` picks one by
+  the provider. A change to an interface or to what's stored is made in both.
 - **Writes that belong together run in the service's transaction**, a unit of
   work carried on `ctx`. The repositories never decide on transactions.
 - **SQL is written by hand**, with no ORM, and the schema is goose
@@ -78,14 +82,14 @@ placeholders, named for now by what they hold (see
 ## SQLite
 
 - **SQLite is the default provider.** `DATABASE_PROVIDER`
-  (`--database-provider`) names it, defaulting to `sqlite`. The other is
-  `turso` (see [Turso](#turso)), and `serve` and `migrate` refuse any other
-  value.
+  (`--database-provider`) names it, defaulting to `sqlite`. The others are
+  `turso` (see [Turso](#turso)) and `postgres` (see [Postgres](#postgres)), and
+  `serve` and `migrate` refuse any other value.
 - **The driver is `modernc.org/sqlite`**, which is pure Go, so the image still
   builds with `CGO_ENABLED=0`.
 - **`api/internal/database` opens it and keeps its schema up to date.** Its goose
-  migrations are in `api/internal/database/migrations/`, in a folder for each
-  provider: `migrations/sqlite/` for now.
+  migrations are in `api/internal/database/migrations/`, `migrations/sqlite/`
+  and `migrations/postgres/`, each numbered on its own.
 - **Migrations run from an explicit command**, `docqet migrate`, not when
   the server starts. `docqet serve` refuses to start on a database that's
   behind, unless it's given `--migrate` (`MIGRATE=true`), which brings it up
@@ -133,6 +137,42 @@ placeholders, named for now by what they hold (see
   with `make test-integration`. That server keeps streams open, so
   `streamPerStatement` is tested against a fake driver that ends them, as
   Turso does.
+
+## Postgres
+
+- **For a team that already runs Postgres**, or wants more than one server on
+  the same data. `DATABASE_PROVIDER=postgres`, with the database in
+  `DATABASE_URL` (`postgres://<user>:<password>@<host>:5432/<database>`). Logs
+  and `migrate` name its host and database, never the password.
+- **The driver is `pgx`**, through `database/sql`. It's pure Go, so the image
+  still builds with `CGO_ENABLED=0`. A server holds 10 connections at most.
+- **Its schema uses Postgres's own types**: `TIMESTAMPTZ` for times, `JSONB`
+  for lists, `BYTEA` for files. Postgres keeps times to the microsecond. IDs
+  that are ordered by are in the `"C"` collation, so the order doesn't depend on
+  the database's locale.
+- **Units of work run one at a time**, across every server on the database, by
+  an advisory lock each takes first. That's
+  [a tradeoff](../../docqet/tradeoffs/postgres-writes-one-at-a-time.md).
+- **Migrations take a lock of their own**, so servers that start together with
+  `MIGRATE=true` don't migrate at once.
+- **Text is kept without NUL characters**, which Postgres refuses. The services
+  take them out, whatever the database.
+
+Setting one up:
+
+- **The user in the URL needs to be able to create tables** in the database.
+- **Add `sslmode=verify-full` when it's reached over a network.** Without an
+  `sslmode`, the driver carries on unencrypted when the server has no TLS.
+- **Run `docqet migrate` on a direct connection**, not through a pooler in
+  transaction mode, such as PgBouncer's: the migrations' lock belongs to a
+  session.
+- **Nothing moves data between providers.** `docqet apply` sends a project's
+  states to the new database, but feedback and updates stay in the old one.
+- **With several servers, each counts on its own** how much feedback an address
+  has sent, since that's kept in memory.
+
+Its integration tests run against `compose.yml`'s `postgres` service, with
+`make test-integration`, each in a database of its own.
 
 ## Keeping states small
 

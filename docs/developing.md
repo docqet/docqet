@@ -111,14 +111,16 @@ terminal. How to add them to an app is in
 | `PORT`                | `--port`                | `8080`           | The port `serve` listens on                                 |
 | `LOG_LEVEL`           | `--log-level`           | `info`           | The lowest level logged: debug, info, warn, error           |
 | `LOG_FORMAT`          | `--log-format`          | `json`           | `json` for log pipelines, `text` for reading                |
-| `DATABASE_PROVIDER`   | `--database-provider`   | `sqlite`         | Where the server keeps its data: `sqlite` or `turso`        |
+| `DATABASE_PROVIDER`   | `--database-provider`   | `sqlite`         | Where the server keeps its data: `sqlite`, `turso` or `postgres` |
 | `DATABASE_PATH`       | `--database`            | `data/docqet.db` | The server's SQLite database                                |
-| `DATABASE_URL`        | `--database-url`        |                  | The server's Turso database, `libsql://<host>`              |
+| `DATABASE_URL`        | `--database-url`        |                  | The server's Turso or Postgres database, `libsql://<host>` or `postgres://<user>:<password>@<host>/<database>` |
 | `DATABASE_AUTH_TOKEN` | `--database-auth-token` |                  | A token for the Turso database                              |
 | `MIGRATE`             | `--migrate`             | `false`          | `serve` migrates the database before it starts              |
 | `FEEDBACK`            | `--feedback`            | `false`          | `serve` takes feedback, a prototype                         |
 | `UPDATES`             | `--updates`             | `false`          | `serve` keeps updates, a prototype                          |
 | `CONFIG_FILE`         | `--config`              |                  | `serve`'s configuration file, such as `/etc/docqet/config.yaml` |
+
+Setting up Postgres is in [Storage](architecture/storage.md#postgres).
 
 What goes in the file is in
 [Server configuration](../docqet/concepts/server-configuration.md).
@@ -136,8 +138,8 @@ token in `DOCQET_TOKEN` or from `docqet login`, if it has one.
 serve the real UI. Docker always builds it.
 
 `make test-integration` runs the integration tests: it starts
-`compose.yml`'s `libsql` service, a local Turso server, and runs
-`go test -tags integration ./...` against it.
+`compose.yml`'s `libsql` service, a local Turso server, and its `postgres`
+service, and runs `go test -tags integration ./...` against them.
 
 `make test-acceptance` runs the acceptance tests, the Gherkin in
 `api/tests/acceptance/features/`, with godog: each `Rule:` is marked with the rule

@@ -25,7 +25,7 @@ var errUnhealthy = errors.New("unhealthy")
 
 // HealthHandler serves the process's readiness probe, for what the process
 // runs: one check for each of its servers, and one for each dependency they
-// can't serve without, such as the SQLite database.
+// can't serve without, such as its database.
 //
 // Checks are added while the server is built, and Start must be called once
 // they all have, before it serves.

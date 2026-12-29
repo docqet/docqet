@@ -11,7 +11,7 @@ commands: list,  ├──▶ read service ──▶ combine, derive
   show, status   ┘          │
                      a source of states
                ┌────────────┼─────────────┐
-          sqlite store   working tree    the server
+          server's store working tree    the server
           docqet serve   local reads     --remote
 ```
 

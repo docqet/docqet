@@ -11,5 +11,6 @@ benefit: >-
   One binary and one file to run for each client, and an image with no C
   libraries.
 drawback: >-
-  One server process per database, so a server can't run as several replicas.
+  One server process per database, so running several replicas takes setting up
+  Postgres instead.
 ---

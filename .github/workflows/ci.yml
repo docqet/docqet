@@ -70,11 +70,13 @@ jobs:
       - uses: actions/setup-go@v5
         with:
           go-version-file: go.mod
-      # compose.yml's libsql service, Turso's server, for the turso provider.
-      - run: docker compose up -d --wait libsql
+      # compose.yml's libsql service, Turso's server, for the turso provider,
+      # and postgres, for the postgres provider.
+      - run: docker compose up -d --wait libsql postgres
       - run: go test -tags integration ./...
         env:
           TEST_TURSO_URL: http://127.0.0.1:8091
+          TEST_POSTGRES_URL: postgres://docqet:docqet@127.0.0.1:8092/docqet
 
   acceptance-test:
     name: Acceptance tests

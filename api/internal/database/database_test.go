@@ -14,8 +14,8 @@ func TestOpenRefuses(t *testing.T) {
 	}{
 		{
 			name:   "an unknown provider",
-			config: Config{Provider: "postgres"},
-			want:   `database provider "postgres" isn't supported`,
+			config: Config{Provider: "mysql"},
+			want:   `database provider "mysql" isn't supported`,
 		},
 		{
 			name:   "turso without a URL",
@@ -27,6 +27,16 @@ func TestOpenRefuses(t *testing.T) {
 			config: Config{Provider: Turso, URL: "libsql://db.example.turso.io"},
 			want:   "set DATABASE_URL and DATABASE_AUTH_TOKEN",
 		},
+		{
+			name:   "postgres without a URL",
+			config: Config{Provider: Postgres},
+			want:   "set DATABASE_URL",
+		},
+		{
+			name:   "postgres with a URL it can't read",
+			config: Config{Provider: Postgres, URL: "postgres://docqet:secret@db.example.com:port/docqet"},
+			want:   "DATABASE_URL isn't a Postgres URL",
+		},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -37,6 +47,9 @@ func TestOpenRefuses(t *testing.T) {
 			}
 			if !strings.Contains(err.Error(), tt.want) {
 				t.Errorf("Open error = %q, want it to contain %q", err, tt.want)
+			}
+			if strings.Contains(err.Error(), "secret") {
+				t.Errorf("Open error = %q, want no password in it", err)
 			}
 		})
 	}
@@ -62,6 +75,16 @@ func TestConfigName(t *testing.T) {
 			name:   "turso without a usable URL",
 			config: Config{Provider: Turso, URL: "not a url", AuthToken: "secret"},
 			want:   "turso",
+		},
+		{
+			name:   "postgres is its host and database, never its password",
+			config: Config{Provider: Postgres, URL: "postgres://docqet:secret@db.example.com:5432/docqet?sslmode=verify-full"},
+			want:   "db.example.com/docqet",
+		},
+		{
+			name:   "postgres without a usable URL",
+			config: Config{Provider: Postgres, URL: "postgres://docqet:secret@db.example.com:port/docqet"},
+			want:   "postgres",
 		},
 	}
 	for _, tt := range tests {
