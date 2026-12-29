@@ -129,6 +129,11 @@ placeholders, named for now by what they hold (see
   provider and key its bytes are under. Bytes are stored before the record and
   deleted before it, so a delete that fails can be tried again. A failure in
   between can leave bytes that nothing points at.
+- **Each project's files have a prefix of their own**: a file's key is
+  `<product>/<project>/objects/<id>`, so a bucket shows whose each is, and can
+  have rules or usage reports by product. It isn't what keeps products apart:
+  the server checks a file's record for that. The record has the whole key, so
+  files stored before under `objects/<id>` are still read from there.
 - **The bucket has to be there already, and be private.** Only the server reads
   it. Its access key needs to read, write and delete objects, and to list the
   bucket, which readiness checks.

@@ -131,7 +131,7 @@ func (s *ObjectService) Delete(ctx context.Context, product, id string) error {
 func (s *ObjectService) put(ctx context.Context, project state.ProjectKey, file Upload) (repositories.Object, error) {
 	id := newID()
 	o := repositories.Object{
-		ID: id, Project: project, Provider: string(s.storage.Name()), ExternalReferenceID: "objects/" + id,
+		ID: id, Project: project, Provider: string(s.storage.Name()), ExternalReferenceID: objectKey(project, id),
 		Name: objectName(file.Name), ContentType: http.DetectContentType(file.Body), Size: int64(len(file.Body)), CreatedAt: s.now(),
 	}
 	if !slices.Contains(shownTypes, o.ContentType) {
@@ -141,6 +141,14 @@ func (s *ObjectService) put(ctx context.Context, project state.ProjectKey, file 
 		return o, fmt.Errorf("%w: %s is over %d MB", ErrInvalidObject, o.Name, MaxObjectBytes>>20)
 	}
 	return o, s.storage.Put(ctx, o.ExternalReferenceID, bytes.NewReader(file.Body), o.Size, o.ContentType)
+}
+
+// objectKey is the key a new object's bytes are stored under: its project's
+// own prefix, so a store's files can be told apart by product and project.
+// Each record keeps its key, so objects stored under another form of it are
+// still found.
+func objectKey(project state.ProjectKey, id string) string {
+	return project.Product + "/" + project.Project + "/objects/" + id
 }
 
 // erase deletes o's bytes, before its record is deleted.
