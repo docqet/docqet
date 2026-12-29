@@ -49,17 +49,38 @@ func New(server string, creds Credentials) *Client {
 	return &Client{root: root, base: root + "/api/v1", creds: creds, http: &http.Client{Timeout: time.Minute}}
 }
 
-// Tokens is what signing in, or renewing a sign-in, hands the CLI.
-type Tokens struct {
-	IDToken      string    `json:"idToken"`
-	RefreshToken string    `json:"refreshToken,omitempty"`
-	Expiry       time.Time `json:"expiry"`
+// Token is a token the server issued, acting for someone.
+type Token struct {
+	ID         string     `json:"id"`
+	Name       string     `json:"name"`
+	Access     string     `json:"access"`
+	Current    bool       `json:"current"`
+	CreatedAt  time.Time  `json:"createdAt"`
+	ExpiresAt  time.Time  `json:"expiresAt"`
+	LastUsedAt *time.Time `json:"lastUsedAt,omitempty"`
 }
 
-// SignInURL is where a browser goes to sign in for the CLI listening on
-// port, with the CLI's state, nonce and PKCE code challenge.
-func (c *Client) SignInURL(port int, state, nonce, challenge string) string {
-	q := url.Values{"port": {fmt.Sprint(port)}, "state": {state}, "nonce": {nonce}, "code_challenge": {challenge}}
+// IssuedToken is a token just issued, with the token itself.
+type IssuedToken struct {
+	Token
+	Secret string `json:"token"`
+}
+
+// TokenRequest is a token to ask someone to allow: what it's called, what it
+// may do, as look, change or all, and for how many days.
+type TokenRequest struct {
+	Name   string
+	Access string
+	Days   int
+}
+
+// AllowURL is where a browser goes for someone to allow req, for the CLI
+// listening on port, with its state and PKCE code challenge.
+func (c *Client) AllowURL(req TokenRequest, port int, state, challenge string) string {
+	q := url.Values{
+		"name": {req.Name}, "access": {req.Access}, "days": {fmt.Sprint(req.Days)},
+		"port": {fmt.Sprint(port)}, "state": {state}, "code_challenge": {challenge},
+	}
 	return c.root + "/auth/cli?" + q.Encode()
 }
 
@@ -79,24 +100,22 @@ func (c *Client) HasSignIn(ctx context.Context) error {
 	}
 }
 
-// Exchange swaps a sign-in's code for its tokens, with the verifier and
-// nonce the CLI asked for it with.
-func (c *Client) Exchange(ctx context.Context, code, verifier, nonce string) (Tokens, error) {
-	var t Tokens
-	_, err := c.call(ctx, http.MethodPost, c.root+"/auth/token", map[string]string{"code": code, "verifier": verifier, "nonce": nonce}, &t)
+// Redeem swaps the code a browser brought back for its token, with the
+// verifier it was asked for with.
+func (c *Client) Redeem(ctx context.Context, code, verifier string) (IssuedToken, error) {
+	var t IssuedToken
+	_, err := c.call(ctx, http.MethodPost, c.root+"/auth/token", map[string]string{"code": code, "verifier": verifier}, &t)
 	return t, err
 }
 
-// Refresh renews a sign-in with its refresh token.
-func (c *Client) Refresh(ctx context.Context, refreshToken string) (Tokens, error) {
-	var t Tokens
-	_, err := c.call(ctx, http.MethodPost, c.root+"/auth/refresh", map[string]string{"refreshToken": refreshToken}, &t)
-	return t, err
+// ListTokens returns the tokens acting for whoever is asking, newest first.
+func (c *Client) ListTokens(ctx context.Context) ([]Token, error) {
+	return listAll[Token](ctx, c, "/tokens")
 }
 
-// Revoke revokes a sign-in's refresh token, for signing out.
-func (c *Client) Revoke(ctx context.Context, refreshToken string) error {
-	_, err := c.call(ctx, http.MethodPost, c.root+"/auth/revoke", map[string]string{"refreshToken": refreshToken}, nil)
+// CutOffToken ends one of them, or, as current, the one it's asking with.
+func (c *Client) CutOffToken(ctx context.Context, id string) error {
+	_, err := c.do(ctx, http.MethodDelete, "/tokens/"+url.PathEscape(id), nil, nil)
 	return err
 }
 

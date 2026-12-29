@@ -24,8 +24,8 @@ func LoginCommand() *cli.Command {
 		Usage:    "Sign in to the server through its identity provider, in a browser",
 		Description: `Opens the server's sign-in in a browser, and keeps the sign-in in your config
 directory, outside every repository, one for each server. Commands that talk
-to the server send it, renewing it without asking. It's the only command that
-opens a browser.
+to the server send it. It lasts 90 days, or until you're no longer let in or
+sign out. Only this and docqet token create open a browser.
 
 The server is --server, DOCQET_SERVER, or docqet.yaml's server field. A server
 with no sign-in set up lets in anyone who can reach it, so there's nothing to
@@ -42,12 +42,7 @@ sign in to.`,
 			}
 			out := cmd.Root().Writer
 			asJSON := cmd.Bool("json")
-			_, err = store.SignIn(ctx, server, client.New(server, nil), func(url string) {
-				if !asJSON {
-					_, _ = fmt.Fprintf(out, "Opening %s in your browser. If it doesn't open, go there yourself.\n", url)
-				}
-				openBrowser(ctx, url)
-			})
+			_, err = store.SignIn(ctx, server, client.New(server, nil), browserOpener(ctx, cmd))
 			if errors.Is(err, client.ErrNoSignIn) {
 				if asJSON {
 					writeJSON(out, map[string]any{"server": server, "signedIn": false, "signInSetUp": false})
@@ -88,8 +83,21 @@ func loginServer(cmd *cli.Command) (string, error) {
 	return server, nil
 }
 
-// openBrowser opens url in the user's browser, as well as it can. login
-// prints the URL as well, for when it can't.
+// browserOpener says it's opening a URL, unless the command prints only JSON,
+// and opens it.
+func browserOpener(ctx context.Context, cmd *cli.Command) func(url string) {
+	return func(url string) {
+		// With --json, stdout is only JSON, and someone may still need the URL.
+		out := cmd.Root().Writer
+		if cmd.Bool("json") {
+			out = cmd.Root().ErrWriter
+		}
+		_, _ = fmt.Fprintf(out, "Opening %s in your browser. If it doesn't open, go there yourself.\n", url)
+		openBrowser(ctx, url)
+	}
+}
+
+// openBrowser opens url in the user's browser, as well as it can.
 func openBrowser(ctx context.Context, url string) {
 	var c *exec.Cmd
 	switch runtime.GOOS {

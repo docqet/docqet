@@ -91,7 +91,7 @@ func Root(name, version string) *cli.Command {
 			},
 			&cli.StringFlag{
 				Name:    "token",
-				Usage:   "an OIDC `TOKEN` to send the server, such as one a CI minted. Unset, the server gets your docqet login, if you have one",
+				Usage:   "a `TOKEN` to send the server, from docqet token create, or one a CI minted. Unset, the server gets your docqet login, if you have one",
 				Sources: cli.EnvVars("DOCQET_TOKEN"),
 			},
 		},
@@ -123,6 +123,7 @@ func Root(name, version string) *cli.Command {
 			UpdatesCommand(),
 			LoginCommand(),
 			LogoutCommand(),
+			TokenCommand(),
 			ServeCommand(),
 			MigrateCommand(),
 		},

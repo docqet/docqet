@@ -94,17 +94,10 @@ type signInView struct {
 	SignedOut bool
 }
 
-// signInPage is the page a browser signs in from: Docqet's own, needing
-// nothing behind sign-in, with one button for the team's provider. Its
-// styles follow the UI's theme, light or dark as the system is.
-var signInPage = template.Must(template.New("sign-in").Parse(`<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="color-scheme" content="light dark">
-<title>Sign in · Docqet</title>
-<style>
+// pageStyle and pageBrand are what Docqet's own pages, behind no sign-in, look
+// like. Their styles follow the UI's theme, light or dark as the system is.
+const (
+	pageStyle = `<style>
 :root{--bg:#f6f5fb;--paper:#fff;--text:#16121f;--muted:#615a74;--line:rgb(22 18 31/.1);--accent:#7c3aed;--soft:rgb(124 58 237/.08)}
 @media (prefers-color-scheme:dark){:root{--bg:#0b0a10;--paper:#14111b;--text:#f4f1fa;--muted:#aaa2bd;--line:rgb(244 241 250/.1);--accent:#a78bfa;--soft:rgb(167 139 250/.1)}}
 *{box-sizing:border-box}
@@ -120,14 +113,73 @@ h1{margin:4px 0 0;font-size:22px;font-weight:650;letter-spacing:-.02em}
 .provider:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .provider svg{flex:none;width:20px;height:20px}
 .provider span{overflow-wrap:anywhere}
-</style>
+.allows{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;font-size:14px}
+.muted{margin:0;color:var(--muted);font-size:13px}
+.name{overflow-wrap:anywhere}
+form{display:contents}
+button.provider{width:100%;font:inherit;font-weight:550;cursor:pointer}
+</style>`
+	pageBrand = `<div class="brand"><svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><defs><linearGradient id="docqet-tile" x1="4" y1="2" x2="28" y2="30" gradientUnits="userSpaceOnUse"><stop stop-color="#a78bfa"/><stop offset=".55" stop-color="#7c3aed"/><stop offset="1" stop-color="#5b21b6"/></linearGradient></defs><rect x="1" y="1" width="30" height="30" rx="9" fill="url(#docqet-tile)"/><rect x="1.5" y="1.5" width="29" height="29" rx="8.5" stroke="#fff" stroke-opacity=".2"/><path d="M12 7H15.5C21.3 7 25 10.9 25 16.2C25 21.5 21.3 25.5 15.5 25.5H9A1.5 1.5 0 0 1 7.5 24V11.5Z" fill="#fff"/><path d="M12 7V11.5H7.5Z" fill="#cab9fc"/><rect x="10.7" y="13.55" width="10.77" height="2.4" rx="1.2" fill="#ae85f4"/><rect x="10.7" y="18.15" width="10.14" height="2.4" rx="1.2" fill="#eae0fc"/><rect x="10.7" y="18.15" width="5.07" height="2.4" rx="1.2" fill="#ae85f4"/></svg>docqet</div>`
+)
+
+// signInPage is the page a browser signs in from: Docqet's own, needing
+// nothing behind sign-in, with one button for the team's provider.
+var signInPage = template.Must(template.New("sign-in").Parse(`<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Sign in · Docqet</title>
+` + pageStyle + `
 </head>
 <body>
 <main>
-<div class="brand"><svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><defs><linearGradient id="docqet-tile" x1="4" y1="2" x2="28" y2="30" gradientUnits="userSpaceOnUse"><stop stop-color="#a78bfa"/><stop offset=".55" stop-color="#7c3aed"/><stop offset="1" stop-color="#5b21b6"/></linearGradient></defs><rect x="1" y="1" width="30" height="30" rx="9" fill="url(#docqet-tile)"/><rect x="1.5" y="1.5" width="29" height="29" rx="8.5" stroke="#fff" stroke-opacity=".2"/><path d="M12 7H15.5C21.3 7 25 10.9 25 16.2C25 21.5 21.3 25.5 15.5 25.5H9A1.5 1.5 0 0 1 7.5 24V11.5Z" fill="#fff"/><path d="M12 7V11.5H7.5Z" fill="#cab9fc"/><rect x="10.7" y="13.55" width="10.77" height="2.4" rx="1.2" fill="#ae85f4"/><rect x="10.7" y="18.15" width="10.14" height="2.4" rx="1.2" fill="#eae0fc"/><rect x="10.7" y="18.15" width="5.07" height="2.4" rx="1.2" fill="#ae85f4"/></svg>docqet</div>
+` + pageBrand + `
 <h1>Sign in</h1>
 {{if .SignedOut}}<p class="notice" role="status">You're signed out of Docqet in this browser. {{.Provider.Name}} still has you signed in: on a shared computer, sign out there too.</p>
 {{end}}<a class="provider" href="/auth/login?return={{.Return}}">{{.Provider.Logo}}<span>Sign in with {{.Provider.Name}}</span></a>
+</main>
+</body>
+</html>
+`))
+
+// allowView is what the page asking someone to allow a token shows.
+type allowView struct {
+	Provider provider
+	Request  cliRequest
+}
+
+// allowPage asks someone to allow the command line a token, saying what it's
+// called and what it could do, before they sign in.
+var allowPage = template.Must(template.New("allow").Parse(`<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>{{if eq .Request.Access "all"}}Sign in{{else}}Let a tool in{{end}} · Docqet</title>
+` + pageStyle + `
+</head>
+<body>
+<main>
+` + pageBrand + `
+{{if eq .Request.Access "all"}}<h1>Sign in to the command line</h1>
+<p class="notice"><strong class="name">{{.Request.Name}}</strong> will be signed in as you.</p>
+<ul class="allows"><li>It can do everything you can on this server</li><li>It lasts {{.Request.Days}} day{{if ne .Request.Days 1}}s{{end}}, or until you sign it out</li></ul>
+{{else}}<h1>Let a tool act for you?</h1>
+<p class="notice"><strong class="name">{{.Request.Name}}</strong> is asking to act for you.</p>
+<ul class="allows"><li>It can read everything on this server</li>{{if eq .Request.Access "change"}}<li>It can change feedback and updates, and publish updates to users</li>{{else}}<li>It can't change anything</li>{{end}}<li>It lasts {{.Request.Days}} day{{if ne .Request.Days 1}}s{{end}}, or until you cut it off</li></ul>
+{{end}}<form method="post" action="/auth/cli">
+<input type="hidden" name="port" value="{{.Request.Port}}">
+<input type="hidden" name="state" value="{{.Request.State}}">
+<input type="hidden" name="code_challenge" value="{{.Request.Challenge}}">
+<input type="hidden" name="name" value="{{.Request.Name}}">
+<input type="hidden" name="access" value="{{.Request.Access}}">
+<input type="hidden" name="days" value="{{.Request.Days}}">
+<button class="provider" type="submit">{{.Provider.Logo}}<span>Allow, with {{.Provider.Name}}</span></button>
+</form>
+<p class="muted">Didn't just start this from a terminal? Close this page, and nothing is allowed.</p>
 </main>
 </body>
 </html>
@@ -145,16 +197,16 @@ func (h *AuthHandler) SignIn(w http.ResponseWriter, r *http.Request) {
 		http.Redirect(w, r, "/auth/login?return="+url.QueryEscape(ret), http.StatusSeeOther)
 		return
 	}
-	h.writeSignInPage(w, signInView{Provider: h.provider, Return: ret})
+	h.writePage(w, signInPage, signInView{Provider: h.provider, Return: ret})
 }
 
-// writeSignInPage answers with the sign-in page. Nothing on it loads from
+// writePage answers with one of Docqet's own pages. Nothing on it loads from
 // anywhere, and it can't be framed, so another site can't dress it up.
-func (h *AuthHandler) writeSignInPage(w http.ResponseWriter, v signInView) {
+func (h *AuthHandler) writePage(w http.ResponseWriter, page *template.Template, v any) {
 	var b bytes.Buffer
-	if err := signInPage.Execute(&b, v); err != nil {
-		h.logger.Error("rendering the sign-in page", "error", err)
-		writeText(w, http.StatusInternalServerError, "The sign-in page didn't render.")
+	if err := page.Execute(&b, v); err != nil {
+		h.logger.Error("rendering a page", "page", page.Name(), "error", err)
+		writeText(w, http.StatusInternalServerError, "The page didn't render.")
 		return
 	}
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")

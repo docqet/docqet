@@ -1,0 +1,38 @@
+get:
+  operationId: listTokens
+  x-stability: prototype
+  summary: List what's acting for you
+  description: >-
+    Every token acting for whoever asks, newest first, without the tokens
+    themselves.
+  tags:
+    - Tokens
+  parameters:
+    - $ref: "../../schemas.yml#/components/parameters/Page"
+    - $ref: "../../schemas.yml#/components/parameters/Size"
+  responses:
+    "200":
+      description: The tokens.
+      headers:
+        Link:
+          $ref: "../../schemas.yml#/components/headers/Link"
+        X-Total-Count:
+          $ref: "../../schemas.yml#/components/headers/TotalCount"
+      content:
+        application/json:
+          schema:
+            type: array
+            items:
+              $ref: "../../schemas.yml#/components/schemas/Token"
+    "400":
+      description: The page or size isn't one.
+      content:
+        application/json:
+          schema:
+            $ref: "../../schemas.yml#/components/schemas/Error"
+    "403":
+      description: It came with a tool's token.
+      content:
+        application/json:
+          schema:
+            $ref: "../../schemas.yml#/components/schemas/Error"

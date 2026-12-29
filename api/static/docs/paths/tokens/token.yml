@@ -1,0 +1,33 @@
+delete:
+  operationId: cutOffToken
+  x-stability: prototype
+  summary: Cut one off
+  description: >-
+    Ends one of the tokens acting for whoever asks, at once.
+  tags:
+    - Tokens
+  security:
+    - bearer: []
+  parameters:
+    - name: id
+      in: path
+      required: true
+      description: The token's ID, or `current` for the one the request comes with.
+      schema:
+        type: string
+        example: current
+  responses:
+    "204":
+      description: It no longer works.
+    "403":
+      description: It came with a tool's token.
+      content:
+        application/json:
+          schema:
+            $ref: "../../schemas.yml#/components/schemas/Error"
+    "404":
+      description: You have no such token.
+      content:
+        application/json:
+          schema:
+            $ref: "../../schemas.yml#/components/schemas/Error"

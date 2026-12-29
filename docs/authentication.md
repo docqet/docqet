@@ -1,8 +1,8 @@
 # Setting up authentication
 
 _For teams running their own Docqet server: how to make it sign people in
-through your identity provider, and let your CI send states, with nothing for
-Docqet to store. Sign-in is at **Alpha**: it works end to end, and may still
+through your identity provider, let your CI send states, and let tools act for
+people. Sign-in is at **Alpha**: it works end to end, and may still
 change._
 
 A Docqet server lets in anyone who can reach it until you point it at an
@@ -13,10 +13,14 @@ Okta or Keycloak. Once you do:
   browser or with `docqet login`.
 - **CI and other tools** send a short-lived token their platform mints, such
   as GitHub Actions' or GitLab's, so there's no secret to store or rotate.
+- **Scripts and tools acting for a person** use a token that person makes with
+  `docqet token create`, which may only look, or also change feedback and
+  updates.
 - **Allow rules** say exactly who gets in: a domain, a group, a repository.
-- **The server keeps nothing**: no users, sessions, passwords or API keys. It
-  checks the provider's signed token on every request. The exceptions, both
-  prototypes, are an app sending [feedback](../packages/react/README.md#feedback) or
+- **The server keeps no users, passwords or browser sessions.** It keeps a
+  record of each token it issues, to the command line or a tool, and who it acts
+  for, and asks your provider about them every hour it's used.
+- **Every request needs a token**, but for two prototypes: an app sending [feedback](../packages/react/README.md#feedback) or
   showing [updates](../packages/react/README.md#whats-new), whose users never sign in.
 
 Without it, keep the server where only your team can reach it, such as on a
@@ -85,7 +89,7 @@ allow rule with your Workspace domain in the `hd` claim (see
 1. Under **Applications**, create an app integration: **OIDC**, of type
    **Web Application**.
 2. Allow the **Authorization Code** and **Refresh Token** grant types, so
-   `docqet login` stays signed in, and set the sign-in redirect URI to
+   `docqet login` and tools' tokens last more than a day, and set the sign-in redirect URI to
    `<PUBLIC_URL>/auth/callback`.
 3. The issuer is your Okta domain, such as `https://example.okta.com`, or a
    custom authorization server's, such as
@@ -188,7 +192,8 @@ Actions runs on the `main` branch of `example/api`.
   that can't carry the server's address, such as one for an Entra app ID
   URI. It replaces the audiences the server otherwise accepts.
 - **Rules are checked on every request**, so a change takes effect when the
-  server restarts with it, even for people already signed in.
+  server restarts with it, even for people already signed in. For the command
+  line and tools acting for people, they're checked every hour instead.
 
 | Who                                | Rule                                                                                       |
 | ---------------------------------- | ------------------------------------------------------------------------------------------ |
@@ -224,19 +229,44 @@ People sign in once on each machine:
 ```sh
 docqet login                                    # the server in docqet.yaml
 docqet login --server https://docqet.example.com
-docqet logout                                   # revokes the login and forgets it
+docqet logout                                   # ends the login at once
 ```
 
 `docqet login` opens your browser, and prints the address too, for when it
-can't. Every command then finds the server from `--server`, then
-`DOCQET_SERVER`, then `server:` in `docqet.yaml`, and the login for it. It
-renews the login without asking, as long as your provider gave it a refresh
-token. Logins are kept in your user config directory, one for each server,
+can't. The page says what you're allowing, then signs you in at your provider.
+Every command then finds the server from `--server`, then
+`DOCQET_SERVER`, then `server:` in `docqet.yaml`, and the login for it. A
+login lasts 90 days, as long as your provider still lets you in and gave the
+server a refresh token, and a day if it gave none. Logins are kept in your user config directory, one for each server,
 readable only by you.
 
-Only `docqet login` ever opens a browser. Any other command that isn't signed
+Only `docqet login` and `docqet token create` ever open a browser. Any other command that isn't signed
 in exits non-zero saying to run `docqet login`, so a coding agent stops and
 asks you rather than trying to sign in.
+
+## Letting a tool act for you
+
+A script or tool of yours gets a token of its own, so it never needs your
+login:
+
+```sh
+docqet token create "nightly report"            # may only look, for 90 days
+docqet token create "triage" --change --days 30 # may change feedback and updates too
+docqet token list                               # everything acting for you
+docqet token revoke 1a2b3c4d                    # cuts one off at once
+```
+
+The token is printed once. Keep it in the tool's secret store, and give it to
+the tool in `DOCQET_TOKEN`, or as `Authorization: Bearer` to the API. Whatever
+it's allowed, it can't send states, remove a project or make another token, and
+the most it can last is a year.
+
+It acts for you, so it stops working within about an hour of your provider, or
+the allow rules, no longer letting you in. If your provider can't be reached, it
+goes on working until four hours after the provider last answered.
+
+`docqet token list` shows each machine you're signed in on too. If you lose
+one, revoke its login the same way.
 
 ## Sending states from CI
 
@@ -298,7 +328,7 @@ docqet apply
 **Elsewhere**, any OIDC token the platform can mint for an audience works:
 mint it for `PUBLIC_URL`, or for `TOKEN_AUDIENCE` if you set one, and add a
 rule naming its issuer and what identifies the job. A CI with no OIDC of its
-own can't send states yet.
+own can't send states yet: a token from `docqet token create` isn't allowed to.
 
 If a long first `apply` outlives its token, it stops on the 401. Run it again
 with a fresh token: it carries on from where it stopped, since sending a
@@ -310,12 +340,11 @@ commit twice changes nothing.
   sign-in in that browser and shows the sign-in page, but you stay signed in
   at your provider, so on a shared computer sign out there too. The UI has
   no sign-out button yet.
-- **On the command line**, `docqet logout` revokes the login at the provider,
-  where it supports that, and deletes it.
+- **On the command line**, `docqet logout` ends the login at once, and any copy
+  of it.
 - **To cut someone off**, remove them at your provider, or change the allow
-  rules and restart the server. A sign-in already given lasts until its
-  token expires, usually within an hour, since the server keeps no sessions
-  it could end.
+  rules and restart the server. What they already have, in a browser, on the
+  command line or in a tool, stops working usually within an hour.
 
 ## Troubleshooting
 
@@ -328,7 +357,9 @@ commit twice changes nothing.
 | Sign-in fails because the token is too large                       | The ID token is over about 4 KB, usually from a large `groups` claim, and won't fit in a cookie. Send fewer groups, such as only those assigned to the application.                                                                |
 | Every request is refused, and the log says `token refused`         | The reason follows in the log line. Often the server can't reach the provider's keys, or its clock is off.                                                                                                                         |
 | `docqet` says the server needs sign-in                             | Run `docqet login`, or set `DOCQET_TOKEN` in CI.                                                                                                                                                                                   |
-| `docqet login` has to be run again every hour                      | The provider gave no refresh token. At Okta, allow the Refresh Token grant. At Google, a refresh token comes only with your first consent: remove the app's access in your Google account's security settings, then sign in again. |
+| `docqet login` has to be run again every day                       | Your provider gives no refresh token. At Okta, allow the Refresh Token grant. Elsewhere, check the client may ask for `offline_access`.                                                                                            |
+| Every command says to log in again after upgrading the server      | Logins from before Docqet issued its own tokens no longer work. Update `docqet` too, and run `docqet login` once more.                                                                                                             |
+| The server answers 503, and can't check with the identity provider | It hasn't reached your provider for four hours, so it won't vouch for the people its tokens act for. They work again once it can.                                                                                                  |
 | CI gets 401                                                        | Mint the token with the server's `PUBLIC_URL`, or `TOKEN_AUDIENCE`, as its audience, and mint it right before `apply`.                                                                                                             |
 | CI gets 403                                                        | The token isn't matched by a rule. Its claims are its middle part, between the dots, base64url-encoded JSON: decode it on your machine, not on a website, and compare them with the rule.                                          |
 
@@ -336,12 +367,12 @@ commit twice changes nothing.
 
 - **No permissions for each project.** Everyone let in sees every project and
   can send states, people and CI alike.
-- **No list of users** on the server, and no way to end someone's sign-in
-  from it. Removing them at the provider stops them signing in again, and
-  what they already have expires with its token.
+- **No list of users** on the server, and no way for whoever runs it to end
+  someone else's sign-in or tokens from it. Removing them at the provider stops them signing in again, and
+  what they already have stops working usually within an hour.
 - **No sign-in without a browser** for people, such as a device code.
-- **No API keys or tokens of Docqet's own.** Tools use their platform's OIDC
-  tokens.
+- **No API keys that belong to nobody.** CI uses its platform's OIDC tokens, and
+  every token Docqet issues acts for a person.
 
 Why it works this way, and every tradeoff behind it, is in the
 [OIDC authentication](../docqet/mechanisms/oidc-authentication.md)

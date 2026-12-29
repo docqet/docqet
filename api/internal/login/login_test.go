@@ -2,11 +2,13 @@ package login_test
 
 import (
 	"context"
+	"errors"
 	"log/slog"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
-	"sync"
+	"path/filepath"
+	"strings"
 	"testing"
 	"time"
 
@@ -15,8 +17,11 @@ import (
 	"github.com/docqet/docqet/api/internal/auth"
 	"github.com/docqet/docqet/api/internal/auth/oidctest"
 	"github.com/docqet/docqet/api/internal/client"
+	"github.com/docqet/docqet/api/internal/database"
 	httphandlers "github.com/docqet/docqet/api/internal/handlers/http"
 	"github.com/docqet/docqet/api/internal/login"
+	"github.com/docqet/docqet/api/internal/repositories/sqlite"
+	"github.com/docqet/docqet/api/internal/services"
 )
 
 // server is a Docqet server's sign-in routes, through provider.
@@ -30,8 +35,23 @@ func server(t *testing.T, provider *oidctest.Issuer) string {
 	if err != nil {
 		t.Fatal(err)
 	}
+	db, err := database.Open(t.Context(), database.Config{Provider: database.SQLite, Path: filepath.Join(t.TempDir(), "docqet.db")})
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = db.Close() })
+	if _, _, err := database.Migrate(t.Context(), db, database.SQLite); err != nil {
+		t.Fatal(err)
+	}
+	log := slog.New(slog.DiscardHandler)
+	tokens := services.NewTokenService(sqlite.NewTokenRepository(db), a)
+	h := httphandlers.NewAuthHandler(log, a, tokens)
 	r := chi.NewRouter()
-	httphandlers.NewAuthHandler(slog.New(slog.DiscardHandler), a).RegisterRoutes(r)
+	r.Use(h.Middleware)
+	h.RegisterRoutes(r)
+	r.Route("/api/v1", func(api chi.Router) {
+		httphandlers.NewTokensHandler(log, tokens).RegisterRoutes(api.With(h.OnlyInPerson))
+	})
 	srv.Config.Handler = r
 	srv.Start()
 	t.Cleanup(srv.Close)
@@ -40,42 +60,51 @@ func server(t *testing.T, provider *oidctest.Issuer) string {
 
 var noRedirects = &http.Client{CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
 
-// get GETs u through c, ending with the test, and says where it was sent
-// on to.
-func get(t *testing.T, c *http.Client, u string) (string, error) {
-	req, err := http.NewRequestWithContext(t.Context(), http.MethodGet, u, nil)
+// send sends a request through c, ending with the test, and returns where it
+// was sent on to, with the cookies it was given.
+func send(t *testing.T, c *http.Client, method, u string, form url.Values, cookies ...*http.Cookie) (string, []*http.Cookie, error) {
+	req, err := http.NewRequestWithContext(t.Context(), method, u, strings.NewReader(form.Encode()))
 	if err != nil {
-		return "", err
+		return "", nil, err
+	}
+	if method == http.MethodPost {
+		req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+		req.Header.Set("Sec-Fetch-Site", "same-origin")
+	}
+	for _, c := range cookies {
+		req.AddCookie(c)
 	}
 	resp, err := c.Do(req)
 	if err != nil {
-		return "", err
+		return "", nil, err
 	}
 	_ = resp.Body.Close()
-	return resp.Header.Get("Location"), nil
+	return resp.Header.Get("Location"), resp.Cookies(), nil
 }
 
-// browser does what a person's browser does with the sign-in URL: follows
-// it to the provider, signs in there, and comes back through the server to
-// the CLI.
+// browser does what a person's browser does with the URL the CLI opens:
+// allows what the page asks, signs in at the provider, and comes back through
+// the server to the CLI.
 func browser(t *testing.T, provider *oidctest.Issuer) func(string) {
-	return func(signIn string) {
+	return func(page string) {
 		go func() {
-			to, err := get(t, noRedirects, signIn)
+			at, _ := url.Parse(page)
+			form := at.Query()
+			at.RawQuery = ""
+			to, cookies, err := send(t, noRedirects, http.MethodPost, at.String(), form)
 			if err != nil {
 				t.Error(err)
 				return
 			}
-			at, _ := url.Parse(to)
-			q := at.Query()
+			signIn, _ := url.Parse(to)
+			q := signIn.Query()
 			code := provider.Code(q.Get("code_challenge"), map[string]any{"sub": "ada", "aud": oidctest.ClientID, "nonce": q.Get("nonce")})
-			back, _ := url.Parse(signIn)
-			back.Path, back.RawQuery = "/auth/callback", url.Values{"state": {q.Get("state")}, "code": {code}}.Encode()
-			if to, err = get(t, noRedirects, back.String()); err != nil {
+			at.Path, at.RawQuery = "/auth/callback", url.Values{"state": {q.Get("state")}, "code": {code}}.Encode()
+			if to, _, err = send(t, noRedirects, http.MethodGet, at.String(), nil, cookies...); err != nil {
 				t.Error(err)
 				return
 			}
-			if _, err = get(t, http.DefaultClient, to); err != nil {
+			if _, _, err = send(t, http.DefaultClient, http.MethodGet, to, nil); err != nil {
 				t.Error(err)
 			}
 		}()
@@ -87,27 +116,63 @@ func TestSignInAndOut(t *testing.T) {
 	provider := oidctest.New(t)
 	srv := server(t, provider)
 	store := &login.Store{Dir: t.TempDir()}
+	ctx := context.Background()
 
-	l, err := store.SignIn(context.Background(), srv, client.New(srv, nil), browser(t, provider))
+	first, err := store.SignIn(ctx, srv, client.New(srv, nil), browser(t, provider))
 	if err != nil {
 		t.Fatal(err)
 	}
-	if l.IDToken == "" || l.RefreshToken == "" {
-		t.Fatalf("signed in with %+v, want an ID token and a refresh token", l)
-	}
-	token, err := store.Credentials(srv, "")(context.Background())
-	if err != nil || token != l.IDToken {
-		t.Fatalf("Credentials = %q, %v, want the stored ID token", token, err)
-	}
-
-	if err := store.SignOut(context.Background(), srv, client.New(srv, nil)); err != nil {
+	l, err := store.SignIn(ctx, srv, client.New(srv, nil), browser(t, provider))
+	if err != nil {
 		t.Fatal(err)
 	}
-	if got := provider.Revoked(); len(got) != 1 || got[0] != l.RefreshToken {
-		t.Fatalf("revoked %v, want the refresh token", got)
+	token, err := store.Credentials(srv, "")(ctx)
+	if err != nil || token == "" || token != l.Token || token == first.Token {
+		t.Fatalf("Credentials = %q, %v, want the last sign-in's token", token, err)
 	}
-	if token, err := store.Credentials(srv, "")(context.Background()); err != nil || token != "" {
+	signedIn := client.New(srv, store.Credentials(srv, ""))
+	if tokens, err := signedIn.ListTokens(ctx); err != nil || len(tokens) != 1 || !tokens[0].Current || tokens[0].Access != "all" {
+		t.Fatalf("signed in twice, the tokens = %+v, %v, want only the last", tokens, err)
+	}
+
+	if err := store.SignOut(ctx, srv); err != nil {
+		t.Fatal(err)
+	}
+	if token, err := store.Credentials(srv, "")(ctx); err != nil || token != "" {
 		t.Fatalf("Credentials after signing out = %q, %v, want none", token, err)
+	}
+	copied := client.New(srv, store.Credentials(srv, l.Token))
+	if _, err := copied.ListTokens(ctx); !errors.Is(err, client.ErrUnauthenticated) {
+		t.Fatalf("a copy of the sign-in, after signing out: %v, want it refused", err)
+	}
+}
+
+// docqet:verifies capability:let-a-tool-act-for-you
+func TestAllowKeepsNoSignIn(t *testing.T) {
+	provider := oidctest.New(t)
+	srv := server(t, provider)
+	got, err := login.Allow(context.Background(), client.New(srv, nil), client.TokenRequest{Name: "nightly report", Access: "look", Days: 30}, browser(t, provider))
+	if err != nil || got.Secret == "" || got.Name != "nightly report" || got.Access != "look" {
+		t.Fatalf("Allow = %+v, %v, want a token that can look", got, err)
+	}
+}
+
+// A sign-in kept from before the server issued tokens, and one that's run
+// out, say to sign in again.
+// docqet:verifies capability:sign-in
+func TestASignInThatHasRunOutSaysSo(t *testing.T) {
+	const srv = "https://docqet.example.com"
+	for name, l := range map[string]login.Login{
+		"from before tokens": {Server: srv},
+		"run out":            {Server: srv, Token: "dqt_old", ExpiresAt: time.Now().Add(-time.Minute)},
+	} {
+		store := &login.Store{Dir: t.TempDir()}
+		if err := store.Save(l); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := store.Credentials(srv, "")(context.Background()); !errors.Is(err, login.ErrNotSignedIn) {
+			t.Errorf("%s: %v, want ErrNotSignedIn", name, err)
+		}
 	}
 }
 
@@ -115,7 +180,7 @@ func TestSignInAndOut(t *testing.T) {
 func TestCredentialsPreferAGivenToken(t *testing.T) {
 	store := &login.Store{Dir: t.TempDir()}
 	const srv = "https://docqet.example.com"
-	if err := store.Save(login.Login{Server: srv, Tokens: client.Tokens{IDToken: "stored", Expiry: time.Now().Add(time.Hour)}}); err != nil {
+	if err := store.Save(login.Login{Server: srv, Token: "stored", ExpiresAt: time.Now().Add(time.Hour)}); err != nil {
 		t.Fatal(err)
 	}
 	if got, _ := store.Credentials(srv+"/", "given")(context.Background()); got != "given" {
@@ -126,36 +191,5 @@ func TestCredentialsPreferAGivenToken(t *testing.T) {
 	}
 	if got, _ := store.Credentials("https://another.example.com", "")(context.Background()); got != "" {
 		t.Fatalf("for another server, Credentials = %q, want none", got)
-	}
-}
-
-// docqet:verifies mechanism:oidc-authentication
-func TestRenewingAtOnceRedeemsTheRefreshTokenOnce(t *testing.T) {
-	provider := oidctest.New(t)
-	provider.Rotate = true
-	srv := server(t, provider)
-	store := &login.Store{Dir: t.TempDir()}
-	provider.SetClaims("first", map[string]any{"sub": "ada", "aud": oidctest.ClientID})
-	if err := store.Save(login.Login{Server: srv, Tokens: client.Tokens{IDToken: "expired", RefreshToken: "first", Expiry: time.Now().Add(-time.Minute)}}); err != nil {
-		t.Fatal(err)
-	}
-
-	var wg sync.WaitGroup
-	errs := make(chan error, 5)
-	for range 5 {
-		wg.Go(func() {
-			_, err := store.Token(context.Background(), srv, client.New(srv, nil))
-			errs <- err
-		})
-	}
-	wg.Wait()
-	close(errs)
-	for err := range errs {
-		if err != nil {
-			t.Fatalf("renewing at once: %v", err)
-		}
-	}
-	if provider.Refreshes != 1 {
-		t.Fatalf("the refresh token was redeemed %d times, want once", provider.Refreshes)
 	}
 }

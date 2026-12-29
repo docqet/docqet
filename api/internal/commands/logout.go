@@ -6,19 +6,18 @@ import (
 
 	"github.com/urfave/cli/v3"
 
-	"github.com/docqet/docqet/api/internal/client"
 	"github.com/docqet/docqet/api/internal/login"
 )
 
-// LogoutCommand forgets the sign-in to a server, revoking it at its
-// identity provider.
+// LogoutCommand ends the sign-in to a server, and forgets it.
 func LogoutCommand() *cli.Command {
 	return &cli.Command{
 		Name:     "logout",
 		Category: onServer,
-		Usage:    "Sign out of the server, revoking your sign-in and forgetting it",
-		Description: `Revokes your sign-in to the server at its identity provider, and forgets it.
-It doesn't sign you out of the identity provider itself.
+		Usage:    "Sign out of the server, ending your sign-in and forgetting it",
+		Description: `Ends your sign-in to the server at once, any copy of it included, and forgets
+it. It doesn't sign you out of the identity provider itself, or end tokens
+made with docqet token create.
 
 The server is --server, DOCQET_SERVER, or docqet.yaml's server field.`,
 		ArgValidator: maxArgs(0),
@@ -31,7 +30,7 @@ The server is --server, DOCQET_SERVER, or docqet.yaml's server field.`,
 			if err != nil {
 				return err
 			}
-			if err := store.SignOut(ctx, server, client.New(server, nil)); err != nil {
+			if err := store.SignOut(ctx, server); err != nil {
 				return err
 			}
 			if cmd.Bool("json") {

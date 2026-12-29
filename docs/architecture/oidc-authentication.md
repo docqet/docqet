@@ -8,8 +8,10 @@ is in [Setting up authentication](../authentication.md), for whoever runs a
 server. How it works, and why, is in the
 [OIDC authentication](../../docqet/mechanisms/oidc-authentication.md)
 mechanism and the tradeoffs it names. The code is in `api/internal/auth`, which
-checks tokens and talks to the provider, `api/internal/handlers/http/auth.go`,
-the middleware and the routes, and `api/internal/login`, the CLI's stored logins.
+checks issuers' tokens and talks to the provider, `api/internal/services/tokens.go`,
+Docqet's own tokens, `api/internal/handlers/http/auth.go` and `tokens.go`,
+the middleware and the routes, and `api/internal/login`, how the CLI is given a
+token, and its stored logins.
 
 ## Running it locally
 
@@ -31,12 +33,13 @@ removing a project take a bearer token only.
 | ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `GET /auth/sign-in?return=<path>`                       | With `docqet_id`, holding a token that's run out, redirects to `/auth/login` to renew it. Without it, shows the sign-in page, its button going to `/auth/login`, naming the provider found from `OIDC_ISSUER`, with its logo from `api/internal/handlers/http/logos/`               |
 | `GET /auth/login?return=<path>`                         | Puts a state, a nonce, a PKCE verifier and the return path in `docqet_login` (HttpOnly, Path=/auth, 10 minutes), and redirects to the provider. The return path must start with one `/`                                                                                         |
-| `GET /auth/callback`                                    | Checks the state against the cookie, exchanges the code, checks the ID token and the rules, sets `docqet_id` (HttpOnly, SameSite=Lax, Path=/, Secure over https, lasting until the browser closes), and redirects back. A state starting `cli.` is passed on to the CLI instead |
+| `GET /auth/callback`                                    | Checks the state against the cookie, exchanges the code, checks the ID token and the rules, sets `docqet_id` (HttpOnly, SameSite=Lax, Path=/, Secure over https, lasting until the browser closes), and redirects back. When it's for a token the CLI asked for, sends the browser to the CLI's port with a one-time code instead |
 | `GET /auth/logout`                                      | Clears `docqet_id`, and shows the sign-in page, saying the provider still has the person signed in. Going back to the UI would sign them straight back in                                                                                                                       |
-| `GET /auth/cli?port=…&state=…&nonce=…&code_challenge=…` | Redirects to the provider with the CLI's challenge and nonce, and a state of `cli.<port>.<cli state>`. Adds `offline_access` if discovery lists it, and `access_type=offline`, which only Google reads                                                                          |
-| `POST /auth/token`                                      | Takes the code, verifier and nonce, exchanges them, checks the ID token and rules, and returns the ID token, the refresh token and the expiry                                                                                                                                   |
-| `POST /auth/refresh`                                    | Takes a refresh token, refreshes it at the provider, checks the new ID token and rules, and returns it with any rotated refresh token                                                                                                                                           |
-| `POST /auth/revoke`                                     | Passes a refresh token to the provider's revocation endpoint, when discovery lists one                                                                                                                                                                                          |
+| `GET /auth/cli?port=…&state=…&code_challenge=…&name=…&access=…&days=…` | Shows the page saying what token the CLI is asking for. `access` is `look`, `change` or `all` |
+| `POST /auth/cli` | The page's button, taken only from the server's own page. Keeps the request in `docqet_login`, and redirects to the provider, asking for a refresh token: `offline_access` if discovery lists it, and `access_type=offline`, which only Google reads |
+| `POST /auth/token` | Takes the code the callback gave the CLI, and its verifier, and returns the token, once |
+| `GET /api/v1/tokens` | Lists the tokens acting for whoever asks, never the tokens themselves. Needs access `all` |
+| `DELETE /api/v1/tokens/{id}` | Cuts one of them off. `current` is the one the request came with |
 
 ## The CLI
 
@@ -45,9 +48,9 @@ removing a project take a bearer token only.
 - **Which credential:** `--token` or `DOCQET_TOKEN`, then the stored login
   for that server. With neither, a server that has sign-in on answers 401,
   and the CLI exits non-zero naming both ways in.
-- **`docqet login`** and **`docqet logout`** take `--server` too. Tokens are
-  kept for each server in the user's config directory, mode `0600`, with a
-  lock file around renewing. Only `login` opens a browser.
+- **`docqet login`**, **`docqet logout`** and **`docqet token`** take `--server`
+  too. A login is kept for each server in the user's config directory, mode
+  `0600`. Only `login` and `token create` open a browser.
 - **`apply`** prints the branch it's on before sending anything.
 
 ## Possible next steps
@@ -66,5 +69,5 @@ Documented, not built:
 Left out, and added only if someone asks: wildcards or expressions in rules,
 device-code or copy-a-code sign-in, exporting a person's login, a branch
 check on `apply`, splitting large tokens across cookies, signing out of the
-provider, ending a sign-in from the server, and any token Docqet issues
-itself.
+provider, ending a browser's sign-in from the server, and tokens that act for
+nobody.

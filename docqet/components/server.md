@@ -4,8 +4,8 @@ id: server
 name: Server
 description: >-
   `docqet serve`: the API that takes, hands back and removes applied states, and
-  keeps feedback and updates, in SQLite, Turso or Postgres, with files in a
-  directory or a bucket.
+  keeps feedback, updates and the tokens it issues, in SQLite, Turso or
+  Postgres, with files in a directory or a bucket.
 is: archetype:service
 serves:
   - capability:apply-states
@@ -49,8 +49,15 @@ serves:
   - capability:publish-an-update
   - capability:read-updates
   - capability:configure-a-server
+  - capability:sign-in
+  - capability:sign-out
+  - capability:programmatic-access
+  - capability:let-a-tool-act-for-you
+  - capability:cut-off-a-tool
 follows: [rule:only-the-cli-indexes]
 ---
 
 How it works is in [Storage](../../docs/architecture/storage.md) and
-[the server's API](../../docs/architecture/api.md).
+[the server's API](../../docs/architecture/api.md). Who it lets in, and the
+tokens it issues, are the [OIDC authentication](../mechanisms/oidc-authentication.md)
+mechanism.

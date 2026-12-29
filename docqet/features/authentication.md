@@ -20,9 +20,11 @@ solves:
     through: [capability:sign-in]
   - problem: problem:tools-use-a-persons-login
     how: >-
-      Each tool gets in as itself, with a short-lived token from the team's
-      identity provider or from where it runs, and is cut off by changing
-      the rule that lets it in, without touching the other tools or
+      Each tool gets in as itself, or with a way in of its own from the person
+      it acts for, and is cut off without touching the other tools or
       anyone's account.
-    through: [capability:programmatic-access]
+    through:
+      - capability:programmatic-access
+      - capability:let-a-tool-act-for-you
+      - capability:cut-off-a-tool
 ---

@@ -74,6 +74,7 @@ the server are separate, since they aren't reads.
 | [`docqet guide`](#docqet-guide) | What Docqet's words mean, and how to choose, write and revisit a doc | Read |
 | [`docqet diff`](#docqet-diff) | How the docs changed between two commits, at Prototype | Read |
 | [`docqet login`](#docqet-login) | Sign in to a server, as a person | Server |
+| [`docqet token`](#docqet-token) | Let a tool act for you, and cut one off | Server |
 | [`docqet preview`](#docqet-preview) | Show the working tree on a server running on this machine | Server |
 | [`docqet apply`](#docqet-apply) | Send the main branch's new commits to the server | Server |
 | [`docqet remove`](#docqet-remove) | Remove a project from the server, such as one that was renamed | Server |
@@ -569,24 +570,25 @@ anyone who can reach it and never asks for a credential. Once one is, as
 command that talks to it takes the first credential it finds, the same way on
 a laptop and in CI, and none is ever written into the repository:
 
-1. **`--token` or `DOCQET_TOKEN`**: an OIDC token, sent as it is. In CI, a
+1. **`--token` or `DOCQET_TOKEN`**: a token, sent as it is. For a tool acting
+   for you, it's one from [`docqet token create`](#docqet-token). In CI, a
    step mints the CI's own token into it, as
    [Sending states from CI](../../../docs/authentication.md#sending-states-from-ci)
    shows, with no secret stored.
-2. **The login for that server**, from `docqet login`, renewed without
-   asking.
+2. **The login for that server**, from `docqet login`.
 
-Only `docqet login` ever opens a browser. Any other command with no
-credential, or a login that won't renew, exits non-zero saying to run
+Only `docqet login` and `docqet token create` ever open a browser. Any other command with no
+credential, or a login that has run out, exits non-zero saying to run
 `docqet login` or set `DOCQET_TOKEN`, so every command runs without a person
 at the keyboard.
 
 #### `docqet login`
 
-Opens the server's sign-in in a browser, through the team's identity
-provider, and keeps its tokens in the user's config directory, outside every
-repository, one login for each server. Commands renew them without asking.
-`docqet logout` revokes the login and forgets it.
+Opens the server in a browser, which says what's being allowed and signs the
+person in through the team's identity provider, and keeps the token it gives in
+the user's config directory, outside every repository, one login for each
+server. It lasts 90 days, or a day where the provider gives no refresh token.
+`docqet logout` ends it at once.
 
 ```sh
 docqet login
@@ -596,6 +598,23 @@ docqet logout
 
 It prints the address it opens, for when no browser opens. Against a server
 with no sign-in set up, it says there's nothing to sign in to, and succeeds.
+
+#### `docqet token`
+
+Lets a script or tool act for you, with a token of its own, and cuts one off.
+
+```sh
+docqet token create "nightly report"            # may only look, for 90 days
+docqet token create "triage" --change --days 30 # may change feedback and updates too
+docqet token list                               # your tools, and the machines you're signed in on
+docqet token revoke 1a2b3c4d                    # by its ID, or the end of it
+```
+
+- **`create` opens a browser**, as `docqet login` does, and prints the token
+  once. `--json` prints it as `token`, with what it was given.
+- **It can't send states, remove a project, or list, make or revoke tokens**,
+  whatever it's allowed, and lasts 365 days at most.
+- **`list` and `revoke` need your own login**, not a tool's token.
 
 ### `docqet preview`
 

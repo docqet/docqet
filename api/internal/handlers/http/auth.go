@@ -1,6 +1,7 @@
 package http
 
 import (
+	"context"
 	"crypto/rand"
 	"crypto/subtle"
 	"encoding/base64"
@@ -10,6 +11,7 @@ import (
 	"log/slog"
 	"net/http"
 	"net/url"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -19,14 +21,16 @@ import (
 	"golang.org/x/oauth2"
 
 	"github.com/docqet/docqet/api/internal/auth"
+	"github.com/docqet/docqet/api/internal/services"
 )
 
 const (
 	// idCookie carries a browser's ID token: the whole token, since the
 	// server keeps no sessions.
 	idCookie = "docqet_id"
-	// loginCookie carries a browser sign-in's state, nonce, PKCE verifier and
-	// return path, from /auth/login to /auth/callback.
+	// loginCookie carries a browser sign-in's state, nonce and PKCE verifier,
+	// and its return path or the token it's to allow, from where it starts to
+	// /auth/callback.
 	loginCookie = "docqet_login"
 	// loginTTL bounds how long a browser has to come back from the provider.
 	loginTTL = 10 * time.Minute
@@ -36,9 +40,8 @@ const (
 	// maxCookieToken is the largest ID token a cookie can carry: browsers
 	// keep about 4 KB a cookie, its name and attributes included.
 	maxCookieToken = 3800
-	// cliState starts the state of a sign-in for the CLI, so the callback
-	// passes its code on to the CLI rather than exchanging it.
-	cliState = "cli."
+	// maxCLIState is the longest state the CLI can ask for back.
+	maxCLIState = 128
 )
 
 // AuthHandler lets people and tools in, through the team's identity
@@ -47,14 +50,15 @@ const (
 type AuthHandler struct {
 	logger *slog.Logger
 	auth   *auth.Authenticator
+	tokens *services.TokenService
 	// provider is how the sign-in page names the team's provider.
 	provider provider
 }
 
-// NewAuthHandler returns an AuthHandler over a, which is nil when the server
-// is open.
-func NewAuthHandler(logger *slog.Logger, a *auth.Authenticator) *AuthHandler {
-	h := &AuthHandler{logger: logger, auth: a}
+// NewAuthHandler returns an AuthHandler over a and the tokens Docqet issues,
+// both nil when the server is open.
+func NewAuthHandler(logger *slog.Logger, a *auth.Authenticator, tokens *services.TokenService) *AuthHandler {
+	h := &AuthHandler{logger: logger, auth: a, tokens: tokens}
 	if a != nil {
 		h.provider = providerFor(a.Issuer())
 	}
@@ -75,9 +79,8 @@ func (h *AuthHandler) RegisterRoutes(r chi.Router) {
 		r.Get("/callback", h.Callback)
 		r.Get("/logout", h.Logout)
 		r.Get("/cli", h.CLI)
+		r.Post("/cli", h.AllowCLI)
 		r.Post("/token", h.Token)
-		r.Post("/refresh", h.Refresh)
-		r.Post("/revoke", h.Revoke)
 	})
 }
 
@@ -88,17 +91,45 @@ func (h *AuthHandler) RegisterRoutes(r chi.Router) {
 // Without one, the API answers 401, and the UI's pages send the browser to
 // sign in, which decides whether to show the sign-in page.
 // What it lets in carries who the token says it is, as auth.IdentityFrom reads.
+// A token issued to a tool, whatever it may do, only reads here.
 // docqet:implements mechanism:oidc-authentication capability:sign-in capability:programmatic-access
+// docqet:implements rule:a-tool-does-only-what-was-allowed
 func (h *AuthHandler) Middleware(next http.Handler) http.Handler {
-	return h.middleware(next, isRead)
+	return h.middleware(next, isRead, auth.AccessAll)
 }
 
 // MiddlewareForUI is Middleware for what the UI itself changes, such as
 // sorting feedback: there, the cookie counts for a change too, when it's the
-// server's own pages that sent it.
-// docqet:implements mechanism:oidc-authentication
+// server's own pages that sent it, and so does a tool's token, when whoever it
+// acts for let it change feedback and updates.
+// docqet:implements mechanism:oidc-authentication rule:a-tool-does-only-what-was-allowed
 func (h *AuthHandler) MiddlewareForUI(next http.Handler) http.Handler {
-	return h.middleware(next, func(r *http.Request) bool { return isRead(r) || fromOwnPage(r) })
+	return h.middleware(next, func(r *http.Request) bool { return isRead(r) || fromOwnPage(r) }, auth.AccessAll, auth.AccessChange)
+}
+
+// OnlyInPerson lets in only a request that may do all its person can, for what
+// no tool may, even to read, such as the tokens acting for them.
+// docqet:implements rule:a-tool-does-only-what-was-allowed
+func (h *AuthHandler) OnlyInPerson(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if id, ok := auth.IdentityFrom(r.Context()); !ok || id.Access != auth.AccessAll {
+			writeError(w, r, http.StatusForbidden, notAllowedToTools)
+			return
+		}
+		next.ServeHTTP(w, r)
+	})
+}
+
+// notAllowedToTools is what a tool is told when it tries what its token
+// doesn't allow.
+const notAllowedToTools = "this token isn't allowed to do that: whoever it acts for can, once they've run `docqet login`"
+
+// verify says who a token is from: one Docqet issued, or an issuer's own.
+func (h *AuthHandler) verify(ctx context.Context, raw string) (auth.Identity, error) {
+	if h.tokens.Issued(raw) {
+		return h.tokens.Verify(ctx, raw)
+	}
+	return h.auth.Verify(ctx, raw)
 }
 
 // isRead says whether r only reads.
@@ -117,8 +148,10 @@ func fromOwnPage(r *http.Request) bool {
 	return http.NewCrossOriginProtection().Check(r) == nil
 }
 
-// middleware is Middleware, with the cookie counting where cookieCounts says.
-func (h *AuthHandler) middleware(next http.Handler, cookieCounts func(*http.Request) bool) http.Handler {
+// middleware is Middleware, with the cookie counting where cookieCounts says,
+// and only a token with one of the kinds of access in canChange changing
+// anything.
+func (h *AuthHandler) middleware(next http.Handler, cookieCounts func(*http.Request) bool, canChange ...auth.Access) http.Handler {
 	if h.auth == nil {
 		return next
 	}
@@ -136,16 +169,21 @@ func (h *AuthHandler) middleware(next http.Handler, cookieCounts func(*http.Requ
 			}
 		}
 		raw = strings.TrimSpace(raw)
-		id, err := h.auth.Verify(r.Context(), raw)
+		id, err := h.verify(r.Context(), raw)
 		if err != nil {
 			h.refuse(w, r, read, raw != "", err)
+			return
+		}
+		if !read && !slices.Contains(canChange, id.Access) {
+			h.logger.InfoContext(r.Context(), "not allowed by its token", "method", r.Method, "path", p, "token", id.TokenID)
+			writeError(w, r, http.StatusForbidden, notAllowedToTools)
 			return
 		}
 		level := slog.LevelDebug
 		if !read {
 			level = slog.LevelInfo
 		}
-		h.logger.Log(r.Context(), level, "let in", "method", r.Method, "path", p, "issuer", id.Issuer, "subject", id.Subject, "email", id.Email)
+		h.logger.Log(r.Context(), level, "let in", "method", r.Method, "path", p, "issuer", id.Issuer, "subject", id.Subject, "email", id.Email, "token", id.TokenID)
 		next.ServeHTTP(w, r.WithContext(auth.WithIdentity(r.Context(), id)))
 	})
 }
@@ -160,6 +198,10 @@ func (h *AuthHandler) refuse(w http.ResponseWriter, r *http.Request, read, gaveT
 		h.logger.InfoContext(r.Context(), "token refused", "path", r.URL.Path, "error", err)
 	}
 	switch {
+	case !errors.Is(err, auth.ErrNotAllowed) && !errors.Is(err, auth.ErrUnauthenticated):
+		// Nothing's wrong with the token: it couldn't be looked up, or the
+		// provider couldn't be asked about its owner.
+		writeError(w, r, http.StatusServiceUnavailable, "the server can't check who you are right now: try again soon")
 	case errors.Is(err, auth.ErrNotAllowed):
 		h.logger.InfoContext(r.Context(), "not let in by the allow rules", "path", r.URL.Path)
 		if api {
@@ -181,24 +223,37 @@ type loginState struct {
 	State    string `json:"state"`
 	Nonce    string `json:"nonce"`
 	Verifier string `json:"verifier"`
-	Return   string `json:"return"`
+	Return   string `json:"return,omitempty"`
+	// Allow is the token signing in is to allow, for the command line, in
+	// place of signing the browser itself in.
+	Allow *cliRequest `json:"allow,omitempty"`
 }
 
 // Login starts a browser's sign-in at the provider: the sign-in page's
 // button, and renewing a sign-in that's run out.
 // docqet:implements capability:sign-in
 func (h *AuthHandler) Login(w http.ResponseWriter, r *http.Request) {
-	ls := loginState{State: rand.Text(), Nonce: rand.Text(), Verifier: oauth2.GenerateVerifier(), Return: localPath(r.URL.Query().Get("return"))}
+	ls := newLoginState()
+	ls.Return = localPath(r.URL.Query().Get("return"))
+	h.setLoginState(w, ls)
+	http.Redirect(w, r, h.auth.LoginURL(ls.State, ls.Nonce, ls.Verifier), http.StatusFound)
+}
+
+func newLoginState() loginState {
+	return loginState{State: rand.Text(), Nonce: rand.Text(), Verifier: oauth2.GenerateVerifier()}
+}
+
+// setLoginState keeps ls in the browser until it comes back.
+func (h *AuthHandler) setLoginState(w http.ResponseWriter, ls loginState) {
 	data, _ := json.Marshal(ls)
 	http.SetCookie(w, &http.Cookie{
 		Name: loginCookie, Value: base64.RawURLEncoding.EncodeToString(data), Path: "/auth",
 		MaxAge: int(loginTTL.Seconds()), HttpOnly: true, Secure: h.auth.Secure(), SameSite: http.SameSiteLaxMode,
 	})
-	http.Redirect(w, r, h.auth.LoginURL(ls.State, ls.Nonce, ls.Verifier), http.StatusFound)
 }
 
-// Callback is where the provider sends the browser back. A sign-in for the
-// CLI has its code passed on to the CLI. A browser's has it exchanged, and
+// Callback is where the provider sends the browser back. A sign-in that's to
+// allow the command line a token sends it a code for one. A browser's own has
 // its ID token kept in a cookie, whole. The cookie lasts until the browser
 // closes, past the token, so a token that runs out while the browser is open
 // is renewed without the sign-in page: an expired one lets nothing in.
@@ -206,13 +261,13 @@ func (h *AuthHandler) Login(w http.ResponseWriter, r *http.Request) {
 // docqet:tradeoff tradeoff:no-sessions
 func (h *AuthHandler) Callback(w http.ResponseWriter, r *http.Request) {
 	q := r.URL.Query()
-	if rest, ok := strings.CutPrefix(q.Get("state"), cliState); ok {
-		h.toCLI(w, r, rest)
-		return
-	}
 	ls, ok := h.loginState(r)
 	if !ok || subtle.ConstantTimeCompare([]byte(ls.State), []byte(q.Get("state"))) != 1 {
 		writeText(w, http.StatusBadRequest, "This sign-in has expired, or didn't start here. Go back to Docqet to sign in again.")
+		return
+	}
+	if ls.Allow != nil {
+		h.allow(w, r, ls)
 		return
 	}
 	if e := q.Get("error"); e != "" {
@@ -235,7 +290,7 @@ func (h *AuthHandler) Callback(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	h.logger.InfoContext(r.Context(), "signed in", "issuer", id.Issuer, "subject", id.Subject, "email", id.Email)
-	http.SetCookie(w, &http.Cookie{Name: loginCookie, Path: "/auth", MaxAge: -1, HttpOnly: true, Secure: h.auth.Secure()})
+	h.forgetLoginState(w)
 	http.SetCookie(w, &http.Cookie{
 		Name: idCookie, Value: tokens.IDToken, Path: "/",
 		HttpOnly: true, Secure: h.auth.Secure(), SameSite: http.SameSiteLaxMode,
@@ -243,22 +298,39 @@ func (h *AuthHandler) Callback(w http.ResponseWriter, r *http.Request) {
 	http.Redirect(w, r, ls.Return, http.StatusSeeOther)
 }
 
-// toCLI passes a CLI sign-in's code on to the CLI listening on 127.0.0.1,
-// without exchanging it: only the CLI holds its verifier.
-func (h *AuthHandler) toCLI(w http.ResponseWriter, r *http.Request, rest string) {
-	portText, state, _ := strings.Cut(rest, ".")
-	port, err := strconv.Atoi(portText)
-	if err != nil || port < 1 || port > 65535 {
-		writeText(w, http.StatusBadRequest, "This sign-in didn't come from docqet login. Run it again.")
+func (h *AuthHandler) forgetLoginState(w http.ResponseWriter) {
+	http.SetCookie(w, &http.Cookie{Name: loginCookie, Path: "/auth", MaxAge: -1, HttpOnly: true, Secure: h.auth.Secure()})
+}
+
+// allow finishes a sign-in someone started by allowing the command line a
+// token: it sends the CLI, listening on 127.0.0.1, a code only it can swap for
+// the token. The browser itself isn't signed in.
+// docqet:implements capability:sign-in capability:let-a-tool-act-for-you
+func (h *AuthHandler) allow(w http.ResponseWriter, r *http.Request, ls loginState) {
+	h.forgetLoginState(w)
+	q := r.URL.Query()
+	if e := q.Get("error"); e != "" {
+		ls.Allow.back(w, r, url.Values{"error": {"the identity provider didn't sign you in: " + e}})
 		return
 	}
-	back := url.Values{"state": {state}}
-	for _, k := range []string{"code", "error"} {
-		if v := r.URL.Query().Get(k); v != "" {
-			back.Set(k, v)
+	tokens, id, err := h.auth.Exchange(r.Context(), q.Get("code"), ls.Verifier, ls.Nonce)
+	if err != nil {
+		h.logger.InfoContext(r.Context(), "sign-in refused", "error", err)
+		why := "the sign-in didn't go through"
+		if errors.Is(err, auth.ErrNotAllowed) {
+			why = "signed in, but the server's allow rules don't let you in"
 		}
+		ls.Allow.back(w, r, url.Values{"error": {why}})
+		return
 	}
-	http.Redirect(w, r, fmt.Sprintf("http://127.0.0.1:%d/callback?%s", port, back.Encode()), http.StatusFound)
+	code, err := h.tokens.Allow(r.Context(), ls.Allow.token(), id, tokens.RefreshToken)
+	if err != nil {
+		h.logger.ErrorContext(r.Context(), "issuing a code failed", "error", err)
+		ls.Allow.back(w, r, url.Values{"error": {"something went wrong on the server"}})
+		return
+	}
+	h.logger.InfoContext(r.Context(), "allowed a token", "issuer", id.Issuer, "subject", id.Subject, "email", id.Email, "name", ls.Allow.Name, "access", ls.Allow.Access, "days", ls.Allow.Days)
+	ls.Allow.back(w, r, url.Values{"code": {code}})
 }
 
 // Logout forgets a browser's sign-in. It doesn't sign the person out of the
@@ -268,104 +340,124 @@ func (h *AuthHandler) toCLI(w http.ResponseWriter, r *http.Request, rest string)
 // docqet:implements capability:sign-out
 func (h *AuthHandler) Logout(w http.ResponseWriter, r *http.Request) {
 	http.SetCookie(w, &http.Cookie{Name: idCookie, Path: "/", MaxAge: -1, HttpOnly: true, Secure: h.auth.Secure(), SameSite: http.SameSiteLaxMode})
-	h.writeSignInPage(w, signInView{Provider: h.provider, Return: "/", SignedOut: true})
+	h.writePage(w, signInPage, signInView{Provider: h.provider, Return: "/", SignedOut: true})
 }
 
-// CLI starts a sign-in for `docqet login`, with the CLI's own code challenge
-// and nonce, and a state carrying the port it's listening on.
-// docqet:implements capability:sign-in
+// cliRequest is a token the command line asks someone to allow, and where it's
+// listening for the code.
+type cliRequest struct {
+	Port      int         `json:"port"`
+	State     string      `json:"state"`
+	Challenge string      `json:"challenge"`
+	Name      string      `json:"name"`
+	Access    auth.Access `json:"access"`
+	Days      int         `json:"days"`
+}
+
+// parseCLIRequest reads a cliRequest from a query or a form.
+func parseCLIRequest(v url.Values) (cliRequest, error) {
+	c := cliRequest{State: v.Get("state"), Challenge: v.Get("code_challenge"), Name: v.Get("name"), Access: auth.Access(v.Get("access"))}
+	var err error
+	if c.Port, err = strconv.Atoi(v.Get("port")); err != nil || c.Port < 1 || c.Port > 65535 {
+		return c, errors.New("port must be the port docqet listens on")
+	}
+	if c.State == "" || len(c.State) > maxCLIState {
+		return c, fmt.Errorf("state must be given, in at most %d characters", maxCLIState)
+	}
+	if c.Days, err = strconv.Atoi(v.Get("days")); err != nil {
+		return c, errors.New("days must be a number")
+	}
+	checked, err := c.token().Check()
+	if err != nil {
+		return c, errors.New(strings.TrimPrefix(err.Error(), services.ErrInvalidToken.Error()+": "))
+	}
+	c.Name = checked.Name
+	return c, nil
+}
+
+func (c cliRequest) token() services.TokenRequest {
+	return services.TokenRequest{Name: c.Name, Access: c.Access, Days: c.Days, Challenge: c.Challenge}
+}
+
+// back sends the browser to the command line, on the same machine as it, with
+// answer.
+func (c cliRequest) back(w http.ResponseWriter, r *http.Request, answer url.Values) {
+	answer.Set("state", c.State)
+	http.Redirect(w, r, fmt.Sprintf("http://127.0.0.1:%d/callback?%s", c.Port, answer.Encode()), http.StatusFound)
+}
+
+// CLI asks someone whether to allow the command line a token: a page saying
+// what for, whose button goes on to the provider.
+// docqet:implements capability:sign-in capability:let-a-tool-act-for-you
+// docqet:tradeoff tradeoff:cli-signs-in-through-the-server
 func (h *AuthHandler) CLI(w http.ResponseWriter, r *http.Request) {
-	q := r.URL.Query()
-	port, err := strconv.Atoi(q.Get("port"))
-	if err != nil || port < 1 || port > 65535 {
-		writeError(w, r, http.StatusBadRequest, "port must be the port docqet login listens on")
+	req, err := parseCLIRequest(r.URL.Query())
+	if err != nil {
+		writeError(w, r, http.StatusBadRequest, err.Error())
 		return
 	}
-	for _, k := range []string{"state", "nonce", "code_challenge"} {
-		if v := q.Get(k); v == "" || len(v) > 128 {
-			writeError(w, r, http.StatusBadRequest, k+" must be given, in at most 128 characters")
-			return
-		}
-	}
-	state := fmt.Sprintf("%s%d.%s", cliState, port, q.Get("state"))
-	http.Redirect(w, r, h.auth.CLILoginURL(state, q.Get("nonce"), q.Get("code_challenge")), http.StatusFound)
+	h.writePage(w, allowPage, allowView{Provider: h.provider, Request: req})
 }
 
-// TokenRequest is a CLI sign-in's code, with the verifier and nonce the CLI
-// asked for it with.
-type TokenRequest struct {
+// AllowCLI is that page's button: it starts signing in at the provider, which
+// decides who the token acts for. Only the page itself can press it, so no
+// other site can allow a token for someone who's still signed in there.
+// docqet:implements capability:sign-in capability:let-a-tool-act-for-you
+func (h *AuthHandler) AllowCLI(w http.ResponseWriter, r *http.Request) {
+	if !fromOwnPage(r) {
+		writeText(w, http.StatusForbidden, "This didn't come from Docqet's own page. Start again from the command line.")
+		return
+	}
+	r.Body = http.MaxBytesReader(w, r.Body, 64<<10)
+	if err := r.ParseForm(); err != nil {
+		writeError(w, r, http.StatusBadRequest, "the form can't be read")
+		return
+	}
+	req, err := parseCLIRequest(r.PostForm)
+	if err != nil {
+		writeError(w, r, http.StatusBadRequest, err.Error())
+		return
+	}
+	ls := newLoginState()
+	ls.Allow = &req
+	h.setLoginState(w, ls)
+	http.Redirect(w, r, h.auth.OfflineLoginURL(ls.State, ls.Nonce, ls.Verifier), http.StatusSeeOther)
+}
+
+// TokenCodeRequest is a code the browser brought the command line, with the
+// verifier it was asked for with.
+type TokenCodeRequest struct {
 	Code     string `json:"code"`
 	Verifier string `json:"verifier"`
-	Nonce    string `json:"nonce"`
 }
 
-// RefreshRequest is a refresh token the CLI holds.
-type RefreshRequest struct {
-	RefreshToken string `json:"refreshToken"`
+// IssuedTokenResource is a token just issued, with the token itself, which is
+// never shown again.
+type IssuedTokenResource struct {
+	TokenResource
+	Token string `json:"token"`
 }
 
-// Token exchanges a CLI sign-in's code for its tokens, with the server's
-// client secret and the CLI's verifier.
-// docqet:implements capability:sign-in
-// docqet:tradeoff tradeoff:cli-signs-in-through-the-server
+// Token swaps a code for the token someone allowed.
+// docqet:implements capability:sign-in capability:let-a-tool-act-for-you
 func (h *AuthHandler) Token(w http.ResponseWriter, r *http.Request) {
-	var req TokenRequest
+	var req TokenCodeRequest
 	if !decodeAuthRequest(w, r, &req) {
 		return
 	}
-	tokens, id, err := h.auth.Exchange(r.Context(), req.Code, req.Verifier, req.Nonce)
+	secret, t, err := h.tokens.Redeem(r.Context(), req.Code, req.Verifier)
 	if err != nil {
-		h.writeAuthError(w, r, err)
+		if errors.Is(err, services.ErrTokenCodeRefused) {
+			writeError(w, r, http.StatusUnauthorized, "that code has run out, been used, or isn't yours: start again")
+			return
+		}
+		h.logger.ErrorContext(r.Context(), "issuing a token failed", "error", err)
+		writeError(w, r, http.StatusInternalServerError, "something went wrong")
 		return
 	}
-	h.logger.InfoContext(r.Context(), "signed in from the command line", "issuer", id.Issuer, "subject", id.Subject, "email", id.Email)
-	render.JSON(w, r, tokens)
-}
-
-// Refresh renews the CLI's tokens, checking the allow rules again.
-// docqet:implements capability:sign-in
-func (h *AuthHandler) Refresh(w http.ResponseWriter, r *http.Request) {
-	var req RefreshRequest
-	if !decodeAuthRequest(w, r, &req) {
-		return
-	}
-	tokens, _, err := h.auth.Refresh(r.Context(), req.RefreshToken)
-	if err != nil {
-		h.writeAuthError(w, r, err)
-		return
-	}
-	if tokens.RefreshToken == "" {
-		tokens.RefreshToken = req.RefreshToken
-	}
-	render.JSON(w, r, tokens)
-}
-
-// Revoke revokes a CLI's refresh token at the provider, for `docqet logout`.
-// docqet:implements capability:sign-out
-func (h *AuthHandler) Revoke(w http.ResponseWriter, r *http.Request) {
-	var req RefreshRequest
-	if !decodeAuthRequest(w, r, &req) {
-		return
-	}
-	if err := h.auth.Revoke(r.Context(), req.RefreshToken); err != nil {
-		h.logger.WarnContext(r.Context(), "couldn't revoke a refresh token", "error", err)
-		writeError(w, r, http.StatusBadGateway, "the identity provider didn't revoke it")
-		return
-	}
-	w.WriteHeader(http.StatusNoContent)
-}
-
-func (h *AuthHandler) writeAuthError(w http.ResponseWriter, r *http.Request, err error) {
-	switch {
-	case errors.Is(err, auth.ErrNotAllowed):
-		writeError(w, r, http.StatusForbidden, "signed in, but the server's allow rules don't let you in")
-	case errors.Is(err, auth.ErrRefused), errors.Is(err, auth.ErrUnauthenticated):
-		h.logger.InfoContext(r.Context(), "sign-in refused", "error", err)
-		writeError(w, r, http.StatusUnauthorized, "the sign-in didn't go through: run `docqet login` again")
-	default:
-		h.logger.ErrorContext(r.Context(), "sign-in failed", "error", err)
-		writeError(w, r, http.StatusInternalServerError, "sign-in failed")
-	}
+	h.logger.InfoContext(r.Context(), "issued a token", "token", t.ID, "issuer", t.Owner.Issuer, "subject", t.Owner.Subject, "email", t.Email, "access", t.Access)
+	w.Header().Set("Cache-Control", "no-store")
+	render.JSON(w, r, IssuedTokenResource{TokenResource: NewTokenResource(t, ""), Token: secret})
 }
 
 // loginState reads a browser sign-in's cookie.

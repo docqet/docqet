@@ -42,6 +42,7 @@ serves:
   - capability:relate-an-update
   - capability:group-updates-into-a-release
   - capability:publish-an-update
+  - capability:sign-in
 follows: [rule:ui-reads-only-the-api]
 ---
 

@@ -3,32 +3,36 @@ docqet: mechanism
 id: oidc-authentication
 name: OIDC authentication
 description: >-
-  How the server lets people and tools in, or doesn't: it verifies a token an
-  OIDC issuer signed, against the allow rules, on every request, and keeps
-  nothing.
+  How the server lets people and tools in, or doesn't: by a token on every
+  request, signed by an OIDC issuer, or Docqet's own, whose person the
+  provider is asked about hourly.
 ---
 
 How to set it up, with examples for each provider and CI, is in
 [Setting up authentication](../../docs/authentication.md), and its routes are
 in [OIDC authentication](../../docs/architecture/oidc-authentication.md). It's
-built in `api/internal/auth`, which checks tokens and talks to the provider,
+built in `api/internal/auth`, which checks issuers' tokens and talks to the provider,
+`api/internal/services/tokens.go`, Docqet's own tokens,
 `api/internal/handlers/http/auth.go`, the middleware and the sign-in routes, and
-`api/internal/login`, the CLI's stored logins.
+`api/internal/login`, how the CLI is given a token, and its stored logins.
 
 A server is open until `OIDC_ISSUER` names the team's identity provider, so a
 server run locally, as for `docqet preview`, needs no sign-in. Once it's set, every
 request except the readiness probe, the sign-in routes under `/auth` and
-[what an app sends and shows](#what-apps-send) must carry a token an OIDC issuer signed, and the server decides from that token
-alone whether to let it in. It keeps no sessions, users or keys, and mints
-nothing: see [No sessions](../tradeoffs/no-sessions.md) and
-[No tokens of Docqet's own](../tradeoffs/no-tokens-of-its-own.md).
+[what an app sends and shows](#what-apps-send) must carry a token. It's one of two kinds:
+
+- **One an OIDC issuer signed**, from a browser or CI. The server decides from
+  the token alone, and [keeps nothing about it](../tradeoffs/no-sessions.md).
+- **One of Docqet's own**, starting `dqt_`, from `docqet login` or a tool acting
+  for someone. The server keeps a record of it, and it
+  [always acts for a person](../tradeoffs/tokens-only-for-what-acts-for-a-person.md).
 
 ## What a request carries
 
 - **From a browser**, the provider's ID token, in the `docqet_id` cookie the
   sign-in sets.
 - **From the command line**, `Authorization: Bearer`, with whatever token the
-  CLI found: `DOCQET_TOKEN`, or the ID token from `docqet login`.
+  CLI found: `DOCQET_TOKEN`, or the token from `docqet login`.
 
 Sending states and removing a project take a bearer token, never the cookie,
 so a page on another site can't do either as someone who's signed in. Sorting
@@ -37,6 +41,17 @@ says the request came from one of the server's own pages. A neighboring site,
 such as an app's under the same domain, is refused, since the browser sends the
 cookie from there as well. Each route asks for one or the other, with
 `Middleware` or `MiddlewareForUI`.
+
+What a request may do also depends on the access its token was given:
+
+| Access | From | Reads | Changes feedback and updates | Sends states, removes a project | Lists and cuts off tokens |
+| --- | --- | --- | --- | --- | --- |
+| `look` | `docqet token create` | Yes | No | No | No |
+| `change` | `docqet token create --change` | Yes | Yes | No | No |
+| `all` | `docqet login`, or any issuer's token | Yes | Yes | Yes | Yes |
+
+A token that may not gets a 403 saying so. None can make another token: that
+takes a person, in a browser.
 
 Once a request is let in, its context carries who the token says it's from,
 which `auth.IdentityFrom` reads.
@@ -52,9 +67,9 @@ instead. Reading updates checks only the key, since
 mounted beside the router that asks for tokens, not let through it by their
 path, so a path written oddly can't reach another route without one.
 
-## How a token is checked
+## How an issuer's token is checked
 
-The same steps for every token, a person's or a tool's, all in memory:
+The same steps for every token an issuer signed, a person's or a tool's, all in memory:
 
 1. **Its issuer is trusted**: `OIDC_ISSUER`, or an issuer an allow rule
    names.
@@ -68,15 +83,48 @@ The same steps for every token, a person's or a tool's, all in memory:
    own `aud` instead.
 5. **The allow rules let it in.**
 
-Nothing asks the provider about a token on a request: no userinfo, no
+Nothing asks the issuer about its token on a request: no userinfo, no
 introspection. See
-[Tokens verified locally](../tradeoffs/tokens-verified-locally.md). The
-server reaches an issuer only at startup, after a key rotation, and to
-exchange, refresh or revoke during sign-in. A provider outage stops new
-sign-ins, not requests with tokens already issued.
+[Issuers' tokens verified locally](../tradeoffs/tokens-verified-locally.md). The
+server reaches an issuer only at startup, after a key rotation, during sign-in,
+and to [ask about the person](#asking-about-the-person) a token of Docqet's own
+acts for.
 
 Nothing past these steps tells a person from a tool. They differ only in the
 claims their tokens carry, and the rules decide on claims.
+
+## How a token of Docqet's own is checked
+
+It's 260 random bits after `dqt_`, and the server keeps only its SHA-256 hash,
+with its name, access, expiry, and who it acts for: the issuer, subject and
+email in the ID token they allowed it with. A request's token is hashed and
+looked up. One that isn't there, or has expired, gets a 401. Expired ones are
+deleted as new ones are made. When it was last used is written at most once a
+minute.
+
+### Asking about the person
+
+The provider's word on a person holds for an hour. The first request after that
+uses the provider's refresh token, and lets the request in only if a new ID
+token comes back, for the same person, that the allow rules still match. If the
+provider refuses, or the rules no longer match, the token is deleted. One that
+isn't used is never asked about.
+
+- **The refresh token is stored encrypted** with AES-GCM, under a key derived
+  with HKDF from the token itself, which the server doesn't keep. A copy of the
+  database gives up neither. It also means cutting a token off can't revoke the
+  refresh token at the provider: deleting the row destroys the only readable
+  copy, since nothing can decrypt it any more.
+- **Only one request asks.** Agents run several commands at once, and a
+  provider that rotates refresh tokens would take a second use of one for
+  theft. A request claims the check in the database, so this holds across
+  server processes, and the others wait for what it finds. It carries on if
+  whoever sent it gives up, so a rotated refresh token is never lost.
+- **When the provider can't be reached**, the token goes on working, and the
+  provider is asked again every five minutes. Four hours after its last word,
+  requests get a 503 until it answers. The token isn't deleted.
+- **When the provider gave no refresh token**, there's nothing to ask with, so
+  the token lasts a day at most.
 
 ## Allow rules
 
@@ -103,8 +151,9 @@ claims their tokens carry, and the rules decide on claims.
   mistake, trusting GitHub's tokens on their audience alone, left hundreds of
   cloud roles open to any workflow, and AWS and Google now refuse to set it
   up.
-- **Rules are checked on every request**, not just at sign-in, and again when
-  the CLI renews its token.
+- **Rules are checked on every request** with an issuer's token, not just at
+  sign-in. For a token of Docqet's own, whose claims aren't kept, they're
+  checked each hour, against the new ID token.
 - **They're exact on purpose**: see
   [Allow rules match exact claims](../tradeoffs/allow-rules-match-exact-claims.md).
   The shape is Teleport's `allow` list. Google's `hd` claim covers a Google
@@ -152,37 +201,38 @@ What would surprise you:
 - **The return path must be local**, starting with a single `/`, so sign-in
   can't be used to send someone to another site.
 
-## Signing in from the command line
+## Allowing the command line a token
 
-`docqet login` signs in through the server's own client at the provider, not
-a client of its own: see
+`docqet login` and `docqet token create` work the same way, through the
+server's own client at the provider, not a client of the CLI's: see
 [The CLI signs in through the server](../tradeoffs/cli-signs-in-through-the-server.md).
 
-1. The CLI listens on a random port on `127.0.0.1`, makes a state, a nonce
-   and a PKCE pair, and opens the server's `/auth/cli` in a browser.
-2. The server sends the person to the provider with the CLI's code challenge
-   and nonce, and a state that carries the CLI's port.
-3. The server's callback doesn't exchange this code. It passes it on to the
-   CLI's port.
-4. The CLI posts the code, its verifier and its nonce to the server, which
-   exchanges it with the client secret and returns the ID token and refresh
-   token. A code someone intercepts is useless without the CLI's verifier.
+1. The CLI listens on a random port on `127.0.0.1`, makes a state and a PKCE
+   pair, and opens the server's `/auth/cli` in a browser, with the token's name,
+   access and days.
+2. The page says what's being allowed. Its button, which works only from the
+   server's own page, sends the person to the provider, asking for a refresh
+   token.
+3. The callback exchanges the provider's code, checks the ID token and the
+   rules, and sends the browser to the CLI's port with a code of the server's
+   own. It signs the browser in to nothing.
+4. The CLI posts that code with its verifier, and gets the token. The code
+   works once, for two minutes, and is useless without the verifier. The token
+   is made only then, so it's never in a URL.
 
-The tokens are kept for each server in the user's config directory, readable
-only by them. When the ID token expires, the CLI renews it through the
-server, which adds the client secret and checks the rules again. A refresh
-token is useless anywhere else, since only the server holds the secret.
-`docqet logout` revokes the refresh token at the provider and deletes both.
+A login is a token like any other: access `all`, 90 days, named for the machine.
+It's kept for each server in the user's config directory, readable only by
+them. Signing in again cuts off the one it replaces, and `docqet logout` cuts it
+off.
 
 What would surprise you:
 
-- **Renewing takes a lock file.** Agents run several commands at once, and a
-  provider that rotates refresh tokens would leave all but one of them with a
-  dead token, signing the person out.
-- **Only `docqet login` opens a browser.** Any other command whose login is
-  missing, or won't renew, exits non-zero saying to run `docqet login`. An
-  agent can't finish a browser sign-in, and a tab opening in the middle of its
-  work would surprise the person.
+- **Google is asked for consent each time**, since it gives a refresh token
+  only when it is.
+- **Only `docqet login` and `docqet token create` open a browser.** Any other
+  command whose login is missing, or has run out, exits non-zero saying to run
+  `docqet login`. An agent can't finish a browser sign-in, and a tab opening in
+  the middle of its work would surprise the person.
 
 ## Credentials in the command line
 
@@ -195,20 +245,22 @@ each server, so being signed in to several just works.
 Nothing in the CLI knows about any CI: see
 [CI mints its own token](../tradeoffs/ci-mints-its-own-token.md). In CI, a
 step mints the CI's OIDC token into `DOCQET_TOKEN`, asking for the server's
-`PUBLIC_URL` as its audience. A token found this way is sent as it is and
-never renewed. If a long backfill outlives it, `apply` stops on the 401, and
+`PUBLIC_URL` as its audience. A token given this way, a CI's or one from
+`docqet token create`, is sent as it is. If a long backfill outlives a CI's, `apply` stops on the 401, and
 running it again carries on from where it stopped, since sending a commit
 twice changes nothing.
 
 ## What it records
 
-Nothing is stored about who signed in or sent a state. The exceptions are
-feedback the team adds, and updates, which keep who added, drafted or published
+Nothing is stored about who signed in from a browser, or sent a state. What is
+stored is who each of Docqet's own tokens acts for, until it's cut off or
+expires, and, on feedback the team adds and on updates, who added, drafted or published
 them: the email in their token, or its subject when it has none. Each request the
 server lets in is logged with the token's issuer and subject, and its email
 if it has one: at info for a request that changes something, such as sending
 states or removing a project, and at debug for a read, which would otherwise fill the log as the UI
-loads a page. Each sign-in is logged at info, and so is a token the rules
+loads a page. Each sign-in is logged at info, and so is a token of Docqet's own being made or
+cut off, a token the rules
 turned away, with its path but not who it was, and a token that didn't
 verify, with why, such as the provider's keys being out of reach, so a
 server turning everyone away says why. No log holds a token or the
@@ -217,8 +269,5 @@ client secret.
 ## What isn't here
 
 There's no list of people, no permissions for each project, no way to end a
-sign-in from the server, no sign-in without a browser, and no token Docqet
-issues itself. Each would bring back state or a key, which is what this
-design does without. If ending a sign-in from the server is ever needed,
-sessions are the way back: minted tokens would need a signing key, and still
-need stored state to be revoked.
+browser's sign-in from the server, no sign-in without a browser, and no token
+that acts for nobody.

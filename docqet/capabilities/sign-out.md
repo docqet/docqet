@@ -12,5 +12,6 @@ used-by: [persona:product-owner, persona:product-engineer, persona:engineer, per
 
 - Signing out forgets the sign-in on that browser or device. It doesn't sign
   the person out of the identity provider.
-- It can't cut off a copy of the sign-in taken from that browser or device.
-  A copy works until it runs out.
+- On the command line, it ends the sign-in at once, along with any copy of it.
+- In a browser, it can't cut off a copy taken from there. A copy works until it
+  runs out.

@@ -1,6 +1,6 @@
 // Package login keeps the CLI's sign-ins, one for each server, in the user's
-// config directory, renews them through the server, and says what to send a
-// server: a token given, or else the stored sign-in.
+// config directory, asks someone to allow a token through their browser, and
+// says what to send a server: a token given, or else the stored sign-in.
 package login
 
 import (
@@ -25,24 +25,22 @@ import (
 )
 
 const (
-	// renewBefore is how long before it expires a sign-in is renewed, so a
-	// token doesn't run out between being read and being checked.
-	renewBefore = time.Minute
-	// lockWait bounds how long a command waits for another renewing the same
-	// sign-in, and how old a lock must be to count as left behind.
-	lockWait = 30 * time.Second
-	// signInWait bounds how long docqet login waits for the browser.
+	// signInWait bounds how long the CLI waits for the browser.
 	signInWait = 5 * time.Minute
+	// signInDays is how long a sign-in lasts while its person is let in.
+	signInDays = 90
+	// maxHost is the most of the machine's name a sign-in is named with.
+	maxHost = 40
 )
 
-// ErrNotSignedIn is a sign-in that's missing, or that ran out and can't be
-// renewed.
+// ErrNotSignedIn is a sign-in that's run out.
 var ErrNotSignedIn = errors.New("not signed in")
 
-// Login is a sign-in to one server.
+// Login is a sign-in to one server: a token it issued.
 type Login struct {
-	Server string `json:"server"`
-	client.Tokens
+	Server    string    `json:"server"`
+	Token     string    `json:"token"`
+	ExpiresAt time.Time `json:"expiresAt"`
 }
 
 // Store keeps sign-ins in a directory, one file for each server.
@@ -67,8 +65,8 @@ func Normalize(server string) string {
 }
 
 // Credentials is what the CLI sends server: token when one is given, as
-// `--token` or DOCQET_TOKEN, sent as it is and never renewed, or else the
-// stored sign-in for server, renewed when it's run out, or else nothing.
+// `--token` or DOCQET_TOKEN, or else the stored sign-in for server, or else
+// nothing. It returns ErrNotSignedIn when the sign-in has run out.
 // docqet:implements capability:programmatic-access capability:sign-in
 // docqet:tradeoff tradeoff:ci-mints-its-own-token
 func (s *Store) Credentials(server, token string) client.Credentials {
@@ -76,71 +74,36 @@ func (s *Store) Credentials(server, token string) client.Credentials {
 		return func(context.Context) (string, error) { return token, nil }
 	}
 	server = Normalize(server)
-	return func(ctx context.Context) (string, error) {
-		t, err := s.Token(ctx, server, client.New(server, nil))
+	return func(context.Context) (string, error) {
+		l, err := s.Load(server)
 		if errors.Is(err, fs.ErrNotExist) {
 			return "", nil
 		}
-		return t, err
+		if err != nil {
+			return "", err
+		}
+		// One with no token is from before the server issued its own.
+		if l.Token == "" || !time.Now().Before(l.ExpiresAt) {
+			return "", fmt.Errorf("%w: your sign-in to %s has run out: run `docqet login`", ErrNotSignedIn, server)
+		}
+		return l.Token, nil
 	}
 }
 
-// Token is the ID token of the stored sign-in for server, renewed through
-// srv when it's about to run out. Renewing holds a lock, so commands run at
-// once, as an agent runs them, don't each redeem the same refresh token: a
-// provider that rotates them would leave all but one with a dead one. It
-// returns fs.ErrNotExist when there's no sign-in, and ErrNotSignedIn when it
-// can't be renewed.
-func (s *Store) Token(ctx context.Context, server string, srv *client.Client) (string, error) {
-	l, err := s.Load(server)
-	if err != nil {
-		return "", err
-	}
-	if fresh(l) {
-		return l.IDToken, nil
-	}
-	unlock, err := s.lock(ctx, server)
-	if err != nil {
-		return "", err
-	}
-	defer unlock()
-	if l, err = s.Load(server); err != nil {
-		return "", err
-	}
-	if fresh(l) {
-		return l.IDToken, nil
-	}
-	if l.RefreshToken == "" {
-		return "", fmt.Errorf("%w: your sign-in to %s has run out: run `docqet login`", ErrNotSignedIn, server)
-	}
-	t, err := srv.Refresh(ctx, l.RefreshToken)
-	if err != nil {
-		return "", fmt.Errorf("%w: your sign-in to %s has run out and couldn't be renewed (%w): run `docqet login`", ErrNotSignedIn, server, err)
-	}
-	if t.RefreshToken == "" {
-		t.RefreshToken = l.RefreshToken
-	}
-	l.Tokens = t
-	if err := s.Save(l); err != nil {
-		return "", err
-	}
-	return l.IDToken, nil
-}
-
-// SignIn signs in to the server srv calls through a browser, which open
-// shows the way to, and keeps the sign-in. The server's sign-in sends the
-// browser back to a port on 127.0.0.1 with a code only this process's PKCE
-// verifier can redeem.
-// docqet:implements capability:sign-in
-func (s *Store) SignIn(ctx context.Context, server string, srv *client.Client, open func(url string)) (Login, error) {
+// Allow asks someone to allow req on the server srv calls, in a browser that
+// open shows the way to, and returns the token. The server sends the browser
+// back to a port on 127.0.0.1 with a code only this process's PKCE verifier
+// can redeem.
+// docqet:implements mechanism:oidc-authentication capability:sign-in capability:let-a-tool-act-for-you
+func Allow(ctx context.Context, srv *client.Client, req client.TokenRequest, open func(url string)) (client.IssuedToken, error) {
 	if err := srv.HasSignIn(ctx); err != nil {
-		return Login{}, err
+		return client.IssuedToken{}, err
 	}
 	ln, err := new(net.ListenConfig).Listen(ctx, "tcp", "127.0.0.1:0")
 	if err != nil {
-		return Login{}, err
+		return client.IssuedToken{}, err
 	}
-	state, nonce, verifier := rand.Text(), rand.Text(), oauth2.GenerateVerifier()
+	state, verifier := rand.Text(), oauth2.GenerateVerifier()
 	codes := make(chan string, 1)
 	errs := make(chan error, 1)
 	page := &http.Server{ReadHeaderTimeout: 10 * time.Second, Handler: http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -150,40 +113,79 @@ func (s *Store) SignIn(ctx context.Context, server string, srv *client.Client, o
 			return
 		}
 		w.Header().Set("Content-Type", "text/plain; charset=utf-8")
+		// A browser can ask for the page again, so only its first answer
+		// counts.
 		if e := q.Get("error"); e != "" {
-			_, _ = fmt.Fprintln(w, "Docqet: the identity provider didn't sign you in. You can close this tab.")
-			errs <- fmt.Errorf("the identity provider didn't sign you in: %s", e)
+			_, _ = fmt.Fprintln(w, "Docqet: that didn't go through. You can close this tab, and see why in your terminal.")
+			select {
+			case errs <- errors.New(e):
+			default:
+			}
 			return
 		}
-		_, _ = fmt.Fprintln(w, "Docqet: you're signed in. You can close this tab.")
-		codes <- q.Get("code")
+		_, _ = fmt.Fprintln(w, "Docqet: allowed. You can close this tab.")
+		select {
+		case codes <- q.Get("code"):
+		default:
+		}
 	})}
 	go func() { _ = page.Serve(ln) }()
 	defer func() { _ = page.Close() }()
 
-	open(srv.SignInURL(ln.Addr().(*net.TCPAddr).Port, state, nonce, oauth2.S256ChallengeFromVerifier(verifier)))
+	open(srv.AllowURL(req, ln.Addr().(*net.TCPAddr).Port, state, oauth2.S256ChallengeFromVerifier(verifier)))
 	wait, cancel := context.WithTimeout(ctx, signInWait)
 	defer cancel()
-	var code string
 	select {
-	case code = <-codes:
+	case code := <-codes:
+		return srv.Redeem(ctx, code, verifier)
 	case err := <-errs:
-		return Login{}, err
+		return client.IssuedToken{}, err
 	case <-wait.Done():
-		return Login{}, errors.New("signing in took too long: run `docqet login` again")
+		return client.IssuedToken{}, errors.New("it took too long to sign in: run it again")
 	}
-	t, err := srv.Exchange(ctx, code, verifier, nonce)
+}
+
+// SignIn signs in to the server srv calls through a browser, as Allow does,
+// and keeps the sign-in, ending the one it replaces.
+// docqet:implements capability:sign-in
+func (s *Store) SignIn(ctx context.Context, server string, srv *client.Client, open func(url string)) (Login, error) {
+	t, err := Allow(ctx, srv, client.TokenRequest{Name: signInName(), Access: "all", Days: signInDays}, open)
 	if err != nil {
 		return Login{}, err
 	}
-	l := Login{Server: Normalize(server), Tokens: t}
-	return l, s.Save(l)
+	before, beforeErr := s.Load(server)
+	l := Login{Server: Normalize(server), Token: t.Secret, ExpiresAt: t.ExpiresAt}
+	if err := s.Save(l); err != nil {
+		return Login{}, err
+	}
+	if beforeErr == nil && before.Token != "" {
+		// Nothing holds it any more. If it can't be ended, it's still listed,
+		// to cut off, and runs out.
+		_ = client.New(server, given(before.Token)).CutOffToken(ctx, "current")
+	}
+	return l, nil
 }
 
-// SignOut revokes the stored sign-in for server through srv, and forgets
-// it. A sign-in that's already gone is fine.
+// signInName is what a sign-in from this machine is called.
+func signInName() string {
+	host, err := os.Hostname()
+	if err != nil || host == "" {
+		return "docqet login"
+	}
+	if r := []rune(host); len(r) > maxHost {
+		host = string(r[:maxHost])
+	}
+	return "docqet login on " + host
+}
+
+func given(token string) client.Credentials {
+	return func(context.Context) (string, error) { return token, nil }
+}
+
+// SignOut ends the stored sign-in for server, there and here. One that's
+// already gone is fine.
 // docqet:implements capability:sign-out
-func (s *Store) SignOut(ctx context.Context, server string, srv *client.Client) error {
+func (s *Store) SignOut(ctx context.Context, server string) error {
 	l, err := s.Load(server)
 	if errors.Is(err, fs.ErrNotExist) {
 		return nil
@@ -191,12 +193,15 @@ func (s *Store) SignOut(ctx context.Context, server string, srv *client.Client) 
 	if err != nil {
 		return err
 	}
-	revoked := srv.Revoke(ctx, l.RefreshToken)
+	var ended error
+	if l.Token != "" {
+		ended = client.New(server, given(l.Token)).CutOffToken(ctx, "current")
+	}
 	if err := os.Remove(s.path(server)); err != nil && !errors.Is(err, fs.ErrNotExist) {
 		return err
 	}
-	if revoked != nil && !errors.Is(revoked, client.ErrNoSignIn) {
-		return fmt.Errorf("forgot the sign-in, but the server couldn't revoke it: %w", revoked)
+	if ended != nil && !errors.Is(ended, client.ErrUnauthenticated) && !errors.Is(ended, client.ErrNotFound) {
+		return fmt.Errorf("forgot the sign-in, but couldn't end it on the server, where it works until it runs out or you cut it off with `docqet token revoke`: %w", ended)
 	}
 	return nil
 }
@@ -230,43 +235,7 @@ func (s *Store) Save(l Login) error {
 	return os.Rename(tmp, s.path(l.Server))
 }
 
-// lock takes the lock on server's sign-in, waiting for another command
-// holding it, and taking over one left behind.
-func (s *Store) lock(ctx context.Context, server string) (func(), error) {
-	if err := os.MkdirAll(s.Dir, 0o700); err != nil {
-		return nil, err
-	}
-	name := s.path(server) + ".lock"
-	deadline := time.Now().Add(lockWait)
-	for {
-		f, err := os.OpenFile(name, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0o600)
-		if err == nil {
-			_ = f.Close()
-			return func() { _ = os.Remove(name) }, nil
-		}
-		if !errors.Is(err, fs.ErrExist) {
-			return nil, err
-		}
-		if info, err := os.Stat(name); err == nil && time.Since(info.ModTime()) > lockWait {
-			_ = os.Remove(name)
-			continue
-		}
-		if time.Now().After(deadline) {
-			return nil, fmt.Errorf("another docqet is renewing your sign-in to %s and hasn't finished: if none is, remove %s", server, name)
-		}
-		select {
-		case <-ctx.Done():
-			return nil, ctx.Err()
-		case <-time.After(50 * time.Millisecond):
-		}
-	}
-}
-
 func (s *Store) path(server string) string {
 	sum := sha256.Sum256([]byte(Normalize(server)))
 	return filepath.Join(s.Dir, hex.EncodeToString(sum[:8])+".json")
-}
-
-func fresh(l Login) bool {
-	return l.IDToken != "" && time.Until(l.Expiry) > renewBefore
 }

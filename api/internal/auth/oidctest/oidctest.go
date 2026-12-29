@@ -34,7 +34,9 @@ type Issuer struct {
 	mu      sync.Mutex
 	codes   map[string]grant
 	refresh map[string]map[string]any
-	revoked []string
+	// Down is whether redeeming a code or a refresh token fails, as it does
+	// when the provider is having trouble.
+	Down bool
 	// Rotate is whether redeeming a refresh token hands out a new one and
 	// stops the old one working.
 	Rotate bool
@@ -59,7 +61,6 @@ func New(t testing.TB) *Issuer {
 	mux.HandleFunc("GET /.well-known/openid-configuration", i.discovery)
 	mux.HandleFunc("GET /keys", i.keys)
 	mux.HandleFunc("POST /token", i.token)
-	mux.HandleFunc("POST /revoke", i.revoke)
 	i.server = httptest.NewServer(mux)
 	t.Cleanup(i.server.Close)
 	return i
@@ -107,11 +108,12 @@ func (i *Issuer) SetClaims(refreshToken string, claims map[string]any) {
 	i.refresh[refreshToken] = claims
 }
 
-// Revoked is the refresh tokens revoked so far.
-func (i *Issuer) Revoked() []string {
+// Remove is a person removed at the provider: no refresh token of theirs works
+// any more.
+func (i *Issuer) Remove(subject string) {
 	i.mu.Lock()
 	defer i.mu.Unlock()
-	return append([]string(nil), i.revoked...)
+	maps.DeleteFunc(i.refresh, func(_ string, claims map[string]any) bool { return claims["sub"] == subject })
 }
 
 func (i *Issuer) discovery(w http.ResponseWriter, _ *http.Request) {
@@ -119,7 +121,6 @@ func (i *Issuer) discovery(w http.ResponseWriter, _ *http.Request) {
 		"issuer":                                i.URL(),
 		"authorization_endpoint":                i.URL() + "/authorize",
 		"token_endpoint":                        i.URL() + "/token",
-		"revocation_endpoint":                   i.URL() + "/revoke",
 		"jwks_uri":                              i.URL() + "/keys",
 		"scopes_supported":                      []string{"openid", "email", "profile", "offline_access"},
 		"id_token_signing_alg_values_supported": []string{"RS256"},
@@ -146,6 +147,10 @@ func (i *Issuer) token(w http.ResponseWriter, r *http.Request) {
 	}
 	i.mu.Lock()
 	defer i.mu.Unlock()
+	if i.Down {
+		writeJSON(w, http.StatusServiceUnavailable, map[string]string{"error": "temporarily_unavailable"})
+		return
+	}
 	var claims map[string]any
 	switch r.PostFormValue("grant_type") {
 	case "authorization_code":
@@ -177,15 +182,6 @@ func (i *Issuer) token(w http.ResponseWriter, r *http.Request) {
 	refresh := rand.Text()
 	i.refresh[refresh] = claims
 	writeJSON(w, http.StatusOK, map[string]any{"access_token": "at", "token_type": "Bearer", "expires_in": 3600, "id_token": i.Token(claims), "refresh_token": refresh})
-}
-
-func (i *Issuer) revoke(w http.ResponseWriter, r *http.Request) {
-	i.mu.Lock()
-	defer i.mu.Unlock()
-	token := r.PostFormValue("token")
-	delete(i.refresh, token)
-	i.revoked = append(i.revoked, token)
-	w.WriteHeader(http.StatusOK)
 }
 
 func writeJSON(w http.ResponseWriter, status int, v any) {

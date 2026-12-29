@@ -9,6 +9,8 @@ import (
 	"testing"
 	"time"
 
+	"golang.org/x/oauth2"
+
 	"github.com/docqet/docqet/api/internal/auth"
 	"github.com/docqet/docqet/api/internal/auth/oidctest"
 )
@@ -106,4 +108,37 @@ func TestNewRefusesRulesThatWouldLetInAnyone(t *testing.T) {
 			t.Fatal(err)
 		}
 	})
+}
+
+// Someone the provider or the rules turn away loses their tokens, so a
+// provider that's only having trouble mustn't look like that.
+// docqet:verifies mechanism:oidc-authentication rule:a-tool-goes-when-its-person-does
+func TestRefreshTellsBeingRefusedFromAnOutage(t *testing.T) {
+	provider := oidctest.New(t)
+	a, err := newAuth(t, provider, fmt.Sprintf(`[{"iss": %q, "groups": "docqet-users"}]`, provider.URL()))
+	if err != nil {
+		t.Fatal(err)
+	}
+	ada := map[string]any{"sub": "ada", "aud": oidctest.ClientID, "nonce": "n", "groups": []string{"docqet-users"}}
+	verifier := oauth2.GenerateVerifier()
+	tokens, _, err := a.Exchange(t.Context(), provider.Code(oauth2.S256ChallengeFromVerifier(verifier), ada), verifier, "n")
+	if err != nil || tokens.RefreshToken == "" {
+		t.Fatalf("Exchange = %v, want a refresh token", err)
+	}
+
+	if _, id, err := a.Refresh(t.Context(), tokens.RefreshToken); err != nil || id.Subject != "ada" {
+		t.Fatalf("Refresh = %+v, %v, want ada", id, err)
+	}
+	provider.Down = true
+	if _, _, err := a.Refresh(t.Context(), tokens.RefreshToken); !errors.Is(err, auth.ErrUnavailable) || errors.Is(err, auth.ErrRefused) {
+		t.Errorf("Refresh in an outage = %v, want ErrUnavailable", err)
+	}
+	provider.Down = false
+	provider.SetClaims(tokens.RefreshToken, map[string]any{"sub": "ada", "aud": oidctest.ClientID})
+	if _, _, err := a.Refresh(t.Context(), tokens.RefreshToken); !errors.Is(err, auth.ErrNotAllowed) {
+		t.Errorf("Refresh once out of the group = %v, want ErrNotAllowed", err)
+	}
+	if _, _, err := a.Refresh(t.Context(), "revoked"); !errors.Is(err, auth.ErrRefused) {
+		t.Errorf("Refresh the provider refuses = %v, want ErrRefused", err)
+	}
 }

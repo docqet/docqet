@@ -49,6 +49,10 @@ repositories, and a third is planned:
   [MVP](../../docqet/initiatives/mvp.md), with history, and nothing of it is
   built.
 
+Beside them, `TokenRepository` holds
+[the tokens the server issued](../../docqet/mechanisms/oidc-authentication.md#how-a-token-of-docqets-own-is-checked):
+a hash of each, never the token, and the codes that are swapped for them.
+
 How results and changes are modelled is still in flux, so these two are
 placeholders, named for now by what they hold (see
 [the open decision on them](../../docqet/decisions/results-and-changes.md)).

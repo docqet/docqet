@@ -2,16 +2,24 @@ package commands
 
 import (
 	"context"
+	"crypto/sha256"
+	"encoding/base64"
 	"log/slog"
 	"net/http"
 	"net/http/httptest"
 	"path/filepath"
+	"regexp"
+	"strings"
 	"testing"
+
+	"github.com/go-chi/chi/v5"
 
 	"github.com/docqet/docqet/api/internal/auth"
 	"github.com/docqet/docqet/api/internal/auth/oidctest"
 	settings "github.com/docqet/docqet/api/internal/config"
 	"github.com/docqet/docqet/api/internal/database"
+	"github.com/docqet/docqet/api/internal/repositories/sqlite"
+	"github.com/docqet/docqet/api/internal/services"
 	"github.com/docqet/docqet/api/internal/storage/memory"
 )
 
@@ -103,5 +111,78 @@ func TestOnlyWhatAppsDoIsOutsideSignIn(t *testing.T) {
 				t.Errorf("%s %s with no token = %d, want %d", tt.method, tt.target, rec.Code, tt.want)
 			}
 		})
+	}
+}
+
+// Every route the server has is tried, so one added later that a tool
+// shouldn't reach is caught here.
+// docqet:verifies rule:a-tool-does-only-what-was-allowed
+func TestAToolReachesOnlyWhatItWasAllowed(t *testing.T) {
+	provider := oidctest.New(t)
+	authn, err := auth.New(t.Context(), auth.Config{
+		Issuer: provider.URL(), ClientID: oidctest.ClientID, ClientSecret: oidctest.ClientSecret,
+		PublicURL: "https://docqet.example.com",
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	c := database.Config{Provider: database.SQLite, Path: filepath.Join(t.TempDir(), "docqet.db")}
+	db, err := database.Open(t.Context(), c)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = db.Close() })
+	if _, _, err := database.Migrate(t.Context(), db, c.Provider); err != nil {
+		t.Fatal(err)
+	}
+	h, err := router(slog.New(slog.DiscardHandler), "dev", db, c.Provider, memory.NewProvider(), authn, settings.Config{}, true, true)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	tokens := services.NewTokenService(sqlite.NewTokenRepository(db), authn)
+	issue := func(access auth.Access) string {
+		sum := sha256.Sum256([]byte("verifier"))
+		code, err := tokens.Allow(t.Context(), services.TokenRequest{Name: "tool", Access: access, Days: 1, Challenge: base64.RawURLEncoding.EncodeToString(sum[:])}, auth.Identity{Issuer: provider.URL(), Subject: "ada"}, "")
+		if err != nil {
+			t.Fatal(err)
+		}
+		secret, _, err := tokens.Redeem(t.Context(), code, "verifier")
+		if err != nil {
+			t.Fatal(err)
+		}
+		return secret
+	}
+	look, change := issue(auth.AccessLook), issue(auth.AccessChange)
+
+	// Feedback, updates and their files are all a tool can be let change.
+	changeable := regexp.MustCompile(`^/api/v1/products/\{product\}/(feedback|feedback-groups|updates|releases|objects)(/|$)`)
+	changes := 0
+	err = chi.Walk(h.(chi.Routes), func(method, route string, _ http.Handler, _ ...func(http.Handler) http.Handler) error {
+		read := method == http.MethodGet || method == http.MethodHead
+		own := strings.HasPrefix(route, "/api/v1/tokens")
+		// An app gives feedback with its key, not a token.
+		app := method == http.MethodPost && route == "/api/v1/products/{product}/projects/{project}/feedback"
+		if !strings.HasPrefix(route, "/api/v1/") || app || read && !own {
+			return nil
+		}
+		changes++
+		target := regexp.MustCompile(`\{[^}]*\}`).ReplaceAllString(route, "x")
+		for token, allowed := range map[string]bool{look: false, change: changeable.MatchString(route)} {
+			req := httptest.NewRequestWithContext(t.Context(), method, target, nil)
+			req.Header.Set("Authorization", "Bearer "+token)
+			rec := httptest.NewRecorder()
+			h.ServeHTTP(rec, req)
+			if refused := rec.Code == http.StatusForbidden; refused == allowed {
+				t.Errorf("%s %s, with a token that may change feedback and updates: %t = %d, want it refused: %t", method, route, token == change, rec.Code, !allowed)
+			}
+		}
+		return nil
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if changes < 20 {
+		t.Errorf("tried %d routes, want all of them", changes)
 	}
 }

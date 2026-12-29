@@ -1,5 +1,35 @@
 components:
   schemas:
+    Token:
+      type: object
+      description: A token acting for someone, without the token itself.
+      required: [id, name, access, current, createdAt, expiresAt]
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+          description: What it's for, as its owner named it.
+          example: nightly report
+        access:
+          type: string
+          enum: [look, change, all]
+          description: >-
+            Whether it may only look, also change feedback and updates, or do
+            everything its owner can, as `docqet login` may.
+        current:
+          type: boolean
+          description: Whether it's the one the request came with.
+        createdAt:
+          type: string
+          format: date-time
+        expiresAt:
+          type: string
+          format: date-time
+        lastUsedAt:
+          type: string
+          format: date-time
+          description: Left out until it's used.
     HealthStatus:
       type: object
       required:

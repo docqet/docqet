@@ -1,7 +1,8 @@
 // Package auth lets people and tools in to the server through OIDC, as the
 // oidc-authentication mechanism describes: it verifies tokens that OIDC
 // issuers signed against the allow rules, and runs the sign-in exchanges with
-// the team's identity provider. It keeps nothing.
+// the team's identity provider. It keeps nothing: the tokens Docqet issues
+// itself are the services' TokenService's.
 package auth
 
 import (
@@ -31,11 +32,17 @@ var (
 	// code that's been used, a verifier that doesn't match, or a refresh
 	// token it's revoked.
 	ErrRefused = errors.New("auth: the identity provider refused it")
+	// ErrUnavailable is the identity provider not answering an exchange, or
+	// answering with a failure that says nothing about the person.
+	ErrUnavailable = errors.New("auth: the identity provider didn't answer")
 )
 
 // httpTimeout bounds each call to an issuer: discovery, its keys, and the
 // sign-in exchanges.
 const httpTimeout = 10 * time.Second
+
+// googleIssuer is Google's issuer URL.
+const googleIssuer = "https://accounts.google.com"
 
 // Config is how the server lets people and tools in. An empty Issuer means
 // it doesn't: the server is open.
@@ -57,13 +64,29 @@ type Config struct {
 	Allow string
 }
 
-// Identity is who a token says it is.
+// Access is what a token may do on the server.
+type Access string
+
+const (
+	// AccessLook only reads.
+	AccessLook Access = "look"
+	// AccessChange reads, and changes feedback and updates.
+	AccessChange Access = "change"
+	// AccessAll does all a person can.
+	AccessAll Access = "all"
+)
+
+// Identity is who a token says it is, and what it may do.
 type Identity struct {
 	Issuer  string
 	Subject string
 	Email   string
 	Expiry  time.Time
 	Nonce   string
+	Access  Access
+	// TokenID is the ID of the token Docqet issued that the request came
+	// with, or empty when it came with an issuer's own.
+	TokenID string
 }
 
 // identityKey is where a request's context holds its Identity.
@@ -81,24 +104,23 @@ func IdentityFrom(ctx context.Context) (Identity, bool) {
 	return id, ok
 }
 
-// Tokens is what a sign-in or a renewal hands the CLI.
+// Tokens is what the provider hands the server for a sign-in or a renewal.
 type Tokens struct {
-	IDToken      string    `json:"idToken"`
-	RefreshToken string    `json:"refreshToken,omitempty"`
-	Expiry       time.Time `json:"expiry"`
+	IDToken      string
+	RefreshToken string
+	Expiry       time.Time
 }
 
 // Authenticator verifies tokens and runs sign-in for one server.
 type Authenticator struct {
-	issuer     string
-	audiences  []string
-	rules      map[string][]Rule
-	verifiers  map[string]*oidc.IDTokenVerifier
-	oauth      oauth2.Config
-	offline    bool
-	revocation string
-	http       *http.Client
-	secure     bool
+	issuer    string
+	audiences []string
+	rules     map[string][]Rule
+	verifiers map[string]*oidc.IDTokenVerifier
+	oauth     oauth2.Config
+	offline   bool
+	http      *http.Client
+	secure    bool
 }
 
 // New discovers the provider and every issuer the rules name, and returns an
@@ -147,14 +169,12 @@ func New(ctx context.Context, c Config) (*Authenticator, error) {
 	// may be the client ID, the token audience, or a rule's own.
 	a.verifiers[c.Issuer] = provider.Verifier(&oidc.Config{SkipClientIDCheck: true})
 	var meta struct {
-		Scopes     []string `json:"scopes_supported"`
-		Revocation string   `json:"revocation_endpoint"`
+		Scopes []string `json:"scopes_supported"`
 	}
 	if err := provider.Claims(&meta); err != nil {
 		return nil, fmt.Errorf("reading OIDC_ISSUER's discovery document: %w", err)
 	}
 	a.offline = slices.Contains(meta.Scopes, "offline_access")
-	a.revocation = meta.Revocation
 	scopes := c.Scopes
 	if !slices.Contains(scopes, oidc.ScopeOpenID) {
 		scopes = append([]string{oidc.ScopeOpenID}, scopes...)
@@ -223,7 +243,7 @@ func (a *Authenticator) Verify(ctx context.Context, raw string) (Identity, error
 		return Identity{}, err
 	}
 	email, _ := claims["email"].(string)
-	return Identity{Issuer: iss, Subject: tok.Subject, Email: email, Expiry: tok.Expiry, Nonce: tok.Nonce}, nil
+	return Identity{Issuer: iss, Subject: tok.Subject, Email: email, Expiry: tok.Expiry, Nonce: tok.Nonce, Access: AccessAll}, nil
 }
 
 // allowed says whether a verified token is let in. The provider with no rule
@@ -251,18 +271,21 @@ func (a *Authenticator) LoginURL(state, nonce, verifier string) string {
 	return a.oauth.AuthCodeURL(state, oidc.Nonce(nonce), oauth2.S256ChallengeOption(verifier))
 }
 
-// CLILoginURL is where the CLI's browser goes to sign in at the provider,
-// with the CLI's own code challenge and nonce, asking for a refresh token so
-// the CLI can renew without asking the person again. access_type=offline is
-// how Google gives one, and other providers ignore it.
-func (a *Authenticator) CLILoginURL(state, nonce, challenge string) string {
+// OfflineLoginURL is LoginURL, asking for a refresh token too, so the server
+// can ask the provider later whether the person is still let in.
+// access_type=offline is how Google gives one, and other providers ignore it.
+// Google gives one only the first time someone consents, unless it's told to
+// ask them again. Others aren't, since some then want an admin's consent.
+func (a *Authenticator) OfflineLoginURL(state, nonce, verifier string) string {
 	c := a.oauth
-	if a.offline && !slices.Contains(c.Scopes, "offline_access") {
-		c.Scopes = append(slices.Clone(c.Scopes), "offline_access")
+	if a.offline && !slices.Contains(c.Scopes, oidc.ScopeOfflineAccess) {
+		c.Scopes = append(slices.Clone(c.Scopes), oidc.ScopeOfflineAccess)
 	}
-	return c.AuthCodeURL(state, oidc.Nonce(nonce), oauth2.AccessTypeOffline,
-		oauth2.SetAuthURLParam("code_challenge", challenge),
-		oauth2.SetAuthURLParam("code_challenge_method", "S256"))
+	opts := []oauth2.AuthCodeOption{oidc.Nonce(nonce), oauth2.S256ChallengeOption(verifier), oauth2.AccessTypeOffline}
+	if a.issuer == googleIssuer {
+		opts = append(opts, oauth2.ApprovalForce)
+	}
+	return c.AuthCodeURL(state, opts...)
 }
 
 // Exchange swaps a code from the provider for its tokens, with the PKCE
@@ -284,39 +307,33 @@ func (a *Authenticator) Exchange(ctx context.Context, code, verifier, nonce stri
 	return t, id, nil
 }
 
-// Refresh renews the CLI's tokens with a refresh token, and checks the new
-// ID token and the allow rules again. It returns ErrRefused,
-// ErrUnauthenticated or ErrNotAllowed.
-// docqet:tradeoff tradeoff:cli-signs-in-through-the-server
+// Refresh asks the provider for new tokens with a refresh token, and checks
+// the new ID token and the allow rules again, which says whether the person is
+// still let in. It returns ErrRefused or ErrNotAllowed when they aren't, and
+// ErrUnavailable or ErrUnauthenticated when the answer doesn't say.
 func (a *Authenticator) Refresh(ctx context.Context, refreshToken string) (Tokens, Identity, error) {
 	tok, err := a.oauth.TokenSource(a.ctx(ctx), &oauth2.Token{RefreshToken: refreshToken}).Token()
 	if err != nil {
-		return Tokens{}, Identity{}, fmt.Errorf("%w: %w", ErrRefused, err)
+		if refused(err) {
+			return Tokens{}, Identity{}, fmt.Errorf("%w: %w", ErrRefused, err)
+		}
+		return Tokens{}, Identity{}, fmt.Errorf("%w: %w", ErrUnavailable, err)
 	}
 	return a.idToken(ctx, tok)
 }
 
-// Revoke revokes a refresh token at the provider, when it offers revoking.
-func (a *Authenticator) Revoke(ctx context.Context, refreshToken string) error {
-	if a.revocation == "" || refreshToken == "" {
-		return nil
+// refused reports whether err is the provider turning a refresh token away,
+// rather than failing, being out of reach, or refusing the server's own
+// client, which would be nothing the person did.
+func refused(err error) bool {
+	var answer *oauth2.RetrieveError
+	if !errors.As(err, &answer) || answer.ErrorCode == "" {
+		return false
 	}
-	form := url.Values{"token": {refreshToken}, "token_type_hint": {"refresh_token"}}
-	req, err := http.NewRequestWithContext(ctx, http.MethodPost, a.revocation, strings.NewReader(form.Encode()))
-	if err != nil {
-		return err
+	if answer.Response != nil && (answer.Response.StatusCode >= 500 || answer.Response.StatusCode == http.StatusTooManyRequests) {
+		return false
 	}
-	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
-	req.SetBasicAuth(url.QueryEscape(a.oauth.ClientID), url.QueryEscape(a.oauth.ClientSecret))
-	resp, err := a.http.Do(req)
-	if err != nil {
-		return fmt.Errorf("revoking at the provider: %w", err)
-	}
-	_ = resp.Body.Close()
-	if resp.StatusCode >= 300 {
-		return fmt.Errorf("%w: revoking answered %s", ErrRefused, resp.Status)
-	}
-	return nil
+	return !slices.Contains([]string{"invalid_client", "unauthorized_client", "server_error", "temporarily_unavailable", "slow_down"}, answer.ErrorCode)
 }
 
 // idToken checks the ID token a token response carries.

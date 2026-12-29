@@ -5,8 +5,11 @@ package e2e
 import (
 	"bytes"
 	"context"
+	"crypto/sha256"
+	"encoding/base64"
 	"encoding/json"
 	"fmt"
+	"io"
 	"net"
 	"net/http"
 	"net/url"
@@ -226,5 +229,80 @@ func TestSignInAndOutInABrowser(t *testing.T) {
 	resp, err = request(t, http.MethodGet, srv+"/auth/logout", cookies(id))
 	if gone := named(resp.cookies, "docqet_id"); err != nil || gone == nil || gone.MaxAge >= 0 {
 		t.Fatalf("GET /auth/logout = %v, %v, want docqet_id cleared", resp, err)
+	}
+}
+
+// allowToken has ada allow a token with access on srv, as the page the CLI
+// opens does, and returns it.
+func allowToken(t *testing.T, provider *oidctest.Issuer, srv, access string) string {
+	t.Helper()
+	const verifier = "a-verifier-long-enough-for-pkce-0123456789abcdef"
+	sum := sha256.Sum256([]byte(verifier))
+	form := url.Values{"port": {"4321"}, "state": {"s1"}, "code_challenge": {base64.RawURLEncoding.EncodeToString(sum[:])}, "name": {"nightly report"}, "access": {access}, "days": {"30"}}
+	pressed, err := request(t, http.MethodPost, srv+"/auth/cli", func(r *http.Request) {
+		r.Body = io.NopCloser(strings.NewReader(form.Encode()))
+		r.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+		r.Header.Set("Sec-Fetch-Site", "same-origin")
+	})
+	at, _ := url.Parse(pressed.header.Get("Location"))
+	if err != nil || !strings.HasPrefix(at.String(), provider.URL()) {
+		t.Fatalf("POST /auth/cli = %v, %v, want a redirect to the provider", pressed, err)
+	}
+
+	q := at.Query()
+	code := provider.Code(q.Get("code_challenge"), map[string]any{"sub": "ada", "aud": oidctest.ClientID, "nonce": q.Get("nonce")})
+	back, err := request(t, http.MethodGet, srv+"/auth/callback?"+url.Values{"state": {q.Get("state")}, "code": {code}}.Encode(), cookies(pressed.cookies...))
+	at, _ = url.Parse(back.header.Get("Location"))
+	if err != nil || at.Host != "127.0.0.1:4321" {
+		t.Fatalf("GET /auth/callback = %v, %v, want a redirect to the CLI", back, err)
+	}
+
+	body, _ := json.Marshal(map[string]string{"code": at.Query().Get("code"), "verifier": verifier})
+	req, err := http.NewRequestWithContext(t.Context(), http.MethodPost, srv+"/auth/token", bytes.NewReader(body))
+	if err != nil {
+		t.Fatal(err)
+	}
+	resp, err := http.DefaultClient.Do(req)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = resp.Body.Close() }()
+	var token struct{ Token string }
+	if err := json.NewDecoder(resp.Body).Decode(&token); err != nil || token.Token == "" {
+		t.Fatalf("POST /auth/token = %d, %v, want a token", resp.StatusCode, err)
+	}
+	return token.Token
+}
+
+// Someone lets a tool read for them, sees it listed from the command line,
+// and cuts it off there.
+// docqet:verifies capability:let-a-tool-act-for-you capability:cut-off-a-tool
+func TestLetAToolActAndCutItOff(t *testing.T) {
+	provider := oidctest.New(t)
+	srv := server(t, signIn(provider)...)
+	mine, tool := allowToken(t, provider, srv, "all"), allowToken(t, provider, srv, "look")
+	if resp, err := request(t, http.MethodGet, srv+"/api/v1/products", bearer(tool)); err != nil || resp.status != http.StatusOK {
+		t.Fatalf("GET /api/v1/products with the tool's token = %v, %v, want 200", resp, err)
+	}
+
+	run := func(args ...string) string {
+		t.Helper()
+		cmd := exec.CommandContext(t.Context(), docqet, append([]string{"--server", srv, "--json", "token"}, args...)...)
+		cmd.Env = append(os.Environ(), "DOCQET_TOKEN="+mine)
+		out, err := cmd.Output()
+		if err != nil {
+			t.Fatalf("docqet token %v: %v\n%s", args, err, out)
+		}
+		return string(out)
+	}
+	var list []struct {
+		ID, Access string
+	}
+	if err := json.Unmarshal([]byte(run("list")), &list); err != nil || len(list) != 2 || list[0].Access != "look" {
+		t.Fatalf("docqet token list = %+v, %v, want the tool's first, then this one", list, err)
+	}
+	run("revoke", list[0].ID)
+	if resp, err := request(t, http.MethodGet, srv+"/api/v1/products", bearer(tool)); err != nil || resp.status != http.StatusUnauthorized {
+		t.Fatalf("GET /api/v1/products with it cut off = %v, %v, want 401", resp, err)
 	}
 }

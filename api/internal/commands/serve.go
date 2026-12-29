@@ -210,7 +210,11 @@ func router(logger *slog.Logger, version string, db *sql.DB, provider string, ob
 	products := httphandlers.NewProductsHandler(logger, services.NewReadService(latestStates(stateService)))
 	health.Start()
 
-	signIn := httphandlers.NewAuthHandler(logger, authn)
+	var tokens *services.TokenService
+	if authn != nil {
+		tokens = services.NewTokenService(repos.tokens, authn)
+	}
+	signIn := httphandlers.NewAuthHandler(logger, authn, tokens)
 	r := chi.NewRouter()
 	r.Use(signIn.Middleware)
 	signIn.RegisterRoutes(r)
@@ -222,6 +226,9 @@ func router(logger *slog.Logger, version string, db *sql.DB, provider string, ob
 		httphandlers.NewGuideHandler(g).RegisterRoutes(api)
 		projects.RegisterRoutes(api)
 		products.RegisterRoutes(api)
+		if tokens != nil {
+			httphandlers.NewTokensHandler(logger, tokens).RegisterRoutes(api.With(signIn.OnlyInPerson))
+		}
 	})
 	docsHandler.RegisterRoutes(r)
 	uiHandler.RegisterRoutes(r)
@@ -256,6 +263,7 @@ type repos struct {
 	feedback repositories.FeedbackRepository
 	updates  repositories.UpdateRepository
 	objects  repositories.ObjectRepository
+	tokens   repositories.TokenRepository
 	uow      repositories.UnitOfWork
 }
 
@@ -268,6 +276,7 @@ func newRepositories(db *sql.DB, provider string) repos {
 			feedback: postgres.NewFeedbackRepository(db),
 			objects:  postgres.NewObjectRepository(db),
 			updates:  postgres.NewUpdateRepository(db),
+			tokens:   postgres.NewTokenRepository(db),
 			uow:      postgres.NewUnitOfWork(db),
 		}
 	}
@@ -276,6 +285,7 @@ func newRepositories(db *sql.DB, provider string) repos {
 		feedback: sqlite.NewFeedbackRepository(db),
 		objects:  sqlite.NewObjectRepository(db),
 		updates:  sqlite.NewUpdateRepository(db),
+		tokens:   sqlite.NewTokenRepository(db),
 		uow:      sqlite.NewUnitOfWork(db),
 	}
 }

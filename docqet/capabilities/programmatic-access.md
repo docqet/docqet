@@ -14,5 +14,6 @@ used-by: [persona:engineer, persona:product-engineer]
 - Whoever runs the server writes the rules: the same rules that can narrow
   which people get in. A rule names who issued a tool's token, and at least
   one thing that says which tool it is, such as its repository or account.
-- The server never hands a tool a token or a secret of its own.
-- A tool can do whatever a person can, including sending states.
+- The server never hands such a tool a token or a secret. One that acts for a
+  person can be [let in by them](let-a-tool-act-for-you.md) instead.
+- A tool let in by a rule can do whatever a person can, including sending states.

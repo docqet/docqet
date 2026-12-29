@@ -3,7 +3,8 @@
 // Package acceptance runs the Gherkin in features/, each Rule marked with the
 // rule doc it verifies, against Docqet's own code: docs indexed from a
 // project in memory, combined into a product, and its figures worked out, and
-// a server's configuration, with who it lets send feedback.
+// a server's configuration, with who it lets send feedback, and what a tool
+// acting for someone can do on it.
 package acceptance
 
 import (
@@ -17,6 +18,7 @@ func TestAcceptance(t *testing.T) {
 		ScenarioInitializer: func(sc *godog.ScenarioContext) {
 			(&world{}).steps(sc)
 			(&server{}).steps(sc, t.TempDir())
+			(&tool{}).steps(sc, t)
 		},
 		Options: &godog.Options{Format: "pretty", Paths: []string{"features"}, Strict: true, TestingT: t},
 	}

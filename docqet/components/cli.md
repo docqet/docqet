@@ -31,12 +31,19 @@ serves:
   - capability:relate-an-update
   - capability:group-updates-into-a-release
   - capability:publish-an-update
+  - capability:sign-in
+  - capability:sign-out
+  - capability:programmatic-access
+  - capability:let-a-tool-act-for-you
+  - capability:cut-off-a-tool
 ---
 
 The commands are in `api/internal/commands`, one file each, and `api/cmd/docqet` only
 starts them. How every command behaves is the
 [commands](../mechanisms/commands.md) mechanism, and each command's flags are
-drafted in [api/cmd/docqet](../../api/cmd/docqet/README.md).
+drafted in [api/cmd/docqet](../../api/cmd/docqet/README.md). How they get a token
+for the server, and keep a login, is in `api/internal/login`, part of the
+[OIDC authentication](../mechanisms/oidc-authentication.md) mechanism.
 
 Each capability it serves is a command, or a few:
 
@@ -56,6 +63,9 @@ Each capability it serves is a command, or a few:
 | Index a project | `docqet index` |
 | View, add, categorize, relate, group and close feedback | `docqet feedback`, with a subcommand for each job |
 | View, write, relate, group and publish updates | `docqet updates`, with a subcommand for each job |
+| Sign in, sign out | `docqet login` and `docqet logout` |
+| Access the server programmatically | `--token` or `DOCQET_TOKEN`, on any command that talks to a server |
+| Let a tool act for you, cut off a tool | `docqet token`, with `create`, `list` and `revoke` |
 
 `docqet results` will send test results, and says it isn't built yet.
 

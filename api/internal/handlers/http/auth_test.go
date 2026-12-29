@@ -12,6 +12,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"net/url"
+	"path/filepath"
 	"strings"
 	"testing"
 
@@ -19,6 +20,9 @@ import (
 
 	"github.com/docqet/docqet/api/internal/auth"
 	"github.com/docqet/docqet/api/internal/auth/oidctest"
+	"github.com/docqet/docqet/api/internal/database"
+	"github.com/docqet/docqet/api/internal/repositories/sqlite"
+	"github.com/docqet/docqet/api/internal/services"
 )
 
 const testPublicURL = "https://docqet.example.com"
@@ -34,10 +38,12 @@ func signInServer(t *testing.T, provider *oidctest.Issuer, allow string) http.Ha
 	if err != nil {
 		t.Fatal(err)
 	}
-	h := NewAuthHandler(slog.New(slog.DiscardHandler), a)
+	tokens := testTokens(t, a)
+	h := NewAuthHandler(slog.New(slog.DiscardHandler), a, tokens)
 	r := chi.NewRouter()
 	r.Use(h.Middleware)
 	h.RegisterRoutes(r)
+	NewTokensHandler(slog.New(slog.DiscardHandler), tokens).RegisterRoutes(r.With(h.OnlyInPerson))
 	ok := func(w http.ResponseWriter, _ *http.Request) { w.WriteHeader(http.StatusOK) }
 	r.Get("/api/v1/readyz", ok)
 	r.Get("/api/v1/readyz/more", ok)
@@ -45,6 +51,20 @@ func signInServer(t *testing.T, provider *oidctest.Issuer, allow string) http.Ha
 	r.Put("/api/v1/products/h/projects/p/commits/c", ok)
 	r.Get("/*", ok)
 	return r
+}
+
+// testTokens is a TokenService over a database of the test's own.
+func testTokens(t *testing.T, a *auth.Authenticator) *services.TokenService {
+	t.Helper()
+	db, err := database.Open(t.Context(), database.Config{Provider: database.SQLite, Path: filepath.Join(t.TempDir(), "docqet.db")})
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = db.Close() })
+	if _, _, err := database.Migrate(t.Context(), db, database.SQLite); err != nil {
+		t.Fatal(err)
+	}
+	return services.NewTokenService(sqlite.NewTokenRepository(db), a)
 }
 
 func serve(h http.Handler, method, target string, mod func(*http.Request)) *httptest.ResponseRecorder {
@@ -115,7 +135,7 @@ func TestMiddlewareForUITakesTheCookieOnlyFromItsOwnPages(t *testing.T) {
 		t.Fatal(err)
 	}
 	var from auth.Identity
-	srv := NewAuthHandler(slog.New(slog.DiscardHandler), a).MiddlewareForUI(http.HandlerFunc(func(_ http.ResponseWriter, r *http.Request) {
+	srv := NewAuthHandler(slog.New(slog.DiscardHandler), a, testTokens(t, a)).MiddlewareForUI(http.HandlerFunc(func(_ http.ResponseWriter, r *http.Request) {
 		from, _ = auth.IdentityFrom(r.Context())
 	}))
 	sent := func(name, value string) func(*http.Request) {
@@ -154,7 +174,7 @@ func TestMiddlewareForUITakesTheCookieOnlyFromItsOwnPages(t *testing.T) {
 }
 
 func TestOpenServerLetsEveryoneIn(t *testing.T) {
-	h := NewAuthHandler(slog.New(slog.DiscardHandler), nil)
+	h := NewAuthHandler(slog.New(slog.DiscardHandler), nil, nil)
 	r := chi.NewRouter()
 	r.Use(h.Middleware)
 	h.RegisterRoutes(r)
@@ -316,71 +336,213 @@ func TestProviderFor(t *testing.T) {
 	}
 }
 
-// docqet:verifies capability:sign-in capability:sign-out
-func TestCLISignIn(t *testing.T) {
-	provider := oidctest.New(t)
-	group := fmt.Sprintf(`[{"iss": %q, "groups": "docqet-users"}]`, provider.URL())
-	srv := signInServer(t, provider, group)
+const testVerifier = "a-verifier-long-enough-for-pkce-0123456789abcdef"
 
-	verifier := "a-verifier-long-enough-for-pkce-0123456789abcdef"
+func challengeOf(verifier string) string {
 	sum := sha256.Sum256([]byte(verifier))
-	challenge := base64.RawURLEncoding.EncodeToString(sum[:])
+	return base64.RawURLEncoding.EncodeToString(sum[:])
+}
 
-	rec := serve(srv, http.MethodGet, "/auth/cli?"+url.Values{"port": {"4321"}, "state": {"s1"}, "nonce": {"n1"}, "code_challenge": {challenge}}.Encode(), nil)
-	if rec.Code != http.StatusFound {
-		t.Fatalf("/auth/cli = %d, want 302: %s", rec.Code, rec.Body)
+// asked is what the CLI, listening on port 4321, asks someone to allow.
+func asked(access string) url.Values {
+	return url.Values{"port": {"4321"}, "state": {"s1"}, "code_challenge": {challengeOf(testVerifier)}, "name": {"nightly report"}, "access": {access}, "days": {"30"}}
+}
+
+// press presses the button on the page asking someone to allow form, from
+// site.
+func press(srv http.Handler, form url.Values, site string) *httptest.ResponseRecorder {
+	return serve(srv, http.MethodPost, "/auth/cli", func(r *http.Request) {
+		r.Body = io.NopCloser(strings.NewReader(form.Encode()))
+		r.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+		r.Header.Set("Sec-Fetch-Site", site)
+	})
+}
+
+// comeBack signs in at provider with claims, and returns what the browser's
+// sent on to.
+func comeBack(t *testing.T, srv http.Handler, provider *oidctest.Issuer, pressed *httptest.ResponseRecorder, claims map[string]any) *url.URL {
+	t.Helper()
+	if pressed.Code != http.StatusSeeOther {
+		t.Fatalf("allowing it = %d, want 303 to the provider: %s", pressed.Code, pressed.Body)
 	}
-	to, _ := url.Parse(rec.Header().Get("Location"))
+	to, _ := url.Parse(pressed.Header().Get("Location"))
 	q := to.Query()
-	if q.Get("code_challenge") != challenge || q.Get("access_type") != "offline" || !strings.Contains(q.Get("scope"), "offline_access") {
-		t.Fatalf("the provider's sign-in = %s, want the CLI's challenge, asking for a refresh token", to)
+	if q.Get("access_type") != "offline" || !strings.Contains(q.Get("scope"), "offline_access") {
+		t.Fatalf("the provider's sign-in = %s, want a refresh token asked for", to)
 	}
-
-	claims := map[string]any{"sub": "ada", "aud": oidctest.ClientID, "nonce": q.Get("nonce"), "groups": []string{"docqet-users"}}
+	claims["nonce"] = q.Get("nonce")
 	code := provider.Code(q.Get("code_challenge"), claims)
-	back := serve(srv, http.MethodGet, "/auth/callback?"+url.Values{"state": {q.Get("state")}, "code": {code}}.Encode(), nil)
-	if loc := back.Header().Get("Location"); loc != "http://127.0.0.1:4321/callback?code="+code+"&state=s1" {
-		t.Fatalf("/auth/callback sent the CLI's code to %q", loc)
+	back := serve(srv, http.MethodGet, "/auth/callback?"+url.Values{"state": {q.Get("state")}, "code": {code}}.Encode(),
+		func(r *http.Request) { r.AddCookie(pressed.Result().Cookies()[0]) })
+	if findCookie(back.Result().Cookies(), idCookie) != nil {
+		t.Error("allowing the command line a token signed the browser in too")
+	}
+	at, _ := url.Parse(back.Header().Get("Location"))
+	if at.Host != "127.0.0.1:4321" || at.Query().Get("state") != "s1" {
+		t.Fatalf("/auth/callback sent the browser to %q, want the CLI, with its state", at)
+	}
+	return at
+}
+
+func redeem(srv http.Handler, code, verifier string) *httptest.ResponseRecorder {
+	body, _ := json.Marshal(TokenCodeRequest{Code: code, Verifier: verifier})
+	return serve(srv, http.MethodPost, "/auth/token", func(r *http.Request) { r.Body = io.NopCloser(bytes.NewReader(body)) })
+}
+
+// issue is a token someone allowed, with access.
+func issue(t *testing.T, srv http.Handler, provider *oidctest.Issuer, access string) IssuedTokenResource {
+	t.Helper()
+	at := comeBack(t, srv, provider, press(srv, asked(access), "same-origin"), map[string]any{"sub": "ada", "aud": oidctest.ClientID})
+	got := redeem(srv, at.Query().Get("code"), testVerifier)
+	var token IssuedTokenResource
+	if err := json.Unmarshal(got.Body.Bytes(), &token); err != nil || got.Code != http.StatusOK || token.Token == "" {
+		t.Fatalf("/auth/token = %d, want a token: %s", got.Code, got.Body)
+	}
+	return token
+}
+
+// docqet:verifies capability:sign-in capability:let-a-tool-act-for-you
+func TestAllowingAToken(t *testing.T) {
+	provider := oidctest.New(t)
+	srv := signInServer(t, provider, fmt.Sprintf(`[{"iss": %q, "groups": "docqet-users"}]`, provider.URL()))
+	ada := func() map[string]any {
+		return map[string]any{"sub": "ada", "aud": oidctest.ClientID, "groups": []string{"docqet-users"}}
 	}
 
-	token := func(verifier string) *httptest.ResponseRecorder {
-		body, _ := json.Marshal(TokenRequest{Code: code, Verifier: verifier, Nonce: "n1"})
-		return serve(srv, http.MethodPost, "/auth/token", func(r *http.Request) { r.Body = io.NopCloser(bytes.NewReader(body)) })
-	}
-	if got := token("someone-elses-verifier-0123456789abcdef0123456789"); got.Code != http.StatusUnauthorized {
-		t.Fatalf("/auth/token with another verifier = %d, want 401", got.Code)
-	}
-	code = provider.Code(challenge, claims)
-	got := token(verifier)
-	if got.Code != http.StatusOK {
-		t.Fatalf("/auth/token = %d, want 200: %s", got.Code, got.Body)
-	}
-	var tokens auth.Tokens
-	if err := json.Unmarshal(got.Body.Bytes(), &tokens); err != nil || tokens.IDToken == "" || tokens.RefreshToken == "" {
-		t.Fatalf("/auth/token = %s, want an ID token and a refresh token", got.Body)
-	}
-
-	refresh := func() *httptest.ResponseRecorder {
-		body, _ := json.Marshal(RefreshRequest{RefreshToken: tokens.RefreshToken})
-		return serve(srv, http.MethodPost, "/auth/refresh", func(r *http.Request) { r.Body = io.NopCloser(bytes.NewReader(body)) })
-	}
-	if got := refresh(); got.Code != http.StatusOK {
-		t.Fatalf("/auth/refresh = %d, want 200: %s", got.Code, got.Body)
-	}
-	t.Run("renewing checks the allow rules again", func(t *testing.T) {
-		provider.SetClaims(tokens.RefreshToken, map[string]any{"sub": "ada", "aud": oidctest.ClientID, "groups": []string{"left"}})
-		if got := refresh(); got.Code != http.StatusForbidden {
-			t.Fatalf("/auth/refresh after leaving the group = %d, want 403", got.Code)
+	t.Run("the page says what's being allowed", func(t *testing.T) {
+		for access, want := range map[string]string{"look": "can&#39;t change anything", "change": "publish updates", "all": "everything you can"} {
+			rec := serve(srv, http.MethodGet, "/auth/cli?"+asked(access).Encode(), nil)
+			body := strings.ReplaceAll(rec.Body.String(), "can't", "can&#39;t")
+			if rec.Code != http.StatusOK || !strings.Contains(body, want) || !strings.Contains(body, "nightly report") || !strings.Contains(body, "30 days") {
+				t.Errorf("asked to allow %s, the page = %d, want it to say %q: %s", access, rec.Code, want, body)
+			}
+			if !strings.Contains(rec.Header().Get("Content-Security-Policy"), "frame-ancestors 'none'") {
+				t.Errorf("the page can be framed: %q", rec.Header().Get("Content-Security-Policy"))
+			}
 		}
 	})
 
-	t.Run("signing out revokes the refresh token", func(t *testing.T) {
-		body, _ := json.Marshal(RefreshRequest{RefreshToken: tokens.RefreshToken})
-		got := serve(srv, http.MethodPost, "/auth/revoke", func(r *http.Request) { r.Body = io.NopCloser(bytes.NewReader(body)) })
-		if got.Code != http.StatusNoContent || len(provider.Revoked()) != 1 {
-			t.Fatalf("/auth/revoke = %d, revoked %v", got.Code, provider.Revoked())
+	t.Run("a request that isn't one is refused", func(t *testing.T) {
+		for name, value := range map[string]string{"port": "0", "state": "", "code_challenge": "short", "name": " ", "access": "root", "days": "366"} {
+			form := asked("look")
+			form.Set(name, value)
+			if rec := serve(srv, http.MethodGet, "/auth/cli?"+form.Encode(), nil); rec.Code != http.StatusBadRequest {
+				t.Errorf("with %s %q, the page = %d, want 400", name, value, rec.Code)
+			}
+			if rec := press(srv, form, "same-origin"); rec.Code != http.StatusBadRequest {
+				t.Errorf("with %s %q, allowing it = %d, want 400", name, value, rec.Code)
+			}
 		}
 	})
+
+	t.Run("another site can't press the button", func(t *testing.T) {
+		for _, site := range []string{"cross-site", "same-site"} {
+			if rec := press(srv, asked("all"), site); rec.Code != http.StatusForbidden || len(rec.Result().Cookies()) != 0 {
+				t.Errorf("allowing it from a %s page = %d, want 403", site, rec.Code)
+			}
+		}
+	})
+
+	t.Run("a code works once, and only for whoever asked", func(t *testing.T) {
+		at := comeBack(t, srv, provider, press(srv, asked("look"), "same-origin"), ada())
+		if got := redeem(srv, at.Query().Get("code"), "someone-elses-verifier-0123456789abcdef0123456789"); got.Code != http.StatusUnauthorized {
+			t.Fatalf("/auth/token with another verifier = %d, want 401", got.Code)
+		}
+		at = comeBack(t, srv, provider, press(srv, asked("look"), "same-origin"), ada())
+		if got := redeem(srv, at.Query().Get("code"), testVerifier); got.Code != http.StatusOK {
+			t.Fatalf("/auth/token = %d, want 200: %s", got.Code, got.Body)
+		}
+		if got := redeem(srv, at.Query().Get("code"), testVerifier); got.Code != http.StatusUnauthorized {
+			t.Fatalf("/auth/token a second time = %d, want 401", got.Code)
+		}
+	})
+
+	t.Run("someone the rules don't let in gets no code", func(t *testing.T) {
+		at := comeBack(t, srv, provider, press(srv, asked("look"), "same-origin"), map[string]any{"sub": "eve", "aud": oidctest.ClientID})
+		if q := at.Query(); q.Get("code") != "" || !strings.Contains(q.Get("error"), "allow rules") {
+			t.Fatalf("sent the CLI %v, want why, and no code", q)
+		}
+	})
+}
+
+// docqet:verifies rule:a-tool-does-only-what-was-allowed
+func TestATokenDoesOnlyWhatWasAllowed(t *testing.T) {
+	provider := oidctest.New(t)
+	a, err := auth.New(t.Context(), auth.Config{
+		Issuer: provider.URL(), ClientID: oidctest.ClientID, ClientSecret: oidctest.ClientSecret, PublicURL: testPublicURL,
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	tokens := testTokens(t, a)
+	h := NewAuthHandler(slog.New(slog.DiscardHandler), a, tokens)
+	ok := func(w http.ResponseWriter, _ *http.Request) { w.WriteHeader(http.StatusOK) }
+	r := chi.NewRouter()
+	r.Use(h.Middleware)
+	h.RegisterRoutes(r)
+	r.Route("/api/v1", func(api chi.Router) {
+		api.Get("/products", ok)
+		api.Put("/products/h/projects/p/commits/c", ok)
+		api.Delete("/products/h/projects/p", ok)
+		NewTokensHandler(slog.New(slog.DiscardHandler), tokens).RegisterRoutes(api.With(h.OnlyInPerson))
+	})
+	srv := chi.NewRouter()
+	srv.With(h.MiddlewareForUI).Get("/api/v1/products/h/feedback", ok)
+	srv.With(h.MiddlewareForUI).Patch("/api/v1/products/h/feedback/1", ok)
+	srv.With(h.MiddlewareForUI).Post("/api/v1/products/h/updates/1/publish", ok)
+	srv.Mount("/", r)
+
+	const yes, no = http.StatusOK, http.StatusForbidden
+	for _, tt := range []struct {
+		name, method, path string
+		look, change, all  int
+	}{
+		{"read a product", http.MethodGet, "/api/v1/products", yes, yes, yes},
+		{"read feedback", http.MethodGet, "/api/v1/products/h/feedback", yes, yes, yes},
+		{"close feedback", http.MethodPatch, "/api/v1/products/h/feedback/1", no, yes, yes},
+		{"publish an update", http.MethodPost, "/api/v1/products/h/updates/1/publish", no, yes, yes},
+		{"send a state", http.MethodPut, "/api/v1/products/h/projects/p/commits/c", no, no, yes},
+		{"remove a project", http.MethodDelete, "/api/v1/products/h/projects/p", no, no, yes},
+		{"see its person's tokens", http.MethodGet, "/api/v1/tokens", no, no, yes},
+		{"cut itself off", http.MethodDelete, "/api/v1/tokens/current", no, no, http.StatusNoContent},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			for access, want := range map[string]int{"look": tt.look, "change": tt.change, "all": tt.all} {
+				if rec := serve(srv, tt.method, tt.path, bearer(issue(t, srv, provider, access).Token)); rec.Code != want {
+					t.Errorf("allowed %s, %s %s = %d, want %d: %s", access, tt.method, tt.path, rec.Code, want, rec.Body)
+				}
+			}
+		})
+	}
+}
+
+// docqet:verifies capability:cut-off-a-tool capability:sign-out
+func TestCuttingOffATokenStopsItAtOnce(t *testing.T) {
+	provider := oidctest.New(t)
+	srv := signInServer(t, provider, "")
+	mine, tool := issue(t, srv, provider, "all"), issue(t, srv, provider, "look")
+
+	rec := serve(srv, http.MethodGet, "/tokens", bearer(mine.Token))
+	var list []TokenResource
+	if err := json.Unmarshal(rec.Body.Bytes(), &list); err != nil || len(list) != 2 || list[0].ID != tool.ID || list[0].Current || !list[1].Current {
+		t.Fatalf("the tokens = %s, want the tool's, then this one", rec.Body)
+	}
+	if strings.Contains(rec.Body.String(), "dqt_") {
+		t.Fatalf("the list shows a token itself: %s", rec.Body)
+	}
+	eve := provider.Token(map[string]any{"sub": "eve", "aud": oidctest.ClientID})
+	if rec := serve(srv, http.MethodDelete, "/tokens/"+tool.ID, bearer(eve)); rec.Code != http.StatusNotFound {
+		t.Fatalf("someone else cutting it off = %d, want 404", rec.Code)
+	}
+	if rec := serve(srv, http.MethodDelete, "/tokens/"+tool.ID, bearer(mine.Token)); rec.Code != http.StatusNoContent {
+		t.Fatalf("cutting it off = %d, want 204: %s", rec.Code, rec.Body)
+	}
+	if rec := serve(srv, http.MethodGet, "/api/v1/products", bearer(tool.Token)); rec.Code != http.StatusUnauthorized {
+		t.Errorf("the API with a token that's cut off = %d, want 401", rec.Code)
+	}
+	if rec := serve(srv, http.MethodGet, "/api/v1/products", bearer(mine.Token)); rec.Code != http.StatusOK {
+		t.Errorf("the API with the other = %d, want 200", rec.Code)
+	}
 }
 
 func findCookie(cookies []*http.Cookie, name string) *http.Cookie {
