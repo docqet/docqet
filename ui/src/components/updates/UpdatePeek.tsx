@@ -8,16 +8,7 @@ import Button from "@mui/material/Button";
 import FormControlLabel from "@mui/material/FormControlLabel";
 import Checkbox from "@mui/material/Checkbox";
 import { feedbackHref, peekRef, releaseHref, updateHref, type PeekAt, type UpdateAt } from "../../routes";
-import {
-  deleteRelease,
-  editRelease,
-  publishRelease,
-  publishUpdate,
-  takeBackRelease,
-  takeBackUpdate,
-  type Release,
-  type Update,
-} from "../../services/docqet/updates";
+import { deleteRelease, editRelease, publishRelease, publishUpdate, type Release, type Update } from "../../services/docqet/updates";
 import type { Feedback } from "../../services/docqet/feedback";
 import type { DocqetState } from "../../state";
 import { useFeedback } from "../feedback/data";
@@ -27,7 +18,7 @@ import { ellipsisSx } from "../indexParts";
 import { Cells, Fold, OpenPage, relationSx } from "../peek/PeekBody";
 import { PEEK_KINDS } from "../peek/summary";
 import { StabilityMark } from "../stability/StabilityMark";
-import { dateOf, useUpdates, type UpdatesData } from "./data";
+import { dateOf, useTakeBack, useUpdates, type UpdatesData } from "./data";
 import { AsUsersSee, UpdateLines, UpdatesPending, answeredBy, kindMix, updatesCount, useSaidAbout } from "./parts";
 
 /*
@@ -105,7 +96,8 @@ export function SaidLines({ said }: { said: Feedback[] }) {
 }
 
 function OneUpdate({ state, update: u, here }: { state: DocqetState; update: Update; here?: PeekAt }) {
-  const { product, releases, save } = useUpdates();
+  const { product, releases, act } = useUpdates();
+  const takeBack = useTakeBack();
   const { all: feedback } = useFeedback();
   const answers = answeredBy(u, feedback);
   const said = useSaidAbout(u.id);
@@ -154,8 +146,13 @@ function OneUpdate({ state, update: u, here }: { state: DocqetState; update: Upd
         <PublishOrTakeBack
           published={!!u.publishedAt}
           answers={answers}
-          onPublish={(close) => save(() => publishUpdate(product, u.id, close))}
-          onTakeBack={() => save(() => takeBackUpdate(product, u.id))}
+          onPublish={(close) =>
+            act(
+              () => publishUpdate(product, u.id, close),
+              takeBack.updateShown(() => u.id, u.title),
+            )
+          }
+          onTakeBack={() => takeBack.update(u.id, u.title)}
         />
       </Box>
     </>
@@ -164,7 +161,8 @@ function OneUpdate({ state, update: u, here }: { state: DocqetState; update: Upd
 
 /* A release has no page: all of it is here, with its name and its line edited where they're read. */
 function OneRelease({ state, release: r, updates }: { state: DocqetState; release: Release; updates: Update[] }) {
-  const { product, save } = useUpdates();
+  const { product, act } = useUpdates();
+  const takeBack = useTakeBack();
   const { all: feedback } = useFeedback();
   const docs = [...new Set(updates.flatMap((u) => u.docs))];
   const answers = answeredBy({ answers: updates.flatMap((u) => u.answers) }, feedback);
@@ -172,14 +170,14 @@ function OneRelease({ state, release: r, updates }: { state: DocqetState; releas
     <>
       <Box>
         <Box component="h2" sx={{ m: 0, fontSize: 19, fontWeight: 700, lineHeight: 1.25, letterSpacing: "-0.01em" }}>
-          <EditableText value={r.name} label="The release’s name" required onSave={(name) => save(() => editRelease(product, r.id, { name }))} />
+          <EditableText value={r.name} label="The release’s name" required onSave={(name) => act(() => editRelease(product, r.id, { name }))} />
         </Box>
         <Box sx={{ mt: 0.5, fontSize: 14, color: "text.secondary" }}>
           <EditableText
             value={r.intro}
             label="A line about it"
             placeholder="Add a line about it"
-            onSave={(intro) => save(() => editRelease(product, r.id, { intro }))}
+            onSave={(intro) => act(() => editRelease(product, r.id, { intro }))}
           />
         </Box>
       </Box>
@@ -217,7 +215,7 @@ function OneRelease({ state, release: r, updates }: { state: DocqetState; releas
       )}
       <Box component="footer" sx={{ display: "flex", justifyContent: "flex-end", gap: 1, pt: 0.5 }}>
         {r.publishedAt ? null : (
-          <Button size="small" onClick={() => save(() => deleteRelease(product, r.id))}>
+          <Button size="small" onClick={() => act(() => deleteRelease(product, r.id), { what: "Release deleted", detail: r.name })}>
             Delete
           </Button>
         )}
@@ -225,8 +223,8 @@ function OneRelease({ state, release: r, updates }: { state: DocqetState; releas
           <PublishOrTakeBack
             published={!!r.publishedAt}
             answers={answers}
-            onPublish={(close) => save(() => publishRelease(product, r.id, close))}
-            onTakeBack={() => save(() => takeBackRelease(product, r.id))}
+            onPublish={(close) => act(() => publishRelease(product, r.id, close), takeBack.releaseShown(r.id, r.name))}
+            onTakeBack={() => takeBack.release(r.id, r.name)}
           />
         ) : null}
       </Box>

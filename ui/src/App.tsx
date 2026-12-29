@@ -41,6 +41,7 @@ import LinearProgress from "@mui/material/LinearProgress";
 import { ErrorBoundary } from "./components/ErrorBoundary";
 import { FeedbackProvider } from "./components/feedback/data";
 import { UpdatesProvider } from "./components/updates/data";
+import { ToastsProvider } from "./components/toasts/Toasts";
 import { ReadError, useDelayed } from "./components/ReadFallback";
 import { ShellSkeleton } from "./components/shell/ShellSkeleton";
 import { loadProduct, useRead } from "./model";
@@ -256,24 +257,26 @@ export default function App() {
   /* Keyed by the product's projects, so each product has a canvas of its own and a different set starts it afresh. */
   const layoutKey = product.projects.map((p) => p.id).join(",");
   return (
-    <FeedbackProvider key={product.id} state={state}>
-      <UpdatesProvider state={state}>
-        <Shell
-          state={state}
-          product={product}
-          products={products}
-          scope={scope}
-          choices={choices}
-          route={route}
-          onProduct={(id) => choose(id)}
-          onProjects={(ids) => choose(product.id, ids)}
-        >
-          {refreshing ? <LinearProgress sx={{ position: "fixed", top: 0, left: 0, right: 0, height: 2, zIndex: "appBar" }} /> : null}
-          {loaded.error ? <ReadError what="what's showing now. What you see is from before" onRetry={loaded.retry} error={loaded.error} /> : null}
-          <ErrorBoundary key={pageKey(route)}>{content(state, route, layoutKey)}</ErrorBoundary>
-        </Shell>
-      </UpdatesProvider>
-    </FeedbackProvider>
+    <ToastsProvider key={product.id}>
+      <FeedbackProvider state={state}>
+        <UpdatesProvider state={state}>
+          <Shell
+            state={state}
+            product={product}
+            products={products}
+            scope={scope}
+            choices={choices}
+            route={route}
+            onProduct={(id) => choose(id)}
+            onProjects={(ids) => choose(product.id, ids)}
+          >
+            {refreshing ? <LinearProgress sx={{ position: "fixed", top: 0, left: 0, right: 0, height: 2, zIndex: "appBar" }} /> : null}
+            {loaded.error ? <ReadError what="what's showing now. What you see is from before" onRetry={loaded.retry} error={loaded.error} /> : null}
+            <ErrorBoundary key={pageKey(route)}>{content(state, route, layoutKey)}</ErrorBoundary>
+          </Shell>
+        </UpdatesProvider>
+      </FeedbackProvider>
+    </ToastsProvider>
   );
 }
 

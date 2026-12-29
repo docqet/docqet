@@ -16,9 +16,10 @@ import { ReadError, useDelayed } from "../ReadFallback";
 import { feedbackGroupHref, feedbackHref } from "../../routes";
 import { projectName, projectsChosen, type DocqetState } from "../../state";
 import type { Feedback } from "../../services/docqet/feedback";
-import { docAt, useFeedback } from "./data";
+import type { Toast } from "../toasts/Toasts";
+import { docAt, useFeedback, type Changing } from "./data";
 import { GroupForm } from "./GroupForm";
-import { Closed, IconButtonTip, TypeIcon, TypeMenu, When, typeOf } from "./parts";
+import { Closed, IconButtonTip, TypeIcon, TypeMenu, When, typeOf, useSetClosed } from "./parts";
 import { TYPE_IDS, docsIn, mix, reach, stands, titleOf, users, whereOf, type Entry } from "./pieces";
 import { TieToDoc } from "./TieToDoc";
 
@@ -218,7 +219,14 @@ function Meta({ state, entry: e, about }: { state: DocqetState; entry: Entry; ab
 
 /* What's in a group, each piece a link, with a way out of it. */
 export function Within({ items }: { items: Feedback[] }) {
-  const { change } = useFeedback();
+  const { all, change } = useFeedback();
+  /* It leaves the list, so a toast says so. It can go back unless that ended the group, which takes two. */
+  const takeOut = (f: Feedback) => {
+    const group = f.group!;
+    const stays = all.filter((x) => x.group?.id === group.id).length > 2;
+    const action = stays ? { label: "Undo", run: () => void change([f.id], { group: group.id }) } : undefined;
+    void change([f.id], { group: null }, { done: { what: "Feedback taken out of its group", detail: titleOf(f), action } });
+  };
   return (
     <Box component="ul" aria-label="In this group" sx={{ mt: 1 }}>
       {items.map((f) => (
@@ -241,7 +249,7 @@ export function Within({ items }: { items: Feedback[] }) {
           </Box>
           {f.closed ? <Closed /> : null}
           <When at={f.givenAt} />
-          <IconButtonTip label="Take out of the group" onClick={() => change([f.id], { group: null })}>
+          <IconButtonTip label="Take out of the group" onClick={() => takeOut(f)}>
             <CloseRoundedIcon />
           </IconButtonTip>
         </Box>
@@ -253,11 +261,36 @@ export function Within({ items }: { items: Feedback[] }) {
 /* What can be done with the rows selected, all at once. Each, once it's kept, clears the selection. */
 function Selected({ state, chosen, onClear }: { state: DocqetState; chosen: Entry[]; onClear: () => void }) {
   const { change } = useFeedback();
+  const setClosed = useSetClosed();
   const [open, setOpen] = useState<{ what: "group" | "doc"; anchor: HTMLElement } | null>(null);
-  const ids = chosen.flatMap((e) => e.items.map((f) => f.id));
-  const apply = async (what: Parameters<typeof change>[1]) => {
+  const items = chosen.flatMap((e) => e.items);
+  const ids = items.map((f) => f.id);
+  /* Only several say so in a toast: one shows it in its row. */
+  const apply = async (what: Changing, done: Toast) => {
     setOpen(null);
-    if (await change(ids, what)) onClear();
+    if (await change(ids, what, { done: ids.length > 1 ? done : undefined, again: () => void apply(what, done) })) onClear();
+  };
+  const close = async () => {
+    if (await setClosed(items, true, () => void close())) onClear();
+  };
+  const setType = (type: Feedback["type"]) => {
+    const was = new Map(items.map((f) => [f.id, f.type]));
+    void apply(
+      { type },
+      {
+        what: type ? `${ids.length} pieces of feedback set to ${typeOf(type).name}` : `${ids.length} pieces of feedback have no type now`,
+        action: { label: "Undo", run: () => void change(ids, (f) => ({ type: was.get(f.id) ?? null })) },
+      },
+    );
+  };
+  const tie = (ref: string) => {
+    const added = items.filter((f) => !f.docs.includes(ref)).map((f) => f.id);
+    const at = docAt(state, ref);
+    void apply((f) => ({ docs: [...new Set([...f.docs, ref])] }), {
+      what: `${ids.length} pieces of feedback tied to a doc`,
+      detail: at ? nameOf(state, at) : ref,
+      action: { label: "Undo", run: () => void change(added, (f) => ({ docs: f.docs.filter((d) => d !== ref) })) },
+    });
   };
   return (
     <Box
@@ -292,7 +325,7 @@ function Selected({ state, chosen, onClear }: { state: DocqetState; chosen: Entr
       >
         Group
       </Button>
-      <TypeMenu onPick={(type) => apply({ type })}>
+      <TypeMenu onPick={setType}>
         {(menu) => (
           <Button size="small" variant="outlined" {...menu}>
             Set type
@@ -302,7 +335,7 @@ function Selected({ state, chosen, onClear }: { state: DocqetState; chosen: Entr
       <Button size="small" variant="outlined" aria-haspopup="dialog" onClick={(e) => setOpen({ what: "doc", anchor: e.currentTarget })}>
         Tie to a doc
       </Button>
-      <Button size="small" variant="outlined" onClick={() => apply({ closed: true })}>
+      <Button size="small" variant="outlined" onClick={() => void close()}>
         Close feedback
       </Button>
       <Button size="small" onClick={onClear} sx={{ ml: "auto" }}>
@@ -316,7 +349,7 @@ function Selected({ state, chosen, onClear }: { state: DocqetState; chosen: Entr
         slotProps={{ paper: { "aria-label": open?.what === "doc" ? "Tie to a doc" : "Group", sx: { mt: 0.75, p: 1.75, width: 340 } } }}
       >
         {open?.what === "doc" ? (
-          <TieToDoc state={state} autoFocus onPick={(ref) => apply((f) => ({ docs: [...new Set([...f.docs, ref])] }))} />
+          <TieToDoc state={state} autoFocus onPick={tie} />
         ) : (
           <GroupForm
             chosen={chosen}

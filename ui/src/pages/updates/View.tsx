@@ -18,7 +18,7 @@ import { TieToDoc } from "../../components/feedback/TieToDoc";
 import { Empty, TrailRow, View } from "../../components/shell/layout";
 import { SECTION_ICONS } from "../../components/shell/sectionIcons";
 import { StabilityMark } from "../../components/stability/StabilityMark";
-import { useUpdates } from "../../components/updates/data";
+import { useTakeBack, useUpdates } from "../../components/updates/data";
 import { AsUsersSee, UPDATE_KIND_IDS, UpdateKindIcon, UpdatesPending, answeredBy, kindName, useSaidAbout } from "../../components/updates/parts";
 import { PublishOrTakeBack, SaidLines } from "../../components/updates/UpdatePeek";
 import { NEW_UPDATE, navigate, sectionHref, updateHref } from "../../routes";
@@ -31,7 +31,6 @@ import {
   draftUpdate,
   editUpdate,
   publishUpdate,
-  takeBackUpdate,
   type Update,
 } from "../../services/docqet/updates";
 import { projectsChosen, type DocqetState } from "../../state";
@@ -79,6 +78,7 @@ const writtenOf = (u: Update): Written => ({
  */
 function Write({ state, update }: { state: DocqetState; update?: Update }) {
   const { product, releases, save } = useUpdates();
+  const takeBack = useTakeBack();
   const { on: takesFeedback, all: feedback } = useFeedback();
   const [written, setForm] = useState<Written>(update ? writtenOf(update) : EMPTY);
   const [project, setProject] = useState(update?.project ?? projectsChosen(state)[0]?.id ?? "");
@@ -94,15 +94,22 @@ function Write({ state, update }: { state: DocqetState; update?: Update }) {
   const ready = !!form.title.trim() && !!project && !saving;
 
   /* Keeps what's written, then does the rest with the update it's kept as. A new one then has a page of its own. */
-  const keep = async (then?: (id: string) => Promise<unknown>) => {
+  const keep = async (then?: (id: string) => Promise<unknown>, shown = false) => {
     setSaving(true);
     let id = update?.id;
-    await save(async () => {
-      const kept = id ? (dirty ? await editUpdate(product, id, form) : update!) : await draftUpdate(product, project, form);
-      id = kept.id;
-      setForm(writtenOf(kept));
-      await then?.(kept.id);
-    });
+    const title = form.title.trim();
+    const done = shown ? takeBack.updateShown(() => id!, title) : undefined;
+    await save(
+      async () => {
+        const kept = id ? (dirty ? await editUpdate(product, id, form) : update!) : await draftUpdate(product, project, form);
+        id = kept.id;
+        setForm(writtenOf(kept));
+        await then?.(kept.id);
+        /* Taken back from the toast, it stays a draft until someone chooses again. */
+        if (shown) set({ publishWhenLive: false });
+      },
+      { done },
+    );
     setSaving(false);
     if (!update && id) navigate(updateHref(id));
   };
@@ -227,7 +234,8 @@ function Write({ state, update }: { state: DocqetState; update?: Update }) {
                 size="small"
                 disabled={saving}
                 onClick={async () => {
-                  if (await save(() => deleteUpdate(product, update.id))) navigate(sectionHref("updates"));
+                  if (await save(() => deleteUpdate(product, update.id), { done: { what: "Draft deleted", detail: update.title } }))
+                    navigate(sectionHref("updates"));
                 }}
               >
                 Delete
@@ -240,11 +248,11 @@ function Write({ state, update }: { state: DocqetState; update?: Update }) {
               published={published}
               answers={answers}
               disabled={!ready}
-              onPublish={(close) => keep((id) => publishUpdate(product, id, close))}
+              onPublish={(close) => keep((id) => publishUpdate(product, id, close), true)}
               onTakeBack={() => {
                 /* It stays a draft until someone chooses again. */
                 set({ publishWhenLive: false });
-                if (update) void save(() => takeBackUpdate(product, update.id));
+                if (update) void takeBack.update(update.id, update.title);
               }}
             />
           </Box>

@@ -1,11 +1,12 @@
 // docqet:implements capability:view-updates
 import { createContext, useContext, useMemo, useState, type ReactNode } from "react";
 import { useRead } from "../../model";
-import { listReleases, listUpdates, type Release, type Update } from "../../services/docqet/updates";
+import { listReleases, listUpdates, takeBackRelease, takeBackUpdate, type Release, type Update } from "../../services/docqet/updates";
 import { getVersion } from "../../services/docqet/version";
 import { projectsChosen, type DocqetState } from "../../state";
 import { docAt } from "../feedback/data";
-import { useSaving } from "../useSaving";
+import type { Toast } from "../toasts/Toasts";
+import { useSaving, type After } from "../useSaving";
 
 /*
  * What users have been told has changed, and what's waiting to be told, read
@@ -25,8 +26,10 @@ export type UpdatesData = {
   releases: Release[];
   error: Error | null;
   retry: () => void;
-  /* Sends a change, and gives whether it was kept. One that wasn't says why, over the page. */
-  save: (work: () => Promise<unknown>) => Promise<boolean>;
+  /* Sends a change, and gives whether it was kept. One that wasn't says why in a toast. */
+  save: (work: () => Promise<unknown>, after?: After) => Promise<boolean>;
+  /* The same, for a change with nothing to do after it, so the toast can offer to try it again. */
+  act: (work: () => Promise<unknown>, done?: Toast) => Promise<boolean>;
 };
 
 const Data = createContext<UpdatesData | null>(null);
@@ -51,7 +54,9 @@ export function UpdatesProvider({ state, children }: { state: DocqetState; child
     return { updates, releases };
   });
   const got = read.data ?? read.previous;
-  const { save, notSaved } = useSaving(() => setChanges((n) => n + 1));
+  const saving = useSaving(() => setChanges((n) => n + 1));
+  const save: UpdatesData["save"] = (work, after) => saving(async () => void (await work()), after);
+  const act: UpdatesData["act"] = (work, done) => save(work, { done, again: () => void act(work, done) });
 
   const items = useMemo(() => {
     if (!got) return null;
@@ -70,12 +75,23 @@ export function UpdatesProvider({ state, children }: { state: DocqetState; child
     releases: got?.releases ?? [],
     error: got ? null : (version.error ?? read.error),
     retry: version.error ? version.retry : read.retry,
-    save: (work) => save(async () => void (await work())),
+    save,
+    act,
   };
-  return (
-    <Data.Provider value={data}>
-      {children}
-      {notSaved}
-    </Data.Provider>
-  );
+  return <Data.Provider value={data}>{children}</Data.Provider>;
+}
+
+/* Takes back what users were shown, and what to say when they're shown it, which offers to. */
+export function useTakeBack() {
+  const { product, act } = useUpdates();
+  const update = (id: string, title: string) => act(() => takeBackUpdate(product, id), { what: "Update taken back", detail: title });
+  const release = (id: string, name: string) => act(() => takeBackRelease(product, id), { what: "Release taken back", detail: name });
+  const shown = (what: string, detail: string, takeBack: () => void): Toast => ({ what, detail, action: { label: "Take back", run: takeBack } });
+  return {
+    update,
+    release,
+    /* `id` is read when it's taken back, since a new one has none until it's kept. */
+    updateShown: (id: () => string, title: string) => shown("Update published", title, () => void update(id(), title)),
+    releaseShown: (id: string, name: string) => shown("Release published", name, () => void release(id, name)),
+  };
 }

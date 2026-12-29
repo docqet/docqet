@@ -20,7 +20,7 @@ import { useFeedback, docAt } from "./data";
 import { docHref } from "../../routes";
 import { projectName, type DocqetState } from "../../state";
 import type { Feedback, FeedbackType } from "../../services/docqet/feedback";
-import { TYPE_IDS } from "./pieces";
+import { TYPE_IDS, titleOf } from "./pieces";
 
 /* The pieces every view of feedback shares: its types, its summary, its docs, and how long ago it was given. */
 
@@ -322,16 +322,32 @@ export function IconButtonTip({ label, onClick, children }: { label: string; onC
   );
 }
 
+/*
+ * Closes feedback, or reopens it. Either takes it out of a list of the other,
+ * so a toast says so and undoes it, for only what this changed. `again` is
+ * for a caller with more to do once it's kept.
+ */
+export function useSetClosed() {
+  const { change } = useFeedback();
+  return (items: Feedback[], closed: boolean, again?: () => void) => {
+    const changed = items.filter((f) => f.closed !== closed);
+    const ids = changed.map((f) => f.id);
+    const group = items.length > 1 && items.every((f) => f.group?.id === items[0].group?.id) ? items[0].group : null;
+    const [what, detail] = group
+      ? [`Group of ${items.length}`, group.name]
+      : changed.length === 1
+        ? ["Feedback", titleOf(changed[0])]
+        : [`${changed.length} pieces of feedback`];
+    const done = changed.length
+      ? { what: `${what} ${closed ? "closed" : "reopened"}`, detail, action: { label: "Undo", run: () => void change(ids, { closed: !closed }) } }
+      : undefined;
+    return change(ids, { closed }, { done, ...(again ? { again } : {}) });
+  };
+}
+
 /* The change that closes feedback, or reopens it when all of it is closed. */
 export function useClose(items: Feedback[]) {
-  const { change } = useFeedback();
+  const setClosed = useSetClosed();
   const closed = items.length > 0 && items.every((f) => f.closed);
-  return {
-    closed,
-    flip: () =>
-      change(
-        items.filter((f) => f.closed === closed).map((f) => f.id),
-        { closed: !closed },
-      ),
-  };
+  return { closed, flip: () => setClosed(items, !closed) };
 }

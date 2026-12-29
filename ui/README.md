@@ -246,6 +246,13 @@ Feedback, a prototype, is there only when the server says it takes any.
 pages, its peeks and the Feedback tab on each doc it's about, and sends what
 the team changes, then reads it again. A group of it has no page, only a peek.
 
+A toast at the top right says what a change did when its result leaves the
+reader's sight, such as closing feedback, or it was to several things at once,
+and offers to undo it or, for what users were shown, take it back. One that
+wasn't saved always says so, and stays until it's dismissed or something is
+saved. Changes go through `src/components/useSaving.ts`, and
+`src/components/toasts/` draws them.
+
 Scope narrows the whole product: by initiative (everything, what's part
 of any, what's in none, or one), and to some areas, features, personas and
 projects. It floats at the top right of every page, attached to the edge,

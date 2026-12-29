@@ -31,6 +31,11 @@ type DocqetPalette = {
   ready: { low: string; high: string };
   /* Areas: a faint violet wash behind their features, darker than the canvas, lighter than a card. */
   area: { bg: string; border: string };
+  /*
+   * Toasts: a tint, so one stands apart from the paper bar and peeks it's
+   * over, violet for what was done and red for what failed, and its action.
+   */
+  toast: { done: string; doneBorder: string; failed: string; failedBorder: string; action: string };
   /* What's lit on the canvas, hovered or open in the side panel. */
   lit: { ring: string; row: string };
   /* A blocking gap's impact (orange, between the warning's amber and the damaging red), and an inconvenient one's (a soft yellow). */
@@ -116,6 +121,7 @@ const theme = createTheme({
         decision: { main: "#0e7490" },
         ready: { low: "#6f6982", high: "#047857" },
         area: { bg: "rgb(124 58 237 / 0.045)", border: "rgb(124 58 237 / 0.16)" },
+        toast: { done: "#f2ecff", doneBorder: "#c9bbea", failed: "#fdecec", failedBorder: "#e09a9a", action: "#6d28d9" },
         lit: {
           ring: "0 0 0 3px color-mix(in srgb, #7c3aed 18%, transparent), 0 8px 24px -14px rgb(60 30 140 / 0.35)",
           row: "color-mix(in srgb, #7c3aed 9%, transparent)",
@@ -151,6 +157,7 @@ const theme = createTheme({
         decision: { main: "#22d3ee" },
         ready: { low: "#aaa4ba", high: "#34d399" },
         area: { bg: "rgb(167 139 250 / 0.055)", border: "rgb(167 139 250 / 0.2)" },
+        toast: { done: "#1d1728", doneBorder: "#3d3450", failed: "#2b1822", failedBorder: "#8f3a44", action: "#c4b5fd" },
         lit: {
           ring: "0 0 0 3px color-mix(in srgb, #a78bfa 18%, transparent), 0 8px 24px -14px rgb(60 30 140 / 0.35)",
           row: "color-mix(in srgb, #a78bfa 9%, transparent)",

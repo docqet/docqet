@@ -41,7 +41,7 @@ export function GroupForm({ chosen, onDone }: { chosen: Entry[]; onDone: (groupe
     const into = theirs[0]?.group;
     void run(async () => {
       if (!into) return group(ids(), { name: typed });
-      return (await group(ids(into.id), into)) && (typed === into.name || rename(into.id, typed));
+      return (await group(ids(into.id), { ...into, name: typed })) && (typed === into.name || rename(into.id, typed));
     });
   };
   return (

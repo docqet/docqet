@@ -13,7 +13,7 @@ import {
 import { getVersion } from "../../services/docqet/version";
 import { projectsChosen, refParts, type DocqetState } from "../../state";
 import { peekDoc, PEEK_KINDS } from "../peek/summary";
-import { useSaving } from "../useSaving";
+import { useSaving, type After } from "../useSaving";
 import type { PeekAt } from "../../routes";
 import { entriesOf, type Entry } from "./pieces";
 
@@ -35,12 +35,15 @@ export type FeedbackData = {
   all: Feedback[];
   error: Error | null;
   retry: () => void;
-  /* Each gives whether it was kept. A change that wasn't says why, over the page. */
-  change: (ids: string[], change: FeedbackChange | ((f: Feedback) => FeedbackChange)) => Promise<boolean>;
+  /* Each gives whether it was kept. A change that wasn't says why in a toast, which offers to try it again. */
+  change: (ids: string[], change: Changing, after?: After) => Promise<boolean>;
   /* Puts pieces together: in a new group with a name, or in one there is. */
   group: (ids: string[], into: FeedbackGroup | { name: string }) => Promise<boolean>;
   rename: (group: string, name: string) => Promise<boolean>;
 };
+
+/* What to change of each piece, or how to work it out from what the server has. */
+export type Changing = FeedbackChange | ((f: Feedback) => FeedbackChange);
 
 const Data = createContext<FeedbackData | null>(null);
 
@@ -66,7 +69,7 @@ export function FeedbackProvider({ state, children }: { state: DocqetState; chil
   const [changes, setChanges] = useState(0);
   const read = useRead(on ? `feedback|${product}|${changes}` : null, (signal) => listFeedback(product, signal));
   const all = read.data ?? read.previous;
-  const { save, notSaved } = useSaving(() => setChanges((n) => n + 1));
+  const save = useSaving(() => setChanges((n) => n + 1));
 
   const items = useMemo(() => {
     if (!all) return null;
@@ -78,6 +81,36 @@ export function FeedbackProvider({ state, children }: { state: DocqetState; chil
 
   const entries = useMemo(() => entriesOf(all ?? []).filter((e) => e.items.some((f) => items?.includes(f))), [all, items]);
 
+  const change: FeedbackData["change"] = (ids, changing, after) =>
+    save(
+      async (part) => {
+        /* A change worked out from what a piece says now is worked out from what the server has, so it doesn't undo a teammate's. */
+        const now = typeof changing === "function" ? await listFeedback(product) : [];
+        for (const id of ids) {
+          if (typeof changing === "function") {
+            const piece = now.find((f) => f.id === id);
+            if (piece) await updateFeedback(product, id, changing(piece));
+          } else await updateFeedback(product, id, changing);
+          part();
+        }
+      },
+      { again: () => void change(ids, changing, after), ...after },
+    );
+
+  /* Several grouped at once say so. It's undone by taking them out, so not where that loses a group they were in, or a name it had. */
+  const grouped = (ids: string[], into: FeedbackGroup | { name: string }): After => {
+    if (ids.length < 2) return {};
+    const had = (all ?? []).some((f) => ids.includes(f.id) && f.group);
+    const renamed = "id" in into && (all ?? []).some((f) => f.group?.id === into.id && f.group.name !== into.name);
+    return {
+      done: {
+        what: `${ids.length} pieces of feedback grouped`,
+        detail: into.name,
+        action: had || renamed ? undefined : { label: "Undo", run: () => void change(ids, { group: null }) },
+      },
+    };
+  };
+
   const data: FeedbackData = {
     on,
     product,
@@ -86,32 +119,19 @@ export function FeedbackProvider({ state, children }: { state: DocqetState; chil
     all: all ?? [],
     error: all ? null : (version.error ?? read.error),
     retry: version.error ? version.retry : read.retry,
-    change: (ids, change) =>
-      save(async (part) => {
-        /* A change worked out from what a piece says now is worked out from what the server has, so it doesn't undo a teammate's. */
-        const now = typeof change === "function" ? await listFeedback(product) : [];
-        for (const id of ids) {
-          if (typeof change === "function") {
-            const piece = now.find((f) => f.id === id);
-            if (piece) await updateFeedback(product, id, change(piece));
-          } else await updateFeedback(product, id, change);
-          part();
-        }
-      }),
+    change,
     group: (ids, into) =>
-      save(async (part) => {
-        if (!("id" in into)) return void (await makeFeedbackGroup(product, into.name, ids));
-        for (const id of ids) {
-          await updateFeedback(product, id, { group: into.id });
-          part();
-        }
-      }),
+      save(
+        async (part) => {
+          if (!("id" in into)) return void (await makeFeedbackGroup(product, into.name, ids));
+          for (const id of ids) {
+            await updateFeedback(product, id, { group: into.id });
+            part();
+          }
+        },
+        grouped(ids, into),
+      ),
     rename: (group, name) => save(async () => void (await renameFeedbackGroup(product, group, name))),
   };
-  return (
-    <Data.Provider value={data}>
-      {children}
-      {notSaved}
-    </Data.Provider>
-  );
+  return <Data.Provider value={data}>{children}</Data.Provider>;
 }
