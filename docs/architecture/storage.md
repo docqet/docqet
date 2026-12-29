@@ -102,6 +102,10 @@ placeholders, named for now by what they hold (see
   `feedback_files`, since it's neither in a repository nor derived, so it can't
   be rebuilt by applying. Files are kept in the database while it's a
   [prototype](../../docqet/features/feedback.md).
+- **So are updates**, in `updates`, `releases` and `update_files`, for the
+  [same reason](../../docqet/tradeoffs/updates-kept-on-the-server.md). An
+  update's docs and answers are lists on it, never checked again once a doc or
+  a piece of feedback is gone.
 
 ## Turso
 

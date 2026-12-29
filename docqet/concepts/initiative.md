@@ -12,6 +12,9 @@ confused-with:
   - concept: "concept:area"
     summary: >-
       a lasting part of the product that groups features.
+  - concept: "concept:release"
+    summary: >-
+      a named set of updates users are told about together, not work the team is taking on.
   - term: "Stability level"
     summary: >-
       how much a capability can be counted on.

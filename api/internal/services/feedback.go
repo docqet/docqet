@@ -107,7 +107,7 @@ func (s *FeedbackService) keep(ctx context.Context, project state.ProjectKey, f 
 	if utf8.RuneCountInString(f.Words) > maxWords {
 		return f, invalidFeedback("it's longer than %d characters", maxWords)
 	}
-	short := []string{f.Page, f.Address, f.User}
+	short := []string{f.Page, f.Address, f.User, f.Update}
 	for _, m := range f.Metadata {
 		short = append(short, m.Name, m.Value)
 	}

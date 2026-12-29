@@ -19,6 +19,7 @@ import PersonasPage from "./pages/personas/List";
 import ProblemsPage from "./pages/problems/List";
 import RulesPage from "./pages/rules/List";
 import FeedbackPage from "./pages/feedback/List";
+import UpdatesPage from "./pages/updates/List";
 import FindingsPage from "./pages/findings/List";
 import RulePage from "./pages/rules/View";
 import CapabilityView from "./pages/capabilities/View";
@@ -39,6 +40,7 @@ import Button from "@mui/material/Button";
 import LinearProgress from "@mui/material/LinearProgress";
 import { ErrorBoundary } from "./components/ErrorBoundary";
 import { FeedbackProvider } from "./components/feedback/data";
+import { UpdatesProvider } from "./components/updates/data";
 import { ReadError, useDelayed } from "./components/ReadFallback";
 import { ShellSkeleton } from "./components/shell/ShellSkeleton";
 import { loadProduct, useRead } from "./model";
@@ -205,7 +207,7 @@ export default function App() {
     }
     if (products.length > 1) params.set("product", productId);
     if (projects.length) params.set("project", projects.join(","));
-    const path = other && route.kind === "doc" ? "/" : other && route.kind === "section" && route.piece ? "/feedback" : window.location.pathname;
+    const path = other && route.kind === "doc" ? "/" : other && route.kind === "section" && route.piece ? `/${route.section}` : window.location.pathname;
     navigate(`${path}${params.size ? `?${params}` : ""}`);
   };
 
@@ -255,20 +257,22 @@ export default function App() {
   const layoutKey = product.projects.map((p) => p.id).join(",");
   return (
     <FeedbackProvider key={product.id} state={state}>
-      <Shell
-        state={state}
-        product={product}
-        products={products}
-        scope={scope}
-        choices={choices}
-        route={route}
-        onProduct={(id) => choose(id)}
-        onProjects={(ids) => choose(product.id, ids)}
-      >
-        {refreshing ? <LinearProgress sx={{ position: "fixed", top: 0, left: 0, right: 0, height: 2, zIndex: "appBar" }} /> : null}
-        {loaded.error ? <ReadError what="what's showing now. What you see is from before" onRetry={loaded.retry} error={loaded.error} /> : null}
-        <ErrorBoundary key={pageKey(route)}>{content(state, route, layoutKey)}</ErrorBoundary>
-      </Shell>
+      <UpdatesProvider state={state}>
+        <Shell
+          state={state}
+          product={product}
+          products={products}
+          scope={scope}
+          choices={choices}
+          route={route}
+          onProduct={(id) => choose(id)}
+          onProjects={(ids) => choose(product.id, ids)}
+        >
+          {refreshing ? <LinearProgress sx={{ position: "fixed", top: 0, left: 0, right: 0, height: 2, zIndex: "appBar" }} /> : null}
+          {loaded.error ? <ReadError what="what's showing now. What you see is from before" onRetry={loaded.retry} error={loaded.error} /> : null}
+          <ErrorBoundary key={pageKey(route)}>{content(state, route, layoutKey)}</ErrorBoundary>
+        </Shell>
+      </UpdatesProvider>
     </FeedbackProvider>
   );
 }
@@ -352,6 +356,8 @@ function content(state: DocqetState, route: Route, layoutKey: string): ReactNode
       return <TradeoffsPage state={state} />;
     case "feedback":
       return <FeedbackPage state={state} route={route} />;
+    case "updates":
+      return <UpdatesPage state={state} route={route} />;
     case "findings":
       return <FindingsPage state={state} route={route} />;
     case "rubric":

@@ -41,7 +41,7 @@ func ServeCommand() *cli.Command {
 		Flags: append([]cli.Flag{
 			&cli.StringFlag{
 				Name:    "config",
-				Usage:   "the server's configuration `FILE`, such as /etc/docqet/config.yaml. Unset, there's none, and no app is let in to send feedback",
+				Usage:   "the server's configuration `FILE`, such as /etc/docqet/config.yaml. Unset, there's none, and no app is let in to send feedback or show updates",
 				Sources: cli.EnvVars("CONFIG_FILE"),
 			},
 			&cli.StringFlag{
@@ -72,6 +72,11 @@ func ServeCommand() *cli.Command {
 				Usage:   "take feedback from the apps the configuration file lets in, and show it in the UI. A prototype: try it with made-up data",
 				Sources: cli.EnvVars("FEEDBACK"),
 			},
+			&cli.BoolFlag{
+				Name:    "updates",
+				Usage:   "keep updates, what an app's users are told has changed, for the team to write and the apps the configuration file lets in to show. A prototype: try it with made-up data",
+				Sources: cli.EnvVars("UPDATES"),
+			},
 		}, append(databaseFlags(), oidcFlags()...)...),
 		Action: func(ctx context.Context, cmd *cli.Command) error {
 			logger := logs.New(os.Stderr, cmd.String("log-level"), cmd.String("log-format"))
@@ -79,17 +84,21 @@ func ServeCommand() *cli.Command {
 			if err != nil {
 				return err
 			}
-			if cmd.Bool("feedback") {
-				apps := make([]string, len(settings.Feedback.Apps))
-				for i, app := range settings.Feedback.Apps {
-					apps[i] = app.ID
+			feedback, updates := cmd.Bool("feedback"), cmd.Bool("updates")
+			apps := make([]string, len(settings.Feedback.Apps))
+			for i, app := range settings.Feedback.Apps {
+				apps[i] = app.ID
+			}
+			for name, on := range map[string]bool{"feedback": feedback, "updates": updates} {
+				if on {
+					logger.WarnContext(ctx, name+" is on: it's a prototype, so use only made-up data", "apps", apps)
 				}
-				logger.WarnContext(ctx, "feedback is on: it's a prototype, so use only made-up data", "apps", apps)
-				if len(apps) == 0 {
-					logger.WarnContext(ctx, "no app can send feedback: let one in under feedback.apps in the configuration file, which --config names")
-				}
-			} else if len(settings.Feedback.Apps) > 0 {
-				logger.WarnContext(ctx, "the configuration file lets apps in to send feedback, but feedback is off: turn it on with --feedback")
+			}
+			switch on := feedback || updates; {
+			case on && len(apps) == 0:
+				logger.WarnContext(ctx, "no app can send feedback or show updates: let one in under feedback.apps in the configuration file, which --config names")
+			case !on && len(apps) > 0:
+				logger.WarnContext(ctx, "the configuration file lets apps in, but feedback and updates are off: turn them on with --feedback and --updates")
 			}
 			authn, err := authenticator(ctx, cmd, logger)
 			if err != nil {
@@ -116,7 +125,7 @@ func ServeCommand() *cli.Command {
 				return err
 			}
 
-			handler, err := router(logger, cmd.Root().Version, db, c.Provider, authn, settings, cmd.Bool("feedback"))
+			handler, err := router(logger, cmd.Root().Version, db, c.Provider, authn, settings, feedback, updates)
 			if err != nil {
 				return err
 			}
@@ -131,8 +140,10 @@ func ServeCommand() *cli.Command {
 // every request but the readiness probe and sign-in needs a token it accepts.
 // Without it, the server is open. version is the docqet running, which the
 // API reports for the UI to show. With feedback, the apps settings lets in can
-// send it, with no token, and the UI shows it.
-func router(logger *slog.Logger, version string, db *sql.DB, provider string, authn *auth.Authenticator, settings config.Config, feedback bool) (http.Handler, error) {
+// send it, with no token, and the UI shows it. With updates, those apps can
+// read what's published, with no token either, and the UI is where it's
+// written.
+func router(logger *slog.Logger, version string, db *sql.DB, provider string, authn *auth.Authenticator, settings config.Config, feedback, updates bool) (http.Handler, error) {
 	uiHandler, err := httphandlers.NewUIHandler()
 	if err != nil {
 		return nil, err
@@ -165,25 +176,33 @@ func router(logger *slog.Logger, version string, db *sql.DB, provider string, au
 		// Health stays public so infrastructure probes, such as Compose's
 		// healthcheck, reach it without a token.
 		health.RegisterRoutes(api)
-		httphandlers.NewVersionHandler(version, feedback).RegisterRoutes(api)
+		httphandlers.NewVersionHandler(version, feedback, updates).RegisterRoutes(api)
 		httphandlers.NewGuideHandler(g).RegisterRoutes(api)
 		projects.RegisterRoutes(api)
 		products.RegisterRoutes(api)
 	})
 	docsHandler.RegisterRoutes(r)
 	uiHandler.RegisterRoutes(r)
-	if !feedback {
+	if !feedback && !updates {
 		return r, nil
 	}
 
-	// What apps send is the one route outside sign-in, so it's beside the
+	// What apps send and read is all that's outside sign-in, so it's beside the
 	// router that asks for it, not an exception made by its path: the router
 	// and an exception could read one path two ways, and let in another route.
 	outer := chi.NewRouter()
-	feedbackService := services.NewFeedbackService(sqlite.NewFeedbackRepository(db), stateRepository, uow)
-	feedbackHandler := httphandlers.NewFeedbackHandler(logger, feedbackService, services.NewFeedbackApps(settings.Feedback), settings.TrustedProxies)
-	feedbackHandler.RegisterAppRoutes(outer)
-	feedbackHandler.RegisterRoutes(outer.With(signIn.MiddlewareForUI))
+	apps := services.NewFeedbackApps(settings.Feedback)
+	feedbackRepository := sqlite.NewFeedbackRepository(db)
+	if feedback {
+		feedbackHandler := httphandlers.NewFeedbackHandler(logger, services.NewFeedbackService(feedbackRepository, stateRepository, uow), apps, settings.TrustedProxies)
+		feedbackHandler.RegisterAppRoutes(outer)
+		feedbackHandler.RegisterRoutes(outer.With(signIn.MiddlewareForUI))
+	}
+	if updates {
+		updatesHandler := httphandlers.NewUpdatesHandler(logger, services.NewUpdateService(sqlite.NewUpdateRepository(db), feedbackRepository, stateRepository, uow), apps)
+		updatesHandler.RegisterAppRoutes(outer)
+		updatesHandler.RegisterRoutes(outer.With(signIn.MiddlewareForUI))
+	}
 	outer.Mount("/", r)
 	return outer, nil
 }

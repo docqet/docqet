@@ -1,0 +1,68 @@
+patch:
+  operationId: editUpdate
+  x-stability: prototype
+  summary: Change an update
+  description: >-
+    Changes a draft, or what users can already see. Only what's sent changes.
+  tags:
+    - Updates
+  parameters:
+    - $ref: "../../schemas.yml#/components/parameters/Product"
+    - $ref: "../../schemas.yml#/components/parameters/UpdateID"
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: "../../schemas.yml#/components/schemas/EditUpdateRequest"
+  responses:
+    "200":
+      description: The update, as it is now.
+      content:
+        application/json:
+          schema:
+            $ref: "../../schemas.yml#/components/schemas/Update"
+    "400":
+      description: Something in it can't be kept, such as a title that's too long.
+      content:
+        application/json:
+          schema:
+            $ref: "../../schemas.yml#/components/schemas/Error"
+    "404":
+      description: There's no such update, or no such release.
+      content:
+        application/json:
+          schema:
+            $ref: "../../schemas.yml#/components/schemas/Error"
+    "415":
+      description: The body doesn't say it's JSON.
+      content:
+        application/json:
+          schema:
+            $ref: "../../schemas.yml#/components/schemas/Error"
+delete:
+  operationId: deleteUpdate
+  x-stability: prototype
+  summary: Delete a draft update
+  description: >-
+    One that's published has to be taken back first.
+  tags:
+    - Updates
+  parameters:
+    - $ref: "../../schemas.yml#/components/parameters/Product"
+    - $ref: "../../schemas.yml#/components/parameters/UpdateID"
+  responses:
+    "204":
+      description: It's gone.
+    "400":
+      description: It's published.
+      content:
+        application/json:
+          schema:
+            $ref: "../../schemas.yml#/components/schemas/Error"
+    "404":
+      description: There's no such update.
+      content:
+        application/json:
+          schema:
+            $ref: "../../schemas.yml#/components/schemas/Error"

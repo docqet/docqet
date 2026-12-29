@@ -1,0 +1,60 @@
+post:
+  operationId: addUpdateFile
+  x-stability: prototype
+  summary: Attach an image or video
+  description: >-
+    Up to 5 on an update, 10 MB each. What it is comes from what's in it: PNG, JPEG, GIF, WebP, MP4 or WebM.
+  tags:
+    - Updates
+  parameters:
+    - $ref: "../../schemas.yml#/components/parameters/Product"
+    - $ref: "../../schemas.yml#/components/parameters/UpdateID"
+    - name: name
+      in: query
+      description: The file's name, which only the team sees.
+      schema:
+        type: string
+    - name: description
+      in: query
+      required: true
+      description: What it shows, for people who can't see it.
+      schema:
+        type: string
+  requestBody:
+    required: true
+    content:
+      application/octet-stream:
+        schema:
+          type: string
+          format: binary
+  responses:
+    "201":
+      description: The update, with it.
+      content:
+        application/json:
+          schema:
+            $ref: "../../schemas.yml#/components/schemas/Update"
+    "400":
+      description: Something in it can't be kept, such as a title that's too long.
+      content:
+        application/json:
+          schema:
+            $ref: "../../schemas.yml#/components/schemas/Error"
+    "404":
+      description: There's no such update.
+      content:
+        application/json:
+          schema:
+            $ref: "../../schemas.yml#/components/schemas/Error"
+    "413":
+      description: It's over 10 MB.
+      content:
+        application/json:
+          schema:
+            $ref: "../../schemas.yml#/components/schemas/Error"
+    "415":
+      description: It wasn't sent as application/octet-stream.
+      content:
+        application/json:
+          schema:
+            $ref: "../../schemas.yml#/components/schemas/Error"

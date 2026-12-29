@@ -80,8 +80,8 @@ function Panel({
     if (empty || sending) return;
     setStatus("sending");
     try {
-      const { page, address, about } = place;
-      await send(config, { type: picked?.as ?? null, words: draft.words, summary: draft.summary, page, address, about, files: draft.files });
+      const { page, address, about, update } = place;
+      await send(config, { type: picked?.as ?? null, words: draft.words, summary: draft.summary, page, address, about, update, files: draft.files });
       setDraft(EMPTY);
       setStatus("sent");
     } catch (error) {

@@ -92,6 +92,8 @@ export type FeedbackPlace = {
   address?: string;
   /* The docs it's about, such as "capability:check-out", so what's said there is tied to them already. */
   about?: string | string[];
+  /* The update it's about, by its ID, for an app that shows what's new and lets people say something about it. */
+  update?: string;
 };
 
 export type FeedbackConfig = {

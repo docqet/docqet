@@ -1,0 +1,42 @@
+post:
+  operationId: takeBackRelease
+  x-stability: prototype
+  summary: Take back a release
+  description: >-
+    Makes it, and every update in it, drafts again.
+  tags:
+    - Updates
+  parameters:
+    - $ref: "../../schemas.yml#/components/parameters/Product"
+    - $ref: "../../schemas.yml#/components/parameters/ReleaseID"
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: "../../schemas.yml#/components/schemas/TakeBackRequest"
+  responses:
+    "200":
+      description: The release, as it is now.
+      content:
+        application/json:
+          schema:
+            $ref: "../../schemas.yml#/components/schemas/Release"
+    "400":
+      description: Something in it can't be kept, such as a title that's too long.
+      content:
+        application/json:
+          schema:
+            $ref: "../../schemas.yml#/components/schemas/Error"
+    "404":
+      description: There's no such release.
+      content:
+        application/json:
+          schema:
+            $ref: "../../schemas.yml#/components/schemas/Error"
+    "415":
+      description: The body doesn't say it's JSON.
+      content:
+        application/json:
+          schema:
+            $ref: "../../schemas.yml#/components/schemas/Error"

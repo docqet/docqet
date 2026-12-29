@@ -21,6 +21,7 @@ export function ListPage({
   kind,
   lede,
   marks,
+  actions,
   cards,
   children,
 }: {
@@ -30,6 +31,8 @@ export function ListPage({
   lede: ReactNode;
   /* What sits beside the title, such as how stable the page itself is. */
   marks?: ReactNode;
+  /* What can be done here, at the title's right. */
+  actions?: ReactNode;
   cards: [ReactNode, ReactNode, ReactNode];
   children: ReactNode;
 }) {
@@ -57,6 +60,7 @@ export function ListPage({
         }
         lede={lede}
         marks={marks}
+        actions={actions}
         stats={
           <>
             {cards[0]}

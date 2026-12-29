@@ -8,7 +8,7 @@ description: >-
 within: area:understanding-state
 solves:
   - problem: problem:why-it-changed-is-lost
-    through: [capability:look-back]
+    through: [capability:look-back, capability:see-a-parts-changes]
   - problem: problem:progress-invisible
     through: [capability:view-trends]
 ---

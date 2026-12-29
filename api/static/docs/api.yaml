@@ -110,6 +110,11 @@ tags:
       What users of a product's apps and its team say, and the team's sorting of it. It's
       there only on a server started with `docqet serve --feedback`. It's a
       prototype, so use only made-up data.
+  - name: Updates
+    description: >-
+      What a product's apps tell their users has changed, written by the team.
+      It's there only on a server started with `docqet serve --updates`. It's a
+      prototype, so use only made-up data.
 paths:
   /readyz:
     $ref: "./paths/health/readyz.yml"
@@ -209,3 +214,27 @@ paths:
     $ref: "./paths/feedback/groups.yml"
   /products/{product}/feedback-groups/{id}:
     $ref: "./paths/feedback/group.yml"
+  /products/{product}/projects/{project}/updates:
+    $ref: "./paths/updates/published.yml"
+  /products/{product}/projects/{project}/updates/{id}/files/{file}:
+    $ref: "./paths/updates/published-file.yml"
+  /products/{product}/updates:
+    $ref: "./paths/updates/list.yml"
+  /products/{product}/updates/{id}:
+    $ref: "./paths/updates/update.yml"
+  /products/{product}/updates/{id}/publish:
+    $ref: "./paths/updates/publish.yml"
+  /products/{product}/updates/{id}/take-back:
+    $ref: "./paths/updates/take-back.yml"
+  /products/{product}/updates/{id}/files:
+    $ref: "./paths/updates/files.yml"
+  /products/{product}/updates/{id}/files/{file}:
+    $ref: "./paths/updates/file.yml"
+  /products/{product}/releases:
+    $ref: "./paths/updates/releases.yml"
+  /products/{product}/releases/{id}:
+    $ref: "./paths/updates/release.yml"
+  /products/{product}/releases/{id}/publish:
+    $ref: "./paths/updates/publish-release.yml"
+  /products/{product}/releases/{id}/take-back:
+    $ref: "./paths/updates/take-back-release.yml"

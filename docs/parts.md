@@ -101,8 +101,9 @@ server reflects the repository.
 
 The repository owns intention, and the server owns what was observed. The
 server is never edited directly, and what it holds can always be rebuilt from
-git, except [feedback](../docqet/features/feedback.md), a prototype, which
-comes from an app's users and is sorted in the UI.
+git, except two prototypes: [feedback](../docqet/features/feedback.md), which
+comes from an app's users and is sorted in the UI, and
+[updates](../docqet/features/updates.md), which the team writes for them.
 
 [How `docqet` is built](architecture/) plans its code: where its logic
 lives, how the CLI and the server share it, and the API the UI reads.

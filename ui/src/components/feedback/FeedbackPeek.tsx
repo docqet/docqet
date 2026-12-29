@@ -13,6 +13,7 @@ import { feedbackGroupHref, feedbackHref, peekRef, type FeedbackAt, type PeekAt 
 import type { DocqetState } from "../../state";
 import { feedbackFileHref, type Feedback } from "../../services/docqet/feedback";
 import { FilePicture } from "../../pages/feedback/View";
+import { UpdateLines, useUpdatesOf } from "../updates/parts";
 import { useFeedback, type FeedbackData } from "./data";
 import { StabilityMark } from "../stability/StabilityMark";
 import { FeedbackPending, Within } from "./FeedbackListing";
@@ -93,7 +94,8 @@ function useFolds(ids: string[]) {
 function PiecePeek({ state, piece: f, relation }: { state: DocqetState; piece: Feedback; relation: ReactNode }) {
   const { all, change, product } = useFeedback();
   const { closed, flip } = useClose([f]);
-  const fold = useFolds(["about", "metadata"]);
+  const fold = useFolds(["about", "answered", "from-update", "metadata"]);
+  const updates = useUpdatesOf([f]);
   return (
     <>
       <Box>
@@ -209,6 +211,16 @@ function PiecePeek({ state, piece: f, relation }: { state: DocqetState; piece: F
         <Fold {...fold("about", "About", f.docs.length)}>
           <DocRows state={state} docs={f.docs} />
         </Fold>
+        {updates.answers.length ? (
+          <Fold {...fold("answered", "Answered by", updates.answers.length)}>
+            <UpdateLines updates={updates.answers} />
+          </Fold>
+        ) : null}
+        {updates.about.length ? (
+          <Fold {...fold("from-update", "Said about the update", updates.about.length)}>
+            <UpdateLines updates={updates.about} />
+          </Fold>
+        ) : null}
         <Fold {...fold("metadata", "Metadata", metadataOf(state, f).length)}>
           <MetadataTags state={state} feedback={f} />
         </Fold>
@@ -227,7 +239,8 @@ function PiecePeek({ state, piece: f, relation }: { state: DocqetState; piece: F
 function GroupPeek({ state, items, relation }: { state: DocqetState; items: Feedback[]; relation: ReactNode }) {
   const { rename } = useFeedback();
   const { closed, flip } = useClose(items);
-  const fold = useFolds(["items", "about"]);
+  const fold = useFolds(["items", "about", "answered"]);
+  const { answers } = useUpdatesOf(items);
   const group = items[0].group!;
   const docs = docsIn(items);
   return (
@@ -253,6 +266,11 @@ function GroupPeek({ state, items, relation }: { state: DocqetState; items: Feed
         <Fold {...fold("about", "About", docs.length)}>
           <DocRows state={state} docs={docs} />
         </Fold>
+        {answers.length ? (
+          <Fold {...fold("answered", "Answered by", answers.length)}>
+            <UpdateLines updates={answers} />
+          </Fold>
+        ) : null}
       </Box>
       <Box component="footer" sx={{ display: "flex", justifyContent: "flex-end", pt: 0.5 }}>
         <Button size="small" variant="outlined" onClick={flip}>

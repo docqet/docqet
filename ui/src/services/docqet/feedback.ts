@@ -24,6 +24,8 @@ export type Feedback = {
   /* The docs it's about, as references, such as `capability:check-out`. */
   docs: string[];
   group: FeedbackGroup | null;
+  /* The update it was given about, by its ID. */
+  update: string | null;
   closed: boolean;
   files: FeedbackFile[];
   givenAt: string;

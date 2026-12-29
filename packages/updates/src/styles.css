@@ -1,0 +1,597 @@
+/*
+ * What's new's look. Its colors and corners are variables, given no weight,
+ * so an app sets them with the provider's `theme`, or on `.upd` in its own
+ * CSS. It takes the app's font unless told otherwise.
+ */
+:where(.upd) {
+  --updates-accent: light-dark(#7c3aed, #a78bfa);
+  --updates-on-accent: light-dark(#ffffff, #1a1030);
+  --updates-ink: light-dark(#16121f, #f4f1fa);
+  --updates-muted: light-dark(#615a74, #aaa2bd);
+  --updates-line: light-dark(#e6e2f2, #2b2537);
+  --updates-edge: light-dark(#cfc7e4, #463d59);
+  --updates-card: light-dark(#ffffff, #14111b);
+  --updates-ground: light-dark(#f4f2f9, #0b0a10);
+  --updates-soft: light-dark(#f2ecff, #2a2140);
+  --updates-new: var(--updates-accent);
+  --updates-new-soft: var(--updates-soft);
+  --updates-improved: light-dark(#1d4ed8, #93b4ff);
+  --updates-improved-soft: light-dark(#eef3ff, #182345);
+  --updates-fixed: light-dark(#0f766e, #5eead4);
+  --updates-fixed-soft: light-dark(#eaf8f5, #0f2e2b);
+  --updates-radius: 10px;
+  --updates-shadow: 0 2px 6px rgb(20 10 50 / 0.08), 0 24px 56px -16px rgb(40 20 100 / 0.36);
+  --updates-font: inherit;
+}
+
+.upd {
+  color-scheme: light;
+  font-family: var(--updates-font);
+  font-size: 15px;
+  line-height: 1.45;
+}
+.upd[data-scheme="dark"] {
+  color-scheme: dark;
+}
+.upd[data-scheme="auto"] {
+  color-scheme: light dark;
+}
+.upd *,
+.upd-open {
+  box-sizing: border-box;
+}
+.upd button {
+  font: inherit;
+  cursor: pointer;
+}
+.upd :is(a, button, video, .upd-when):focus-visible,
+.upd-open:focus-visible {
+  outline: 2px solid var(--updates-accent);
+  outline-offset: 2px;
+}
+.upd :is(h2, h3, h4, h5, p) {
+  margin: 0;
+  font-family: inherit;
+  color: inherit;
+}
+.upd-icon {
+  flex: none;
+}
+
+/* ——— What opens it ——— */
+
+.upd-open {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  font-weight: 600;
+  color: var(--updates-accent);
+  background: var(--updates-soft);
+  border: 0;
+  border-radius: calc(var(--updates-radius) * 0.8);
+  cursor: pointer;
+}
+.upd-beside {
+  padding: 0 12px;
+  font-size: 14px;
+}
+.upd-header {
+  position: relative;
+  width: 44px;
+  padding: 0;
+}
+.upd-count {
+  position: absolute;
+  top: 2px;
+  right: 0;
+  min-width: 18px;
+  padding: 0 5px;
+  font-size: 11.5px;
+  line-height: 18px;
+  text-align: center;
+  color: var(--updates-on-accent);
+  background: var(--updates-accent);
+  border-radius: 9px;
+}
+
+/* ——— The panel ——— */
+
+.upd-scrim {
+  display: none;
+}
+.upd-panel {
+  position: fixed;
+  z-index: 1001;
+  right: 24px;
+  bottom: 24px;
+  display: flex;
+  flex-direction: column;
+  width: 392px;
+  max-width: calc(100vw - 48px);
+  max-height: min(740px, calc(100dvh - 48px));
+  overflow: hidden;
+  color: var(--updates-ink);
+  background: var(--updates-card);
+  border: 1px solid var(--updates-line);
+  border-radius: calc(var(--updates-radius) * 1.6);
+  box-shadow: var(--updates-shadow);
+}
+/* With two tabs it keeps its height, so they don't move as one is picked. */
+.upd-panel[data-tabs] {
+  height: 740px;
+}
+.upd-panel:focus {
+  outline: 0;
+}
+.upd-head {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 12px;
+  padding: 18px 18px 14px;
+  border-bottom: 1px solid var(--updates-line);
+}
+.upd-logo {
+  display: flex;
+  flex: none;
+}
+.upd-names {
+  flex: 1;
+  min-width: 0;
+}
+.upd-app {
+  display: block;
+  font-size: 12.5px;
+  line-height: 1.3;
+  color: var(--updates-muted);
+}
+.upd h2 {
+  font-size: 17px;
+  font-weight: 650;
+  line-height: 1.3;
+  letter-spacing: -0.015em;
+}
+.upd-close {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  margin: -8px -12px -8px 0;
+  color: var(--updates-muted);
+  background: transparent;
+  border: 0;
+  border-radius: calc(var(--updates-radius) * 0.8);
+}
+.upd-close:hover {
+  color: var(--updates-accent);
+  background: var(--updates-soft);
+}
+.upd-tabs {
+  display: flex;
+  flex: none;
+  gap: 22px;
+  padding: 0 18px;
+  border-bottom: 1px solid var(--updates-line);
+}
+.upd .upd-tabs button {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 0;
+  font-size: 14.5px;
+  font-weight: 550;
+  color: var(--updates-muted);
+  background: transparent;
+  border: 0;
+  border-bottom: 2px solid transparent;
+}
+.upd .upd-tabs button[aria-pressed="true"] {
+  font-weight: 650;
+  color: var(--updates-ink);
+  border-color: var(--updates-accent);
+}
+.upd-pill {
+  flex: none;
+  padding: 0 8px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 20px;
+  letter-spacing: 0;
+  color: var(--updates-accent);
+  background: var(--updates-soft);
+  border-radius: 10px;
+}
+.upd-body {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 0;
+  padding: 6px 16px 18px;
+  overflow-y: auto;
+  background: var(--updates-ground);
+  scrollbar-color: var(--updates-edge) transparent;
+  scrollbar-width: thin;
+}
+.upd-body > * {
+  flex: none;
+}
+.upd-foot {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 18px;
+  font-size: 13.5px;
+  color: var(--updates-muted);
+  border-top: 1px solid var(--updates-line);
+}
+.upd .upd-link {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  align-self: flex-start;
+  min-height: 44px;
+  margin-left: -8px;
+  padding: 0 8px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--updates-accent);
+  background: transparent;
+  border: 0;
+  border-radius: calc(var(--updates-radius) * 0.8);
+}
+.upd .upd-link:hover {
+  background: var(--updates-soft);
+}
+.upd .upd-foot .upd-link {
+  margin: 0 -8px 0 0;
+}
+.upd .upd-back {
+  margin-bottom: -10px;
+}
+.upd .upd-button {
+  min-height: 44px;
+  padding: 0 20px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--updates-ink);
+  background: transparent;
+  border: 1px solid var(--updates-edge);
+  border-radius: calc(var(--updates-radius) * 0.8);
+}
+
+/* ——— What's in it ——— */
+
+.upd-rule {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-top: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--updates-muted);
+}
+.upd .upd-rule[data-fresh] {
+  color: var(--updates-accent);
+}
+.upd-rule::before,
+.upd-rule::after {
+  flex: 1;
+  height: 1px;
+  content: "";
+  background: var(--updates-edge);
+}
+.upd-heading {
+  position: sticky;
+  top: -6px;
+  z-index: 3;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 -16px;
+  padding: 10px 18px 8px;
+  background: var(--updates-ground);
+}
+.upd-heading :is(h3, h4) {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 15px;
+  font-weight: 650;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+}
+.upd-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.upd-card {
+  background: var(--updates-card);
+  border: 1px solid var(--updates-line);
+  border-radius: calc(var(--updates-radius) * 1.2);
+}
+.upd-card[data-fresh] {
+  border-color: var(--updates-accent);
+}
+.upd-note {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px;
+}
+.upd-note + .upd-note {
+  border-top: 1px solid var(--updates-line);
+}
+.upd-note :is(h3, h4, h5) {
+  font-size: 15.5px;
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
+}
+.upd-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 4px;
+}
+.upd :is([data-kind="new"]) {
+  color: var(--updates-new);
+  background: var(--updates-new-soft);
+}
+.upd :is([data-kind="improved"]) {
+  color: var(--updates-improved);
+  background: var(--updates-improved-soft);
+}
+.upd :is([data-kind="fixed"]) {
+  color: var(--updates-fixed);
+  background: var(--updates-fixed-soft);
+}
+.upd-kind {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px 2px 6px;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.4;
+  border-radius: 6px;
+}
+.upd-kind-icon {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+}
+.upd-asked {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 550;
+  color: var(--updates-accent);
+}
+.upd-words {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--updates-muted);
+  overflow-wrap: anywhere;
+}
+.upd-words :is(ul, ol) {
+  margin: 0;
+  padding-left: 18px;
+}
+.upd-words a {
+  font-weight: 550;
+  color: var(--updates-accent);
+  text-underline-offset: 3px;
+}
+.upd-files {
+  display: grid;
+  gap: 8px;
+  margin-top: 8px;
+}
+.upd-files[data-many] {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.upd-files :is(img, video) {
+  display: block;
+  width: 100%;
+  max-height: 260px;
+  object-fit: cover;
+  background: var(--updates-ground);
+  border-radius: var(--updates-radius);
+}
+.upd-files video {
+  object-fit: contain;
+}
+
+.upd .upd-release {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 12px 14px;
+  text-align: left;
+  color: var(--updates-muted);
+  background: transparent;
+  border: 0;
+  border-radius: calc(var(--updates-radius) * 1.2 - 1px);
+}
+.upd .upd-release[data-named] {
+  background: var(--updates-soft);
+  border-radius: calc(var(--updates-radius) * 1.2 - 1px) calc(var(--updates-radius) * 1.2 - 1px) 0 0;
+}
+.upd-accent {
+  display: flex;
+  color: var(--updates-accent);
+}
+.upd-release-name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 8px;
+  font-size: 15.5px;
+  font-weight: 650;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+  color: var(--updates-ink);
+}
+.upd-release .upd-pill {
+  background: var(--updates-card);
+}
+.upd-release:not([data-named]) .upd-pill {
+  background: var(--updates-soft);
+}
+.upd-intro {
+  display: block;
+  font-size: 14px;
+  color: var(--updates-ink);
+}
+.upd-sub {
+  display: block;
+  font-size: 13px;
+  color: var(--updates-muted);
+}
+.upd-named {
+  margin: 0;
+  padding: 8px 14px 10px;
+  list-style: none;
+}
+.upd-named li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 34px;
+  font-size: 14px;
+  line-height: 1.4;
+}
+.upd-about {
+  padding: 0 2px;
+}
+.upd-about h3 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  font-size: 20px;
+  font-weight: 650;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+}
+.upd .upd-about p {
+  margin: 4px 0;
+  font-size: 14.5px;
+  color: var(--updates-muted);
+}
+
+.upd-when {
+  position: relative;
+  font-size: 13px;
+  color: var(--updates-muted);
+}
+.upd-tip {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 5;
+  width: max-content;
+  max-width: 320px;
+  padding: 7px 11px;
+  font-size: 12.5px;
+  font-weight: 500;
+  text-align: left;
+  color: var(--updates-card);
+  background: var(--updates-ink);
+  border-radius: 6px;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+.upd-about .upd-tip {
+  right: auto;
+  left: 0;
+}
+.upd-tip span {
+  display: block;
+  font-weight: 400;
+}
+.upd-when:is(:hover, :focus) .upd-tip {
+  opacity: 1;
+  visibility: visible;
+}
+
+.upd-loading {
+  padding: 44px 12px;
+  text-align: center;
+}
+.upd .upd-loading {
+  color: var(--updates-muted);
+}
+.upd-message {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 44px 12px 30px;
+  font-size: 14px;
+  text-align: center;
+  color: var(--updates-muted);
+}
+.upd-message strong {
+  font-size: 17px;
+  font-weight: 650;
+  color: var(--updates-ink);
+}
+.upd-message .upd-button {
+  margin-top: 12px;
+}
+.upd-round {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  margin-bottom: 8px;
+  color: var(--updates-accent);
+  background: var(--updates-soft);
+  border-radius: 50%;
+}
+
+/* On a phone, a sheet along the bottom, over the rest of the app. */
+@media (max-width: 600px) {
+  .upd-scrim {
+    position: fixed;
+    z-index: 1001;
+    inset: 0;
+    display: block;
+    background: rgb(22 18 31 / 0.5);
+  }
+  .upd-panel,
+  .upd-panel[data-tabs] {
+    right: 0;
+    bottom: 0;
+    left: 0;
+    width: auto;
+    max-width: none;
+    max-height: 90dvh;
+    padding-bottom: env(safe-area-inset-bottom);
+    border-width: 1px 0 0;
+    border-radius: 20px 20px 0 0;
+  }
+}

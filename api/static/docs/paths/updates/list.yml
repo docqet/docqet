@@ -1,0 +1,69 @@
+get:
+  operationId: listUpdates
+  x-stability: prototype
+  summary: List a product's updates
+  description: >-
+    Every update, drafts among them, newest first.
+  tags:
+    - Updates
+  parameters:
+    - $ref: "../../schemas.yml#/components/parameters/Product"
+    - $ref: "../../schemas.yml#/components/parameters/Page"
+    - $ref: "../../schemas.yml#/components/parameters/Size"
+  responses:
+    "200":
+      description: The updates, a page at a time.
+      headers:
+        Link:
+          $ref: "../../schemas.yml#/components/headers/Link"
+        X-Total-Count:
+          $ref: "../../schemas.yml#/components/headers/TotalCount"
+      content:
+        application/json:
+          schema:
+            type: array
+            items:
+              $ref: "../../schemas.yml#/components/schemas/Update"
+    "400":
+      $ref: "../../schemas.yml#/components/responses/InvalidQuery"
+post:
+  operationId: draftUpdate
+  x-stability: prototype
+  summary: Draft an update
+  description: >-
+    Keeps an update that only the team sees until it's published.
+  tags:
+    - Updates
+  parameters:
+    - $ref: "../../schemas.yml#/components/parameters/Product"
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: "../../schemas.yml#/components/schemas/DraftUpdateRequest"
+  responses:
+    "201":
+      description: The update, as it's kept.
+      content:
+        application/json:
+          schema:
+            $ref: "../../schemas.yml#/components/schemas/Update"
+    "400":
+      description: Something in it can't be kept, such as a title that's too long.
+      content:
+        application/json:
+          schema:
+            $ref: "../../schemas.yml#/components/schemas/Error"
+    "404":
+      description: Nothing has been applied for the project.
+      content:
+        application/json:
+          schema:
+            $ref: "../../schemas.yml#/components/schemas/Error"
+    "415":
+      description: The body doesn't say it's JSON.
+      content:
+        application/json:
+          schema:
+            $ref: "../../schemas.yml#/components/schemas/Error"

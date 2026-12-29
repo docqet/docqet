@@ -84,9 +84,11 @@ limited, since someone misusing its key would then shut out its users.
 
 ## Apps that send feedback
 
-Each entry in `feedback.apps` lets one app send [feedback](feedback.md):
+Each entry in `feedback.apps` lets one app send [feedback](feedback.md), and
+show the [updates](update.md) published for its project:
 
-- **`product`** and **`project`**: the IDs of what its feedback is about.
+- **`product`** and **`project`**: the IDs of what its feedback is about, and
+  whose updates it shows.
   Leave `product` out when the project isn't in one.
 - **`sites`**: where the app runs, each a scheme and host, with a port if it
   has one, such as `https://desk.example.com`.

@@ -87,6 +87,21 @@ The team's side is at `/feedback`, in the UI from `make ui`, or from
 `make ui-build` before `make run`. How to add it to an app is in
 [the library's README](../packages/feedback/README.md).
 
+## Trying updates
+
+Updates are a prototype, off unless the server is started with `--updates`, as
+`make run` does. They use the same demo app and the same configuration as
+feedback. Use only made-up data.
+
+```sh
+make updates-samples    # some made-up updates, after make feedback-samples so one answers feedback
+make feedback-demo      # started after them, so its button beside the bill finds its update
+```
+
+The team's side is at `/updates`, and `docqet updates` is the same from a
+terminal. How to add them to an app is in
+[the library's README](../packages/updates/README.md).
+
 ## Configuration
 
 `docqet serve` and `docqet migrate` read these, each also a flag:
@@ -102,6 +117,7 @@ The team's side is at `/feedback`, in the UI from `make ui`, or from
 | `DATABASE_AUTH_TOKEN` | `--database-auth-token` |                  | A token for the Turso database                              |
 | `MIGRATE`             | `--migrate`             | `false`          | `serve` migrates the database before it starts              |
 | `FEEDBACK`            | `--feedback`            | `false`          | `serve` takes feedback, a prototype                         |
+| `UPDATES`             | `--updates`             | `false`          | `serve` keeps updates, a prototype                          |
 | `CONFIG_FILE`         | `--config`              |                  | `serve`'s configuration file, such as `/etc/docqet/config.yaml` |
 
 What goes in the file is in

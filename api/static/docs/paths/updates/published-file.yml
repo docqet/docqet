@@ -1,0 +1,35 @@
+get:
+  operationId: getPublishedUpdateFile
+  x-stability: prototype
+  summary: Get an image or video on a published update
+  description: >-
+    It takes the app's key, as reading the updates does.
+  tags:
+    - Updates
+  security: []
+  parameters:
+    - $ref: "../../schemas.yml#/components/parameters/Product"
+    - $ref: "../../schemas.yml#/components/parameters/Project"
+    - $ref: "../../schemas.yml#/components/parameters/UpdateID"
+    - $ref: "../../schemas.yml#/components/parameters/UpdateFileID"
+    - $ref: "../../schemas.yml#/components/parameters/AppKey"
+  responses:
+    "200":
+      description: The image or video, or the part of it asked for.
+      content:
+        "*/*":
+          schema:
+            type: string
+            format: binary
+    "403":
+      description: The key isn't one of an app that's this project.
+      content:
+        application/json:
+          schema:
+            $ref: "../../schemas.yml#/components/schemas/Error"
+    "404":
+      description: There's no such file on a published update.
+      content:
+        application/json:
+          schema:
+            $ref: "../../schemas.yml#/components/schemas/Error"

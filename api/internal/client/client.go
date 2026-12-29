@@ -193,9 +193,11 @@ type Feedback struct {
 	Metadata []FeedbackMetadata `json:"metadata"`
 	Docs     []string           `json:"docs"`
 	Group    *FeedbackGroup     `json:"group"`
-	Closed   bool               `json:"closed"`
-	Files    []FeedbackFile     `json:"files"`
-	GivenAt  time.Time          `json:"givenAt"`
+	// Update is the update the user was reading when they gave it, by ID.
+	Update  *string        `json:"update"`
+	Closed  bool           `json:"closed"`
+	Files   []FeedbackFile `json:"files"`
+	GivenAt time.Time      `json:"givenAt"`
 }
 
 // FeedbackMetadata is one thing sent along with feedback.
@@ -240,29 +242,37 @@ type FeedbackChange struct {
 	Group   *string   `json:"group,omitempty"`
 }
 
-// TakesFeedback reports whether the server has feedback on.
-func (c *Client) TakesFeedback(ctx context.Context) (bool, error) {
-	var v struct {
-		Feedback bool `json:"feedback"`
-	}
-	_, err := c.do(ctx, http.MethodGet, "/version", nil, &v)
-	return v.Feedback, err
+// On is which of the server's prototypes are on.
+type On struct {
+	Feedback bool `json:"feedback"`
+	Updates  bool `json:"updates"`
 }
 
-// feedbackPage is the most feedback the server lists at once.
-const feedbackPage = 500
+// WhatsOn reports which of the server's prototypes are on.
+func (c *Client) WhatsOn(ctx context.Context) (On, error) {
+	var on On
+	_, err := c.do(ctx, http.MethodGet, "/version", nil, &on)
+	return on, err
+}
+
+// mostListed is the most of anything the server lists at once.
+const mostListed = 500
 
 // ListFeedback returns all of a product's feedback, newest first.
 func (c *Client) ListFeedback(ctx context.Context, product string) ([]Feedback, error) {
-	var all []Feedback
+	return listAll[Feedback](ctx, c, "/products/"+url.PathEscape(product)+"/feedback")
+}
+
+// listAll returns every page of a list.
+func listAll[T any](ctx context.Context, c *Client, path string) ([]T, error) {
+	var all []T
 	for page := 1; ; page++ {
-		var some []Feedback
-		path := fmt.Sprintf("/products/%s/feedback?page=%d&size=%d", url.PathEscape(product), page, feedbackPage)
-		if _, err := c.do(ctx, http.MethodGet, path, nil, &some); err != nil {
+		var some []T
+		if _, err := c.do(ctx, http.MethodGet, fmt.Sprintf("%s?page=%d&size=%d", path, page, mostListed), nil, &some); err != nil {
 			return nil, err
 		}
 		all = append(all, some...)
-		if len(some) < feedbackPage {
+		if len(some) < mostListed {
 			return all, nil
 		}
 	}

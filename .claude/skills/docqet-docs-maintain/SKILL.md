@@ -28,6 +28,7 @@ Every command takes `--json`.
 | -------------------------------- | ----------------------------------------------------------------------------- |
 | Before planning a change         | `docqet touches <paths>`, or `--base origin/main` for a whole branch          |
 | Seeing what's been said about the code | `docqet feedback list <paths>`, or `--on <reference>`: see [Feedback](#feedback) |
+| Telling users what changed       | `docqet updates draft`, only when asked: see [Updates](#updates)              |
 | Reading one doc                  | `docqet show <reference>`                                                     |
 | Finding docs of a type           | `docqet list <kind>`, such as `docqet list capabilities --area guest-stays`   |
 | Where something stands, and what would help it most | `docqet status`, or `--for <reference>`, such as `--for feature:room-search` |
@@ -155,6 +156,28 @@ doesn't take feedback, go on without it, and don't ask for it to be set up.
   team's own. Add `--user <id>` or `--passed-on` when a user said it, and keep
   to their words. Never include a secret, or more about a user than the person
   gave you to pass on.
+
+## Updates
+
+A server can also keep updates: what the software's users are told has changed,
+which its apps show them. `docqet updates` drafts, changes and publishes them.
+It's a prototype, off on many servers. When a command says there's no server,
+or that it doesn't keep updates, go on without it.
+
+- **Draft one only when the person you're working for says to.** Offer when the
+  change is one users would notice, such as something they can now do, or a
+  fix to what stopped them. A refactor, or anything else they'd never notice,
+  has none.
+- **Never publish one, take one back or change one that's published, unless
+  they say to.** Users see it straight away, and the change may not be live yet.
+- **Write it for the app's users**: what they can do now, in their words, never
+  the code's or Docqet's. Never include a secret, a real person's details, or
+  who asked for it.
+- **Say what it's about**: `docqet updates draft "<title>" --kind new
+  --more "<a sentence>" --on <reference>`, with `--answers <id>` for feedback it
+  answers and `--commit <sha>` for the commits it's from. Asked to draft them
+  from what's been committed lately, read the commits and `docqet updates list`
+  first, so none is drafted twice.
 
 ## Deciding with the guide
 

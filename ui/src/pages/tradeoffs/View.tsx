@@ -14,6 +14,7 @@ import type { DocqetState, Tradeoff } from "../../state";
 import { EVIDENCE_TAB, InTheCode, LeftHeader, OutcomeGroup, plainTitle, relatedOn } from "../../components/left/LeftDoc";
 import { Trail } from "../../components/doc/Trail";
 import { FEEDBACK_TAB, useFeedbackTab } from "../../components/feedback/FeedbackTab";
+import { UPDATES_TAB, useUpdatesTab } from "../../components/updates/UpdatesTab";
 
 /* A tradeoff's page, or what shows when it isn't in the projects showing. */
 export default function TradeoffPage({ state, id, route }: { state: DocqetState; id: string; route: Route }) {
@@ -36,7 +37,8 @@ function TradeoffView({ state, tradeoff: t, route }: { state: DocqetState; trade
   const capabilities = capabilitiesOn(state, t.on);
 
   const feedback = useFeedbackTab(state, { kind: "tradeoff", id: t.id });
-  const tabs: TabDef[] = [ABOUT_TAB, { ...EVIDENCE_TAB, count: t.places.length || undefined }, ...feedback.tab];
+  const updates = useUpdatesTab(state, { kind: "tradeoff", id: t.id });
+  const tabs: TabDef[] = [ABOUT_TAB, { ...EVIDENCE_TAB, count: t.places.length || undefined }, ...feedback.tab, ...updates.tab];
   const tab = currentTab(route, tabs);
 
   return (
@@ -58,6 +60,7 @@ function TradeoffView({ state, tradeoff: t, route }: { state: DocqetState; trade
         </Box>
         <Tabs tabs={tabs} current={tab} />
         {tab === FEEDBACK_TAB ? feedback.body : null}
+        {tab === UPDATES_TAB ? updates.body : null}
         {tab === ABOUT_TAB.id ? <About {...go} kind="tradeoff" doc={t} /> : null}
         {tab === EVIDENCE_TAB.id ? <InTheCode state={state} places={t.places} /> : null}
       </DocBody>

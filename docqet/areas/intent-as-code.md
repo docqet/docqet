@@ -496,10 +496,14 @@ In the order to read them.
   says what something the commit removed became. Planned: nothing reads it
   yet.
 
-**What users say**
+**What users say, and are told**
 
 - [Feedback](../concepts/feedback.md): what someone using the software says
   about it, in their own words.
+- [Update](../concepts/update.md): what one change means for the people using an
+  app, written for them.
+- [Release](../concepts/release.md): a named set of updates that go out
+  together.
 
 **Docqet itself**
 

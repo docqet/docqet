@@ -1,9 +1,6 @@
 // docqet:implements capability:view-feedback
 import { createContext, useContext, useMemo, useState, type ReactNode } from "react";
-import Alert from "@mui/material/Alert";
-import Snackbar from "@mui/material/Snackbar";
 import { useRead } from "../../model";
-import { refusal } from "../../services/docqet/client";
 import {
   listFeedback,
   makeFeedbackGroup,
@@ -16,6 +13,7 @@ import {
 import { getVersion } from "../../services/docqet/version";
 import { projectsChosen, refParts, type DocqetState } from "../../state";
 import { peekDoc, PEEK_KINDS } from "../peek/summary";
+import { useSaving } from "../useSaving";
 import type { PeekAt } from "../../routes";
 import { entriesOf, type Entry } from "./pieces";
 
@@ -68,7 +66,7 @@ export function FeedbackProvider({ state, children }: { state: DocqetState; chil
   const [changes, setChanges] = useState(0);
   const read = useRead(on ? `feedback|${product}|${changes}` : null, (signal) => listFeedback(product, signal));
   const all = read.data ?? read.previous;
-  const [failed, setFailed] = useState<string | null>(null);
+  const { save, notSaved } = useSaving(() => setChanges((n) => n + 1));
 
   const items = useMemo(() => {
     if (!all) return null;
@@ -80,21 +78,6 @@ export function FeedbackProvider({ state, children }: { state: DocqetState; chil
 
   const entries = useMemo(() => entriesOf(all ?? []).filter((e) => e.items.some((f) => items?.includes(f))), [all, items]);
 
-  /* `work` calls `part` as each of several changes is kept, so a failure after that says some of it was. */
-  const save = async (work: (part: () => void) => Promise<void>): Promise<boolean> => {
-    let kept = true;
-    let some = false;
-    try {
-      await work(() => (some = true));
-    } catch (e) {
-      kept = false;
-      const why = e instanceof Error ? refusal(e) : null;
-      const what = some ? "Only some of that was saved." : "That wasn’t saved.";
-      setFailed(why ? `${what} The server said: ${why}` : `${what} Check that the server is running, then try again.`);
-    }
-    setChanges((n) => n + 1);
-    return kept;
-  };
   const data: FeedbackData = {
     on,
     product,
@@ -128,15 +111,7 @@ export function FeedbackProvider({ state, children }: { state: DocqetState; chil
   return (
     <Data.Provider value={data}>
       {children}
-      <Snackbar
-        open={failed !== null}
-        onClose={(_e, reason) => reason !== "clickaway" && setFailed(null)}
-        anchorOrigin={{ vertical: "bottom", horizontal: "center" }}
-      >
-        <Alert severity="error" variant="filled" onClose={() => setFailed(null)}>
-          {failed}
-        </Alert>
-      </Snackbar>
+      {notSaved}
     </Data.Provider>
   );
 }

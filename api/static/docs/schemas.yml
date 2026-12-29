@@ -66,6 +66,338 @@ components:
         feedback:
           type: boolean
           description: Whether the server takes feedback. Left out when it doesn't.
+        updates:
+          type: boolean
+          description: Whether the server keeps updates. Left out when it doesn't.
+
+    PublishedUpdates:
+      type: object
+      required:
+        - updates
+        - releases
+      properties:
+        updates:
+          type: array
+          items:
+            $ref: "#/components/schemas/PublishedUpdate"
+        releases:
+          type: array
+          items:
+            $ref: "#/components/schemas/PublishedRelease"
+          description: The published releases those updates are in.
+
+    PublishedUpdate:
+      type: object
+      required:
+        - id
+        - kind
+        - title
+        - body
+        - files
+        - askedFor
+        - release
+        - publishedAt
+      properties:
+        id:
+          type: string
+        kind:
+          type: string
+          enum: [new, improved, fixed]
+        title:
+          type: string
+        body:
+          type: string
+          description: Markdown, or empty.
+        files:
+          type: array
+          items:
+            $ref: "#/components/schemas/PublishedUpdateFile"
+        askedFor:
+          type: boolean
+          description: Whether to say that people asked for it.
+        release:
+          type: string
+          nullable: true
+          description: The release it's in, by ID.
+        publishedAt:
+          type: string
+          format: date-time
+
+    PublishedUpdateFile:
+      type: object
+      required:
+        - id
+        - description
+        - video
+      properties:
+        id:
+          type: string
+        description:
+          type: string
+          description: What it shows.
+        video:
+          type: boolean
+          description: Whether it's a video. Otherwise it's an image.
+
+    PublishedRelease:
+      type: object
+      required:
+        - id
+        - name
+        - intro
+        - publishedAt
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        intro:
+          type: string
+        publishedAt:
+          type: string
+          format: date-time
+
+    Update:
+      type: object
+      required:
+        - id
+        - project
+        - kind
+        - title
+        - body
+        - docs
+        - answers
+        - askedFor
+        - commits
+        - release
+        - files
+        - draftedBy
+        - publishedBy
+        - createdAt
+        - publishedAt
+      properties:
+        id:
+          type: string
+        project:
+          type: string
+          description: The project whose users it's for, by ID.
+        kind:
+          type: string
+          enum: [new, improved, fixed]
+        title:
+          type: string
+          maxLength: 80
+          description: One plain line.
+        body:
+          type: string
+          maxLength: 2000
+          description: Markdown with paragraphs, lists, bold and links, and no headings.
+        docs:
+          type: array
+          items:
+            type: string
+          description: The docs it's about, as references.
+        answers:
+          type: array
+          items:
+            type: string
+          description: The feedback it answers, each the ID of a piece or a group.
+        askedFor:
+          type: boolean
+          description: Whether users are told that people asked for it, which needs feedback it answers.
+        commits:
+          type: array
+          items:
+            type: string
+          description: The commits that made the change, by SHA.
+        release:
+          type: string
+          nullable: true
+          description: The release it's in, by ID.
+        files:
+          type: array
+          items:
+            $ref: "#/components/schemas/UpdateFile"
+        draftedBy:
+          type: string
+          description: Who drafted it, when the server has sign-in.
+        publishedBy:
+          type: string
+          description: Who published it, when the server has sign-in.
+        createdAt:
+          type: string
+          format: date-time
+        publishedAt:
+          type: string
+          format: date-time
+          nullable: true
+          description: Null while it's a draft.
+
+    UpdateFile:
+      type: object
+      required:
+        - id
+        - name
+        - description
+        - size
+        - video
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        description:
+          type: string
+          description: What it shows.
+        size:
+          type: integer
+          description: In bytes.
+        video:
+          type: boolean
+
+    EditUpdateRequest:
+      type: object
+      properties:
+        kind:
+          type: string
+          enum: [new, improved, fixed]
+        title:
+          type: string
+          maxLength: 80
+          description: One plain line.
+        body:
+          type: string
+          maxLength: 2000
+          description: Markdown with paragraphs, lists, bold and links, and no headings.
+        docs:
+          type: array
+          items:
+            type: string
+          description: The docs it's about, as references.
+        answers:
+          type: array
+          items:
+            type: string
+          description: The feedback it answers, each the ID of a piece or a group.
+        askedFor:
+          type: boolean
+          description: Whether users are told that people asked for it, which needs feedback it answers.
+        commits:
+          type: array
+          items:
+            type: string
+          description: The commits that made the change, by SHA.
+        release:
+          type: string
+          description: The release it's in, by ID, or empty for none.
+
+    DraftUpdateRequest:
+      type: object
+      required:
+        - project
+        - title
+      properties:
+        project:
+          type: string
+          description: The project whose users it's for, by ID.
+        kind:
+          type: string
+          enum: [new, improved, fixed]
+        title:
+          type: string
+          maxLength: 80
+          description: One plain line.
+        body:
+          type: string
+          maxLength: 2000
+          description: Markdown with paragraphs, lists, bold and links, and no headings.
+        docs:
+          type: array
+          items:
+            type: string
+          description: The docs it's about, as references.
+        answers:
+          type: array
+          items:
+            type: string
+          description: The feedback it answers, each the ID of a piece or a group.
+        askedFor:
+          type: boolean
+          description: Whether users are told that people asked for it, which needs feedback it answers.
+        commits:
+          type: array
+          items:
+            type: string
+          description: The commits that made the change, by SHA.
+        release:
+          type: string
+          description: The release it's in, by ID, or empty for none.
+
+    PublishRequest:
+      type: object
+      properties:
+        closeFeedback:
+          type: boolean
+          description: Whether to close the feedback it answers too.
+
+    TakeBackRequest:
+      type: object
+      description: Empty.
+
+    Release:
+      type: object
+      required:
+        - id
+        - project
+        - name
+        - intro
+        - createdAt
+        - publishedAt
+      properties:
+        id:
+          type: string
+        project:
+          type: string
+        name:
+          type: string
+          maxLength: 80
+        intro:
+          type: string
+          maxLength: 300
+        createdAt:
+          type: string
+          format: date-time
+        publishedAt:
+          type: string
+          format: date-time
+          nullable: true
+          description: Null while it's a draft.
+
+    EditReleaseRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 80
+        intro:
+          type: string
+          maxLength: 300
+
+    StartReleaseRequest:
+      type: object
+      required:
+        - project
+        - name
+      properties:
+        project:
+          type: string
+          description: The project whose users it's for, by ID.
+        name:
+          type: string
+          maxLength: 80
+        intro:
+          type: string
+          maxLength: 300
 
     GiveFeedbackRequest:
       type: object
@@ -106,6 +438,9 @@ components:
           items:
             type: string
           example: ["capability:check-out"]
+        update:
+          type: string
+          description: The update they were reading, by ID, if any.
 
     FeedbackTypeOrNone:
       type: string
@@ -141,6 +476,7 @@ components:
         - metadata
         - docs
         - group
+        - update
         - closed
         - files
         - givenAt
@@ -189,6 +525,10 @@ components:
           description: The group it's in, if any.
           allOf:
             - $ref: "#/components/schemas/FeedbackGroup"
+        update:
+          type: string
+          nullable: true
+          description: The update the user was reading when they gave it, by ID.
         closed:
           type: boolean
         files:
@@ -2394,6 +2734,34 @@ components:
       schema:
         type: string
         example: hotel
+    UpdateID:
+      name: id
+      in: path
+      required: true
+      description: The update's ID.
+      schema:
+        type: string
+    UpdateFileID:
+      name: file
+      in: path
+      required: true
+      description: The file's ID.
+      schema:
+        type: string
+    ReleaseID:
+      name: id
+      in: path
+      required: true
+      description: The release's ID.
+      schema:
+        type: string
+    AppKey:
+      name: key
+      in: query
+      required: true
+      description: The app's key. It's public, and says only which app this is.
+      schema:
+        type: string
     FeedbackID:
       name: id
       in: path

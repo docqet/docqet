@@ -1,7 +1,6 @@
 package http
 
 import (
-	"cmp"
 	"encoding/json"
 	"errors"
 	"io"
@@ -17,7 +16,6 @@ import (
 	"github.com/go-chi/chi/v5"
 	"github.com/go-chi/render"
 
-	"github.com/docqet/docqet/api/internal/auth"
 	"github.com/docqet/docqet/api/internal/repositories"
 	"github.com/docqet/docqet/api/internal/services"
 	"github.com/docqet/docqet/api/internal/state"
@@ -82,6 +80,8 @@ type GiveFeedbackRequest struct {
 	User     string                  `json:"user"`
 	Metadata []repositories.Metadata `json:"metadata"`
 	About    []string                `json:"about"`
+	// Update is the ID of the update the user was reading, if any.
+	Update string `json:"update"`
 }
 
 // FeedbackResource is a piece of feedback, as the team sees it.
@@ -98,6 +98,7 @@ type FeedbackResource struct {
 	Metadata []repositories.Metadata `json:"metadata"`
 	Docs     []string                `json:"docs"`
 	Group    *FeedbackGroupResource  `json:"group"`
+	Update   *string                 `json:"update"`
 	Closed   bool                    `json:"closed"`
 	Files    []FeedbackFileResource  `json:"files"`
 	GivenAt  time.Time               `json:"givenAt"`
@@ -128,7 +129,7 @@ type FeedbackGroupResource struct {
 func NewFeedbackResource(f repositories.Feedback) FeedbackResource {
 	r := FeedbackResource{
 		ID: f.ID, Project: f.Project.Project, Words: f.Words, Summary: f.Summary, Page: f.Page, Address: f.Address, User: f.User, From: fromUser,
-		Metadata: list(f.Metadata), Docs: list(f.Docs), Closed: f.Closed, Files: make([]FeedbackFileResource, len(f.Files)), GivenAt: f.GivenAt.UTC(),
+		Metadata: list(f.Metadata), Docs: list(f.Docs), Update: ptr(f.Update), Closed: f.Closed, Files: make([]FeedbackFileResource, len(f.Files)), GivenAt: f.GivenAt.UTC(),
 	}
 	if f.FromTeam {
 		r.From = fromTeam
@@ -179,7 +180,7 @@ func (h *FeedbackHandler) GiveFeedback(w http.ResponseWriter, r *http.Request) {
 	}
 	f := repositories.Feedback{
 		Type: req.Type, Words: req.Words, Summary: req.Summary, Page: req.Page, Address: req.Address,
-		User: req.User, Metadata: req.Metadata, Docs: req.About,
+		User: req.User, Metadata: req.Metadata, Docs: req.About, Update: req.Update,
 	}
 	for _, header := range r.MultipartForm.File["files"] {
 		file, err := header.Open()
@@ -280,8 +281,8 @@ func (h *FeedbackHandler) AddFeedback(w http.ResponseWriter, r *http.Request) {
 	if req.Source != "" {
 		f.Metadata = append(f.Metadata, repositories.Metadata{Name: "Source", Value: req.Source})
 	}
-	if id, ok := auth.IdentityFrom(r.Context()); ok {
-		f.Metadata = append(f.Metadata, repositories.Metadata{Name: "Added by", Value: cmp.Or(id.Email, id.Subject)})
+	if by := signedInAs(r); by != "" {
+		f.Metadata = append(f.Metadata, repositories.Metadata{Name: "Added by", Value: by})
 	}
 	f, err := h.feedback.Add(r.Context(), state.ProjectKey{Product: chi.URLParam(r, "product"), Project: req.Project}, f)
 	if err != nil {
@@ -390,7 +391,7 @@ func decodeChange(w http.ResponseWriter, r *http.Request, req any) bool {
 	dec := json.NewDecoder(http.MaxBytesReader(w, r.Body, maxChangeBytes))
 	dec.DisallowUnknownFields()
 	if err := dec.Decode(req); err != nil {
-		writeError(w, r, http.StatusBadRequest, "the body isn't a change to feedback: "+err.Error())
+		writeError(w, r, http.StatusBadRequest, "the body isn't what this takes: "+err.Error())
 		return false
 	}
 	return true

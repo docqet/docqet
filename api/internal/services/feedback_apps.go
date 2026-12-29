@@ -86,6 +86,14 @@ func (a *FeedbackApps) LetIn(key, site string, project state.ProjectKey) (string
 	return app.ID, nil
 }
 
+// IsApp reports whether key is that of an app that's project, wherever it runs,
+// which is all it takes to read what the project's users can.
+// docqet:tradeoff tradeoff:app-keys-are-public
+func (a *FeedbackApps) IsApp(key string, project state.ProjectKey) bool {
+	app, ok := a.byKey[key]
+	return ok && app.Project == project
+}
+
 // Count counts a piece of feedback of this many bytes from address, or
 // returns a TooMuchFeedbackError, having counted nothing, when it's past what
 // the address can send.

@@ -22,6 +22,7 @@ import { EvidenceListing } from "../../components/doc/EvidenceListing";
 import { Missing } from "../../components/doc/Missing";
 import { Trail } from "../../components/doc/Trail";
 import { FEEDBACK_TAB, useFeedbackTab } from "../../components/feedback/FeedbackTab";
+import { UPDATES_TAB, useUpdatesTab } from "../../components/updates/UpdatesTab";
 
 /* A mechanism's or component's page, or what shows when it isn't in the projects showing. */
 export default function TechnicalView({ state, kind, id, route }: { state: DocqetState; kind: "mechanism" | "component"; id: string; route: Route }) {
@@ -58,6 +59,7 @@ export function TechnicalPage({ doc, route, ...go }: DocPageProps & { doc: Techn
   const open = openOnTechnical(state, doc);
   const tradeoffs = doc.tradeoffs.length;
   const feedback = useFeedbackTab(state, { kind: doc.kind, id: doc.id });
+  const updates = useUpdatesTab(state, { kind: doc.kind, id: doc.id });
   const tabs: TabDef[] = [
     ABOUT_TAB,
     ...(capabilities.length ? [{ id: "capabilities", label: "Capabilities", term: "capability" as const, count: capabilities.length }] : []),
@@ -68,6 +70,7 @@ export function TechnicalPage({ doc, route, ...go }: DocPageProps & { doc: Techn
     ...(tradeoffs ? [{ id: "tradeoffs", label: "Tradeoffs", term: "tradeoff" as const, count: tradeoffs }] : []),
     ...openTabs(open),
     ...feedback.tab,
+    ...updates.tab,
   ];
   const landing = landingTab(tabs, aboutIsEmpty(doc.kind, doc, go));
   const tab = currentTab(route, tabs, landing);
@@ -101,6 +104,8 @@ export function TechnicalPage({ doc, route, ...go }: DocPageProps & { doc: Techn
           <About {...go} kind={doc.kind} doc={doc} />
         ) : tab === FEEDBACK_TAB ? (
           feedback.body
+        ) : tab === UPDATES_TAB ? (
+          updates.body
         ) : tab === "capabilities" ? (
           <Section
             title="Capabilities"

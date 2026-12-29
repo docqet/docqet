@@ -13,6 +13,7 @@ import { GroupForm } from "../../components/feedback/GroupForm";
 import { Closed, DocRows, EditableText, IconButtonTip, MetadataTags, TypeIcon, TypeMenu, When, typeOf, useClose } from "../../components/feedback/parts";
 import { titleOf, users, whereOf } from "../../components/feedback/pieces";
 import { TieToDoc } from "../../components/feedback/TieToDoc";
+import { UpdateLines, useUpdatesOf } from "../../components/updates/parts";
 import { Empty, TrailRow, View } from "../../components/shell/layout";
 import { SECTION_ICONS } from "../../components/shell/sectionIcons";
 import { StabilityMark } from "../../components/stability/StabilityMark";
@@ -49,6 +50,7 @@ export default function FeedbackView({ state, id }: { state: DocqetState; id: st
 function Piece({ state, piece: f }: { state: DocqetState; piece: Feedback }) {
   const { change, product } = useFeedback();
   const { closed, flip } = useClose([f]);
+  const updates = useUpdatesOf([f]);
   return (
     <Box sx={{ display: "grid", gridTemplateColumns: { xs: "minmax(0, 1fr)", md: "minmax(0, 1fr) 300px" }, gap: 3, alignItems: "start" }}>
       <Box sx={{ minWidth: 0 }}>
@@ -138,6 +140,16 @@ function Piece({ state, piece: f }: { state: DocqetState; piece: Feedback }) {
           />
           <TieToDoc state={state} tied={f.docs} onPick={(ref) => change([f.id], (now) => ({ docs: [...now.docs, ref] }))} />
         </Card>
+        {updates.answers.length ? (
+          <Card title="Answered by">
+            <UpdateLines updates={updates.answers} />
+          </Card>
+        ) : null}
+        {updates.about.length ? (
+          <Card title="Said about the update">
+            <UpdateLines updates={updates.about} />
+          </Card>
+        ) : null}
         <Card title="Metadata">
           <MetadataTags state={state} feedback={f} />
         </Card>

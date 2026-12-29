@@ -1,4 +1,4 @@
-.PHONY: help install build up down nuke logs migrate run apply examples preview reload ui ui-build ui-lint feedback-demo feedback-samples fix fmt lint vet docs-lint check test test-integration test-acceptance test-e2e eval-kit
+.PHONY: help install build up down nuke logs migrate run apply examples preview reload ui ui-build ui-lint feedback-demo feedback-samples updates-samples fix fmt lint vet docs-lint check test test-integration test-acceptance test-e2e eval-kit
 
 help: ## Show this help
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-20s\033[0m %s\n", $$1, $$2}'
@@ -34,8 +34,8 @@ logs: ## Follow the server's logs
 migrate: ## Bring the local server's database, data/docqet.db, up to date
 	go run ./api/cmd/docqet migrate
 
-run: ## Run the server locally, outside Docker, on localhost:8080, with its API docs at /docs/api and feedback on, migrating its database first
-	go run ./api/cmd/docqet serve --migrate --feedback --config packages/feedback/demo/config.yaml
+run: ## Run the server locally, outside Docker, on localhost:8080, with its API docs at /docs/api and feedback and updates on, migrating its database first
+	go run ./api/cmd/docqet serve --migrate --feedback --updates --config packages/feedback/demo/config.yaml
 
 DOCQET_SERVER ?= http://localhost:8080
 
@@ -81,13 +81,16 @@ ui-build: ## Build the UI into ui/dist, for go build to embed
 ui-lint: ## Lint the UI and check its formatting: cd ui && npm run format fixes it
 	cd ui && npm run lint && npm run format:check
 
-## --- Feedback, a prototype ---
+## --- Feedback and updates, prototypes ---
 
-feedback-demo: ## Run a made-up app to give feedback in, on localhost:5180, over the local server: make run, then make examples
-	cd packages/feedback && npm install && DOCQET_SERVER=$(DOCQET_SERVER) npm run demo
+feedback-demo: ## Run a made-up app to give feedback and read what's new in, on localhost:5180, over the local server: make run, then make examples
+	(cd packages/updates && npm install) && cd packages/feedback && npm install && DOCQET_SERVER=$(DOCQET_SERVER) npm run demo
 
 feedback-samples: ## Give the local server some made-up feedback, to sort
 	DOCQET_SERVER=$(DOCQET_SERVER) node packages/feedback/demo/samples.mjs
+
+updates-samples: ## Publish some made-up updates on the local server, to read, then start the demo app
+	DOCQET_SERVER=$(DOCQET_SERVER) node packages/feedback/demo/updates.mjs
 
 ## --- Quality ---
 

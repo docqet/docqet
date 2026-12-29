@@ -108,7 +108,8 @@ Use as many of these as suit your app:
   `const { open } = useFeedback()`, then `onClick={() => open()}`.
 
 Each takes `page`, `address`, `about` and `title` (`open` as its argument), for feedback given
-from there.
+from there. They take `update` too, an update's ID, which
+[What's new](../updates/README.md) gives you.
 
 ## Say where they are
 

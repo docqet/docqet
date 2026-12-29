@@ -61,7 +61,7 @@ Name a piece or a group by its ID, or by the end of it, as list shows.`,
 }
 
 // feedbackHere is this project, and the server that keeps its product's
-// feedback.
+// feedback and updates.
 type feedbackHere struct {
 	local
 	key    state.ProjectKey
@@ -70,25 +70,31 @@ type feedbackHere struct {
 }
 
 func readFeedbackHere(ctx context.Context, cmd *cli.Command) (feedbackHere, error) {
-	lo, err := readHere(ctx, cmd, "")
-	if err != nil {
-		return feedbackHere{}, err
-	}
-	h := feedbackHere{local: lo, key: lo.state.Key()}
-	if h.server, err = loginServer(cmd); err != nil {
-		return h, err
-	}
-	if h.srv, err = serverClient(cmd, h.server); err != nil {
-		return h, err
-	}
-	on, err := h.srv.TakesFeedback(ctx)
+	h, on, err := readServerHere(ctx, cmd)
 	if err != nil {
 		return h, err
 	}
-	if !on {
+	if !on.Feedback {
 		return h, fmt.Errorf("%s doesn't take feedback: it's a prototype, on only when the server is started with --feedback", h.server)
 	}
 	return h, nil
+}
+
+// readServerHere is this project, its server, and which prototypes are on there.
+func readServerHere(ctx context.Context, cmd *cli.Command) (feedbackHere, client.On, error) {
+	lo, err := readHere(ctx, cmd, "")
+	if err != nil {
+		return feedbackHere{}, client.On{}, err
+	}
+	h := feedbackHere{local: lo, key: lo.state.Key()}
+	if h.server, err = loginServer(cmd); err != nil {
+		return h, client.On{}, err
+	}
+	if h.srv, err = serverClient(cmd, h.server); err != nil {
+		return h, client.On{}, err
+	}
+	on, err := h.srv.WhatsOn(ctx)
+	return h, on, err
 }
 
 // line says what's being read, as every read's first line does.

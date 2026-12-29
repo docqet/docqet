@@ -27,6 +27,7 @@ import { Missing } from "../../components/doc/Missing";
 import { initiativesOf } from "../../components/Initiatives";
 import { Trail } from "../../components/doc/Trail";
 import { FEEDBACK_TAB, useFeedbackTab } from "../../components/feedback/FeedbackTab";
+import { UPDATES_TAB, useUpdatesTab } from "../../components/updates/UpdatesTab";
 
 /* A rule's page, or what shows when it isn't in the projects showing. */
 export default function RulePage({ state, id, route }: { state: DocqetState; id: string; route: Route }) {
@@ -74,6 +75,7 @@ function RuleView({ rule, route, ...go }: DocGo & { rule: Rule; route: Route }) 
     technical || through.length ? `${counts.gap} of ${followersOfRule(rule).length} that follow it` : plural(counts.gap, "capability", "capabilities");
 
   const feedback = useFeedbackTab(state, { kind: "rule", id: rule.id });
+  const updates = useUpdatesTab(state, { kind: "rule", id: rule.id });
   const tabs: TabDef[] = [
     ABOUT_TAB,
     ...(technical
@@ -92,6 +94,7 @@ function RuleView({ rule, route, ...go }: DocGo & { rule: Rule; route: Route }) 
     { id: "evidence", label: "Evidence", term: "evidence", count: placesOf(rule) },
     ...(gaps.length ? [{ id: GAPS_TAB, label: "Gaps", term: "gap" as const, count: gaps.length }] : []),
     ...feedback.tab,
+    ...updates.tab,
   ];
   const tab = currentTab(route, tabs);
 
@@ -126,6 +129,8 @@ function RuleView({ rule, route, ...go }: DocGo & { rule: Rule; route: Route }) 
           <About {...go} kind="rule" doc={rule} />
         ) : tab === FEEDBACK_TAB ? (
           feedback.body
+        ) : tab === UPDATES_TAB ? (
+          updates.body
         ) : tab === "features" ? (
           <FeatureFollowers state={state} rule={rule} features={through} />
         ) : tab === "capabilities" ? (

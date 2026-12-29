@@ -66,6 +66,16 @@ export async function send<T>(method: "POST" | "PATCH", path: string, body: unkn
   return (await (await request(path, { method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })).json()) as T;
 }
 
+/* Sends a file's bytes as they are, and gives what the server made of it. */
+export async function sendFile<T>(path: string, file: File): Promise<T> {
+  return (await (await request(path, { method: "POST", headers: { "Content-Type": "application/octet-stream" }, body: file })).json()) as T;
+}
+
+/* Deletes something. */
+export async function remove(path: string): Promise<void> {
+  await request(path, { method: "DELETE" });
+}
+
 /* Where the browser itself opens something the API serves, such as a file. */
 export const apiHref = (path: string) => base + path;
 

@@ -1,0 +1,42 @@
+post:
+  operationId: publishUpdate
+  x-stability: prototype
+  summary: Publish an update
+  description: >-
+    Shows it to the app's users, dated now. One already published keeps its date.
+  tags:
+    - Updates
+  parameters:
+    - $ref: "../../schemas.yml#/components/parameters/Product"
+    - $ref: "../../schemas.yml#/components/parameters/UpdateID"
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: "../../schemas.yml#/components/schemas/PublishRequest"
+  responses:
+    "200":
+      description: The update, as it is now.
+      content:
+        application/json:
+          schema:
+            $ref: "../../schemas.yml#/components/schemas/Update"
+    "400":
+      description: Something in it can't be kept, such as a title that's too long.
+      content:
+        application/json:
+          schema:
+            $ref: "../../schemas.yml#/components/schemas/Error"
+    "404":
+      description: There's no such update.
+      content:
+        application/json:
+          schema:
+            $ref: "../../schemas.yml#/components/schemas/Error"
+    "415":
+      description: The body doesn't say it's JSON.
+      content:
+        application/json:
+          schema:
+            $ref: "../../schemas.yml#/components/schemas/Error"

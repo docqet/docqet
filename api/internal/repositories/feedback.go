@@ -32,7 +32,10 @@ type Feedback struct {
 	// Docs are references to the docs it's about.
 	Docs []string
 	// Group is the group it's in, or nil.
-	Group   *FeedbackGroup
+	Group *FeedbackGroup
+	// Update is the ID of the update the user was reading when they gave it, or
+	// empty.
+	Update  string
 	Closed  bool
 	Files   []FeedbackFile
 	GivenAt time.Time

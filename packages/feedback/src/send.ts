@@ -4,7 +4,7 @@ import type { FeedbackConfig, FeedbackKind } from "./config";
 export const MAX_FILES = 5;
 export const MAX_FILE_BYTES = 10 * 1024 * 1024;
 
-export type Said = { type: FeedbackKind | null; words: string; summary: string; page: string; address: string; about: string[]; files: File[] };
+export type Said = { type: FeedbackKind | null; words: string; summary: string; page: string; address: string; about: string[]; update: string; files: File[] };
 
 /* The server has had as much as it takes from here for now, and will take this later. */
 export class BusyError extends Error {}

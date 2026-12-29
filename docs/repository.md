@@ -43,6 +43,7 @@ shows them in the browser, as you edit them.
 | [`api/tests/`](../api/tests/)   | The suites that test `docqet` from outside: `acceptance/`, the Gherkin of its rules, `e2e/`, end to end on the examples, and `kiteval/`, which scores agents following the kit |
 | [`ui/`](../ui/)                 | The UI `docqet` serves, built into the binary                                                                |
 | [`packages/feedback/`](../packages/feedback/) | The React library an app installs to take feedback, a prototype, with a demo app |
+| [`packages/updates/`](../packages/updates/) | The React library an app installs to show its users what's changed, a prototype, in the same demo app |
 
 `go.mod` is at the root, not in `api/`, so run `go` commands from the root.
 The binary embeds `ui/` and `kit/`, and Go can only embed files from its own

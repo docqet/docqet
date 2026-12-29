@@ -1,0 +1,42 @@
+post:
+  operationId: publishRelease
+  x-stability: prototype
+  summary: Publish a release
+  description: >-
+    Shows it to the app's users with every update in it. One already out keeps its date, and drafts added since go out.
+  tags:
+    - Updates
+  parameters:
+    - $ref: "../../schemas.yml#/components/parameters/Product"
+    - $ref: "../../schemas.yml#/components/parameters/ReleaseID"
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: "../../schemas.yml#/components/schemas/PublishRequest"
+  responses:
+    "200":
+      description: The release, as it is now.
+      content:
+        application/json:
+          schema:
+            $ref: "../../schemas.yml#/components/schemas/Release"
+    "400":
+      description: It has no updates in it.
+      content:
+        application/json:
+          schema:
+            $ref: "../../schemas.yml#/components/schemas/Error"
+    "404":
+      description: There's no such release.
+      content:
+        application/json:
+          schema:
+            $ref: "../../schemas.yml#/components/schemas/Error"
+    "415":
+      description: The body doesn't say it's JSON.
+      content:
+        application/json:
+          schema:
+            $ref: "../../schemas.yml#/components/schemas/Error"

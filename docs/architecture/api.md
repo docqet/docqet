@@ -138,6 +138,37 @@ PATCH /api/v1/products/{product}/feedback-groups/{id}           rename a group
   none of it is derived from a state. They know to show feedback at all from `feedback` in
   `GET /version`.
 
+## Updates, for apps and for the team
+
+_A [prototype](../../docqet/features/updates.md), there only on a server
+started with `docqet serve --updates`._
+
+```text
+GET    /api/v1/products/{product}/projects/{project}/updates                     what an app shows: published updates and releases
+GET    /api/v1/products/{product}/projects/{project}/updates/{id}/files/{file}   an image or video on one
+GET    /api/v1/products/{product}/updates                       every update, drafts among them, newest first
+POST   /api/v1/products/{product}/updates                       draft one
+PATCH  /api/v1/products/{product}/updates/{id}                  change one, published or not
+DELETE /api/v1/products/{product}/updates/{id}                  delete a draft
+POST   /api/v1/products/{product}/updates/{id}/publish          show it to users, closing what it answers if asked
+POST   /api/v1/products/{product}/updates/{id}/take-back        make it a draft again
+POST   /api/v1/products/{product}/updates/{id}/files            attach an image or video, as its bytes
+GET    /api/v1/products/{product}/updates/{id}/files/{file}     a file on it, for the team
+DELETE /api/v1/products/{product}/updates/{id}/files/{file}     take it off
+```
+
+Releases are the same, at `/releases`, without files.
+
+- **Only the first two are open to other sites.** They take the app's public
+  key, as `?key=`, and
+  [anyone who has it can read them](../../docqet/tradeoffs/app-keys-are-public.md).
+  They answer with only what users are meant to read, never a draft, a doc, a
+  commit or whose feedback it answers. Everything else is behind sign-in, where
+  there is one.
+- **Who's read what stays in their browser.** The server is never told.
+- **A file's type is worked out from its bytes**, and only images and videos
+  are kept.
+
 ## Time
 
 _Planned for after the [MVP](../../docqet/initiatives/mvp.md), with nothing

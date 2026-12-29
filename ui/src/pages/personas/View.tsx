@@ -15,6 +15,7 @@ import { DocBody, RelatedGroup, areasOfFeatures, relatedAreas, relatedFeatures, 
 import { BiggestRiskFigure, EXPOSURE_TAB, ExposureTab, NextStepFigure, ReadinessFigure } from "../../components/doc/Standing";
 import { Trail } from "../../components/doc/Trail";
 import { FEEDBACK_TAB, useFeedbackTab } from "../../components/feedback/FeedbackTab";
+import { UPDATES_TAB, useUpdatesTab } from "../../components/updates/UpdatesTab";
 
 /* A persona's page, or what shows when it isn't in the projects showing. */
 export default function PersonaView({ state, id, route }: { state: DocqetState; id: string; route: Route }) {
@@ -49,6 +50,7 @@ export function PersonaPage({ persona, route, ...go }: DocPageProps & { persona:
   const open = openAcross(state, capabilities, readiness, persona, false);
   const name = persona.name;
   const feedback = useFeedbackTab(state, { kind: "persona", id: persona.id });
+  const updates = useUpdatesTab(state, { kind: "persona", id: persona.id });
   const tabs: TabDef[] = [
     ABOUT_TAB,
     { id: "problems", label: "Problems", term: "problem" as const, count: problems.length },
@@ -56,6 +58,7 @@ export function PersonaPage({ persona, route, ...go }: DocPageProps & { persona:
     { id: STEPS_TAB, label: "Steps", term: "step" as const, count: stepCount(readiness) || undefined },
     ...openTabs(open),
     ...feedback.tab,
+    ...updates.tab,
     EXPOSURE_TAB,
   ];
   const landing = landingTab(tabs, aboutIsEmpty("persona", persona, go));
@@ -99,6 +102,8 @@ export function PersonaPage({ persona, route, ...go }: DocPageProps & { persona:
           <About {...go} kind="persona" doc={persona} />
         ) : tab === FEEDBACK_TAB ? (
           feedback.body
+        ) : tab === UPDATES_TAB ? (
+          updates.body
         ) : tab === "problems" ? (
           <Section
             title="Problems"

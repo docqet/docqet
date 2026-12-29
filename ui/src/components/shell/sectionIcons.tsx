@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import CampaignOutlinedIcon from "@mui/icons-material/CampaignOutlined";
 import ChatBubbleOutlineRoundedIcon from "@mui/icons-material/ChatBubbleOutlineRounded";
 import ExtensionOutlinedIcon from "@mui/icons-material/ExtensionOutlined";
 import HelpOutlineRoundedIcon from "@mui/icons-material/HelpOutlineRounded";
@@ -27,6 +28,7 @@ export const SECTION_ICONS: Record<Section, ReactNode> = {
   map: <HubOutlinedIcon />,
   findings: <WarningAmberRoundedIcon />,
   feedback: <ChatBubbleOutlineRoundedIcon />,
+  updates: <CampaignOutlinedIcon />,
   personas: <PersonaIcon size={20} />,
   problems: <ProblemIcon size={20} />,
   features: <WidgetsOutlinedIcon sx={{ color: "secondary.main" }} />,

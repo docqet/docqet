@@ -6,7 +6,7 @@ import { FeedbackForm } from "./FeedbackForm";
 export type OpenOptions = FeedbackPlace & { title?: string };
 
 /* Where the user was when they opened it, settled then, so moving on while it's open doesn't change it. */
-export type Place = { page: string; address: string; about: string[]; title?: string };
+export type Place = { page: string; address: string; about: string[]; update: string; title?: string };
 
 type Feedback = {
   config: FeedbackConfig;
@@ -44,7 +44,13 @@ export function FeedbackProvider({ children, ...config }: FeedbackConfig & { chi
     const page = pages.current.at(-1);
     const address = options.address ?? page?.address ?? window.location.pathname;
     const about = options.about ?? page?.about ?? [];
-    setPlace({ page: options.page ?? page?.page ?? "", address, about: typeof about === "string" ? [about] : about, title: options.title });
+    setPlace({
+      page: options.page ?? page?.page ?? "",
+      address,
+      about: typeof about === "string" ? [about] : about,
+      update: options.update ?? "",
+      title: options.title,
+    });
   }, []);
   const close = useCallback(() => setPlace(null), []);
   const enter = useCallback((page: FeedbackPlace) => {

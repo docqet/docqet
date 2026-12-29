@@ -27,6 +27,7 @@ import { BiggestRiskFigure, EXPOSURE_TAB, ExposureTab, NextStepFigure, Readiness
 import { Trail } from "../../components/doc/Trail";
 import { AreaRules } from "./components/AreaRules";
 import { FEEDBACK_TAB, useFeedbackTab } from "../../components/feedback/FeedbackTab";
+import { UPDATES_TAB, useUpdatesTab } from "../../components/updates/UpdatesTab";
 
 /* An area's page, or what shows when it isn't in the projects showing. */
 export default function AreaView({ state, id, route }: { state: DocqetState; id: string; route: Route }) {
@@ -57,6 +58,7 @@ export function AreaPage({ area, route, ...go }: DocPageProps & { area: Area }) 
   const open = openAcross(state, capabilities, readiness, area);
   const tradeoffs = area.tradeoffs.length;
   const feedback = useFeedbackTab(state, { kind: "area", id: area.id });
+  const updates = useUpdatesTab(state, { kind: "area", id: area.id });
   const tabs: TabDef[] = [
     ABOUT_TAB,
     { id: "features", label: "Features", term: "feature", count: features.length },
@@ -65,6 +67,7 @@ export function AreaPage({ area, route, ...go }: DocPageProps & { area: Area }) 
     { id: STEPS_TAB, label: "Steps", term: "step", count: stepCount(readiness) || undefined },
     ...openTabs(open),
     ...feedback.tab,
+    ...updates.tab,
     EXPOSURE_TAB,
   ];
   const landing = landingTab(tabs, aboutIsEmpty("area", area, go));
@@ -97,6 +100,8 @@ export function AreaPage({ area, route, ...go }: DocPageProps & { area: Area }) 
           <About {...go} kind="area" doc={area} />
         ) : tab === FEEDBACK_TAB ? (
           feedback.body
+        ) : tab === UPDATES_TAB ? (
+          updates.body
         ) : tab === "features" ? (
           <Section title={<Term id="feature">Features</Term>} note="Its features, each with its readiness, and their capabilities.">
             {features.length ? (

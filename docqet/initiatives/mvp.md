@@ -38,6 +38,8 @@ and [understanding state](../areas/understanding-state.md). It leaves out:
   needs it.
 - **What users say.** [Feedback](../features/feedback.md), from the people
   using the software.
+- **What users are told.** [Updates](../features/updates.md), shown to the
+  people using the software.
 - **Who's let in.** [Authentication](../features/authentication.md): signing
   in and out through the team's identity provider, and letting CI and other
   tools in.

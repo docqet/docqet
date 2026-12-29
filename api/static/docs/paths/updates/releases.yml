@@ -1,0 +1,69 @@
+get:
+  operationId: listReleases
+  x-stability: prototype
+  summary: List a product's releases
+  description: >-
+    Every release, drafts among them, newest first. What's in one is every update that names it.
+  tags:
+    - Updates
+  parameters:
+    - $ref: "../../schemas.yml#/components/parameters/Product"
+    - $ref: "../../schemas.yml#/components/parameters/Page"
+    - $ref: "../../schemas.yml#/components/parameters/Size"
+  responses:
+    "200":
+      description: The releases, a page at a time.
+      headers:
+        Link:
+          $ref: "../../schemas.yml#/components/headers/Link"
+        X-Total-Count:
+          $ref: "../../schemas.yml#/components/headers/TotalCount"
+      content:
+        application/json:
+          schema:
+            type: array
+            items:
+              $ref: "../../schemas.yml#/components/schemas/Release"
+    "400":
+      $ref: "../../schemas.yml#/components/responses/InvalidQuery"
+post:
+  operationId: startRelease
+  x-stability: prototype
+  summary: Start a release
+  description: >-
+    Keeps a draft release with nothing in it. An update is put in it by changing the update.
+  tags:
+    - Updates
+  parameters:
+    - $ref: "../../schemas.yml#/components/parameters/Product"
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: "../../schemas.yml#/components/schemas/StartReleaseRequest"
+  responses:
+    "201":
+      description: The release, as it's kept.
+      content:
+        application/json:
+          schema:
+            $ref: "../../schemas.yml#/components/schemas/Release"
+    "400":
+      description: Something in it can't be kept, such as a title that's too long.
+      content:
+        application/json:
+          schema:
+            $ref: "../../schemas.yml#/components/schemas/Error"
+    "404":
+      description: Nothing has been applied for the project.
+      content:
+        application/json:
+          schema:
+            $ref: "../../schemas.yml#/components/schemas/Error"
+    "415":
+      description: The body doesn't say it's JSON.
+      content:
+        application/json:
+          schema:
+            $ref: "../../schemas.yml#/components/schemas/Error"

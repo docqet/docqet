@@ -23,6 +23,7 @@ import { RuleList } from "../../components/doc/RuleList";
 import { Missing } from "../../components/doc/Missing";
 import { Trail } from "../../components/doc/Trail";
 import { FEEDBACK_TAB, useFeedbackTab } from "../../components/feedback/FeedbackTab";
+import { UPDATES_TAB, useUpdatesTab } from "../../components/updates/UpdatesTab";
 
 /* A concept's page, or what shows when it isn't in the projects showing. */
 export default function ConceptView({ state, id, route }: { state: DocqetState; id: string; route: Route }) {
@@ -53,12 +54,14 @@ export function ConceptPage({ concept, route, ...go }: DocPageProps & { concept:
   const entries = concept.entries.flatMap((id) => find(state.entries, id) ?? []);
   const others = related(state, concept);
   const feedback = useFeedbackTab(state, { kind: "concept", id: concept.id });
+  const updates = useUpdatesTab(state, { kind: "concept", id: concept.id });
   const tabs: TabDef[] = [
     ABOUT_TAB,
     ...(capabilities.length ? [{ id: "capabilities", label: "Capabilities", term: "capability" as const, count: capabilities.length }] : []),
     ...(rules.length ? [{ id: "rules", label: "Rules", term: "rule" as const, count: rules.length }] : []),
     ...(entries.length ? [{ id: "entries", label: "Entries", term: "entry" as const, count: entries.length }] : []),
     ...feedback.tab,
+    ...updates.tab,
   ];
   const landing = landingTab(tabs, aboutIsEmpty("concept", concept, go));
   const tab = currentTab(route, tabs, landing);
@@ -88,6 +91,8 @@ export function ConceptPage({ concept, route, ...go }: DocPageProps & { concept:
           </About>
         ) : tab === FEEDBACK_TAB ? (
           feedback.body
+        ) : tab === UPDATES_TAB ? (
+          updates.body
         ) : tab === "capabilities" ? (
           <Section title="Capabilities" term="capability" note="Those that use the word, in whichever feature.">
             <CapabilityList state={state} capabilities={capabilities} />

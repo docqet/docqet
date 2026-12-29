@@ -1,0 +1,26 @@
+get:
+  operationId: listPublishedUpdates
+  x-stability: prototype
+  summary: Read an app's updates
+  description: >-
+    What an app shows its users: its published updates and releases, newest first, and only what was written for them. It takes no token, only the key of an app the server's configuration file lets in.
+  tags:
+    - Updates
+  security: []
+  parameters:
+    - $ref: "../../schemas.yml#/components/parameters/Product"
+    - $ref: "../../schemas.yml#/components/parameters/Project"
+    - $ref: "../../schemas.yml#/components/parameters/AppKey"
+  responses:
+    "200":
+      description: What's published.
+      content:
+        application/json:
+          schema:
+            $ref: "../../schemas.yml#/components/schemas/PublishedUpdates"
+    "403":
+      description: The key isn't one of an app that's this project.
+      content:
+        application/json:
+          schema:
+            $ref: "../../schemas.yml#/components/schemas/Error"
