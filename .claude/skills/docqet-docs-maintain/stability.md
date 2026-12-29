@@ -99,3 +99,16 @@ Docqet needs:
 
 Moving down is fine before GA. A level never changes as a side effect of
 other work.
+
+## Where an app shows its levels
+
+Some apps tell the people using them how stable each part is. Most don't, and
+nothing here asks for it: add it only when a person wants it. Where one does:
+
+- **When a level changes, up or down**, find where the app says it. Search its
+  code for the capability's ID, and for the level's name beside what the app
+  calls it. A level written by hand changes in the same change. One read from
+  Docqet follows by itself, once the app is next built or deployed, so say in
+  your report when that's another repository's app.
+- **When you add a part with a level of its own**, mark it the way the app marks
+  the others, naming its capability rather than its level where the app can.

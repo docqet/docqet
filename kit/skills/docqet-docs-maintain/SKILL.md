@@ -96,7 +96,8 @@ it's in mean nothing, so rename or move files freely. Put a new doc where the
 project keeps others of its type, named after its ID. Changing an ID is a
 breaking change: change the ID and every reference to it in the same change.
 `docqet show` lists what names it, and `docqet check` reports any reference
-left behind.
+left behind. Neither sees one the code uses as a value, such as an app saying
+which capability a page is about, so search the code for the old ID too.
 
 Each doc's structure is its YAML frontmatter. Its body is free Markdown that
 nothing reads. [docs.md](docs.md) says which file has each type's fields.
