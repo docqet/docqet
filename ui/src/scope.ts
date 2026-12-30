@@ -48,18 +48,18 @@ export const isScoped = (scope: Scope) => scope.initiative !== null || scope.are
  * How a page relates to the scope, so none quietly ignores it or fights it:
  *
  * - `narrowed`: it shows only what's in scope, and every figure counts only that.
- * - `self`: it lists the kind of doc the scope is narrowed by, so while that
- *   kind is in the scope it lists only those chosen, and says how to see
+ * - `self`: it lists the kinds of doc the scope is narrowed by, so while one
+ *   of them is in the scope it lists only those chosen, and says how to see
  *   them all again.
  * - `unscoped`: it's the same whatever's in scope, such as Docqet's own
  *   guide, so the scope shows as not applying here.
  */
-export type ScopeRelation = { kind: "narrowed" } | { kind: "self"; of: ScopeKind | "initiative" } | { kind: "unscoped" };
+export type ScopeRelation = { kind: "narrowed" } | { kind: "self"; of: (ScopeKind | "initiative")[] } | { kind: "unscoped" };
 
 const SECTION_RELATION: Partial<Record<Section, ScopeRelation>> = {
-  personas: { kind: "self", of: "persona" },
-  initiatives: { kind: "self", of: "initiative" },
-  rubric: { kind: "unscoped" },
+  features: { kind: "self", of: ["area", "feature"] },
+  personas: { kind: "self", of: ["persona"] },
+  initiatives: { kind: "self", of: ["initiative"] },
   guide: { kind: "unscoped" },
 };
 
@@ -81,10 +81,10 @@ export const SCOPABLE: DocKind[] = ["area", "feature", "persona", "initiative"];
 export type ScopeChoice = { id: string; name: string; hint?: string; projects: string[]; area?: string | null; features?: string[] };
 export type ScopeChoices = Record<ScopeKind | "initiative", ScopeChoice[]>;
 
-/* What each kind offers, given the rest of the scope, by ID. */
 /* Whether something to choose is in one of the projects showing. */
 export const inProjects = (c: ScopeChoice, projects: string[]) => c.projects.some((p) => projects.includes(p));
 
+/* What each kind offers, given the rest of the scope, by ID. */
 export type Offered = Record<ScopeKind | "initiative", Set<string>>;
 
 /*

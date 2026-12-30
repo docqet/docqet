@@ -164,7 +164,7 @@ export function ScopeButton(props: ScopeProps & { relation: ScopeRelation; onOpe
   };
   const on = onOf(props);
   const unscoped = relation.kind === "unscoped" && on.length > 0;
-  const self = relation.kind === "self" ? selfNote(relation.of, props.scope) : null;
+  const self = relation.kind === "self" ? selfNotes(relation.of, props.scope) : null;
   const said = on.map((o) => `${PARTS[o.part].one} ${o.name}`).join(", ");
   return (
     <Box
@@ -279,7 +279,7 @@ export function ScopeNotice(props: ScopeProps & { relation: ScopeRelation; onOpe
   const on = onOf(props);
   if (!on.length) return null;
   const unscoped = relation.kind === "unscoped";
-  const self = relation.kind === "self" ? selfNote(relation.of, props.scope) : null;
+  const self = relation.kind === "self" ? selfNotes(relation.of, props.scope) : null;
   return (
     <Box component="section" aria-label="Scope applied" data-unscoped={unscoped || undefined} sx={noticeSx}>
       <Box component="span" sx={noticeLabelSx}>
@@ -322,7 +322,16 @@ function OnChip({ on: o, lit = false }: { on: On; lit?: boolean }) {
   );
 }
 
-/* What a page listing the kind the scope is narrowed by says: that it lists only those, and how to see them all. */
+/* What a page says for each kind it lists that's in the scope, or null when none is. */
+function selfNotes(of: (ScopeKind | "initiative")[], scope: Scope): ReactNode {
+  const notes = of.flatMap((kind) => {
+    const note = selfNote(kind, scope);
+    return note ? [<div key={kind}>{note}</div>] : [];
+  });
+  return notes.length ? notes : null;
+}
+
+/* What a page listing a kind the scope is narrowed by says: that it lists only those, and how to see them all. */
 function selfNote(of: ScopeKind | "initiative", scope: Scope): ReactNode {
   const n =
     of === "initiative" ? (scope.initiative && scope.initiative !== ANY_INITIATIVE && scope.initiative !== NO_INITIATIVE ? 1 : 0) : scopedOf(scope, of).length;
