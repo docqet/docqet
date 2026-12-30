@@ -180,3 +180,32 @@ func TestUsedBy(t *testing.T) {
 		t.Errorf("invalid-frontmatter = %q, want one for used-by naming a feature", got)
 	}
 }
+
+// A doc whose frontmatter is marked out a little wrong is read, or reported,
+// never passed over.
+// docqet:verifies capability:write-docs
+func TestFrontmatterFences(t *testing.T) {
+	const fields = "docqet: persona\nid: clerk\nname: Clerk\ndescription: Works the desk.\n"
+	tests := []struct {
+		name     string
+		text     string
+		personas int
+		findings int
+	}{
+		{name: "a byte order mark", text: "\ufeff---\n" + fields + "---\n", personas: 1},
+		{name: "a space after the opening line", text: "--- \n" + fields + "---\n", personas: 1},
+		{name: "never closed", text: "---\n" + fields + "\nMore about them.\n", findings: 1},
+		{name: "a rule across a page that isn't a doc", text: "---\n\nWrite it as:\n\n" + fields},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			st := indexOf(t, map[string]string{
+				"docqet.yaml":     "project:\n  id: billing\n  name: Billing\n",
+				"docqet/clerk.md": tt.text,
+			})
+			if got := found(st, state.InvalidFrontmatter); len(st.Personas) != tt.personas || len(got) != tt.findings {
+				t.Errorf("%d personas and findings %v, want %d and %d", len(st.Personas), got, tt.personas, tt.findings)
+			}
+		})
+	}
+}

@@ -74,11 +74,11 @@ way the CLI does:
   a gap, tradeoff or decision `on` a doc its `kind` doesn't allow.
   Each is about a doc, its `subject`. `index` runs it on
   what it reads, and the server runs it again on every state it's sent.
-- **`index` finds what only files show**: frontmatter that isn't YAML, a
-  `docqet` type that isn't one, a field its type doesn't have (`fieldsOf`), a
-  doc with no ID, an annotation naming nothing, a rule or concept
-  written with a domain, and broken relative links. These have no `subject`,
-  and say where they are with `file` and `line`.
+- **`index` finds what only files show**: frontmatter that isn't YAML or never
+  closes, a `docqet` type that isn't one, a field its type doesn't have
+  (`fieldsOf`), a doc with no ID, an annotation naming nothing, a rule or
+  concept written with a domain, and broken relative links. These have no
+  `subject`, and say where they are with `file` and `line`.
 - **Old forms are still read**, so `apply` can index old commits.
   A gap, tradeoff or decision embedded in a doc's `gaps`, `tradeoffs` or
   `decisions`, as docs once had, is read as the doc it becomes:

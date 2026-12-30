@@ -140,13 +140,15 @@ var docqetField = regexp.MustCompile(`(?m)^docqet\s*:`)
 
 // splitFrontmatter returns a Markdown file's frontmatter and body, and the
 // line the frontmatter's first line is on. ok is false when the file has no
-// frontmatter.
+// frontmatter, or none that closes, when fm is the lines under its opening ---
+// up to the first blank one.
 func splitFrontmatter(data []byte) (fm, body []byte, ok bool) {
+	data = bytes.TrimPrefix(data, []byte("\ufeff"))
 	data = bytes.ReplaceAll(data, []byte("\r\n"), []byte("\n"))
-	if !bytes.HasPrefix(data, []byte("---\n")) {
+	open, rest, _ := bytes.Cut(data, []byte("\n"))
+	if !bytes.Equal(bytes.TrimRight(open, " \t"), []byte("---")) {
 		return nil, nil, false
 	}
-	rest := data[4:]
 	for i := 0; i <= len(rest); {
 		end := bytes.IndexByte(rest[i:], '\n')
 		var line []byte
@@ -167,7 +169,8 @@ func splitFrontmatter(data []byte) (fm, body []byte, ok bool) {
 		}
 		i += end + 1
 	}
-	return nil, nil, false
+	fm, _, _ = bytes.Cut(rest, []byte("\n\n"))
+	return fm, nil, false
 }
 
 // lineOfError is how yaml.v3 says where an error is.
@@ -179,8 +182,11 @@ var lineOfError = regexp.MustCompile(`^(?:yaml: )?line (\d+): (.*)$`)
 // docqet:implements capability:write-docs rule:location-means-nothing
 func readDoc(file string, data []byte) (d *doc, isDoc bool, findings []state.Finding) {
 	fmText, body, ok := splitFrontmatter(data)
-	if !ok || !docqetField.Match(fmText) {
+	if !docqetField.Match(fmText) {
 		return nil, false, nil
+	}
+	if !ok {
+		return nil, true, []state.Finding{fileFinding(state.InvalidFrontmatter, file, 1, "The frontmatter never closes: it needs a line with only --- after its last field.")}
 	}
 	// The frontmatter starts on the file's second line, after its ---.
 	at := func(line int) int { return line + 1 }
