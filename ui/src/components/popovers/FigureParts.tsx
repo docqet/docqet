@@ -134,7 +134,8 @@ export type MissingPart = { id: string; name: string; points: number; fill: ((t:
 /*
  * Whole numbers that add up to `total`, as near each value as can be: each
  * rounded down, then the largest remainders rounded up, so a key's parts
- * always add up to what's missing. A key works in tenths of a percent.
+ * always add up to what's missing. A key works in tenths of a percent, while
+ * the figure is whole, so the largest takes whatever that leaves over or short.
  */
 export function roundToTotal(values: number[], total: number): number[] {
   const floors = values.map((v) => Math.floor(Math.max(v, 0)));
@@ -142,9 +143,12 @@ export function roundToTotal(values: number[], total: number): number[] {
   const order = values.map((v, i) => ({ i, r: Math.max(v, 0) - floors[i] })).sort((a, b) => b.r - a.r);
   for (const { i } of order) {
     if (left <= 0) break;
+    if (values[i] <= 0) continue;
     floors[i]++;
     left--;
   }
+  const largest = values.indexOf(Math.max(...values));
+  if (values[largest] > 0) floors[largest] = Math.max(floors[largest] + left, 0);
   return floors;
 }
 

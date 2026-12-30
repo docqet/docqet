@@ -12,6 +12,8 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"regexp"
+	"strconv"
 	"strings"
 	"testing"
 )
@@ -256,6 +258,43 @@ func TestMarkAGapInCode(t *testing.T) {
 	}
 	if out, code := run(t, "hotel-bookings", "touches", file); code != 0 || !strings.Contains(out, gap) {
 		t.Errorf("touches %s exited %d, want 0 and it to say %s:\n%s", file, code, gap, out)
+	}
+}
+
+// Status shows how ready the project is and why, its parts adding up to
+// what's missing, then the steps that would raise it, most first.
+// docqet:verifies capability:view-readiness capability:work-out-maturity
+// docqet:verifies capability:roll-up-exposure capability:find-the-next-step
+func TestSeeStatus(t *testing.T) {
+	missing := regexp.MustCompile(`(?m)^Readiness +(\d+)% \w+: (\d+) short of GA, (\d+) unmet, (\d+) at stake$`)
+	for _, args := range [][]string{{"status"}, {"status", "--for", "capability:room-booking"}} {
+		out, code := run(t, "hotel-bookings", args...)
+		if code != 0 {
+			t.Fatalf("%v exited %d, want 0:\n%s", args, code, out)
+		}
+		parts := missing.FindStringSubmatch(out)
+		if parts == nil {
+			t.Fatalf("%v doesn't show readiness with its parts:\n%s", args, out)
+		}
+		sum := 0
+		for _, p := range parts[1:] {
+			n, err := strconv.Atoi(p)
+			if err != nil {
+				t.Fatal(err)
+			}
+			sum += n
+		}
+		if sum != 100 {
+			t.Errorf("%v's readiness and its parts add up to %d, want 100: %s", args, sum, parts[0])
+		}
+		for _, want := range []string{`(?m)^Maturity +\d+% [A-Z]`, `(?m)^Exposure +\d+ [a-z]`, `Steps, most first\n +\+\d`, `Close gap:calendar-needs-a-mouse`, `Promote capability:room-booking to GA`} {
+			if !regexp.MustCompile(want).MatchString(out) {
+				t.Errorf("%v doesn't show %s:\n%s", args, want, out)
+			}
+		}
+	}
+	if out, code := run(t, "hotel-bookings", "status", "--for", "feature:nowhere"); code == 0 || !strings.Contains(out, "feature:nowhere") {
+		t.Errorf("status --for something that isn't there exited %d, want it to fail and say so:\n%s", code, out)
 	}
 }
 

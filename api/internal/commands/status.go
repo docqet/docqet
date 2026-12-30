@@ -1,6 +1,7 @@
 package commands
 
 import (
+	"cmp"
 	"context"
 	"errors"
 	"fmt"
@@ -426,7 +427,7 @@ func (s statusView) print(out io.Writer, own func(io.Writer) io.Writer) error {
 	tw, w := table()
 	_, _ = fmt.Fprintf(w, "Readiness\t%s\n", s.missingText())
 	if s.Drag != nil {
-		_, _ = fmt.Fprintf(w, "Drags most\t%s\n", s.Drag.text())
+		_, _ = fmt.Fprintf(w, "Drags most\t%s\n", s.Drag.text(s.partPoints()[derive.DragPart(s.Drag.Part)]))
 	}
 	_, _ = fmt.Fprintf(w, "Maturity\t%s\n", s.maturityText())
 	_, _ = fmt.Fprintf(w, "Exposure\t%s\n", s.exposureText())
@@ -494,24 +495,49 @@ func (f figuresView) readinessText() string {
 		return "nothing started"
 	}
 	text := fmt.Sprintf("%d%% %s", *f.Readiness, f.Band)
-	if f.AtStake != nil {
-		text += fmt.Sprintf(", %.0f at stake", *f.AtStake)
+	if parts := f.partPoints(); parts != nil {
+		text += fmt.Sprintf(", %d at stake", parts[derive.DragAtStake])
 	}
 	return text
 }
 
 // missingText is the readiness, with its three parts, in points.
 func (f figuresView) missingText() string {
-	if f.Readiness == nil || f.LevelsToGo == nil || f.OutcomesUnmet == nil || f.AtStake == nil {
+	parts := f.partPoints()
+	if parts == nil {
 		return f.readinessText()
 	}
-	return fmt.Sprintf("%d%% %s: %.0f short of GA, %.0f unmet, %.0f at stake", *f.Readiness, f.Band, *f.LevelsToGo, *f.OutcomesUnmet, *f.AtStake)
+	return fmt.Sprintf("%d%% %s: %d short of GA, %d unmet, %d at stake", *f.Readiness, f.Band, parts[derive.DragLevelsToGo], parts[derive.DragOutcomesUnmet], parts[derive.DragAtStake])
+}
+
+// partPoints is what a readiness is missing, by part, in whole points that
+// add up to what it's short of 100: each rounded down, then those that lost
+// most rounded up. It's nil with nothing started.
+// docqet:implements capability:view-readiness
+func (f figuresView) partPoints() map[derive.DragPart]int {
+	if f.Readiness == nil || f.LevelsToGo == nil || f.OutcomesUnmet == nil || f.AtStake == nil {
+		return nil
+	}
+	exact := map[derive.DragPart]float64{derive.DragLevelsToGo: *f.LevelsToGo, derive.DragOutcomesUnmet: *f.OutcomesUnmet, derive.DragAtStake: *f.AtStake}
+	order := []derive.DragPart{derive.DragLevelsToGo, derive.DragOutcomesUnmet, derive.DragAtStake}
+	points, left := map[derive.DragPart]int{}, 100-*f.Readiness
+	for _, part := range order {
+		points[part] = int(exact[part])
+		left -= points[part]
+	}
+	slices.SortStableFunc(order, func(a, b derive.DragPart) int {
+		return cmp.Compare(exact[b]-float64(points[b]), exact[a]-float64(points[a]))
+	})
+	for _, part := range order[:min(max(left, 0), len(order))] {
+		points[part]++
+	}
+	return points
 }
 
 // text is the part that drags a readiness most, and what in it would give
 // back most: a capability promoted to GA, a gap closed or a decision
-// answered.
-func (d dragView) text() string {
+// answered. points is the part's, rounded as the readiness's parts are.
+func (d dragView) text(points int) string {
 	part, does := "short of GA", d.Ref+" to GA"
 	switch derive.DragPart(d.Part) {
 	case derive.DragOutcomesUnmet:
@@ -525,7 +551,7 @@ func (d dragView) text() string {
 			does = "answering " + d.Ref
 		}
 	}
-	text := fmt.Sprintf("%.0f %s", d.Points, part)
+	text := fmt.Sprintf("%d %s", points, part)
 	if d.Ref == "" {
 		return text
 	}
