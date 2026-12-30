@@ -20,6 +20,7 @@ import (
 
 	"github.com/docqet/docqet/api/internal/auth"
 	"github.com/docqet/docqet/api/internal/auth/oidctest"
+	"github.com/docqet/docqet/api/internal/cache/noop"
 	"github.com/docqet/docqet/api/internal/config"
 	"github.com/docqet/docqet/api/internal/database"
 	"github.com/docqet/docqet/api/internal/repositories/sqlite"
@@ -72,7 +73,7 @@ func newAssistants(t *testing.T, on features) *assistants {
 	apps := config.Config{Feedback: config.Feedback{Apps: []config.App{
 		{ID: "desk", Project: state.ProjectKey{Product: "hotel", Project: "hotel-bookings"}, Sites: []string{"https://desk.example.com"}, Keys: []string{"k"}, SendsFeedback: true, ShowsUpdates: true},
 	}}}
-	h, err := router(slog.New(slog.DiscardHandler), "dev", db, c.Provider, memory.NewProvider(), authn, nil, apps, on)
+	h, err := router(slog.New(slog.DiscardHandler), "dev", db, c.Provider, noop.NewProvider(), memory.NewProvider(), authn, nil, apps, on)
 	if err != nil {
 		t.Fatal(err)
 	}

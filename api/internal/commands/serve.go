@@ -19,6 +19,7 @@ import (
 	"github.com/urfave/cli/v3"
 
 	"github.com/docqet/docqet/api/internal/auth"
+	"github.com/docqet/docqet/api/internal/cache"
 	"github.com/docqet/docqet/api/internal/config"
 	"github.com/docqet/docqet/api/internal/database"
 	"github.com/docqet/docqet/api/internal/guide"
@@ -95,7 +96,7 @@ func ServeCommand() *cli.Command {
 				Usage:   "let people connect an AI assistant, Claude or ChatGPT, to act for them at /mcp. What it reads goes to the company behind it. Needs sign-in, so the issuer too",
 				Sources: cli.EnvVars("FEATURE_ASSISTANTS_ENABLED"),
 			},
-		}, slices.Concat(storageFlags(), databaseFlags(), oidcFlags())...),
+		}, slices.Concat(storageFlags(), databaseFlags(), cacheFlags(), oidcFlags())...),
 		Action: func(ctx context.Context, cmd *cli.Command) error {
 			logger := logs.New(os.Stderr, cmd.String("log-level"), cmd.String("log-format"))
 			settings, err := config.Load(cmd.String("config"), os.LookupEnv)
@@ -128,6 +129,10 @@ func ServeCommand() *cli.Command {
 			if objects != nil {
 				logger.InfoContext(ctx, "keeping uploaded files", "storage_provider", objects.Name())
 			}
+			states, err := stateCache(cmd)
+			if err != nil {
+				return err
+			}
 			authn, err := authenticator(ctx, cmd, logger)
 			if err != nil {
 				return err
@@ -141,7 +146,7 @@ func ServeCommand() *cli.Command {
 				logger.InfoContext(ctx, "people can connect AI assistants, and what one reads goes to the company behind it", "url", authn.PublicURL()+httphandlers.AssistantsPath)
 			}
 			c := databaseConfig(cmd)
-			logger.InfoContext(ctx, "starting docqet server", "version", cmd.Root().Version, "database_provider", c.Provider, "database", c.Name())
+			logger.InfoContext(ctx, "starting docqet server", "version", cmd.Root().Version, "database_provider", c.Provider, "database", c.Name(), "cache_provider", states.Name())
 			if c.Provider == database.SQLite && c.URL != "" {
 				logger.WarnContext(ctx, "DATABASE_URL is set but not used, since the database provider is sqlite: set DATABASE_PROVIDER to turso or postgres to use it")
 			}
@@ -178,7 +183,7 @@ func ServeCommand() *cli.Command {
 				hooks.Close(stopping)
 			}()
 
-			handler, err := router(logger, cmd.Root().Version, db, c.Provider, objects, authn, hooks, settings, features{feedback: feedback, updates: updates, assistants: assistants})
+			handler, err := router(logger, cmd.Root().Version, db, c.Provider, states, objects, authn, hooks, settings, features{feedback: feedback, updates: updates, assistants: assistants})
 			if err != nil {
 				return err
 			}
@@ -239,15 +244,16 @@ type features struct{ feedback, updates, assistants bool }
 // the server's database of the database provider names, its docs under /docs,
 // and the UI under everything else, which reads only the API. With authn,
 // every request but the readiness probe and sign-in needs a token it accepts.
-// Without it, the server is open. Uploaded files' bytes are in objects, which
-// only feedback and updates need. version is the docqet running, which the
+// Without it, the server is open. States already read are kept in states.
+// Uploaded files' bytes are in objects, which only feedback and updates need.
+// version is the docqet running, which the
 // API reports for the UI to show. With feedback, the apps settings lets in can
 // send it, with no token, and the UI shows it. With updates, those apps can
 // read what's published, with no token either, and the UI is where it's
 // written. With assistants, which needs authn, AI assistants can sign in for
 // someone, and reach the API through /mcp. New feedback is told to hooks, which
 // is nil with no webhooks.
-func router(logger *slog.Logger, version string, db *sql.DB, provider string, objects storage.Provider, authn *auth.Authenticator, hooks *webhooks.Sender, settings config.Config, on features) (http.Handler, error) {
+func router(logger *slog.Logger, version string, db *sql.DB, provider string, states cache.Provider, objects storage.Provider, authn *auth.Authenticator, hooks *webhooks.Sender, settings config.Config, on features) (http.Handler, error) {
 	uiHandler, err := httphandlers.NewUIHandler()
 	if err != nil {
 		return nil, err
@@ -270,7 +276,7 @@ func router(logger *slog.Logger, version string, db *sql.DB, provider string, ob
 		health.AddDependency("storage", string(objects.Name()), p.Ping)
 	}
 	repos := newRepositories(db, provider)
-	stateService := services.NewStateService(repos.states, repos.uow)
+	stateService := services.NewStateService(repos.states, repos.uow, states)
 	projects := httphandlers.NewProjectsHandler(logger, stateService)
 	products := httphandlers.NewProductsHandler(logger, services.NewReadService(latestStates(stateService)))
 	health.Start()

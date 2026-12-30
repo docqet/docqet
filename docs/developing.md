@@ -141,6 +141,8 @@ add them to an app is in
 | `DATABASE_PATH`            | `--database`                 | `data/docqet.db` | The server's SQLite database |
 | `DATABASE_URL`             | `--database-url`             |                  | The server's Turso or Postgres database, `libsql://<host>` or `postgres://<user>:<password>@<host>/<database>` |
 | `DATABASE_AUTH_TOKEN`      | `--database-auth-token`      |                  | A token for the Turso database |
+| `CACHE_PROVIDER`           | `--cache-provider`           | `memory`         | What keeps the states `serve` has read: `memory`, or `noop` to keep none |
+| `CACHE_MEMORY_MAX_STATES`  | `--cache-memory-max-states`  | `64`             | The most states `memory` keeps. Set it above the number of projects on the server |
 | `MIGRATE`                  | `--migrate`                  | `false`          | `serve` migrates the database before it starts |
 | `FEATURE_FEEDBACK_ENABLED` | `--feature-feedback-enabled` | `false`          | `serve` takes feedback, a prototype |
 | `FEATURE_UPDATES_ENABLED`  | `--feature-updates-enabled`  | `false`          | `serve` keeps updates, a prototype |
@@ -156,8 +158,8 @@ add them to an app is in
 | `PUBLIC_URL`               | `--public-url`               |                  | The server's address as people reach it. [Webhooks](webhooks.md) link to feedback and its files at it, and [sign-in](authentication.md#2-configure-the-server) needs it |
 | `CONFIG_FILE`              | `--config`                   |                  | `serve`'s configuration file, such as `/etc/docqet/config.yaml` |
 
-The features' and files' settings, `FEATURE_`, `STORAGE_` and `S3_`, can be in
-the configuration file too. A flag wins over a variable, and a variable over
+The features', files' and cache's settings, `FEATURE_`, `STORAGE_`, `S3_` and
+`CACHE_`, can be in the configuration file too. A flag wins over a variable, and a variable over
 the file. Set a secret by its variable, never its flag, which others on the
 machine can see.
 

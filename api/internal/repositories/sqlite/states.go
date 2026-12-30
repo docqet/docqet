@@ -81,23 +81,26 @@ func (r *StateRepository) GetLatestCommit(ctx context.Context, project state.Pro
 		`SELECT `+commitColumns+` FROM commits WHERE product = ? AND project = ? ORDER BY committed_at DESC, applied_at DESC LIMIT 1`, project.Product, project.Project))
 }
 
-// ListProjects returns every project with a commit stored, by product, then
-// by its ID.
-func (r *StateRepository) ListProjects(ctx context.Context) ([]state.ProjectKey, error) {
-	rows, err := on(ctx, r.db).QueryContext(ctx, `SELECT DISTINCT product, project FROM commits ORDER BY product, project`)
+// ListLatestCommits returns every project's most recent commit, as
+// GetLatestCommit has it, by product, then by the project's ID.
+func (r *StateRepository) ListLatestCommits(ctx context.Context) ([]repositories.AppliedCommit, error) {
+	rows, err := on(ctx, r.db).QueryContext(ctx, `
+		SELECT `+commitColumns+` FROM (
+			SELECT *, ROW_NUMBER() OVER (PARTITION BY product, project ORDER BY committed_at DESC, applied_at DESC) AS place FROM commits
+		) WHERE place = 1 ORDER BY product, project`)
 	if err != nil {
 		return nil, err
 	}
 	defer func() { _ = rows.Close() }()
-	var projects []state.ProjectKey
+	var commits []repositories.AppliedCommit
 	for rows.Next() {
-		var p state.ProjectKey
-		if err := rows.Scan(&p.Product, &p.Project); err != nil {
+		c, err := scanCommit(rows)
+		if err != nil {
 			return nil, err
 		}
-		projects = append(projects, p)
+		commits = append(commits, c)
 	}
-	return projects, rows.Err()
+	return commits, rows.Err()
 }
 
 // DeleteCommits deletes every commit stored for a project, or returns
@@ -123,7 +126,8 @@ func (r *StateRepository) DeleteUnusedStates(ctx context.Context) error {
 	return err
 }
 
-func scanCommit(row *sql.Row) (repositories.AppliedCommit, error) {
+// scanCommit reads a commit from a row, or from the row rows are at.
+func scanCommit(row interface{ Scan(dest ...any) error }) (repositories.AppliedCommit, error) {
 	var (
 		c                      repositories.AppliedCommit
 		parents                string

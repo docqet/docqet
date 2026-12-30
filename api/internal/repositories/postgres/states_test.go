@@ -5,7 +5,6 @@ package postgres_test
 import (
 	"errors"
 	"reflect"
-	"slices"
 	"testing"
 	"time"
 
@@ -51,8 +50,8 @@ func TestStates(t *testing.T) {
 	if _, err := states.GetCommit(ctx, project, "none"); !errors.Is(err, repositories.ErrNotFound) {
 		t.Errorf("GetCommit of none = %v, want ErrNotFound", err)
 	}
-	if got, err := states.ListProjects(ctx); err != nil || !slices.Equal(got, []state.ProjectKey{other.Key, project}) {
-		t.Errorf("ListProjects = %v, %v", got, err)
+	if got, err := states.ListLatestCommits(ctx); err != nil || !reflect.DeepEqual(got, []repositories.AppliedCommit{other, second}) {
+		t.Errorf("ListLatestCommits = %+v, %v, want %+v and %+v", got, err, other, second)
 	}
 	orphan := first
 	orphan.SHA, orphan.StateHash = "c", "missing"

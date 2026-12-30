@@ -40,8 +40,8 @@ repositories, and a third is planned:
 - **`StateRepository`** holds each state applied: its project and product,
   commit, parents, commit time, when it was applied, and the state. A state is
   never changed once it's written. Roughly: `Upsert`, `Get` a project's state
-  at a commit, `GetLatest`, `List` a product's latest states, `ListProducts`
-  and `ListProjects`.
+  at a commit, `GetLatest`, and `ListLatestCommits`, every
+  project's latest.
 - **A repository for test and QA results**, kept as they were sent, for a
   project's commit, including one not applied yet.
 - **A repository for the changes** worked out as each state is applied,
@@ -148,6 +148,31 @@ placeholders, named for now by what they hold (see
   too.
 - **The S3 provider's integration test** runs against `compose.yml`'s
   `ministack` service, with `make test-integration`.
+
+## The cache
+
+Every read works its answer out from whole states, and one page makes many
+reads, so the server keeps the states it has read.
+
+- **`api/internal/cache` is the boundary**: a `Provider` keeps states by their
+  hash. Each is in a folder of its own, and `serve` picks one by
+  `CACHE_PROVIDER`:
+
+  | Provider | Keeps states in | For |
+  | --- | --- | --- |
+  | `memory`, the default | The server's memory, already parsed, until it stops | Any server. Several each keep their own |
+  | `noop` | Nowhere | A server with little memory, or finding out whether the cache is behind a problem |
+
+- **It never goes out of date.** What's under a hash never changes. Which commit
+  is each project's latest isn't cached: `ListLatestCommits` asks the database on
+  every read, in one query, so what's applied shows at once, from every server.
+- **`memory` keeps up to `CACHE_MEMORY_MAX_STATES`**, then forgets the one read
+  longest ago. With fewer than there are projects, each read of them all would
+  forget what the next one needs.
+- **Reads share a cached state, so nothing changes one.** `combine` copies what
+  it works on.
+- **A removed project's state can stay in memory** until it's forgotten or the
+  server stops, but nothing points at it, so nothing can read it.
 
 ## Turso
 

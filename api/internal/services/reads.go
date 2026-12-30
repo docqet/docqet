@@ -95,6 +95,8 @@ type View struct {
 // View returns a product put together within scope, or ErrProductNotFound,
 // or ErrInvalidScope for a project that isn't the product's, or an
 // initiative, area, feature or persona that isn't showing.
+//
+// It never changes a state its source gave, which other reads may share.
 func (s *ReadService) View(ctx context.Context, product string, scope Scope) (*View, error) {
 	products, err := s.Products(ctx)
 	if err != nil {
@@ -104,14 +106,35 @@ func (s *ReadService) View(ctx context.Context, product string, scope Scope) (*V
 	if i < 0 {
 		return nil, ErrProductNotFound
 	}
+	return products[i].view(scope)
+}
+
+// Views returns every product, whole, in the order Products has them, reading
+// their states once.
+func (s *ReadService) Views(ctx context.Context) ([]*View, error) {
+	products, err := s.Products(ctx)
+	if err != nil {
+		return nil, err
+	}
+	views := make([]*View, len(products))
+	for i, p := range products {
+		if views[i], err = p.view(Scope{}); err != nil {
+			return nil, err
+		}
+	}
+	return views, nil
+}
+
+// view puts p together within scope, as View does.
+func (p ProductSummary) view(scope Scope) (*View, error) {
 	// Findings are settled across the whole product first, so one a project
 	// left to another stays settled when only some projects show.
-	all := combine.Settle(products[i].States)
+	all := combine.Settle(p.States)
 	states := all
 	if len(scope.Projects) > 0 {
 		for _, id := range scope.Projects {
 			if !slices.ContainsFunc(all, func(st *state.State) bool { return st.Project.ID == id }) {
-				return nil, fmt.Errorf("%w: %s isn't one of %s's projects", ErrInvalidScope, id, product)
+				return nil, fmt.Errorf("%w: %s isn't one of %s's projects", ErrInvalidScope, id, p.ID)
 			}
 		}
 		states = forProjects(all, scope.Projects)
@@ -130,11 +153,11 @@ func (s *ReadService) View(ctx context.Context, product string, scope Scope) (*V
 			return nil, fmt.Errorf("%w: %s isn't showing", ErrInvalidScope, state.DocRef(state.TypeFeature, f))
 		}
 	}
-	for _, p := range scope.Personas {
+	for _, id := range scope.Personas {
 		if !slices.ContainsFunc(states, func(st *state.State) bool {
-			return slices.ContainsFunc(st.Personas, func(x state.Persona) bool { return x.ID == p })
+			return slices.ContainsFunc(st.Personas, func(x state.Persona) bool { return x.ID == id })
 		}) {
-			return nil, fmt.Errorf("%w: %s isn't showing", ErrInvalidScope, state.DocRef(state.TypePersona, p))
+			return nil, fmt.Errorf("%w: %s isn't showing", ErrInvalidScope, state.DocRef(state.TypePersona, id))
 		}
 	}
 	states = combine.Narrow(states, combine.Scope{Initiative: scope.Initiative, Areas: scope.Areas, Features: scope.Features, Personas: scope.Personas})

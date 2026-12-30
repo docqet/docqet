@@ -817,6 +817,8 @@ docqet serve --config /etc/docqet/config.yaml
 - **`--storage-provider` says where uploaded files go**: a directory, or an
   S3-compatible bucket. Every setting is in
   [Developing](../../../docs/developing.md#configuration).
+- **`--cache-provider` says what keeps the states it has read**, so pages load
+  without reading them from the database again: its own memory, or nothing.
 - **`--config` names its configuration file**, which says which apps can send
   feedback and show updates, and how much, and can turn those on. It's read when the server starts, and a mistake in it
   stops the server from starting. What goes in it is in

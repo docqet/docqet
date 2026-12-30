@@ -5,7 +5,7 @@ package sqlite_test
 import (
 	"context"
 	"path/filepath"
-	"slices"
+	"reflect"
 	"testing"
 	"time"
 
@@ -33,6 +33,13 @@ func TestProjectsAreKeptByProduct(t *testing.T) {
 	museum := state.ProjectKey{Product: "museum", Project: "ui"}
 	at := time.Date(2026, 12, 1, 9, 0, 0, 0, time.UTC)
 	for i, key := range []state.ProjectKey{museum, hotel} {
+		// An earlier commit, which neither project's latest should be.
+		if err := states.PutState(ctx, "older", []byte("{}")); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := states.UpsertCommit(ctx, repositories.AppliedCommit{Key: key, SHA: "older", CommittedAt: at.Add(-time.Hour), AppliedAt: at.Add(time.Hour), StateHash: "older"}); err != nil {
+			t.Fatal(err)
+		}
 		hash := "hash-" + key.Product
 		if err := states.PutState(ctx, hash, []byte("{}")); err != nil {
 			t.Fatal(err)
@@ -45,18 +52,19 @@ func TestProjectsAreKeptByProduct(t *testing.T) {
 		}
 	}
 
+	var latests []repositories.AppliedCommit
 	for _, key := range []state.ProjectKey{hotel, museum} {
 		latest, err := states.GetLatestCommit(ctx, key)
 		if err != nil || latest.Key != key || latest.StateHash != "hash-"+key.Product {
 			t.Errorf("GetLatestCommit(%s) = %+v, %v, want its own", key, latest, err)
 		}
+		latests = append(latests, latest)
 		commit, err := states.GetCommit(ctx, key, "abc123")
 		if err != nil || commit.Key != key || commit.StateHash != "hash-"+key.Product {
 			t.Errorf("GetCommit(%s) = %+v, %v, want its own", key, commit, err)
 		}
 	}
-	projects, err := states.ListProjects(ctx)
-	if err != nil || !slices.Equal(projects, []state.ProjectKey{hotel, museum}) {
-		t.Errorf("ListProjects = %v, %v, want both", projects, err)
+	if got, err := states.ListLatestCommits(ctx); err != nil || !reflect.DeepEqual(got, latests) {
+		t.Errorf("ListLatestCommits = %+v, %v, want %+v", got, err, latests)
 	}
 }

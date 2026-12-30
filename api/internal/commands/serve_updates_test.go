@@ -10,6 +10,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/docqet/docqet/api/internal/cache/noop"
 	"github.com/docqet/docqet/api/internal/config"
 	"github.com/docqet/docqet/api/internal/database"
 	"github.com/docqet/docqet/api/internal/state"
@@ -32,7 +33,7 @@ func TestAppsReadOnlyWhatsPublished(t *testing.T) {
 		{ID: "bills", Project: state.ProjectKey{Product: "hotel", Project: "hotel-billing"}, Sites: []string{"https://bills.example.com"}, Keys: []string{"bills-key"}, ShowsUpdates: true},
 		{ID: "kiosk", Project: state.ProjectKey{Product: "hotel", Project: "hotel-bookings"}, Sites: []string{"https://kiosk.example.com"}, Keys: []string{"kiosk-key"}, SendsFeedback: true},
 	}}}
-	h, err := router(slog.New(slog.DiscardHandler), "dev", db, c.Provider, memory.NewProvider(), nil, nil, settings, features{feedback: true, updates: true})
+	h, err := router(slog.New(slog.DiscardHandler), "dev", db, c.Provider, noop.NewProvider(), memory.NewProvider(), nil, nil, settings, features{feedback: true, updates: true})
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -18,6 +18,9 @@ commands: list,  ├──▶ read service ──▶ combine, derive
 - **The read service takes its states from a source**, chosen where the app
   is wired: the server's store for `docqet serve`, the working tree, indexed
   in memory, for local reads, and the server's API for `--remote`.
+- **The server's store keeps states it has read** in
+  [a cache](storage.md#the-cache), so most reads fetch only which commit is each
+  project's latest. States are shared between reads, so no read changes one.
 - **So every reader shows the same thing.** `docqet list gaps` calls the same
   method the `GET /gaps` handler does. `docqet preview` sends the working tree to a
   local server as `apply` sends a commit, so the UI can't tell them apart.

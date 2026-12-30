@@ -22,6 +22,7 @@ import (
 
 	"github.com/docqet/docqet/api/internal/auth"
 	"github.com/docqet/docqet/api/internal/auth/oidctest"
+	"github.com/docqet/docqet/api/internal/cache/noop"
 	"github.com/docqet/docqet/api/internal/config"
 	"github.com/docqet/docqet/api/internal/database"
 	httphandlers "github.com/docqet/docqet/api/internal/handlers/http"
@@ -115,7 +116,7 @@ func (s *tool) start(ctx context.Context) error {
 	updates := httphandlers.NewUpdatesHandler(logger, services.NewUpdateService(s.updates, s.feedback, objects, states, uow), objects, services.NewFeedbackApps(desk))
 	updates.RegisterAppRoutes(r)
 	updates.RegisterRoutes(r.With(signIn.MiddlewareForUI))
-	applied := services.NewStateService(states, uow)
+	applied := services.NewStateService(states, uow, noop.NewProvider())
 	latest := func(ctx context.Context) ([]*state.State, error) {
 		all, err := applied.ListLatest(ctx)
 		shown := make([]*state.State, len(all))

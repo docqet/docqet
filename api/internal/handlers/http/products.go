@@ -81,18 +81,13 @@ func (h *ProductsHandler) RegisterRoutes(r chi.Router) {
 // ListProducts lists every product, each with every project of its own.
 // docqet:implements capability:view-a-product
 func (h *ProductsHandler) ListProducts(w http.ResponseWriter, r *http.Request) {
-	summaries, err := h.reads.Products(r.Context())
+	views, err := h.reads.Views(r.Context())
 	if err != nil {
 		h.fail(w, r, err)
 		return
 	}
-	products := make([]ProductResource, len(summaries))
-	for i, s := range summaries {
-		v, err := h.reads.View(r.Context(), s.ID, services.Scope{})
-		if err != nil {
-			h.fail(w, r, err)
-			return
-		}
+	products := make([]ProductResource, len(views))
+	for i, v := range views {
 		products[i] = newProductResource(v)
 	}
 	writePage(w, r, products)

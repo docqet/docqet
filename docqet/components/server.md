@@ -71,6 +71,10 @@ two can't differ. A tool leaves out what an assistant doesn't need: where a doc'
 code is, the figures behind the UI's charts, who gave feedback, and who wrote an
 update.
 
+Every read starts from whole states, which `api/internal/cache` keeps by their
+hash once they're read. Reads share them, so nothing may change one. How is in
+[Storage](../../docs/architecture/storage.md#the-cache).
+
 Events go out through `api/internal/webhooks`, in the background and only once
 what they're about is stored. The same package writes each format a webhook can
 have. How is in

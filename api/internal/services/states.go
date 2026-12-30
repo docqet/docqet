@@ -12,6 +12,7 @@ import (
 	"regexp"
 	"time"
 
+	"github.com/docqet/docqet/api/internal/cache"
 	"github.com/docqet/docqet/api/internal/check"
 	"github.com/docqet/docqet/api/internal/repositories"
 	"github.com/docqet/docqet/api/internal/state"
@@ -31,13 +32,14 @@ var (
 type StateService struct {
 	states repositories.StateRepository
 	uow    repositories.UnitOfWork
+	cache  cache.Provider
 	now    func() time.Time
 }
 
 // NewStateService returns a StateService over states, writing in uow's
-// transactions.
-func NewStateService(states repositories.StateRepository, uow repositories.UnitOfWork) *StateService {
-	return &StateService{states: states, uow: uow, now: time.Now}
+// transactions, and keeping the states it reads in cache.
+func NewStateService(states repositories.StateRepository, uow repositories.UnitOfWork, cache cache.Provider) *StateService {
+	return &StateService{states: states, uow: uow, cache: cache, now: time.Now}
 }
 
 // Applied is a project's state at a commit, as the server holds it.
@@ -164,30 +166,38 @@ func (s *StateService) GetLatest(ctx context.Context, project state.ProjectKey) 
 // ListLatest returns every project's latest applied state, by product, then
 // by project ID.
 func (s *StateService) ListLatest(ctx context.Context) ([]Applied, error) {
-	projects, err := s.states.ListProjects(ctx)
+	commits, err := s.states.ListLatestCommits(ctx)
 	if err != nil {
 		return nil, err
 	}
-	latest := make([]Applied, 0, len(projects))
-	for _, p := range projects {
-		a, err := s.GetLatest(ctx, p)
+	latest := make([]Applied, 0, len(commits))
+	for _, c := range commits {
+		a, err := s.withState(ctx, c)
 		if err != nil {
-			return nil, fmt.Errorf("the latest state of %s: %w", p, err)
+			return nil, err
 		}
 		latest = append(latest, a)
 	}
 	return latest, nil
 }
 
+// withState is c with its state, from the cache when it's there. Everything in
+// the state but its header is shared with other reads, so it's never changed.
 func (s *StateService) withState(ctx context.Context, c repositories.AppliedCommit) (Applied, error) {
-	body, err := s.states.GetState(ctx, c.StateHash)
-	if err != nil {
-		return Applied{}, fmt.Errorf("the state of %s at %s: %w", c.Key, c.SHA, err)
+	stored, ok := s.cache.Get(ctx, c.StateHash)
+	if !ok {
+		body, err := s.states.GetState(ctx, c.StateHash)
+		if err != nil {
+			return Applied{}, fmt.Errorf("the state of %s at %s: %w", c.Key, c.SHA, err)
+		}
+		stored = &state.State{}
+		if err := json.Unmarshal(body, stored); err != nil {
+			return Applied{}, err
+		}
+		s.cache.Put(ctx, c.StateHash, stored)
 	}
-	var st state.State
-	if err := json.Unmarshal(body, &st); err != nil {
-		return Applied{}, err
-	}
+	// Commits can share a state, so what's this commit's goes on a copy.
+	st := *stored
 	st.Commit, st.IndexedAt = c.SHA, c.IndexedAt
 	return Applied{Commit: c, State: &st}, nil
 }

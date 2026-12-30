@@ -118,6 +118,19 @@ updates go. Each setting is a variable and a flag too, so `bucket` in `s3` is
 `s3` needs its bucket and access key, and the server doesn't start without
 them. Changing the provider doesn't move the files already kept.
 
+## What it keeps in memory
+
+The server keeps each project's docs in memory once it has read them, so pages
+load without reading them from the database again. What was applied last shows
+at once either way.
+
+| Setting | What it is | Default |
+| --- | --- | --- |
+| `cache.provider` | `memory`, or `noop` to keep none | `memory` |
+| `cache.memory-max-states` | The most it keeps, one for each project and some for what each had before. Set it above the number of projects on the server, or pages load slowly | `64` |
+
+They're also `CACHE_PROVIDER` and `CACHE_MEMORY_MAX_STATES`.
+
 ## Trusted proxies
 
 `trusted-proxies` lists the addresses, or ranges of them, of the proxies and

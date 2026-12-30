@@ -13,6 +13,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/docqet/docqet/api/internal/cache/noop"
 	"github.com/docqet/docqet/api/internal/config"
 	"github.com/docqet/docqet/api/internal/database"
 	"github.com/docqet/docqet/api/internal/state"
@@ -54,7 +55,7 @@ func TestNewFeedbackIsSentToWebhooks(t *testing.T) {
 		PerAddress: config.AddressLimits{Burst: 10, PerMinute: 10, DataPerHour: 1 << 20},
 		Apps:       []config.App{{ID: "desk", Project: state.ProjectKey{Product: "hotel", Project: "hotel-bookings"}, Sites: []string{"https://desk.example.com"}, Keys: []string{"desk-key"}, SendsFeedback: true}},
 	}}
-	h, err := router(logger, "dev", db, c.Provider, memory.NewProvider(), nil, hooks, settings, features{feedback: true})
+	h, err := router(logger, "dev", db, c.Provider, noop.NewProvider(), memory.NewProvider(), nil, hooks, settings, features{feedback: true})
 	if err != nil {
 		t.Fatal(err)
 	}

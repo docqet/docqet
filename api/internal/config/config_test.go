@@ -25,6 +25,7 @@ feature:
   updates: {enabled: false}
   assistants: {enabled: true}
 storage: {provider: s3}
+cache: {memory-max-states: 200}
 s3:
   bucket: ${BUCKET}
   endpoint: ${ENDPOINT:-}
@@ -35,7 +36,7 @@ s3:
 	}
 	want := map[string]string{
 		"feature-feedback-enabled": "true", "feature-updates-enabled": "false", "feature-assistants-enabled": "true",
-		"storage-provider": "s3", "s3-bucket": "files", "s3-use-path-style": "true",
+		"storage-provider": "s3", "cache-memory-max-states": "200", "s3-bucket": "files", "s3-use-path-style": "true",
 	}
 	if !maps.Equal(c.Flags, want) {
 		t.Errorf("Flags = %v, want %v", c.Flags, want)

@@ -36,9 +36,9 @@ type StateRepository interface {
 	// GetLatestCommit returns a project's most recent commit by commit time,
 	// or ErrNotFound when none is stored.
 	GetLatestCommit(ctx context.Context, project state.ProjectKey) (AppliedCommit, error)
-	// ListProjects returns every project with a commit stored, by product,
-	// then by its ID.
-	ListProjects(ctx context.Context) ([]state.ProjectKey, error)
+	// ListLatestCommits returns the commit GetLatestCommit does for every
+	// project with one stored, by product, then by the project's ID.
+	ListLatestCommits(ctx context.Context) ([]AppliedCommit, error)
 	// DeleteCommits deletes every commit stored for a project, or returns
 	// ErrNotFound when none is. The states they point at stay.
 	DeleteCommits(ctx context.Context, project state.ProjectKey) error

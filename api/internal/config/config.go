@@ -125,6 +125,10 @@ type file struct {
 		Provider *string `yaml:"provider"`
 		LocalDir *string `yaml:"local-dir"`
 	} `yaml:"storage"`
+	Cache struct {
+		Provider        *string `yaml:"provider"`
+		MemoryMaxStates *string `yaml:"memory-max-states"`
+	} `yaml:"cache"`
 	S3 struct {
 		Endpoint        *string `yaml:"endpoint"`
 		Region          *string `yaml:"region"`
@@ -240,6 +244,8 @@ func resolve(f file, v values) (Config, error) {
 		v.toggle("feature.assistants.enabled", f.Feature.Assistants.Enabled, c.Flags),
 		v.setting("storage.provider", f.Storage.Provider, c.Flags),
 		v.setting("storage.local-dir", f.Storage.LocalDir, c.Flags),
+		v.setting("cache.provider", f.Cache.Provider, c.Flags),
+		v.setting("cache.memory-max-states", f.Cache.MemoryMaxStates, c.Flags),
 		v.setting("s3.endpoint", f.S3.Endpoint, c.Flags),
 		v.setting("s3.region", f.S3.Region, c.Flags),
 		v.setting("s3.bucket", f.S3.Bucket, c.Flags),

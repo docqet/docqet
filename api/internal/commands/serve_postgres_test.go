@@ -10,6 +10,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/docqet/docqet/api/internal/cache/noop"
 	"github.com/docqet/docqet/api/internal/config"
 	"github.com/docqet/docqet/api/internal/database"
 	"github.com/docqet/docqet/api/internal/database/postgrestest"
@@ -28,7 +29,7 @@ func TestRouterKeepsEverythingInPostgres(t *testing.T) {
 	if _, _, err := database.Migrate(t.Context(), db, c.Provider); err != nil {
 		t.Fatal(err)
 	}
-	h, err := router(slog.New(slog.DiscardHandler), "dev", db, c.Provider, memory.NewProvider(), nil, nil, config.Config{}, features{feedback: true, updates: true})
+	h, err := router(slog.New(slog.DiscardHandler), "dev", db, c.Provider, noop.NewProvider(), memory.NewProvider(), nil, nil, config.Config{}, features{feedback: true, updates: true})
 	if err != nil {
 		t.Fatal(err)
 	}
