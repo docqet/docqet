@@ -6,7 +6,7 @@ description: >-
   Engineers mark the place in the code where a gap shows with a comment naming
   it, instead of a bare TODO, so it's found from the gap and the gap from the
   code.
-stability: prototype
+stability: alpha
 within: feature:gaps
 used-by: [persona:engineer, persona:product-engineer]
 included-in: [initiative:mvp]

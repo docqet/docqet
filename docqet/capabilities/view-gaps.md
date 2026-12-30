@@ -5,7 +5,7 @@ name: View gaps
 description: >-
   Everyone sees every gap still open together, each with what it's on and
   the risk it carries, and can search, narrow, order and group them.
-stability: prototype
+stability: alpha
 within: feature:gaps
 used-by: [persona:product-owner, persona:product-engineer, persona:engineer, persona:support, persona:newcomer]
 included-in: [initiative:mvp]

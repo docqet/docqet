@@ -6,7 +6,7 @@ description: >-
   People record each gap as a doc of its own, product or technical, on the
   docs it's about, with what it affects and its impact, likelihood and
   reach.
-stability: prototype
+stability: alpha
 within: feature:gaps
 used-by: [persona:engineer, persona:product-engineer, persona:product-owner]
 included-in: [initiative:mvp]

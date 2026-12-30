@@ -115,6 +115,51 @@ func TestAProductsProjectsShowTogether(t *testing.T) {
 	}
 }
 
+// Every gap showing is listed, each with what it's on and the risk it carries
+// at the level of the capability it's on.
+// docqet:verifies capability:view-gaps
+func TestAProductsGapsAreListed(t *testing.T) {
+	gap := func(id, capability string) state.Gap {
+		return state.Gap{
+			ID: id, File: id + ".md", Name: id, Kind: "product", On: []string{"capability:" + capability},
+			Affects: []string{"outcome:usability/beta/everyone"}, Impact: "blocking", Likelihood: "certain", Reach: "all",
+		}
+	}
+	bookings := &state.State{
+		Project: state.Ident{ID: "hotel-bookings", Name: "Hotel Bookings"}, Product: &state.Ident{ID: "hotel", Name: "Hotel"},
+		Rubric: state.Rubric{Qualities: []state.Quality{{ID: "usability", Levels: []state.Level{{Level: "beta", Outcomes: []state.Outcome{{ID: "outcome:usability/beta/everyone", Level: "beta"}}}}}}},
+		Capabilities: []state.Capability{
+			{ID: "room-booking", File: "room-booking.md", Name: "Book a room", Stability: "beta"},
+			{ID: "waitlist", File: "waitlist.md", Name: "Waitlist a guest", Stability: "prototype"},
+		},
+		Gaps: []state.Gap{gap("early", "waitlist"), gap("needs-a-mouse", "room-booking")},
+	}
+	reads := services.NewReadService(func(context.Context) ([]*state.State, error) { return []*state.State{bookings}, nil })
+	r := chi.NewRouter()
+	NewProductsHandler(slog.New(slog.DiscardHandler), reads).RegisterRoutes(r)
+	w := httptest.NewRecorder()
+	r.ServeHTTP(w, httptest.NewRequest(http.MethodGet, "/products/hotel/gaps", nil))
+	var gaps []GapResource
+	if err := json.Unmarshal(w.Body.Bytes(), &gaps); w.Code != http.StatusOK || err != nil {
+		t.Fatalf("GET gaps = %d, %v: %s", w.Code, err, w.Body)
+	}
+
+	got := map[string]GapResource{}
+	for _, g := range gaps {
+		got[g.ID] = g
+	}
+	early, mouse := got["hotel-bookings/early"], got["hotel-bookings/needs-a-mouse"]
+	if len(gaps) != 2 || len(early.On) != 1 || early.On[0] != "capability:waitlist" || len(mouse.On) != 1 || mouse.On[0] != "capability:room-booking" {
+		t.Fatalf("gaps = %+v, want both, each on its capability", gaps)
+	}
+	if mouse.Impact != "blocking" || mouse.Likelihood != "certain" || mouse.Reach != "all" || mouse.Risk.Score <= 0 {
+		t.Errorf("needs-a-mouse = %+v, want its ratings and a risk", mouse)
+	}
+	if len(mouse.Unmet) != 1 || mouse.Unmet[0].Capability != "room-booking" || len(early.Unmet) != 0 {
+		t.Errorf("unmet = %+v and %+v, want the outcome unmet only on the capability whose level expects it", mouse.Unmet, early.Unmet)
+	}
+}
+
 // docqet:verifies capability:narrow-to-areas capability:narrow-to-features
 // docqet:verifies capability:narrow-to-personas capability:narrow-to-an-initiative
 func TestAProductIsNarrowedToAScope(t *testing.T) {

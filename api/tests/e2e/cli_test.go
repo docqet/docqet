@@ -221,6 +221,44 @@ func TestRecordAProblem(t *testing.T) {
 	}
 }
 
+// A project's gap docs are read and checked, and each one shows as written,
+// product or technical, with what it's on, what it affects and its ratings.
+// docqet:verifies capability:record-a-gap
+func TestRecordAGap(t *testing.T) {
+	for _, c := range []struct {
+		example, gap string
+		want         []string
+	}{
+		{"hotel-bookings", "gap:calendar-needs-a-mouse", []string{"Calendar needs a mouse", "product", "capability:room-booking", "blocking, certain, all", "outcome:usability/beta/everyone"}},
+		{"hotel-billing", "gap:corrections-of-corrections-untested", []string{"Corrections of corrections untested", "technical", "component:ledger", "damaging, expected, few", "outcome:maintainability/ga/others-can-change"}},
+	} {
+		if out, code := run(t, c.example, "check"); code != 0 {
+			t.Errorf("check of %s exited %d, want 0:\n%s", c.example, code, out)
+		}
+		out, code := run(t, c.example, "show", c.gap)
+		if code != 0 {
+			t.Fatalf("show %s exited %d, want 0:\n%s", c.gap, code, out)
+		}
+		for _, want := range c.want {
+			if !strings.Contains(out, want) {
+				t.Errorf("show %s doesn't say %q:\n%s", c.gap, want, out)
+			}
+		}
+	}
+}
+
+// A gap marked in the code is found from the gap, and the gap from the code.
+// docqet:verifies capability:mark-a-gap-in-code
+func TestMarkAGapInCode(t *testing.T) {
+	const gap, file = "gap:clashes-logged-as-unknown", "src/booking/repository.ts"
+	if out, code := run(t, "hotel-bookings", "show", gap); code != 0 || !strings.Contains(out, file) {
+		t.Errorf("show %s exited %d, want 0 and it to say %s:\n%s", gap, code, file, out)
+	}
+	if out, code := run(t, "hotel-bookings", "touches", file); code != 0 || !strings.Contains(out, gap) {
+		t.Errorf("touches %s exited %d, want 0 and it to say %s:\n%s", file, code, gap, out)
+	}
+}
+
 // The rubric's qualities and expected outcomes are looked up like any doc,
 // though no project declares them: an outcome with the capabilities whose
 // level expects it, where it stands for each, and what affects or meets it.
