@@ -62,7 +62,8 @@ Every view works the same way, so these hold across all its parts:
   `/capabilities/deposits`. The query says its tab, its list's filters and
   the scope. Back and forward work, any view can be linked to, and an older
   address, all in the query, such as `?capability=deposits`, is replaced
-  with its path.
+  with its path. One naming a product or project the server doesn't have
+  shows what it can in its place, and says so over the page.
 - **A page's trail is where it sits**, the same for everyone, however the
   reader got there. The server answers every path that isn't a file or
   under `/api` with the UI's page, so the UI is served at the root of its

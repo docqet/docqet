@@ -73,6 +73,24 @@ const choiceOf = (p: ProductResource): ProductChoice => ({
   })),
 });
 
+/*
+ * What the address names that the server doesn't have, and what shows in its
+ * place, in a sentence or two, or null when it has it all. Without it, a link
+ * to a product that's gone would pass another's docs off as its own.
+ */
+function missingFrom(products: ProductChoice[], product: ProductChoice, wanted: ReturnType<typeof showingIn>): string | null {
+  const said: string[] = [];
+  if (wanted.product && !products.some((p) => p.id === wanted.product)) {
+    said.push(`This server has no product ${wanted.product}, so this is ${product.name} instead.`);
+  }
+  const gone = wanted.projects.filter((id) => !product.projects.some((p) => p.id === id));
+  if (gone.length) {
+    const rest = gone.length === wanted.projects.length ? "so all of its projects show" : "so only the others named show";
+    said.push(`${product.name} has no project ${gone.join(" or ")}, ${rest}.`);
+  }
+  return said.join(" ") || null;
+}
+
 /* What a scope is chosen from. */
 type Offered = {
   areas: Doc[];
@@ -151,6 +169,7 @@ export default function App() {
   }, [product, wanted]);
   /* Some of the product's projects, or all of them, as the server is asked for them. */
   const projects = chosen.length === product?.projects.length ? "" : chosen.join(",");
+  const missing = useMemo(() => (product ? missingFrom(products, product, wanted) : null), [products, product, wanted]);
   const { initiative, areas, features, personas } = scope;
   const showing: Showing | null = product
     ? { product: product.id, projects: projects ? projects.split(",") : [], initiative, areas, features, personas }
@@ -309,8 +328,18 @@ export default function App() {
             onProjects={(ids) => choose(product.id, ids)}
           >
             {refreshing ? <LinearProgress sx={{ position: "fixed", top: 0, left: 0, right: 0, height: 2, zIndex: "appBar" }} /> : null}
-            {loaded.error ? <ReadError what="what's showing now. What you see is from before" onRetry={loaded.retry} error={loaded.error} /> : null}
-            <ErrorBoundary key={pageKey(route)}>{content(state, route, layoutKey)}</ErrorBoundary>
+            {/* What's said over the page takes its height from it, so its end can still be scrolled to. */}
+            <Box sx={{ display: "flex", flexDirection: "column", height: "100%" }}>
+              {loaded.error ? <ReadError what="what's showing now. What you see is from before" onRetry={loaded.retry} error={loaded.error} /> : null}
+              {missing ? (
+                <Alert severity="warning" onClose={() => choose(product.id, chosen)}>
+                  {missing}
+                </Alert>
+              ) : null}
+              <Box sx={{ position: "relative", flex: 1, minHeight: 0 }}>
+                <ErrorBoundary key={pageKey(route)}>{content(state, route, layoutKey)}</ErrorBoundary>
+              </Box>
+            </Box>
           </Shell>
         </UpdatesProvider>
       </FeedbackProvider>
