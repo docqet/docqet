@@ -12,7 +12,7 @@ import { Term } from "../term/Term";
 import { GuideSummary } from "../guide/FromGuide";
 import { Listing, type ListFilter } from "../list/Listing";
 import { Section, Stat } from "../shell/layout";
-import { STEPS_TAB, StepLift, gainText } from "../steps/Steps";
+import { STEPS_TAB, StepLift, bestStep, gainText } from "../steps/Steps";
 import { RiskItemFigure } from "../left/LeftDoc";
 import { docHref } from "../../routes";
 import {
@@ -132,13 +132,13 @@ export function BiggestRiskFigure({ readiness, exposure, own = false, href }: { 
 }
 
 /*
- * The step that would raise readiness most, as a header figure, drawn as a
- * step is: its kind, what it is and what it would add, linking to what
- * it's about. With nothing started, the first thing to start, `start`, if
- * there is one.
+ * The step that would raise readiness most, rolled up or not, as the Steps
+ * tab leads with, as a header figure, drawn as a step is: its kind, what it
+ * is and what it would add, linking to what it's about. With nothing
+ * started, the first thing to start, `start`, if there is one.
  */
 export function NextStepFigure({ readiness, start }: { readiness: Readiness; start?: string }) {
-  const best = readiness.steps[0] ?? null;
+  const best = bestStep(readiness);
   const steps = tabHref(STEPS_TAB);
   if (readiness.percent === null)
     return <Stat label="Next step" term="step" value="Start it" note={start ? `Nothing is started: start ${start}` : "Nothing is started yet"} href={steps} />;
