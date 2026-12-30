@@ -30,12 +30,17 @@ review for it to set. If it could be read as part of the task, as in
 
 The review choice sets when the stability review runs: `review before`,
 `review after`, `review both`, or `no review`. Without one, work at the
-capability's current level, refactoring included, is reviewed once, after. A
+capability's current level is reviewed once, after. A
 move up a level is reviewed before and after, as
 `../forge-stability-promote/SKILL.md` describes. A bug fix has no review, so
 leave a review choice for one off and say so, as with a level. If the choice
 could be read as part of the task, as in "implement review before publishing",
 ask.
+
+A task that only refactors is work at the current level. This skill says where
+it goes and how it finishes, and `../forge-code-refactor/SKILL.md` (from this
+skill's directory) replaces steps 1 and 5. It checks its own changes, so there's
+no stability review unless the user makes a review choice.
 
 ## Where the work goes
 

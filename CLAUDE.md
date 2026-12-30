@@ -197,9 +197,9 @@ when its work comes up or when someone asks for it by name
 ("use forge-code-implement", "/forge-code-implement") or by what it does
 ("implement", "open a PR").
 
-- **Only when someone asks:** `forge-code-implement`, `forge-git-commit`,
-  `forge-git-pr`, `forge-test-qa`, `forge-test-ux`, `forge-test-usability`, and
-  `forge-stability-promote`, which needs Docqet.
+- **Only when someone asks:** `forge-code-implement`, `forge-code-refactor`,
+  `forge-git-commit`, `forge-git-pr`, `forge-test-qa`, `forge-test-ux`,
+  `forge-test-usability`, and `forge-stability-promote`, which needs Docqet.
 - `forge-stability-review`: review work against a level. Needs Docqet.
 - `forge-conventions-standards`, then the language and stack skills installed,
   such as `forge-conventions-go` or `forge-conventions-typescript-react`:

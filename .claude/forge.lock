@@ -1,8 +1,9 @@
-# forge v0.0.0-20261217170428-e98fbf943319
+# forge v0.0.0-20261230161334-7439b0dcf12f
 # targets claude
 # languages go typescript
 # stacks go/http typescript/react
 forge-code-implement
+forge-code-refactor
 forge-git-commit
 forge-git-pr
 forge-stability-promote
