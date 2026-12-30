@@ -406,6 +406,7 @@ const coverSx: SystemStyleObject<Theme> = {
  * it is; otherwise its words name the capability it promotes or the part it
  * rolls up. `counted` when a chip already counts the capabilities it's on,
  * so the line doesn't count them again.
+ * docqet:gap gap:steps-leave-out-what-they-change
  */
 function StepWhat({ row, named, counted = false, open, onToggle }: { row: Row; named: boolean; counted?: boolean; open: boolean; onToggle: () => void }) {
   const { step: s, part } = row;

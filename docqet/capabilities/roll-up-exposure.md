@@ -5,7 +5,7 @@ name: Roll up exposure
 description: >-
   Everyone sees the exposure of each capability, feature, area, persona,
   initiative and the whole product.
-stability: prototype
+stability: alpha
 within: feature:readiness
 used-by: [persona:product-owner, persona:product-engineer, persona:engineer, persona:support, persona:newcomer]
 included-in: [initiative:mvp]

@@ -5,7 +5,7 @@ name: Score risk
 description: >-
   Everyone sees each gap's and rated open decision's risk, from 0 to 100
   with a verdict, and what it comes from, with the riskiest first.
-stability: prototype
+stability: alpha
 within: feature:readiness
 used-by: [persona:product-owner, persona:product-engineer, persona:engineer, persona:support, persona:newcomer]
 included-in: [initiative:mvp]

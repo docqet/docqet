@@ -6,7 +6,7 @@ description: >-
   Everyone sees how far along each feature, area, project, persona and
   initiative is, from what its capabilities earn of their stability levels,
   and the band that says what to expect from it.
-stability: prototype
+stability: alpha
 within: feature:readiness
 used-by: [persona:product-owner, persona:product-engineer, persona:engineer, persona:support, persona:newcomer]
 included-in: [initiative:mvp]

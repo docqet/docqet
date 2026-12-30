@@ -6,7 +6,7 @@ description: >-
   Everyone sees how ready each capability, feature, area, persona,
   initiative and the whole product is to rely on, as 100% less what's
   missing, with what pulls it down most.
-stability: prototype
+stability: alpha
 within: feature:readiness
 used-by: [persona:product-owner, persona:product-engineer, persona:engineer, persona:support, persona:newcomer]
 included-in: [initiative:mvp]

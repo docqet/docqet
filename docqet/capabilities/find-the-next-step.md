@@ -6,7 +6,7 @@ description: >-
   Everyone sees which gap to close, decision to answer or capability to
   promote would raise the readiness of a capability, feature, area, product,
   persona or initiative most, in that order.
-stability: prototype
+stability: alpha
 within: feature:readiness
 used-by: [persona:product-owner, persona:product-engineer, persona:engineer, persona:support, persona:newcomer]
 included-in: [initiative:mvp]

@@ -32,8 +32,8 @@ func StatusCommand() *cli.Command {
 		Name:         "status",
 		Category:     reading,
 		ArgValidator: maxArgs(0),
-		Usage:        "Maturity, readiness and its steps, at a glance (Prototype)",
-		Description: `Prototype. Shows readiness, with its three parts in points (short of GA,
+		Usage:        "Maturity, readiness and its steps, at a glance",
+		Description: `Shows readiness, with its three parts in points (short of GA,
 outcomes unmet and what's at stake) and what drags it most, maturity and
 exposure, then the same for each part one level below: areas and personas, an area's or a persona's features, or a
 feature's capabilities. Then the steps that would raise readiness most, and

@@ -115,8 +115,8 @@ func TestAProductsProjectsShowTogether(t *testing.T) {
 	}
 }
 
-// Every gap showing is listed, each with what it's on and the risk it carries
-// at the level of the capability it's on.
+// Every gap showing is listed, each with what it's on, its risk, and the
+// outcomes it leaves unmet at the level of the capability it's on.
 // docqet:verifies capability:view-gaps
 func TestAProductsGapsAreListed(t *testing.T) {
 	gap := func(id, capability string) state.Gap {
@@ -157,6 +157,132 @@ func TestAProductsGapsAreListed(t *testing.T) {
 	}
 	if len(mouse.Unmet) != 1 || mouse.Unmet[0].Capability != "room-booking" || len(early.Unmet) != 0 {
 		t.Errorf("unmet = %+v and %+v, want the outcome unmet only on the capability whose level expects it", mouse.Unmet, early.Unmet)
+	}
+}
+
+// How ready something is, and why, reads the same for the product and for
+// each thing its capabilities are in: maturity from their levels, less what
+// the open gap puts at stake, with the steps that would raise it, most first.
+// The draft counts nothing.
+// docqet:verifies capability:view-readiness capability:work-out-maturity
+// docqet:verifies capability:roll-up-exposure capability:find-the-next-step
+func TestReadinessIsServedForEachThing(t *testing.T) {
+	feature, area := "stays", "guest-stays"
+	capability := func(id, stability string) state.Capability {
+		return state.Capability{
+			ID: id, File: id + ".md", Name: id, Stability: stability, Feature: &feature,
+			UsedBy: []string{"persona:clerk"}, Initiatives: []string{"initiative:opening"},
+		}
+	}
+	all := []string{"check-in", "waitlist", "late-check-out"}
+	bookings := &state.State{
+		Project: state.Ident{ID: "hotel-bookings", Name: "Hotel Bookings"}, Product: &state.Ident{ID: "hotel", Name: "Hotel"},
+		Areas:        []state.Area{{ID: area, File: "guest-stays.md", Name: "Guest stays", Features: []string{feature}}},
+		Features:     []state.Feature{{ID: feature, File: "stays.md", Name: "Stays", Area: &area, Capabilities: all}},
+		Personas:     []state.Persona{{ID: "clerk", File: "clerk.md", Name: "Clerk", Capabilities: all}},
+		Initiatives:  []state.Initiative{{ID: "opening", File: "opening.md", Name: "Opening", Capabilities: all}},
+		Capabilities: []state.Capability{capability("check-in", "ga"), capability("waitlist", "prototype"), capability("late-check-out", "draft")},
+		Gaps:         []state.Gap{{ID: "slow", File: "slow.md", Name: "Slow", Kind: "product", On: []string{"capability:check-in"}, Impact: "damaging", Likelihood: "possible", Reach: "all"}},
+	}
+	reads := services.NewReadService(func(context.Context) ([]*state.State, error) { return []*state.State{bookings}, nil })
+	r := chi.NewRouter()
+	NewProductsHandler(slog.New(slog.DiscardHandler), reads).RegisterRoutes(r)
+
+	for _, path := range []string{
+		"/status", "/status?for=area:guest-stays", "/status?for=feature:stays", "/status?for=persona:clerk", "/status?for=initiative:opening",
+		"/areas/guest-stays", "/features/stays", "/personas/clerk", "/initiatives/opening",
+	} {
+		w := httptest.NewRecorder()
+		r.ServeHTTP(w, httptest.NewRequest(http.MethodGet, "/products/hotel"+path, nil))
+		var got struct {
+			Maturity  *MaturityResource `json:"maturity"`
+			Readiness ReadinessResource `json:"readiness"`
+			Exposure  ExposureResource  `json:"exposure"`
+		}
+		if err := json.Unmarshal(w.Body.Bytes(), &got); w.Code != http.StatusOK || err != nil {
+			t.Fatalf("GET %s = %d, %v: %s", path, w.Code, err, w.Body)
+		}
+		// GA earns 100 and Prototype 15, so 57.5 between them. A risk of 50 puts
+		// a quarter of GA's 100 at stake, 12.5 between them.
+		m, e, ready := got.Maturity, got.Exposure, got.Readiness
+		if m == nil || m.Percent != 58 || m.Declared != 58 {
+			t.Errorf("%s: maturity = %+v, want 58, all its levels declare", path, m)
+		}
+		if e.Score == nil || int(*e.Score+0.5) != 47 || e.Band == nil || *e.Band != "tolerable" || len(e.ExposedTo) != 1 || e.ExposedTo[0].Capability != "check-in" {
+			t.Errorf("%s: exposure = %+v, want 47, tolerable, from check-in", path, e)
+		}
+		if ready.Percent == nil || *ready.Percent != 45 || *ready.LevelsToGo != 42.5 || *ready.OutcomesUnmet != 0 || *ready.AtStake != 12.5 {
+			t.Errorf("%s: readiness = %+v, want 45: 42.5 short of GA, none unmet and 12.5 at stake", path, ready)
+		}
+		if ready.Started != 2 || len(ready.NotStarted) != 1 || ready.NotStarted[0] != "late-check-out" {
+			t.Errorf("%s: %d started, %v not, want two, and the draft not", path, ready.Started, ready.NotStarted)
+		}
+		steps := ready.Steps
+		if len(steps) < 2 || steps[0].Kind != "close" || steps[0].Gap == nil || *steps[0].Gap != "hotel-bookings/slow" || steps[0].Gain != 12.5 {
+			t.Errorf("%s: steps = %+v, want closing the gap first, adding 12.5", path, steps)
+			continue
+		}
+		if s := steps[1]; s.Kind != "promote" || s.Capability == nil || *s.Capability != "waitlist" || *s.To != "alpha" || s.Gain <= 0 || s.Gain >= 12.5 {
+			t.Errorf("%s: second step = %+v, want promoting waitlist to Alpha, adding less", path, s)
+		}
+	}
+}
+
+// Gaps and decisions are listed riskiest first, each with its risk and what
+// it counts on, a draft among them. A decision that isn't rated has none.
+// docqet:verifies capability:score-risk rule:risk-is-its-ratings
+func TestGapsAndDecisionsAreListedByRisk(t *testing.T) {
+	rated := func(s string) *string { return &s }
+	on := []string{"capability:room-booking"}
+	bookings := &state.State{
+		Project: state.Ident{ID: "hotel-bookings", Name: "Hotel Bookings"}, Product: &state.Ident{ID: "hotel", Name: "Hotel"},
+		Capabilities: []state.Capability{
+			{ID: "room-booking", File: "room-booking.md", Name: "Book a room", Stability: "beta"},
+			{ID: "waitlist", File: "waitlist.md", Name: "Waitlist a guest", Stability: "draft"},
+		},
+		Gaps: []state.Gap{
+			{ID: "minor", File: "minor.md", Name: "Minor", Kind: "product", On: on, Impact: "inconvenient", Likelihood: "certain", Reach: "some"},
+			{ID: "major", File: "major.md", Name: "Major", Kind: "product", On: append([]string{"capability:waitlist"}, on...), Impact: "damaging", Likelihood: "certain", Reach: "all"},
+		},
+		Decisions: []state.Decision{
+			{ID: "a-name", File: "a-name.md", Name: "A name", Kind: "product", On: on, Question: "What is it called?"},
+			{ID: "who-pays", File: "who-pays.md", Name: "Who pays", Kind: "product", On: on, Question: "Who pays?", Impact: rated("damaging"), Likelihood: rated("possible"), Reach: rated("all")},
+		},
+	}
+	reads := services.NewReadService(func(context.Context) ([]*state.State, error) { return []*state.State{bookings}, nil })
+	r := chi.NewRouter()
+	NewProductsHandler(slog.New(slog.DiscardHandler), reads).RegisterRoutes(r)
+	get := func(path string, into any) {
+		t.Helper()
+		w := httptest.NewRecorder()
+		r.ServeHTTP(w, httptest.NewRequest(http.MethodGet, path, nil))
+		if err := json.Unmarshal(w.Body.Bytes(), into); w.Code != http.StatusOK || err != nil {
+			t.Fatalf("GET %s = %d, %v: %s", path, w.Code, err, w.Body)
+		}
+	}
+
+	var gaps []GapResource
+	get("/products/hotel/gaps?sort=risk", &gaps)
+	if len(gaps) != 2 || gaps[0].ID != "hotel-bookings/major" {
+		t.Fatalf("gaps = %+v, want both, major first", gaps)
+	}
+	if major := gaps[0].Risk; major.Score != 100 || major.Verdict != "unacceptable" || len(major.On) != 2 || major.Started != 1 {
+		t.Errorf("major's risk = %+v, want 100, unacceptable, on two capabilities, one started", major)
+	}
+	if minor := gaps[1].Risk; minor.Score != 20 || minor.Verdict != "acceptable" {
+		t.Errorf("minor's risk = %+v, want 20, acceptable", minor)
+	}
+
+	var decisions []DecisionResource
+	get("/products/hotel/decisions", &decisions)
+	if len(decisions) != 2 || decisions[0].Name != "Who pays" {
+		t.Fatalf("decisions = %+v, want both, the rated one first", decisions)
+	}
+	if pays := decisions[0].Risk; pays == nil || pays.Score != 50 || pays.Verdict != "tolerable" {
+		t.Errorf("who-pays's risk = %+v, want 50, tolerable", pays)
+	}
+	if decisions[1].Risk != nil {
+		t.Errorf("a-name's risk = %+v, want none: it isn't rated", decisions[1].Risk)
 	}
 }
 
