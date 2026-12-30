@@ -13,6 +13,9 @@ export type Showing = { product: string; projects: string[]; initiative: string 
 /* A read of the whole product, through no scope, such as to choose a scope from. */
 export const wholeProduct = (product: string): Showing => ({ product, projects: [], initiative: null, areas: [], features: [], personas: [] });
 
+/* Whether a read is through no scope, so it has the whole product. */
+export const isWhole = (s: Showing) => !s.projects.length && !s.initiative && !s.areas.length && !s.features.length && !s.personas.length;
+
 const base = "/api/v1";
 
 /* The query a read of what's showing takes, with any of its own. */

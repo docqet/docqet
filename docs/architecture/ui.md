@@ -14,6 +14,9 @@ CLI's, which writes and sends them, and the server's, which takes them.
   what's showing. `ui/src/model.ts` reads them all and turns them into the
   docs the pages hold, with each doc's figures on it. Pages and components
   never call the API themselves.
+- **What a scope is chosen from is the whole product's**, which a page seen
+  through no scope has already read. One opened through a scope reads the
+  product's areas, features, personas and initiatives beside it.
 - **What no doc's figures cover, it asks for.** Readiness for the capabilities
   in a feature that a persona uses, or that solve a problem, is
   `/status?for=`, with several references for the capabilities they share.

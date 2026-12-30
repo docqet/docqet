@@ -1,4 +1,4 @@
-import { useEffect, useMemo, type ReactNode } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import Logo from "./components/shell/Logo";
 import TechnicalListPage from "./pages/built/List";
 import DecisionPage from "./pages/decisions/View";
@@ -51,9 +51,9 @@ import { listAreas } from "./services/docqet/areas";
 import { listFeatures } from "./services/docqet/features";
 import { listInitiatives } from "./services/docqet/initiatives";
 import { listPersonas } from "./services/docqet/personas";
-import { refusal, wholeProduct } from "./services/docqet/client";
+import { isWhole, refusal, wholeProduct, type Showing } from "./services/docqet/client";
 import Shell from "./components/shell/Shell";
-import type { DocqetState, Product } from "./state";
+import type { Doc, DocqetState, Feature, Initiative, Persona, Product } from "./state";
 
 /* The product and projects named in the address, as `?product=<id>&project=<id>,<id>`. */
 const showingIn = (search: string) => {
@@ -72,6 +72,45 @@ const choiceOf = (p: ProductResource): ProductChoice => ({
     band: (x.maturity?.band ?? null) as Product["projects"][number]["band"],
   })),
 });
+
+/* What a scope is chosen from. */
+type Offered = {
+  areas: Doc[];
+  features: Pick<Feature, keyof Doc | "area">[];
+  personas: Pick<Persona, keyof Doc | "role" | "title" | "features">[];
+  initiatives: Pick<Initiative, keyof Doc | "features">[];
+};
+
+/*
+ * Every area, feature, persona and initiative of the product showing, through
+ * no scope, to choose a scope from: once some are chosen, what's read holds
+ * only those. Each says the projects it's in, a feature its area, and a
+ * persona or initiative the features it's for, so the scope can offer only
+ * what's within the rest of it. A page seen through no scope has read them all
+ * already, so they're read apart only for one opened through a scope. Null
+ * until they're there.
+ */
+function useOffered(showing: Showing | null, read: DocqetState | null): Offered | null {
+  const product = showing?.product ?? null;
+  /* The last whole product read, kept while the page is seen through a scope. */
+  const [whole, setWhole] = useState<DocqetState | null>(null);
+  if (read && read !== whole && isWhole(read.showing)) setWhole(read);
+  /* The product they were read apart for, kept once they were, so clearing the scope doesn't drop them while the whole product is read. */
+  const [apart, setApart] = useState<string | null>(null);
+  const had = whole?.showing.product === product ? whole : null;
+  if (showing && !isWhole(showing) && !had && apart !== product) setApart(product);
+  const readApart = useRead(product && apart === product ? `offered|${product}` : null, async (signal) => {
+    const all = wholeProduct(product!);
+    const [areas, features, personas, initiatives] = await Promise.all([
+      listAreas(all, signal),
+      listFeatures(all, signal),
+      listPersonas(all, signal),
+      listInitiatives(all, signal),
+    ]);
+    return { areas, features, personas, initiatives };
+  });
+  return had ?? readApart.data;
+}
 
 /*
  * Docqet: one product's projects at a time, in the shell's frame, at the view
@@ -113,36 +152,35 @@ export default function App() {
   /* Some of the product's projects, or all of them, as the server is asked for them. */
   const projects = chosen.length === product?.projects.length ? "" : chosen.join(",");
   const { initiative, areas, features, personas } = scope;
+  const showing: Showing | null = product
+    ? { product: product.id, projects: projects ? projects.split(",") : [], initiative, areas, features, personas }
+    : null;
   const loaded = useRead(
     product ? `${product.id}|${projects}|${initiative ?? ""}|${areas.join(",")}|${features.join(",")}|${personas.join(",")}` : null,
-    (signal) => loadProduct({ product: product!.id, projects: projects ? projects.split(",") : [], initiative, areas, features, personas }, signal),
+    (signal) => loadProduct(showing!, signal),
   );
-  /*
-   * Every area, feature, persona and initiative of the product, through no
-   * scope, to choose a scope from: once some are chosen, what's read holds
-   * only those. Each says the projects it's in, a feature its area, and a
-   * persona or initiative the features it's for, so the scope can offer
-   * only what's within the rest of it.
-   */
-  const areaChoices = useRead(product ? `areas|${product.id}` : null, (signal) => listAreas(wholeProduct(product!.id), signal)).data;
-  const featureChoices = useRead(product ? `features|${product.id}` : null, (signal) => listFeatures(wholeProduct(product!.id), signal)).data;
-  const personaChoices = useRead(product ? `personas|${product.id}` : null, (signal) => listPersonas(wholeProduct(product!.id), signal)).data;
-  const initiativeChoices = useRead(product ? `initiatives|${product.id}` : null, (signal) => listInitiatives(wholeProduct(product!.id), signal)).data;
-  const ready = Boolean(areaChoices && featureChoices && personaChoices && initiativeChoices);
+  const offered = useOffered(showing, loaded.data);
+  const ready = offered !== null;
   const choices: ScopeChoices = useMemo(() => {
     const projectsOf = (d: { from: { project: string }[] }) => d.from.map((c) => c.project);
-    const areaName = (id: string | null) => (id ? (areaChoices?.find((a) => a.id === id)?.name ?? id) : undefined);
+    const areaName = (id: string | null) => (id ? (offered?.areas.find((a) => a.id === id)?.name ?? id) : undefined);
     return {
-      area: (areaChoices ?? []).map((a) => ({ id: a.id, name: a.name, hint: a.description || "Area", projects: projectsOf(a) })),
-      feature: (featureChoices ?? []).map((f) => ({ id: f.id, name: f.name, hint: areaName(f.area) ?? "In no area", projects: projectsOf(f), area: f.area })),
-      persona: (personaChoices ?? []).map((p) => ({
+      area: (offered?.areas ?? []).map((a) => ({ id: a.id, name: a.name, hint: a.description || "Area", projects: projectsOf(a) })),
+      feature: (offered?.features ?? []).map((f) => ({
+        id: f.id,
+        name: f.name,
+        hint: areaName(f.area) ?? "In no area",
+        projects: projectsOf(f),
+        area: f.area,
+      })),
+      persona: (offered?.personas ?? []).map((p) => ({
         id: p.id,
         name: p.name,
         hint: p.role || p.title || "Persona",
         projects: projectsOf(p),
         features: p.features,
       })),
-      initiative: (initiativeChoices ?? []).map((i) => ({
+      initiative: (offered?.initiatives ?? []).map((i) => ({
         id: i.id,
         name: i.name,
         hint: i.description || "Initiative",
@@ -150,7 +188,7 @@ export default function App() {
         features: i.features,
       })),
     };
-  }, [areaChoices, featureChoices, personaChoices, initiativeChoices]);
+  }, [offered]);
   /*
    * An address whose scope chooses something outside what holds it, such as
    * a feature in an area that isn't chosen, from an old link, is tidied as
