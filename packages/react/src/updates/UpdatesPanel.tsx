@@ -56,7 +56,10 @@ function Panel({ only: asked }: { only?: string }) {
     markRead(unread);
   }, [loaded, only, read, markRead]);
 
-  useEffect(() => body.current?.scrollTo(0, 0), [view]);
+  /* Nothing is returned: scrollTo gives a promise in newer browsers, which React would call to clean up. */
+  useEffect(() => {
+    body.current?.scrollTo(0, 0);
+  }, [view]);
 
   const isFresh = (u: Update) => fresh.includes(u.id) || isUnread(read, u);
   const shown = { isFresh, openRelease: (release: string) => setView({ on: "release", id: release, from: view.on === "releases" ? "releases" : "updates" }) };
