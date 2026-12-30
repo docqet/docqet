@@ -42,13 +42,16 @@ var annotationPattern = regexp.MustCompile(`docqet:(verifies|implements|gap|trad
 // names and the scopes it gives them. Nothing is parsed around it, so it works
 // in any comment syntax: the references are the words after the verb that are
 // written as references, or as scopes, up to the first that isn't, such as a
-// comment's closing */.
+// comment's closing */. What closes a comment or a sentence can be right
+// against one, as in "gap:slow*/" or "gap:slow, for now". A quote or a
+// backtick can't: what's quoted is about an annotation, and isn't one.
 func parseAnnotation(line string) (verb string, refs, scopes []string, ok bool) {
 	m := annotationPattern.FindStringSubmatch(line)
 	if m == nil {
 		return "", nil, nil, false
 	}
 	for word := range strings.FieldsSeq(m[2]) {
+		word = strings.TrimRight(word, "*/->%#})].,;:!?")
 		if scope, isScope := strings.CutPrefix(word, scopePrefix); isScope {
 			scopes = append(scopes, scope)
 			continue

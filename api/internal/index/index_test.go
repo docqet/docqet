@@ -1,6 +1,7 @@
 package index
 
 import (
+	"reflect"
 	"slices"
 	"strings"
 	"testing"
@@ -178,6 +179,49 @@ func TestUsedBy(t *testing.T) {
 	}
 	if got := found(st, state.InvalidFrontmatter); len(got) != 1 || !strings.Contains(got[0], "used-by lists feature:stays") {
 		t.Errorf("invalid-frontmatter = %q, want one for used-by naming a feature", got)
+	}
+}
+
+// A gap comment is on the gap it names, whatever comment it's in, and one
+// naming no gap is a finding.
+// docqet:verifies capability:mark-a-gap-in-code
+func TestGapComments(t *testing.T) {
+	const comment = "docqet:" + "gap "
+	const slow = "---\ndocqet: gap\nid: slow\nname: Slow\nkind: technical\non: [component:ledger]\nimpact: damaging\nlikelihood: possible\nreach: few\ndescription: It's slow.\n---\n"
+	tests := []struct {
+		name string
+		line string
+		want string // the finding, or "" for a place on the gap
+	}{
+		{name: "line comment", line: "// " + comment + "gap:slow"},
+		{name: "closer right against it", line: "/* " + comment + "gap:slow*/"},
+		{name: "markup closer right against it", line: "<!-- " + comment + "gap:slow-->"},
+		{name: "template closer right against it", line: "{# " + comment + "gap:slow#}"},
+		{name: "in a sentence", line: "# " + comment + "gap:slow, for now"},
+		{name: "no such gap", line: "/* " + comment + "gap:missing*/", want: state.UnknownID},
+		{name: "not a gap", line: "// " + comment + "component:ledger", want: state.InvalidAnnotation},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			st := indexOf(t, map[string]string{
+				"docqet.yaml":      "project:\n  id: billing\n  name: Billing\n",
+				"docqet/ledger.md": "---\ndocqet: component\nid: ledger\nname: Ledger\ndescription: Keeps the lines.\n---\n",
+				"docqet/slow.md":   slow,
+				"src/ledger.txt":   "first\n" + tt.line + "\nadd {\n  line\n}\n",
+			})
+			if len(st.Gaps) != 1 {
+				t.Fatalf("gaps = %+v, want one", st.Gaps)
+			}
+			if tt.want != "" {
+				if got := found(st, tt.want); len(got) != 1 || len(st.Gaps[0].Places) != 0 {
+					t.Errorf("%s = %v, places %v, want one finding and no place", tt.want, got, st.Gaps[0].Places)
+				}
+				return
+			}
+			if want := []state.Place{{File: "src/ledger.txt", Line: 3, End: 5}}; !reflect.DeepEqual(st.Gaps[0].Places, want) {
+				t.Errorf("places = %v, want %v", st.Gaps[0].Places, want)
+			}
+		})
 	}
 }
 

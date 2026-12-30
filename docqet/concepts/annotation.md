@@ -42,6 +42,9 @@ it("rejects a stay that ends the day it starts", () => {
 - **One annotation can name several things**, of any of the types its verb
   takes: `docqet:implements capability:room-booking component:bookings`.
 - **Several annotations can stack** on one place, one per line.
+- **What closes a comment or a sentence can be right against it**, such as
+  `*/` or a comma: it isn't part of the reference. One with a quote or a
+  backtick right against it isn't read, since it's only being quoted.
 - **Annotations go anywhere but a Docqet doc.** Code, tests, migrations,
   workflows and config can all have them. A doc says what it links to in its
   frontmatter instead.
