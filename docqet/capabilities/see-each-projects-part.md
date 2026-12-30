@@ -6,7 +6,7 @@ description: >-
   Everyone sees which project declares a doc and which contribute to it, with
   each one's evidence and own words, and, for a project, everything it
   contributes to.
-stability: prototype
+stability: alpha
 within: feature:products
 used-by: [persona:product-owner, persona:product-engineer, persona:engineer, persona:support, persona:newcomer]
 included-in: [initiative:mvp]

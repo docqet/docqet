@@ -24,7 +24,8 @@ import (
 //
 // Each finding stays with its own project, so a check of the whole product
 // reports a project's own, and a view of it shows them all.
-// docqet:implements capability:contribute-to-a-shared-doc
+// docqet:implements capability:contribute-to-a-shared-doc rule:declared-once
+// docqet:gap gap:rule-kinds-unchecked-across-projects
 func Settle(states []*state.State) []*state.State {
 	states = byProject(states)
 	declared := declarations(states)

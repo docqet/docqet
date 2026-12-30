@@ -5,7 +5,7 @@ name: "View a product's projects together"
 description: >-
   Everyone sees a product's projects together, as one picture, with any doc
   two of them declare.
-stability: prototype
+stability: alpha
 within: feature:products
 used-by: [persona:product-owner, persona:product-engineer, persona:engineer, persona:support, persona:newcomer]
 included-in: [initiative:mvp]

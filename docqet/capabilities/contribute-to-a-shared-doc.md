@@ -6,7 +6,7 @@ description: >-
   Engineers and agents link to the docs another project of the product
   declares, and say what their project does towards its capabilities,
   without declaring them again or reading its repository.
-stability: prototype
+stability: alpha
 within: feature:products
 used-by: [persona:engineer, persona:product-engineer, persona:coding-agent]
 included-in: [initiative:mvp]
