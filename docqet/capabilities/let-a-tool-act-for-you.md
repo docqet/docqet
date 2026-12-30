@@ -12,6 +12,7 @@ used-by: [persona:engineer, persona:product-engineer]
 follows:
   - rule:a-tool-does-only-what-was-allowed
   - rule:a-tool-goes-when-its-person-does
+  - rule:a-token-goes-only-where-its-user-said
 ---
 
 ## Includes

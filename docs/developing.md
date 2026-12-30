@@ -175,7 +175,8 @@ so, and nothing needs `docqet login`.
 
 `docqet apply` sends to the server named by `--server`, then
 `DOCQET_SERVER`, then `server:` in the project's `docqet.yaml`, with the
-token in `DOCQET_TOKEN` or from `docqet login`, if it has one.
+token in `DOCQET_TOKEN` or from `docqet login`, if it has one. One in
+`DOCQET_TOKEN` isn't sent to a server only `docqet.yaml` names.
 
 `go build` embeds the UI from `ui/dist`, so run `make ui-build` first to
 serve the real UI. Docker always builds it.

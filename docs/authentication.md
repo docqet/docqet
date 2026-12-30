@@ -257,7 +257,8 @@ docqet token revoke 1a2b3c4d                    # cuts one off at once
 ```
 
 The token is printed once. Keep it in the tool's secret store, and give it to
-the tool in `DOCQET_TOKEN`, or as `Authorization: Bearer` to the API. Whatever
+the tool in `DOCQET_TOKEN`, with the server in `DOCQET_SERVER`, or as
+`Authorization: Bearer` to the API. Whatever
 it's allowed, it can't send states, remove a project or make another token, and
 the most it can last is a year.
 
@@ -275,6 +276,10 @@ CI sends its platform's own OIDC token in `DOCQET_TOKEN`, minted for the
 server's `PUBLIC_URL` as the audience, and an allow rule lets it in. Nothing
 is stored in CI, and nothing needs rotating. Mint the token right before
 `docqet apply`, since these tokens last only minutes.
+
+Name the server in `DOCQET_SERVER` or `--server`, even when `docqet.yaml` does.
+`docqet` won't send a token to a server only `docqet.yaml` names, since anyone
+who can change that file could have the token sent to a server of theirs.
 
 The published image has no `git`, which `apply` needs, so install `docqet`
 in the job with `go install github.com/docqet/docqet/api/cmd/docqet@latest`.
@@ -323,7 +328,7 @@ On a self-managed GitLab, the issuer in the rule is your GitLab's address.
 
 ```sh
 export DOCQET_TOKEN=$(gcloud auth print-identity-token --audiences=https://docqet.example.com)
-docqet apply
+docqet apply --server https://docqet.example.com
 ```
 
 **Elsewhere**, any OIDC token the platform can mint for an audience works:
@@ -349,20 +354,21 @@ commit twice changes nothing.
 
 ## Troubleshooting
 
-| What you see                                                       | Why, and what to do                                                                                                                                                                                                                |
-| ------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| The server won't start: `OIDC_ISSUER needs …`                      | Set `OIDC_CLIENT_ID`, `OIDC_CLIENT_SECRET` and `PUBLIC_URL` with the issuer.                                                                                                                                                       |
-| The server won't start on a rule                                   | A rule has no `iss`, an `aud` that isn't a string, a value that isn't a string, boolean or number, or names only `iss` for an issuer other than your provider. The error says which rule, counting from 1.                         |
-| The provider says the redirect URI doesn't match                   | Register exactly `<PUBLIC_URL>/auth/callback`, with the same scheme, host and port as `PUBLIC_URL`.                                                                                                                                |
-| "You're signed in, but this server's allow rules don't let you in" | Your token doesn't match any rule. Check the claim's exact value, such as a group's object ID at Entra, and that the claim is in the ID token at all.                                                                              |
-| Sign-in fails because the token is too large                       | The ID token is over about 4 KB, usually from a large `groups` claim, and won't fit in a cookie. Send fewer groups, such as only those assigned to the application.                                                                |
-| Every request is refused, and the log says `token refused`         | The reason follows in the log line. Often the server can't reach the provider's keys, or its clock is off.                                                                                                                         |
-| `docqet` says the server needs sign-in                             | Run `docqet login`, or set `DOCQET_TOKEN` in CI.                                                                                                                                                                                   |
-| `docqet login` has to be run again every day                       | Your provider gives no refresh token. At Okta, allow the Refresh Token grant. Elsewhere, check the client may ask for `offline_access`.                                                                                            |
-| Every command says to log in again after upgrading the server      | Logins from before Docqet issued its own tokens no longer work. Update `docqet` too, and run `docqet login` once more.                                                                                                             |
-| The server answers 503, and can't check with the identity provider | It hasn't reached your provider for four hours, so it won't vouch for the people its tokens act for. They work again once it can.                                                                                                  |
-| CI gets 401                                                        | Mint the token with the server's `PUBLIC_URL`, or `TOKEN_AUDIENCE`, as its audience, and mint it right before `apply`.                                                                                                             |
-| CI gets 403                                                        | The token isn't matched by a rule. Its claims are its middle part, between the dots, base64url-encoded JSON: decode it on your machine, not on a website, and compare them with the rule.                                          |
+| What you see                                                          | Why, and what to do                                                                                                                                                                                        |
+| --------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| The server won't start: `OIDC_ISSUER needs …`                         | Set `OIDC_CLIENT_ID`, `OIDC_CLIENT_SECRET` and `PUBLIC_URL` with the issuer.                                                                                                                               |
+| The server won't start on a rule                                      | A rule has no `iss`, an `aud` that isn't a string, a value that isn't a string, boolean or number, or names only `iss` for an issuer other than your provider. The error says which rule, counting from 1. |
+| The provider says the redirect URI doesn't match                      | Register exactly `<PUBLIC_URL>/auth/callback`, with the same scheme, host and port as `PUBLIC_URL`.                                                                                                        |
+| "You're signed in, but this server's allow rules don't let you in"    | Your token doesn't match any rule. Check the claim's exact value, such as a group's object ID at Entra, and that the claim is in the ID token at all.                                                      |
+| Sign-in fails because the token is too large                          | The ID token is over about 4 KB, usually from a large `groups` claim, and won't fit in a cookie. Send fewer groups, such as only those assigned to the application.                                        |
+| Every request is refused, and the log says `token refused`            | The reason follows in the log line. Often the server can't reach the provider's keys, or its clock is off.                                                                                                 |
+| `docqet` says a token isn't sent to a server only `docqet.yaml` names | Set `DOCQET_SERVER`, or `--server`, to the server the token is for.                                                                                                                                        |
+| `docqet` says the server needs sign-in                                | Run `docqet login`, or set `DOCQET_TOKEN` in CI.                                                                                                                                                           |
+| `docqet login` has to be run again every day                          | Your provider gives no refresh token. At Okta, allow the Refresh Token grant. Elsewhere, check the client may ask for `offline_access`.                                                                    |
+| Every command says to log in again after upgrading the server         | Logins from before Docqet issued its own tokens no longer work. Update `docqet` too, and run `docqet login` once more.                                                                                     |
+| The server answers 503, and can't check with the identity provider    | It hasn't reached your provider for four hours, so it won't vouch for the people its tokens act for. They work again once it can.                                                                          |
+| CI gets 401                                                           | Mint the token with the server's `PUBLIC_URL`, or `TOKEN_AUDIENCE`, as its audience, and mint it right before `apply`.                                                                                     |
+| CI gets 403                                                           | The token isn't matched by a rule. Its claims are its middle part, between the dots, base64url-encoded JSON: decode it on your machine, not on a website, and compare them with the rule.                  |
 
 ## What it doesn't do
 

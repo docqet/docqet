@@ -9,6 +9,7 @@ description: >-
 stability: alpha
 within: feature:authentication
 used-by: [persona:engineer, persona:product-engineer]
+follows: [rule:a-token-goes-only-where-its-user-said]
 ---
 
 - Whoever runs the server writes the rules: the same rules that can narrow

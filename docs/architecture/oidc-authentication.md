@@ -54,7 +54,9 @@ removing a project take a bearer token only.
   `docqet.yaml`.
 - **Which credential:** `--token` or `DOCQET_TOKEN`, then the stored login
   for that server. With neither, a server that has sign-in on answers 401,
-  and the CLI exits non-zero naming both ways in.
+  and the CLI exits non-zero naming both ways in. A token goes only to a
+  server `--server` or `DOCQET_SERVER` names: with the server from
+  `docqet.yaml` alone, the CLI exits non-zero without sending it.
 - **`docqet login`**, **`docqet logout`** and **`docqet token`** take `--server`
   too. A login is kept for each server in the user's config directory, mode
   `0600`. Only `login` and `token create` open a browser.

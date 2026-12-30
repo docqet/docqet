@@ -292,7 +292,11 @@ Nothing in the CLI knows about any CI: see
 [CI mints its own token](../tradeoffs/ci-mints-its-own-token.md). In CI, a
 step mints the CI's OIDC token into `DOCQET_TOKEN`, asking for the server's
 `PUBLIC_URL` as its audience. A token given this way, a CI's or one from
-`docqet token create`, is sent as it is. If a long backfill outlives a CI's, `apply` stops on the 401, and
+`docqet token create`, is sent as it is, but only to a server `--server` or
+`DOCQET_SERVER` names. `docqet.yaml` comes with the repository, so whoever
+wrote it could otherwise have the token sent to a server of theirs, and
+`serverClient` refuses. A stored login needs no such check, since it's only sent
+to the server it's for. If a long backfill outlives a CI's, `apply` stops on the 401, and
 running it again carries on from where it stopped, since sending a commit
 twice changes nothing.
 

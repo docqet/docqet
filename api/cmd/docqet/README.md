@@ -574,7 +574,9 @@ a laptop and in CI, and none is ever written into the repository:
    for you, it's one from [`docqet token create`](#docqet-token). In CI, a
    step mints the CI's own token into it, as
    [Sending states from CI](../../../docs/authentication.md#sending-states-from-ci)
-   shows, with no secret stored.
+   shows, with no secret stored. It's sent only to a server `--server` or
+   `DOCQET_SERVER` names, never to one only `docqet.yaml` does, since a
+   repository could name any server.
 2. **The login for that server**, from `docqet login`.
 
 Only `docqet login` and `docqet token create` ever open a browser. Any other command with no
@@ -883,6 +885,7 @@ Its commits are already in git, so its first apply can start at its first
 commit with Docqet, and the server holds every commit from there.
 
 ```sh
+export DOCQET_SERVER=https://docqet.example.com
 export DOCQET_TOKEN=...        # an OIDC token from the CI; see Signing in
 docqet apply --from "$(git log --format=%H --diff-filter=A -- docqet.yaml | tail -1)"
 ```
