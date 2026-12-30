@@ -114,6 +114,11 @@ func fetchProduct(ctx context.Context, srv *client.Client, st *state.State, dir 
 		if err := check.Validate(other); err != nil {
 			return nil, fmt.Errorf("the server's state of %s can't be read here: %w. Apply it again with this version of docqet", p.ID, err)
 		}
+		// Its ID names a file below, so one the state doesn't have, such as
+		// ../../x, never does: Validate only checks the state's own.
+		if key := (state.ProjectKey{Product: st.Product.ID, Project: p.ID}); other.Key() != key {
+			return nil, fmt.Errorf("the server gave the state of %s for %s", other.Key(), key)
+		}
 		data, err := json.Marshal(other)
 		if err != nil {
 			return nil, err

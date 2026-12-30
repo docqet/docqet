@@ -70,6 +70,35 @@ func TestFetchProduct(t *testing.T) {
 	}
 }
 
+// A server's word for a project's ID is a file's name here, so one that isn't
+// the ID of the state it gives, such as a path out of the folder, is refused.
+func TestFetchProductKeepsNothingOutsideItsFolder(t *testing.T) {
+	hotel := &state.Ident{ID: "hotel", Name: "Hotel"}
+	billing := &state.State{Docqet: state.Version, Project: state.Ident{ID: "hotel-billing", Name: "Hotel Billing"}, Product: hotel}
+	rubric, err := index.Rubric()
+	if err != nil {
+		t.Fatal(err)
+	}
+	bookings := &state.State{Docqet: state.Version, Project: state.Ident{ID: "hotel-bookings", Name: "Hotel Bookings"}, Product: hotel, Commit: "a71c0de", Rubric: rubric}
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/api/v1/products/hotel/projects" {
+			_ = json.NewEncoder(w).Encode([]client.ProductProject{{ID: "../../stolen"}})
+			return
+		}
+		_ = json.NewEncoder(w).Encode(bookings)
+	}))
+	t.Cleanup(srv.Close)
+
+	root := t.TempDir()
+	_, err = fetchProduct(t.Context(), client.New(srv.URL, nil), billing, filepath.Join(root, ".docqet", "product"))
+	if err == nil || !strings.Contains(err.Error(), "the server gave the state of") {
+		t.Errorf("fetching a project whose ID is a path = %v, want it refused", err)
+	}
+	if _, err := os.Stat(filepath.Join(root, "stolen.json")); !errors.Is(err, os.ErrNotExist) {
+		t.Errorf("a file was written outside the folder: %v", err)
+	}
+}
+
 func TestSourceLine(t *testing.T) {
 	s := source{When: "working-tree", Commit: "4f2c9e1aaa", Product: "hotel", Projects: []sourceProject{
 		{ID: "hotel-billing", From: "working-tree"}, {ID: "hotel-bookings", From: "server"},
