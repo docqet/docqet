@@ -17,3 +17,6 @@ area holding its features, and each feature its capabilities and the
 concepts they use. Pointing at or picking a persona shows what they use, and
 a capability, who uses it. A persona who uses nothing, or a capability
 nobody uses, is faded, so what's missing shows at a glance.
+
+What everything is colored by, its readiness, maturity or exposure, is each
+person's choice, kept for each product on the device they made it on.

@@ -337,7 +337,7 @@ export default function App() {
                 </Alert>
               ) : null}
               <Box sx={{ position: "relative", flex: 1, minHeight: 0 }}>
-                <ErrorBoundary key={pageKey(route)}>{content(state, route, layoutKey, choices, chosen)}</ErrorBoundary>
+                <ErrorBoundary key={pageKey(route)}>{content(state, route, product.id, layoutKey, choices, chosen)}</ErrorBoundary>
               </Box>
             </Box>
           </Shell>
@@ -356,7 +356,7 @@ export default function App() {
 const pageKey = (route: Route) => (route.kind === "doc" ? `${route.doc}:${route.id}` : `${route.section}:${route.piece ?? ""}`) + `|${route.tab ?? ""}`;
 
 /* The view or doc page the address names. */
-function content(state: DocqetState, route: Route, layoutKey: string, choices: ScopeChoices, projects: string[]): ReactNode {
+function content(state: DocqetState, route: Route, product: string, layoutKey: string, choices: ScopeChoices, projects: string[]): ReactNode {
   if (route.kind === "doc") {
     const { doc, id } = route;
     const props = { state, id, route };
@@ -397,7 +397,7 @@ function content(state: DocqetState, route: Route, layoutKey: string, choices: S
     case "overview":
       return <OverviewPage state={state} route={route} />;
     case "map":
-      return <MapPage key={layoutKey} state={state} layoutKey={layoutKey} />;
+      return <MapPage key={`${product}|${layoutKey}`} state={state} product={product} layoutKey={layoutKey} />;
     case "features":
       return <FeaturesPage state={state} route={route} />;
     case "personas":

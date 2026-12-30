@@ -20,3 +20,26 @@ export const COLORINGS: { id: Coloring; label: string; tip: string }[] = [
 /* A readiness quarter as the attribute the readiness coloring tints by: "unready", "partial", "viable" or "ready". */
 export type ReadinessQuarter = Lowercase<(typeof READINESS_BANDS)[number]["name"]>;
 export const quarterId = (band: (typeof READINESS_BANDS)[number]) => band.name.toLowerCase() as ReadinessQuarter;
+
+/*
+ * What this browser last colored a product's map by, or readiness. Storage
+ * can be unavailable or hold anything, so a failure just means the default.
+ */
+export function readColoring(product: string): Coloring {
+  try {
+    const saved = localStorage.getItem(coloringKey(product));
+    return COLORINGS.find((c) => c.id === saved)?.id ?? "readiness";
+  } catch {
+    return "readiness";
+  }
+}
+
+export function writeColoring(product: string, coloring: Coloring) {
+  try {
+    localStorage.setItem(coloringKey(product), coloring);
+  } catch {
+    /* No storage: the choice just won't survive a reload. */
+  }
+}
+
+const coloringKey = (product: string) => `docqet.coloring:${product}`;

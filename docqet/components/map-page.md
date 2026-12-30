@@ -33,7 +33,8 @@ counts, and the features that serve them, whoever uses those.
 The map has one view: personas in rows above the areas, and features in
 their areas' regions, their capabilities as rows and the concepts those use
 as chips. Only the projects showing and the filters fit the canvas again.
-Lines are drawn by the canvas between anchors, a card or a
+What it's colored by is kept in the browser under a key per product, as the
+layout is. Lines are drawn by the canvas between anchors, a card or a
 capability's row in one, from what's hovered or being dragged (dashed), so
 they follow a card as it moves, and what the peek has open (solid). On the
 map they join personas and the capabilities they use, from `used-by`. A

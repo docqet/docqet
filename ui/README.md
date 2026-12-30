@@ -315,8 +315,8 @@ feature's and area's maturity, with rows tinted by level) or Exposure (what
 the open gaps on each put at stake, with rows tinted by its band). Each
 shows only its own marks, at the right of each card and row, and a
 capability's peek picks out the one showing; clicking another of its three
-colors the map by that. A persona's readiness always shows on their card. Where the cards sit
-is this browser's own, for each product.
+colors the map by that. A persona's readiness always shows on their card. What the map is
+colored by and where the cards sit are this browser's own, for each product.
 
 On a doc's page, the same peek opens for whatever another doc's link names,
 anywhere on the page: in Related, in a tab, in a step or in a popover. The

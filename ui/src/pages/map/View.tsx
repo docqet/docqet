@@ -10,7 +10,7 @@ import FilterListRoundedIcon from "@mui/icons-material/FilterListRounded";
 import Canvas, { panelSx, type Anchor, type CanvasHandle, type CanvasLink } from "./components/Canvas";
 import { mapGroups, mapItems, tidyMap } from "./components/FeatureMap";
 import Peek, { PEEK_ROOM, PICK_KINDS, linkSx } from "./components/Peek";
-import { COLORINGS, quarterId, type Coloring } from "./components/coloring";
+import { COLORINGS, quarterId, readColoring, writeColoring, type Coloring } from "./components/coloring";
 import { navigate, useLocation, withParam } from "../../routes";
 import {
   READINESS_BANDS,
@@ -43,10 +43,11 @@ import { readinessColor } from "../../components/Readiness";
  * they use, from the card or row hovered and the one selected, and whichever
  * has none is dimmed. Clicking something peeks at it in a slim panel, which
  * leads to its page; the filters set there show across the top, under what
- * the cards are colored by. Where the cards sit is this browser's own, for
- * each product, under `layoutKey`.
+ * the cards are colored by. That and where the cards sit are this browser's
+ * own, for each product: the coloring under `product`, and the cards under
+ * `layoutKey`.
  */
-export default function MapPage({ state, layoutKey }: { state: DocqetState; layoutKey: string }) {
+export default function MapPage({ state, product, layoutKey }: { state: DocqetState; product: string; layoutKey: string }) {
   const header = useRef<HTMLDivElement>(null);
   /* On a phone, the peek is a sheet across the bottom rather than a panel at the right. */
   const phone = useMediaQuery(useTheme().breakpoints.down("sm"), { noSsr: true });
@@ -104,8 +105,12 @@ export default function MapPage({ state, layoutKey }: { state: DocqetState; layo
   });
   useEffect(() => focusPeek(), [peek?.kind, peek?.id]);
 
-  /* What the cards are colored by. */
-  const [coloring, setColoring] = useState<Coloring>("readiness");
+  /* What the cards are colored by, which this browser remembers for the product. */
+  const [coloring, setColoring] = useState<Coloring>(() => readColoring(product));
+  const colorBy = (next: Coloring) => {
+    setColoring(next);
+    writeColoring(product, next);
+  };
   /* A concept the peek has open, which has no card: the capabilities that use it are lit. */
   const litBy = peek?.kind === "concept" ? peek : null;
   const lit = useMemo(() => (litBy ? (find(state.concepts, litBy.id)?.capabilities ?? []) : []), [state, litBy]);
@@ -152,7 +157,7 @@ export default function MapPage({ state, layoutKey }: { state: DocqetState; layo
         ]}
       />
       <Box ref={header} sx={[topSx, peek ? { right: { sm: PEEK_ROOM } } : null]}>
-        <ColorByBar coloring={coloring} onColoring={setColoring} />
+        <ColorByBar coloring={coloring} onColoring={colorBy} />
         {filters.length ? <FilterBar state={state} filters={filters} onOpen={open} onRemove={toggleFilter} onClear={() => setFilters([])} /> : null}
       </Box>
       {peek ? (
@@ -165,7 +170,7 @@ export default function MapPage({ state, layoutKey }: { state: DocqetState; layo
           filtering={filters.some((f) => same(f, peek))}
           onFilter={() => toggleFilter(peek)}
           coloring={coloring}
-          onColoring={setColoring}
+          onColoring={colorBy}
         />
       ) : null}
     </>
