@@ -636,9 +636,7 @@ func showOpen(p *combine.Product, r state.Ref) (*shown, error) {
 			s.add("kind", d.Kind)
 			s.add("on", d.On...)
 			s.add("question", oneLine(d.Question, 1000))
-			if r := v.ratingsText(); r != "" {
-				s.add("ratings", r)
-			}
+			s.add("ratings", v.ratingsText())
 			s.add("affects", v.Affects...)
 			for _, on := range derive.Covers(p, d.On) {
 				s.add("counts on", fmt.Sprintf("capability:%s (%s)", on.ID, on.Stability))
@@ -687,9 +685,7 @@ func (s *shown) print(out io.Writer) {
 		_, _ = fmt.Fprintln(out, "\nOpen decisions")
 		for _, d := range s.Decisions {
 			_, _ = fmt.Fprintf(out, "  %s: %s\n", d.ID, oneLine(d.Question, 200))
-			if r := d.ratingsText(); r != "" {
-				_, _ = fmt.Fprintf(out, "    %s\n", r)
-			}
+			_, _ = fmt.Fprintf(out, "    %s\n", d.ratingsText())
 		}
 	}
 	if e := s.Evidence; e != nil && len(e.Implements)+len(e.Verifies) > 0 {

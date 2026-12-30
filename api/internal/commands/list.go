@@ -271,10 +271,7 @@ func listRows(lo local, cmd *cli.Command, kind string) ([]listRow, error) {
 				continue
 			}
 			d := decisionViewOf(p, dc)
-			detail := oneLine(dc.Question, 100)
-			if r := d.ratingsText(); r != "" {
-				detail += "   " + r
-			}
+			detail := oneLine(dc.Question, 100) + "   " + d.ratingsText()
 			rows = append(rows, listRow{Ref: d.ID, Name: dc.Name, Detail: detail, Item: d})
 		}
 	}

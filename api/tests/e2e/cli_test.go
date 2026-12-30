@@ -259,6 +259,22 @@ func TestMarkAGapInCode(t *testing.T) {
 	}
 }
 
+// Each gap and decision shows its risk, riskiest first where asked, and a
+// decision that isn't rated says it has none.
+// docqet:verifies capability:score-risk
+func TestSeeRisk(t *testing.T) {
+	out, code := run(t, "hotel-bookings", "list", "gaps", "--sort", "risk")
+	first, last := strings.Index(out, "risk 100 (unacceptable)"), strings.Index(out, "risk 20 (acceptable)")
+	if code != 0 || first < 0 || last < first {
+		t.Errorf("list gaps --sort risk exited %d, want 0 and the riskiest first:\n%s", code, out)
+	}
+	for _, args := range [][]string{{"show", "decision:no-shows"}, {"list", "decisions"}, {"show", "capability:cancellations"}} {
+		if out, code := run(t, "hotel-bookings", args...); code != 0 || !strings.Contains(out, "not rated, so no risk") {
+			t.Errorf("%v exited %d, want 0 and it to say no-shows has no risk:\n%s", args, code, out)
+		}
+	}
+}
+
 // The rubric shows whole, by level, or an outcome at a time.
 // docqet:verifies capability:view-the-rubric
 func TestViewTheRubric(t *testing.T) {

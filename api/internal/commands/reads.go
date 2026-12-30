@@ -274,11 +274,12 @@ func decisionViews(p *combine.Product, ds []*combine.Decision) []decisionView {
 	return out
 }
 
-// ratingsText is a rated decision's ratings and risk in a few words, or ""
-// when it isn't rated.
+// ratingsText is a decision's ratings and risk in a few words, or that it has
+// no risk when it isn't rated.
+// docqet:implements capability:score-risk
 func (v decisionView) ratingsText() string {
 	if v.Impact == nil || v.Likelihood == nil || v.Reach == nil {
-		return ""
+		return "not rated, so no risk"
 	}
 	text := *v.Impact + ", " + *v.Likelihood + ", " + *v.Reach
 	if v.Risk != nil {
