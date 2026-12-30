@@ -56,7 +56,8 @@ function idsOf(state: DocqetState, c: Capability, kind: StructureKind): string[]
     case "initiative":
       return c.initiatives;
     case "persona":
-      return c.personas;
+      // docqet:gap gap:users-missing-when-narrowed
+      return c.usedBy;
   }
 }
 
@@ -79,20 +80,26 @@ export type StructureGroup<T> = { id: string | null; name: string; items: T[] };
 /*
  * Items grouped by a kind, through the capabilities each is on: a group per
  * doc of the kind with something in it, in the order they're listed, keeping
- * the items' own order within each, then those in none of the kind.
+ * the items' own order within each, then those in none showing.
  */
 export function byStructure<T>(state: DocqetState, items: T[], capabilitiesOf: (item: T) => Capability[], kind: StructureKind): StructureGroup<T>[] {
+  const docs = docsOf(state, kind);
+  const showing = new Set(docs.map((d) => d.id));
   const groups = new Map<string, T[]>();
   const none: T[] = [];
   for (const item of items) {
-    const ids = new Set(capabilitiesOf(item).flatMap((c) => idsOf(state, c, kind)));
+    const ids = new Set(
+      capabilitiesOf(item)
+        .flatMap((c) => idsOf(state, c, kind))
+        .filter((id) => showing.has(id)),
+    );
     if (!ids.size) none.push(item);
     for (const id of ids) {
       if (!groups.has(id)) groups.set(id, []);
       groups.get(id)!.push(item);
     }
   }
-  const out: StructureGroup<T>[] = docsOf(state, kind).flatMap((d) => (groups.has(d.id) ? [{ id: d.id, name: d.name, items: groups.get(d.id)! }] : []));
+  const out: StructureGroup<T>[] = docs.flatMap((d) => (groups.has(d.id) ? [{ id: d.id, name: d.name, items: groups.get(d.id)! }] : []));
   if (none.length) out.push({ id: null, name: `In no ${STRUCTURE_NAMES[kind].one.toLowerCase()}`, items: none });
   return out;
 }
