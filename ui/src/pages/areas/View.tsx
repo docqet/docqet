@@ -133,7 +133,7 @@ export function AreaPage({ area, route, ...go }: DocPageProps & { area: Area }) 
         ) : tab === DECISIONS_TAB ? (
           <DecisionsTab state={state} open={open} />
         ) : (
-          <ExposureTab state={state} readiness={readiness} exposure={area.exposure} here={area} />
+          <ExposureTab state={state} of={{ kind: "area", name: area.name, id: area.id }} readiness={readiness} exposure={area.exposure} here={area} />
         )}
       </DocBody>
     </DocView>

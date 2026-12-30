@@ -116,7 +116,13 @@ export function FeaturePage({ feature, route, ...go }: DocPageProps & { feature:
         ) : tab === DECISIONS_TAB ? (
           <DecisionsTab state={state} open={open} />
         ) : (
-          <ExposureTab state={state} readiness={readiness} exposure={feature.exposure} here={feature} />
+          <ExposureTab
+            state={state}
+            of={{ kind: "feature", name: feature.name, id: feature.id }}
+            readiness={readiness}
+            exposure={feature.exposure}
+            here={feature}
+          />
         )}
       </DocBody>
     </DocView>

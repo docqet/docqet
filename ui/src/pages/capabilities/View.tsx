@@ -207,7 +207,14 @@ export function CapabilityPage({ capability, route, ...go }: DocPageProps & { ca
         ) : tab === DECISIONS_TAB ? (
           <DecisionsTab state={state} open={open} />
         ) : (
-          <ExposureTab state={state} readiness={readiness} exposure={capability.exposure} here={capability} own />
+          <ExposureTab
+            state={state}
+            of={{ kind: "capability", name: capability.name, id: capability.id }}
+            readiness={readiness}
+            exposure={capability.exposure}
+            here={capability}
+            own
+          />
         )}
       </DocBody>
     </DocView>

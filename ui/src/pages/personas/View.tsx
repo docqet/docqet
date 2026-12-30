@@ -138,7 +138,7 @@ export function PersonaPage({ persona, route, ...go }: DocPageProps & { persona:
         ) : tab === DECISIONS_TAB ? (
           <DecisionsTab state={state} open={open} />
         ) : (
-          <ExposureTab state={state} readiness={readiness} exposure={persona.exposure} here={persona} />
+          <ExposureTab state={state} of={{ kind: "persona", name, id: persona.id }} readiness={readiness} exposure={persona.exposure} here={persona} />
         )}
       </DocBody>
     </DocView>

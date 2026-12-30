@@ -122,7 +122,7 @@ export function InitiativePage({ initiative, route, ...go }: DocPageProps & { in
         ) : tab === DECISIONS_TAB ? (
           <DecisionsTab state={state} open={open} />
         ) : (
-          <ExposureTab state={state} readiness={readiness} exposure={initiative.exposure} />
+          <ExposureTab state={state} of={{ kind: "initiative", name, id: initiative.id }} readiness={readiness} exposure={initiative.exposure} />
         )}
       </DocBody>
     </DocView>

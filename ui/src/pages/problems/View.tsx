@@ -119,7 +119,7 @@ export function ProblemPage({ problem, route, ...go }: DocPageProps & { problem:
         ) : tab === DECISIONS_TAB ? (
           <DecisionsTab state={state} open={open} />
         ) : (
-          <ExposureTab state={state} readiness={readiness} exposure={problem.exposure} here={problem} />
+          <ExposureTab state={state} of={{ kind: "problem", name, id: problem.id }} readiness={readiness} exposure={problem.exposure} here={problem} />
         )}
       </DocBody>
     </DocView>

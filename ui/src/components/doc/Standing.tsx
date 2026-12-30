@@ -2,7 +2,7 @@
 import Box from "@mui/material/Box";
 import Tooltip from "@mui/material/Tooltip";
 import { InlineMarkdown, plainText } from "../markdown/Markdown";
-import { VERDICT_COLORS, VERDICT_NAMES } from "../risk/RiskScore";
+import { ExposureMark, VERDICT_COLORS, VERDICT_NAMES } from "../risk/RiskScore";
 import { LeftMark } from "../left/LeftMark";
 import { ReadinessMark } from "../Readiness";
 import { STABILITY, STABILITY_LEVEL_IDS } from "../stability/stability";
@@ -221,18 +221,21 @@ const KIND_FILTER: ListFilter<ExposureRow> = {
 /*
  * The Exposure tab: each gap and rated decision behind something's
  * exposure, as a list, riskiest first, each with what it's on and its
- * verdict, and, at the right, its risk, on the same scale as exposure. `here`
+ * verdict, and, at the right, its risk, on the same scale as exposure. The
+ * exposure they add up to is beside the title. `of` is what it's of, `here`
  * is the page's own doc, which needn't be named; `own` says it's one
  * capability's, so the capability it weighs most on isn't named.
  */
 export function ExposureTab({
   state,
+  of,
   readiness,
   exposure,
   here,
   own = false,
 }: {
   state: DocqetState;
+  of: FigureOf;
   readiness: Readiness;
   exposure: Exposure;
   here?: Doc;
@@ -242,6 +245,7 @@ export function ExposureTab({
   return (
     <Section
       title={<Term id="exposure">Exposure</Term>}
+      aside={<ExposureMark exposure={exposure} risk={readiness.gaps} decisions={readiness.decisions} of={of} readiness={readiness} named />}
       note={
         own
           ? "Each gap and rated decision on it, its own and those of what it's built on, riskiest first. The riskiest leads its exposure and sets its band, and every one takes its share of what's left of that band, never past it, so closing the riskiest lowers it most."
