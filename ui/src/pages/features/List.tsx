@@ -30,10 +30,11 @@ import { StepsCell } from "../../components/list/cells";
  * exposed first. Above it, cards for how the capabilities spread across the
  * levels, drafts included, the biggest risk to readiness, and those that solve
  * no problem, which may be needed by nobody.
+ * docqet:gap gap:cost-of-no-problem-partly-shown
  */
 export default function FeaturesPage({ state }: { state: DocqetState; route: Route }) {
   const levels: CapabilityLevel[] = [null, ...STABILITY_LEVEL_IDS];
-  const unclaimed = state.capabilities.filter(forNoProblem).length;
+  const unclaimed = state.capabilities.filter((c) => forNoProblem(state, c)).length;
   return (
     <ListPage
       title="Features"
@@ -72,7 +73,7 @@ export default function FeaturesPage({ state }: { state: DocqetState; route: Rou
         of={{ one: "capability", many: "capabilities" }}
         title="Areas, features and capabilities"
         search={capabilityText(state)}
-        filters={[stabilityFilter, problemFilter]}
+        filters={[stabilityFilter, problemFilter(state)]}
         orders={orders(state)}
         columns={capabilityColumns(state)}
         empty="No areas, features or capabilities are written down yet."

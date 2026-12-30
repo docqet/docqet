@@ -1,7 +1,7 @@
 // docqet:implements capability:see-what-is-for-no-problem
 import Box from "@mui/material/Box";
 import Tooltip from "@mui/material/Tooltip";
-import type { Capability } from "../../state";
+import { find, type Capability, type DocqetState } from "../../state";
 import type { ListFilter } from "../list/controls";
 
 /*
@@ -23,16 +23,21 @@ export function ForNoProblemNote() {
   );
 }
 
-/* Whether a capability solves no problem: its feature's claims leave it out, or it's in none. */
-export function forNoProblem(c: Capability): boolean {
-  return c.solves.length === 0;
+/*
+ * Whether a capability solves no problem: its feature's claims leave it out,
+ * or it's in none. One a claim names beside a draft, which will solve the
+ * problem instead, is still for that problem.
+ */
+export function forNoProblem(state: DocqetState, c: Capability): boolean {
+  const feature = c.feature ? find(state.features, c.feature) : undefined;
+  return c.solves.length === 0 && !feature?.solves.some((claim) => claim.through.includes(c.id));
 }
 
 /* Filtering by whether a capability solves some problem or none. */
-export const problemFilter: ListFilter<Capability> = {
+export const problemFilter = (state: DocqetState): ListFilter<Capability> => ({
   id: "problem",
   label: "Problem",
   values: ["some", "none"],
   name: (v) => (v === "none" ? "None" : "Some"),
-  of: (c) => (forNoProblem(c) ? "none" : "some"),
-};
+  of: (c) => (forNoProblem(state, c) ? "none" : "some"),
+});

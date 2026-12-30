@@ -90,6 +90,31 @@ func TestSolvesAcrossProjects(t *testing.T) {
 	}
 }
 
+// A capability no claim relies on is for no problem. One named beside a draft
+// isn't, though only the draft solves the problem, as check has it.
+// docqet:verifies capability:see-what-is-for-no-problem
+func TestForNoProblem(t *testing.T) {
+	bookings := project("hotel-bookings", true)
+	bookings.Features = []state.Feature{{ID: "front-desk", File: "f.md", Name: "Front desk", Solves: []state.Claim{
+		{Problem: "problem:guests-queue", Through: []string{"capability:check-in", "capability:kiosk"}},
+	}}}
+	in := func(id, stability string) state.Capability {
+		c := state.Capability{ID: id, File: id + ".md", Name: id, Stability: stability, Evidence: state.Evidence{}}
+		c.Feature = new("feature:front-desk")
+		return c
+	}
+	loose := capability("loose", "beta")
+	loose.Feature = nil
+	bookings.Capabilities = []state.Capability{in("check-in", "beta"), in("kiosk", "draft"), in("left-out", "beta"), loose}
+
+	p := Combine([]*state.State{bookings})
+	for id, want := range map[string]bool{"check-in": false, "kiosk": false, "left-out": true, "loose": true} {
+		if got := p.ForNoProblem(p.Capability(id)); got != want {
+			t.Errorf("%s is for no problem: %v, want %v", id, got, want)
+		}
+	}
+}
+
 func TestScopedToTheirProject(t *testing.T) {
 	ledger := func() []state.Component {
 		return []state.Component{

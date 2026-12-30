@@ -132,7 +132,7 @@ export function CapabilityPage({ capability, route, ...go }: DocPageProps & { ca
                 ) : null}
               </Box>
             }
-            kindNote={forNoProblem(capability) ? <ForNoProblemNote /> : null}
+            kindNote={forNoProblem(state, capability) ? <ForNoProblemNote /> : null}
           />
         }
         figures={

@@ -7,7 +7,11 @@
 // derive's.
 package combine
 
-import "github.com/docqet/docqet/api/internal/state"
+import (
+	"slices"
+
+	"github.com/docqet/docqet/api/internal/state"
+)
 
 // Draft is the level a draft capability has: declared, not started. It ranks
 // below every stability level.
@@ -334,6 +338,21 @@ func (p *Product) Feature(id string) *Feature {
 // Capability returns the capability with id, or nil.
 func (p *Product) Capability(id string) *Capability {
 	return find(p.Capabilities, id, func(c *Capability) string { return c.ID })
+}
+
+// ForNoProblem reports whether c solves no problem: it's in no feature, or
+// every problem its feature solves leaves it out. One a problem names beside
+// a draft, which will solve it instead, is still for that problem.
+// docqet:implements capability:see-what-is-for-no-problem
+func (p *Product) ForNoProblem(c *Capability) bool {
+	if len(c.Solves) > 0 {
+		return false
+	}
+	if c.Feature == nil {
+		return true
+	}
+	f := p.Feature(*c.Feature)
+	return f == nil || !slices.ContainsFunc(f.Solves, func(cl Claim) bool { return slices.Contains(cl.Through, c.ID) })
 }
 
 // Problem returns the problem with id, or nil.

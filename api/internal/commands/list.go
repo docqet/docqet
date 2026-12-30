@@ -188,7 +188,7 @@ func listRows(lo local, cmd *cli.Command, kind string) ([]listRow, error) {
 			levels = append(levels, l)
 		}
 		for _, c := range v.ListCapabilities(within, levels) {
-			if !inArea(state.DocRef(state.TypeCapability, c.ID)) || none && len(c.Solves) > 0 {
+			if !inArea(state.DocRef(state.TypeCapability, c.ID)) || none && !p.ForNoProblem(c) {
 				continue
 			}
 			detail := levelName(c.Stability)
