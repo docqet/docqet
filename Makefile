@@ -37,7 +37,7 @@ migrate: ## Bring the local server's database, data/docqet.db, up to date
 run: ## Run the server locally, outside Docker, on localhost:8080, with its API docs at /docs/api and feedback and updates on, migrating its database first
 	go run ./api/cmd/docqet serve --migrate --feature-feedback-enabled --feature-updates-enabled --config packages/react/demo/config.yaml
 
-DOCQET_SERVER ?= http://localhost:8080
+DOCQET_SERVER ?= http://localhost:8090
 
 apply: ## Send Docqet's own new commits to the local server: DOCQET_SERVER=http://localhost:8090 for Docker's
 	DOCQET_SERVER=$(DOCQET_SERVER) go run ./api/cmd/docqet apply
