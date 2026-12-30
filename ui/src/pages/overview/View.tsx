@@ -24,6 +24,7 @@ import { MaturityRing } from "../../components/maturity/MaturityRing";
 import type { FigureOf } from "../../components/popovers/FigureParts";
 import { ExposureMark, VerdictSpread } from "../../components/risk/RiskScore";
 import { RiskLead, UnmetTag, decisionRows, gapRows, type RiskRow } from "../../components/risk/RiskList";
+import { ReadError } from "../../components/ReadFallback";
 import { Term } from "../../components/term/Term";
 import { WarningCallout } from "../../components/doc/DocPage";
 import { docHref, sectionHref, type DocKind, type Route } from "../../routes";
@@ -260,6 +261,7 @@ function BreakdownRow({
   mark,
   of,
   figures,
+  failed,
   from,
 }: {
   href: string;
@@ -267,6 +269,8 @@ function BreakdownRow({
   /* What the row is, the tag its figures' popovers open with. */
   of: FigureOf;
   figures: Figures | null;
+  /* What to show in place of its figures when they couldn't be read. */
+  failed?: ReactNode;
   /* Which capabilities its readiness counts, as ReadinessDetails says. */
   from?: string;
 }) {
@@ -282,53 +286,59 @@ function BreakdownRow({
           </Box>
         </Box>
       </TableCell>
-      <TableCell>{figures ? <ReadinessMark readiness={figures.readiness} of={of} from={from} inButton /> : pending}</TableCell>
-      <TableCell sx={wideOnlySx}>
-        {!figures ? (
-          pending
-        ) : figures.maturity !== null && figures.band ? (
-          <MaturityRing progress={figures.maturity} declared={figures.declared} of={of} from={from} readiness={figures.readiness} size={22} named />
-        ) : (
-          <Box component="span" sx={faintSx}>
-            None yet
-          </Box>
-        )}
-      </TableCell>
-      <TableCell sx={wideOnlySx}>
-        {!figures ? (
-          pending
-        ) : isExposed(figures.exposure, figures.risk, figures.readiness.decisions) ? (
-          <ExposureMark
-            exposure={figures.exposure}
-            risk={figures.risk}
-            decisions={figures.readiness.decisions}
-            of={of}
-            readiness={figures.readiness}
-            named
-            inButton
-          />
-        ) : (
-          <Box component="span" sx={faintSx}>
-            None
-          </Box>
-        )}
-      </TableCell>
-      <TableCell sx={wideOnlySx}>
-        {!figures ? (
-          pending
-        ) : levels.length ? (
-          <Box component="span" sx={{ display: "flex", alignItems: "center", gap: 1.25, "& > .stability-spread-mark": { flex: 1 } }}>
-            <StabilitySpread levels={levels} of={of.name} wide inButton />
-            <Box component="span" sx={[numSx, { fontSize: 12.5, fontVariantNumeric: "tabular-nums", color: "text.secondary" }]}>
-              {levels.length}
-            </Box>
-          </Box>
-        ) : (
-          <Box component="span" sx={faintSx}>
-            None
-          </Box>
-        )}
-      </TableCell>
+      {!figures && failed ? (
+        <TableCell colSpan={4}>{failed}</TableCell>
+      ) : (
+        <>
+          <TableCell>{figures ? <ReadinessMark readiness={figures.readiness} of={of} from={from} inButton /> : pending}</TableCell>
+          <TableCell sx={wideOnlySx}>
+            {!figures ? (
+              pending
+            ) : figures.maturity !== null && figures.band ? (
+              <MaturityRing progress={figures.maturity} declared={figures.declared} of={of} from={from} readiness={figures.readiness} size={22} named />
+            ) : (
+              <Box component="span" sx={faintSx}>
+                None yet
+              </Box>
+            )}
+          </TableCell>
+          <TableCell sx={wideOnlySx}>
+            {!figures ? (
+              pending
+            ) : isExposed(figures.exposure, figures.risk, figures.readiness.decisions) ? (
+              <ExposureMark
+                exposure={figures.exposure}
+                risk={figures.risk}
+                decisions={figures.readiness.decisions}
+                of={of}
+                readiness={figures.readiness}
+                named
+                inButton
+              />
+            ) : (
+              <Box component="span" sx={faintSx}>
+                None
+              </Box>
+            )}
+          </TableCell>
+          <TableCell sx={wideOnlySx}>
+            {!figures ? (
+              pending
+            ) : levels.length ? (
+              <Box component="span" sx={{ display: "flex", alignItems: "center", gap: 1.25, "& > .stability-spread-mark": { flex: 1 } }}>
+                <StabilitySpread levels={levels} of={of.name} wide inButton />
+                <Box component="span" sx={[numSx, { fontSize: 12.5, fontVariantNumeric: "tabular-nums", color: "text.secondary" }]}>
+                  {levels.length}
+                </Box>
+              </Box>
+            ) : (
+              <Box component="span" sx={faintSx}>
+                None
+              </Box>
+            )}
+          </TableCell>
+        </>
+      )}
     </TableRow>
   );
 }
@@ -342,6 +352,7 @@ function ProjectRow({ state, project }: { state: DocqetState; project: Project }
       href={sectionHref("overview", { project: project.id })}
       of={{ kind: "project", name: project.name, id: project.id }}
       figures={s ? { readiness: s.readiness, maturity: s.maturity, declared: s.declared, band: s.band, exposure: s.exposure, risk: s.readiness.gaps } : null}
+      failed={read.error ? <ReadError what="its figures" onRetry={read.retry} error={read.error} inline /> : null}
     />
   );
 }
