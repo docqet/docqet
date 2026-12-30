@@ -20,6 +20,9 @@ serves:
   - capability:view-readiness
   - capability:find-the-next-step
   - capability:narrow-to-an-initiative
+  - capability:narrow-to-areas
+  - capability:narrow-to-features
+  - capability:narrow-to-personas
   - capability:view-problems
   - capability:view-personas
   - capability:view-problems-at-a-glance

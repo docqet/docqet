@@ -6,7 +6,7 @@ description: >-
   Everyone sees the product through what some of its personas use, alone or
   with an initiative, areas or features, with every figure, from maturity
   and readiness to its steps, counting only that.
-stability: prototype
+stability: alpha
 within: feature:scope
 used-by: [persona:product-owner, persona:product-engineer, persona:engineer, persona:support, persona:newcomer]
 included-in: [initiative:mvp]

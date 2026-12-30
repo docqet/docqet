@@ -5,7 +5,7 @@ name: Narrow to an initiative
 description: >-
   Everyone sees one initiative on its own, everything that's part of any
   initiative, or everything that's part of none.
-stability: prototype
+stability: alpha
 within: feature:scope
 used-by: [persona:product-owner, persona:product-engineer, persona:engineer, persona:support, persona:newcomer]
 included-in: [initiative:mvp]

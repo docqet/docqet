@@ -19,6 +19,9 @@ serves:
   - capability:find-the-next-step
   - capability:view-personas
   - capability:narrow-to-an-initiative
+  - capability:narrow-to-areas
+  - capability:narrow-to-features
+  - capability:narrow-to-personas
   - capability:view-a-product
   - capability:view-findings
   - capability:see-what-is-for-no-problem

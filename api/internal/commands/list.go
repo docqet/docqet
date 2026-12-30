@@ -348,6 +348,7 @@ func keepCost(e combine.Evidence) string {
 // areaFilter returns whether a doc, by reference, is in an area: the area
 // itself, a feature in it, or a capability in one of those. With no area,
 // everything is.
+// docqet:gap gap:area-scope-partial-in-the-cli
 func areaFilter(p *combine.Product, area string) (func(string) bool, error) {
 	if area == "" {
 		return func(string) bool { return true }, nil
