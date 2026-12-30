@@ -5,7 +5,7 @@ name: Record an initiative
 description: >-
   People record each initiative, such as the MVP, naming the personas it's
   for, and capabilities say they're included in it.
-stability: prototype
+stability: alpha
 within: feature:initiatives
 used-by: [persona:engineer, persona:product-engineer, persona:product-owner]
 included-in: [initiative:mvp]

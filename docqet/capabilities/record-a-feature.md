@@ -6,7 +6,7 @@ description: >-
   People record each feature in the area it's in, with the problems it
   solves, how, and the capabilities each answer relies on when it's not
   all of them.
-stability: prototype
+stability: alpha
 within: feature:features
 used-by: [persona:engineer, persona:product-engineer, persona:product-owner]
 included-in: [initiative:mvp]

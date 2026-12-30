@@ -223,6 +223,51 @@ func TestRecordAProblem(t *testing.T) {
 	}
 }
 
+// A project's area, feature and initiative docs are read and checked, and
+// each one shows as written, with what names it. A problem named through a
+// capability and a draft is solved by the draft alone.
+// docqet:verifies capability:record-an-area capability:record-a-feature
+// docqet:verifies capability:record-an-initiative
+func TestRecordAreasFeaturesAndInitiatives(t *testing.T) {
+	if out, code := run(t, "hotel-bookings", "check"); code != 0 {
+		t.Fatalf("check exited %d, want 0:\n%s", code, out)
+	}
+	for _, tt := range []struct {
+		args string
+		want []string
+		not  string
+	}{
+		{args: "show area:guest-stays", want: []string{"Guest stays", "Looking after guests from their booking to their check-out.", "feature:front-desk, feature:reservations", "rule:no-double-booking"}},
+		{args: "show area:property", want: []string{"Property", "Maintenance belongs here too"}},
+		{args: "show feature:reservations", want: []string{
+			"Reservations", "area:guest-stays", "capability:waitlist (draft)",
+			"problem:room-given-to-two-guests: Clerks see every night of a stay at once before they book a room. (through capability:room-booking)",
+		}},
+		{args: "show problem:full-nights-turn-guests-away", want: []string{"feature:reservations", "capability:waitlist"}, not: "capability:room-booking"},
+		{args: "show initiative:busy-season", want: []string{
+			"Busy season", "Handling full nights", "capability:group-bookings, capability:room-status, capability:waitlist",
+			"feature:housekeeping, feature:reservations", "persona:front-desk-clerk, persona:housekeeper",
+		}},
+		{args: "show persona:housekeeper", want: []string{"initiative:busy-season"}},
+		{args: "list initiatives", want: []string{"initiative:busy-season", "3 capabilities"}},
+	} {
+		t.Run(tt.args, func(t *testing.T) {
+			out, code := run(t, "hotel-bookings", strings.Fields(tt.args)...)
+			if code != 0 {
+				t.Fatalf("exited %d, want 0:\n%s", code, out)
+			}
+			for _, want := range tt.want {
+				if !strings.Contains(out, want) {
+					t.Errorf("it doesn't say %q:\n%s", want, out)
+				}
+			}
+			if tt.not != "" && strings.Contains(out, tt.not) {
+				t.Errorf("it says %q, and shouldn't:\n%s", tt.not, out)
+			}
+		})
+	}
+}
+
 // A project's gap docs are read and checked, and each one shows as written,
 // product or technical, with what it's on, what it affects and its ratings.
 // docqet:verifies capability:record-a-gap
