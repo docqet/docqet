@@ -273,7 +273,7 @@ func touchesOf(p *combine.Product, st *state.State, paths []string) touches {
 			tc.Gaps = append(tc.Gaps, gapViewOf(p, g))
 		}
 		for _, tr := range tradeoffsOf(p, c.Tradeoffs) {
-			tc.Tradeoffs = append(tc.Tradeoffs, tradeoffViewOf(tr))
+			tc.Tradeoffs = append(tc.Tradeoffs, tradeoffViewOf(p, tr))
 		}
 		t.Capabilities = append(t.Capabilities, tc)
 	}

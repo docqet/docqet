@@ -101,11 +101,9 @@ type evidenceView struct {
 	Verifies   []placeView `json:"verifies"`
 }
 
-// evidenceOf is a doc's evidence, each place labelled with its project when
-// it's in more than one's.
-func evidenceOf(e combine.Evidence) *evidenceView {
-	several := inSeveral(e.Implements, e.Verifies)
-	return &evidenceView{Implements: labelled(e.Implements, several), Verifies: labelled(e.Verifies, several)}
+// evidenceOf is a doc's evidence in p, its places as placesOf shows them.
+func evidenceOf(p *combine.Product, e combine.Evidence) *evidenceView {
+	return &evidenceView{Implements: placesOf(p, e.Implements), Verifies: placesOf(p, e.Verifies)}
 }
 
 func (s *shown) add(name string, values ...string) {
@@ -196,7 +194,7 @@ func showOf(p *combine.Product, ref string) (*shown, error) {
 		s.add("built by", c.BuiltBy...)
 		s.add("archetypes", prefixed("archetype:", c.Archetypes)...)
 		s.items(p, c.Gaps, c.Tradeoffs, c.Decisions)
-		s.Evidence = evidenceOf(c.Evidence)
+		s.Evidence = evidenceOf(p, c.Evidence)
 		return s, nil
 	case state.TypeRule:
 		rule := p.Rule(r.ID)
@@ -222,7 +220,7 @@ func showOf(p *combine.Product, ref string) (*shown, error) {
 			prefixed("mechanism:", rule.Mechanisms), prefixed("component:", rule.Components))...)
 		s.add("concepts", prefixed("concept:", rule.Concepts)...)
 		s.add("gaps affecting it", prefixed("gap:", rule.Gaps)...)
-		s.Evidence = evidenceOf(rule.Evidence)
+		s.Evidence = evidenceOf(p, rule.Evidence)
 		return s, nil
 	case state.TypeConcept:
 		c := p.Concept(r.ID)
@@ -399,7 +397,7 @@ func showOf(p *combine.Product, ref string) (*shown, error) {
 		}
 		s.add("meets", t.Meets...)
 		s.items(p, t.Gaps, t.Tradeoffs, t.Decisions)
-		s.Evidence = evidenceOf(t.Evidence)
+		s.Evidence = evidenceOf(p, t.Evidence)
 		return s, nil
 	case state.TypeArchetype:
 		a := p.Archetype(r.ID)
@@ -556,7 +554,7 @@ func (s *shown) items(p *combine.Product, gaps, tradeoffs, decisions []string) {
 		s.Gaps = append(s.Gaps, gapViewOf(p, g))
 	}
 	for _, t := range tradeoffsOf(p, tradeoffs) {
-		s.Tradeoffs = append(s.Tradeoffs, tradeoffViewOf(t))
+		s.Tradeoffs = append(s.Tradeoffs, tradeoffViewOf(p, t))
 	}
 	s.Decisions = decisionViews(p, derive.DecisionsByID(p, decisions))
 }
@@ -591,7 +589,7 @@ func showOpen(p *combine.Product, r state.Ref) (*shown, error) {
 		}
 	case state.TypeTradeoff:
 		if t := p.Tradeoff(r.ID); t != nil {
-			v := tradeoffViewOf(t)
+			v := tradeoffViewOf(p, t)
 			s := docShown(t.Doc, r.Type, ref)
 			s.tradeoff = &v
 			s.add("kind", t.Kind)

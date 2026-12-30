@@ -266,7 +266,7 @@ func promotion(ctx context.Context, cmd *cli.Command) error {
 				row.Gaps = append(row.Gaps, gapViewOf(p, g))
 			}
 			for _, t := range s.Tradeoffs {
-				row.Tradeoffs = append(row.Tradeoffs, tradeoffViewOf(t))
+				row.Tradeoffs = append(row.Tradeoffs, tradeoffViewOf(p, t))
 			}
 			row.Decisions = decisionViews(p, s.Decisions)
 			for _, t := range s.By {

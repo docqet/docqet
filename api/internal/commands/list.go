@@ -261,7 +261,7 @@ func listRows(lo local, cmd *cli.Command, kind string) ([]listRow, error) {
 	case "tradeoffs":
 		for _, t := range p.Tradeoffs {
 			if shown(t.Kind, t.On) {
-				tv := tradeoffViewOf(t)
+				tv := tradeoffViewOf(p, t)
 				rows = append(rows, listRow{Ref: tv.ID, Name: t.Name, Item: tv})
 			}
 		}

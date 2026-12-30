@@ -184,7 +184,7 @@ func gapViewOf(p *combine.Product, g *combine.Gap) gapView {
 	return gapView{
 		ID: derive.GapRef(g), Name: g.Name, Kind: g.Kind, On: g.On, Impact: g.Impact, Likelihood: r.Likelihood, Reach: r.Reach,
 		Affects: g.Affects, Risk: r.Score, Verdict: string(r.Verdict),
-		Description: g.Description, Places: placesOf(g.Places),
+		Description: g.Description, Places: placesOf(p, g.Places),
 	}
 }
 
@@ -211,10 +211,10 @@ type tradeoffView struct {
 	Places      []placeView `json:"places,omitempty"`
 }
 
-func tradeoffViewOf(t *combine.Tradeoff) tradeoffView {
+func tradeoffViewOf(p *combine.Product, t *combine.Tradeoff) tradeoffView {
 	return tradeoffView{
 		ID: derive.TradeoffRef(t), Name: t.Name, Kind: t.Kind, On: t.On, Affects: t.Affects, Description: t.Description,
-		Benefit: t.Benefit, Drawback: t.Drawback, Places: placesOf(t.Places),
+		Benefit: t.Benefit, Drawback: t.Drawback, Places: placesOf(p, t.Places),
 	}
 }
 
@@ -225,29 +225,15 @@ type placeView struct {
 	state.Place
 }
 
-// placesOf is places as reads show them, each labelled with its project when
-// they're in more than one.
-func placesOf(places []combine.Place) []placeView {
-	return labelled(places, inSeveral(places))
-}
-
-// inSeveral reports whether places are in more than one project's files.
-func inSeveral(places ...[]combine.Place) bool {
-	projects := map[string]bool{}
-	for _, list := range places {
-		for _, p := range list {
-			projects[p.Project] = true
-		}
-	}
-	return len(projects) > 1
-}
-
-func labelled(places []combine.Place, several bool) []placeView {
+// placesOf is places in p as reads show them, each labelled with its project
+// when p has more than one, even if they're all in the same one, which may
+// not be the project that declares what they're for.
+func placesOf(p *combine.Product, places []combine.Place) []placeView {
 	out := make([]placeView, len(places))
-	for i, p := range places {
-		out[i] = placeView{Place: p.Place}
-		if several {
-			out[i].Project = p.Project
+	for i, pl := range places {
+		out[i] = placeView{Place: pl.Place}
+		if len(p.Projects) > 1 {
+			out[i].Project = pl.Project
 		}
 	}
 	return out
