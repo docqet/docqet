@@ -1,5 +1,5 @@
 // docqet:implements capability:search-the-docs
-import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import BoltOutlinedIcon from "@mui/icons-material/BoltOutlined";
 import RuleRoundedIcon from "@mui/icons-material/RuleRounded";
 import SearchRoundedIcon from "@mui/icons-material/SearchRounded";
@@ -91,9 +91,6 @@ const GROUPS: { kind: Kind; label: string }[] = [
   { kind: "decision", label: "Decisions" },
   { kind: "tradeoff", label: "Tradeoffs" },
 ];
-
-/* How many results each group shows at most. */
-const PER_GROUP = 6;
 
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
@@ -351,19 +348,31 @@ export default function Search({ state, all, onSelect }: { state: DocqetState; a
   const groups = useMemo(() => {
     if (!q || !found) return [];
     const results = found.results.flatMap((r) => entries.get(`${r.kind}:${r.id}`) ?? []);
-    return GROUPS.map((g) => ({
-      ...g,
-      results: results.filter((e) => e.kind === g.kind).slice(0, PER_GROUP),
-    })).filter((g) => g.results.length);
+    // The server's order is best first, so a kind's first result is its best.
+    const best = (kind: Kind) => results.findIndex((e) => e.kind === kind);
+    return GROUPS.map((g) => ({ ...g, results: results.filter((e) => e.kind === g.kind) }))
+      .filter((g) => g.results.length)
+      .sort((a, b) => best(a.kind) - best(b.kind));
   }, [entries, q, found]);
   const flat = groups.flatMap((g) => g.results);
 
-  /* New results start at the first. */
+  /* New results start at the first, at the top of the list. */
   const [activeFor, setActiveFor] = useState(found);
   if (activeFor !== found) {
     setActiveFor(found);
     setActive(0);
   }
+  const list = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    list.current?.scrollTo({ top: 0 });
+  }, [found]);
+
+  /* Moves to a result with the arrow keys, keeping it in view. */
+  const moveTo = (i: number) => {
+    if (!flat[i]) return;
+    setActive(i);
+    document.getElementById(`result-${flat[i].key}`)?.scrollIntoView({ block: "nearest" });
+  };
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -497,10 +506,10 @@ export default function Search({ state, all, onSelect }: { state: DocqetState; a
             onKeyDown={(e: React.KeyboardEvent<HTMLInputElement>) => {
               if (e.key === "ArrowDown") {
                 e.preventDefault();
-                setActive((i) => Math.min(i + 1, flat.length - 1));
+                moveTo(Math.min(active + 1, flat.length - 1));
               } else if (e.key === "ArrowUp") {
                 e.preventDefault();
-                setActive((i) => Math.max(i - 1, 0));
+                moveTo(Math.max(active - 1, 0));
               } else if (e.key === "Enter" && flat[active]) {
                 e.preventDefault();
                 choose(flat[active]);
@@ -531,6 +540,7 @@ export default function Search({ state, all, onSelect }: { state: DocqetState; a
 
         {searching ? <LinearProgress sx={{ height: 2 }} /> : null}
         <Box
+          ref={list}
           id="search-results"
           role="listbox"
           aria-busy={searching || undefined}
@@ -551,7 +561,8 @@ export default function Search({ state, all, onSelect }: { state: DocqetState; a
                       role="option"
                       aria-selected={i === active}
                       onMouseDown={(e) => e.preventDefault()}
-                      onMouseMove={() => setActive(i)}
+                      // The list scrolling under a still mouse isn't a move.
+                      onMouseMove={(e) => (e.movementX || e.movementY) && setActive(i)}
                       onClick={() => choose(entry)}
                       sx={{
                         display: "flex",

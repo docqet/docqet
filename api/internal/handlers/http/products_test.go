@@ -115,6 +115,54 @@ func TestAProductsProjectsShowTogether(t *testing.T) {
 	}
 }
 
+// Searching finds docs of any kind in every project showing, a shared doc by
+// any project's words for it, best first, and says where each matched.
+// docqet:verifies capability:search-the-docs
+func TestAProductIsSearched(t *testing.T) {
+	hotel := &state.Ident{ID: "hotel", Name: "Hotel"}
+	bookings := &state.State{
+		Project: state.Ident{ID: "hotel-bookings", Name: "Hotel Bookings"}, Product: hotel,
+		Features:     []state.Feature{{ID: "front-desk", File: "f.md", Name: "Front desk", Body: "Where a deposit is taken."}},
+		Capabilities: []state.Capability{{ID: "check-out", File: "c.md", Name: "Check out", Stability: "alpha"}},
+	}
+	billing := &state.State{
+		Project: state.Ident{ID: "hotel-billing", Name: "Hotel Billing"}, Product: hotel,
+		Contributions: []state.Contribution{{To: "capability:check-out", File: "c.md", Body: "The minibar is billed."}},
+		Capabilities:  []state.Capability{{ID: "refunds", File: "r.md", Name: "Refund a guest", Description: "Gives back a deposit.", Stability: "alpha"}},
+		Gaps:          []state.Gap{{ID: "split", File: "g.md", Name: "A deposit can't be split", Kind: "product", On: []string{"capability:refunds"}, Impact: "inconvenient", Likelihood: "certain", Reach: "few"}},
+	}
+	reads := services.NewReadService(func(context.Context) ([]*state.State, error) { return []*state.State{bookings, billing}, nil })
+	r := chi.NewRouter()
+	NewProductsHandler(slog.New(slog.DiscardHandler), reads).RegisterRoutes(r)
+
+	for q, want := range map[string][]string{
+		"DEPOS":         {"gap:hotel-billing/split:name", "capability:refunds:description", "feature:front-desk:body"},
+		"minibar":       {"capability:check-out:body"},
+		"hotel+billing": {"project:hotel-billing:name"},
+		"spa":           {},
+	} {
+		w := httptest.NewRecorder()
+		r.ServeHTTP(w, httptest.NewRequest(http.MethodGet, "/products/hotel/search?q="+q, nil))
+		var results []SearchResultResource
+		if err := json.Unmarshal(w.Body.Bytes(), &results); w.Code != http.StatusOK || err != nil {
+			t.Fatalf("?q=%s = %d, %v: %s", q, w.Code, err, w.Body)
+		}
+		got := []string{}
+		for _, x := range results {
+			got = append(got, x.Kind+":"+x.ID+":"+x.Match)
+		}
+		if !slices.Equal(got, want) {
+			t.Errorf("?q=%s = %v, want %v", q, got, want)
+		}
+	}
+
+	w := httptest.NewRecorder()
+	r.ServeHTTP(w, httptest.NewRequest(http.MethodGet, "/products/hotel/search?q=", nil))
+	if w.Code != http.StatusBadRequest {
+		t.Errorf("searching for nothing = %d, want 400", w.Code)
+	}
+}
+
 // Every gap showing is listed, each with what it's on, its risk, and the
 // outcomes it leaves unmet at the level of the capability it's on.
 // docqet:verifies capability:view-gaps

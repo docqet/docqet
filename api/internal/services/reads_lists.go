@@ -117,6 +117,7 @@ type SearchResult struct {
 // contribution counts, and a concept's confusions, a tradeoff's
 // drawback and benefit and a decision's question count as body.
 // docqet:implements capability:search-the-docs
+// docqet:gap gap:archetypes-not-found-by-search
 func (v *View) Search(q string) []SearchResult {
 	words := strings.Fields(searchable(q))
 	if len(words) == 0 {
@@ -131,6 +132,9 @@ func (v *View) Search(q string) []SearchResult {
 			bodies = append(bodies, f.Body)
 			for _, c := range f.ConfusedWith {
 				bodies = append(bodies, c.Summary)
+				if c.Term != nil {
+					bodies = append(bodies, *c.Term)
+				}
 			}
 		}
 		// Each match looks at more of the doc than the one before, so words

@@ -5,15 +5,16 @@ name: Search the docs
 description: >-
   Everyone finds any project or doc, gap, tradeoff or decision across the
   product by a word in it, and opens the one they want.
-stability: prototype
+stability: alpha
 within: feature:search
 used-by: [persona:product-owner, persona:product-engineer, persona:engineer, persona:support, persona:newcomer]
 included-in: [initiative:mvp]
 uses: [concept:doc, concept:product]
 ---
 
-Those whose name matches come first, then those whose description does, then
-the rest.
+Results are grouped by kind, such as features or gaps, the kind with the best
+match first. Within a kind, those whose name matches come first, then those
+whose description does, then the rest.
 
 A search finds a doc with every word searched for somewhere in it, in any
 order, ignoring case and punctuation, so "what its for" finds "What it's for

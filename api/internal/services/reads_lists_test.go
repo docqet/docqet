@@ -4,6 +4,7 @@ import (
 	"testing"
 
 	"github.com/docqet/docqet/api/internal/combine"
+	"github.com/docqet/docqet/api/internal/state"
 )
 
 // docqet:verifies capability:search-the-docs
@@ -16,6 +17,9 @@ func TestSearch(t *testing.T) {
 		Personas: []*combine.Persona{
 			{Doc: combine.Doc{ID: "ada", Name: "Ada", Description: "Works in a repository that builds part of the product."}},
 		},
+		Concepts: []*combine.Concept{
+			{Doc: combine.Doc{ID: "stay", Name: "Stay", From: []combine.Written{{ConfusedWith: []state.Confusion{{Term: new("Reservation"), Summary: "Made before the guest arrives."}}}}}},
+		},
 	}}
 	tests := []struct {
 		q    string
@@ -27,6 +31,7 @@ func TestSearch(t *testing.T) {
 		{"called", []string{"problem:lost:body"}},
 		{"repository", []string{"problem:repeated:name", "persona:ada:description"}},
 		{"it's for", []string{"problem:repeated:name", "problem:lost:body"}},
+		{"reservation", []string{"concept:stay:body"}},
 		{"repeated nobody", nil},
 		{"  ...  ", nil},
 	}
