@@ -17,7 +17,7 @@ export type StabilityBannerProps = {
 /*
  * A level at the top of the few places where missing it would cost someone
  * something, such as a prototype's made-up data. Like a mark, it goes away by
- * itself once the capability is GA.
+ * itself once the capability is GA, unless the app marks that too.
  * docqet:implements capability:see-stability-in-an-app rule:users-never-know-of-docqet
  */
 export function StabilityBanner({ of, name, title, children, action }: StabilityBannerProps) {

@@ -194,10 +194,15 @@ jobs:
           node-version: 24
           cache: npm
           cache-dependency-path: packages/react/package-lock.json
+      # The tests build docqet, which the library runs to read the levels.
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
       # Installing builds it too, as it does when it's published.
       - run: npm ci
       # Type checks it, with its demo app.
       - run: npm run check
+      - run: npm test
 
   docker-build:
     name: Docker build

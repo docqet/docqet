@@ -1,4 +1,4 @@
-.PHONY: help install build up down nuke logs migrate run apply examples preview reload ui ui-build ui-lint feedback-demo feedback-samples updates-samples fix fmt lint vet docs-lint check test test-integration test-acceptance test-e2e eval-kit
+.PHONY: help install build up down nuke logs migrate run apply examples preview reload ui ui-build ui-lint feedback-demo feedback-samples updates-samples fix fmt lint vet docs-lint check test test-integration test-acceptance test-e2e test-react eval-kit
 
 help: ## Show this help
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-20s\033[0m %s\n", $$1, $$2}'
@@ -126,6 +126,9 @@ test-acceptance: ## Run the acceptance tests, api/tests/acceptance's Gherkin
 test-e2e: ## Run the end-to-end tests: the built command on the examples, then the server's API with Playwright
 	go test -count=1 -tags e2e ./api/tests/e2e/...
 	cd api && npm ci && npx playwright test
+
+test-react: ## Run the React library's tests: made-up apps, built with it and the docqet command
+	cd packages/react && npm ci && npm test
 
 eval-kit: ## Score how an agent following the kit records api/tests/kiteval's scenarios: costs tokens. KITEVAL_RUN=<scenario>, KITEVAL_MODEL, KITEVAL_CLAUDE
 	go test -count=1 -v -tags kiteval -timeout 60m -run '^TestKit$$/$(KITEVAL_RUN)' ./api/tests/kiteval/...

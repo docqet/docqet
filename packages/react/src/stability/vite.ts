@@ -11,8 +11,11 @@ const KNOWN: Record<string, StabilityLevel | "draft"> = { Draft: "draft", Protot
 const LEVELS_MODULE = "@docqet/react/stability/levels";
 const MADE = `\0${LEVELS_MODULE}`;
 
-/* A comment, which names nothing, or a whole reference in quotes, however it's mistyped. */
-const NAMED = /\/\*[\s\S]*?\*\/|(?<!:)\/\/.*|(["'`])(capability:(?:(?!\1).)+)\1/g;
+/*
+ * A comment that starts its line, which names nothing, or a whole reference in quotes, however it's mistyped.
+ * A comment anywhere else isn't told from text such as "image/*", which would hide what's named after it.
+ */
+const NAMED = /^[ \t]*(?:\{?[ \t]*\/\*[\s\S]*?\*\/|\/\/.*)|(["'`])(capability:(?:(?!\1).)+)\1/gm;
 
 export type DocqetOptions = {
   /* The Docqet project's folder, from the app's, or several, each a folder or a glob. The app's own by default. */
