@@ -48,7 +48,7 @@ import {
   type RuleStanding,
   withinOf,
 } from "../../state";
-import { KINDS, type MapKind } from "../../pages/map/kinds";
+import { RELATIONSHIPS, type MapKind } from "../../pages/map/kinds";
 
 /*
  * What the peek says about each kind of doc, so whoever is reading one page
@@ -900,7 +900,7 @@ function onRows(state: DocqetState, on: PeekAt[]): PeekRow[] {
 
 /* ——— How it relates to the page ——— */
 
-const mapKinds = Object.keys(KINDS) as MapKind[];
+const mapKinds = Object.keys(RELATIONSHIPS) as MapKind[];
 const isMapKind = (kind: PeekAt["kind"]): kind is MapKind => (mapKinds as string[]).includes(kind);
 
 /* What the page is, in "this capability", and what the peek shows, in "it" or, for a persona, "them". */
@@ -987,11 +987,11 @@ export function relationTo(state: DocqetState, here: PeekAt, at: PeekAt, hereNam
 
   /* The map's relationships, read from the page, then from what the peek shows. */
   if (isMapKind(here.kind)) {
-    const r = KINDS[here.kind].relationships.find((x) => x.target === at.kind && x.of(state, here.id).includes(at.id));
+    const r = RELATIONSHIPS[here.kind].find((x) => x.target === at.kind && x.of(state, here.id).includes(at.id));
     if (r) return { line: `${capitalized(self)} ${r.verb} ${pronoun(at)}${suffix()}`, note: note() };
   }
   if (isMapKind(at.kind) && at.kind !== "persona") {
-    const r = KINDS[at.kind].relationships.find((x) => x.target === here.kind && x.of(state, at.id).includes(here.id));
+    const r = RELATIONSHIPS[at.kind].find((x) => x.target === here.kind && x.of(state, at.id).includes(here.id));
     if (r) return { line: `It ${r.verb} ${self}${suffix()}`, note: note() };
   }
 

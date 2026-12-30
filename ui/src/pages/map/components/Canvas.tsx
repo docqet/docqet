@@ -40,12 +40,9 @@ export type CanvasItem = { id: string; node: ReactNode };
  * features. It wraps wherever its cards are, so it stretches to follow one
  * dragged away, and can be resized larger than that. Dragging its grip moves
  * it with its cards. `label` sits in the room above them, and clicking the
- * region calls `onOpen`. `parts` are the groups inside it, such as the
- * components within a bigger one: it wraps them too, with room above for
- * their labels, so they come after it in `groups`, and its `items` include
- * theirs, so they move with it.
+ * region calls `onOpen`.
  */
-export type CanvasGroup = { id: string; items: string[]; label: ReactNode; onOpen?: () => void; parts?: string[] };
+export type CanvasGroup = { id: string; items: string[]; label: ReactNode; onOpen?: () => void };
 /*
  * Where a line ends: a card or a group, by its ID, or with `row`, the row in
  * a card whose `data-capability` is that, such as one capability on a
@@ -191,7 +188,7 @@ export default function Canvas({
   const tidied = sizes ? tidy(sizes) : null;
   const place = (id: string): Pos => moved[id] ?? tidied?.[id] ?? { x: 0, y: 0 };
 
-  /* A group's box: around those of its cards and parts that are drawn, and at least as large as it was resized to, or null with none drawn. */
+  /* A group's box: around those of its cards that are drawn, and at least as large as it was resized to, or null with none drawn. */
   const groupBox = useCallback(
     (group: CanvasGroup, positions: (id: string) => Pos, own: Record<string, Box> = resized): Box | null => {
       let minX = Infinity,
@@ -212,15 +209,6 @@ export default function Canvas({
       minY -= GROUP_HEAD;
       maxX += GROUP_PAD;
       maxY += GROUP_PAD;
-      for (const id of group.parts ?? []) {
-        const part = groups.find((g) => g.id === id);
-        const b = part ? groupBox(part, positions, own) : null;
-        if (!b) continue;
-        minX = Math.min(minX, b.x - GROUP_PAD);
-        minY = Math.min(minY, b.y - GROUP_HEAD);
-        maxX = Math.max(maxX, b.x + b.w + GROUP_PAD);
-        maxY = Math.max(maxY, b.y + b.h + GROUP_PAD);
-      }
       const r = own[group.id];
       if (r) {
         minX = Math.min(minX, r.x);
@@ -230,7 +218,7 @@ export default function Canvas({
       }
       return { x: minX, y: minY, w: maxX - minX, h: maxY - minY };
     },
-    [sizes, resized, groups],
+    [sizes, resized],
   );
 
   /* The box around every card and group, in canvas coordinates. */
@@ -609,13 +597,6 @@ export default function Canvas({
 
   /* The cards of the group moved last, which sit over the other groups with it. */
   const inTopGroup = new Set(groups.find((g) => g.id === topGroup)?.items ?? []);
-  /* The group moved last and the groups inside it, which stay over it. */
-  const lifted = new Set<string>();
-  const lift = (id: string) => {
-    lifted.add(id);
-    for (const part of groups.find((g) => g.id === id)?.parts ?? []) lift(part);
-  };
-  if (topGroup) lift(topGroup);
 
   return (
     <Box
@@ -664,7 +645,7 @@ export default function Canvas({
                       top: b.y,
                       width: b.w,
                       height: b.h,
-                      zIndex: lifted.has(group.id) ? 2 : 0,
+                      zIndex: topGroup === group.id ? 2 : 0,
                     }}
                     onClick={(e) => {
                       const target = e.target as HTMLElement;

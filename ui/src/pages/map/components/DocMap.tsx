@@ -13,7 +13,7 @@ import { FeatureCard } from "./FeatureCard";
 import { slotSx } from "./FeatureMap";
 import Peek, { PEEK_ROOM } from "./Peek";
 import type { Coloring } from "./coloring";
-import { KINDS, type MapKind } from "../kinds";
+import { RELATIONSHIPS, type MapKind } from "../kinds";
 import { DialogBar } from "../../../components/DialogBar";
 import { PersonaCard } from "../../../components/Personas";
 import { KindIcon } from "../../../components/indexParts";
@@ -245,7 +245,7 @@ function sidesOf(relations: Relation[], kind: DocKind): Sides {
   return { left, right };
 }
 
-const MAP_KINDS = Object.keys(KINDS) as MapKind[];
+const MAP_KINDS = Object.keys(RELATIONSHIPS) as MapKind[];
 const isMapKind = (kind: DocKind): kind is MapKind => (MAP_KINDS as string[]).includes(kind);
 
 /*
@@ -287,7 +287,7 @@ function relationsOf(state: DocqetState, at: DocMapAt): Relation[] {
   };
 
   let relations: Relation[] = [];
-  if (isMapKind(kind)) relations = KINDS[kind].relationships.map((r) => of(r.id, r.verb, r.target, r.of(state, id)));
+  if (isMapKind(kind)) relations = RELATIONSHIPS[kind].map((r) => of(r.id, r.verb, r.target, r.of(state, id)));
   switch (kind) {
     case "area": {
       const area = find(state.areas, id);

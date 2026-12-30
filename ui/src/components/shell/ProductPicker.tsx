@@ -59,7 +59,7 @@ export const switchSx: SystemStyleObject<Theme> = {
 export const menuSlots = (anchor: HTMLElement | null) => ({ paper: { sx: { mt: 0.75, minWidth: anchor?.offsetWidth } } });
 
 /* A heading over a group of a menu's options. */
-export function MenuGroup({ children }: { children: ReactNode }) {
+function MenuGroup({ children }: { children: ReactNode }) {
   return (
     <Box component="li" role="presentation" sx={{ px: 1.25, pt: 1.25, pb: 0.5, typography: "overline", color: "text.disabled" }}>
       {children}

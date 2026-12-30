@@ -26,4 +26,4 @@ Things on it can be moved and the view zoomed, but none of it is kept: it
 opens tidy each time. It opens with a closer look at the thing itself, as the whole map gives
 whatever is picked on it, and picking anything else on it looks closer at
 that instead, leading on to its own page.
-It doesn't follow relationships past the first: the whole map does that.
+It doesn't follow relationships past the first.
