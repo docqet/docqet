@@ -27,7 +27,7 @@ import { EntryIcon, ProblemIcon } from "../names";
 import ProductPicker, { type ProductChoice } from "./ProductPicker";
 import { GuideNav } from "./GuideNav";
 import { InitiativeIcon, ScopeButton, ScopeDrawer, ScopeNotice, type ScopePart } from "./Scope";
-import { scopeRelation, type Scope, type ScopeChoices } from "../../scope";
+import { inProjects, scopeRelation, type Scope, type ScopeChoices } from "../../scope";
 import { docHref, followLink, navigate, sectionHref, type Route, type Section } from "../../routes";
 import Search, { type Selection } from "./Search";
 import Version from "./Version";
@@ -91,7 +91,7 @@ export default function Shell({
     route.kind === "section" && route.section === "guide" ? (
       <GuideNav term={route.term ?? null} onGo={() => setDrawer(false)} />
     ) : (
-      <SideNav state={state} at={sectionIn(state, route)} onGo={() => setDrawer(false)} />
+      <SideNav state={state} choices={choices} at={sectionIn(state, route)} onGo={() => setDrawer(false)} />
     );
   return (
     <Box
@@ -233,9 +233,10 @@ type NavGroup = { label?: string; tag?: NavTagged; term?: TermRef; parts: NavPar
  * `at` says which link is lit. `onGo` runs when one is chosen, to close the
  * drawer.
  */
-function SideNav({ state, at, onGo }: { state: DocqetState; at: Section; onGo: () => void }) {
+function SideNav({ state, choices, at, onGo }: { state: DocqetState; choices: ScopeChoices; at: Section; onGo: () => void }) {
   const { on: feedback } = useFeedback();
   const { on: updates } = useUpdates();
+  const projects = projectsChosen(state).map((p) => p.id);
   const groups: NavGroup[] = [
     {
       parts: [
@@ -301,7 +302,7 @@ function SideNav({ state, at, onGo }: { state: DocqetState; at: Section; onGo: (
               icon: <WidgetsOutlinedIcon />,
               question: "What can it do? Areas, features and capabilities",
             },
-            ...(state.initiatives.length
+            ...(state.initiatives.length || choices.initiative.some((i) => inProjects(i, projects))
               ? [
                   {
                     section: "initiatives" as const,

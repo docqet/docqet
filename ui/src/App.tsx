@@ -46,7 +46,7 @@ import { ReadError, useDelayed } from "./components/ReadFallback";
 import { ShellSkeleton } from "./components/shell/ShellSkeleton";
 import { loadProduct, useRead } from "./model";
 import { listProducts, type ProductResource } from "./services/docqet/products";
-import { announceDropped, scopeOf, scopeParams, withinParents, type ScopeChoices } from "./scope";
+import { announceDropped, inProjects, scopeOf, scopeParams, withinParents, type ScopeChoices } from "./scope";
 import { listAreas } from "./services/docqet/areas";
 import { listFeatures } from "./services/docqet/features";
 import { listInitiatives } from "./services/docqet/initiatives";
@@ -337,7 +337,7 @@ export default function App() {
                 </Alert>
               ) : null}
               <Box sx={{ position: "relative", flex: 1, minHeight: 0 }}>
-                <ErrorBoundary key={pageKey(route)}>{content(state, route, layoutKey)}</ErrorBoundary>
+                <ErrorBoundary key={pageKey(route)}>{content(state, route, layoutKey, choices, chosen)}</ErrorBoundary>
               </Box>
             </Box>
           </Shell>
@@ -356,7 +356,7 @@ export default function App() {
 const pageKey = (route: Route) => (route.kind === "doc" ? `${route.doc}:${route.id}` : `${route.section}:${route.piece ?? ""}`) + `|${route.tab ?? ""}`;
 
 /* The view or doc page the address names. */
-function content(state: DocqetState, route: Route, layoutKey: string): ReactNode {
+function content(state: DocqetState, route: Route, layoutKey: string, choices: ScopeChoices, projects: string[]): ReactNode {
   if (route.kind === "doc") {
     const { doc, id } = route;
     const props = { state, id, route };
@@ -380,7 +380,7 @@ function content(state: DocqetState, route: Route, layoutKey: string): ReactNode
       case "problem":
         return <ProblemView key={id} {...props} />;
       case "initiative":
-        return <InitiativeView key={id} {...props} />;
+        return <InitiativeView key={id} {...props} choices={choices.initiative.filter((i) => inProjects(i, projects))} />;
       case "concept":
         return <ConceptView key={id} {...props} />;
       case "entry":

@@ -1,8 +1,9 @@
 // docqet:implements capability:narrow-to-an-initiative
 import { ReadinessMark, readinessLabel } from "../../components/Readiness";
 import { docHref, type Route } from "../../routes";
+import { isScoped } from "../../scope";
 import { InitiativeIcon } from "../../components/shell/Scope";
-import { capabilitiesById, find, initiativesShowing, type DocqetState, type Initiative } from "../../state";
+import { capabilitiesById, find, type DocqetState, type Initiative } from "../../state";
 import { NameLink, Num, byName } from "../../components/indexParts";
 import { Listing, type ListColumn } from "../../components/list/Listing";
 import { CountStat, FirstStat, ListPage, SpreadStat } from "../../components/list/ListPage";
@@ -19,8 +20,8 @@ import { STEPS_TAB } from "../../components/steps/Steps";
  * area, the initiatives with something in it. A phone leaves out the counts.
  */
 export default function InitiativesPage({ state }: { state: DocqetState; route: Route }) {
-  const initiatives = initiativesShowing(state);
-  const scoped = initiatives.length < state.initiatives.length;
+  const initiatives = state.initiatives;
+  const scoped = isScoped(state.showing);
   const least = leastReady(initiatives, (i) => i.readiness);
   const notStarted = initiatives.filter((i) => i.readiness.percent === null).length;
   return (

@@ -3,7 +3,7 @@ import Box from "@mui/material/Box";
 import { InitiativeIcon } from "./shell/Scope";
 import { NAMES } from "./names";
 import { docHref } from "../routes";
-import { areaOfCapability, find, initiativesShowing, onOf, technicalDoc, type Capability, type DocqetState } from "../state";
+import { areaOfCapability, find, onOf, technicalDoc, type Capability, type DocqetState } from "../state";
 
 /*
  * Grouping by the product's structure, as a list offers it beside its own
@@ -68,7 +68,7 @@ function docsOf(state: DocqetState, kind: StructureKind): { id: string; name: st
     case "feature":
       return state.features;
     case "initiative":
-      return initiativesShowing(state);
+      return state.initiatives;
     case "persona":
       return state.personas;
   }

@@ -1,6 +1,5 @@
 import type { Showing } from "./services/docqet/client";
 import { STABILITY_LEVEL_IDS, type StabilityLevelId } from "./components/stability/stability";
-import { ANY_INITIATIVE, NO_INITIATIVE } from "./scope";
 import { docHref, sectionHref, sectionOf, type Route, type Section, type Side } from "./routes";
 
 /*
@@ -588,19 +587,6 @@ export const areaOfCapability = (state: DocqetState, capability: Capability) =>
 
 /* Capabilities by ID, in the order given, leaving out any not showing. */
 export const capabilitiesById = (state: DocqetState, ids: string[]) => ids.flatMap((id) => find(state.capabilities, id) ?? []);
-
-/*
- * The initiatives the scope leaves something of: every one through no
- * scope, only the one showing through one initiative, or else those with a
- * capability showing. Every initiative is still read whatever the scope, so
- * the scope can offer each.
- */
-export function initiativesShowing(state: DocqetState): Initiative[] {
-  const { initiative, areas, features, personas } = state.showing;
-  if (!initiative && !areas.length && !features.length && !personas.length) return state.initiatives;
-  if (initiative && initiative !== ANY_INITIATIVE && initiative !== NO_INITIATIVE) return state.initiatives.filter((i) => i.id === initiative);
-  return state.initiatives.filter((i) => i.capabilities.some((id) => find(state.capabilities, id)));
-}
 
 /* The areas some capabilities' features name, each once, in the order the areas are listed. */
 export function areasOf(state: DocqetState, capabilities: Capability[]): string[] {

@@ -1,6 +1,7 @@
 // docqet:implements capability:narrow-to-an-initiative
-import { areasOf, conceptsOf, entriesOf, find, initiativesShowing, type DocqetState, type Initiative, capabilitiesById } from "../../state";
+import { areasOf, conceptsOf, entriesOf, find, type DocqetState, type Initiative, capabilitiesById } from "../../state";
 import { type Route } from "../../routes";
+import type { ScopeChoice } from "../../scope";
 import { EntryList } from "../../components/Entries";
 import { Section, Tabs, currentTab, type TabDef } from "../../components/shell/layout";
 import { DocHeader, docTrail, DocView, docGo, tabHref, type DocPageProps } from "../../components/doc/DocPage";
@@ -27,12 +28,13 @@ import { UPDATES_TAB, useUpdatesTab } from "../../components/updates/UpdatesTab"
 /*
  * An initiative's page, or what shows when it isn't in the projects showing,
  * or the lenses leave nothing of it, such as another initiative than the one
- * showing: then it offers to look through it instead.
+ * showing: then it offers to look through it instead, if it's one of
+ * those in the projects showing, which `choices` are, read through no scope.
  */
-export default function InitiativeView({ state, id, route }: { state: DocqetState; id: string; route: Route }) {
-  const initiative = find(initiativesShowing(state), id);
+export default function InitiativeView({ state, id, route, choices }: { state: DocqetState; id: string; route: Route; choices: ScopeChoice[] }) {
+  const initiative = find(state.initiatives, id);
   if (!initiative) {
-    const hidden = find(state.initiatives, id);
+    const hidden = choices.find((c) => c.id === id);
     return <Missing kind="initiative" id={id} instead={hidden ? { href: throughInitiative(id), label: `Look through ${hidden.name}` } : undefined} />;
   }
   return <InitiativePage initiative={initiative} route={route} {...docGo(state)} />;

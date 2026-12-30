@@ -81,6 +81,9 @@ export type ScopeChoice = { id: string; name: string; hint?: string; projects: s
 export type ScopeChoices = Record<ScopeKind | "initiative", ScopeChoice[]>;
 
 /* What each kind offers, given the rest of the scope, by ID. */
+/* Whether something to choose is in one of the projects showing. */
+export const inProjects = (c: ScopeChoice, projects: string[]) => c.projects.some((p) => projects.includes(p));
+
 export type Offered = Record<ScopeKind | "initiative", Set<string>>;
 
 /*
@@ -93,14 +96,14 @@ export type Offered = Record<ScopeKind | "initiative", Set<string>>;
  * project showing is, even one nothing serves yet.
  */
 export function offeredIn(scope: Scope, projects: string[], choices: ScopeChoices): Offered {
-  const inProjects = (c: ScopeChoice) => c.projects.some((p) => projects.includes(p));
-  const areas = choices.area.filter(inProjects);
+  const here = (c: ScopeChoice) => inProjects(c, projects);
+  const areas = choices.area.filter(here);
   const chosenAreas = scope.areas.filter((id) => areas.some((a) => a.id === id));
-  const features = choices.feature.filter((f) => inProjects(f) && (!chosenAreas.length || (f.area != null && chosenAreas.includes(f.area))));
+  const features = choices.feature.filter((f) => here(f) && (!chosenAreas.length || (f.area != null && chosenAreas.includes(f.area))));
   const chosenFeatures = scope.features.filter((id) => features.some((f) => f.id === id));
   const left = new Set(chosenFeatures.length ? chosenFeatures : features.map((f) => f.id));
   const narrowed = chosenAreas.length > 0 || chosenFeatures.length > 0;
-  const across = (c: ScopeChoice) => inProjects(c) && (!narrowed || (c.features ?? []).some((f) => left.has(f)));
+  const across = (c: ScopeChoice) => here(c) && (!narrowed || (c.features ?? []).some((f) => left.has(f)));
   return {
     area: new Set(areas.map((a) => a.id)),
     feature: new Set(features.map((f) => f.id)),

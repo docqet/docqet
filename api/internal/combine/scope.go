@@ -172,7 +172,24 @@ func Narrow(states []*state.State, sc Scope) []*state.State {
 			}
 		}
 	}
-	in := keep{capabilities: kept, personas: personas, problems: problems, features: features, areas: areas}
+	// The one initiative chosen stays even with nothing in it yet. Otherwise
+	// an initiative stays when a capability that's in is part of it.
+	initiatives := map[string]bool{}
+	if sc.Initiative != "" && sc.Initiative != AnyInitiative && sc.Initiative != NoInitiative {
+		initiatives[initiative] = true
+	} else {
+		for _, st := range states {
+			for _, c := range st.Capabilities {
+				if !kept[state.DocRef(state.TypeCapability, c.ID)] {
+					continue
+				}
+				for _, raw := range c.Initiatives {
+					initiatives[state.DocRef(state.TypeInitiative, idOf(raw))] = true
+				}
+			}
+		}
+	}
+	in := keep{capabilities: kept, personas: personas, problems: problems, features: features, areas: areas, initiatives: initiatives}
 	in.entries = usedEntries(states, kept)
 	in.rules, in.concepts = linked(states, kept, areas, in.entries)
 	out := make([]*state.State, 0, len(states))
@@ -419,8 +436,8 @@ func personasIn(states []*state.State, initiative string, byArea bool, problems 
 
 // keep is what's in a scope, by reference, across every project.
 type keep struct {
-	capabilities, personas, problems, features, areas map[string]bool
-	rules, concepts, entries                          map[string]bool // by ID
+	capabilities, personas, problems, features, areas, initiatives map[string]bool
+	rules, concepts, entries                                       map[string]bool // by ID
 }
 
 // linked is the rules and concepts, by ID, that kept capabilities and areas
@@ -500,7 +517,7 @@ func usedEntries(states []*state.State, kept map[string]bool) map[string]bool {
 // tradeoff or decision goes when every product doc it's on went.
 // Mechanisms, components and findings stay for now, with what's
 // left of their capabilities, for Narrow to narrow across every project.
-// Initiatives all stay, so each can still be chosen.
+// Only the initiatives kept stay, and no capability names another.
 func scope(st *state.State, in keep) *state.State {
 	kept := in.capabilities
 	narrow := func(refs []string) []string {
@@ -516,6 +533,9 @@ func scope(st *state.State, in keep) *state.State {
 	capabilities := []state.Capability{}
 	for _, c := range st.Capabilities {
 		if kept[state.DocRef(state.TypeCapability, c.ID)] {
+			c.Initiatives = slices.DeleteFunc(slices.Clone(c.Initiatives), func(raw string) bool {
+				return !in.initiatives[state.DocRef(state.TypeInitiative, idOf(raw))]
+			})
 			capabilities = append(capabilities, c)
 		}
 	}
@@ -570,6 +590,12 @@ func scope(st *state.State, in keep) *state.State {
 	for _, a := range st.Areas {
 		if in.areas[state.DocRef(state.TypeArea, a.ID)] {
 			out.Areas = append(out.Areas, a)
+		}
+	}
+	out.Initiatives = []state.Initiative{}
+	for _, i := range st.Initiatives {
+		if in.initiatives[state.DocRef(state.TypeInitiative, i.ID)] {
+			out.Initiatives = append(out.Initiatives, i)
 		}
 	}
 	out.Concepts = []state.Concept{}
