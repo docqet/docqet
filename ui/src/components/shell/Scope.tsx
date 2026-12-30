@@ -26,13 +26,13 @@ import { navigate, withParams } from "../../routes";
 import {
   ANY_INITIATIVE,
   NO_INITIATIVE,
-  SCOPE_DROPPED,
   SCOPE_PARAM,
   SCOPE_PARAMS,
   announceDropped,
   offeredIn,
   scopeParams,
   scopedOf,
+  useDropped,
   withinParents,
   type Scope,
   type ScopeChoices,
@@ -153,17 +153,10 @@ const IN_DELAY = 140;
  */
 export function ScopeButton(props: ScopeProps & { relation: ScopeRelation; onOpen: (part: ScopePart | null) => void }) {
   const { relation, onOpen } = props;
-  const [dropped, setDropped] = useState<string | null>(null);
+  const [dropped, clearDropped] = useDropped();
   const [out, setOut] = useState(false);
   const timer = useRef<number | undefined>(undefined);
-  useEffect(() => {
-    const on = (e: Event) => setDropped((e as CustomEvent<string>).detail);
-    window.addEventListener(SCOPE_DROPPED, on);
-    return () => {
-      window.removeEventListener(SCOPE_DROPPED, on);
-      window.clearTimeout(timer.current);
-    };
-  }, []);
+  useEffect(() => () => window.clearTimeout(timer.current), []);
   const show = (to: boolean, after = 0) => {
     window.clearTimeout(timer.current);
     if (after) timer.current = window.setTimeout(() => setOut(to), after);
@@ -264,7 +257,7 @@ export function ScopeButton(props: ScopeProps & { relation: ScopeRelation; onOpe
       <Snackbar
         open={dropped !== null}
         autoHideDuration={6000}
-        onClose={() => setDropped(null)}
+        onClose={clearDropped}
         message={dropped}
         anchorOrigin={{ vertical: "bottom", horizontal: "center" }}
       />

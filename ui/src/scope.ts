@@ -1,3 +1,4 @@
+import { useSyncExternalStore } from "react";
 import type { DocKind, Route, Section } from "./routes";
 
 /*
@@ -162,9 +163,27 @@ export function droppedSentence(dropped: Dropped): string | null {
   return `Took ${list} out of the scope: ${names.length === 1 ? "it isn't" : "they aren't"} in what's left of it.`;
 }
 
-/* Tell the scope bar what a change to the scope took out, so it can say so. */
-export const SCOPE_DROPPED = "docqet:scope-dropped";
+/*
+ * What the last change to the scope took out, until the scope bar has said
+ * it. It's kept, not only sent, since an address can be tidied before the
+ * page it's on, and its scope bar, are there.
+ */
+let droppedNow: string | null = null;
+const droppedListeners = new Set<() => void>();
+function setDropped(sentence: string | null) {
+  droppedNow = sentence;
+  droppedListeners.forEach((l) => l());
+}
+export function useDropped(): [string | null, () => void] {
+  const sentence = useSyncExternalStore(onDropped, () => droppedNow);
+  return [sentence, clearDropped];
+}
+const onDropped = (listener: () => void) => {
+  droppedListeners.add(listener);
+  return () => void droppedListeners.delete(listener);
+};
+const clearDropped = () => setDropped(null);
 export function announceDropped(dropped: Dropped) {
   const sentence = droppedSentence(dropped);
-  if (sentence) window.dispatchEvent(new CustomEvent(SCOPE_DROPPED, { detail: sentence }));
+  if (sentence) setDropped(sentence);
 }
