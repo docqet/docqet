@@ -33,8 +33,9 @@ the capabilities earn.
 - Beside it, the step that would raise it most, linking to its steps, and
   its biggest risk: the riskiest gap or rated decision open on the
   capabilities it counts, by risk score, linking to it.
-- What drags it most is also said: the largest of the three and, within
-  it, the capability, gap or decision that would give back most.
+- From the command line and the API, what drags it most is also said: the
+  largest of the three and, within it, the capability, gap or decision that
+  would give back most.
 - Its gaps, its open decisions and what its
   [exposure](roll-up-exposure.md) comes from are each seen on their own.
 - Every readiness says which capabilities it counts, by how they relate to

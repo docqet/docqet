@@ -71,7 +71,7 @@ export function PeekHead({ at, before, after }: { at: PeekAt; before?: ReactNode
  * what it is; how it relates to `here`, the page or the peek it was opened
  * from; its sentence, always, and anything short it says beside it; where
  * it stands: for what has a readiness, as its page's header says it, its
- * readiness, the step that would raise it most and what drags it most; for
+ * readiness, the step that would raise it most and its biggest risk; for
  * a capability, its readiness, level and exposure, the map's coloring
  * picked out where `coloring` is given; and otherwise what says most for
  * its kind, such as a gap's risk; three figures for what

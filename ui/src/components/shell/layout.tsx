@@ -234,7 +234,7 @@ export function Stat({
             letterSpacing: 0,
             "& strong": { fontWeight: 650 },
           },
-          /* A name as the figure, such as the gap that drags readiness most: smaller, and two lines at most. */
+          /* A name as the figure, such as the riskiest gap: smaller, and two lines at most. */
           "& > .stat-name": {
             display: "-webkit-box",
             WebkitLineClamp: 2,
