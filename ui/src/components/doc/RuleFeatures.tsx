@@ -13,9 +13,10 @@ import { GapLinks, heldFilter, heldOrder, heldRank } from "./held";
 /* One feature keeping to one rule. */
 type Pair = { rule: Rule; feature: Feature; standing: RuleStanding };
 
-/* How many of a rule's places are evidence for a feature: those for everything, and those for it, its area or any of its capabilities. */
-function placesFor({ rule, feature }: Pair): number {
-  const about = new Set([`feature:${feature.id}`, `area:${feature.area}`, ...feature.capabilities.map((id) => `capability:${id}`)]);
+/* How many of a rule's places are evidence for a feature: those for everything, and those for it, its area or any of its started capabilities, since a draft claims nothing. */
+function placesFor(state: DocqetState, { rule, feature }: Pair): number {
+  const started = feature.capabilities.filter((id) => find(state.capabilities, id)?.stability);
+  const about = new Set([`feature:${feature.id}`, `area:${feature.area}`, ...started.map((id) => `capability:${id}`)]);
   return [...rule.evidence.verifies, ...rule.evidence.implements].filter((p) => !p.scope?.length || p.scope.some((s) => about.has(s))).length;
 }
 
@@ -88,7 +89,7 @@ export function RuleFeatures({ state, rules, features, oneRule = false }: { stat
     const kind = named(here);
     const doc = p[kind];
     const gaps = p.standing === "gap" ? featureGapsOn(state, p.feature, p.rule) : [];
-    const places = placesFor(p);
+    const places = placesFor(state, p);
     return {
       lead: <StandingMark standing={p.standing} label={RULE_STANDING_LABELS[p.standing]} />,
       title: (

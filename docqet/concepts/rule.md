@@ -208,10 +208,10 @@ For each doc that follows it, a rule has a standing:
 - **Held on trust**, when no gap affects it and no evidence covers it.
 
 **A feature has one too, on each rule its [area](area.md) follows.** It's not
-held when a gap on any of its capabilities affects the rule, and held with
-evidence when evidence covers the feature, its area or any of its
-capabilities. A feature whose capabilities are all drafts claims nothing yet,
-so it has none.
+held when a gap on any of its started capabilities affects the rule, and held
+with evidence when evidence covers the feature, its area or any of its started
+capabilities. A draft claims nothing yet, so it doesn't count, and a feature
+whose capabilities are all drafts has no standing.
 
 A gap wins over evidence. A rule written before it's built is followed with a
 gap affecting it, on whatever doesn't hold to it yet, and closing the gap
