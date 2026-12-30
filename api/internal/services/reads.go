@@ -88,8 +88,9 @@ type View struct {
 	// States are the states it was put together from, after the scope.
 	States []*state.State
 	// all is every project's state, settled across the product, before the
-	// scope.
-	all []*state.State
+	// scope, which is what narrows them.
+	all   []*state.State
+	scope combine.Scope
 }
 
 // View returns a product put together within scope, or ErrProductNotFound,
@@ -160,8 +161,9 @@ func (p ProductSummary) view(scope Scope) (*View, error) {
 			return nil, fmt.Errorf("%w: %s isn't showing", ErrInvalidScope, state.DocRef(state.TypePersona, id))
 		}
 	}
-	states = combine.Narrow(states, combine.Scope{Initiative: scope.Initiative, Areas: scope.Areas, Features: scope.Features, Personas: scope.Personas})
-	v := &View{Product: combine.Combine(states), States: states, all: all}
+	narrowed := combine.Scope{Initiative: scope.Initiative, Areas: scope.Areas, Features: scope.Features, Personas: scope.Personas}
+	states = combine.Narrow(states, narrowed)
+	v := &View{Product: combine.Combine(states), States: states, all: all, scope: narrowed}
 	switch scope.Initiative {
 	case "", combine.AnyInitiative, combine.NoInitiative:
 	default:
@@ -174,7 +176,7 @@ func (p ProductSummary) view(scope Scope) (*View, error) {
 
 // ProjectMaturity returns one project's maturity, as if it were shown on its
 // own: a plain average over the capabilities it declares and those it
-// contributes to, each once.
+// contributes to, each once, counting only those in the scope.
 func (v *View) ProjectMaturity(project string) *derive.Maturity {
 	if len(v.States) == 1 && v.States[0].Project.ID == project {
 		return derive.ProductMaturity(v.Product)
@@ -182,7 +184,7 @@ func (v *View) ProjectMaturity(project string) *derive.Maturity {
 	if !slices.ContainsFunc(v.all, func(st *state.State) bool { return st.Project.ID == project }) {
 		return nil
 	}
-	return derive.ProductMaturity(combine.Combine(forProjects(v.all, []string{project})))
+	return derive.ProductMaturity(combine.Combine(combine.Narrow(forProjects(v.all, []string{project}), v.scope)))
 }
 
 // forProjects is the states of the chosen projects, and what the others lend
