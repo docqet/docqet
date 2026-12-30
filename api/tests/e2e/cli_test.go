@@ -259,6 +259,50 @@ func TestMarkAGapInCode(t *testing.T) {
 	}
 }
 
+// The rubric shows whole, by level, or an outcome at a time.
+// docqet:verifies capability:view-the-rubric
+func TestViewTheRubric(t *testing.T) {
+	for _, c := range []struct {
+		args []string
+		want []string
+	}{
+		{[]string{"rubric"}, []string{"Usability: Can its users learn and use it on their own?", "outcome:utility/prototype/judged", "outcome:supportability/ga/help"}},
+		{[]string{"rubric", "--level", "beta"}, []string{"What Beta expects, with what lower levels carry up", "outcome:utility/alpha/end-to-end", "outcome:reliability/beta/data-kept", "Likely overengineering at Beta"}},
+		{[]string{"rubric", "outcome:reliability/beta/data-kept"}, []string{"Data kept across changes", "Reliability, from Beta", "How meeting it might look", "Likely overengineering"}},
+	} {
+		out, code := run(t, "hotel-bookings", c.args...)
+		if code != 0 {
+			t.Fatalf("%v exited %d, want 0:\n%s", c.args, code, out)
+		}
+		for _, want := range c.want {
+			if !strings.Contains(out, want) {
+				t.Errorf("%v doesn't say %q:\n%s", c.args, want, out)
+			}
+		}
+	}
+	if out, _ := run(t, "hotel-bookings", "rubric", "--level", "beta"); strings.Contains(out, "/ga/") {
+		t.Errorf("rubric --level beta says what only GA expects:\n%s", out)
+	}
+}
+
+// What the next level would add to a capability shows with what already
+// affects each outcome, and only what its own level doesn't expect yet.
+// docqet:verifies capability:view-level-claims
+func TestSeeWhatTheNextLevelAdds(t *testing.T) {
+	out, code := run(t, "hotel-bookings", "rubric", "--for", "capability:room-booking", "--to", "ga")
+	if code != 0 {
+		t.Fatalf("rubric --for exited %d, want 0:\n%s", code, out)
+	}
+	for _, want := range []string{"Beta → GA", "outcome:reliability/ga/recovery", "migrations-only-go-forward"} {
+		if !strings.Contains(out, want) {
+			t.Errorf("rubric --for room-booking --to ga doesn't say %q:\n%s", want, out)
+		}
+	}
+	if strings.Contains(out, "/beta/") {
+		t.Errorf("rubric --for room-booking --to ga lists what Beta already expects:\n%s", out)
+	}
+}
+
 // The rubric's qualities and expected outcomes are looked up like any doc,
 // though no project declares them: an outcome with the capabilities whose
 // level expects it, where it stands for each, and what affects or meets it.

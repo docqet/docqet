@@ -1,7 +1,7 @@
 {
   "name": "@docqet/react",
   "version": "0.0.0",
-  "description": "Put your Docqet server's feedback form and what's new panel, and your docs' stability levels, in your React app. A prototype.",
+  "description": "Put your Docqet server's feedback form and what's new panel, and your docs' stability levels, in your React app. Feedback and what's new are prototypes, and stability is in alpha.",
   "license": "MIT",
   "repository": {
     "type": "git",

@@ -160,6 +160,74 @@ func TestAProductsGapsAreListed(t *testing.T) {
 	}
 }
 
+// Where a capability stands on each outcome is said for every outcome in the
+// rubric: those its level expects, held or not and what says so, and those it
+// doesn't, which a draft's never does.
+// docqet:verifies capability:view-level-claims rule:drafts-claim-nothing
+// docqet:verifies capability:view-the-rubric
+func TestACapabilityStandsOnTheRubric(t *testing.T) {
+	outcome := func(level, id string) state.Outcome {
+		return state.Outcome{ID: "outcome:usability/" + level + "/" + id, Level: level}
+	}
+	rubric := state.Rubric{Kinds: []state.Kind{}, Qualities: []state.Quality{{ID: "usability", Levels: []state.Level{
+		{Level: "alpha", Outcomes: []state.Outcome{outcome("alpha", "short"), outcome("alpha", "by-choice"), outcome("alpha", "asked"), outcome("alpha", "shown"), outcome("alpha", "trusted")}},
+		{Level: "beta", Outcomes: []state.Outcome{outcome("beta", "later")}},
+	}}}}
+	on := []string{"capability:room-booking"}
+	bookings := &state.State{
+		Project: state.Ident{ID: "hotel-bookings", Name: "Hotel Bookings"}, Product: &state.Ident{ID: "hotel", Name: "Hotel"},
+		Rubric: rubric,
+		Capabilities: []state.Capability{
+			{ID: "room-booking", File: "room-booking.md", Name: "Book a room", Stability: "alpha"},
+			{ID: "waitlist", File: "waitlist.md", Name: "Waitlist a guest", Stability: "draft"},
+		},
+		Gaps:       []state.Gap{{ID: "falls-short", File: "falls-short.md", Name: "Falls short", Kind: "product", On: on, Affects: []string{"outcome:usability/alpha/short"}, Impact: "damaging", Likelihood: "certain", Reach: "all"}},
+		Tradeoffs:  []state.Tradeoff{{ID: "chosen", File: "chosen.md", Name: "Chosen", Kind: "product", On: on, Affects: []string{"outcome:usability/alpha/by-choice"}}},
+		Decisions:  []state.Decision{{ID: "unanswered", File: "unanswered.md", Name: "Unanswered", Kind: "product", On: on, Affects: []string{"outcome:usability/alpha/asked"}}},
+		Mechanisms: []state.Mechanism{{ID: "guidance", File: "guidance.md", Name: "Guidance", Applies: "project", Capabilities: on, Meets: []string{"outcome:usability/alpha/shown"}}},
+	}
+	reads := services.NewReadService(func(context.Context) ([]*state.State, error) { return []*state.State{bookings}, nil })
+	r := chi.NewRouter()
+	NewProductsHandler(slog.New(slog.DiscardHandler), reads).RegisterRoutes(r)
+	get := func(path string, into any) {
+		t.Helper()
+		w := httptest.NewRecorder()
+		r.ServeHTTP(w, httptest.NewRequest(http.MethodGet, path, nil))
+		if err := json.Unmarshal(w.Body.Bytes(), into); w.Code != http.StatusOK || err != nil {
+			t.Fatalf("GET %s = %d, %v: %s", path, w.Code, err, w.Body)
+		}
+	}
+
+	var served state.Rubric
+	get("/products/hotel/rubric", &served)
+	if len(served.Qualities) != 1 || len(served.Qualities[0].Levels) != 2 || len(served.Qualities[0].Levels[0].Outcomes) != 5 {
+		t.Errorf("rubric = %+v, want its quality, with what each level expects", served)
+	}
+
+	var capabilities []CapabilityResource
+	get("/products/hotel/capabilities", &capabilities)
+	got := map[string]map[string]OutcomeStandingResource{}
+	for _, c := range capabilities {
+		got[c.ID] = map[string]OutcomeStandingResource{}
+		for _, o := range c.Outcomes {
+			got[c.ID][o.Outcome] = o
+		}
+	}
+	for id, want := range map[string]string{
+		"alpha/short": "gap", "alpha/by-choice": "tradeoff", "alpha/asked": "open", "alpha/shown": "evidence", "alpha/trusted": "trust", "beta/later": "not-expected",
+	} {
+		if o := got["room-booking"]["outcome:usability/"+id]; o.Standing != want {
+			t.Errorf("room-booking's %s = %q, want %q", id, o.Standing, want)
+		}
+		if o := got["waitlist"]["outcome:usability/"+id]; o.Standing != "not-expected" {
+			t.Errorf("waitlist's %s = %q, want not-expected: it's a draft", id, o.Standing)
+		}
+	}
+	if short := got["room-booking"]["outcome:usability/alpha/short"]; len(short.Gaps) != 1 {
+		t.Errorf("short = %+v, want the gap that says it isn't held", short)
+	}
+}
+
 // docqet:verifies capability:narrow-to-areas capability:narrow-to-features
 // docqet:verifies capability:narrow-to-personas capability:narrow-to-an-initiative
 func TestAProductIsNarrowedToAScope(t *testing.T) {

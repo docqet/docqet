@@ -5,7 +5,7 @@ name: Mark how stable an app's parts are
 description: >-
   Engineers say which capability a part of their app is, and the app marks it
   with the stability level its team declares, by itself from then on.
-stability: prototype
+stability: alpha
 within: feature:stability
 used-by: [persona:engineer, persona:product-engineer]
 follows:

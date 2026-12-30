@@ -10,9 +10,12 @@ Puts three things from Docqet in your app:
 Use any of them. Each has its own import and styles, so an app gets only
 what it uses.
 
-> **Prototype.** It may change completely or be removed. Use it only with
-> made-up data: your app's key is public, so anyone who copies it can send
-> feedback as your app, and read what's published for it.
+> **Feedback and What's new are prototypes.** They may change completely or be
+> removed. Use them only with made-up data: your app's key is public, so anyone
+> who copies it can send feedback as your app, and read what's published for it.
+>
+> **Stability is in alpha.** It works, but is still taking shape, so expect
+> frequent breaking changes and bugs.
 
 ## Set it up
 

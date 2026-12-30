@@ -12,6 +12,7 @@ serves:
   - capability:see-one-thing-on-a-map
   - capability:peek-at-a-related-doc
   - capability:view-level-claims
+  - capability:view-the-rubric
   - capability:score-risk
   - capability:roll-up-exposure
   - capability:work-out-maturity

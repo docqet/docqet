@@ -6,7 +6,7 @@ description: >-
   Everyone sees, for a capability, every outcome the rubric expects at its
   level, where each stands, with what says so, and what the next level
   would add.
-stability: prototype
+stability: alpha
 within: feature:stability
 used-by: [persona:product-owner, persona:product-engineer, persona:engineer, persona:support, persona:newcomer]
 included-in: [initiative:mvp]

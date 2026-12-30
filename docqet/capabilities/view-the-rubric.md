@@ -5,7 +5,7 @@ name: View the rubric
 description: >-
   Everyone sees what each stability level expects of a capability, from the
   stability rubric built into `docqet`.
-stability: prototype
+stability: alpha
 within: feature:stability
 used-by: [persona:product-owner, persona:product-engineer, persona:engineer, persona:support, persona:newcomer]
 included-in: [initiative:mvp]

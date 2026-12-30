@@ -5,7 +5,7 @@ name: See how stable a part of an app is
 description: >-
   People using an app see which parts of it are still taking shape, and what
   that means for relying on them.
-stability: prototype
+stability: alpha
 within: feature:stability
 used-by: [persona:end-user]
 follows:
