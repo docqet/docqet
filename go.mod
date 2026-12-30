@@ -14,6 +14,7 @@ require (
 	github.com/go-chi/render v1.0.3
 	github.com/google/uuid v1.6.0
 	github.com/jackc/pgx/v5 v5.14.1
+	github.com/klauspost/compress v1.21.0
 	github.com/mattn/go-isatty v0.0.24
 	github.com/modelcontextprotocol/go-sdk v1.9.1
 	github.com/pressly/goose/v3 v3.30.2

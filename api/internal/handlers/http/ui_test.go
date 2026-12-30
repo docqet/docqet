@@ -18,12 +18,13 @@ func TestUIHandlerServesItsPageForViews(t *testing.T) {
 		path       string
 		wantStatus int
 		wantBody   string
+		wantCache  string
 	}{
-		{name: "the overview", path: "/", wantStatus: http.StatusOK, wantBody: "page"},
-		{name: "a section", path: "/gaps", wantStatus: http.StatusOK, wantBody: "page"},
-		{name: "a nested doc", path: "/capabilities/deposits/gaps/no-claim-beside-evidence", wantStatus: http.StatusOK, wantBody: "page"},
-		{name: "a file", path: "/favicon.svg", wantStatus: http.StatusOK, wantBody: "icon"},
-		{name: "an asset", path: "/assets/app.js", wantStatus: http.StatusOK, wantBody: "app"},
+		{name: "the overview", path: "/", wantStatus: http.StatusOK, wantBody: "page", wantCache: "no-cache"},
+		{name: "a section", path: "/gaps", wantStatus: http.StatusOK, wantBody: "page", wantCache: "no-cache"},
+		{name: "a nested doc", path: "/capabilities/deposits/gaps/no-claim-beside-evidence", wantStatus: http.StatusOK, wantBody: "page", wantCache: "no-cache"},
+		{name: "a file", path: "/favicon.svg", wantStatus: http.StatusOK, wantBody: "icon", wantCache: "no-cache"},
+		{name: "an asset", path: "/assets/app.js", wantStatus: http.StatusOK, wantBody: "app", wantCache: "private, max-age=31536000, immutable"},
 		{name: "a missing asset", path: "/assets/gone.js", wantStatus: http.StatusNotFound},
 		{name: "an unknown API path", path: "/api/v2/products", wantStatus: http.StatusNotFound},
 	}
@@ -36,6 +37,9 @@ func TestUIHandlerServesItsPageForViews(t *testing.T) {
 			}
 			if tt.wantBody != "" && rec.Body.String() != tt.wantBody {
 				t.Errorf("body = %q, want %q", rec.Body.String(), tt.wantBody)
+			}
+			if got := rec.Header().Get("Cache-Control"); got != tt.wantCache {
+				t.Errorf("Cache-Control = %q, want %q", got, tt.wantCache)
 			}
 		})
 	}

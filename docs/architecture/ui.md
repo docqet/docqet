@@ -46,6 +46,9 @@ CLI's, which writes and sends them, and the server's, which takes them.
   UI's files, or under `/api` or `/assets`, with its page. The UI's files and
   the API are at absolute paths, so it's served at the root of its server,
   not under a path.
+- **Browsers keep its assets for good**, since each one's name has a hash of
+  what's in it, and ask for the page itself every time, so a new build shows at
+  once. Only the browser keeps them, not a proxy, as the UI can be behind sign-in.
 - **The UI's dev server passes `/api` on** to a running server: `make run`'s,
   or `DOCQET_API`'s. `make examples` loads the examples into it. They're
   folders in this repository rather than repositories of their own, so each

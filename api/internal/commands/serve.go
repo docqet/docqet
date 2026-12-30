@@ -286,10 +286,14 @@ func router(logger *slog.Logger, version string, db *sql.DB, provider string, st
 		tokens = services.NewTokenService(repos.tokens, authn)
 	}
 	signIn := httphandlers.NewAuthHandler(logger, authn, tokens)
+	// Said first, so it's on every answer, refusals too, but for those that say
+	// something else.
+	neverKept := httphandlers.CacheControl(httphandlers.NeverKept)
 	r := chi.NewRouter()
-	r.Use(signIn.Middleware)
+	r.Use(neverKept, signIn.Middleware)
 	signIn.RegisterRoutes(r)
 	r.Route("/api/v1", func(api chi.Router) {
+		api.Use(httphandlers.Compress)
 		// Health stays public so infrastructure probes, such as Compose's
 		// healthcheck, reach it without a token.
 		health.RegisterRoutes(api)
@@ -301,8 +305,8 @@ func router(logger *slog.Logger, version string, db *sql.DB, provider string, st
 			httphandlers.NewTokensHandler(logger, tokens).RegisterRoutes(api.With(signIn.OnlyInPerson))
 		}
 	})
-	docsHandler.RegisterRoutes(r)
-	uiHandler.RegisterRoutes(r)
+	docsHandler.RegisterRoutes(r.With(httphandlers.CacheControl(httphandlers.AskedAgain), httphandlers.Compress))
+	uiHandler.RegisterRoutes(r.With(httphandlers.Compress))
 	if on == (features{}) {
 		return r, nil
 	}
@@ -312,6 +316,7 @@ func router(logger *slog.Logger, version string, db *sql.DB, provider string, st
 	// exception made by its path: the router and an exception could read one
 	// path two ways, and let in another route.
 	outer := chi.NewRouter()
+	outer.Use(neverKept)
 	if on.assistants {
 		assistants := httphandlers.NewAssistantsHandler(signIn, nil)
 		assistants.RegisterRoutes(outer)
@@ -327,12 +332,12 @@ func router(logger *slog.Logger, version string, db *sql.DB, provider string, st
 	if on.feedback {
 		feedbackHandler := httphandlers.NewFeedbackHandler(logger, services.NewFeedbackService(repos.feedback, objectService, repos.states, repos.uow, hooks), apps, settings.TrustedProxies)
 		feedbackHandler.RegisterAppRoutes(outer)
-		feedbackHandler.RegisterRoutes(outer.With(signIn.MiddlewareForUI))
+		feedbackHandler.RegisterRoutes(outer.With(signIn.MiddlewareForUI, httphandlers.Compress))
 	}
 	if on.updates {
 		updatesHandler := httphandlers.NewUpdatesHandler(logger, services.NewUpdateService(repos.updates, repos.feedback, objectService, repos.states, repos.uow), objectService, apps)
 		updatesHandler.RegisterAppRoutes(outer)
-		updatesHandler.RegisterRoutes(outer.With(signIn.MiddlewareForUI))
+		updatesHandler.RegisterRoutes(outer.With(signIn.MiddlewareForUI, httphandlers.Compress))
 	}
 	return outer, nil
 }

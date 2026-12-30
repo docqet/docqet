@@ -16,6 +16,9 @@ get:
   responses:
     "200":
       description: The image or video, or the part of it asked for.
+      headers:
+        Cache-Control:
+          $ref: "../../schemas.yml#/components/headers/CheckedEachTime"
       content:
         "*/*":
           schema:

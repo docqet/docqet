@@ -14,12 +14,18 @@ get:
   responses:
     "200":
       description: Every check is up.
+      headers:
+        Cache-Control:
+          $ref: "../../schemas.yml#/components/headers/CheckedEachTime"
       content:
         application/json:
           schema:
             $ref: "../../schemas.yml#/components/schemas/HealthStatus"
     "503":
       description: At least one check is down.
+      headers:
+        Cache-Control:
+          $ref: "../../schemas.yml#/components/headers/CheckedEachTime"
       content:
         application/json:
           schema:

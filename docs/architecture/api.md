@@ -311,6 +311,16 @@ These REST conventions apply:
   server's job, and a view that wants everything, such as the canvas or the
   feature map, pages through it. Resources are worked out in memory, so
   their lists are numbered pages, `?page=` and `?size=`, of up to 500.
+- **Every response says how it can be kept**, with `Cache-Control`, as RFC 9111
+  has it: `no-store`, unless its handler says otherwise. It's never left out,
+  since a cache on the way only leaves a response alone by itself when its request
+  has an `Authorization` header, and the UI's has a cookie. An endpoint with
+  another value lists it in the spec.
+- **What isn't compressed already is sent compressed** to a client that takes
+  it, by `Compress`, for the API, its docs and the UI. It's `gzhttp`, not chi's,
+  which ignores a client refusing gzip with `q=0`, and leaves out `Vary` when it
+  doesn't compress. Uploaded files, `/auth`, `/mcp` and what apps are answered
+  aren't compressed.
 - **At Prototype, endpoints change in place.** Nothing depends on them yet.
 - **Every endpoint is in the OpenAPI spec** as it's built, with its
   `x-stability`, and shows in the reference at `/docs/api` (see

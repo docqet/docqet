@@ -14,6 +14,9 @@ get:
   responses:
     "200":
       description: What's published.
+      headers:
+        Cache-Control:
+          $ref: "../../schemas.yml#/components/headers/CheckedEachTime"
       content:
         application/json:
           schema:

@@ -48,11 +48,20 @@ func (h *UIHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	name := strings.TrimPrefix(path.Clean(p), "/")
-	if name == "" || strings.HasPrefix(p, "/assets/") {
+	info, err := fs.Stat(h.dist, name)
+	isFile := err == nil && !info.IsDir()
+	if strings.HasPrefix(p, "/assets/") {
+		if isFile {
+			w.Header().Set("Cache-Control", keptForGood)
+		}
 		h.files.ServeHTTP(w, r)
 		return
 	}
-	if info, err := fs.Stat(h.dist, name); err == nil && !info.IsDir() {
+	// The page names the assets of its own build, so an old copy of it would
+	// ask for files a new build doesn't have. Its other files, such as its icon,
+	// keep their names when they change.
+	w.Header().Set("Cache-Control", AskedAgain)
+	if isFile {
 		h.files.ServeHTTP(w, r)
 		return
 	}
