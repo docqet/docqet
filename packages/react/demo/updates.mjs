@@ -5,7 +5,7 @@
  */
 import { deflateSync } from "node:zlib";
 
-const server = process.env.DOCQET_SERVER ?? "http://localhost:8080";
+const server = process.env.DOCQET_SERVER ?? "http://localhost:8090";
 
 async function call(path, body, type = "application/json") {
   const response = await fetch(`${server}/api/v1/products/hotel/${path}`, {

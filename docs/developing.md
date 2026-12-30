@@ -3,8 +3,8 @@
 ```sh
 cp compose.override.example.yml compose.override.yml   # publishes the server on localhost:8090
 make build      # build and start the server in Docker
-make run        # or run it on this machine, on localhost:8080
-make examples   # load the examples into the server make run started
+make run        # or run it on this machine, on localhost:8090 too, so one at a time
+make examples   # load the examples into that server
 make ui         # the UI's dev server, over that server's API
 make preview    # see Docqet's own docs in the browser, on a server in Docker
 make help       # everything else
@@ -32,7 +32,6 @@ machine. It never writes `.docqet/state.json`, so it's safe on the examples:
 
 ```sh
 go run ./api/cmd/docqet -C examples/hotel-bookings preview --port 8090
-go run ./api/cmd/docqet preview    # to make run's server, on localhost:8080
 ```
 
 [Installing](installing.md#see-it-in-your-browser) covers it for other
@@ -48,9 +47,9 @@ commit of it:
 ```sh
 go run ./api/cmd/docqet -C examples/hotel-bookings check          # its findings, exit 1 if any but advisory
 go run ./api/cmd/docqet -C examples/hotel-bookings index --stdout # its state
-make run                                                      # migrate, then serve on localhost:8080
-DOCQET_SERVER=http://localhost:8080 go run ./api/cmd/docqet -C examples/hotel-bookings apply
-curl localhost:8080/api/v1/products/hotel/projects/hotel-bookings/state   # the state the server keeps
+make run                                                      # migrate, then serve on localhost:8090
+DOCQET_SERVER=http://localhost:8090 go run ./api/cmd/docqet -C examples/hotel-bookings apply
+curl localhost:8090/api/v1/products/hotel/projects/hotel-bookings/state   # the state the server keeps
 ```
 
 > [!CAUTION]
@@ -63,10 +62,9 @@ sends the working tree.
 
 ```sh
 make ui-build   # the UI the server embeds
-make run        # migrate, then serve on localhost:8080
-make apply      # send Docqet's new commits; open http://localhost:8080
-make apply DOCQET_SERVER=http://localhost:8090   # or to the server make build started
-curl localhost:8080/api/v1/products/docqet/status   # its figures, as the API serves them
+make run        # migrate, then serve on localhost:8090
+make apply      # send Docqet's new commits; open http://localhost:8090
+curl localhost:8090/api/v1/products/docqet/status   # its figures, as the API serves them
 ```
 
 ## Trying feedback

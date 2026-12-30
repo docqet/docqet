@@ -22,10 +22,10 @@ The dev server passes `/api` on to a running Docqet server, so start one and
 give it something to show first:
 
 ```sh
-make run                                      # the server, on localhost:8080
+make run                                      # the server, on localhost:8090, or make build in Docker
 make examples                                 # load the examples into it, or make apply for Docqet itself
 cd ui && npm install && npm run dev
-DOCQET_API=http://localhost:8090 npm run dev  # or another server, such as make build's
+DOCQET_API=http://localhost:8080 npm run dev  # or over another server
 ```
 
 ### How it's laid out

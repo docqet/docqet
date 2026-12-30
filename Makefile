@@ -31,15 +31,18 @@ nuke: ## Stop the local stack and destroy its volumes
 logs: ## Follow the server's logs
 	docker compose logs -f app
 
+# Where the local server is, in Docker or not: compose.override.yml publishes
+# Docker's here. docqet serve's own default stays 8080.
+LOCAL_PORT ?= 8090
+DOCQET_SERVER ?= http://localhost:$(LOCAL_PORT)
+
 migrate: ## Bring the local server's database, data/docqet.db, up to date
 	go run ./api/cmd/docqet migrate
 
-run: ## Run the server locally, outside Docker, on localhost:8080, with its API docs at /docs/api and feedback and updates on, migrating its database first
-	go run ./api/cmd/docqet serve --migrate --feature-feedback-enabled --feature-updates-enabled --config packages/react/demo/config.yaml
+run: ## Run the server locally, outside Docker, on localhost:8090, as Docker's is, so stop that one first, with its API docs at /docs/api and feedback and updates on, migrating its database first
+	go run ./api/cmd/docqet serve --port $(LOCAL_PORT) --migrate --feature-feedback-enabled --feature-updates-enabled --config packages/react/demo/config.yaml
 
-DOCQET_SERVER ?= http://localhost:8090
-
-apply: ## Send Docqet's own new commits to the local server: DOCQET_SERVER=http://localhost:8090 for Docker's
+apply: ## Send Docqet's own new commits to the local server, or to another with DOCQET_SERVER=<url>
 	DOCQET_SERVER=$(DOCQET_SERVER) go run ./api/cmd/docqet apply
 
 # The examples are folders in this repository, not repositories of their own,
@@ -56,18 +59,15 @@ examples: ## Load the examples into the local server, for the UI to show
 
 ## --- Dogfooding: Docqet on its own docs ---
 
-# Docker's server, which compose.override.yml publishes on localhost:8090.
-DOCKER_PORT ?= 8090
-
 # The stack is always built, so it matches this code. The docs aren't part of
 # the image, so after a change to only them Docker has nothing to build.
 preview: ## See Docqet's own docs, uncommitted changes included, in the browser: again after each change, then reload the page
 	@test -f compose.override.yml || cp compose.override.example.yml compose.override.yml
 	docker compose up -d --build --wait
-	@go run ./api/cmd/docqet preview --port $(DOCKER_PORT)
+	@go run ./api/cmd/docqet preview --port $(LOCAL_PORT)
 
 reload: preview ## make preview, with the examples loaded too
-	@$(MAKE) --no-print-directory examples DOCQET_SERVER=http://localhost:$(DOCKER_PORT)
+	@$(MAKE) --no-print-directory examples DOCQET_SERVER=http://localhost:$(LOCAL_PORT)
 
 ## --- UI ---
 

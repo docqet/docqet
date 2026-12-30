@@ -4,7 +4,7 @@
  * starts. It says it's the demo app, with the key and site config.yaml has.
  * Each run gives it all again.
  */
-const server = process.env.DOCQET_SERVER ?? "http://localhost:8080";
+const server = process.env.DOCQET_SERVER ?? "http://localhost:8090";
 
 const CHECK_OUT = { page: "Check-out", address: "/rooms/:room/check-out", about: ["capability:check-out"] };
 const BILL = { page: "Bill", address: "/bills/:bill" };

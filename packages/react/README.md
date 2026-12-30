@@ -319,7 +319,7 @@ From the root of this repository, each in a terminal of its own where it
 keeps running:
 
 ```sh
-make run              # the server, with both on, on localhost:8080
+make run              # the server, with both on, on localhost:8090
 make examples         # the hotel examples, once the server is up
 make feedback-samples # some made-up feedback, to sort
 make updates-samples  # some made-up updates

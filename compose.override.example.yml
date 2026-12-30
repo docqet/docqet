@@ -1,9 +1,10 @@
 # Copy to compose.override.yml for local development.
 #
 # Publishes the server's port 8080 on host port 8090, so you can open the UI
-# and curl the server directly. 8090 rather than 8080 so it runs beside the
-# api's local stack (8080 and 8081) and flags (8070). Change the left-hand
-# number to use a different host port.
+# and curl the server directly. make run serves on 8090 too. It isn't 8080, so
+# it runs beside the api's local stack (8080 and 8081) and flags (8070). To use
+# a different host port, change the left-hand number, and set LOCAL_PORT to it
+# for make.
 services:
   app:
     ports:

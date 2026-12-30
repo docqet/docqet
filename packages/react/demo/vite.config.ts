@@ -2,7 +2,7 @@ import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
 import { docqet } from "@docqet/react/stability/vite";
 
-const server = process.env.DOCQET_SERVER ?? "http://localhost:8080";
+const server = process.env.DOCQET_SERVER ?? "http://localhost:8090";
 
 /* The one update the demo shows beside what it's about, found by its title, since each server gives it an ID of its own. */
 async function splitTheBill(): Promise<string> {
