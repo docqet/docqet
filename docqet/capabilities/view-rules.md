@@ -6,7 +6,7 @@ description: >-
   Everyone reads the rules the software must keep, product and technical
   apart, each stated exactly, with where it comes from and how what follows it
   stands on it.
-stability: prototype
+stability: alpha
 within: feature:rules
 used-by: [persona:product-owner, persona:product-engineer, persona:engineer, persona:support, persona:newcomer]
 included-in: [initiative:mvp]

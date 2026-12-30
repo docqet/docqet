@@ -216,8 +216,12 @@ func showOf(p *combine.Product, ref string) (*shown, error) {
 				s.add("reference", rf.Name)
 			}
 		}
-		s.add("followed by", slices.Concat(prefixed("area:", rule.Areas), prefixed("capability:", rule.Capabilities),
-			prefixed("mechanism:", rule.Mechanisms), prefixed("component:", rule.Components))...)
+		s.add("followed by", slices.Concat(prefixed("area:", rule.Areas), followersOf(p, rule))...)
+		var features []string
+		for _, f := range derive.FeaturesThroughArea(p, rule) {
+			features = append(features, "feature:"+f.ID+" ("+featureStanding(p, f, rule.ID)+")")
+		}
+		s.add("area's features", features...)
 		s.add("concepts", prefixed("concept:", rule.Concepts)...)
 		s.add("gaps affecting it", prefixed("gap:", rule.Gaps)...)
 		s.Evidence = evidenceOf(p, rule.Evidence)
@@ -477,6 +481,28 @@ func rulesFollowed(p *combine.Product, rules []string, standingOf func(*combine.
 			standing = " (" + string(standingOf(rule)) + ")"
 		}
 		out = append(out, "rule:"+id+standing)
+	}
+	return out
+}
+
+// followersOf is each capability, mechanism and component that follows a rule,
+// by reference, with how it stands on it.
+// docqet:implements capability:view-rules
+func followersOf(p *combine.Product, rule *combine.Rule) []string {
+	var out []string
+	for _, id := range rule.Capabilities {
+		standing := ""
+		if c := p.Capability(id); c != nil {
+			standing = " (" + string(derive.CapabilityRuleStanding(p, c, rule)) + ")"
+		}
+		out = append(out, "capability:"+id+standing)
+	}
+	for _, ref := range slices.Concat(prefixed("mechanism:", rule.Mechanisms), prefixed("component:", rule.Components)) {
+		standing := ""
+		if t := p.Technical(ref); t != nil {
+			standing = " (" + string(derive.TechnicalRuleStanding(t, rule)) + ")"
+		}
+		out = append(out, ref+standing)
 	}
 	return out
 }

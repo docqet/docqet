@@ -5,7 +5,7 @@ name: See which features keep to an area's rules
 description: >-
   Everyone sees, for each rule an area's features all keep to, which of them
   hold to it, which have evidence that they do, and which don't yet.
-stability: prototype
+stability: alpha
 within: feature:rules
 used-by: [persona:product-owner, persona:product-engineer, persona:engineer]
 included-in: [initiative:mvp]
