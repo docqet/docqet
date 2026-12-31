@@ -60,7 +60,8 @@ func TestObjectStorage(t *testing.T) {
 			t.Errorf("local = %v, %v", p, err)
 		}
 	}, "--storage-local-dir", dir)
-	for _, args := range [][]string{{"--storage-provider", "s3", "--s3-bucket", "files"}, {"--storage-provider", "s4"}} {
+	for _, args := range [][]string{{"--storage-provider", "s3", "--s3-bucket", "files"}, {"--storage-provider", "s4"},
+		{"--storage-provider", "s3", "--s3-bucket", "files", "--s3-access-key-id", "id", "--s3-secret-access-key", "secret", "--s3-endpoint", "s3.example.com"}} {
 		serveFlags(t, nil, func(cmd *cli.Command) {
 			if _, err := objectStorage(cmd, false); err == nil {
 				t.Errorf("%v: want it refused", args)

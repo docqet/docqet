@@ -174,3 +174,26 @@ func TestWebhooksItCantUse(t *testing.T) {
 		}
 	}
 }
+
+// A mistake can put a secret where YAML, or the file, has something else.
+// docqet:verifies rule:no-start-on-bad-configuration
+func TestAMistakeDoesntSayASecret(t *testing.T) {
+	for name, content := range map[string]string{
+		"a value YAML takes for an alias":      "s3:\n  secret-access-key: *SuperSecret123",
+		"no space before a value":              "s3: {secret-access-key:SuperSecret123}",
+		"no colon before a value":              "s3: {secret-access-key SuperSecret123}",
+		"a value under a name it hasn't":       "s3: {secret: SuperSecret123}",
+		"a value with a tag":                   "s3:\n  secret-access-key: !!int SuperSecret123",
+		"a value where a name goes":            "{[SuperSecret123]: a}",
+		"a value where a section goes":         "s3: SuperSecret123",
+		"a value, not a number":                "cache: {memory-max-states: SuperSecret123}",
+		"a value, not a list, with a backtick": "trusted-proxies: 'Super`Secret123'",
+	} {
+		_, err := load(t, content, nil)
+		if err == nil {
+			t.Errorf("%s: it loaded, want an error", name)
+		} else if strings.Contains(err.Error(), "Secret123") {
+			t.Errorf("%s: %q says a value", name, err)
+		}
+	}
+}

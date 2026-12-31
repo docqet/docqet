@@ -182,8 +182,14 @@ func Load(path string, lookup func(string) (string, bool)) (Config, error) {
 }
 
 var (
-	unknownName = regexp.MustCompile(`field (\S+) not found in type \S+( \{[^}]*\})?`)
-	quoted      = regexp.MustCompile("`[^`]*`")
+	// unknownName is a name the file hasn't, and what follows it when a
+	// missing space or colon has run its value into it, which is left out.
+	unknownName = regexp.MustCompile(`(?s)field ([A-Za-z0-9_-]*).* not found in type `)
+	line        = regexp.MustCompile(`line \d+`)
+	// quoted is a value, as the YAML library's errors have one. A name written
+	// twice is in double quotes instead, and is said.
+	quoted = regexp.MustCompile("(?s)`.*`")
+	mapKey = regexp.MustCompile(`(?s)invalid map key: .*`)
 )
 
 // read reads the file's one YAML document, refusing any name it doesn't know.
@@ -207,14 +213,18 @@ func read(r io.Reader) (file, error) {
 func plainly(err error) error {
 	var wrong *yaml.TypeError
 	if !errors.As(err, &wrong) {
-		return err
+		text := err.Error()
+		if strings.Contains(text, "anchor '") {
+			return errors.New("a value starts with * or &, which YAML reads as something else: put it in quotes")
+		}
+		return errors.New(quoted.ReplaceAllString(mapKey.ReplaceAllString(text, "a name isn't text"), "a value"))
 	}
 	said := make([]string, len(wrong.Errors))
 	for i, e := range wrong.Errors {
-		line, _, _ := strings.Cut(e, ": ")
+		line := line.FindString(e)
 		switch {
 		case unknownName.MatchString(e):
-			said[i] = line + ": there's no setting called " + unknownName.FindStringSubmatch(e)[1]
+			said[i] = line + ": there's no setting called " + strings.TrimSpace(unknownName.FindStringSubmatch(e)[1])
 		case strings.Contains(e, "cannot unmarshal"):
 			said[i] = line + ": it's the wrong shape, such as a value where a list goes"
 		default:
@@ -262,7 +272,7 @@ func resolve(f file, v values) (Config, error) {
 		v.setting("storage.provider", f.Storage.Provider, c.Flags),
 		v.setting("storage.local-dir", f.Storage.LocalDir, c.Flags),
 		v.setting("cache.provider", f.Cache.Provider, c.Flags),
-		v.setting("cache.memory-max-states", f.Cache.MemoryMaxStates, c.Flags),
+		v.count("cache.memory-max-states", f.Cache.MemoryMaxStates, c.Flags),
 		v.setting("s3.endpoint", f.S3.Endpoint, c.Flags),
 		v.setting("s3.region", f.S3.Region, c.Flags),
 		v.setting("s3.bucket", f.S3.Bucket, c.Flags),
@@ -562,6 +572,20 @@ func (v values) fill(at, text string) (string, error) {
 		return value
 	})
 	return filled, wrong
+}
+
+// count is setting, for one that's a whole number. It's checked here, since a
+// flag or variable that wins over it would otherwise hide a mistake in it.
+func (v values) count(at string, raw *string, flags map[string]string) error {
+	if err := v.setting(at, raw, flags); err != nil {
+		return err
+	}
+	if text, ok := flags[strings.ReplaceAll(at, ".", "-")]; ok {
+		if _, err := strconv.Atoi(text); err != nil {
+			return fmt.Errorf("%s: it isn't a whole number", at)
+		}
+	}
+	return nil
 }
 
 // setting puts what raw says in flags, under the name of the flag for the

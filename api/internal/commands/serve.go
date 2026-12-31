@@ -98,7 +98,10 @@ func ServeCommand() *cli.Command {
 			},
 		}, slices.Concat(storageFlags(), databaseFlags(), cacheFlags(), oidcFlags())...),
 		Action: func(ctx context.Context, cmd *cli.Command) error {
-			logger := logs.New(os.Stderr, cmd.String("log-level"), cmd.String("log-format"))
+			logger, err := logs.New(os.Stderr, cmd.String("log-level"), cmd.String("log-format"))
+			if err != nil {
+				return err
+			}
 			settings, err := config.Load(cmd.String("config"), os.LookupEnv)
 			if err != nil {
 				return err

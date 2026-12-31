@@ -117,7 +117,7 @@ updates go. Each setting is a variable and a flag too, so `bucket` in `s3` is
 | `s3.use-path-style` | Whether the bucket is named in the URL's path, as MinIO needs | `false` |
 
 `s3` needs its bucket and access key, and the server doesn't start without
-them. Changing the provider doesn't move the files already kept.
+them, or with an endpoint that isn't an `http` or `https` address. Changing the provider doesn't move the files already kept.
 
 ## What it keeps in memory
 

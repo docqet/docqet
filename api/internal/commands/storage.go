@@ -3,6 +3,7 @@ package commands
 import (
 	"errors"
 	"fmt"
+	"net/url"
 
 	"github.com/urfave/cli/v3"
 
@@ -74,7 +75,7 @@ func objectStorage(cmd *cli.Command, used bool) (storage.Provider, error) {
 		p   storage.Provider
 		err error
 	)
-	switch name := storage.ProviderName(cmd.String("storage-provider")); name {
+	switch storage.ProviderName(cmd.String("storage-provider")) {
 	case storage.ProviderMemory:
 		p = storagememory.NewProvider()
 	case storage.ProviderLocal:
@@ -88,6 +89,11 @@ func objectStorage(cmd *cli.Command, used bool) (storage.Provider, error) {
 		if cmd.String("s3-bucket") == "" || cmd.String("s3-access-key-id") == "" || cmd.String("s3-secret-access-key") == "" {
 			return nil, errors.New("the s3 storage provider needs S3_BUCKET, S3_ACCESS_KEY_ID and S3_SECRET_ACCESS_KEY")
 		}
+		if endpoint := cmd.String("s3-endpoint"); endpoint != "" {
+			if u, err := url.Parse(endpoint); err != nil || (u.Scheme != "http" && u.Scheme != "https") || u.Hostname() == "" {
+				return nil, errors.New("S3_ENDPOINT, or endpoint under s3 in the configuration file, isn't an http or https address")
+			}
+		}
 		if p, err = storages3.NewProvider(storages3.Options{
 			Endpoint:        cmd.String("s3-endpoint"),
 			Region:          cmd.String("s3-region"),
@@ -99,7 +105,7 @@ func objectStorage(cmd *cli.Command, used bool) (storage.Provider, error) {
 			return nil, fmt.Errorf("the s3 storage provider: %w", err)
 		}
 	default:
-		return nil, fmt.Errorf("there's no storage provider %q: STORAGE_PROVIDER is local, s3 or memory", name)
+		return nil, errors.New("STORAGE_PROVIDER, or provider under storage in the configuration file, isn't local, s3 or memory")
 	}
 	if !used {
 		return nil, nil

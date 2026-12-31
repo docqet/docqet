@@ -2,7 +2,6 @@ package commands
 
 import (
 	"errors"
-	"fmt"
 
 	"github.com/urfave/cli/v3"
 
@@ -37,7 +36,7 @@ func cacheFlags() []cli.Flag {
 
 // stateCache builds the cache cacheFlags name.
 func stateCache(cmd *cli.Command) (cache.Provider, error) {
-	switch name := cache.ProviderName(cmd.String("cache-provider")); name {
+	switch cache.ProviderName(cmd.String("cache-provider")) {
 	case cache.ProviderMemory:
 		most := cmd.Int("cache-memory-max-states")
 		if most < 1 {
@@ -47,6 +46,6 @@ func stateCache(cmd *cli.Command) (cache.Provider, error) {
 	case cache.ProviderNoop:
 		return cachenoop.NewProvider(), nil
 	default:
-		return nil, fmt.Errorf("there's no cache provider %q: CACHE_PROVIDER is memory or noop", name)
+		return nil, errors.New("CACHE_PROVIDER, or provider under cache in the configuration file, isn't memory or noop")
 	}
 }

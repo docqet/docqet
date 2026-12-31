@@ -211,6 +211,41 @@ func TestApplySendsOnlyTheNewCommits(t *testing.T) {
 	}
 }
 
+// The server sets itself up from its configuration file, with its variables
+// filled in.
+// docqet:verifies capability:configure-a-server
+func TestServeFromAConfigurationFile(t *testing.T) {
+	file := filepath.Join(t.TempDir(), "config.yaml")
+	const settings = `
+feature: {feedback: {enabled: true}}
+feedback:
+  apps:
+    front-desk: {product: hotel, project: hotel-bookings, sites: [https://desk.example.com], keys: ["${DESK_KEY}"]}
+`
+	if err := os.WriteFile(file, []byte(settings), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	srv := server(t, "CONFIG_FILE="+file, "DESK_KEY=made-up-key", "STORAGE_PROVIDER=memory")
+	// Only a server with feedback on has this, and only an app the file lets in,
+	// with its key, gets past the refusal of one it doesn't know.
+	if resp, err := request(t, http.MethodGet, srv+"/api/v1/products/hotel/feedback"); err != nil || resp.status == http.StatusNotFound {
+		t.Errorf("GET feedback = %v, %v, want the file to have turned it on", resp, err)
+	}
+	from := func(key string) int {
+		t.Helper()
+		resp, err := request(t, http.MethodPost, srv+"/api/v1/products/hotel/projects/hotel-bookings/feedback?key="+key, func(r *http.Request) {
+			r.Header.Set("Origin", "https://desk.example.com")
+		})
+		if err != nil {
+			t.Fatal(err)
+		}
+		return resp.status
+	}
+	if known, unknown := from("made-up-key"), from("another"); known == http.StatusForbidden || unknown != http.StatusForbidden {
+		t.Errorf("the app's key got %d and one the file hasn't got %d, want only the second refused as not let in", known, unknown)
+	}
+}
+
 // CI sends states with a token it minted, which an allow rule lets in, and
 // reads them back with it. Without it, the server turns the CLI away.
 // docqet:verifies capability:programmatic-access mechanism:oidc-authentication
