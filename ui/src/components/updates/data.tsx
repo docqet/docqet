@@ -26,8 +26,8 @@ export type UpdatesData = {
   releases: Release[];
   error: Error | null;
   retry: () => void;
-  /* Sends a change, and gives whether it was kept. One that wasn't says why in a toast. */
-  save: (work: () => Promise<unknown>, after?: After) => Promise<boolean>;
+  /* Sends a change, and gives whether it was kept. One that wasn't says why in a toast, and `part` marks each of several that was. */
+  save: (work: (part: () => void) => Promise<unknown>, after?: After) => Promise<boolean>;
   /* The same, for a change with nothing to do after it, so the toast can offer to try it again. */
   act: (work: () => Promise<unknown>, done?: Toast) => Promise<boolean>;
 };
@@ -55,7 +55,7 @@ export function UpdatesProvider({ state, children }: { state: DocqetState; child
   });
   const got = read.data ?? read.previous;
   const saving = useSaving(() => setChanges((n) => n + 1));
-  const save: UpdatesData["save"] = (work, after) => saving(async () => void (await work()), after);
+  const save: UpdatesData["save"] = (work, after) => saving(async (part) => void (await work(part)), after);
   const act: UpdatesData["act"] = (work, done) => save(work, { done, again: () => void act(work, done) });
 
   const items = useMemo(() => {

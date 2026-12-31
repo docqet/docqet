@@ -14,11 +14,12 @@ import { StabilityMark } from "../../components/stability/StabilityMark";
 import { useUpdates } from "../../components/updates/data";
 import { UpdatesPending, kindMix } from "../../components/updates/parts";
 import { UpdatesListing } from "../../components/updates/UpdatesListing";
-import { NEW_UPDATE, go, releaseHref, updateHref, type Route } from "../../routes";
+import { go, navigate, releaseHref, updateHref, type Route } from "../../routes";
 import { startRelease } from "../../services/docqet/updates";
 import { projectsChosen, type DocqetState } from "../../state";
 import { ProjectChoice } from "./ProjectChoice";
 import UpdateView from "./View";
+import { WriteDialog } from "./WriteDialog";
 
 /*
  * What users are told has changed, or the update the address names. A server
@@ -56,6 +57,7 @@ const DAY = 24 * 60 * 60 * 1000;
 function UpdatesList({ state }: { state: DocqetState }) {
   const { items } = useUpdates();
   const [now] = useState(Date.now);
+  const [writing, setWriting] = useState(false);
   const lately = (items ?? []).filter((u) => u.publishedAt && now - Date.parse(u.publishedAt) < 30 * DAY);
   const drafts = (items ?? []).filter((u) => !u.publishedAt);
   const oldest = [...drafts].sort((a, b) => Date.parse(a.createdAt) - Date.parse(b.createdAt))[0];
@@ -68,9 +70,10 @@ function UpdatesList({ state }: { state: DocqetState }) {
       actions={
         <>
           <StartRelease state={state} />
-          <Button variant="contained" size="small" startIcon={<AddRoundedIcon />} href={updateHref(NEW_UPDATE)}>
+          <Button variant="contained" size="small" startIcon={<AddRoundedIcon />} aria-haspopup="dialog" onClick={() => setWriting(true)}>
             Write an update
           </Button>
+          {writing ? <WriteDialog state={state} onClose={() => setWriting(false)} onSaved={(id) => navigate(updateHref(id))} /> : null}
         </>
       }
       cards={[

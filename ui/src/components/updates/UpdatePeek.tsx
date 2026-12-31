@@ -19,7 +19,7 @@ import { Cells, Fold, OpenPage, relationSx } from "../peek/PeekBody";
 import { PEEK_KINDS } from "../peek/summary";
 import { StabilityMark } from "../stability/StabilityMark";
 import { dateOf, useTakeBack, useUpdates, type UpdatesData } from "./data";
-import { AsUsersSee, UpdateLines, UpdatesPending, answeredBy, kindMix, updatesCount, useSaidAbout } from "./parts";
+import { AsUsersSee, UpdateLines, UpdatesPending, answeredBy, kindMix, mediaOf, updatesCount, useSaidAbout } from "./parts";
 
 /*
  * A peek at an update or a release, in the same window as a peek at a doc:
@@ -105,7 +105,7 @@ function OneUpdate({ state, update: u, here }: { state: DocqetState; update: Upd
   const about = here && u.docs.includes(peekRef(here)) ? `Is about this ${PEEK_KINDS[here.kind].one.toLowerCase()}` : null;
   return (
     <>
-      <AsUsersSee update={u} product={product} />
+      <AsUsersSee update={u} media={mediaOf(product, u.files)} />
       {about ? (
         <Box sx={relationSx}>
           <LinkRoundedIcon sx={{ fontSize: 16, flex: "none", mt: "1px", color: "primary.main" }} />
@@ -236,13 +236,11 @@ function OneRelease({ state, release: r, updates }: { state: DocqetState; releas
 export function PublishOrTakeBack({
   published,
   answers,
-  disabled = false,
   onPublish,
   onTakeBack,
 }: {
   published: boolean;
   answers: Feedback[];
-  disabled?: boolean;
   onPublish: (closeFeedback: boolean) => void;
   onTakeBack: () => void;
 }) {
@@ -263,7 +261,7 @@ export function PublishOrTakeBack({
           sx={{ mr: 0, "& .MuiFormControlLabel-label": { fontSize: 13 } }}
         />
       ) : null}
-      <Button size="small" variant="contained" disabled={disabled} onClick={() => onPublish(close && open.length > 0)}>
+      <Button size="small" variant="contained" onClick={() => onPublish(close && open.length > 0)}>
         Publish
       </Button>
     </Box>

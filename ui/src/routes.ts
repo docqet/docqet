@@ -74,7 +74,7 @@ export const DOC_KINDS: DocKind[] = [
  * A section, or a doc's page. In the guide, `term` is the word whose page it
  * is, as `/guide/gap`, or null on where choosing starts. In feedback, `piece`
  * is the one whose page it is, as `/feedback/<id>`, and in updates, as
- * `/updates/<id>`, or `/updates/new` for one that isn't written yet.
+ * `/updates/<id>`.
  */
 export type Route =
   | { kind: "section"; section: Section; tab: string | null; term?: string | null; piece?: string }
@@ -362,8 +362,7 @@ export const feedbackHref = (id: string) => hrefOf(`${sectionPath("feedback")}/$
 /* A group of feedback, which opens in a peek. */
 export const feedbackGroupHref = (id: string) => hrefOf(`${sectionPath("feedback")}/groups/${encodeURIComponent(id)}`, showingParams());
 
-/* An update's page, such as `/updates/<id>`, where a new one is written at `/updates/new`. */
-export const NEW_UPDATE = "new";
+/* An update's page, such as `/updates/<id>`. */
 export const updateHref = (id: string) => hrefOf(`${sectionPath("updates")}/${encodeURIComponent(id)}`, showingParams());
 
 /* A release, which opens in a peek. */
@@ -467,7 +466,7 @@ function updateAt(pathname: string): UpdateAt | null {
   const [section, ...rest] = pathname.split("/").filter(Boolean);
   if (section !== "updates") return null;
   try {
-    if (rest.length === 1) return rest[0] === NEW_UPDATE ? null : { kind: "update", id: decodeURIComponent(rest[0]) };
+    if (rest.length === 1) return { kind: "update", id: decodeURIComponent(rest[0]) };
     return rest.length === 2 && rest[0] === "releases" ? { kind: "release", id: decodeURIComponent(rest[1]) } : null;
   } catch {
     return null;
