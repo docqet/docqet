@@ -13,6 +13,7 @@ import (
 	"fmt"
 	"io"
 	"regexp"
+	"sync"
 	"time"
 
 	"github.com/docqet/docqet/api/internal/cache"
@@ -37,6 +38,8 @@ type StateService struct {
 	uow    repositories.UnitOfWork
 	cache  cache.Provider
 	now    func() time.Time
+	// loading is held by the read loading states the cache doesn't have.
+	loading sync.Mutex
 }
 
 // NewStateService returns a StateService over states, writing in uow's
@@ -193,7 +196,11 @@ func (s *StateService) GetLatest(ctx context.Context, project state.ProjectKey) 
 	if err != nil {
 		return Applied{}, err
 	}
-	return s.withState(ctx, c)
+	stored, err := s.storedStates(ctx, []repositories.AppliedCommit{c})
+	if err != nil {
+		return Applied{}, err
+	}
+	return appliedAt(c, stored[c.StateHash]), nil
 }
 
 // ListLatest returns every project's latest applied state, by product, then
@@ -203,33 +210,73 @@ func (s *StateService) ListLatest(ctx context.Context) ([]Applied, error) {
 	if err != nil {
 		return nil, err
 	}
-	latest := make([]Applied, 0, len(commits))
-	for _, c := range commits {
-		a, err := s.withState(ctx, c)
-		if err != nil {
-			return nil, err
-		}
-		latest = append(latest, a)
+	stored, err := s.storedStates(ctx, commits)
+	if err != nil {
+		return nil, err
+	}
+	latest := make([]Applied, len(commits))
+	for i, c := range commits {
+		latest[i] = appliedAt(c, stored[c.StateHash])
 	}
 	return latest, nil
 }
 
-// withState is c with its state, from the cache when it's there. Everything in
-// the state but its header is shared with other reads, so it's never changed.
-func (s *StateService) withState(ctx context.Context, c repositories.AppliedCommit) (Applied, error) {
-	stored, ok := s.cache.Get(ctx, c.StateHash)
-	if !ok {
-		body, err := s.states.GetState(ctx, c.StateHash)
-		if err != nil {
-			return Applied{}, fmt.Errorf("the state of %s at %s: %w", c.Key, c.SHA, err)
+// storedStates returns the states commits point at, by hash: from the cache,
+// and in one query for all that aren't there.
+func (s *StateService) storedStates(ctx context.Context, commits []repositories.AppliedCommit) (map[string]*state.State, error) {
+	found := make(map[string]*state.State, len(commits))
+	missing := func() []string {
+		var hashes []string
+		for _, c := range commits {
+			if found[c.StateHash] != nil {
+				continue
+			}
+			if st, ok := s.cache.Get(ctx, c.StateHash); ok {
+				found[c.StateHash] = st
+			} else {
+				hashes = append(hashes, c.StateHash)
+			}
 		}
-		if stored, err = unpackState(body); err != nil {
-			return Applied{}, fmt.Errorf("the state of %s at %s: %w", c.Key, c.SHA, err)
-		}
-		s.cache.Put(ctx, c.StateHash, stored)
+		return hashes
 	}
+	if len(missing()) == 0 {
+		return found, nil
+	}
+	// A page makes many reads at once. After a restart each would load every
+	// state, so one does, and the rest find them in the cache.
+	s.loading.Lock()
+	defer s.loading.Unlock()
+	hashes := missing()
+	if len(hashes) == 0 {
+		return found, nil
+	}
+	bodies, err := s.states.ListStates(ctx, hashes)
+	if err != nil {
+		return nil, err
+	}
+	for _, c := range commits {
+		if found[c.StateHash] != nil {
+			continue
+		}
+		body, ok := bodies[c.StateHash]
+		if !ok {
+			return nil, fmt.Errorf("the state of %s at %s: %w", c.Key, c.SHA, repositories.ErrNotFound)
+		}
+		st, err := unpackState(body)
+		if err != nil {
+			return nil, fmt.Errorf("the state of %s at %s: %w", c.Key, c.SHA, err)
+		}
+		s.cache.Put(ctx, c.StateHash, st)
+		found[c.StateHash] = st
+	}
+	return found, nil
+}
+
+// appliedAt is c with its state. Everything in the state but its header is
+// shared with other reads, so it's never changed.
+func appliedAt(c repositories.AppliedCommit, stored *state.State) Applied {
 	// Commits can share a state, so what's this commit's goes on a copy.
 	st := *stored
 	st.Commit, st.IndexedAt = c.SHA, c.IndexedAt
-	return Applied{Commit: c, State: &st}, nil
+	return Applied{Commit: c, State: &st}
 }

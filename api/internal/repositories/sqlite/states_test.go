@@ -120,3 +120,25 @@ func TestSendingACommitAgainLeavesTheLatest(t *testing.T) {
 		t.Errorf("GetLatestCommit = %s, %v, want d, not its parent", latest.SHA, err)
 	}
 }
+
+func TestListStates(t *testing.T) {
+	ctx := t.Context()
+	db, err := database.Open(ctx, database.Config{Provider: database.SQLite, Path: filepath.Join(t.TempDir(), "docqet.db")})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = db.Close() }()
+	if _, _, err := database.Migrate(ctx, db, database.SQLite); err != nil {
+		t.Fatal(err)
+	}
+	states := sqlite.NewStateRepository(db)
+	for _, body := range []string{`{"a":1}`, `{"a":2}`} {
+		if err := states.PutState(ctx, "h1", []byte(body)); err != nil {
+			t.Fatal(err)
+		}
+	}
+	want := map[string][]byte{"h1": []byte(`{"a":1}`)}
+	if got, err := states.ListStates(ctx, []string{"h1", "none"}); err != nil || !reflect.DeepEqual(got, want) {
+		t.Errorf("ListStates = %s, %v, want %s", got, err, want)
+	}
+}

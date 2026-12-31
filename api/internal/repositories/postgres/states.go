@@ -29,15 +29,26 @@ func (r *StateRepository) PutState(ctx context.Context, hash string, body []byte
 	return err
 }
 
-// GetState returns the state body stored under hash, or
-// repositories.ErrNotFound.
-func (r *StateRepository) GetState(ctx context.Context, hash string) ([]byte, error) {
-	var body []byte
-	err := on(ctx, r.db).QueryRowContext(ctx, `SELECT body FROM states WHERE hash = $1`, hash).Scan(&body)
-	if errors.Is(err, sql.ErrNoRows) {
-		return nil, repositories.ErrNotFound
+// ListStates returns the state bodies stored under hashes, by hash. One with
+// nothing stored under it is left out.
+func (r *StateRepository) ListStates(ctx context.Context, hashes []string) (map[string][]byte, error) {
+	rows, err := on(ctx, r.db).QueryContext(ctx, `SELECT hash, body FROM states WHERE hash = ANY($1)`, hashes)
+	if err != nil {
+		return nil, err
 	}
-	return body, err
+	defer func() { _ = rows.Close() }()
+	bodies := make(map[string][]byte, len(hashes))
+	for rows.Next() {
+		var (
+			hash string
+			body []byte
+		)
+		if err := rows.Scan(&hash, &body); err != nil {
+			return nil, err
+		}
+		bodies[hash] = body
+	}
+	return bodies, rows.Err()
 }
 
 // UpsertCommit stores c, replacing what's stored for its project and SHA, but

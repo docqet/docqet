@@ -63,12 +63,12 @@ func TestTursoMigratesAndStores(t *testing.T) {
 		t.Fatalf("storing a state and its commit: %v", err)
 	}
 
-	body, err := states.GetState(ctx, commit.StateHash)
+	bodies, err := states.ListStates(ctx, []string{commit.StateHash, "none"})
 	if err != nil {
-		t.Fatalf("GetState: %v", err)
+		t.Fatalf("ListStates: %v", err)
 	}
-	if string(body) != `{"docs":[]}` {
-		t.Errorf("GetState = %s, want the body stored", body)
+	if len(bodies) != 1 || string(bodies[commit.StateHash]) != `{"docs":[]}` {
+		t.Errorf("ListStates = %s, want the body stored", bodies)
 	}
 	got, err := states.GetLatestCommit(ctx, commit.Key)
 	if err != nil {

@@ -60,11 +60,9 @@ func TestStates(t *testing.T) {
 	must(t, states.PutState(ctx, "h1", []byte(`{"a":1}`)))
 	must(t, states.PutState(ctx, "h1", []byte(`{"a":2}`)))
 	must(t, states.PutState(ctx, "h2", []byte(`{}`)))
-	if body, err := states.GetState(ctx, "h1"); err != nil || string(body) != `{"a":1}` {
-		t.Errorf("GetState = %s, %v, want the first body stored", body, err)
-	}
-	if _, err := states.GetState(ctx, "none"); !errors.Is(err, repositories.ErrNotFound) {
-		t.Errorf("GetState of none = %v, want ErrNotFound", err)
+	want := map[string][]byte{"h1": []byte(`{"a":1}`), "h2": []byte(`{}`)}
+	if got, err := states.ListStates(ctx, []string{"h1", "h2", "none"}); err != nil || !reflect.DeepEqual(got, want) {
+		t.Errorf("ListStates = %s, %v, want %s, the first body stored under each", got, err, want)
 	}
 
 	first := repositories.AppliedCommit{Key: project, SHA: "a", Parents: []string{}, CommittedAt: at, AppliedAt: at, StateHash: "h1", IndexedAt: "a"}
@@ -107,10 +105,8 @@ func TestStates(t *testing.T) {
 	if err := states.DeleteCommits(ctx, project); !errors.Is(err, repositories.ErrNotFound) {
 		t.Errorf("DeleteCommits again = %v, want ErrNotFound", err)
 	}
-	if _, err := states.GetState(ctx, "h2"); !errors.Is(err, repositories.ErrNotFound) {
-		t.Errorf("an unused state = %v, want it deleted", err)
-	}
-	if _, err := states.GetState(ctx, "h1"); err != nil {
-		t.Errorf("a state another project uses: %v, want it kept", err)
+	delete(want, "h2")
+	if got, err := states.ListStates(ctx, []string{"h1", "h2"}); err != nil || !reflect.DeepEqual(got, want) {
+		t.Errorf("ListStates = %s, %v, want only the state another project uses", got, err)
 	}
 }

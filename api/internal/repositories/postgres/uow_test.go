@@ -59,7 +59,7 @@ func TestUnitOfWorkRollsBack(t *testing.T) {
 	if !errors.Is(err, failed) {
 		t.Fatalf("Do = %v, want fn's error", err)
 	}
-	if _, err := states.GetState(ctx, "h"); !errors.Is(err, repositories.ErrNotFound) {
-		t.Errorf("GetState after a rollback = %v, want ErrNotFound", err)
+	if got, err := states.ListStates(ctx, []string{"h"}); err != nil || len(got) != 0 {
+		t.Errorf("ListStates after a rollback = %s, %v, want none", got, err)
 	}
 }

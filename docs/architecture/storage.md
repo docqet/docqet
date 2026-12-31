@@ -174,6 +174,9 @@ reads, so the server keeps the states it has read.
   forget what the next one needs.
 - **Reads share a cached state, so nothing changes one.** `combine` copies what
   it works on.
+- **States that aren't cached are read in one query**, `ListStates`, and by one
+  read at a time. After a restart, the first page makes many reads at once, and
+  each needs every project's state: one loads them, and the rest wait for it.
 - **A removed project's state can stay in memory** until it's forgotten or the
   server stops, but nothing points at it, so nothing can read it.
 
