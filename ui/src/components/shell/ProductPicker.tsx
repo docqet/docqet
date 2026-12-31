@@ -100,16 +100,14 @@ export function Option({ icon, name, hint }: { icon?: ReactNode; name: ReactNode
 /* A product to choose in the header. */
 export type ProductChoice = Product;
 
-const indexed = (p: Project) => new Date(p.indexedAt).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
-
-/* The commit a project's repository was indexed at, shortened as git does, and when. The whole commit is in its tooltip. */
-export function Indexed({ project }: { project: Project }) {
+/* When a project last changed, as the server was sent it, and at which commit, shortened as git does. The whole commit is in its tooltip, with why it can be older than the repository's last. */
+export function LastChanged({ project }: { project: Project }) {
   return (
     <>
-      <Tooltip title={project.commit}>
+      Last changed {new Date(project.committedAt).toLocaleDateString(undefined, { dateStyle: "medium" })} ·{" "}
+      <Tooltip title={`Up to date as of commit ${project.commit}. A project is sent again only when something in it changes.`}>
         <code>{project.commit.slice(0, 7)}</code>
-      </Tooltip>{" "}
-      · {indexed(project)}
+      </Tooltip>
     </>
   );
 }
@@ -118,8 +116,8 @@ export const projectCount = (n: number) => `${n} project${n === 1 ? "" : "s"}`;
 
 /*
  * Which product the page shows, in the header: its mark and its name, and
- * nothing of its projects. Which of them show, and the commit each was
- * indexed at, is the scope's. With one product there's nothing to choose,
+ * nothing of its projects. Which of them show, and when each last
+ * changed, is the scope's. With one product there's nothing to choose,
  * so it's just the name.
  */
 export default function ProductPicker({ product, products, onProduct }: { product: Product; products: ProductChoice[]; onProduct: (id: string) => void }) {

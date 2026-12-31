@@ -21,7 +21,7 @@ import type { Theme } from "@mui/material/styles";
 import type { SystemStyleObject } from "@mui/system";
 import { AreaIcon } from "../names";
 import { PersonaIcon } from "../Personas";
-import { Indexed, Option, ProjectIcon, Radio } from "./ProductPicker";
+import { LastChanged, Option, ProjectIcon, Radio } from "./ProductPicker";
 import { navigate, withParams } from "../../routes";
 import {
   ANY_INITIATIVE,
@@ -438,7 +438,7 @@ function ScopePanel(props: ScopeProps & { focus: ScopePart | null; onClose: () =
         key="project"
         part="project"
         {...section("project")}
-        items={product.projects.map((p) => ({ id: p.id, name: p.name, hint: <Indexed project={p} /> }))}
+        items={product.projects.map((p) => ({ id: p.id, name: p.name, hint: <LastChanged project={p} /> }))}
         ticked={ids}
         onChange={onProjects}
       />,

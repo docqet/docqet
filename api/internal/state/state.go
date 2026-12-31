@@ -16,13 +16,16 @@ const Version = "0.17"
 
 // State is one project's state, indexed from its docs and annotations.
 type State struct {
-	Docqet       string       `json:"docqet"`
-	Project      Ident        `json:"project"`
-	Product      *Ident       `json:"product,omitempty"`
-	Commit       string       `json:"commit"`
-	Branch       string       `json:"branch,omitempty"`
-	Source       *Source      `json:"source,omitempty"`
-	IndexedAt    string       `json:"indexedAt"`
+	Docqet    string  `json:"docqet"`
+	Project   Ident   `json:"project"`
+	Product   *Ident  `json:"product,omitempty"`
+	Commit    string  `json:"commit"`
+	Branch    string  `json:"branch,omitempty"`
+	Source    *Source `json:"source,omitempty"`
+	IndexedAt string  `json:"indexedAt"`
+	// CommittedAt is when Commit was made, for a state the server has applied.
+	// It isn't part of the format: what's applied says it beside the state.
+	CommittedAt  string       `json:"-"`
 	Summary      Summary      `json:"summary"`
 	Areas        []Area       `json:"areas"`
 	Features     []Feature    `json:"features"`

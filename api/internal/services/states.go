@@ -301,5 +301,6 @@ func appliedAt(c repositories.AppliedCommit, stored *state.State) Applied {
 	// Commits can share a state, so what's this commit's goes on a copy.
 	st := *stored
 	st.Commit, st.IndexedAt = c.SHA, c.IndexedAt
+	st.CommittedAt = c.CommittedAt.UTC().Format(time.RFC3339)
 	return Applied{Commit: c, State: &st}
 }

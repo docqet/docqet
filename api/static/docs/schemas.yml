@@ -1693,7 +1693,7 @@ components:
         One of a product's projects, from its state, with its maturity as if
         it were shown alone: a plain average over the capabilities it
         declares or takes part in.
-      required: [id, name, product, commit, branch, source, indexedAt, maturity]
+      required: [id, name, product, commit, branch, source, indexedAt, committedAt, maturity]
       properties:
         id:
           type: string
@@ -1723,6 +1723,12 @@ components:
         indexedAt:
           type: string
           format: date-time
+        committedAt:
+          type: string
+          format: date-time
+          description: >-
+            When its commit was made. Nothing is sent for a project that didn't
+            change, so it's about when it last did.
         maturity:
           $ref: "#/components/schemas/Maturity"
 

@@ -229,7 +229,7 @@ function modelOf(r: Awaited<ReturnType<typeof readProduct>>, showing: Showing): 
       commit: p.commit,
       branch: p.branch,
       source: p.source,
-      indexedAt: p.indexedAt,
+      committedAt: p.committedAt,
       maturity: percent(p.maturity),
       declared: declared(p.maturity),
       band: band(p.maturity),

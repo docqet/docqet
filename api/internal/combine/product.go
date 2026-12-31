@@ -49,13 +49,14 @@ type Product struct {
 
 // Project is a project being shown, from its state's header.
 type Project struct {
-	ID        string
-	Name      string
-	Product   state.Ident // the product it declares, or else one of its own, named for it
-	Commit    string
-	Branch    string
-	Source    *state.Source // where its files can be read at Commit, if it says
-	IndexedAt string
+	ID          string
+	Name        string
+	Product     state.Ident // the product it declares, or else one of its own, named for it
+	Commit      string
+	Branch      string
+	Source      *state.Source // where its files can be read at Commit, if it says
+	IndexedAt   string
+	CommittedAt string // when Commit was made, if the state was applied
 }
 
 // Written is what one project writes about a doc: its declaration, or

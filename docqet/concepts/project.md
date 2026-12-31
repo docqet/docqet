@@ -36,10 +36,10 @@ repositories, or two folders in one.
 - **It isn't a repository.** A repository can hold one project, at its root,
   as each example does, or several, such as one per package of a monorepo,
   each in a folder with a `docqet.yaml` of its own, and needn't have one at
-  its root. Every project in a repository is indexed at the same commits,
-  each into a state of its own, written beside its `docqet.yaml`, and is
-  shown, combined and sent to a server as it would be from a repository of
-  its own.
+  its root. Each is indexed into a state of its own, written beside its
+  `docqet.yaml`, and sent only when it changes, so projects in one repository can
+  be shown at different commits. It's shown, combined and sent to a server as it
+  would be from a repository of its own.
 - **Everything in its folder is its own**: every [doc](doc.md) and
   [annotation](annotation.md), except what's in a folder inside it with a
   `docqet.yaml` of its own, which is another project's, and what its

@@ -550,7 +550,8 @@ export type Project = {
   branch: string;
   /* Where its files can be read at its commit, as URL templates, if its docqet.yaml says. */
   source: { view: string | null; raw: string | null } | null;
-  indexedAt: string;
+  /* When commit was made. Nothing's sent for a project that didn't change, so it's about when it last did. */
+  committedAt: string;
   maturity: number | null;
   /* What its maturity would be with every outcome its capabilities' levels expect met: the levels alone. */
   declared: number | null;

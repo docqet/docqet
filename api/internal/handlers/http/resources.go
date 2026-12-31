@@ -324,14 +324,17 @@ type DocResource struct {
 // with its maturity as if it were shown alone: a plain average over the
 // capabilities it declares or takes part in.
 type ProductProjectResource struct {
-	ID        string            `json:"id"`
-	Name      string            `json:"name"`
-	Product   state.Ident       `json:"product"`
-	Commit    string            `json:"commit"`
-	Branch    string            `json:"branch"`
-	Source    *SourceResource   `json:"source"`
-	IndexedAt string            `json:"indexedAt"`
-	Maturity  *MaturityResource `json:"maturity"`
+	ID        string          `json:"id"`
+	Name      string          `json:"name"`
+	Product   state.Ident     `json:"product"`
+	Commit    string          `json:"commit"`
+	Branch    string          `json:"branch"`
+	Source    *SourceResource `json:"source"`
+	IndexedAt string          `json:"indexedAt"`
+	// CommittedAt is when Commit was made: since nothing's sent for a project
+	// that didn't change, about when it last did.
+	CommittedAt string            `json:"committedAt"`
+	Maturity    *MaturityResource `json:"maturity"`
 }
 
 // SourceResource is where a project's files can be read at its commit: URL

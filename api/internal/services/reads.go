@@ -275,7 +275,7 @@ func forProjects(all []*state.State, chosen []string) []*state.State {
 		}
 	}
 	for _, st := range others {
-		lent := state.State{Docqet: st.Docqet, Project: st.Project, Product: st.Product, Commit: st.Commit, Branch: st.Branch, Source: st.Source, IndexedAt: st.IndexedAt}
+		lent := state.State{Docqet: st.Docqet, Project: st.Project, Product: st.Product, Commit: st.Commit, Branch: st.Branch, Source: st.Source, IndexedAt: st.IndexedAt, CommittedAt: st.CommittedAt}
 		lendCapabilities(&lent, st, parts)
 		for _, a := range st.Areas {
 			there := slices.ContainsFunc(lent.Areas, func(x state.Area) bool { return x.ID == a.ID })

@@ -290,14 +290,15 @@ func newSourceResource(s *state.Source) *SourceResource {
 
 func newProductProjectResource(v *services.View, p combine.Project) ProductProjectResource {
 	return ProductProjectResource{
-		ID:        p.ID,
-		Name:      p.Name,
-		Product:   p.Product,
-		Commit:    p.Commit,
-		Branch:    p.Branch,
-		Source:    newSourceResource(p.Source),
-		IndexedAt: p.IndexedAt,
-		Maturity:  newMaturityResource(v.ProjectMaturity(p.ID)),
+		ID:          p.ID,
+		Name:        p.Name,
+		Product:     p.Product,
+		Commit:      p.Commit,
+		Branch:      p.Branch,
+		Source:      newSourceResource(p.Source),
+		IndexedAt:   p.IndexedAt,
+		CommittedAt: p.CommittedAt,
+		Maturity:    newMaturityResource(v.ProjectMaturity(p.ID)),
 	}
 }
 
