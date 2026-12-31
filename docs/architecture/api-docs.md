@@ -7,7 +7,8 @@ script. Part of [how `docqet` is built](README.md)._
 
 **Code:** `api/internal/handlers/http/docs.go` (the page), `docs_bundle.go`
 (bundling, and every operation's level), `api/static/docs/api.yaml` and the files
-it references, `api/static/docs/stability-marks.js` and `.css`.
+it references, `api/static/docs/stability-marks.js` and `.css`, and `api/static/docs/scalar/`,
+our copy of Scalar.
 
 ## How it works
 
@@ -23,11 +24,38 @@ it references, `api/static/docs/stability-marks.js` and `.css`.
   badges for stability marks, adds a mark to each operation and a maturity
   ring to each tag in the navigation, and adds the overview under the
   introduction's `## Maturity` heading.
+- The page loads nothing from outside the server. Scalar is a copy of one
+  version, unchanged, built into the binary, since a script on the page can do
+  whatever the person reading it can. Its telemetry, proxy and developer tools are
+  off, and the page's `Content-Security-Policy` lets it run scripts from, and make
+  requests to, only the server.
+- Requests tried from the page go to the server it's on, at the address it was
+  reached by. The page works that out, so it holds behind a proxy with a path of
+  its own.
 - Every endpoint is documented as it's built: a file under
   `api/static/docs/paths/`, referenced from `api.yaml`'s `paths`, with its
   schemas in `schemas.yml`. `make check` and CI lint the spec with Redocly
   (`api/redocly.yaml`).
 - Only the API under `/api/v1` is documented, and it's all the UI reads.
+
+## Updating Scalar
+
+Nothing updates it by itself, so look for security fixes in its releases.
+
+1. Download the version from npm, and check it against the registry's hash:
+
+   ```sh
+   npm view @scalar/api-reference@<version> dist.integrity
+   npm pack @scalar/api-reference@<version>
+   echo "sha512-$(openssl dgst -sha512 -binary scalar-api-reference-<version>.tgz | base64 -w0)"
+   ```
+
+2. Copy its `dist/browser/standalone.js` and `LICENSE` to
+   `api/static/docs/scalar/<version>/`, and delete the old version's folder.
+3. Change `scalarFile` in `docs.go`. The version is in the path because browsers
+   keep the file for good.
+4. Open `/docs/api` and check that the stability marks, the rings and the overview
+   still show, and that trying an endpoint works.
 
 ## Gotchas
 

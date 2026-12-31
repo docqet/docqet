@@ -39,7 +39,7 @@ shows them in the browser, as you edit them.
 | [`api/`](../api/)               | `docqet`'s Go code, the CLI and the server in one program, with its tests and its API's docs |
 | [`api/cmd/docqet/`](../api/cmd/docqet/) | The program itself, with the draft of its commands |
 | `api/internal/`                 | Its code, and the [stability rubric](../api/internal/rubric/rubric.yml) it's built with |
-| [`api/static/docs/`](../api/static/docs/) | The OpenAPI spec the API's docs are built from |
+| [`api/static/docs/`](../api/static/docs/) | The OpenAPI spec the API's docs are built from, and the copy of Scalar that draws them |
 | [`api/tests/`](../api/tests/)   | The suites that test `docqet` from outside: `acceptance/`, the Gherkin of its rules, `e2e/`, end to end on the examples, and `kiteval/`, which scores agents following the kit |
 | [`ui/`](../ui/)                 | The UI `docqet` serves, built into the binary                                                                |
 | [`packages/react/`](../packages/react/) | The React library an app installs to take feedback, and show its users what's changed and how stable each part is, the second a prototype, with a demo app |

@@ -112,8 +112,8 @@ components:
         The identity provider's ID token, which signing in through
         `/auth/login` sets in the browser. Taken on reads only.
 servers:
-  - url: http://localhost:8080/api/v1
-    description: Local development, `docqet serve`
+  - url: /api/v1
+    description: The server this is read from
 tags:
   - name: Health
     description: Service availability checks.

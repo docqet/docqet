@@ -13,6 +13,11 @@ import (
 	"github.com/docqet/docqet/api/static"
 )
 
+// scalarFile is Scalar, which draws the reference, in api/static/docs: a copy of
+// one version, unchanged, since a script on this page can do whatever the person
+// reading it can. docs/architecture/api-docs.md says how to update it.
+const scalarFile = "scalar/1.89.0/standalone.js"
+
 // DocsHandler serves the OpenAPI documentation, rendered with Scalar, along
 // with the spec it is rendered from: bundled into one document, and as its
 // source files.
@@ -47,7 +52,15 @@ func NewDocsHandler() (*DocsHandler, error) {
 func (h *DocsHandler) RegisterRoutes(r chi.Router) {
 	r.Get("/docs/api", h.GetDocs)
 	r.Get("/docs/openapi.yaml", h.GetBundledSpec)
+	r.Get("/docs/"+scalarFile, h.GetScalar)
 	r.Get("/docs/*", h.fileServer.ServeHTTP)
+}
+
+// GetScalar returns Scalar's script. Its path has its version, so a browser
+// keeps it for good.
+func (h *DocsHandler) GetScalar(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Cache-Control", keptForGood)
+	h.fileServer.ServeHTTP(w, r)
 }
 
 // GetBundledSpec returns the OpenAPI spec as a single YAML document.
@@ -66,10 +79,17 @@ var docsTemplate = template.Must(template.New("docs").Parse(`<!DOCTYPE html>
   </head>
   <body>
     <div id="app"></div>
-    <script src="https://cdn.jsdelivr.net/npm/@scalar/api-reference"></script>
+    <script src="{{.Scalar}}"></script>
     <script>
       Scalar.createApiReference("#app", {
         url: {{.SpecURL}},
+        // Requests go to the server this page is on, at whatever address it was
+        // reached, and never through Scalar's proxy, which would see the token.
+        servers: [{ url: new URL("../api/v1", location.href).href, description: "This server" }],
+        proxyUrl: "",
+        telemetry: false,
+        // Its toolbar, shown on localhost, can load a script from outside.
+        showDeveloperTools: "never",
         // We don't offer Scalar's AI chat or generated client libraries.
         agent: { disabled: true },
         hiddenClients: true,
@@ -120,13 +140,17 @@ func (h *DocsHandler) GetDocs(w http.ResponseWriter, r *http.Request) {
 	var buf bytes.Buffer
 	data := struct {
 		SpecURL   string
+		Scalar    string
 		Stability docsStability
-	}{apiDescriptionURL, h.stability}
+	}{apiDescriptionURL, scalarFile, h.stability}
 	if err := docsTemplate.Execute(&buf, data); err != nil {
 		render.Status(r, http.StatusInternalServerError)
 		render.JSON(w, r, map[string]string{"error": "failed to render documentation"})
 		return
 	}
 
+	// Whatever Scalar does, it runs no script from outside, and its requests, with
+	// any token pasted in, go only to this server.
+	w.Header().Set("Content-Security-Policy", "script-src 'self' 'unsafe-inline' 'unsafe-eval' blob:; connect-src 'self'")
 	render.HTML(w, r, buf.String())
 }
