@@ -4,6 +4,8 @@ import (
 	"bufio"
 	"bytes"
 	"context"
+	"crypto/sha256"
+	"encoding/hex"
 	"errors"
 	"fmt"
 	"io"
@@ -30,13 +32,38 @@ func (f *Files) Close() error { return f.blobs.close() }
 // Tree returns the files of dir, a folder in a repository, as they were at
 // commit sha, read from git without checking anything out.
 func Tree(ctx context.Context, dir, sha string) (*Files, error) {
-	// Run in dir, git ls-tree lists only that folder, with paths from it.
-	out, err := run(ctx, dir, "ls-tree", "-r", "-z", sha)
+	entries, err := list(ctx, dir, sha)
 	if err != nil {
 		return nil, err
 	}
 	ids := map[string]string{}
 	var names []string
+	for _, e := range entries {
+		// Only files: not links, or other repositories.
+		if !strings.HasPrefix(e.mode, "100") {
+			continue
+		}
+		ids[e.name] = e.id
+		names = append(names, e.name)
+	}
+	blobs, err := openBlobs(ctx, dir, ids)
+	if err != nil {
+		return nil, err
+	}
+	return &Files{listFS: newListFS(blobs, names), blobs: blobs}, nil
+}
+
+// entry is something in a folder at a commit, by its path from there.
+type entry struct{ mode, id, name string }
+
+// list returns all that's in dir and the folders in it at commit sha.
+func list(ctx context.Context, dir, sha string) ([]entry, error) {
+	// Run in dir, git ls-tree lists only that folder, with paths from it.
+	out, err := run(ctx, dir, "ls-tree", "-r", "-z", sha)
+	if err != nil {
+		return nil, err
+	}
+	var entries []entry
 	for line := range strings.SplitSeq(string(out), "\x00") {
 		if line == "" {
 			continue
@@ -46,28 +73,41 @@ func Tree(ctx context.Context, dir, sha string) (*Files, error) {
 		if len(fields) != 3 {
 			return nil, errors.New("git ls-tree: unexpected output")
 		}
-		// Only files: not links, or other repositories.
-		if !strings.HasPrefix(fields[0], "100") {
-			continue
-		}
-		ids[name] = fields[2]
-		names = append(names, name)
+		entries = append(entries, entry{mode: fields[0], id: fields[2], name: name})
 	}
-	blobs, err := openBlobs(ctx, dir, ids)
-	if err != nil {
-		return nil, err
-	}
-	return &Files{listFS: newListFS(blobs, names), blobs: blobs}, nil
+	return entries, nil
 }
 
-// FolderID returns the ID git has for all that's in dir at commit sha: the
-// same at two commits only when nothing in it differs.
-func FolderID(ctx context.Context, dir, sha string) (string, error) {
-	out, err := run(ctx, dir, "rev-parse", "--verify", sha+":./")
+// FolderID returns an ID for what's in dir at commit sha: the same at two
+// commits only when nothing in it differs. A folder inside it that has a file
+// named apart is something of its own, so what's in that one's files doesn't
+// count, only which there are, since a link from outside can lead to one. It's
+// an error when there's nothing in dir at sha.
+func FolderID(ctx context.Context, dir, sha, apart string) (string, error) {
+	entries, err := list(ctx, dir, sha)
 	if err != nil {
 		return "", err
 	}
-	return strings.TrimSpace(string(out)), nil
+	if len(entries) == 0 {
+		return "", fmt.Errorf("nothing is in this folder at %s", sha)
+	}
+	separate := map[string]bool{}
+	for _, e := range entries {
+		if folder, file := path.Split(e.name); file == apart && folder != "" {
+			separate[path.Clean(folder)] = true
+		}
+	}
+	hash := sha256.New()
+	for _, e := range entries {
+		for folder := path.Dir(e.name); folder != "."; folder = path.Dir(folder) {
+			if separate[folder] {
+				e.id = ""
+				break
+			}
+		}
+		_, _ = fmt.Fprintf(hash, "%s %s %s\x00", e.mode, e.id, e.name)
+	}
+	return hex.EncodeToString(hash.Sum(nil)), nil
 }
 
 // blobFS opens files by the IDs git has for what's in them, through one

@@ -25,11 +25,13 @@ func Index(project fs.FS) (*state.State, error)
   commits without checking them out, with the same code. Nothing is read of a
   file that's never opened, such as those of another project inside the folder,
   and only one file is held at a time.
-- **`apply --from` indexes a folder once for commits that leave it the same.** Git has
-  one ID for all that's in a folder (`git rev-parse <commit>:./`). When it's the
-  same as at the commit before, the state is too, so it's sent again rather than
-  worked out again. Without `--from`, `apply` compares the folder at the server's
-  last commit and at `HEAD` the same way, and sends nothing when it's the same.
+- **`apply --from` indexes a folder once for commits that leave it the same.** `git
+  ls-tree` gives an ID for what's in each file, and `git.FolderID` hashes them. Of
+  another project's files inside the folder, only their names count, since only a
+  link can depend on them. When it's the same as at the commit before, the state
+  is too, so it's sent again rather than worked out again. Without `--from`,
+  `apply` compares the folder at the server's last commit and at `HEAD` the same
+  way, and sends nothing when it's the same.
 - **YAML is read with `go.yaml.in/yaml/v3`.** The standard library has no
   YAML, and this is the YAML organization's maintained continuation of
   `gopkg.in/yaml.v3`. Its nodes carry line numbers, which findings need to

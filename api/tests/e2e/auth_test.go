@@ -235,6 +235,27 @@ func TestApplySendsOnlyTheLastCommit(t *testing.T) {
 		t.Errorf("applying a commit that changes nothing here = %t, want nothing sent since %s:\n%s", ok, third[:7], out)
 	}
 	has(fourth, http.StatusNotFound)
+
+	// Another project inside this one's folder isn't part of it.
+	inner := filepath.Join(dir, "inner")
+	if err := os.Mkdir(inner, 0o750); err != nil {
+		t.Fatal(err)
+	}
+	for _, text := range []string{"project: {id: inner, name: Inner}\n", "project: {id: inner, name: Changed}\n"} {
+		if err := os.WriteFile(filepath.Join(inner, "docqet.yaml"), []byte(text), 0o600); err != nil {
+			t.Fatal(err)
+		}
+		git("add", "inner")
+		git("commit", "-q", "-m", "Inner")
+		if text != "project: {id: inner, name: Changed}\n" {
+			if out, ok := apply(t, dir, srv); !ok {
+				t.Fatalf("applying with a project inside failed:\n%s", out)
+			}
+		}
+	}
+	if out, ok := apply(t, dir, srv); !ok || !strings.Contains(out, "Nothing in the project's folder has changed") {
+		t.Errorf("applying a change to the project inside = %t, want nothing sent:\n%s", ok, out)
+	}
 }
 
 // The server sets itself up from its configuration file, with its variables

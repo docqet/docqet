@@ -673,6 +673,8 @@ docqet apply --dry-run                  # what would be sent
 - **A push that changes nothing in the project's folder sends nothing**, so in a
   repository of many projects, only those that changed are sent. The server's
   last commit for a project is then the last sent that changed it, not `HEAD`.
+  An edit to the files of another project inside the folder doesn't count, but
+  adding, moving or deleting one does, since a doc's link could lead to it.
 - **After upgrading Docqet**, a project that hasn't changed is sent again only if
   the state's format has a new version. To have a newer `docqet` look at it
   again anyway, such as for findings it's new to, run

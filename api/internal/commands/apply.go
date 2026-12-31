@@ -26,9 +26,11 @@ func ApplyCommand() *cli.Command {
 		Usage:    "Send the main branch's last commit to the server",
 		Description: `Indexes HEAD, read from git, and sends its state with its parents and commit
 time, unless nothing in the project's folder has changed since the last commit
-the server has for it. The commits between the two aren't sent: --from sends
-every commit from one on, along HEAD's first-parent line, oldest first.
+the server has for it. Another project's files inside that folder don't count.
 After a newer docqet that finds more, --from HEAD --replace sends HEAD again.
+
+The commits between the two aren't sent: --from sends every commit from one on,
+along HEAD's first-parent line, oldest first.
 Sending a commit twice changes nothing, so a retried job is harmless. Run it on
 the main branch: CI decides when.
 
@@ -185,17 +187,24 @@ func commitsToSend(ctx context.Context, cmd *cli.Command, srv *client.Client, ro
 	return []string{head}, "", nil
 }
 
-// sameFolder reports whether all that's in the project's folder is the same at
-// two commits, so its state is too. A folder that wasn't there at the first,
+// sameFolder reports whether the project's own files are the same at two
+// commits, so its state is too. A folder that wasn't there at the first,
 // as when the project was moved, isn't the same.
 // docqet:implements rule:same-files-same-state
 func sameFolder(ctx context.Context, root, before, after string) (bool, error) {
-	now, err := git.FolderID(ctx, root, after)
+	now, err := folderID(ctx, root, after)
 	if err != nil {
 		return false, fmt.Errorf("the project's folder isn't in this commit: %w", err)
 	}
-	was, err := git.FolderID(ctx, root, before)
+	was, err := folderID(ctx, root, before)
 	return err == nil && was == now, nil
+}
+
+// folderID identifies the project's own files at a commit: not what's in those
+// of another project inside its folder, which aren't part of it.
+// docqet:implements rule:nested-projects-are-separate
+func folderID(ctx context.Context, root, sha string) (string, error) {
+	return git.FolderID(ctx, root, sha, "docqet.yaml")
 }
 
 // applyCommit indexes one commit from git and sends it, unless the server
@@ -265,7 +274,7 @@ func applyCommit(ctx context.Context, cmd *cli.Command, srv *client.Client, root
 
 // indexedFolder is a project's folder as it was last indexed.
 type indexedFolder struct {
-	id    string // git's, for all that's in the folder
+	id    string // folderID's
 	state *state.State
 }
 
@@ -275,7 +284,7 @@ type indexedFolder struct {
 // many projects change one of them.
 // docqet:implements rule:same-files-same-state
 func (f *indexedFolder) at(ctx context.Context, root, sha string) (*state.State, error) {
-	id, err := git.FolderID(ctx, root, sha)
+	id, err := folderID(ctx, root, sha)
 	if err != nil {
 		return nil, fmt.Errorf("the project's folder isn't in this commit: %w", err)
 	}
