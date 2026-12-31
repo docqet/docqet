@@ -88,13 +88,14 @@ type point struct {
 func statePoint(ctx context.Context, root, p string, staged bool) (point, error) {
 	var (
 		fsys  fs.FS
+		files *git.Files // fsys, when it's read from git
 		err   error
 		label string
 		sha   string
 	)
 	switch {
 	case staged:
-		fsys, err = git.StagedTree(ctx, root)
+		files, err = git.StagedTree(ctx, root)
 		label = "staged"
 	case p == "":
 		fsys, err = git.WorkingTree(ctx, root)
@@ -103,7 +104,7 @@ func statePoint(ctx context.Context, root, p string, staged bool) (point, error)
 		if sha, err = git.Resolve(ctx, root, p); err != nil {
 			return point{}, err
 		}
-		fsys, err = git.Tree(ctx, root, sha)
+		files, err = git.Tree(ctx, root, sha)
 		label = fmt.Sprintf("%s (%s)", p, short(sha))
 		if p == "HEAD" {
 			label = fmt.Sprintf("last commit (%s)", short(sha))
@@ -111,6 +112,10 @@ func statePoint(ctx context.Context, root, p string, staged bool) (point, error)
 	}
 	if err != nil {
 		return point{}, err
+	}
+	if files != nil {
+		defer func() { _ = files.Close() }()
+		fsys = files
 	}
 	st, err := index.Index(fsys)
 	if errors.Is(err, fs.ErrNotExist) && sha != "" {

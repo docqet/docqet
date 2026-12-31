@@ -4,18 +4,14 @@
 package git
 
 import (
-	"archive/tar"
 	"bytes"
 	"context"
 	"errors"
 	"fmt"
-	"io"
 	"io/fs"
 	"os"
 	"os/exec"
-	"path"
 	"strings"
-	"testing/fstest"
 	"time"
 )
 
@@ -171,36 +167,6 @@ func IsAncestor(ctx context.Context, dir, a, b string) (bool, error) {
 	}
 }
 
-// Tree returns the files of dir, a folder in a repository, as they were at
-// commit sha, read from git without checking anything out.
-func Tree(ctx context.Context, dir, sha string) (fs.FS, error) {
-	// Run in dir, git archive holds only that folder, with paths from it.
-	out, err := run(ctx, dir, "archive", "--format=tar", sha)
-	if err != nil {
-		return nil, err
-	}
-	files := fstest.MapFS{}
-	r := tar.NewReader(bytes.NewReader(out))
-	for {
-		h, err := r.Next()
-		if errors.Is(err, io.EOF) {
-			break
-		}
-		if err != nil {
-			return nil, fmt.Errorf("reading git archive: %w", err)
-		}
-		if h.Typeflag != tar.TypeReg {
-			continue
-		}
-		data, err := io.ReadAll(r)
-		if err != nil {
-			return nil, err
-		}
-		files[path.Clean(h.Name)] = &fstest.MapFile{Data: data, Mode: 0o644, ModTime: h.ModTime}
-	}
-	return files, nil
-}
-
 // WorkingTree returns the files of dir as they are now, uncommitted changes
 // included: the ones git tracks or would, so what .gitignore leaves out, such
 // as node_modules, isn't read. Outside a repository, it's every file in dir.
@@ -276,12 +242,12 @@ func Staged(ctx context.Context, dir string) ([]string, error) {
 
 // StagedTree returns the files of dir as they're staged, read from git
 // without checking anything out.
-func StagedTree(ctx context.Context, dir string) (fs.FS, error) {
+func StagedTree(ctx context.Context, dir string) (*Files, error) {
 	out, err := run(ctx, dir, "write-tree")
 	if err != nil {
 		return nil, err
 	}
-	// Run in dir, as Tree runs git archive, it holds only that folder.
+	// Run in dir, as Tree runs git ls-tree, it holds only that folder.
 	return Tree(ctx, dir, strings.TrimSpace(string(out)))
 }
 

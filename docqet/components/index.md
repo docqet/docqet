@@ -30,3 +30,8 @@ serves:
 ---
 
 How it works is in [Indexing](../../docs/architecture/indexing.md).
+
+It opens only the files that are the project's, one at a time, so what a folder
+holds beside them, such as another project's files, adds next to nothing to
+what indexing takes. The files are handed to it: `api/internal/git` reads a
+commit's from git as they're opened.

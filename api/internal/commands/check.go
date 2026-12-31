@@ -143,6 +143,7 @@ func onlyChanged(ctx context.Context, root, base string, findings []state.Findin
 	}
 	before := map[string]bool{}
 	if fsys, err := git.Tree(ctx, root, mb); err == nil {
+		defer func() { _ = fsys.Close() }()
 		if st, err := index.Index(fsys); err == nil {
 			found := st.Findings
 			if others != nil {

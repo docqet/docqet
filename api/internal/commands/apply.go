@@ -106,9 +106,12 @@ func apply(ctx context.Context, cmd *cli.Command) error {
 		}
 	}
 
-	var results []sent
+	var (
+		results []sent
+		last    indexedFolder
+	)
 	for _, sha := range commits {
-		result, err := applyCommit(ctx, cmd, srv, root, key, sha)
+		result, err := applyCommit(ctx, cmd, srv, root, key, sha, &last)
 		if err != nil {
 			return fmt.Errorf("%s: %w", short(sha), err)
 		}
@@ -170,7 +173,9 @@ func commitsToSend(ctx context.Context, cmd *cli.Command, srv *client.Client, ro
 
 // applyCommit indexes one commit from git and sends it, unless the server
 // has it already and --replace wasn't given with --from, or it's a dry run.
-func applyCommit(ctx context.Context, cmd *cli.Command, srv *client.Client, root string, key state.ProjectKey, sha string) (sent, error) {
+// last is what the commit before it was indexed as, which it's sent as too
+// when it changes nothing in the project's folder.
+func applyCommit(ctx context.Context, cmd *cli.Command, srv *client.Client, root string, key state.ProjectKey, sha string, last *indexedFolder) (sent, error) {
 	info, err := git.Show(ctx, root, sha)
 	if err != nil {
 		return sent{}, err
@@ -188,14 +193,7 @@ func applyCommit(ctx context.Context, cmd *cli.Command, srv *client.Client, root
 		}
 	}
 
-	fsys, err := git.Tree(ctx, root, sha)
-	if err != nil {
-		return sent{}, err
-	}
-	st, err := index.Index(fsys)
-	if errors.Is(err, fs.ErrNotExist) {
-		return sent{}, errors.New("the project has no docqet.yaml at this commit")
-	}
+	st, err := last.at(ctx, root, sha)
 	if err != nil {
 		return sent{}, err
 	}
@@ -236,4 +234,39 @@ func applyCommit(ctx context.Context, cmd *cli.Command, srv *client.Client, root
 		result.Result = "created"
 	}
 	return result, nil
+}
+
+// indexedFolder is a project's folder as it was last indexed.
+type indexedFolder struct {
+	id    string // git's, for all that's in the folder
+	state *state.State
+}
+
+// at returns the state of the project in root at commit sha, for the caller to
+// fill in the header of. It indexes the commit only when something in the
+// folder differs from what was last indexed: most commits in a repository of
+// many projects change one of them.
+// docqet:implements rule:same-files-same-state
+func (f *indexedFolder) at(ctx context.Context, root, sha string) (*state.State, error) {
+	id, err := git.FolderID(ctx, root, sha)
+	if err != nil {
+		return nil, fmt.Errorf("the project's folder isn't in this commit: %w", err)
+	}
+	if id != f.id {
+		files, err := git.Tree(ctx, root, sha)
+		if err != nil {
+			return nil, err
+		}
+		defer func() { _ = files.Close() }()
+		st, err := index.Index(files)
+		if errors.Is(err, fs.ErrNotExist) {
+			return nil, errors.New("the project has no docqet.yaml at this commit")
+		}
+		if err != nil {
+			return nil, err
+		}
+		f.id, f.state = id, st
+	}
+	st := *f.state
+	return &st, nil
 }

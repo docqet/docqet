@@ -19,9 +19,16 @@ func Index(project fs.FS) (*state.State, error)
 - **The working tree is the files git tracks or would**: `git ls-files
   --cached --others --exclude-standard`, so what `.gitignore` leaves out, such
   as `node_modules`, is never read. Outside a repository, it's every file.
-- **A commit is its files from `git archive`**, read in the project's folder,
-  so `apply` and `check --changed`, which indexes the merge base, index
-  commits without checking them out, with the same code.
+- **A commit is its files as git has them**: `git ls-tree` names those in the
+  project's folder, and one `git cat-file --batch` gives each as it's opened.
+  So `apply` and `check --changed`, which indexes the merge base, index
+  commits without checking them out, with the same code. Nothing is read of a
+  file that's never opened, such as those of another project inside the folder,
+  and only one file is held at a time.
+- **`apply --from` indexes a folder once for commits that leave it the same.** Git has
+  one ID for all that's in a folder (`git rev-parse <commit>:./`). When it's the
+  same as at the commit before, the state is too, so it's sent again rather than
+  worked out again.
 - **YAML is read with `go.yaml.in/yaml/v3`.** The standard library has no
   YAML, and this is the YAML organization's maintained continuation of
   `gopkg.in/yaml.v3`. Its nodes carry line numbers, which findings need to
