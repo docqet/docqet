@@ -46,7 +46,7 @@ it:
   "solves": ["problem:room-given-to-two-guests", "problem:full-nights-turn-guests-away"],
   "personas": ["persona:front-desk-clerk"],
   "evidence": {
-    "implements": [{ "file": "src/booking/repository.ts", "line": 6, "text": "..." }]
+    "implements": [{ "file": "src/booking/repository.ts", "line": 8, "end": 13 }]
   }
 }
 ```

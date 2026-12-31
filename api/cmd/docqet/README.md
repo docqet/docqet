@@ -681,8 +681,8 @@ docqet apply --dry-run                  # what would be sent
   another project's. The old one stays until [`docqet remove`](#docqet-remove)
   takes it off.
 - **What leaves the repository** is the state: every doc's frontmatter and
-  body, and, for each annotation, its file, line and the one line of code
-  below it. No other code, and nothing about who made each commit.
+  body, and, for each annotation, its file and the lines of what it's on. No
+  code, and nothing about who made each commit.
 
 ### `docqet remove`
 
@@ -809,14 +809,15 @@ docqet serve --config /etc/docqet/config.yaml
   reachable by that client's people, such as on a private network.
 - **The image has the UI in it.** So does a binary built after
   `make ui-build`. One from `go install` serves only the API.
-- **It's what the image runs** unless told to run another command. The same
-  image runs any other command too, such as `docker run <image> apply` in a
-  CI that works in containers.
+- **It's what the image runs** unless told to run another command. The image
+  has no `git`, which `docqet apply` needs, so CI
+  [installs `docqet`](../../../docs/authentication.md#sending-states-from-ci)
+  instead.
 - **It never reads a repository.** Everything it holds was sent to it.
 - **`--feature-feedback-enabled` has it take feedback** from the apps its
   projects are, and **`--feature-updates-enabled` has it keep updates** for
-  those apps to show. Each is a prototype, for made-up data only, so it's off
-  unless asked for.
+  those apps to show. Each is off unless asked for, and updates are a prototype,
+  for made-up data only.
 - **`--feature-assistants-enabled` lets people connect an AI assistant**,
   Claude or ChatGPT, to act for them. What it reads goes to the company behind
   it, so it's off unless asked for, and it needs sign-in set up. See

@@ -139,7 +139,7 @@ with each list cut down to its keys:
   part, since the indexer can't see the others: combining adds the rest.
 - **Evidence**: each rule's, capability's, mechanism's and component's entry
   also has `evidence`, with `verifies` and `implements` lists of each place's
-  `file`, `line` and `text`, as [annotation](annotation.md) describes. Both
+  `file`, `line` and `end`, as [annotation](annotation.md) describes. Both
   are empty when it has none. A rule's place also has `scope`, the references
   its annotation says it's evidence for, left out when it names none.
 - **The gaps, tradeoffs and decisions on a doc** are worked out from the

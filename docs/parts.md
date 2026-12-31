@@ -91,9 +91,9 @@ which serves the UI.
   see their work the way the team's server will show it.
 - **The UI only shows things.** It gets everything from the API, derived
   figures included, and works nothing out itself.
-- **One image runs it all.** It runs `docqet serve` unless told to run
-  another command, so the same image deploys the server and runs
-  `docqet apply` in CI. The binary is also released on its own.
+- **One image runs the server.** It runs `docqet serve` unless told to run
+  another command. It has no `git`, so CI installs the binary to run
+  `docqet apply`.
 
 The CLI reconciles each project with the server, much as infrastructure as
 code does: `docqet apply` sends each new commit on the main branch, so the
