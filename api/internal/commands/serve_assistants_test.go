@@ -170,6 +170,16 @@ func TestAnAssistantSeesOnlyTheToolsItWasAllowed(t *testing.T) {
 			t.Errorf("%s isn't marked as one to ask about", name)
 		}
 	}
+	// Only what's asked about first can have an update publish itself.
+	for name, tool := range change {
+		schema, err := json.Marshal(tool.InputSchema)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if has := strings.Contains(string(schema), "publishWhenLive"); has != (name == "edit_update") {
+			t.Errorf("%s can have an update publish itself: %t", name, has)
+		}
+	}
 	for name := range change {
 		if strings.Contains(name, "delete") {
 			t.Errorf("an assistant can %s", name)

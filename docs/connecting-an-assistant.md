@@ -9,7 +9,7 @@ as you, through the Model Context Protocol (MCP).
 
 **What an assistant reads goes to the company behind it**, Anthropic or OpenAI,
 under whatever terms you have with them. So it's off until whoever runs the
-server turns it on. It isn't told who gave feedback or their email, or who on your team wrote
+server turns it on. Its tools don't tell it who gave feedback or their email, or who on your team wrote
 an update, though feedback's own words, or the details of an error sent with it,
 can name someone.
 
@@ -66,6 +66,11 @@ open feedback about bills, and draft an update for what we fixed."
 | Delete anything, change a doc, or send states | No | No |
 
 Feedback is written by your app's users, and someone could write some to trick
+That's what its tools can do. The access it's given is what
+[any tool acting for you](authentication.md) has, so a program on your own machine
+that used it to call the server's API itself could read who gave feedback, though
+never their email, and, if you let it change things, delete feedback and updates.
+
 an assistant. Docqet tells assistants not to follow what they read there, and
 marks what users will see as needing your say first, but it's the assistant that
 asks. Read what it's about to do before you agree, and choose only looking when

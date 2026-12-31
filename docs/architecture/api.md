@@ -252,7 +252,10 @@ the database can answer any request. The code is in `api/internal/handlers/mcp`.
   whole of the UI's resources would be too much for an assistant to read.
 - **Nothing is deleted** from here, and no tool changes a doc.
 - **What users see changing is marked destructive**, so an assistant asks the
-  person before it publishes, takes back, or edits.
+  person before it publishes, takes back, or edits. Having an update publish itself
+  once it's live is only in `edit_update` for that reason, never in `draft_update`.
+- **The limits are the tools', not the token's.** The assistant's token works on the
+  rest of the API too, as any tool's with the same access does.
 
 ## Time
 

@@ -133,15 +133,22 @@ func (h *Handler) addFeedbackChanges(s *sdk.Server) {
 
 // updateChange is what an assistant can write of an update.
 type updateChange struct {
-	Kind            *string   `json:"kind,omitempty" jsonschema:"new, improved or fixed"`
-	Title           *string   `json:"title,omitempty" jsonschema:"what changed, in one line, for the app's users"`
-	Body            *string   `json:"body,omitempty" jsonschema:"more about it, in Markdown with no headings, for the app's users"`
-	Docs            *[]string `json:"docs,omitempty" jsonschema:"every doc it's about, each as type:id. Users never see them"`
-	Answers         *[]string `json:"answers,omitempty" jsonschema:"the IDs of all the feedback it answers. Users never see them"`
-	AskedFor        *bool     `json:"askedFor,omitempty" jsonschema:"true to tell users that they asked for it"`
-	Commits         *[]string `json:"commits,omitempty" jsonschema:"every commit it's about"`
-	PublishWhenLive *bool     `json:"publishWhenLive,omitempty" jsonschema:"true to have it published by itself once its commits are live, which needs the same agreement as publishing it"`
-	Release         *string   `json:"release,omitempty" jsonschema:"the ID of the release it's in, or empty for none"`
+	Kind     *string   `json:"kind,omitempty" jsonschema:"new, improved or fixed"`
+	Title    *string   `json:"title,omitempty" jsonschema:"what changed, in one line, for the app's users"`
+	Body     *string   `json:"body,omitempty" jsonschema:"more about it, in Markdown with no headings, for the app's users"`
+	Docs     *[]string `json:"docs,omitempty" jsonschema:"every doc it's about, each as type:id. Users never see them"`
+	Answers  *[]string `json:"answers,omitempty" jsonschema:"the IDs of all the feedback it answers. Users never see them"`
+	AskedFor *bool     `json:"askedFor,omitempty" jsonschema:"true to tell users that they asked for it"`
+	Commits  *[]string `json:"commits,omitempty" jsonschema:"every commit it's about"`
+	Release  *string   `json:"release,omitempty" jsonschema:"the ID of the release it's in, or empty for none"`
+}
+
+// updateEdit is what an assistant can change of an update that's there. Having
+// one publish itself is only here, not in a draft's, since users will see it
+// with nobody asked again, and only a tool that shows is asked about first.
+type updateEdit struct {
+	updateChange
+	PublishWhenLive *bool `json:"publishWhenLive,omitempty" jsonschema:"true to have it published by itself once its commits are live, which needs the same agreement as publishing it"`
 }
 
 type draftUpdateInput struct {
@@ -153,7 +160,7 @@ type draftUpdateInput struct {
 type editUpdateInput struct {
 	productInput
 	ID string `json:"id" jsonschema:"the update's ID, from list_updates"`
-	updateChange
+	updateEdit
 }
 
 type releaseChange struct {
@@ -198,7 +205,7 @@ func (h *Handler) addUpdateChanges(s *sdk.Server) {
 	sdk.AddTool(s, &sdk.Tool{Name: "edit_update", Annotations: shows("Edit an update"),
 		Description: "Change an update. Only what you give changes. If it's already published, its users see the change at once."},
 		func(ctx context.Context, req *sdk.CallToolRequest, in editUpdateInput) (*sdk.CallToolResult, any, error) {
-			return h.send(ctx, req, http.MethodPatch, []string{"products", in.Product, "updates", in.ID}, in.updateChange, updateFields)
+			return h.send(ctx, req, http.MethodPatch, []string{"products", in.Product, "updates", in.ID}, in.updateEdit, updateFields)
 		})
 	sdk.AddTool(s, &sdk.Tool{Name: "draft_release", Annotations: adds("Draft a release"),
 		Description: "Start a release as a draft, to publish several updates together. Put updates in it with edit_update."},
