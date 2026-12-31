@@ -28,7 +28,8 @@ func Index(project fs.FS) (*state.State, error)
 - **`apply --from` indexes a folder once for commits that leave it the same.** Git has
   one ID for all that's in a folder (`git rev-parse <commit>:./`). When it's the
   same as at the commit before, the state is too, so it's sent again rather than
-  worked out again.
+  worked out again. Without `--from`, `apply` compares the folder at the server's
+  last commit and at `HEAD` the same way, and sends nothing when it's the same.
 - **YAML is read with `go.yaml.in/yaml/v3`.** The standard library has no
   YAML, and this is the YAML organization's maintained continuation of
   `gopkg.in/yaml.v3`. Its nodes carry line numbers, which findings need to

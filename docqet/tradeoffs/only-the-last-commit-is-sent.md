@@ -20,6 +20,9 @@ A repository of 100 projects would take about 15 minutes to send a push of 57
 commits whole, and under half a minute to send its last. Those are estimates,
 from what sending one took with seven projects.
 
+A project whose folder a push leaves as it was isn't sent at all: its state would
+be the one the server has.
+
 Nothing is lost for good: `docqet apply --from <commit>` sends every commit from
 one on, as long as git still has them. Updates don't need them either: which
 commits an update is from, and whether they're live, is read from git.

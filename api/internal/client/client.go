@@ -132,6 +132,9 @@ type Project struct {
 	ID         string `json:"id"`
 	Name       string `json:"name"`
 	LastCommit Commit `json:"lastCommit"`
+	// Docqet is the version of the format its state is in, or empty from a
+	// server that doesn't say.
+	Docqet string `json:"docqet"`
 }
 
 // projectPath is where a project is among its product's.

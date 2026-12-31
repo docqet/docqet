@@ -866,7 +866,7 @@ components:
 
     Project:
       type: object
-      required: [id, name, product, lastCommit]
+      required: [id, name, product, lastCommit, docqet]
       properties:
         id:
           type: string
@@ -888,6 +888,10 @@ components:
               example: Hotel
         lastCommit:
           $ref: "#/components/schemas/Commit"
+        docqet:
+          type: string
+          description: The version of the state format its latest state is in.
+          example: "0.17"
 
     State:
       type: object

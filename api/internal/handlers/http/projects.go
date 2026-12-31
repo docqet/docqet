@@ -88,6 +88,8 @@ type ProjectResource struct {
 	Name       string         `json:"name"`
 	Product    state.Ident    `json:"product"`
 	LastCommit CommitResource `json:"lastCommit"`
+	// Docqet is the version of the format its state is in.
+	Docqet string `json:"docqet"`
 }
 
 // ApplyCommit stores a project's state at a commit: 201 when the commit is
@@ -130,6 +132,7 @@ func (h *ProjectsHandler) GetProject(w http.ResponseWriter, r *http.Request) {
 		Name:       applied.State.Project.Name,
 		Product:    applied.State.InProduct(),
 		LastCommit: NewCommitResource(applied.Commit),
+		Docqet:     applied.State.Docqet,
 	})
 }
 

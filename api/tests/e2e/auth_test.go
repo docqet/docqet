@@ -172,7 +172,8 @@ func TestApplyToAServerWithNoSignIn(t *testing.T) {
 	}
 }
 
-// CI sends only the last commit of a push, and a job run again sends nothing.
+// CI sends only the last commit of a push, and a job run again sends nothing,
+// nor does one for a push that changed nothing in the project's folder.
 // The commits before it are sent when someone asks for them.
 // docqet:verifies capability:apply-states rule:applying-twice-changes-nothing
 func TestApplySendsOnlyTheLastCommit(t *testing.T) {
@@ -191,7 +192,16 @@ func TestApplySendsOnlyTheLastCommit(t *testing.T) {
 	first := git("rev-parse", "HEAD")
 	git("commit", "-q", "--allow-empty", "-m", "Second")
 	second := git("rev-parse", "HEAD")
-	git("commit", "-q", "--allow-empty", "-m", "Third")
+	// The second changed nothing here, and this does.
+	doc := filepath.Join(dir, "docqet.yaml")
+	config, err := os.ReadFile(doc)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(doc, append(config, "# Changed\n"...), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	git("commit", "-q", "-a", "-m", "Third")
 	third := git("rev-parse", "HEAD")
 
 	out, ok := apply(t, dir, srv)
@@ -218,6 +228,13 @@ func TestApplySendsOnlyTheLastCommit(t *testing.T) {
 	if out, ok := apply(t, dir, srv); !ok || !strings.Contains(out, "up to date at "+third[:7]) {
 		t.Errorf("applying after --from = %t, want the latest still %s:\n%s", ok, third[:7], out)
 	}
+
+	git("commit", "-q", "--allow-empty", "-m", "Another project's")
+	fourth := git("rev-parse", "HEAD")
+	if out, ok := apply(t, dir, srv); !ok || !strings.Contains(out, "changed since "+third[:7]) {
+		t.Errorf("applying a commit that changes nothing here = %t, want nothing sent since %s:\n%s", ok, third[:7], out)
+	}
+	has(fourth, http.StatusNotFound)
 }
 
 // The server sets itself up from its configuration file, with its variables

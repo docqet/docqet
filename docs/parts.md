@@ -96,7 +96,7 @@ which serves the UI.
   `docqet apply`.
 
 The CLI reconciles each project with the server, much as infrastructure as
-code does: `docqet apply` sends each new commit on the main branch, so the
+code does: `docqet apply` sends what each push to the main branch changed, so the
 server reflects the repository.
 
 The repository owns intention, and the server owns what was observed. The

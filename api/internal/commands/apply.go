@@ -25,9 +25,10 @@ func ApplyCommand() *cli.Command {
 		Category: onServer,
 		Usage:    "Send the main branch's last commit to the server",
 		Description: `Indexes HEAD, read from git, and sends its state with its parents and commit
-time, unless it's the last commit the server has for this project. The commits
-between the two aren't sent: --from sends every commit from one on, along HEAD's
-first-parent line, oldest first.
+time, unless nothing in the project's folder has changed since the last commit
+the server has for it. The commits between the two aren't sent: --from sends
+every commit from one on, along HEAD's first-parent line, oldest first.
+After a newer docqet that finds more, --from HEAD --replace sends HEAD again.
 Sending a commit twice changes nothing, so a retried job is harmless. Run it on
 the main branch: CI decides when.
 
@@ -128,14 +129,14 @@ func apply(ctx context.Context, cmd *cli.Command) error {
 		writeJSON(out, map[string]any{"server": server, "project": key.Project, "branch": branch, "head": head, "commits": results})
 		return nil
 	}
-	if len(results) == 0 {
+	if len(results) == 0 && note == "" {
 		_, _ = fmt.Fprintf(out, "The server is up to date at %s.\n", short(head))
 	}
 	return nil
 }
 
 // commitsToSend works out which commits to send: HEAD alone, unless it's the
-// server's last, or with --from, every commit from there to HEAD along its
+// server's last or changes nothing in the project's folder since, or with --from, every commit from there to HEAD along its
 // first-parent line, oldest first.
 // docqet:tradeoff tradeoff:only-the-last-commit-is-sent
 // docqet:gap gap:commits-between-pushes-missing
@@ -173,7 +174,28 @@ func commitsToSend(ctx context.Context, cmd *cli.Command, srv *client.Client, ro
 	if !ok {
 		return nil, "", fmt.Errorf("the server's last commit, %s, isn't in HEAD's history, so the main branch may have been rewritten: --from says where to start", short(last))
 	}
+	same, err := sameFolder(ctx, root, last, head)
+	if err != nil {
+		return nil, "", err
+	}
+	// A state in another version of the format is sent again in this one.
+	if same && p.Docqet == state.Version {
+		return nil, fmt.Sprintf("Nothing in the project's folder has changed since %s, the server's last commit.", short(last)), nil
+	}
 	return []string{head}, "", nil
+}
+
+// sameFolder reports whether all that's in the project's folder is the same at
+// two commits, so its state is too. A folder that wasn't there at the first,
+// as when the project was moved, isn't the same.
+// docqet:implements rule:same-files-same-state
+func sameFolder(ctx context.Context, root, before, after string) (bool, error) {
+	now, err := git.FolderID(ctx, root, after)
+	if err != nil {
+		return false, fmt.Errorf("the project's folder isn't in this commit: %w", err)
+	}
+	was, err := git.FolderID(ctx, root, before)
+	return err == nil && was == now, nil
 }
 
 // applyCommit indexes one commit from git and sends it, unless the server

@@ -653,7 +653,7 @@ docqet preview --port 8090   # on another port
 Sends the main branch's last commit to the server:
 
 1. Asks the server for the last commit it has for this project, and stops if
-   that's `HEAD`.
+   that's `HEAD`, or if nothing in the project's folder has changed since.
 2. Indexes `HEAD`, reading its files from git without checking it out.
 3. Sends its state with its SHA, parents and commit time.
 
@@ -670,6 +670,13 @@ docqet apply --dry-run                  # what would be sent
   ran it from a laptop can see what they sent.
 - **Sending a commit twice changes nothing,** so a retried CI job is
   harmless, and a job that was skipped is caught up by the next one.
+- **A push that changes nothing in the project's folder sends nothing**, so in a
+  repository of many projects, only those that changed are sent. The server's
+  last commit for a project is then the last sent that changed it, not `HEAD`.
+- **After upgrading Docqet**, a project that hasn't changed is sent again only if
+  the state's format has a new version. To have a newer `docqet` look at it
+  again anyway, such as for findings it's new to, run
+  `docqet apply --from HEAD --replace`.
 - **The commits between the server's last and `HEAD` aren't sent.** That's
   [a tradeoff](../../../docqet/tradeoffs/only-the-last-commit-is-sent.md).
   `--from` sends them, along the first-parent line, whenever they're wanted.
