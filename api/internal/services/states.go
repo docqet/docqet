@@ -3,12 +3,15 @@
 package services
 
 import (
+	"bytes"
+	"compress/gzip"
 	"context"
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"fmt"
+	"io"
 	"regexp"
 	"time"
 
@@ -83,7 +86,7 @@ func (s *StateService) Apply(ctx context.Context, project state.ProjectKey, sha 
 
 	st.Commit = sha
 	check.Recheck(&st)
-	hash, body, err := stateBody(&st)
+	hash, body, err := packState(&st)
 	if err != nil {
 		return Applied{}, false, err
 	}
@@ -130,18 +133,44 @@ func (s *StateService) Remove(ctx context.Context, project state.ProjectKey) err
 	})
 }
 
-// stateBody is the state as it's stored, without what's particular to the
-// commit it was indexed at, so commits that change nothing in the docs share
-// one, and the hash it's stored under.
-func stateBody(st *state.State) (hash string, body []byte, err error) {
+// packState is the state as it's stored, gzipped and without what's particular
+// to the commit it was indexed at, so commits that change nothing in the docs
+// share one, and the hash it's stored under, which is its JSON's.
+func packState(st *state.State) (hash string, body []byte, err error) {
 	stored := *st
 	stored.Commit, stored.Branch, stored.IndexedAt = "", "", ""
-	body, err = json.Marshal(stored)
+	plain, err := json.Marshal(stored)
 	if err != nil {
 		return "", nil, err
 	}
-	sum := sha256.Sum256(body)
-	return hex.EncodeToString(sum[:]), body, nil
+	sum := sha256.Sum256(plain)
+	var packed bytes.Buffer
+	w := gzip.NewWriter(&packed)
+	if _, err := w.Write(plain); err != nil {
+		return "", nil, err
+	}
+	if err := w.Close(); err != nil {
+		return "", nil, err
+	}
+	return hex.EncodeToString(sum[:]), packed.Bytes(), nil
+}
+
+// unpackState reads a state as packState stored it, or as it was stored before
+// states were gzipped: JSON, which never starts as gzip does.
+func unpackState(body []byte) (*state.State, error) {
+	var from io.Reader = bytes.NewReader(body)
+	if bytes.HasPrefix(body, []byte{0x1f, 0x8b}) {
+		r, err := gzip.NewReader(from)
+		if err != nil {
+			return nil, err
+		}
+		from = r
+	}
+	st := &state.State{}
+	if err := json.NewDecoder(from).Decode(st); err != nil {
+		return nil, err
+	}
+	return st, nil
 }
 
 // GetCommit returns a project's applied commit, without its state, or
@@ -194,9 +223,8 @@ func (s *StateService) withState(ctx context.Context, c repositories.AppliedComm
 		if err != nil {
 			return Applied{}, fmt.Errorf("the state of %s at %s: %w", c.Key, c.SHA, err)
 		}
-		stored = &state.State{}
-		if err := json.Unmarshal(body, stored); err != nil {
-			return Applied{}, err
+		if stored, err = unpackState(body); err != nil {
+			return Applied{}, fmt.Errorf("the state of %s at %s: %w", c.Key, c.SHA, err)
 		}
 		s.cache.Put(ctx, c.StateHash, stored)
 	}

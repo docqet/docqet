@@ -252,18 +252,19 @@ nothing in the docs.
   was indexed at belongs to the commit's row, not the stored state, or no two
   states would ever be the same.
 
-If that isn't enough, two more steps, in this order, each when sizes call for
-it:
+- **States are stored gzipped**, with the standard library's `compress/gzip`.
+  The hash is of the JSON, not of what's stored. States stored before this are
+  plain JSON, and are read as they are: gzip starts with bytes JSON never does.
+- **The rubric isn't in them.** It's the same for every project, so it's only in
+  `docqet`. States stored before this have one, which is ignored.
 
-1. **Compress what's stored**, with the standard library's `compress/gzip`.
-   State is JSON, which compresses well.
-2. **Store a state's parts by their hashes**, as git stores files in trees:
-   each doc's entry, and the rubric, once each by its hash, and a
-   state as the list of them. Most commits change one or two docs, so most of
-   each state is already stored. It also catches what whole-state hashing
-   misses: a code change that only moves or grows an annotated block changes the state,
-   but only that doc's entry. Reading a state means putting it back together,
-   so it costs more to read.
+If that isn't enough, the next step is to **store a state's parts by their
+hashes**, as git stores files in trees: each doc's entry once by its hash, and a
+state as the list of them. Most commits change one or two docs, so most of
+each state is already stored. It also catches what whole-state hashing
+misses: a code change that only moves or grows an annotated block changes the state,
+but only that doc's entry. Reading a state means putting it back together,
+so it costs more to read.
 
 Storing each state as a delta from the one before, as git's pack files do, is
 left out: reading a state would mean replaying its chain.
