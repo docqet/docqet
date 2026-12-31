@@ -108,7 +108,7 @@ route and resource.
 
 ## Feedback, from apps and for the team
 
-_A [prototype](../../docqet/features/feedback.md), there only on a server
+_[Feedback](../../docqet/features/feedback.md) is there only on a server
 started with `FEATURE_FEEDBACK_ENABLED=true`._
 
 ```text
@@ -116,6 +116,7 @@ POST  /api/v1/products/{product}/projects/{project}/feedback    give: what a use
 GET   /api/v1/products/{product}/feedback                       everything said, newest first
 POST  /api/v1/products/{product}/feedback                       add, as the team: their own, or what a user told them
 PATCH /api/v1/products/{product}/feedback/{id}                  sort: its type, summary, docs, group, and whether it's closed
+DELETE /api/v1/products/{product}/feedback/{id}                 delete, for good, with its files
 POST  /api/v1/products/{product}/feedback-groups                group two or more
 PATCH /api/v1/products/{product}/feedback-groups/{id}           rename a group
 ```
@@ -130,6 +131,12 @@ PATCH /api/v1/products/{product}/feedback-groups/{id}           rename a group
 - **Everything but giving it is behind sign-in**, where there is one. The UI's
   changes carry its cookie, which counts only
   [from the server's own pages](../../docqet/mechanisms/oidc-authentication.md#what-a-request-carries).
+- **A user's email is given only to the UI**, told by its cookie. A request with a
+  token, from the command line, an assistant or a tool, gets only whether they
+  can be emailed.
+- **An email or an error's details are kept only from an app set up to collect
+  them**, and left out of the rest, with a line in the log. The server doesn't
+  start with one set up and no sign-in.
 - **What's sent is never trusted.** The UI shows it only as text. Its files are
   [objects](#objects-the-files-people-upload).
 - **The team adds it through a route of its own**, behind sign-in, with no app

@@ -50,7 +50,8 @@ function FeedbackList({ state }: { state: DocqetState }) {
   const most = entries.filter((e) => reach(e.items) && e.items.some((f) => !f.closed)).sort((a, b) => reach(b.items) - reach(a.items))[0];
   const untyped = open.filter((f) => !f.type).length;
   const untied = open.filter((f) => !f.docs.length).length;
-  const only = (changes: Record<string, string>) => listHref(undefined, { q: null, state: null, type: null, about: null, from: null, by: null, ...changes });
+  const only = (changes: Record<string, string>) =>
+    listHref(undefined, { q: null, state: null, type: null, about: null, from: null, by: null, with: null, ...changes });
   return (
     <ListPage
       title="Feedback"

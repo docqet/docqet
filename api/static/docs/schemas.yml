@@ -532,6 +532,50 @@ components:
         update:
           type: string
           description: The update they were reading, by ID, if any.
+        email:
+          type: string
+          format: email
+          maxLength: 254
+          description: The user's address. Kept only when the app's `collect` has `email`.
+          example: maria@example.com
+        canBeEmailed:
+          type: boolean
+          description: Whether the user said the team can write to them.
+        error:
+          description: What broke. Kept only when the app's `collect` has `error-details`.
+          allOf:
+            - $ref: "#/components/schemas/ErrorDetails"
+
+    ErrorDetails:
+      type: object
+      description: What an app sends about something that broke. An issue where nothing did has only the browser and the messages.
+      properties:
+        message:
+          type: string
+          maxLength: 1000
+          example: "TypeError: Cannot read properties of undefined (reading 'total')"
+        stack:
+          type: string
+          maxLength: 10000
+          description: Where in the code it broke, a line for each place.
+        browser:
+          type: string
+          maxLength: 500
+          example: Chrome 143 on Windows
+        messages:
+          type: array
+          nullable: true
+          maxItems: 20
+          description: The app's last warnings and errors before it, oldest first.
+          items:
+            type: object
+            properties:
+              level:
+                type: string
+                enum: [warn, error]
+              text:
+                type: string
+                maxLength: 1000
 
     FeedbackTypeOrNone:
       type: string
@@ -570,6 +614,9 @@ components:
         - update
         - closed
         - files
+        - email
+        - canBeEmailed
+        - error
         - givenAt
       properties:
         id:
@@ -626,6 +673,19 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/FeedbackFile"
+        email:
+          type: string
+          nullable: true
+          description: The user's address, given only to someone signed in to the UI. Null for a token, and for one with none.
+        canBeEmailed:
+          type: boolean
+          description: Whether the user said the team can write to them.
+        error:
+          type: object
+          nullable: true
+          description: What broke, if the app sent it.
+          allOf:
+            - $ref: "#/components/schemas/ErrorDetails"
         givenAt:
           type: string
           format: date-time

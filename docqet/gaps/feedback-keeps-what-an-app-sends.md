@@ -1,21 +1,20 @@
 ---
 docqet: gap
 id: feedback-keeps-what-an-app-sends
-name: Whatever an app sends with feedback is kept
+name: Whatever metadata an app sends with feedback is kept
 kind: product
-on: [capability:give-feedback]
+on: [capability:give-feedback, capability:choose-what-feedback-captures]
 affects: [rule:only-chosen-details-kept]
-impact: negligible
+impact: damaging
 likelihood: possible
 reach: few
 description: >-
-  Nothing checks what an app sends with feedback against what its team chose,
-  so an email sent by mistake is kept. Rated for made-up data, which is all a
-  prototype takes.
+  Emails and errors' details are kept only from an app whose team chose them,
+  but nothing checks its other metadata, so something personal sent by mistake
+  is kept.
 ---
 
-The choice is made only in the app's own setup for now. With real users, it
-could be damaging, since what's kept would be about real people. Closing it takes
-[choosing what feedback captures](../capabilities/choose-what-feedback-captures.md),
-so there's a choice in Docqet to check what's sent against, and leave the rest
-out.
+The rest is chosen only in the app's own setup. It's damaging because what's
+kept is about real people. Closing it takes the
+team saying in Docqet what else each app may send, so there's a choice to check
+it against, and leaving out whatever isn't in it.

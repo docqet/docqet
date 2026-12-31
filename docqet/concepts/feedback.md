@@ -59,3 +59,10 @@ the project it's about. One given in an app has where in it the user was, and
 whatever else the app's team chooses to send, such as the app's version or the
 user's role. One the team added has how they added it, such as from the command
 line, and who did.
+
+Two things that can come with it are kept apart from its metadata:
+
+- The user's **email**, with whether they said they can be written to.
+- The **error's details**: what broke and where in the code, the browser, and
+  the app's last messages before it. An issue where nothing broke can have the
+  browser and the messages alone.

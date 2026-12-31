@@ -80,9 +80,11 @@ func made() repositories.Feedback {
 		Docs:     []string{"capability:check-out"},
 		Files:    []repositories.Object{{ID: "o1", Name: "total.png", ContentType: "image/png", Size: 3}},
 		GivenAt:  time.Date(2026, 12, 29, 15, 4, 5, 0, time.UTC),
+		Email:    "guest@example.com", CanBeEmailed: true, Error: &repositories.ErrorDetails{Message: "rate is undefined"},
 	}
 }
 
+// docqet:verifies rule:emails-stay-in-docqet
 func TestWhatAReceiverGets(t *testing.T) {
 	rc := newReceiver(t, http.StatusNoContent)
 	sent(t, rc.URL, []string{newSecret, oldSecret}, made())

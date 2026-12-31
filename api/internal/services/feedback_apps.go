@@ -68,25 +68,25 @@ func NewFeedbackApps(c config.Feedback) *FeedbackApps {
 	return a
 }
 
-// LetIn returns the ID of the app whose key it is, or ErrAppNotLetIn when no
+// LetIn returns the app whose key it is, or ErrAppNotLetIn when no
 // app has it, or the app doesn't run on site, isn't project's or can't send
 // feedback. A key is
 // public, so this says which app it is, not that nobody is pretending.
 // docqet:implements rule:feedback-from-the-team-or-its-apps
 // docqet:tradeoff tradeoff:app-keys-are-public
-func (a *FeedbackApps) LetIn(key, site string, project state.ProjectKey) (string, error) {
+func (a *FeedbackApps) LetIn(key, site string, project state.ProjectKey) (config.App, error) {
 	app, ok := a.byKey[key]
 	switch {
 	case !ok:
-		return "", fmt.Errorf("%w: no app has this key", ErrAppNotLetIn)
+		return app, fmt.Errorf("%w: no app has this key", ErrAppNotLetIn)
 	case !slices.Contains(app.Sites, site):
-		return app.ID, fmt.Errorf("%w: this site isn't one the app runs on", ErrAppNotLetIn)
+		return app, fmt.Errorf("%w: this site isn't one the app runs on", ErrAppNotLetIn)
 	case app.Project != project:
-		return app.ID, fmt.Errorf("%w: the app's key is for another project", ErrAppNotLetIn)
+		return app, fmt.Errorf("%w: the app's key is for another project", ErrAppNotLetIn)
 	case !app.SendsFeedback:
-		return app.ID, fmt.Errorf("%w: the app isn't allowed to send feedback", ErrAppNotLetIn)
+		return app, fmt.Errorf("%w: the app isn't allowed to send feedback", ErrAppNotLetIn)
 	}
-	return app.ID, nil
+	return app, nil
 }
 
 // ShowsUpdates reports whether key is that of an app that's project and can

@@ -16,10 +16,11 @@ import { objectHref } from "../../services/docqet/objects";
 import { FilePicture } from "../../pages/feedback/View";
 import { UpdateLines, useUpdatesOf } from "../updates/parts";
 import { useFeedback, type FeedbackData } from "./data";
+import { EmailRow, ErrorDetails } from "./Came";
 import { StabilityMark } from "../stability/StabilityMark";
 import { FeedbackPending, Within } from "./FeedbackListing";
 import { DocRows, EditableText, MetadataTags, TypeIcon, TypeMenu, When, metadataOf, typeOf, useClose } from "./parts";
-import { docsIn, mix, stands, titleOf, users, whereOf } from "./pieces";
+import { docsIn, errorName, mix, stands, titleOf, users, whereOf } from "./pieces";
 
 /*
  * A peek at a piece of feedback or a group of it, in the same window as a
@@ -85,7 +86,7 @@ export function FeedbackPeekBody({ state, at, here }: { state: DocqetState; at: 
 /* Which folds are open, all of them to start with. */
 function useFolds(ids: string[]) {
   const [open, setOpen] = useState(ids);
-  return (id: string, label: string, count: number) => ({
+  return (id: string, label: string, count?: number) => ({
     section: { id, label, count },
     open: open.includes(id),
     onToggle: () => setOpen(open.includes(id) ? open.filter((x) => x !== id) : [...open, id]),
@@ -95,7 +96,7 @@ function useFolds(ids: string[]) {
 function PiecePeek({ state, piece: f, relation }: { state: DocqetState; piece: Feedback; relation: ReactNode }) {
   const { all, change, product } = useFeedback();
   const { closed, flip } = useClose([f]);
-  const fold = useFolds(["about", "answered", "from-update", "metadata"]);
+  const fold = useFolds(["error", "about", "answered", "from-update", "metadata"]);
   const updates = useUpdatesOf([f]);
   return (
     <>
@@ -175,6 +176,7 @@ function PiecePeek({ state, piece: f, relation }: { state: DocqetState; piece: F
           { label: "Given", value: <Box sx={{ overflowWrap: "anywhere" }}>{whereOf(f)}</Box> },
         ]}
       />
+      {f.email ? <EmailRow email={f.email} agreed={f.canBeEmailed} /> : null}
       {f.group ? (
         <Box
           component="a"
@@ -209,6 +211,11 @@ function PiecePeek({ state, piece: f, relation }: { state: DocqetState; piece: F
         </Box>
       ) : null}
       <Box sx={{ borderTop: 1, borderColor: "divider" }}>
+        {f.error ? (
+          <Fold {...fold("error", errorName(f.error))}>
+            <ErrorDetails error={f.error} lines={2} />
+          </Fold>
+        ) : null}
         <Fold {...fold("about", "About", f.docs.length)}>
           <DocRows state={state} docs={f.docs} />
         </Fold>

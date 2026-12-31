@@ -6,7 +6,7 @@ kind: product
 description: >-
   What a user says and adds to it, and where in the app they were, is all
   that's kept with feedback unless the app's team chooses more, such as an ID,
-  an email or their plan.
+  their email, their plan or the details of an error.
 uses: [concept:feedback]
 ---
 

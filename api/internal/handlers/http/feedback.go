@@ -16,6 +16,8 @@ import (
 	"github.com/go-chi/chi/v5"
 	"github.com/go-chi/render"
 
+	"github.com/docqet/docqet/api/internal/auth"
+	"github.com/docqet/docqet/api/internal/config"
 	"github.com/docqet/docqet/api/internal/repositories"
 	"github.com/docqet/docqet/api/internal/services"
 	"github.com/docqet/docqet/api/internal/state"
@@ -64,6 +66,7 @@ func (h *FeedbackHandler) RegisterRoutes(r chi.Router) {
 	r.Get("/api/v1/products/{product}/feedback", h.ListFeedback)
 	r.Post("/api/v1/products/{product}/feedback", h.AddFeedback)
 	r.Patch("/api/v1/products/{product}/feedback/{id}", h.UpdateFeedback)
+	r.Delete("/api/v1/products/{product}/feedback/{id}", h.DeleteFeedback)
 	r.Post("/api/v1/products/{product}/feedback-groups", h.CreateGroup)
 	r.Patch("/api/v1/products/{product}/feedback-groups/{id}", h.RenameGroup)
 }
@@ -81,6 +84,12 @@ type GiveFeedbackRequest struct {
 	About    []string                `json:"about"`
 	// Update is the ID of the update the user was reading, if any.
 	Update string `json:"update"`
+	// Email is the user's, and CanBeEmailed whether they said the team can
+	// write to it. Either, and the error, is kept only from an app whose team
+	// has set it up to be.
+	Email        string                     `json:"email"`
+	CanBeEmailed bool                       `json:"canBeEmailed"`
+	Error        *repositories.ErrorDetails `json:"error"`
 }
 
 // FeedbackResource is a piece of feedback, as the team sees it.
@@ -101,6 +110,11 @@ type FeedbackResource struct {
 	Closed   bool                    `json:"closed"`
 	Files    []FeedbackFileResource  `json:"files"`
 	GivenAt  time.Time               `json:"givenAt"`
+	// Email is given only to someone reading it in the UI. Anyone else is told
+	// only whether the user said they can be emailed.
+	Email        *string                    `json:"email"`
+	CanBeEmailed bool                       `json:"canBeEmailed"`
+	Error        *repositories.ErrorDetails `json:"error"`
 }
 
 // Who feedback is from: a user, or the team itself.
@@ -124,11 +138,23 @@ type FeedbackGroupResource struct {
 	Name string `json:"name"`
 }
 
-// NewFeedbackResource returns f as a resource.
-func NewFeedbackResource(f repositories.Feedback) FeedbackResource {
+// NewFeedbackResource returns f as a resource, as whoever sent req can see it.
+// A user's address is for people signed in to the UI, never for a token, which
+// agents and tools have, however it's sent: one Docqet issued is a token's even
+// in the UI's cookie. On a server that no longer has sign-in, nobody is
+// given that or an error's details.
+// docqet:implements rule:emails-stay-in-docqet rule:emails-and-errors-need-sign-in
+func NewFeedbackResource(req *http.Request, f repositories.Feedback) FeedbackResource {
+	id, signedIn := auth.IdentityFrom(req.Context())
 	r := FeedbackResource{
 		ID: f.ID, Project: f.Project.Project, Words: f.Words, Summary: f.Summary, Page: f.Page, Address: f.Address, User: f.User, From: fromUser,
 		Metadata: list(f.Metadata), Docs: list(f.Docs), Update: ptr(f.Update), Closed: f.Closed, Files: make([]FeedbackFileResource, len(f.Files)), GivenAt: f.GivenAt.UTC(),
+	}
+	if signedIn {
+		r.CanBeEmailed, r.Error = f.CanBeEmailed, f.Error
+		if req.Header.Get("Authorization") == "" && id.TokenID == "" {
+			r.Email = ptr(f.Email)
+		}
 	}
 	if f.FromTeam {
 		r.From = fromTeam
@@ -155,7 +181,8 @@ func (h *FeedbackHandler) GiveFeedback(w http.ResponseWriter, r *http.Request) {
 	// the check below that decides whose feedback is, since a browser sends
 	// this whatever the headers say.
 	w.Header().Set("Access-Control-Allow-Origin", "*")
-	if !h.letIn(w, r) {
+	app, ok := h.letIn(w, r)
+	if !ok {
 		return
 	}
 	r.Body = http.MaxBytesReader(w, r.Body, maxFeedbackBytes)
@@ -180,7 +207,9 @@ func (h *FeedbackHandler) GiveFeedback(w http.ResponseWriter, r *http.Request) {
 	f := repositories.Feedback{
 		Type: req.Type, Words: req.Words, Summary: req.Summary, Page: req.Page, Address: req.Address,
 		User: req.User, Metadata: req.Metadata, Docs: req.About, Update: req.Update,
+		Email: req.Email, CanBeEmailed: req.CanBeEmailed, Error: req.Error,
 	}
+	h.keepOnlyCollected(r, app, &f)
 	var files []services.Upload
 	for _, header := range r.MultipartForm.File["files"] {
 		file, err := header.Open()
@@ -207,30 +236,46 @@ func (h *FeedbackHandler) GiveFeedback(w http.ResponseWriter, r *http.Request) {
 // can still send more, and writes the refusal itself when it isn't. The key is
 // in the query, where it can be read before the body and needs no preflight.
 // It logs the app, and never the key or the address, which is a person's.
-func (h *FeedbackHandler) letIn(w http.ResponseWriter, r *http.Request) bool {
+func (h *FeedbackHandler) letIn(w http.ResponseWriter, r *http.Request) (config.App, bool) {
 	site := r.Header.Get("Origin")
 	app, err := h.apps.LetIn(r.URL.Query().Get("key"), site, projectKey(r))
 	if err != nil {
-		h.logger.InfoContext(r.Context(), "feedback refused", "app", app, "site", site, "error", err)
+		h.logger.InfoContext(r.Context(), "feedback refused", "app", app.ID, "site", site, "error", err)
 		writeError(w, r, http.StatusForbidden, strings.TrimPrefix(err.Error(), "services: "))
-		return false
+		return app, false
 	}
 	switch {
 	case r.ContentLength < 0:
 		writeError(w, r, http.StatusLengthRequired, "say how long the feedback is, in Content-Length")
-		return false
+		return app, false
 	case r.ContentLength > maxFeedbackBytes:
 		writeError(w, r, http.StatusRequestEntityTooLarge, "the feedback is too large")
-		return false
+		return app, false
 	}
 	var tooMuch *services.TooMuchFeedbackError
 	if err := h.apps.Count(clientAddress(r, h.proxies), r.ContentLength); errors.As(err, &tooMuch) {
-		h.logger.WarnContext(r.Context(), "feedback limited", "app", app, "retry_after", tooMuch.RetryAfter)
+		h.logger.WarnContext(r.Context(), "feedback limited", "app", app.ID, "retry_after", tooMuch.RetryAfter)
 		w.Header().Set("Retry-After", strconv.Itoa(int(math.Ceil(tooMuch.RetryAfter.Seconds()))))
 		writeError(w, r, http.StatusTooManyRequests, "this address has sent too much feedback for now")
-		return false
+		return app, false
 	}
-	return true
+	return app, true
+}
+
+// keepOnlyCollected takes out of f an email or an error's details that its
+// app isn't set up to collect, and logs which, for whoever sets it up.
+// docqet:implements rule:only-chosen-details-kept capability:choose-what-feedback-captures
+func (h *FeedbackHandler) keepOnlyCollected(r *http.Request, app config.App, f *repositories.Feedback) {
+	var left []string
+	if f.Email != "" && !app.KeepsEmails {
+		f.Email, left = "", append(left, "email")
+	}
+	if f.Error != nil && !app.KeepsErrorDetails {
+		f.Error, left = nil, append(left, "error-details")
+	}
+	if left != nil {
+		h.logger.WarnContext(r.Context(), "left out of feedback what its app isn't set up to collect", "app", app.ID, "left_out", left)
+	}
 }
 
 // ListFeedback lists a product's feedback, newest first.
@@ -243,7 +288,7 @@ func (h *FeedbackHandler) ListFeedback(w http.ResponseWriter, r *http.Request) {
 	}
 	resources := make([]FeedbackResource, len(all))
 	for i, f := range all {
-		resources[i] = NewFeedbackResource(f)
+		resources[i] = NewFeedbackResource(r, f)
 	}
 	writePage(w, r, resources)
 }
@@ -290,7 +335,7 @@ func (h *FeedbackHandler) AddFeedback(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	render.Status(r, http.StatusCreated)
-	render.JSON(w, r, NewFeedbackResource(f))
+	render.JSON(w, r, NewFeedbackResource(r, f))
 }
 
 // UpdateFeedbackRequest is what the team changes of a piece of feedback. Only
@@ -314,7 +359,17 @@ func (h *FeedbackHandler) UpdateFeedback(w http.ResponseWriter, r *http.Request)
 		h.writeFeedbackError(w, r, err)
 		return
 	}
-	render.JSON(w, r, NewFeedbackResource(f))
+	render.JSON(w, r, NewFeedbackResource(r, f))
+}
+
+// DeleteFeedback deletes a piece of feedback, for good.
+// docqet:implements capability:delete-feedback
+func (h *FeedbackHandler) DeleteFeedback(w http.ResponseWriter, r *http.Request) {
+	if err := h.feedback.Delete(r.Context(), chi.URLParam(r, "product"), chi.URLParam(r, "id")); err != nil {
+		h.writeFeedbackError(w, r, err)
+		return
+	}
+	w.WriteHeader(http.StatusNoContent)
 }
 
 // CreateGroupRequest is a new group, and the feedback that starts it.

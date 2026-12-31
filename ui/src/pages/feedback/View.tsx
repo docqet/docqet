@@ -8,6 +8,8 @@ import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import TextField from "@mui/material/TextField";
 import { useFeedback } from "../../components/feedback/data";
+import { EmailCard, ErrorSection } from "../../components/feedback/Came";
+import { DeleteFeedback } from "../../components/feedback/DeleteFeedback";
 import { Within, FeedbackPending } from "../../components/feedback/FeedbackListing";
 import { GroupForm } from "../../components/feedback/GroupForm";
 import { Closed, DocRows, EditableText, IconButtonTip, MetadataTags, TypeIcon, TypeMenu, When, typeOf, useClose } from "../../components/feedback/parts";
@@ -17,7 +19,7 @@ import { UpdateLines, useUpdatesOf } from "../../components/updates/parts";
 import { Empty, TrailRow, View } from "../../components/shell/layout";
 import { SECTION_ICONS } from "../../components/shell/sectionIcons";
 import { StabilityMark } from "../../components/stability/StabilityMark";
-import { feedbackGroupHref, feedbackHref, sectionHref } from "../../routes";
+import { feedbackGroupHref, feedbackHref, navigate, sectionHref } from "../../routes";
 import type { DocqetState } from "../../state";
 import type { Feedback } from "../../services/docqet/feedback";
 import { objectHref } from "../../services/docqet/objects";
@@ -44,9 +46,9 @@ export default function FeedbackView({ state, id }: { state: DocqetState; id: st
 
 /*
  * One piece: its summary, which the team writes here, over the words as the
- * user gave them, and what they attached; then the group it's in, or a way
+ * user gave them, what they attached and what broke; then the group it's in, or a way
  * to start one. Beside them is everything the team says about it: whether
- * it's closed, its type and the docs it's about, and, last, what came with it.
+ * it's closed, how to write to them, its type and the docs it's about, and, last, what came with it.
  */
 function Piece({ state, piece: f }: { state: DocqetState; piece: Feedback }) {
   const { change, product } = useFeedback();
@@ -99,6 +101,7 @@ function Piece({ state, piece: f }: { state: DocqetState; piece: Feedback }) {
             ))}
           </Box>
         ) : null}
+        {f.error ? <ErrorSection error={f.error} /> : null}
         <GroupSection piece={f} />
       </Box>
       <Box sx={{ display: "flex", flexDirection: "column", gap: 1.25, minWidth: 0 }}>
@@ -107,11 +110,19 @@ function Piece({ state, piece: f }: { state: DocqetState; piece: Feedback }) {
             <Box component="strong" sx={{ fontSize: 18, fontWeight: 650 }}>
               {closed ? "Closed" : "Open"}
             </Box>
-            <Button size="small" variant="outlined" onClick={flip}>
-              {closed ? "Reopen" : "Close feedback"}
-            </Button>
+            <Box sx={{ display: "flex", gap: 0.5 }}>
+              <DeleteFeedback items={[f]} onDeleted={() => navigate(sectionHref("feedback"), true)} />
+              <Button size="small" variant="outlined" onClick={flip}>
+                {closed ? "Reopen" : "Close feedback"}
+              </Button>
+            </Box>
           </Box>
         </Card>
+        {f.email ? (
+          <Card title="Email">
+            <EmailCard email={f.email} agreed={f.canBeEmailed} />
+          </Card>
+        ) : null}
         <Card title="Type">
           <TypeMenu value={f.type} onPick={(type) => change([f.id], { type })}>
             {(menu) => (

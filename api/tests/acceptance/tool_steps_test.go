@@ -59,11 +59,16 @@ type tool struct {
 	// Ada was last shown.
 	askErr error
 	page   *httptest.ResponseRecorder
+	// address is the email of the user who gave the feedback, and told what
+	// whoever read it last was told, once for each way they could.
+	address string
+	told    []string
 }
 
 func (s *tool) steps(sc *godog.ScenarioContext, t *testing.T) {
 	s.t = t
 	s.assistantSteps(sc)
+	s.emailSteps(sc)
 	sc.Step(`^a piece of feedback that's open$`, s.openFeedback)
 	sc.Step(`^Ada has let a tool look$`, func(ctx context.Context) error { return s.let(ctx, auth.AccessLook) })
 	sc.Step(`^Ada has let a tool look and change feedback and updates$`, func(ctx context.Context) error { return s.let(ctx, auth.AccessChange) })

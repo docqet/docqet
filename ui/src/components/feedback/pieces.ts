@@ -1,4 +1,4 @@
-import type { Feedback, FeedbackGroup, FeedbackType } from "../../services/docqet/feedback";
+import type { Feedback, FeedbackError, FeedbackGroup, FeedbackType } from "../../services/docqet/feedback";
 
 /* What feedback amounts to: pieces in their groups, how many users it's from, and how it stands, in words. */
 
@@ -55,9 +55,27 @@ export function stands(items: Feedback[]): string {
   return open === items.length ? "All open" : `${open} of ${items.length} open`;
 }
 
-/* A piece on one line: its summary, or else its words, quoted, or, for one that's only files, how many. */
-export const titleOf = (f: Feedback) =>
-  f.summary || (f.words ? `“${f.words}”` : f.files.length === 1 ? "1 file, with no words" : `${f.files.length} files, with no words`);
+/* A piece on one line: its summary, or else its words, quoted, or, for one with neither, what broke or how many files it is. */
+export function titleOf(f: Feedback): string {
+  if (f.summary) return f.summary;
+  if (f.words) return `“${f.words}”`;
+  if (f.error) return f.error.message || "Technical details, with no words";
+  return f.files.length === 1 ? "1 file, with no words" : `${f.files.length} files, with no words`;
+}
+
+/* What an error's details are called: nothing broke in one with no message or place. */
+export const errorName = (e: FeedbackError) => (e.message || e.stack ? "The error" : "Technical details");
+
+/* An error's details as text, to work from elsewhere. */
+export const errorText = (e: FeedbackError) =>
+  [
+    e.message,
+    e.stack,
+    e.browser && `Browser: ${e.browser}`,
+    e.messages?.length ? ["The app’s last messages:", ...e.messages.map((m) => `${m.level}  ${m.text}`)].join("\n") : "",
+  ]
+    .filter(Boolean)
+    .join("\n\n");
 
 /* Where it came from: the page it was given on, by name or else its address, or the team, who added it. */
 export function whereOf(f: Feedback): string {
@@ -68,3 +86,6 @@ export function whereOf(f: Feedback): string {
 
 /* Every doc some feedback is about, each once. */
 export const docsIn = (items: Feedback[]) => [...new Set(items.flatMap((f) => f.docs))];
+
+/* What a list can be narrowed to by: an error's details, or a user who said they can be emailed. */
+export const cameWith = (f: Feedback) => [...(f.error ? ["error"] : []), ...(f.canBeEmailed ? ["email"] : [])];

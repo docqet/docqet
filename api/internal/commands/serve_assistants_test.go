@@ -70,9 +70,14 @@ func newAssistants(t *testing.T, on features) *assistants {
 	if err != nil {
 		t.Fatal(err)
 	}
-	apps := config.Config{Feedback: config.Feedback{Apps: []config.App{
-		{ID: "desk", Project: state.ProjectKey{Product: "hotel", Project: "hotel-bookings"}, Sites: []string{"https://desk.example.com"}, Keys: []string{"k"}, SendsFeedback: true, ShowsUpdates: true},
-	}}}
+	bookings := state.ProjectKey{Product: "hotel", Project: "hotel-bookings"}
+	apps := config.Config{Feedback: config.Feedback{
+		PerAddress: config.AddressLimits{Burst: 100, PerMinute: 100, DataPerHour: 1 << 20},
+		Apps: []config.App{
+			{ID: "desk", Project: bookings, Sites: []string{"https://desk.example.com"}, Keys: []string{"k"}, SendsFeedback: true, ShowsUpdates: true, KeepsEmails: true, KeepsErrorDetails: true},
+			{ID: "kiosk", Project: bookings, Sites: []string{"https://desk.example.com"}, Keys: []string{"kiosk-key"}, SendsFeedback: true},
+		},
+	}}
 	h, err := router(slog.New(slog.DiscardHandler), "dev", db, c.Provider, noop.NewProvider(), memory.NewProvider(), authn, nil, apps, on)
 	if err != nil {
 		t.Fatal(err)
@@ -95,6 +100,19 @@ func newAssistants(t *testing.T, on features) *assistants {
 // connect is an assistant connected with access.
 func (a *assistants) connect(access auth.Access) *sdk.ClientSession {
 	a.t.Helper()
+	secret := a.token(access)
+	session, err := sdk.NewClient(&sdk.Implementation{Name: "test"}, nil).Connect(a.t.Context(),
+		&sdk.StreamableClientTransport{Endpoint: a.server.URL + "/mcp", HTTPClient: &http.Client{Transport: carrying(secret)}}, nil)
+	if err != nil {
+		a.t.Fatal(err)
+	}
+	a.t.Cleanup(func() { _ = session.Close() })
+	return session
+}
+
+// token issues a token that acts for someone, as a tool or the command line has.
+func (a *assistants) token(access auth.Access) string {
+	a.t.Helper()
 	sum := sha256.Sum256([]byte("verifier"))
 	code, err := a.tokens.Allow(a.t.Context(), services.TokenRequest{Name: "ChatGPT", Access: access, Days: 1, Challenge: base64.RawURLEncoding.EncodeToString(sum[:])}, auth.Identity{Issuer: a.provider.URL(), Subject: "ada"}, "")
 	if err != nil {
@@ -104,13 +122,7 @@ func (a *assistants) connect(access auth.Access) *sdk.ClientSession {
 	if err != nil {
 		a.t.Fatal(err)
 	}
-	session, err := sdk.NewClient(&sdk.Implementation{Name: "test"}, nil).Connect(a.t.Context(),
-		&sdk.StreamableClientTransport{Endpoint: a.server.URL + "/mcp", HTTPClient: &http.Client{Transport: carrying(secret)}}, nil)
-	if err != nil {
-		a.t.Fatal(err)
-	}
-	a.t.Cleanup(func() { _ = session.Close() })
-	return session
+	return secret
 }
 
 // use calls a tool, and returns what it said and whether it was an error.

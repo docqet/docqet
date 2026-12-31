@@ -28,6 +28,13 @@ type Feedback struct {
 	// FromTeam is whether it's the team's own, rather than something a user
 	// said.
 	FromTeam bool
+	// Email is the address of the user who gave it, or empty, and CanBeEmailed
+	// whether they said the team can write to it. When they didn't, their app
+	// sent it without asking.
+	Email        string
+	CanBeEmailed bool
+	// Error is what broke, or nil.
+	Error    *ErrorDetails
 	Metadata []Metadata
 	// Docs are references to the docs it's about.
 	Docs []string
@@ -49,6 +56,23 @@ type Metadata struct {
 	Value string `json:"value"`
 }
 
+// ErrorDetails are what an app sends about something that broke, for whoever
+// fixes it. An issue where nothing broke has only the browser and the messages.
+type ErrorDetails struct {
+	Message string `json:"message"`
+	// Stack is where in the code it broke, as the browser has it.
+	Stack   string `json:"stack"`
+	Browser string `json:"browser"`
+	// Messages are the app's last warnings and errors before it, oldest first.
+	Messages []AppMessage `json:"messages"`
+}
+
+// AppMessage is something an app logged. Level is warn or error.
+type AppMessage struct {
+	Level string `json:"level"`
+	Text  string `json:"text"`
+}
+
 // FeedbackGroup is what feedback about the same thing is put together in.
 type FeedbackGroup struct {
 	ID   string
@@ -66,6 +90,9 @@ type FeedbackRepository interface {
 	// Update stores what the team can change of f: its type, summary, docs,
 	// group and whether it's closed.
 	Update(ctx context.Context, f Feedback) error
+	// Delete deletes a piece of feedback, letting go of its files, whose
+	// objects stay.
+	Delete(ctx context.Context, id string) error
 	// CreateGroup stores a product's group, with nothing in it.
 	CreateGroup(ctx context.Context, product string, g FeedbackGroup) error
 	// GetGroup returns a product's group, or ErrNotFound.

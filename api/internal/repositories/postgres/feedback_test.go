@@ -21,7 +21,8 @@ func TestFeedback(t *testing.T) {
 	older := repositories.Feedback{
 		ID: "1", Project: project, Type: "issue", Words: "It's slow?", Summary: "Slow", Page: "Rooms", Address: "/rooms", User: "u1",
 		Metadata: []repositories.Metadata{{Name: "plan", Value: "pro"}}, Docs: []string{"capability:book"}, Update: "up", GivenAt: at,
-		Files: []repositories.Object{file},
+		Files: []repositories.Object{file}, Email: "guest@example.com", CanBeEmailed: true,
+		Error: &repositories.ErrorDetails{Message: "x is undefined", Stack: "at pay", Browser: "Firefox 140", Messages: []repositories.AppMessage{{Level: "warn", Text: "slow"}}},
 	}
 	newer := repositories.Feedback{ID: "2", Project: project, Words: "Nice", FromTeam: true, Metadata: []repositories.Metadata{}, Docs: []string{}, GivenAt: at.Add(time.Hour)}
 	must(t, feedback.Create(ctx, older))
@@ -56,5 +57,9 @@ func TestFeedback(t *testing.T) {
 	must(t, feedback.DeleteGroup(ctx, "g"))
 	if got, err := feedback.Get(ctx, project.Product, "1"); err != nil || got.Group != nil {
 		t.Errorf("Get after DeleteGroup = %+v, %v, want it in none", got, err)
+	}
+	must(t, feedback.Delete(ctx, "1"))
+	if got, err := feedback.List(ctx, project.Product); err != nil || !reflect.DeepEqual(got, []repositories.Feedback{newer}) {
+		t.Errorf("List after Delete = %+v, %v, want only the other", got, err)
 	}
 }

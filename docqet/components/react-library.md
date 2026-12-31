@@ -8,6 +8,7 @@ description: >-
 serves:
   - capability:give-feedback
   - capability:take-feedback-in-an-app
+  - capability:choose-what-feedback-captures
   - capability:read-updates
   - capability:show-updates-in-an-app
   - capability:mark-stability-in-an-app
@@ -45,6 +46,7 @@ colors, and the words for what each means, are copies of the UI's and the
 guide's.
 
 Everything an app's team chooses, they choose in the app's code, as props on
-each part's provider. How to use it is in
+each part's provider. An email or an error's details also need the server
+set up to [collect them](../concepts/server-configuration.md) from that app. How to use it is in
 [its README](../../packages/react/README.md), and `make feedback-demo` runs a
 made-up app with all three.

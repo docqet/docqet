@@ -41,6 +41,7 @@ serves:
   - capability:relate-feedback-to-docs
   - capability:group-matching-feedback
   - capability:close-feedback
+  - capability:delete-feedback
   - capability:view-updates
   - capability:write-an-update
   - capability:relate-an-update

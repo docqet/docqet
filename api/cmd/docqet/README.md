@@ -777,6 +777,8 @@ docqet feedback close bba36566                    # a piece, or all of a group; 
 - **What people said is marked as a quote**, with anything a terminal would act
   on taken out, since anyone using an app can write it. `--json` has it as it
   was sent, escaped.
+- **An error's details are shown, and a user's email never is**, only that they can
+  be emailed. The UI has the address.
 - **Pictures and documents aren't shown or added here.** `show` names those a
   piece has, and the UI opens them.
 

@@ -69,10 +69,11 @@ curl localhost:8090/api/v1/products/docqet/status   # its figures, as the API se
 
 ## Trying feedback
 
-Feedback is a prototype, off unless the server is started with
+Feedback is off unless the server is started with
 `FEATURE_FEEDBACK_ENABLED=true`, as `make run` does with its flag. `make run` also reads
 [`packages/react/demo/config.yaml`](../packages/react/demo/config.yaml),
-which lets the demo app in. Use only made-up data.
+which lets the demo app in. Use only made-up data here: a server on your machine
+has no sign-in.
 
 ```sh
 make run                # the server, with feedback on
@@ -84,6 +85,12 @@ make feedback-demo      # a made-up app to give more in, on localhost:5180
 The team's side is at `/feedback`, in the UI from `make ui`, or from
 `make ui-build` before `make run`. How to add it to an app is in
 [the library's README](../packages/react/README.md#feedback).
+
+That server drops the emails and errors' details the demo app sends, since it
+keeps them only [where the team signs in](../docqet/rules/emails-and-errors-need-sign-in.md).
+To see them in Docqet, [set up sign-in](authentication.md) and add
+`collect: [email, error-details]` to the app in a copy of the demo's
+configuration.
 
 ## Trying webhooks
 

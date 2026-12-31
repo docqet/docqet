@@ -38,3 +38,30 @@ Feature: Server configuration
       Given a configuration file where two apps have the same key, "a-real-key"
       When the server starts
       Then it refuses, without saying "a-real-key"
+
+  # docqet:verifies rule:emails-and-errors-need-sign-in
+  Rule: Users' emails and errors' details are kept only where the team signs in
+
+    Scenario Outline: A server with no sign-in doesn't start if an app collects them
+      Given a configuration file that lets "front-desk" collect <what>
+      And the team doesn't sign in
+      When the server starts
+      Then it refuses, pointing to "feedback.apps.front-desk.collect"
+
+      Examples:
+        | what                       |
+        | emails                     |
+        | errors' details            |
+        | emails and errors' details |
+
+    Scenario: A server with sign-in starts with an app that collects them
+      Given a configuration file that lets "front-desk" collect emails and errors' details
+      And the team signs in
+      When the server starts
+      Then it lets in "front-desk"
+
+    Scenario: A server with no sign-in starts when no app collects them
+      Given a configuration file that lets in "front-desk" and "kiosk"
+      And the team doesn't sign in
+      When the server starts
+      Then it lets in "front-desk" and "kiosk"

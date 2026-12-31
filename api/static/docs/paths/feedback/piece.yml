@@ -1,6 +1,6 @@
 patch:
   operationId: updateFeedback
-  x-stability: prototype
+  x-stability: alpha
   summary: Sort a piece of feedback
   description: >-
     Changes what the team says about a piece: its type, its summary, the docs
@@ -38,6 +38,28 @@ patch:
             $ref: "../../schemas.yml#/components/schemas/Error"
     "415":
       description: The body doesn't say it's JSON.
+      content:
+        application/json:
+          schema:
+            $ref: "../../schemas.yml#/components/schemas/Error"
+delete:
+  operationId: deleteFeedback
+  x-stability: alpha
+  summary: Delete a piece of feedback
+  description: >-
+    Deletes a piece for good, with its files, the user's email and any error's
+    details. A group left with fewer than two pieces ends. A copy another tool
+    was sent stays there.
+  tags:
+    - Feedback
+  parameters:
+    - $ref: "../../schemas.yml#/components/parameters/Product"
+    - $ref: "../../schemas.yml#/components/parameters/FeedbackID"
+  responses:
+    "204":
+      description: It's gone.
+    "404":
+      description: There's no such feedback.
       content:
         application/json:
           schema:

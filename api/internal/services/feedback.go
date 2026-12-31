@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"net/mail"
 	"regexp"
 	"slices"
 	"strings"
@@ -34,7 +35,15 @@ const (
 	maxShort         = 500
 	maxSummary       = 120
 	maxListed        = 20
+	maxEmail         = 254
+	maxErrorMessage  = 1_000
+	maxStack         = 10_000
+	maxAppMessages   = 20
+	maxAppMessage    = 1_000
 )
+
+// appMessageLevels are what an app's message can be.
+var appMessageLevels = []string{"warn", "error"}
 
 // feedbackTypes are the types a piece can have. One without has none of them.
 var feedbackTypes = []string{"issue", "idea", "question", "praise"}
@@ -97,8 +106,14 @@ func (s *FeedbackService) keep(ctx context.Context, project state.ProjectKey, f 
 	for i, m := range f.Metadata {
 		f.Metadata[i] = repositories.Metadata{Name: withoutNUL(m.Name), Value: withoutNUL(m.Value)}
 	}
-	if f.Words == "" && len(files) == 0 {
+	if f.Words == "" && len(files) == 0 && f.Error == nil {
 		return f, invalidFeedback("it says nothing and has nothing added")
+	}
+	if err := validateEmail(&f); err != nil {
+		return f, err
+	}
+	if err := validateError(f.Error); err != nil {
+		return f, err
 	}
 	if len(files) > MaxFeedbackFiles {
 		return f, invalidFeedback("it has more than %d files", MaxFeedbackFiles)
@@ -255,6 +270,40 @@ func (s *FeedbackService) RenameGroup(ctx context.Context, product, id, name str
 	return g, s.feedback.UpdateGroup(ctx, g)
 }
 
+// Delete deletes a piece of feedback for good, with its files, ending its
+// group when fewer than two are left in it. It returns ErrFeedbackNotFound.
+// docqet:implements capability:delete-feedback
+func (s *FeedbackService) Delete(ctx context.Context, product, id string) error {
+	f, err := s.get(ctx, product, id)
+	if err != nil {
+		return err
+	}
+	// As with any object, a file's bytes go before its record.
+	for _, o := range f.Files {
+		if err := s.objects.erase(ctx, o); err != nil {
+			return err
+		}
+	}
+	return s.uow.Do(ctx, func(ctx context.Context) error {
+		f, err := s.get(ctx, product, id)
+		if err != nil {
+			return err
+		}
+		if err := s.move(ctx, &f, nil); err != nil {
+			return err
+		}
+		if err := s.feedback.Delete(ctx, id); err != nil {
+			return err
+		}
+		for _, o := range f.Files {
+			if err := s.objects.objects.Delete(ctx, o.ID); err != nil {
+				return err
+			}
+		}
+		return nil
+	})
+}
+
 // move puts f in group, or in none, ending the one it leaves when fewer than
 // two are left in it.
 func (s *FeedbackService) move(ctx context.Context, f *repositories.Feedback, group *repositories.FeedbackGroup) error {
@@ -287,6 +336,48 @@ func (s *FeedbackService) getGroup(ctx context.Context, product, id string) (rep
 		return g, ErrFeedbackGroupNotFound
 	}
 	return g, err
+}
+
+// validateEmail checks f's address, which is only ever one person's, with no
+// name or anything else around it.
+func validateEmail(f *repositories.Feedback) error {
+	if f.Email == "" {
+		f.CanBeEmailed = false
+		return nil
+	}
+	parsed, err := mail.ParseAddress(f.Email)
+	if err != nil || parsed.Address != f.Email || len(f.Email) > maxEmail {
+		return invalidFeedback("its email isn't an address")
+	}
+	return nil
+}
+
+// validateError checks e, if there is one, and takes NUL characters out of it.
+func validateError(e *repositories.ErrorDetails) error {
+	if e == nil {
+		return nil
+	}
+	if e.Messages == nil {
+		e.Messages = []repositories.AppMessage{}
+	}
+	if len(e.Messages) > maxAppMessages {
+		return invalidFeedback("its error has more than %d messages", maxAppMessages)
+	}
+	limits := map[*string]int{&e.Message: maxErrorMessage, &e.Stack: maxStack, &e.Browser: maxShort}
+	for i := range e.Messages {
+		m := &e.Messages[i]
+		if !slices.Contains(appMessageLevels, m.Level) {
+			return invalidFeedback("one of its error's messages is none of %s", strings.Join(appMessageLevels, ", "))
+		}
+		limits[&m.Text] = maxAppMessage
+	}
+	for text, limit := range limits {
+		*text = withoutNUL(*text)
+		if utf8.RuneCountInString(*text) > limit {
+			return invalidFeedback("something in its error is longer than %d characters", limit)
+		}
+	}
+	return nil
 }
 
 // validateSorting checks what both an app and the team can say of a piece:

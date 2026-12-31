@@ -83,7 +83,7 @@ func ServeCommand() *cli.Command {
 			},
 			&cli.BoolFlag{
 				Name:    "feature-feedback-enabled",
-				Usage:   "take feedback from the apps the configuration file lets in, and show it in the UI. A prototype: try it with made-up data",
+				Usage:   "take feedback from the apps the configuration file lets in, and show it in the UI",
 				Sources: cli.EnvVars("FEATURE_FEEDBACK_ENABLED"),
 			},
 			&cli.BoolFlag{
@@ -111,10 +111,11 @@ func ServeCommand() *cli.Command {
 			for i, app := range settings.Feedback.Apps {
 				apps[i] = app.ID
 			}
-			for name, on := range map[string]bool{"feedback": feedback, "updates": updates} {
-				if on {
-					logger.WarnContext(ctx, name+" is on: it's a prototype, so use only made-up data", "apps", apps)
-				}
+			if feedback {
+				logger.InfoContext(ctx, "feedback is on", "apps", apps)
+			}
+			if updates {
+				logger.WarnContext(ctx, "updates is on: it's a prototype, so use only made-up data", "apps", apps)
 			}
 			switch on := feedback || updates; {
 			case on && len(apps) == 0:
@@ -135,6 +136,9 @@ func ServeCommand() *cli.Command {
 			}
 			authn, err := authenticator(ctx, cmd, logger)
 			if err != nil {
+				return err
+			}
+			if err := settings.Feedback.CheckCollected(authn != nil); err != nil {
 				return err
 			}
 			assistants := cmd.Bool("feature-assistants-enabled")

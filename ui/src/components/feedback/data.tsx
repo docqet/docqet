@@ -2,6 +2,7 @@
 import { createContext, useContext, useMemo, useState, type ReactNode } from "react";
 import { useRead } from "../../model";
 import {
+  deleteFeedback,
   listFeedback,
   makeFeedbackGroup,
   renameFeedbackGroup,
@@ -13,6 +14,7 @@ import {
 import { getVersion } from "../../services/docqet/version";
 import { projectsChosen, refParts, type DocqetState } from "../../state";
 import { peekDoc, PEEK_KINDS } from "../peek/summary";
+import type { Toast } from "../toasts/Toasts";
 import { useSaving, type After } from "../useSaving";
 import type { PeekAt } from "../../routes";
 import { entriesOf, type Entry } from "./pieces";
@@ -40,6 +42,8 @@ export type FeedbackData = {
   /* Puts pieces together: in a new group with a name, or in one there is. */
   group: (ids: string[], into: FeedbackGroup | { name: string }) => Promise<boolean>;
   rename: (group: string, name: string) => Promise<boolean>;
+  /* Deletes pieces for good, then says so with `done`. */
+  remove: (ids: string[], done: Toast) => Promise<boolean>;
 };
 
 /* What to change of each piece, or how to work it out from what the server has. */
@@ -132,6 +136,16 @@ export function FeedbackProvider({ state, children }: { state: DocqetState; chil
         grouped(ids, into),
       ),
     rename: (group, name) => save(async () => void (await renameFeedbackGroup(product, group, name))),
+    remove: (ids, done) =>
+      save(
+        async (part) => {
+          for (const id of ids) {
+            await deleteFeedback(product, id);
+            part();
+          }
+        },
+        { done },
+      ),
   };
   return <Data.Provider value={data}>{children}</Data.Provider>;
 }

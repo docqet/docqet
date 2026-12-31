@@ -53,6 +53,7 @@ feedback:
         - ${FRONT_DESK_KEY}
         - ${FRONT_DESK_OLD_KEY:-}
       allow: [feedback, updates]
+      collect: [email, error-details]
 
 webhooks:
   support-inbox:
@@ -169,6 +170,10 @@ show the [updates](update.md) published for its project:
   is left out, and an app needs at least one.
 - **`allow`**: what the app can do, `feedback`, `updates` or both. Left out,
   it's both. Either only works while its [feature](#features) is on.
+- **`collect`**: what the app's feedback can keep about a user beyond its
+  metadata, `email`, `error-details` or both. Left out, it's neither, and
+  feedback that comes with one is kept without it. The server doesn't start with
+  either and no sign-in set up.
 
 Taking an entry out cuts that app off, and no other.
 

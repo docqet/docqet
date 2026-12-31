@@ -266,27 +266,33 @@ export function MetadataTags({ state, feedback }: { state: DocqetState; feedback
   return (
     <Box component="dl" sx={{ display: "flex", flexWrap: "wrap", gap: 0.75, m: 0 }}>
       {metadataOf(state, feedback).map((m, i) => (
-        <Box
-          key={i}
-          sx={{
-            display: "inline-flex",
-            maxWidth: "100%",
-            overflow: "hidden",
-            fontSize: 12.5,
-            lineHeight: "18px",
-            border: 1,
-            borderColor: "surface.borderStrong",
-            borderRadius: "7px",
-          }}
-        >
-          <Box component="dt" sx={{ flex: "none", px: 1, py: "3px", color: "text.secondary", bgcolor: "surface.accentSoft" }}>
-            {m.name}
-          </Box>
-          <Box component="dd" sx={{ minWidth: 0, m: 0, px: "9px", py: "3px", fontWeight: 550, overflowWrap: "anywhere" }}>
-            {m.value}
-          </Box>
-        </Box>
+        <Tag key={i} {...m} />
       ))}
+    </Box>
+  );
+}
+
+/* Something that came with a piece: its name, then its value. It sits in a `dl`. */
+export function Tag({ name, value }: { name: string; value: string }) {
+  return (
+    <Box
+      sx={{
+        display: "inline-flex",
+        maxWidth: "100%",
+        overflow: "hidden",
+        fontSize: 12.5,
+        lineHeight: "18px",
+        border: 1,
+        borderColor: "surface.borderStrong",
+        borderRadius: "7px",
+      }}
+    >
+      <Box component="dt" sx={{ flex: "none", px: 1, py: "3px", color: "text.secondary", bgcolor: "surface.accentSoft" }}>
+        {name}
+      </Box>
+      <Box component="dd" sx={{ minWidth: 0, m: 0, px: "9px", py: "3px", fontWeight: 550, overflowWrap: "anywhere" }}>
+        {value}
+      </Box>
     </Box>
   );
 }

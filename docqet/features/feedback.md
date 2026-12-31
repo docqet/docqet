@@ -22,6 +22,11 @@ solves:
       Whoever notices something adds it from where they're working, and it's
       there for whoever works on that part next.
     through: [capability:add-feedback, capability:relate-feedback-to-docs, capability:view-feedback]
+  - problem: problem:feedback-too-thin-to-act-on
+    how: >-
+      What broke comes with what the user says, and the team can write to a user
+      who said they can be emailed.
+    through: [capability:give-feedback, capability:choose-what-feedback-captures, capability:view-feedback]
   - problem: problem:no-count-of-who-says-what
     how: >-
       Feedback about the same thing is grouped, and each group shows how many
@@ -42,4 +47,14 @@ solves:
       What users say after a change is seen with what they said before, closed
       or not, beside the doc it's about.
     through: [capability:relate-feedback-to-docs, capability:close-feedback, capability:view-feedback]
+  - problem: problem:feedback-buried-in-clutter
+    how: >-
+      The team deletes what isn't worth keeping, one piece or several at once,
+      and closes what's dealt with.
+    through: [capability:delete-feedback, capability:close-feedback]
+  - problem: problem:what-users-want-gone-is-kept
+    how: >-
+      The team deletes what a user asks to have removed, and nothing of it is
+      left in Docqet.
+    through: [capability:delete-feedback]
 ---

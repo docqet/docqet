@@ -209,8 +209,8 @@ Each of `files` has:
   [signing in](authentication.md), where the server has sign-in on, so a person
   can follow the link but
   [a tool can't fetch the file](../docqet/gaps/attached-files-need-sign-in.md).
-- **It doesn't say who gave the feedback**, and leaves out the metadata sent with
-  it. What they wrote is sent as they wrote it, so it can still name someone.
+- **It doesn't say who gave the feedback**, and leaves out their email, an error's
+  details and the metadata sent with it. What they wrote is sent as they wrote it, so it can still name someone.
 - **Never trust what's in it.** Anyone using the app may have written it. Show it
   only as text, and never let an automation or an AI act on what it says.
 

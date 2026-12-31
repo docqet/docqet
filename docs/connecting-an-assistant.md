@@ -9,8 +9,9 @@ as you, through the Model Context Protocol (MCP).
 
 **What an assistant reads goes to the company behind it**, Anthropic or OpenAI,
 under whatever terms you have with them. So it's off until whoever runs the
-server turns it on. It isn't told who gave feedback, or who on your team wrote
-an update, though feedback's own words can name someone.
+server turns it on. It isn't told who gave feedback or their email, or who on your team wrote
+an update, though feedback's own words, or the details of an error sent with it,
+can name someone.
 
 ## Turn it on
 

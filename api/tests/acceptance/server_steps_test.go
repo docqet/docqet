@@ -23,6 +23,8 @@ type server struct {
 	dir  string
 	file string
 
+	// signIn is whether the team signs in to it.
+	signIn   bool
 	started  config.Config
 	startErr error
 
@@ -51,6 +53,9 @@ func (s *server) steps(sc *godog.ScenarioContext, dir string) {
 	})
 	sc.Step(`^a configuration file where ([^"]*)$`, s.mistake)
 	sc.Step(`^a configuration file that isn't there$`, func() { s.file = filepath.Join(s.dir, "config.yaml") })
+	sc.Step(`^a configuration file that lets "([^"]*)" collect ([^"]*)$`, s.collects)
+	sc.Step(`^the team signs in$`, func() { s.signIn = true })
+	sc.Step(`^the team doesn't sign in$`, func() { s.signIn = false })
 	sc.Step(`^the server starts$`, s.start)
 	sc.Step(`^it lets in "([^"]*)" and "([^"]*)"$`, func(a, b string) error { return s.letsIn(a, b) })
 	sc.Step(`^it lets in "([^"]*)"$`, func(a string) error { return s.letsIn(a) })
@@ -82,7 +87,9 @@ func (s *server) cutOff(id string) {
 }
 
 func (s *server) send(project, key, site string) {
-	s.from, s.sentErr = services.NewFeedbackApps(config.Feedback{Apps: s.apps}).LetIn(key, site, hotel(project))
+	var from config.App
+	from, s.sentErr = services.NewFeedbackApps(config.Feedback{Apps: s.apps}).LetIn(key, site, hotel(project))
+	s.from = from.ID
 }
 
 func (s *server) taken(id string) error {
@@ -129,10 +136,29 @@ func (s *server) mistake(what string) error {
 	return s.write(text)
 }
 
+// collected are what an app can be set up to collect, as its file says it.
+var collected = map[string]string{
+	"emails":                     "[email]",
+	"errors' details":            "[error-details]",
+	"emails and errors' details": "[email, error-details]",
+}
+
+func (s *server) collects(id, what string) error {
+	collect, ok := collected[what]
+	if !ok {
+		return fmt.Errorf("an app can't collect %s", what)
+	}
+	return s.write("feedback:\n  apps:\n" + app(id, "key-a") + "      collect: " + collect + "\n")
+}
+
 // start reads the configuration as a server does before anything else, with
-// none of the variables a file names set.
+// none of the variables a file names set, then checks it as the server does
+// against whether the team signs in.
 func (s *server) start() {
 	s.started, s.startErr = config.Load(s.file, func(string) (string, bool) { return "", false })
+	if s.startErr == nil {
+		s.startErr = s.started.Feedback.CheckCollected(s.signIn)
+	}
 }
 
 func (s *server) letsIn(want ...string) error {

@@ -58,6 +58,19 @@ type Feedback struct {
 	Apps []App
 }
 
+// CheckCollected refuses an app set up to collect a user's email or an error's
+// details on a server with no sign-in, where anyone who can reach it could read
+// them.
+// docqet:implements rule:emails-and-errors-need-sign-in
+func (f Feedback) CheckCollected(signIn bool) error {
+	for _, app := range f.Apps {
+		if !signIn && (app.KeepsEmails || app.KeepsErrorDetails) {
+			return fmt.Errorf("feedback.apps.%s.collect needs sign-in, so only the team can read users' emails and errors' details: set OIDC_ISSUER too", app.ID)
+		}
+	}
+	return nil
+}
+
 // AddressLimits bound what apps' users send from one address.
 type AddressLimits struct {
 	// Burst is how many pieces it can send at once, and PerMinute how many a
@@ -78,6 +91,9 @@ type App struct {
 	// SendsFeedback and ShowsUpdates are what it's allowed: both, unless the
 	// file names one.
 	SendsFeedback, ShowsUpdates bool
+	// KeepsEmails and KeepsErrorDetails are what its feedback can keep about a
+	// user beyond its metadata: neither, unless the file names it.
+	KeepsEmails, KeepsErrorDetails bool
 }
 
 // file is the configuration file as it's written. Every value is text until
@@ -99,6 +115,7 @@ type file struct {
 			Sites   []string `yaml:"sites"`
 			Keys    []string `yaml:"keys"`
 			Allow   []string `yaml:"allow"`
+			Collect []string `yaml:"collect"`
 		} `yaml:"apps"`
 	} `yaml:"feedback"`
 	Webhooks map[string]struct {
@@ -335,6 +352,22 @@ func resolve(f file, v values) (Config, error) {
 				app.ShowsUpdates = true
 			default:
 				return c, fmt.Errorf("%s: it isn't feedback or updates", place)
+			}
+		}
+
+		for i, rawCollected := range raw.Collect {
+			place := fmt.Sprintf("%s.collect, item %d", at, i+1)
+			collected, err := v.fill(place, rawCollected)
+			if err != nil {
+				return c, err
+			}
+			switch collected {
+			case "email":
+				app.KeepsEmails = true
+			case "error-details":
+				app.KeepsErrorDetails = true
+			default:
+				return c, fmt.Errorf("%s: it isn't email or error-details", place)
 			}
 		}
 		c.Feedback.Apps = append(c.Feedback.Apps, app)

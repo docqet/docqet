@@ -19,12 +19,12 @@ func shows(title string) *sdk.ToolAnnotations {
 	return &sdk.ToolAnnotations{Title: title, DestructiveHint: new(true), OpenWorldHint: new(false)}
 }
 
-// What an assistant is given of feedback and updates. Who gave feedback, the
-// address they were at, its metadata and its files aren't needed to sort it,
+// What an assistant is given of feedback and updates. An error's details are,
+// to fix it by. Who gave feedback, their email, the address they were at, its metadata and its files aren't needed to sort it,
 // and neither is who on the team wrote an update, so none of it goes to the
 // company behind the assistant.
 var (
-	feedbackFields = []string{"id", "project", "type", "from", "words", "summary", "page", "docs", "group", "update", "closed", "givenAt"}
+	feedbackFields = []string{"id", "project", "type", "from", "words", "summary", "page", "docs", "group", "update", "closed", "givenAt", "canBeEmailed", "error"}
 	updateFields   = []string{"id", "project", "kind", "title", "body", "docs", "answers", "askedFor", "commits", "publishWhenLive", "release", "createdAt", "publishedAt"}
 	releaseFields  = []string{"id", "project", "name", "intro", "createdAt", "publishedAt"}
 )
@@ -36,7 +36,7 @@ type listInput struct {
 
 func (h *Handler) addFeedbackTools(s *sdk.Server) {
 	sdk.AddTool(s, &sdk.Tool{Name: "list_feedback", Annotations: reads("List feedback"),
-		Description: "List a product's feedback, from its users and its team: their words, its type, the docs it's about, the group it's in, and whether it's closed. Who gave it is left out."}, h.lister("feedback", feedbackFields))
+		Description: "List a product's feedback, from its users and its team: their words, its type, the docs it's about, the group it's in, whether it's closed, and, when something broke, the error's details. Who gave it is left out, but for whether they said they can be emailed: someone on the team can write to them from Docqet."}, h.lister("feedback", feedbackFields))
 }
 
 func (h *Handler) addUpdateTools(s *sdk.Server) {

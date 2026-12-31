@@ -108,7 +108,8 @@
   max-width: calc(100vw - 48px);
   max-height: calc(100dvh - 48px);
   overflow-y: auto;
-  padding: 18px;
+  --fbk-pad: 18px;
+  padding: var(--fbk-pad) 18px 18px;
   color: var(--feedback-ink);
   background: var(--feedback-card);
   border: 1px solid var(--feedback-line);
@@ -386,18 +387,159 @@
   align-items: center;
   gap: 12px;
 }
-.fbk-where {
-  display: flex;
+.fbk-with {
   flex: 1;
-  align-items: center;
-  gap: 6px;
   min-width: 0;
+  font-size: 13.5px;
+}
+.fbk-with span {
+  display: block;
+  overflow-wrap: anywhere;
+}
+.fbk .fbk-link {
+  min-height: 36px;
+  padding: 0;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--feedback-accent);
+  background: transparent;
+  border: 0;
+}
+.fbk .fbk-see {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* ——— What the app asks to send too ——— */
+
+.fbk-asks {
+  display: flex;
+  flex-direction: column;
+}
+.fbk-tick {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  font-size: 14.5px;
+  cursor: pointer;
+}
+.fbk-tick input {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--feedback-accent);
+}
+.fbk-address {
+  padding-left: 28px;
+}
+.fbk .fbk-address input {
+  width: 100%;
+  min-height: 44px;
+  padding: 0 14px;
+  color: inherit;
+  background: var(--feedback-field);
+  border: 1px solid var(--feedback-edge);
+  border-radius: var(--feedback-radius);
+}
+.fbk .fbk-address input[aria-invalid] {
+  border-color: var(--feedback-bad);
+}
+.fbk-address p {
+  margin: 6px 0 0;
+  font-size: 13.5px;
+  color: var(--feedback-bad);
+}
+
+/* ——— What's sent ——— */
+
+/* Its header stays as it scrolls, out to the panel's edges. */
+.fbk-head[data-over] {
+  position: sticky;
+  z-index: 1;
+  top: calc(var(--fbk-pad) * -1);
+  gap: 4px;
+  margin: calc(var(--fbk-pad) * -1) -18px 0;
+  padding: var(--fbk-pad) 18px 12px;
+  background: var(--feedback-card);
+  border-bottom: 1px solid var(--feedback-line);
+}
+.fbk .fbk-back {
+  margin: -8px 0 -8px -10px;
+}
+.fbk-parts,
+.fbk-parts section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.fbk-parts {
+  gap: 18px;
+  margin-top: 16px;
+  font-size: 14px;
+}
+.fbk-parts :is(p, h3, h4, dl, dd, ul) {
+  margin: 0;
+}
+.fbk-parts h3 {
+  font-size: 14.5px;
+  font-weight: 650;
+}
+.fbk-parts h4 {
+  margin-bottom: 6px;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--feedback-muted);
+}
+.fbk-parts .fbk-link {
+  align-self: flex-start;
+}
+.fbk-muted {
   font-size: 13px;
   color: var(--feedback-muted);
 }
-.fbk-where span {
+.fbk-parts dl {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.fbk-parts dl div {
+  display: flex;
+  gap: 12px;
+}
+.fbk-parts dt {
+  flex: none;
+  width: 96px;
+  overflow-wrap: anywhere;
+  color: var(--feedback-muted);
+}
+.fbk-parts dd {
+  flex: 1;
+  min-width: 0;
   overflow-wrap: anywhere;
 }
+.fbk-parts dl[data-folded] dd {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.fbk-code {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 12px;
+  font-family: ui-monospace, Menlo, Consolas, monospace;
+  font-size: 12.5px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  list-style: none;
+  background: var(--feedback-soft);
+  border: 1px solid var(--feedback-line);
+  border-radius: calc(var(--feedback-radius) * 0.8);
+}
+
 .fbk-email {
   margin: 0;
   padding-top: 12px;
@@ -498,12 +640,14 @@
     width: auto;
     max-width: none;
     max-height: 90dvh;
-    padding: 22px 18px calc(22px + env(safe-area-inset-bottom));
+    --fbk-pad: 22px;
+    padding: var(--fbk-pad) 18px calc(22px + env(safe-area-inset-bottom));
     border-width: 1px 0 0;
     border-radius: 20px 20px 0 0;
   }
   /* Any smaller, and a phone zooms in on what's being typed in. */
   .fbk .fbk-field textarea,
+  .fbk .fbk-address input,
   .fbk .fbk-summary input {
     font-size: 16px;
   }

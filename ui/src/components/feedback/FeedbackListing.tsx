@@ -2,7 +2,9 @@
 import { useState, type ReactNode } from "react";
 import CloseRoundedIcon from "@mui/icons-material/CloseRounded";
 import AttachFileRoundedIcon from "@mui/icons-material/AttachFileRounded";
+import BugReportOutlinedIcon from "@mui/icons-material/BugReportOutlined";
 import LayersOutlinedIcon from "@mui/icons-material/LayersOutlined";
+import MailOutlineRoundedIcon from "@mui/icons-material/MailOutlineRounded";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import Checkbox from "@mui/material/Checkbox";
@@ -18,9 +20,11 @@ import { projectName, projectsChosen, type DocqetState } from "../../state";
 import type { Feedback } from "../../services/docqet/feedback";
 import type { Toast } from "../toasts/Toasts";
 import { docAt, useFeedback, type Changing } from "./data";
+import { CameWith } from "./Came";
+import { DeleteFeedback } from "./DeleteFeedback";
 import { GroupForm } from "./GroupForm";
 import { Closed, IconButtonTip, TypeIcon, TypeMenu, When, typeOf, useSetClosed } from "./parts";
-import { TYPE_IDS, docsIn, mix, reach, stands, titleOf, users, whereOf, type Entry } from "./pieces";
+import { TYPE_IDS, cameWith, docsIn, errorName, mix, reach, stands, titleOf, users, whereOf, type Entry } from "./pieces";
 import { TieToDoc } from "./TieToDoc";
 
 const NONE = "none";
@@ -72,6 +76,17 @@ export function FeedbackListing({ state, entries, sorting = false, about }: { st
           },
         ]
       : []),
+    ...(entries.some((e) => e.items.some((f) => cameWith(f).length))
+      ? [
+          {
+            id: "with",
+            label: "Came with",
+            values: ["error", "email"],
+            name: (v: string) => (v === "error" ? "An error’s details" : "Can be emailed"),
+            of: (e: Entry) => e.items.flatMap(cameWith),
+          },
+        ]
+      : []),
     ...(entries.some((e) => e.items.some((f) => f.from === "team"))
       ? [
           {
@@ -100,7 +115,7 @@ export function FeedbackListing({ state, entries, sorting = false, about }: { st
       of={{ one: "piece of feedback", many: "feedback", none: "No feedback matches." }}
       title={null}
       name={sorting ? undefined : "feedback"}
-      search={(e) => [e.group?.name, ...e.items.flatMap((f) => [f.summary, f.words])].join(" ")}
+      search={(e) => [e.group?.name, ...e.items.flatMap((f) => [f.summary, f.words, f.error?.message])].join(" ")}
       filters={filters}
       orders={orders}
       leadWidth={sorting ? 64 : 30}
@@ -207,12 +222,11 @@ function Meta({ state, entry: e, about }: { state: DocqetState; entry: Entry; ab
       ) : (
         <span>Not about a doc yet</span>
       )}
-      {!e.group && first.files.length ? (
-        <Box component="span" sx={{ display: "inline-flex", alignItems: "center", gap: 0.25 }}>
-          <AttachFileRoundedIcon sx={{ fontSize: 14 }} />
-          {first.files.length} attached
-        </Box>
+      {!e.group && first.error ? (
+        <CameWith icon={<BugReportOutlinedIcon />}>{first.error.message || first.error.stack ? "Error" : errorName(first.error)}</CameWith>
       ) : null}
+      {!e.group && first.canBeEmailed ? <CameWith icon={<MailOutlineRoundedIcon />}>Can be emailed</CameWith> : null}
+      {!e.group && first.files.length ? <CameWith icon={<AttachFileRoundedIcon />}>{first.files.length} attached</CameWith> : null}
     </Box>
   );
 }
@@ -338,6 +352,7 @@ function Selected({ state, chosen, onClear }: { state: DocqetState; chosen: Entr
       <Button size="small" variant="outlined" onClick={() => void close()}>
         Close feedback
       </Button>
+      <DeleteFeedback items={items} onDeleted={onClear} />
       <Button size="small" onClick={onClear} sx={{ ml: "auto" }}>
         Clear
       </Button>

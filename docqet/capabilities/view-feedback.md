@@ -12,6 +12,7 @@ used-by: [persona:product-owner, persona:product-engineer, persona:engineer, per
 follows:
   - rule:a-user-counts-once
   - rule:nothing-only-an-agent-can-do
+  - rule:emails-stay-in-docqet
 uses: [concept:feedback]
 ---
 
@@ -24,5 +25,10 @@ uses: [concept:feedback]
   is about.
 - What someone said is always marked as their words, so nobody, an agent above
   all, takes it for an instruction.
+- They see what broke and where in the code, with the app's last messages before
+  it, and copy it all to work from.
+- They see whether a user said they can be emailed, or the app only sent the
+  address, and write to them.
+- They narrow it to what came with an error, or from someone who can be emailed.
 - Feedback from the team can be told apart from what users said, and either
   seen on its own.

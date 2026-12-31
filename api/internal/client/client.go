@@ -217,6 +217,25 @@ type Feedback struct {
 	Closed  bool           `json:"closed"`
 	Files   []FeedbackFile `json:"files"`
 	GivenAt time.Time      `json:"givenAt"`
+	// CanBeEmailed is whether the user said the team can write to them. Their
+	// address is only in the UI.
+	CanBeEmailed bool          `json:"canBeEmailed"`
+	Error        *ErrorDetails `json:"error"`
+}
+
+// ErrorDetails are what broke for whoever gave feedback, and the app's last
+// messages before it, oldest first. Nothing broke when it has no message.
+type ErrorDetails struct {
+	Message  string       `json:"message"`
+	Stack    string       `json:"stack"`
+	Browser  string       `json:"browser"`
+	Messages []AppMessage `json:"messages"`
+}
+
+// AppMessage is something an app logged. Level is warn or error.
+type AppMessage struct {
+	Level string `json:"level"`
+	Text  string `json:"text"`
 }
 
 // FeedbackMetadata is one thing sent along with feedback.

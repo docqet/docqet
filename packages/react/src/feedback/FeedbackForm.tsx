@@ -1,24 +1,27 @@
-import { useEffect, useId, useMemo, useState, type DragEvent, type FormEvent } from "react";
+import { useEffect, useId, useMemo, useRef, useState, type DragEvent, type FormEvent } from "react";
 import { createPortal } from "react-dom";
+import { plan, type Agreed } from "./along";
 import { DEFAULT_TYPES, resolveType, themeStyle } from "./config";
 import { Icon } from "./icons";
 import { useFeedbackContext, type Place } from "./provider";
 import { BusyError, MAX_FILES, MAX_FILE_BYTES, send } from "./send";
+import { WhatsSent } from "./WhatsSent";
 
 const size = (bytes: number) => (bytes >= 1e6 ? `${(bytes / 1e6).toFixed(1)} MB` : `${Math.max(1, Math.round(bytes / 1e3))} KB`);
 
 /* What's been said so far, kept while the form is closed, so closing it loses nothing. */
-type Draft = { type: number | null; words: string; summary: string; files: File[] };
-const EMPTY: Draft = { type: null, words: "", summary: "", files: [] };
+type Draft = { type: number | null; words: string; summary: string; files: File[] } & Agreed;
+const EMPTY: Draft = { type: null, words: "", summary: "", files: [], contact: null, address: null, details: null };
 
 /* How sending it is going. Kept with the draft, so a form closed while it sends still says how that went when it's opened again. */
 type Status = "writing" | "sending" | "failed" | "busy" | "sent";
 
 /*
  * The form: one large box to say it in, with whatever pictures and documents
- * help, and, where the app asks, what type it is and a line to sum it up. It
- * floats over the app without blocking it, and on a phone it's a sheet along
- * the bottom. Nothing in it names Docqet.
+ * help, and, where the app asks, what type it is, a line to sum it up, and
+ * whether their email and an error's details can go too. It floats
+ * over the app without blocking it, and on a phone it's a sheet along the
+ * bottom. Nothing in it names Docqet.
  * docqet:implements capability:give-feedback rule:users-never-know-of-docqet
  */
 export function FeedbackForm({ overCorner }: { overCorner: boolean }) {
@@ -47,16 +50,32 @@ function Panel({
   setStatus: (status: Status) => void;
   overCorner: boolean;
 }) {
-  const { config, text, close } = useFeedbackContext();
+  const { config, text, close, again } = useFeedbackContext();
   const [dragging, setDragging] = useState(false);
   const [refused, setRefused] = useState("");
+  const [looking, setLooking] = useState(false);
+  const [badEmail, setBadEmail] = useState(false);
+  /* The address they agreed to be emailed at, for the thanks. */
+  const [writeTo, setWriteTo] = useState<string>();
+  const emailField = useRef<HTMLInputElement>(null);
+  /* Where focus goes back to once they've looked at what's sent. */
+  const seeSent = useRef<HTMLButtonElement>(null);
+  const looked = useRef(false);
   const id = useId();
   /* What had focus as it opened, which gets it back as it closes. */
   const [opener] = useState(() => document.activeElement);
 
-  const types = useMemo(() => (config.types === false ? [] : (config.types ?? DEFAULT_TYPES).map(resolveType)), [config.types]);
+  const types = useMemo(() => (config.types === false || place.broke ? [] : (config.types ?? DEFAULT_TYPES).map(resolveType)), [config.types, place.broke]);
   const picked = draft.type === null ? undefined : types[draft.type];
-  const empty = !draft.words.trim() && !draft.files.length;
+  const planned = plan(config, place, picked?.as ?? null, draft);
+  const { type, contact, details, along } = planned;
+  const always = {
+    email: contact.way === "always" ? contact.address : undefined,
+    details: details.way === "always" ? (place.broke ? ("error" as const) : ("technical" as const)) : undefined,
+  };
+  /* What broke says enough by itself, as long as it's going. */
+  const empty = !draft.words.trim() && !draft.files.length && !(place.broke && along.error);
+  const question = place.broke ? text.brokeQuestion : (picked?.question ?? text.question);
   const sending = status === "sending";
   const unsent = status === "failed" || status === "busy";
   const email = config.email ? text.email(<a href={`mailto:${config.email}`}>{config.email}</a>) : null;
@@ -67,6 +86,10 @@ function Panel({
     },
     [opener],
   );
+  useEffect(() => {
+    if (!looking && looked.current) seeSent.current?.focus();
+    looked.current = looking;
+  }, [looking]);
 
   const add = (added: File[]) => {
     const large = added.find((f) => f.size > MAX_FILE_BYTES);
@@ -78,10 +101,15 @@ function Panel({
   const submit = async (e: FormEvent) => {
     e.preventDefault();
     if (empty || sending) return;
+    if (contact.ticked && !contact.valid) {
+      setBadEmail(true);
+      emailField.current?.focus();
+      return;
+    }
     setStatus("sending");
     try {
-      const { page, address, about, update } = place;
-      await send(config, { type: picked?.as ?? null, words: draft.words, summary: draft.summary, page, address, about, update, files: draft.files });
+      await send(config, { type, words: draft.words, summary: draft.summary, files: draft.files }, along);
+      setWriteTo(along.canBeEmailed ? along.email : undefined);
       setDraft(EMPTY);
       setStatus("sent");
     } catch (error) {
@@ -115,23 +143,33 @@ function Panel({
       data-over-corner={overCorner || undefined}
       style={themeStyle(config.theme)}
       onKeyDown={(e) => {
-        if (e.key === "Escape") close();
+        if (e.key !== "Escape") return;
+        if (looking) setLooking(false);
+        else close();
       }}
     >
       <div className="fbk-scrim" onClick={close} />
       <section className="fbk-panel" role="dialog" aria-labelledby={`${id}-title`}>
-        <header className="fbk-head">
-          {config.logo ? <span className="fbk-logo">{config.logo}</span> : null}
+        <header className="fbk-head" data-over={looking || undefined}>
+          {looking ? (
+            <button type="button" className="fbk-quiet fbk-square fbk-back" aria-label={text.back} autoFocus onClick={() => setLooking(false)}>
+              <Icon name="back" />
+            </button>
+          ) : config.logo ? (
+            <span className="fbk-logo">{config.logo}</span>
+          ) : null}
           <div className="fbk-names">
-            {config.app ? <span className="fbk-app">{config.app}</span> : null}
-            <h2 id={`${id}-title`}>{place.title ?? text.title}</h2>
+            {config.app && !looking ? <span className="fbk-app">{config.app}</span> : null}
+            <h2 id={`${id}-title`}>{looking ? text.whatsSent : (place.title ?? (place.broke ? text.brokeTitle : text.title))}</h2>
           </div>
           <button type="button" className="fbk-quiet fbk-square" aria-label={text.close} onClick={close}>
             <Icon name="close" />
           </button>
         </header>
 
-        {status === "sent" ? (
+        {looking ? (
+          <WhatsSent plan={planned} app={config.app} text={text} />
+        ) : status === "sent" ? (
           <div className="fbk-sent">
             <div role="status">
               <span className="fbk-check">
@@ -139,11 +177,19 @@ function Panel({
               </span>
               <strong>{text.sent}</strong>
               <span>
-                {text.sentMore(config.app ?? "this")} {email}
+                {text.sentMore(config.app ?? "this", writeTo)} {email}
               </span>
             </div>
             <div className="fbk-row">
-              <button type="button" className="fbk-button fbk-line" autoFocus onClick={() => setStatus("writing")}>
+              <button
+                type="button"
+                className="fbk-button fbk-line"
+                autoFocus
+                onClick={() => {
+                  again();
+                  setStatus("writing");
+                }}
+              >
                 {text.again}
               </button>
               <button type="button" className="fbk-button fbk-main" onClick={close}>
@@ -152,7 +198,7 @@ function Panel({
             </div>
           </div>
         ) : (
-          <form onSubmit={submit}>
+          <form onSubmit={submit} noValidate>
             {types.length ? (
               <div role="group" aria-label={text.types} className="fbk-types">
                 {types.map((t, i) => (
@@ -193,14 +239,14 @@ function Panel({
                 ) : null}
               </div>
               <label className="fbk-hidden" htmlFor={`${id}-words`}>
-                {picked?.question ?? text.question}
+                {question}
               </label>
               <textarea
                 autoFocus
                 id={`${id}-words`}
                 rows={4}
                 maxLength={10000}
-                placeholder={picked?.question ?? text.question}
+                placeholder={question}
                 value={draft.words}
                 disabled={sending}
                 onChange={(e) => setDraft({ ...draft, words: e.target.value })}
@@ -260,11 +306,62 @@ function Panel({
               </p>
             ) : null}
 
+            {contact.way === "ask" || details.way === "ask" ? (
+              <div className="fbk-asks">
+                {details.way === "ask" ? (
+                  <label className="fbk-tick">
+                    <input type="checkbox" checked={details.ticked} disabled={sending} onChange={(e) => setDraft({ ...draft, details: e.target.checked })} />
+                    {place.broke ? text.sendError : text.sendTechnical}
+                  </label>
+                ) : null}
+                {contact.way === "ask" ? (
+                  <label className="fbk-tick">
+                    <input
+                      type="checkbox"
+                      checked={contact.ticked}
+                      disabled={sending}
+                      onChange={(e) => {
+                        setBadEmail(false);
+                        setDraft({ ...draft, contact: e.target.checked });
+                      }}
+                    />
+                    {text.canEmail}
+                  </label>
+                ) : null}
+                {contact.ticked ? (
+                  <div className="fbk-address">
+                    <input
+                      ref={emailField}
+                      type="email"
+                      autoComplete="email"
+                      aria-label={text.yourEmail}
+                      placeholder={text.yourEmail}
+                      aria-invalid={badEmail || undefined}
+                      aria-describedby={badEmail ? `${id}-bad-email` : undefined}
+                      value={draft.address ?? contact.address}
+                      disabled={sending}
+                      onChange={(e) => {
+                        setBadEmail(false);
+                        setDraft({ ...draft, address: e.target.value });
+                      }}
+                    />
+                    {badEmail ? (
+                      <p role="alert" id={`${id}-bad-email`}>
+                        {text.badEmail}
+                      </p>
+                    ) : null}
+                  </div>
+                ) : null}
+              </div>
+            ) : null}
+
             <div className="fbk-foot">
-              <span className="fbk-where">
-                <Icon name="place" size={16} />
-                <span>{text.sentWith(place.page || place.address)}</span>
-              </span>
+              <div className="fbk-with">
+                {always.email || always.details ? <span>{text.alsoSend(always)}</span> : null}
+                <button type="button" ref={seeSent} className="fbk-link fbk-see" onClick={() => setLooking(true)}>
+                  {text.seeSent}
+                </button>
+              </div>
               <button type="submit" className="fbk-button fbk-main" disabled={empty || sending}>
                 {sending ? text.sending : unsent ? text.retry : text.send}
               </button>

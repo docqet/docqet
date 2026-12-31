@@ -1,12 +1,17 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { DEFAULT_TEXT, type FeedbackConfig, type FeedbackPlace, type FeedbackText } from "./config";
+import { detailsOf, watchMessages, type AppMessage, type ErrorDetails } from "./details";
 import { FeedbackForm } from "./FeedbackForm";
 
-/* How the form is opened: where from, if not the page showing, and what it's headed. */
-export type OpenOptions = FeedbackPlace & { title?: string };
+/* How the form is opened: where from, if not the page showing, what it's headed, and what broke, when something did. */
+export type OpenOptions = FeedbackPlace & { title?: string; error?: unknown };
 
-/* Where the user was when they opened it, settled then, so moving on while it's open doesn't change it. */
-export type Place = { page: string; address: string; about: string[]; update: string; title?: string };
+/*
+ * Where the user was when they opened it, settled then, so moving on while
+ * it's open doesn't change it. So are the details of what broke, which are
+ * null when the app doesn't send them.
+ */
+export type Place = { page: string; address: string; about: string[]; update: string; title?: string; broke: boolean; details: ErrorDetails | null };
 
 type Feedback = {
   config: FeedbackConfig;
@@ -14,6 +19,8 @@ type Feedback = {
   place: Place | null;
   open: (options?: OpenOptions) => void;
   close: () => void;
+  /* Starts another piece from the same place, once what broke there has been sent. */
+  again: () => void;
   /* A page of the app's, while it shows, and a button in the corner, which the form sits above. */
   enter: (page: FeedbackPlace) => () => void;
   corner: () => () => void;
@@ -39,6 +46,23 @@ export function FeedbackProvider({ children, ...config }: FeedbackConfig & { chi
   const [corners, setCorners] = useState(0);
   /* The pages that say what they are, the innermost last. */
   const pages = useRef<FeedbackPlace[]>([]);
+  /* The app's last messages, kept only when it can send them. */
+  const messages = useRef<AppMessage[]>([]);
+  const details = useRef(config.details);
+  useEffect(() => {
+    details.current = config.details;
+  });
+  const watching = config.details !== undefined;
+  useEffect(() => (watching ? watchMessages(messages.current) : undefined), [watching]);
+
+  /* The last messages were for whoever was using the app then, so someone else signing in starts with none. */
+  const { user } = config;
+  useEffect(
+    () => () => {
+      if (user) messages.current.length = 0;
+    },
+    [user],
+  );
 
   const open = useCallback((options: OpenOptions = {}) => {
     const page = pages.current.at(-1);
@@ -50,8 +74,15 @@ export function FeedbackProvider({ children, ...config }: FeedbackConfig & { chi
       about: typeof about === "string" ? [about] : about,
       update: options.update ?? "",
       title: options.title,
+      broke: options.error != null,
+      details: details.current ? detailsOf(options.error ?? undefined, messages.current, details.current.clean) : null,
     });
   }, []);
+  const again = useCallback(
+    () =>
+      setPlace((now) => (now?.broke ? { ...now, title: undefined, broke: false, details: now.details && { ...now.details, message: "", stack: "" } } : now)),
+    [],
+  );
   const close = useCallback(() => setPlace(null), []);
   const enter = useCallback((page: FeedbackPlace) => {
     pages.current.push(page);
@@ -66,7 +97,7 @@ export function FeedbackProvider({ children, ...config }: FeedbackConfig & { chi
 
   const text = { ...DEFAULT_TEXT, ...config.text };
   return (
-    <Context.Provider value={{ config, text, place, open, close, enter, corner }}>
+    <Context.Provider value={{ config, text, place, open, close, again, enter, corner }}>
       {children}
       <FeedbackForm overCorner={corners > 0} />
     </Context.Provider>

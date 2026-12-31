@@ -69,14 +69,51 @@ export const DEFAULT_TEXT = {
   dropHint: "Pictures and documents, up to 10 MB each",
   tooLarge: (name: string) => `${name} is over 10 MB, so it wasn’t attached.`,
   tooMany: "You can attach 5 at most.",
-  sentWith: (page: string) => `Sent with this page: ${page}`,
+  /* When something broke. */
+  brokeTitle: "Tell us what happened",
+  brokeQuestion: "What were you doing when it broke?",
+  /* The boxes to tick, where the app asks. */
+  canEmail: "You can email me about this",
+  yourEmail: "Your email address",
+  badEmail: "Check the address, or untick this to send without it.",
+  sendError: "Send the error’s details",
+  sendTechnical: "Send technical details",
+  /* What the app sends without asking. */
+  alsoSend: ({ email, details }: { email?: string; details?: "error" | "technical" }) =>
+    `We’ll also send ${[email && `your email address, ${email}`, details && (details === "error" ? "the error’s details" : "technical details")].filter(Boolean).join(", and ")}.`,
+  /* What's sent, and the names of what's in it. */
+  seeSent: "See what’s sent",
+  whatsSent: "What’s sent",
+  back: "Back to what you’re writing",
+  along: "What you write and attach, along with:",
+  nameEmail: "Your email",
+  nameApp: "App",
+  namePage: "Page",
+  nameAddress: "Address",
+  nameAbout: "About",
+  nameUpdate: "Update",
+  nameUser: "User",
+  nameError: "Error",
+  nameBrowser: "Browser",
+  emailNotSent: "Not sent unless you tick the box",
+  notSentUnless: (box: string) => `Not sent unless you tick “${box}”.`,
+  errorDetails: "The error’s details",
+  technicalDetails: "Technical details",
+  stack: "Where it broke",
+  messages: "The app’s last messages",
+  cleaned: "We take IDs and email addresses out of these first.",
+  showAll: (n: number) => `Show all ${n}`,
+  showAllLines: (n: number) => `Show all ${n} lines`,
+  showAllMessages: (n: number) => `Show all ${n} messages`,
+  showLess: "Show less",
   send: "Send",
   sending: "Sending…",
   failed: "That didn’t send. Everything’s still here, so you can try again.",
   busy: "There’s a lot of feedback coming in. Everything’s still here, so try again in a few minutes.",
   retry: "Try again",
   sent: "Thanks, we’ve got it",
-  sentMore: (app: string) => `The people who build ${app} will read it.`,
+  /* With the user's address when they said they can be emailed. */
+  sentMore: (app: string, email?: string) => `The people who build ${app} will read it${email ? `, and may write to ${email}` : ""}.`,
   /* Shown when the app gives an email address, which is passed in as a link. */
   email: (address: ReactNode): ReactNode => <>You can also email us at {address}.</>,
   again: "Say something else",
@@ -94,6 +131,25 @@ export type FeedbackPlace = {
   about?: string | string[];
   /* The update it's about, by its ID, for an app that shows what's new and lets people say something about it. */
   update?: string;
+};
+
+/* How the user's email address goes with what they say. */
+export type FeedbackContact = {
+  /* Their address, when the app knows it. */
+  email?: string;
+  /* "ask" has a box to tick, and "always" sends it and says so. An app that always sends it but doesn't know it asks. "ask" by default. */
+  send?: "ask" | "always";
+  /* Whether the box starts ticked. It doesn't by default. */
+  ticked?: boolean;
+};
+
+/* How the details of an error go with what they say, or, on an issue where nothing broke, the browser and the app's last messages. */
+export type FeedbackDetails = {
+  send?: "ask" | "always";
+  /* Whether the box starts ticked. By default it does after something breaks, and doesn't on any other issue. */
+  ticked?: boolean;
+  /* Takes out anything more that shouldn't be sent, before IDs and email addresses are, from each part of them in turn. */
+  clean?: (text: string) => string;
 };
 
 export type FeedbackConfig = {
@@ -116,6 +172,9 @@ export type FeedbackConfig = {
   /* Who's using the app, as an ID that tells them apart, and anything else worth knowing, such as the app's version. Nothing is sent unless it's given here. */
   user?: string;
   metadata?: Record<string, string>;
+  /* Whether their email address, and an error's details, can go too. Neither does when it's left out, and the server's configuration has to collect it as well. */
+  contact?: FeedbackContact;
+  details?: FeedbackDetails;
   theme?: FeedbackTheme;
   /* Light by default. "auto" follows the device. */
   colorScheme?: "light" | "dark" | "auto";

@@ -23,8 +23,9 @@ type payload struct {
 }
 
 // feedbackReceived is a new piece of feedback, as other tools are told of it.
-// It leaves out who gave it and its metadata, either of which can say who a
-// person is.
+// It leaves out who gave it, their email, its metadata and its error's details,
+// any of which can say who a person is.
+// docqet:implements rule:emails-stay-in-docqet
 type feedbackReceived struct {
 	ID      string   `json:"id"`
 	Product string   `json:"product"`

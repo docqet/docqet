@@ -280,7 +280,8 @@ export function Fold({
   onToggle,
   children,
 }: {
-  section: Pick<PeekSection, "id" | "label" | "count">;
+  /* No count for a section that isn’t of several things. */
+  section: Pick<PeekSection, "id" | "label"> & { count?: number };
   open: boolean;
   onToggle: () => void;
   children: ReactNode;

@@ -125,12 +125,20 @@ func (s *tool) ask(ctx context.Context, name string, args map[string]any) {
 		Error  json.RawMessage `json:"error"`
 		Result *struct {
 			IsError bool `json:"isError"`
+			Content []struct {
+				Text string `json:"text"`
+			} `json:"content"`
 		} `json:"result"`
 	}
 	err = json.Unmarshal(w.Body.Bytes(), &got)
 	s.askErr = nil
 	if err != nil || w.Code != http.StatusOK || got.Result == nil || got.Result.IsError {
 		s.askErr = fmt.Errorf("%s was answered %d: %s", name, w.Code, w.Body)
+		return
+	}
+	s.told = nil
+	for _, c := range got.Result.Content {
+		s.told = append(s.told, c.Text)
 	}
 }
 

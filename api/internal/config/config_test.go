@@ -52,6 +52,7 @@ func TestSettingsItCantUse(t *testing.T) {
 		"a variable that's unset": "s3: {bucket: '${BUCKET}'}",
 		"allowing nothing":        app[:len(app)-4] + "[]}}}",
 		"allowing what isn't":     app[:len(app)-4] + "[everything]}}}",
+		"collecting what isn't":   app[:len(app)-11] + "collect: [location]}}}",
 	} {
 		if _, err := load(t, content, nil); err == nil {
 			t.Errorf("%s: it loaded, want an error", name)
@@ -74,6 +75,25 @@ feedback:
 	}
 	if a := c.Feedback.Apps[1]; a.SendsFeedback || !a.ShowsUpdates {
 		t.Errorf("an app allowed updates = %+v, want only them", a)
+	}
+}
+
+// docqet:verifies rule:only-chosen-details-kept
+func TestWhatAnAppCollects(t *testing.T) {
+	c, err := load(t, `
+feedback:
+  apps:
+    all: {project: hotel, sites: [https://a.example.com], keys: [a], collect: [email, error-details]}
+    none: {project: hotel, sites: [https://b.example.com], keys: [b]}
+`, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if a := c.Feedback.Apps[0]; !a.KeepsEmails || !a.KeepsErrorDetails {
+		t.Errorf("an app that collects both = %+v", a)
+	}
+	if a := c.Feedback.Apps[1]; a.KeepsEmails || a.KeepsErrorDetails {
+		t.Errorf("an app that doesn't say = %+v, want it to collect neither", a)
 	}
 }
 

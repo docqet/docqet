@@ -1,4 +1,4 @@
-import { getAll, send } from "./client";
+import { getAll, remove, send } from "./client";
 
 /*
  * What users of the product's apps and the team say, and the team's sorting of it. It's
@@ -7,6 +7,8 @@ import { getAll, send } from "./client";
 
 export type FeedbackType = "issue" | "idea" | "question" | "praise";
 export type FeedbackFile = { objectId: string; name: string; size: number; image: boolean };
+/* What an app sent about something that broke. An issue where nothing did has only the browser and the messages. */
+export type FeedbackError = { message: string; stack: string; browser: string; messages: { level: "warn" | "error"; text: string }[] | null };
 export type FeedbackGroup = { id: string; name: string };
 export type Feedback = {
   id: string;
@@ -28,6 +30,10 @@ export type Feedback = {
   update: string | null;
   closed: boolean;
   files: FeedbackFile[];
+  /* The user's address, if their app sent it, and whether they said the team can write to them. */
+  email: string | null;
+  canBeEmailed: boolean;
+  error: FeedbackError | null;
   givenAt: string;
 };
 
@@ -45,6 +51,9 @@ export const updateFeedback = (product: string, id: string, change: FeedbackChan
     ...(change.type === null ? { type: "" } : {}),
     ...(change.group === null ? { group: "" } : {}),
   });
+
+/* Deletes a piece and all that came with it, for good. */
+export const deleteFeedback = (product: string, id: string) => remove(under(product, `/feedback/${encodeURIComponent(id)}`));
 
 /* Puts two or more pieces together in a new group. */
 export const makeFeedbackGroup = (product: string, name: string, feedback: string[]) =>

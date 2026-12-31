@@ -10,12 +10,14 @@ Puts three things from Docqet in your app:
 Use any of them. Each has its own import and styles, so an app gets only
 what it uses.
 
-> **Feedback and What's new are prototypes.** They may change completely or be
-> removed. Use them only with made-up data: your app's key is public, so anyone
-> who copies it can send feedback as your app, and read what's published for it.
+> **What's new is a prototype.** It may change completely or be removed. Use it
+> only with made-up data.
 >
-> **Stability is in alpha.** It works, but is still taking shape, so expect
-> frequent breaking changes and bugs.
+> **Feedback and Stability are in alpha.** They work, but are still taking shape,
+> so expect frequent breaking changes and bugs.
+>
+> Your app's key is public, so anyone who copies it can send feedback as your
+> app, and read what's published for it.
 
 ## Set it up
 
@@ -102,6 +104,9 @@ Each takes `page`, `address`, `about` and `title` (`open` as its argument), for 
 from there. They take `update` too, an update's ID, which
 [What's new](#whats-new) gives you.
 
+When something breaks, give it the `error` too, as
+[an error's details](#an-errors-details) says.
+
 ### Say where they are
 
 ```tsx
@@ -120,7 +125,81 @@ choose it:
 
 - `user`: an ID that tells your users apart, so your team sees how many said
   something. Without one, each piece counts as one user.
-- `metadata`: anything else, as `{ Version: "4.12.0", Role: "Front desk" }`.
+- `metadata`: anything else, as `{ Version: "4.12.0", Role: "Front desk" }`. The
+  names are shown to your users as you give them.
+- `contact`: [their email address](#their-email-address).
+- `details`: [an error's details](#an-errors-details).
+
+The form always has "See what's sent", which shows everything that goes with
+what they write, exactly as it's sent.
+
+#### Collect them on the server first
+
+The server keeps an email address or an error's details only from an app whose
+entry says so. From any other, it keeps the rest of the feedback, and logs what
+it left out:
+
+```yaml
+feedback:
+  apps:
+    front-desk:
+      # …
+      collect: [email, error-details]
+```
+
+It won't start with either unless people [sign in](../../docs/authentication.md)
+to it, since anyone who can reach a server without sign-in can read what's on
+it. Update the server before your app: an older one refuses feedback with
+something it doesn't know in it.
+
+#### Their email address
+
+```tsx
+<FeedbackProvider contact={{ email: user.email }} …>
+```
+
+| Setting  | What it does                                                                                                                                                              | If left out  |
+| -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------ |
+| `email`  | Their address, when your app knows it. They can change it when they're asked                                                                                              | They type it |
+| `send`   | `"ask"` has a box to tick, "You can email me about this". `"always"` has none: the form says the address is sent. If your app doesn't know the address, it asks after all | `"ask"`      |
+| `ticked` | Whether the box starts ticked                                                                                                                                             | `false`      |
+
+Your team sees whether the user said they can be emailed, or your app only sent
+the address. Only people reading feedback in Docqet's UI see the address. The
+command line, agents, AI assistants and webhooks don't.
+
+#### An error's details
+
+Turn them on, and open the form with the error, such as from your error
+boundary, inside the provider:
+
+```tsx
+<FeedbackProvider details={{ send: "ask" }} …>
+```
+
+```tsx
+const { open } = useFeedback();
+<button onClick={() => open({ error })}>Tell us what happened</button>;
+```
+
+The form asks what they were doing, and they can send what broke with nothing
+written. On an ordinary issue it offers the technical details alone: the browser,
+and your app's last messages.
+
+| Setting  | What it does                                                                                                                                        | If left out                                                   |
+| -------- | --------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
+| `send`   | `"ask"` has a box to tick. `"always"` has none: the form says they're sent. They only ever go with an issue                                         | `"ask"`                                                       |
+| `ticked` | Whether the box starts ticked                                                                                                                       | `true` after something breaks, and `false` on any other issue |
+| `clean`  | Your own function, which gets each part's text and returns it without what shouldn't be sent, such as `(text) => text.replaceAll(guest, "[guest]")` | Only what's below is taken out                                |
+
+With `details` set, the form keeps your app's last 20 `console.warn` and
+`console.error` messages and uncaught errors in memory, and sends them only with
+feedback. Objects in them are never opened: each is `{…}`. Your browser's console
+will say those messages come from this library, which passes them on.
+
+Email addresses, IDs and whatever follows the path in a web address are taken out
+of all of it. **Names and anything else personal aren't**, so take care what your
+app logs, and use `clean` for what you know can be in it.
 
 ### Make the form yours
 

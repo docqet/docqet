@@ -1,14 +1,15 @@
 post:
   operationId: giveFeedback
-  x-stability: prototype
+  x-stability: alpha
   summary: Give feedback
   description: >-
     Keeps what a user of one of the product's apps says, as the feedback
     library sends it. It takes no token, only the key of an app the server's
     configuration file lets in, sent from one of that app's sites, which the
     browser's `Origin` says. It answers with nothing about this feedback or any
-    other. A piece needs words
-    or a file.
+    other. A piece needs words, a file or an error's details. An email or an
+    error's details are kept only from an app whose `collect` in the
+    configuration file has them, and are left out otherwise.
   tags:
     - Feedback
   security: []

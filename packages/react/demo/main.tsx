@@ -1,4 +1,4 @@
-import { StrictMode, useState, type ReactNode } from "react";
+import { Component, StrictMode, useState, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 import { FeedbackButton, FeedbackProvider, useFeedback, useFeedbackPage, type FeedbackConfig } from "../src/feedback";
 import levels from "@docqet/react/stability/levels";
@@ -75,6 +75,13 @@ const STABILITY_LOOKS: Record<string, StabilityTheme> = {
   "The app’s own": { card: "#fff8fc", ink: "#3b1735", muted: "#7a5472", line: "#f3dcea", accent: "#b3246f", radius: "18px", font: "Georgia, serif" },
 };
 
+/* Whether an email address or an error's details go too, and how the user is told. */
+const WAYS: Record<string, { send: "ask" | "always" } | undefined> = {
+  "Asks first": { send: "ask" },
+  "Always sent": { send: "always" },
+  "Never sent": undefined,
+};
+
 const PAGES = ["Check-out", "Reservations", "Rooms to clean", "Room calendar"] as const;
 
 const Logo = () => (
@@ -97,6 +104,8 @@ function App() {
   const [look, setLook] = useState("As it comes");
   const [asks, setAsks] = useState(true);
   const [summary, setSummary] = useState(false);
+  const [email, setEmail] = useState("Asks first");
+  const [details, setDetails] = useState("Asks first");
   const chosen = LOOKS[look];
 
   return (
@@ -111,6 +120,8 @@ function App() {
         logo={<Logo />}
         user={clerk}
         metadata={{ Version: "4.12.0", Role: "Front desk" }}
+        contact={WAYS[email] && { ...WAYS[email], email: `${clerk}@example.com` }}
+        details={WAYS[details]}
         summary={summary}
         {...chosen}
         types={asks ? chosen.types : false}
@@ -132,28 +143,56 @@ function App() {
               <Menu clerk={clerk} />
             </nav>
             <main>
-              {page === "Check-out" ? <CheckOut /> : null}
-              {page === "Reservations" ? <Reservations /> : null}
-              {page === "Rooms to clean" ? <RoomsToClean /> : null}
-              {page === "Room calendar" ? <RoomCalendar /> : null}
+              <Breakable key={page}>
+                {page === "Check-out" ? <CheckOut /> : null}
+                {page === "Reservations" ? <Reservations /> : null}
+                {page === "Rooms to clean" ? <RoomsToClean /> : null}
+                {page === "Room calendar" ? <RoomCalendar /> : null}
+              </Breakable>
             </main>
             <aside aria-label="Try it as">
               <h2>Try it as</h2>
               <Choice label="Signed in as" value={clerk} values={CLERKS} onChange={setClerk} />
               <Choice label="Look" value={look} values={Object.keys(LOOKS)} onChange={setLook} />
+              <Choice label="Their email" value={email} values={Object.keys(WAYS)} onChange={setEmail} />
+              <Choice label="An error’s details" value={details} values={Object.keys(WAYS)} onChange={setDetails} />
               <label className="check">
                 <input type="checkbox" checked={asks} onChange={(e) => setAsks(e.target.checked)} /> Ask what type it is
               </label>
               <label className="check">
                 <input type="checkbox" checked={summary} onChange={(e) => setSummary(e.target.checked)} /> Ask for a summary
               </label>
-              <p>Feedback goes to {__DOCQET_SERVER__}. It’s a prototype, so make up what you say.</p>
+              <p>Feedback goes to {__DOCQET_SERVER__}. It keeps emails and errors’ details only if its configuration collects them.</p>
             </aside>
           </div>
         </News>
         <FeedbackButton />
       </FeedbackProvider>
     </StabilityProvider>
+  );
+}
+
+/* What the app shows in place of a page that broke, with a way to say what happened. */
+class Breakable extends Component<{ children: ReactNode }, { error: unknown }> {
+  state = { error: null };
+  static getDerivedStateFromError = (error: unknown) => ({ error });
+  render() {
+    return this.state.error === null ? this.props.children : <Broken error={this.state.error} />;
+  }
+}
+
+function Broken({ error }: { error: unknown }) {
+  const { open } = useFeedback();
+  return (
+    <>
+      <h1>This page stopped working</h1>
+      <p>Going to another page usually fixes it. If it happens again, tell us what you were doing.</p>
+      <div className="actions">
+        <button type="button" onClick={() => open({ error })}>
+          Tell us what happened
+        </button>
+      </div>
+    </>
   );
 }
 
@@ -195,6 +234,8 @@ function Menu({ clerk }: { clerk: string }) {
 
 function CheckOut() {
   useFeedbackPage({ page: "Check-out", address: "/rooms/:room/check-out", about: "capability:check-out" });
+  const [broken, setBroken] = useState(false);
+  if (broken) throw new TypeError("Cannot read properties of null (reading 'total'), for harlow@example.com");
   return (
     <>
       <h1>Check out room 214</h1>
@@ -218,6 +259,17 @@ function CheckOut() {
         </FeedbackButton>
         <UpdatesButton update={__SPLIT_THE_BILL__} />
       </section>
+      <div className="actions">
+        <button
+          type="button"
+          onClick={() => {
+            console.warn("Couldn’t load the minibar charges for stay 4411");
+            setBroken(true);
+          }}
+        >
+          Break this page
+        </button>
+      </div>
     </>
   );
 }
