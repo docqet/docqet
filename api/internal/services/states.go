@@ -100,7 +100,11 @@ func (s *StateService) Apply(ctx context.Context, project state.ProjectKey, sha 
 		if err := s.states.PutState(ctx, hash, body); err != nil {
 			return err
 		}
-		created, err = s.states.UpsertCommit(ctx, c)
+		if created, err = s.states.UpsertCommit(ctx, c); err != nil || created {
+			return err
+		}
+		// Sent again, it was applied when it first was.
+		c, err = s.states.GetCommit(ctx, project, sha)
 		return err
 	})
 	if err != nil {

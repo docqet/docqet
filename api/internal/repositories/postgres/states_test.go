@@ -13,6 +13,26 @@ import (
 	"github.com/docqet/docqet/api/internal/state"
 )
 
+// Two commits can be made at the same moment, as a rebase makes them. Sending the
+// first of them again doesn't make it the latest.
+// docqet:verifies rule:applying-twice-changes-nothing
+func TestSendingACommitAgainLeavesTheLatest(t *testing.T) {
+	ctx, db := t.Context(), open(t)
+	states := postgres.NewStateRepository(db)
+	must(t, states.PutState(ctx, "h", []byte("{}")))
+	for i, sha := range []string{"a", "b", "a"} {
+		if _, err := states.UpsertCommit(ctx, repositories.AppliedCommit{Key: project, SHA: sha, CommittedAt: at, AppliedAt: at.Add(time.Duration(i) * time.Minute), StateHash: "h"}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if latest, err := states.GetLatestCommit(ctx, project); err != nil || latest.SHA != "b" {
+		t.Errorf("GetLatestCommit = %s, %v, want b", latest.SHA, err)
+	}
+	if latests, err := states.ListLatestCommits(ctx); err != nil || len(latests) != 1 || latests[0].SHA != "b" {
+		t.Errorf("ListLatestCommits = %+v, %v, want b", latests, err)
+	}
+}
+
 func TestStates(t *testing.T) {
 	ctx, db := t.Context(), open(t)
 	states := postgres.NewStateRepository(db)
@@ -37,10 +57,13 @@ func TestStates(t *testing.T) {
 			t.Fatalf("UpsertCommit(%s) = %v, %v, want it created", c.SHA, created, err)
 		}
 	}
-	first.AppliedAt = at.Add(time.Minute)
-	if created, err := states.UpsertCommit(ctx, first); err != nil || created {
+	// Sent again, a commit has its new state, but was applied when it first was.
+	again := first
+	again.AppliedAt, again.StateHash = at.Add(time.Minute), "h2"
+	if created, err := states.UpsertCommit(ctx, again); err != nil || created {
 		t.Errorf("UpsertCommit again = %v, %v, want it replaced", created, err)
 	}
+	first.StateHash = "h2"
 	if got, err := states.GetCommit(ctx, project, "a"); err != nil || !reflect.DeepEqual(got, first) {
 		t.Errorf("GetCommit = %+v, %v, want %+v", got, err, first)
 	}

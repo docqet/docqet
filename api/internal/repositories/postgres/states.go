@@ -40,7 +40,10 @@ func (r *StateRepository) GetState(ctx context.Context, hash string) ([]byte, er
 	return body, err
 }
 
-// UpsertCommit stores c, replacing what's stored for its project and SHA.
+// UpsertCommit stores c, replacing what's stored for its project and SHA, but
+// for when it was first applied: that settles which of two commits made at the
+// same moment is latest, so sending one again can't change it.
+// docqet:implements rule:applying-twice-changes-nothing
 func (r *StateRepository) UpsertCommit(ctx context.Context, c repositories.AppliedCommit) (bool, error) {
 	q := on(ctx, r.db)
 	var exists int
@@ -57,7 +60,7 @@ func (r *StateRepository) UpsertCommit(ctx context.Context, c repositories.Appli
 		VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
 		ON CONFLICT (product, project, sha) DO UPDATE SET
 			parents = excluded.parents, committed_at = excluded.committed_at,
-			applied_at = excluded.applied_at, state_hash = excluded.state_hash,
+			state_hash = excluded.state_hash,
 			indexed_at = excluded.indexed_at`,
 		c.Key.Product, c.Key.Project, c.SHA, string(parents), c.CommittedAt, c.AppliedAt,
 		c.StateHash, c.IndexedAt)

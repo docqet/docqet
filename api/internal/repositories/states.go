@@ -28,7 +28,8 @@ type StateRepository interface {
 	PutState(ctx context.Context, hash string, body []byte) error
 	// GetState returns the state body stored under hash, or ErrNotFound.
 	GetState(ctx context.Context, hash string) ([]byte, error)
-	// UpsertCommit stores c, replacing what's stored for its project and SHA.
+	// UpsertCommit stores c, replacing what's stored for its project and SHA,
+	// but for when it was first applied.
 	// created reports whether there was nothing stored for them before.
 	UpsertCommit(ctx context.Context, c AppliedCommit) (created bool, err error)
 	// GetCommit returns a project's commit, or ErrNotFound.

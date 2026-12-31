@@ -68,3 +68,35 @@ func TestProjectsAreKeptByProduct(t *testing.T) {
 		t.Errorf("ListLatestCommits = %+v, %v, want %+v", got, err, latests)
 	}
 }
+
+// Two commits can be made at the same moment, as a rebase makes them. Sending the
+// first of them again doesn't make it the latest.
+// docqet:verifies rule:applying-twice-changes-nothing
+func TestSendingACommitAgainLeavesTheLatest(t *testing.T) {
+	ctx := t.Context()
+	db, err := database.Open(ctx, database.Config{Provider: database.SQLite, Path: filepath.Join(t.TempDir(), "docqet.db")})
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = db.Close() })
+	if _, _, err := database.Migrate(ctx, db, database.SQLite); err != nil {
+		t.Fatal(err)
+	}
+	states := sqlite.NewStateRepository(db)
+	if err := states.PutState(ctx, "h", []byte("{}")); err != nil {
+		t.Fatal(err)
+	}
+	project := state.ProjectKey{Product: "hotel", Project: "ui"}
+	at := time.Date(2026, 12, 1, 9, 0, 0, 0, time.UTC)
+	for i, sha := range []string{"a", "b", "a"} {
+		if _, err := states.UpsertCommit(ctx, repositories.AppliedCommit{Key: project, SHA: sha, CommittedAt: at, AppliedAt: at.Add(time.Duration(i) * time.Minute), StateHash: "h"}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if latest, err := states.GetLatestCommit(ctx, project); err != nil || latest.SHA != "b" {
+		t.Errorf("GetLatestCommit = %s, %v, want b", latest.SHA, err)
+	}
+	if latests, err := states.ListLatestCommits(ctx); err != nil || len(latests) != 1 || latests[0].SHA != "b" {
+		t.Errorf("ListLatestCommits = %+v, %v, want b", latests, err)
+	}
+}

@@ -862,7 +862,7 @@ components:
         appliedAt:
           type: string
           format: date-time
-          description: When the server was last sent it.
+          description: When the server was first sent it.
 
     Project:
       type: object
