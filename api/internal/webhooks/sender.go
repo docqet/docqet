@@ -14,6 +14,7 @@ import (
 	"log/slog"
 	"net/http"
 	"net/url"
+	"regexp"
 	"slices"
 	"strconv"
 	"strings"
@@ -321,7 +322,7 @@ func (s *Sender) withImage(e event) (event, error) {
 func (s *Sender) attempt(h *hook, e event) error {
 	r, err := http.NewRequestWithContext(s.sending, http.MethodPost, h.URL, bytes.NewReader(e.body))
 	if err != nil {
-		return withoutURL(err)
+		return errors.New("its address can't be used")
 	}
 	now := time.Now()
 	signatures := make([]string, len(h.signers))
@@ -344,7 +345,7 @@ func (s *Sender) attempt(h *hook, e event) error {
 	}
 	resp, err := s.client.Do(r)
 	if err != nil {
-		return withoutURL(err)
+		return withoutAddress(err, r.URL)
 	}
 	defer func() { _ = resp.Body.Close() }()
 	// Reading a short answer lets the connection be used again.
@@ -375,11 +376,14 @@ func (s *Sender) lost(h *hook, e event, err error) {
 	s.logger.Error("event lost", "webhook", h.ID, "event", e.id, "type", e.kind, "error", err)
 }
 
-// withoutURL is err without the address it was for, which can hold a secret.
-func withoutURL(err error) error {
-	var wrong *url.Error
-	if errors.As(err, &wrong) {
-		return wrong.Err
+// withoutAddress is why a request to u failed, without its address: some tools
+// put a webhook's secret in the host's name, others in the path. What's
+// underneath an error with the whole address can still name the host, such as
+// one that can't be looked up, or whose certificate is another's.
+func withoutAddress(err error, u *url.URL) error {
+	if wrong, ok := errors.AsType[*url.Error](err); ok {
+		err = wrong.Err
 	}
-	return err
+	host := regexp.MustCompile(`(?i)` + regexp.QuoteMeta(u.Hostname()))
+	return errors.New(host.ReplaceAllLiteralString(err.Error(), "its host"))
 }

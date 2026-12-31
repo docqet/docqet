@@ -3,12 +3,15 @@ package webhooks
 import (
 	"bytes"
 	"context"
+	"crypto/x509"
 	"encoding/base64"
 	"encoding/json"
 	"io"
 	"log/slog"
+	"net"
 	"net/http"
 	"net/http/httptest"
+	"net/url"
 	"slices"
 	"strings"
 	"sync"
@@ -172,6 +175,22 @@ func TestLogsSayNothingSecret(t *testing.T) {
 	for _, secret := range []string{"made-up-token", newSecret, "The total is wrong", "guest@example.com"} {
 		if strings.Contains(logged, secret) {
 			t.Errorf("it logged %q, which has %q in it", logged, secret)
+		}
+	}
+}
+
+// Some tools have the secret in the host's name, and what's wrong underneath can
+// name the host again.
+func TestAFailureDoesntNameTheHost(t *testing.T) {
+	const host = "made-up-token.example.com"
+	at := &url.URL{Scheme: "https", Host: host + ":8443"}
+	for _, wrong := range []error{
+		&net.OpError{Op: "dial", Net: "tcp", Err: &net.DNSError{Err: "no such host", Name: strings.ToUpper(host), IsNotFound: true}},
+		x509.HostnameError{Certificate: &x509.Certificate{DNSNames: []string{"other.example.com"}}, Host: host},
+	} {
+		err := withoutAddress(&url.Error{Op: "Post", URL: at.String(), Err: wrong}, at)
+		if strings.Contains(strings.ToLower(err.Error()), "made-up-token") || !strings.Contains(err.Error(), "its host") {
+			t.Errorf("it says %q, want why it failed without the host", err)
 		}
 	}
 }
