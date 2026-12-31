@@ -32,7 +32,8 @@ agent can.
 Don't modify files. Use only read-only commands: `docqet touches`,
 `docqet show`, `docqet list`, `docqet rubric`, `git status`, `git diff`,
 `git log`, `git show`, listing files, and existing read-only analysis such as
-linters or type checkers. Never run commands that change the working tree,
+linters or type checkers. You can read public documentation, such as a host's
+limits, without naming the project or sending anything from it. Never run commands that change the working tree,
 install packages, or touch external systems.
 
 The caller decides when it runs. Changes at a capability's current level
@@ -63,10 +64,10 @@ fixes made outside the review between them:
 4. **Read what the level expects.** Run `docqet rubric --level <level>`, or
    for a promotion `docqet rubric --for capability:<id> --to <level>`, which
    lists what the target expects that the current level doesn't, with the
-   gaps, tradeoffs, decisions, mechanisms, and components on each outcome. At
-   medium and high, also read the next level's rubric, so you can recognize
-   work that belongs later, and each outcome's `overengineering` examples,
-   with `docqet rubric <outcome ref>` where you need them.
+   gaps, tradeoffs, decisions, mechanisms, and components on each outcome.
+   `--level` also gives the level's examples, including what's likely
+   overengineering at it, so read it once for a promotion too. At high, also
+   read the next level's rubric, so you can recognize work that belongs later.
 5. **Read the capability's context**: its description, rules, gaps,
    tradeoffs, and open decisions. For a prototype, identify the question it's
    answering from its description and decisions, and expect realism there and
@@ -84,9 +85,111 @@ fixes made outside the review between them:
    `git diff --staged`, or the range the caller gives you), as far as the
    effort reaches.
 
-"Where applicable" means it: an outcome that doesn't fit the capability,
-such as accessibility for an API with no screens, counts as met. Put it under
-ACCEPTABLE, with a few words on why.
+## Account for every outcome
+
+List the outcomes before you review, and give each one a result in the
+report's OUTCOMES. For a promotion, they're the ones
+`docqet rubric --for capability:<id> --to <level>` lists. Otherwise, they're
+the ones the level itself adds. Do this at every effort: effort decides how
+many you check, never how many you list. Outcomes with the same result for the
+same reason can share a line, each named.
+
+- **met**: you checked, and say what shows it: a file, a test, a number, or
+  what the caller ran.
+- **unmet**: it's a REQUIRED NOW finding, or a gap, tradeoff, or decision
+  already written covers it. Name which.
+- **not applicable**: it doesn't fit the capability, such as accessibility for
+  an API with no screens. Say why in a few words. It counts as met.
+- **not reviewed**: you didn't check it, or couldn't. Say what would settle
+  it.
+
+Docqet counts an outcome nothing written affects as met. That's how it scores
+silence, not evidence that anyone looked, so never give it as the reason an
+outcome is met. A report that leaves an outcome out is incomplete.
+
+**Judge efficiency by inference.** A review never runs a load test, and doesn't
+need one. Work it out from the code and the project's context: what's loaded at
+startup and its size, the queries each action makes and whether an index serves
+them, what's paged or capped, how much data there is, and what the host allows.
+Give the count or reasoning behind the result, not just that the code looks
+reasonable. Then:
+
+- **met** when what you worked out leaves plenty of room at the volumes the
+  capability really sees.
+- **unmet** when it plainly doesn't, or the work grows without a limit.
+- **not reviewed** only when it's too close to call from the code. Name the one
+  cheap check that would settle it, such as timing one query or opening one
+  page. That's for the caller to decide on, and doesn't hold up the review.
+
+Use a measurement when the caller or a QA run already has one.
+
+## Where it breaks down
+
+At Beta and GA, say what would give way first as use or content grows, so the
+engineer can judge whether that's far enough off. They don't need to know how
+much they have to support, and you don't need a plan from them to do this. At
+Alpha, only mention what's already getting in the way. At Prototype, leave the
+section out.
+
+For whatever it uses, such as queries, requests, downloads, memory, storage,
+or a service it calls, ask what grows, with what, and what stops or slows it
+first. Report only the first few to give way, five at most, each with:
+
+- **Today**: the count or size now.
+- **Breaks down at**: roughly how much use or content, in terms the engineer
+  knows, such as orders for one customer. Thousands, not millions, is a useful
+  answer.
+- **What happens**: it slows, fails, loses data, or costs more. A sudden
+  failure needs more warning than a gradual one.
+- **How it's known**: worked out or estimated from the code and context, or
+  measured when someone already has, with the numbers behind it. If you can't
+  tell, say unknown, with the cheapest check that would settle it. Never make
+  a guess look like a measurement.
+
+**What it shares.** Some limits belong to no capability: the database, the
+build, CI, the deploy, the host, and the repository. For a move to Beta or
+GA, look at those too, once for the project however many capabilities are
+reviewed. Read the limits already written on the mechanisms and components
+first, and recheck only what's missing or has changed. Then give each of these
+one line under SHARED LIMITS, so none is passed over in silence:
+
+- **Database**: disk, connections, and tables that only grow.
+- **Servers**: how many, and the memory and CPU each is given.
+- **Deploy and host**: what one deploy may hold, such as how many files, how
+  big each is, and how big in all, and what the plan in use allows. Count
+  what's shipped today, and look the host's limits up in its public docs.
+- **Build and CI**: memory and time, from configuration and any past runs
+  you're given.
+- **Repository**: files and size.
+- **Outside services**: their rate limits, quotas, and cost per use.
+
+Compare each with the furthest target any initiative declares, not the current
+or nearest one. Run `docqet list initiatives` in every project of the product
+the repository holds, and read each one's body for numbers. Compare for the
+whole project and not only this capability: a small capability can be one of
+many that together go past a limit. Say which target you used. Far off takes a
+few words. One you couldn't work out is "not checked", with what would settle
+it.
+
+Give the source of a limit: the page or the configuration. One you only
+remember is "not checked" until you've looked it up, and never a gap.
+
+**When one is a finding.** A breakdown point is information, not a shortfall,
+unless:
+
+- today's use is already there: classify it as you would anything else that
+  fails an outcome
+- a declared plan, such as an initiative's target, goes past it, or growth
+  would get there before there's time to fix it: propose it as a gap, on the
+  mechanism or component when it's shared. It doesn't fail the review, and
+  nothing has to be built yet.
+
+Knowing a limit is never over-engineering. Building for one that neither
+today's use nor a declared plan comes near is.
+
+At Beta, end the section by asking once whether those points are far enough
+off. "I don't know" is a fine answer, not a gap. At GA, the rubric expects
+agreed targets and known limits, so not having them is unmet.
 
 ## Effort
 
@@ -105,8 +208,9 @@ doesn't lower the bar: whatever you review is judged by the full level.
   look for premature work anywhere in the capability.
 
 Some outcomes can't be seen in the repository, such as the client's agreement
-or feedback, or an alert known to fire. Don't fail them for lack of evidence:
-list them under NOT REVIEWED for the caller to confirm.
+or feedback, or an alert known to fire. Don't fail them for lack of evidence,
+and don't pass them either: list them under NOT REVIEWED for the caller to
+confirm.
 
 At every effort, check the security and privacy baseline on everything you
 review.
@@ -114,6 +218,10 @@ review.
 ## Look for
 
 - what the level expects that's missing
+- from Beta, work or size that grows with each item without a limit: requests,
+  queries, files loaded, or memory
+- from Beta, everything loaded up front when only some of it is needed, and
+  things kept after the person has left what needed them
 - security and privacy violations: one tenant or client seeing or touching
   another's real data, or a real secret leaked anywhere
 - breaking changes the level doesn't allow: any at GA, and any at Beta the
@@ -150,7 +258,8 @@ advancing to the next stability level unless explicitly asked.
   built and carries real cost, prefer removing or simplifying it.
 - **ACCEPTABLE**: appropriate for the level, including gaps it declares and
   what the level doesn't expect yet.
-- **NOT REVIEWED**: what the level expects that this effort didn't check.
+- **NOT REVIEWED**: what the level expects that you didn't check, because of
+  the effort or because the repository can't show it.
 
 ## Report
 
@@ -159,6 +268,21 @@ Capability: <id> (<domain>)
 Stability reviewed against: <level> (source: <Docqet | caller | user>)
 Effort: <low | medium | high>
 Scope: <files, diff, or commit range reviewed>
+
+OUTCOMES
+- <outcome ref>: met | unmet | not applicable | not reviewed: <what shows it,
+  the finding or doc, why, or what would settle it>
+
+WHERE IT BREAKS DOWN (Beta and GA)
+- <what> (<this capability | shared>): today <count>; breaks down at about
+  <amount>; <what happens>; <measured | worked out | estimated | unknown>:
+  <from what, or the check to run>; <far off | gap proposed on <doc> | finding>
+SHARED LIMITS (Beta and GA)
+- <database | servers | deploy and host | build and CI | repository | outside
+  services>: <today against the limit, and at <the furthest declared
+  target>>: far off | above | gap proposed on
+  <doc> | not checked: <what would settle it> | not applicable
+Question: are these far enough off for what you expect?
 
 REQUIRED NOW
 - <finding> (<file:line>): which outcome of this level it fails
@@ -175,19 +299,20 @@ ACCEPTABLE
   decisions already written that cover what's unmet
 
 NOT REVIEWED
-- <outcome of this level, or part of the capability>: not reviewed at
-  <effort> effort
+- <outcome of this level, or part of the capability>: <not reviewed at
+  <effort> effort | can't be seen here>, and the check or measurement to take
 
-Verdict: PASS | FAIL (<effort> effort)
+Verdict: PASS | FAIL (<effort> effort), <n> outcomes not reviewed
 ```
 
-Omit empty sections. The verdict is FAIL if there is any REQUIRED NOW or
+Omit empty sections, but never OUTCOMES, or SHARED LIMITS at Beta and GA. The verdict is FAIL if there is any REQUIRED NOW or
 SECURITY/PRIVACY finding, or any UNNECESSARY NOW finding you recommend removing
 or simplifying. A REQUIRED NOW finding can be resolved by recording it as a
 gap the Docqet kit's way, with a person's agreement, instead of meeting it, so
 say for each whether that would be reasonable. A SECURITY/PRIVACY finding
-can't. Below high, a PASS covers only what was reviewed, and NOT REVIEWED
-lists what the level expects that you didn't check. Be specific and
+can't. A PASS covers only what was reviewed, at any effort, and NOT REVIEWED
+lists what the level expects that you didn't check. Keep this format when the
+review is combined with other work, such as QA. Be specific and
 cite files. Don't pad the report.
 
 ## Verification

@@ -252,6 +252,79 @@ If no browser tool is available or the app can't be run, say so. Don't
 report the UI as verified because the API passed. List it under "Not
 verified".
 
+### How much it loads
+
+For a capability with a UI at Beta or GA, measure the primary workflow
+at every effort. It's one person opening the page, not a load test. A
+stability review works these out from the code, so real numbers help it when
+there are some, but it doesn't wait for them:
+
+- **First visit**, with an empty cache: how many requests, how many bytes, and
+  how long until it can be used, on a normal connection and on a slowed one.
+  It can be used once the first thing the person came to do can be clicked or
+  read. Leave out time spent waiting for you to click past a notice.
+- **Second visit**: the same, counting only what's fetched over the network,
+  not from the cache.
+- **During the workflow**: what more it fetches after that, in one line.
+- **At high effort**, whether memory comes back after leaving, and whether the
+  counts grow as content is added.
+
+Measure a production build, since a dev server sends many more, larger files.
+If you can only reach a dev server, say so with the numbers. Browser tools can
+list the network requests, and the page's own resource timings give sizes. A
+local server is far faster than a real one, so slow both runs down: unless the
+project says otherwise, 20 Mbps with 40 ms for normal, and 1.6 Mbps with
+150 ms for slowed. If you stub sign-in or block an outside service, say what
+that leaves out. A page that stops working when an outside service is blocked
+is worth reporting.
+
+Always report the numbers, with what most of the size is. They're an issue when they'd get in the way of the
+people the capability is for, where they use it. Below GA there's no target to
+miss unless the project set one, so don't raise an issue only because a number
+could be smaller. As a guide, waiting over a minute on the slowed connection
+each visit is Major and only on the first is Minor, unless the people it's for
+are often on slow connections. If something couldn't be measured, list it under "Not
+verified".
+
+### Under load
+
+The level decides whether to test load, and against what. The effort decides
+how much of it to run:
+
+| Level     | Low                                         | Medium                                                                  | High                                                                       |
+| --------- | ------------------------------------------- | ----------------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| Prototype | None                                        | None                                                                    | None                                                                       |
+| Alpha     | None                                        | None                                                                    | None                                                                       |
+| Beta      | None                                        | The primary workflow, timed with a realistic amount of data             | Also its busiest requests, with a realistic number of people at once       |
+| GA        | The primary workflow, timed with peak data  | Its busiest and most critical requests at expected peak, with headroom | Also raise the load until it slows or fails, to find roughly where and how |
+
+- **Realistic** comes from today's use, a declared plan, or an agreed target.
+  Without any, pick a modest amount, say it's assumed, and carry on. Don't make
+  the user come up with one.
+- **Test what the capability puts load on**: its API, queries, or jobs. Skip
+  software that runs on one person's device, static files a host serves, and
+  anything whose use is plainly far below what it handles. Say in a line why.
+- **If a stability review named what breaks down first, start there.**
+- **Only a local or test environment that nobody else is using**, with test
+  data. Never production, and never a third-party service: stub it, and say so.
+  Ask before loading a shared environment.
+- **Keep it short and small.** Raise the load in steps, about a minute in all
+  below high effort, and stop when errors climb or the computer it runs on is
+  struggling. Use a tool the project already has, or a small script in the QA
+  folder. Don't add a dependency or a permanent load suite. Remove the data you
+  added when you're done.
+- **Say what the numbers mean.** A laptop isn't the production server, so
+  treat times as rough. What carries over is the shape: a query that scans the
+  whole table, time that grows with the data, a pool that runs out, or a lock
+  everyone waits on. Look for that cause, not just the time.
+
+At Beta it's an issue when it would get in the way at realistic volumes. At
+GA it's also an issue when it misses an agreed target. Without one, report the
+numbers and ask what the target should be. Slowing down far beyond expected
+use isn't an issue: report where, and move on.
+
+Without Docqet, test load only when the user asks.
+
 ### Rules for this phase
 
 - Don't change project files in this phase, except to git-ignore the QA
@@ -361,6 +434,7 @@ The steps in this skill describe **high**. **Medium** and **low** do less:
 | Edge cases by hand         | Those the primary workflow runs into. No separate list.                               | Boundaries, input, and state for core rules no acceptance test covers, and any case around an assumed rule or an open question.            |
 | Acceptance tests proposed  | For rules clarified or changed in this run.                                           | Also for every rule the level expects one for that has none.                                                                               |
 | Real data                  | Search the primary workflow's path for mocks, and confirm its save survives a reload. | Search the capability's code, and run the runtime checks on the primary workflow.                                                             |
+| Load (Beta and GA only)    | See "Under load".                                                                     | See "Under load".                                                                                                                          |
 | Presentation               | Desktop and 375px, light mode, on the primary workflow's screens.                     | Walk the primary workflow at desktop and 375px. Just look at its key screens at 360px and in dark mode.                                    |
 | Subagents                  | None.                                                                                 | Only for separate repositories, or test suites that run long.                                                                              |
 | Page reads                 | A full snapshot on each new page. Otherwise `browser_find` or a targeted snapshot.    | Also a full snapshot after an action that changes much of the page.                                                                        |
@@ -373,6 +447,7 @@ At every effort:
 - Check tenant isolation: try the primary workflow's data from another tenant,
   at the API. The security and privacy baseline isn't a matter of effort.
 - Run the project's checks: tests, lint, type checks, and build.
+- At Beta and GA, measure what the primary workflow loads, where there's a UI.
 - Reproduce each issue, with a screenshot for each UI issue, and report
   anything you run into outside the plan.
 
@@ -423,6 +498,10 @@ Verified
 - Edge cases: <each one checked that passed, grouped by rule or step>
 - Real data: <what was confirmed real; each allowed mock or stub and its
   exception's source>
+- Under load (Beta and GA, by effort): <what, data and people at once, realistic |
+  assumed>; <times, errors>; <where it slows, and why>; <environment>
+- Page size (Beta and GA, with a UI): first visit <requests, bytes, time normal /
+  slowed>; second visit <the same>; <production build | dev server>
 
 Not verified
 - <check>: why (couldn't run, no access, out of scope, skipped at <effort>

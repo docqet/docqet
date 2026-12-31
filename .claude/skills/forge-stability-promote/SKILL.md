@@ -81,6 +81,14 @@ Proposed as gaps instead:
 - <outcome left unmet for now>: close later | accepted as a tradeoff, and why;
   with its impact, likelihood, and reach
 
+Not reviewed:
+- <outcome of the target nobody has checked>: the check or measurement that
+  would settle it
+
+Where it breaks down (Beta and GA, from the review):
+- <what>: about <amount>, today <count>, <how it's known>
+Are these far enough off for what you expect?
+
 What we are intentionally NOT doing yet:
 - <tempting work that belongs to a later level, or is speculative>
 
@@ -89,7 +97,17 @@ Gaps that remain acceptable at <target>:
 ```
 
 Without a review in step 2, say the delta covers only what's written in
-Docqet, so it can miss shortfalls nobody recorded.
+Docqet, so it can miss shortfalls nobody recorded, and list every outcome
+nothing written affects under "Not reviewed".
+
+Take the quick checks under "Not reviewed" that you can, such as timing one
+query, and leave the rest for the user. Don't run load tests here:
+`forge-test-qa` does that, as far as the level and effort call for it.
+
+The user doesn't have to know how much they need to support. If they don't,
+carry on. With their agreement, write the shared limits where the next review
+will find them: in the mechanism's body, or as a gap on it when today's use or
+a declared plan goes past one.
 
 The rubric is a guideline, not a gate. Each REQUIRED NOW finding is either in
 "What changes are required" or, where closing it now isn't worth it, proposed
@@ -138,10 +156,11 @@ call too. Otherwise, proceed.
 
 ## 6. Record
 
-Below high effort, a full review didn't check everything the target
-expects. Show its NOT REVIEWED list and ask before recording the new level.
-With `no review`, nothing read the code against the target: say so and ask
-before recording it.
+Never record the new level while an outcome is unreviewed and the user hasn't
+been told. At any effort, show what's still not reviewed and ask before
+recording it. Being asked to promote doesn't answer that, and neither does an
+earlier review whose report never said. With `no review`, nothing read the
+code against the target: say so and ask before recording it.
 
 Only when the last review passes for the target, or with `review before` or
 `no review` once the checks pass: record the agreed gaps the kit's way, then
