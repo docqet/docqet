@@ -32,7 +32,7 @@ flowchart LR
 
 Agents use the **kit** to keep a repository's intention and evidence current
 as they build. The **`docqet` CLI** reads the repository, on a laptop or in
-CI, and sends each commit's state and its test results to the **server**,
+CI, and sends the state after each push and its test results to the **server**,
 which combines every project's state and shows it to everyone with a stake in
 the software. The CLI and the server are the same program.
 
@@ -76,7 +76,7 @@ which serves the UI.
   in any CI. Every read can come from the working tree or the server. Its commands are drafted in
   [`api/cmd/docqet/`](../api/cmd/docqet/).
 - **As the server**, with `docqet serve`, it's where projects come together.
-  It holds each project's applied state at every commit on its main branch,
+  It holds each project's applied state after each push to its main branch,
   with the results sent for each, and combines projects into one view of the
   product, each doc as the project that declares it wrote it, with what the
   others contribute. It offers an API for the UI,

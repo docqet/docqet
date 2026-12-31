@@ -297,8 +297,8 @@ step mints the CI's OIDC token into `DOCQET_TOKEN`, asking for the server's
 wrote it could otherwise have the token sent to a server of theirs, and
 `serverClient` refuses. A stored login needs no such check, since it's only sent
 to the server it's for. If a long backfill outlives a CI's, `apply` stops on the 401, and
-running it again carries on from where it stopped, since sending a commit
-twice changes nothing.
+running it again with the same `--from` carries on from where it stopped, since
+sending a commit twice changes nothing.
 
 ## What it records
 

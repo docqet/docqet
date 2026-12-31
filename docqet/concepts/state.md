@@ -164,15 +164,7 @@ with each list cut down to its keys:
 - **`findings`**: everything the indexer found wrong (see
   [finding](finding.md)), each with its `type`, `subject`, `file`,
   `capabilities` and `message`, and the `target` a `defined-elsewhere` names.
-- **`rubric`**: [the stability rubric](rubric.md) the project was
-  indexed against, so the UI can show it beside each capability. It's the
-  YAML's `kinds`, and its `qualities`, each with its `levels` as a list in
-  level order. Each level has its `level`, `summary` as `null` where it has
-  none, and its `outcomes`, `implementation` and `overengineering`, each a
-  list, empty where it has none. Each outcome has its reference,
-  `outcome:<quality>/<level>/<id>`, as its ID, its `level`, `name`, `expectation`, `until`
-  as `null` where it has none, `from` as `follows` for the one worked out
-  from the rules a capability follows and `null` for the
-  rest, and its own `implementation` and
-  `overengineering`. Every example in either is its `text` and `kinds`, with
-  `kinds` empty where it isn't tagged.
+
+The [stability rubric](rubric.md) isn't in a state. It's the same for every
+project and built into `docqet`, so a state is read against the rubric of the
+`docqet` reading it.

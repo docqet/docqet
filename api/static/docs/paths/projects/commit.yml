@@ -5,7 +5,7 @@ put:
   description: >-
     Stores a project's state at a commit on its main branch, replacing any
     stored for that commit, so sending a commit twice changes nothing.
-    `docqet apply` sends one for each new commit, oldest first.
+    `docqet apply` sends one for the last commit of each push.
 
 
     The server checks the state with the same check the CLI runs. It refuses a

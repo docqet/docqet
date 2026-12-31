@@ -36,7 +36,7 @@ server and the UI never disagree.
 
 - **The repository owns intention, and the server owns what was observed.**
   Docs, levels, gaps and decisions are only ever declared in the repository.
-  The server holds what happened at each commit: the state indexed from it,
+  The server holds what happened at each commit sent: the state indexed from it,
   and test and QA results. The command never asks the server to change
   intention, and the server never reads a repository.
 - **A read is the same wherever its states come from.** Listing gaps, showing
@@ -76,7 +76,7 @@ the server are separate, since they aren't reads.
 | [`docqet login`](#docqet-login) | Sign in to a server, as a person | Server |
 | [`docqet token`](#docqet-token) | Let a tool act for you, and cut one off | Server |
 | [`docqet preview`](#docqet-preview) | Show the working tree on a server running on this machine | Server |
-| [`docqet apply`](#docqet-apply) | Send the main branch's new commits to the server | Server |
+| [`docqet apply`](#docqet-apply) | Send the main branch's last commit to the server | Server |
 | [`docqet remove`](#docqet-remove) | Remove a project from the server, such as one that was renamed | Server |
 | [`docqet results`](#docqet-results) | Send test or QA results for a commit | Server |
 | [`docqet feedback`](#docqet-feedback) | View, add and sort what users and the team say, at Alpha | Server |
@@ -551,7 +551,7 @@ takes no [source flags](#where-a-read-comes-from).
 
 ## Acting on the server
 
-The server holds each project's applied state at every commit on its main
+The server holds each project's applied state after each push to its main
 branch, each commit's test and QA results, and the product those projects
 make up. These commands are how anything gets there. They aren't reads, so
 they take no source flags.
@@ -650,16 +650,16 @@ docqet preview --port 8090   # on another port
 
 ### `docqet apply`
 
-Sends the main branch's new commits to the server, oldest first:
+Sends the main branch's last commit to the server:
 
-1. Asks the server for the last commit it has for this project.
-2. Walks from there to `HEAD` along the first-parent line, and indexes each
-   commit, reading its files from git without checking it out.
-3. Sends each commit's state with its SHA, parents and commit time.
+1. Asks the server for the last commit it has for this project, and stops if
+   that's `HEAD`.
+2. Indexes `HEAD`, reading its files from git without checking it out.
+3. Sends its state with its SHA, parents and commit time.
 
 ```sh
 docqet apply                            # in CI, on the main branch
-docqet apply --from 0a9f6b3             # a project's first apply, or a backfill
+docqet apply --from 0a9f6b3             # every commit from this one on, oldest first
 docqet apply --from 0a9f6b3 --replace   # re-index and replace, after a format change
 docqet apply --dry-run                  # what would be sent
 ```
@@ -670,11 +670,12 @@ docqet apply --dry-run                  # what would be sent
   ran it from a laptop can see what they sent.
 - **Sending a commit twice changes nothing,** so a retried CI job is
   harmless, and a job that was skipped is caught up by the next one.
-- **A push of several commits runs CI once,** at its head. Walking from the
-  server's last commit covers every commit in between.
+- **The commits between the server's last and `HEAD` aren't sent.** That's
+  [a tradeoff](../../../docqet/tradeoffs/only-the-last-commit-is-sent.md).
+  `--from` sends them, along the first-parent line, whenever they're wanted.
 - **When the server's last commit isn't in the branch's history**, because
-  main was rewritten, it stops and says so, rather than guessing. `--from`
-  then says where to start.
+  main was rewritten, or `HEAD` is behind it, it stops and says so, rather than
+  guessing. `--from` then says where to start.
 - **A project is its ID and its product.** After either changes in
   `docqet.yaml`, the server has nothing for it yet, so the next apply sends
   `HEAD` alone. It stops at a commit from before the change, which was

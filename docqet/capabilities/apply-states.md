@@ -3,8 +3,8 @@ docqet: capability
 id: apply-states
 name: Apply states
 description: >-
-  CI sends each commit on the main branch to the team's server, and the server
-  keeps its state and checks it again.
+  CI sends the last commit of each push to the main branch to the team's
+  server, and the server keeps its state and checks it again.
 stability: alpha
 within: feature:sharing
 used-by: [persona:engineer, persona:product-engineer]

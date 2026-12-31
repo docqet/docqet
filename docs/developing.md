@@ -63,7 +63,7 @@ sends the working tree.
 ```sh
 make ui-build   # the UI the server embeds
 make run        # migrate, then serve on localhost:8090
-make apply      # send Docqet's new commits; open http://localhost:8090
+make apply      # send Docqet's last commit; open http://localhost:8090
 curl localhost:8090/api/v1/products/docqet/status   # its figures, as the API serves them
 ```
 

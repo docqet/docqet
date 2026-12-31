@@ -243,8 +243,9 @@ Its integration tests run against `compose.yml`'s `postgres` service, with
 
 ## Keeping states small
 
-A whole state for every commit adds up, and most commits change little or
-nothing in the docs.
+A whole state for every commit applied adds up, and most change little or
+nothing in the docs. `apply` sends
+[only the last commit of each push](../../docqet/tradeoffs/only-the-last-commit-is-sent.md).
 
 - **Each distinct state is stored once, by its hash**, and each commit points
   at the hash. A commit that changes nothing in the docs stores nothing new.

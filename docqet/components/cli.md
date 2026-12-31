@@ -67,6 +67,11 @@ Each capability it serves is a command, or a few:
 | Access the server programmatically | `--token` or `DOCQET_TOKEN`, on any command that talks to a server |
 | Let a tool act for you, cut off a tool | `docqet token`, with `create`, `list` and `revoke` |
 
+`docqet apply` sends the last commit alone. With `--from`, it sends every commit
+from one on, but indexes one only when it changes something in the project's
+folder, and otherwise sends the state of the commit before it. In a repository of
+many projects, most commits change one of them. How is in [Indexing](../../docs/architecture/indexing.md#reading-a-project).
+
 `docqet results` will send test results, and says it isn't built yet.
 
 `docqet kit` installs the [agent kit](agent-kit.md) where each agent

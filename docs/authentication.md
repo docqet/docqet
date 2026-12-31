@@ -296,7 +296,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 0 # apply walks history from the server's last commit
+          fetch-depth: 0 # apply looks for the server's last commit in the history
       - uses: actions/setup-go@v5
         with:
           go-version: "1.26"
@@ -336,8 +336,8 @@ mint it for `PUBLIC_URL`, or for `TOKEN_AUDIENCE` if you set one, and add a
 rule naming its issuer and what identifies the job. A CI with no OIDC of its
 own can't send states yet: a token from `docqet token create` isn't allowed to.
 
-If a long first `apply` outlives its token, it stops on the 401. Run it again
-with a fresh token: it carries on from where it stopped, since sending a
+If a long `apply --from` outlives its token, it stops on the 401. Run it again
+with the same `--from` and a fresh token: it carries on from where it stopped, since sending a
 commit twice changes nothing.
 
 ## Signing out

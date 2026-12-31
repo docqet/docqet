@@ -18,24 +18,24 @@ import (
 	"github.com/docqet/docqet/api/internal/state"
 )
 
-// ApplyCommand sends the main branch's new commits to the server.
+// ApplyCommand sends the main branch's last commit to the server.
 func ApplyCommand() *cli.Command {
 	return &cli.Command{
 		Name:     "apply",
 		Category: onServer,
-		Usage:    "Send the main branch's new commits to the server",
-		Description: `Asks the server for the last commit it has for this project, then indexes
-each commit after it on HEAD's first-parent line, oldest first, read from git,
-and sends each one's state with its parents and commit time.
+		Usage:    "Send the main branch's last commit to the server",
+		Description: `Indexes HEAD, read from git, and sends its state with its parents and commit
+time, unless it's the last commit the server has for this project. The commits
+between the two aren't sent: --from sends every commit from one on, along HEAD's
+first-parent line, oldest first.
 Sending a commit twice changes nothing, so a retried job is harmless. Run it on
 the main branch: CI decides when.
 
-A project's first apply sends HEAD alone, unless --from says where to start.
 The server is --server, DOCQET_SERVER, or docqet.yaml's server field. It prints
 the branch it's on before it sends anything.`,
 		ArgValidator: maxArgs(0),
 		Flags: []cli.Flag{
-			&cli.StringFlag{Name: "from", Usage: "start at `REV`, for a project's first apply or a backfill"},
+			&cli.StringFlag{Name: "from", Usage: "send every commit from `REV` on, not just the last"},
 			&cli.BoolFlag{Name: "replace", Usage: "with --from, send again the commits the server already has"},
 			&cli.BoolFlag{Name: "dry-run", Usage: "show what would be sent, without sending it"},
 		},
@@ -134,8 +134,11 @@ func apply(ctx context.Context, cmd *cli.Command) error {
 	return nil
 }
 
-// commitsToSend works out which commits to send, oldest first: from --from,
-// or after the server's last commit, to HEAD, along its first-parent line.
+// commitsToSend works out which commits to send: HEAD alone, unless it's the
+// server's last, or with --from, every commit from there to HEAD along its
+// first-parent line, oldest first.
+// docqet:tradeoff tradeoff:only-the-last-commit-is-sent
+// docqet:gap gap:commits-between-pushes-missing
 func commitsToSend(ctx context.Context, cmd *cli.Command, srv *client.Client, root string, key state.ProjectKey, head string) (commits []string, note string, err error) {
 	if from := cmd.String("from"); from != "" {
 		start, err := git.Resolve(ctx, root, from)
@@ -154,12 +157,15 @@ func commitsToSend(ctx context.Context, cmd *cli.Command, srv *client.Client, ro
 
 	p, err := srv.GetProject(ctx, key)
 	if errors.Is(err, client.ErrNotFound) {
-		return []string{head}, "The server has nothing for this project yet, so this sends HEAD alone. --from sends its history.", nil
+		return []string{head}, "The server has nothing for this project yet, so this is its first. --from sends its history.", nil
 	}
 	if err != nil {
 		return nil, "", err
 	}
 	last := p.LastCommit.Commit
+	if last == head {
+		return nil, "", nil
+	}
 	ok, err := git.IsAncestor(ctx, root, last, head)
 	if err != nil {
 		return nil, "", fmt.Errorf("the server's last commit, %s, isn't in this repository: %w", short(last), err)
@@ -167,8 +173,7 @@ func commitsToSend(ctx context.Context, cmd *cli.Command, srv *client.Client, ro
 	if !ok {
 		return nil, "", fmt.Errorf("the server's last commit, %s, isn't in HEAD's history, so the main branch may have been rewritten: --from says where to start", short(last))
 	}
-	commits, err = git.FirstParents(ctx, root, last, head)
-	return commits, "", err
+	return []string{head}, "", nil
 }
 
 // applyCommit indexes one commit from git and sends it, unless the server

@@ -172,10 +172,10 @@ func TestApplyToAServerWithNoSignIn(t *testing.T) {
 	}
 }
 
-// CI sends each new commit since the server's last, oldest first, and a job run
-// again sends nothing.
+// CI sends only the last commit of a push, and a job run again sends nothing.
+// The commits before it are sent when someone asks for them.
 // docqet:verifies capability:apply-states rule:applying-twice-changes-nothing
-func TestApplySendsOnlyTheNewCommits(t *testing.T) {
+func TestApplySendsOnlyTheLastCommit(t *testing.T) {
 	srv, dir := server(t), project(t, "hotel-bookings")
 	if out, ok := apply(t, dir, srv); !ok {
 		t.Fatalf("the first apply failed:\n%s", out)
@@ -198,16 +198,25 @@ func TestApplySendsOnlyTheNewCommits(t *testing.T) {
 	if !ok {
 		t.Fatalf("applying two new commits failed:\n%s", out)
 	}
-	if a, b := strings.Index(out, second[:7]), strings.Index(out, third[:7]); a < 0 || b < a || strings.Contains(out, first[:7]) {
-		t.Errorf("it sent this, want %s, then %s, and not %s:\n%s", second[:7], third[:7], first[:7], out)
-	}
-	for _, sha := range []string{first, second, third} {
-		if resp, err := request(t, http.MethodGet, srv+"/api/v1/products/hotel/projects/hotel-bookings/commits/"+sha); err != nil || resp.status != http.StatusOK {
-			t.Errorf("GET commit %s = %v, %v, want it kept", sha[:7], resp, err)
+	has := func(sha string, want int) {
+		t.Helper()
+		if resp, err := request(t, http.MethodGet, srv+"/api/v1/products/hotel/projects/hotel-bookings/commits/"+sha); err != nil || resp.status != want {
+			t.Errorf("GET commit %s = %v, %v, want %d", sha[:7], resp, err, want)
 		}
 	}
+	has(first, http.StatusOK)
+	has(second, http.StatusNotFound)
+	has(third, http.StatusOK)
 	if out, ok := apply(t, dir, srv); !ok || !strings.Contains(out, "up to date at "+third[:7]) {
 		t.Errorf("applying again = %t, want it up to date at %s:\n%s", ok, third[:7], out)
+	}
+
+	if out, err := exec.CommandContext(t.Context(), docqet, "-C", dir, "apply", "--server", srv, "--from", first).CombinedOutput(); err != nil {
+		t.Fatalf("applying from the first commit failed: %v\n%s", err, out)
+	}
+	has(second, http.StatusOK)
+	if out, ok := apply(t, dir, srv); !ok || !strings.Contains(out, "up to date at "+third[:7]) {
+		t.Errorf("applying after --from = %t, want the latest still %s:\n%s", ok, third[:7], out)
 	}
 }
 
