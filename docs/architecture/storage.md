@@ -166,6 +166,9 @@ reads, so the server keeps the states it has read.
 - **It never goes out of date.** What's under a hash never changes. Which commit
   is each project's latest isn't cached: `ListLatestCommits` asks the database on
   every read, in one query, so what's applied shows at once, from every server.
+  It reads `latest_commits`, a row for each project, and never goes through every
+  commit. `UpsertCommit` works that row out again from the project's commits, by
+  index, each time one is applied.
 - **`memory` keeps up to `CACHE_MEMORY_MAX_STATES`**, then forgets the one read
   longest ago. With fewer than there are projects, each read of them all would
   forget what the next one needs.

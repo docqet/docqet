@@ -78,7 +78,9 @@ update.
 
 Every read starts from whole states, which `api/internal/cache` keeps by their
 hash once they're read. Reads share them, so nothing may change one. How is in
-[Storage](../../docs/architecture/storage.md#the-cache).
+[Storage](../../docs/architecture/storage.md#the-cache). Which commit is each
+project's latest is kept as commits are applied, so what a read costs grows with
+the projects on the server, not with their history.
 
 Events go out through `api/internal/webhooks`, in the background and only once
 what they're about is stored. The same package writes each format a webhook can

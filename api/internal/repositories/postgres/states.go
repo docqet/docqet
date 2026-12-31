@@ -64,6 +64,21 @@ func (r *StateRepository) UpsertCommit(ctx context.Context, c repositories.Appli
 			indexed_at = excluded.indexed_at`,
 		c.Key.Product, c.Key.Project, c.SHA, string(parents), c.CommittedAt, c.AppliedAt,
 		c.StateHash, c.IndexedAt)
+	if err != nil {
+		return false, err
+	}
+	// Worked out from the commits each time, so sending one again with another
+	// commit time can't leave it wrong. Of those committed at the same moment, as
+	// a rebase does, one that's another's parent isn't the latest, even when it's
+	// sent after it, as apply --from can.
+	_, err = q.ExecContext(ctx, `
+		INSERT INTO latest_commits (product, project, sha)
+		SELECT c.product, c.project, c.sha FROM commits c WHERE c.product = $1 AND c.project = $2
+			AND c.committed_at = (SELECT MAX(committed_at) FROM commits WHERE product = $1 AND project = $2)
+		ORDER BY EXISTS (SELECT 1 FROM commits child
+			WHERE child.product = c.product AND child.project = c.project AND child.committed_at = c.committed_at AND child.parents @> to_jsonb(c.sha)),
+			c.applied_at DESC LIMIT 1
+		ON CONFLICT (product, project) DO UPDATE SET sha = excluded.sha`, c.Key.Product, c.Key.Project)
 	return exists == 0, err
 }
 
@@ -75,20 +90,19 @@ func (r *StateRepository) GetCommit(ctx context.Context, project state.ProjectKe
 		`SELECT `+commitColumns+` FROM commits WHERE product = $1 AND project = $2 AND sha = $3`, project.Product, project.Project, sha))
 }
 
-// GetLatestCommit returns a project's most recent commit by commit time, the
-// one applied last among any committed at the same moment, or
-// repositories.ErrNotFound.
+// GetLatestCommit returns a project's most recent commit, as UpsertCommit
+// settled it, or repositories.ErrNotFound.
 func (r *StateRepository) GetLatestCommit(ctx context.Context, project state.ProjectKey) (repositories.AppliedCommit, error) {
 	return scanCommit(on(ctx, r.db).QueryRowContext(ctx,
-		`SELECT `+commitColumns+` FROM commits WHERE product = $1 AND project = $2 ORDER BY committed_at DESC, applied_at DESC LIMIT 1`, project.Product, project.Project))
+		`SELECT `+commitColumns+` FROM latest_commits JOIN commits USING (product, project, sha) WHERE product = $1 AND project = $2`, project.Product, project.Project))
 }
 
 // ListLatestCommits returns every project's most recent commit, as
 // GetLatestCommit has it, by product, then by the project's ID.
 func (r *StateRepository) ListLatestCommits(ctx context.Context) ([]repositories.AppliedCommit, error) {
 	rows, err := on(ctx, r.db).QueryContext(ctx, `
-		SELECT DISTINCT ON (product, project) `+commitColumns+` FROM commits
-		ORDER BY product, project, committed_at DESC, applied_at DESC`)
+		SELECT `+commitColumns+` FROM latest_commits JOIN commits USING (product, project, sha)
+		ORDER BY product, project`)
 	if err != nil {
 		return nil, err
 	}
@@ -107,6 +121,9 @@ func (r *StateRepository) ListLatestCommits(ctx context.Context) ([]repositories
 // DeleteCommits deletes every commit stored for a project, or returns
 // repositories.ErrNotFound when none is.
 func (r *StateRepository) DeleteCommits(ctx context.Context, project state.ProjectKey) error {
+	if _, err := on(ctx, r.db).ExecContext(ctx, `DELETE FROM latest_commits WHERE product = $1 AND project = $2`, project.Product, project.Project); err != nil {
+		return err
+	}
 	result, err := on(ctx, r.db).ExecContext(ctx, `DELETE FROM commits WHERE product = $1 AND project = $2`, project.Product, project.Project)
 	if err != nil {
 		return err

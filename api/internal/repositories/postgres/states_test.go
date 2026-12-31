@@ -31,6 +31,26 @@ func TestSendingACommitAgainLeavesTheLatest(t *testing.T) {
 	if latests, err := states.ListLatestCommits(ctx); err != nil || len(latests) != 1 || latests[0].SHA != "b" {
 		t.Errorf("ListLatestCommits = %+v, %v, want b", latests, err)
 	}
+
+	// Unless it's sent as committed later than the rest.
+	if _, err := states.UpsertCommit(ctx, repositories.AppliedCommit{Key: project, SHA: "a", CommittedAt: at.Add(time.Hour), AppliedAt: at, StateHash: "h"}); err != nil {
+		t.Fatal(err)
+	}
+	if latests, err := states.ListLatestCommits(ctx); err != nil || len(latests) != 1 || latests[0].SHA != "a" {
+		t.Errorf("ListLatestCommits = %+v, %v, want a", latests, err)
+	}
+
+	// A commit sent after its child, committed at the same moment, isn't the latest.
+	later := at.Add(2 * time.Hour)
+	for i, c := range []repositories.AppliedCommit{{SHA: "d", Parents: []string{"c"}}, {SHA: "c", Parents: []string{"b"}}} {
+		c.Key, c.CommittedAt, c.AppliedAt, c.StateHash = project, later, later.Add(time.Duration(i)*time.Minute), "h"
+		if _, err := states.UpsertCommit(ctx, c); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if latest, err := states.GetLatestCommit(ctx, project); err != nil || latest.SHA != "d" {
+		t.Errorf("GetLatestCommit = %s, %v, want d, not its parent", latest.SHA, err)
+	}
 }
 
 func TestStates(t *testing.T) {
