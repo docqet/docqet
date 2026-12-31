@@ -3,8 +3,8 @@ get:
   x-stability: prototype
   summary: Get a product's rubric
   description: >-
-    The stability rubric the product's projects were indexed against: what
-    each stability level expects of each quality.
+    The stability rubric built into the server, the same for every product:
+    what each stability level expects of each quality.
   tags:
     - Products
   parameters:

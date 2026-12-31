@@ -124,7 +124,7 @@ summary:
 
 ```json
 {
-  "docqet": "0.10",
+  "docqet": "0.17",
   "project": { "id": "hotel-bookings", "name": "Hotel Bookings" },
   "product": { "id": "hotel", "name": "Hotel" },
   "commit": "4f2c9e1",

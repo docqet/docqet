@@ -33,3 +33,6 @@ differs between the terminal and the browser.
 
 It runs in order: index each project, check it, combine the product, derive.
 Nothing derived is stored; each read works it out again from the states.
+
+The stability rubric, in `api/internal/rubric`, is built in and shared by
+everything that reads it, so nothing may change it.

@@ -57,9 +57,6 @@ func OutcomesOf(q *state.Quality) []state.Outcome {
 // outcome:<quality>/<level>/<id>, with its quality, or nils when the rubric
 // has none.
 func ExpectedOutcome(rubric *state.Rubric, id string) (*state.Outcome, *state.Quality) {
-	if rubric == nil {
-		return nil, nil
-	}
 	for qi := range rubric.Qualities {
 		q := &rubric.Qualities[qi]
 		for li := range q.Levels {

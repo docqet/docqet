@@ -433,20 +433,18 @@ func newCapabilityResource(p *combine.Product, c *combine.Capability) Capability
 	for i, t := range open.Technical {
 		r.Open.Technical[i] = TechnicalGapResource{Gap: t.Gap.ID, On: state.DocRef(t.On.Kind, t.On.ID)}
 	}
-	if p.Rubric != nil {
-		for qi := range p.Rubric.Qualities {
-			for _, o := range derive.OutcomesOf(&p.Rubric.Qualities[qi]) {
-				s := derive.OutcomeStandingOf(p, c, o)
-				r.Outcomes = append(r.Outcomes, OutcomeStandingResource{
-					Outcome:   o.ID,
-					Standing:  string(s.Standing),
-					Gaps:      gapIDs(s.Gaps),
-					Tradeoffs: ids(s.Tradeoffs, func(t *combine.Tradeoff) string { return t.ID }),
-					Decisions: newDecisionResources(p, s.Decisions),
-					By:        ids(s.By, func(t *combine.Technical) string { return state.DocRef(t.Kind, t.ID) }),
-					Unheld:    newUnheldResources(s.Unheld),
-				})
-			}
+	for qi := range p.Rubric.Qualities {
+		for _, o := range derive.OutcomesOf(&p.Rubric.Qualities[qi]) {
+			s := derive.OutcomeStandingOf(p, c, o)
+			r.Outcomes = append(r.Outcomes, OutcomeStandingResource{
+				Outcome:   o.ID,
+				Standing:  string(s.Standing),
+				Gaps:      gapIDs(s.Gaps),
+				Tradeoffs: ids(s.Tradeoffs, func(t *combine.Tradeoff) string { return t.ID }),
+				Decisions: newDecisionResources(p, s.Decisions),
+				By:        ids(s.By, func(t *combine.Technical) string { return state.DocRef(t.Kind, t.ID) }),
+				Unheld:    newUnheldResources(s.Unheld),
+			})
 		}
 	}
 	return r

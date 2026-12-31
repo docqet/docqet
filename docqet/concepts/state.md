@@ -26,8 +26,8 @@ other projects: which outcomes a capability meets with evidence,
 `docqet` works these out too, and the UI never does.
 
 A state can be of a working tree, uncommitted changes included, or of a
-commit. The server keeps each project's state at every commit applied to it
-on its main branch, so how anything changed is worked out by comparing them.
+commit. The server keeps each project's state at every commit applied to it,
+which is the last of each push to its main branch unless someone sends more, so how anything changed is worked out by comparing them.
 
 ## How it's written
 
@@ -39,7 +39,7 @@ with each list cut down to its keys:
 
 ```json
 {
-  "docqet": "0.16",
+  "docqet": "0.17",
   "project": { "id": "hotel-bookings", "name": "Hotel Bookings" },
   "product": { "id": "hotel", "name": "Hotel" },
   "commit": "4f2c9e1",
@@ -59,8 +59,7 @@ with each list cut down to its keys:
   "areas": [], "features": [], "personas": [], "problems": [], "initiatives": [],
   "capabilities": [], "rules": [], "concepts": [], "entries": [], "mechanisms": [],
   "components": [], "gaps": [], "tradeoffs": [], "decisions": [],
-  "contributions": [], "elsewhere": [], "findings": [],
-  "rubric": {}
+  "contributions": [], "elsewhere": [], "findings": []
 }
 ```
 

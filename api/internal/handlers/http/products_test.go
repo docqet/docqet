@@ -7,11 +7,13 @@ import (
 	"log/slog"
 	"net/http"
 	"net/http/httptest"
+	"reflect"
 	"slices"
 	"testing"
 
 	"github.com/go-chi/chi/v5"
 
+	"github.com/docqet/docqet/api/internal/rubric"
 	"github.com/docqet/docqet/api/internal/services"
 	"github.com/docqet/docqet/api/internal/state"
 )
@@ -175,7 +177,6 @@ func TestAProductsGapsAreListed(t *testing.T) {
 	}
 	bookings := &state.State{
 		Project: state.Ident{ID: "hotel-bookings", Name: "Hotel Bookings"}, Product: &state.Ident{ID: "hotel", Name: "Hotel"},
-		Rubric: state.Rubric{Qualities: []state.Quality{{ID: "usability", Levels: []state.Level{{Level: "beta", Outcomes: []state.Outcome{{ID: "outcome:usability/beta/everyone", Level: "beta"}}}}}}},
 		Capabilities: []state.Capability{
 			{ID: "room-booking", File: "room-booking.md", Name: "Book a room", Stability: "beta"},
 			{ID: "waitlist", File: "waitlist.md", Name: "Waitlist a guest", Stability: "prototype"},
@@ -340,25 +341,17 @@ func TestGapsAndDecisionsAreListedByRisk(t *testing.T) {
 // docqet:verifies capability:view-level-claims rule:drafts-claim-nothing
 // docqet:verifies capability:view-the-rubric
 func TestACapabilityStandsOnTheRubric(t *testing.T) {
-	outcome := func(level, id string) state.Outcome {
-		return state.Outcome{ID: "outcome:usability/" + level + "/" + id, Level: level}
-	}
-	rubric := state.Rubric{Kinds: []state.Kind{}, Qualities: []state.Quality{{ID: "usability", Levels: []state.Level{
-		{Level: "alpha", Outcomes: []state.Outcome{outcome("alpha", "short"), outcome("alpha", "by-choice"), outcome("alpha", "asked"), outcome("alpha", "shown"), outcome("alpha", "trusted")}},
-		{Level: "beta", Outcomes: []state.Outcome{outcome("beta", "later")}},
-	}}}}
 	on := []string{"capability:room-booking"}
 	bookings := &state.State{
 		Project: state.Ident{ID: "hotel-bookings", Name: "Hotel Bookings"}, Product: &state.Ident{ID: "hotel", Name: "Hotel"},
-		Rubric: rubric,
 		Capabilities: []state.Capability{
-			{ID: "room-booking", File: "room-booking.md", Name: "Book a room", Stability: "alpha"},
+			{ID: "room-booking", File: "room-booking.md", Name: "Book a room", Stability: "beta"},
 			{ID: "waitlist", File: "waitlist.md", Name: "Waitlist a guest", Stability: "draft"},
 		},
-		Gaps:       []state.Gap{{ID: "falls-short", File: "falls-short.md", Name: "Falls short", Kind: "product", On: on, Affects: []string{"outcome:usability/alpha/short"}, Impact: "damaging", Likelihood: "certain", Reach: "all"}},
-		Tradeoffs:  []state.Tradeoff{{ID: "chosen", File: "chosen.md", Name: "Chosen", Kind: "product", On: on, Affects: []string{"outcome:usability/alpha/by-choice"}}},
-		Decisions:  []state.Decision{{ID: "unanswered", File: "unanswered.md", Name: "Unanswered", Kind: "product", On: on, Affects: []string{"outcome:usability/alpha/asked"}}},
-		Mechanisms: []state.Mechanism{{ID: "guidance", File: "guidance.md", Name: "Guidance", Applies: "project", Capabilities: on, Meets: []string{"outcome:usability/alpha/shown"}}},
+		Gaps:       []state.Gap{{ID: "falls-short", File: "falls-short.md", Name: "Falls short", Kind: "product", On: on, Affects: []string{"outcome:usability/beta/self-serve"}, Impact: "damaging", Likelihood: "certain", Reach: "all"}},
+		Tradeoffs:  []state.Tradeoff{{ID: "chosen", File: "chosen.md", Name: "Chosen", Kind: "product", On: on, Affects: []string{"outcome:usability/beta/clear-results"}}},
+		Decisions:  []state.Decision{{ID: "unanswered", File: "unanswered.md", Name: "Unanswered", Kind: "product", On: on, Affects: []string{"outcome:usability/beta/recover"}}},
+		Mechanisms: []state.Mechanism{{ID: "guidance", File: "guidance.md", Name: "Guidance", Applies: "project", Capabilities: on, Meets: []string{"outcome:usability/beta/everyone"}}},
 	}
 	reads := services.NewReadService(func(context.Context) ([]*state.State, error) { return []*state.State{bookings}, nil })
 	r := chi.NewRouter()
@@ -374,8 +367,8 @@ func TestACapabilityStandsOnTheRubric(t *testing.T) {
 
 	var served state.Rubric
 	get("/products/hotel/rubric", &served)
-	if len(served.Qualities) != 1 || len(served.Qualities[0].Levels) != 2 || len(served.Qualities[0].Levels[0].Outcomes) != 5 {
-		t.Errorf("rubric = %+v, want its quality, with what each level expects", served)
+	if !reflect.DeepEqual(&served, rubric.Get()) {
+		t.Errorf("rubric = %+v, want the one built in", served)
 	}
 
 	var capabilities []CapabilityResource
@@ -388,7 +381,7 @@ func TestACapabilityStandsOnTheRubric(t *testing.T) {
 		}
 	}
 	for id, want := range map[string]string{
-		"alpha/short": "gap", "alpha/by-choice": "tradeoff", "alpha/asked": "open", "alpha/shown": "evidence", "alpha/trusted": "trust", "beta/later": "not-expected",
+		"beta/self-serve": "gap", "beta/clear-results": "tradeoff", "beta/recover": "open", "beta/everyone": "evidence", "alpha/main-path": "trust", "ga/consistent": "not-expected",
 	} {
 		if o := got["room-booking"]["outcome:usability/"+id]; o.Standing != want {
 			t.Errorf("room-booking's %s = %q, want %q", id, o.Standing, want)
@@ -397,7 +390,7 @@ func TestACapabilityStandsOnTheRubric(t *testing.T) {
 			t.Errorf("waitlist's %s = %q, want not-expected: it's a draft", id, o.Standing)
 		}
 	}
-	if short := got["room-booking"]["outcome:usability/alpha/short"]; len(short.Gaps) != 1 {
+	if short := got["room-booking"]["outcome:usability/beta/self-serve"]; len(short.Gaps) != 1 {
 		t.Errorf("short = %+v, want the gap that says it isn't held", short)
 	}
 }

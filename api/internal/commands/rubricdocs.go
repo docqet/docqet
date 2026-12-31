@@ -6,7 +6,6 @@ import (
 
 	"github.com/docqet/docqet/api/internal/combine"
 	"github.com/docqet/docqet/api/internal/derive"
-	"github.com/docqet/docqet/api/internal/index"
 	"github.com/docqet/docqet/api/internal/state"
 )
 
@@ -26,19 +25,6 @@ const (
 // project's doc has its file.
 const builtIn = "built into docqet: the stability rubric"
 
-// rubricOf is the rubric the project's state carries, or else the one this
-// build embeds.
-func rubricOf(p *combine.Product) (*state.Rubric, error) {
-	if p.Rubric != nil {
-		return p.Rubric, nil
-	}
-	r, err := index.Rubric()
-	if err != nil {
-		return nil, err
-	}
-	return &r, nil
-}
-
 // notInRubric is the error for a quality or an outcome the rubric doesn't
 // have.
 func notInRubric(ref string) error {
@@ -49,15 +35,11 @@ func notInRubric(ref string) error {
 // level asks of it, with the outcomes each level adds.
 func showQuality(p *combine.Product, id string) (*shown, error) {
 	ref := state.DocRef(typeQuality, id)
-	rubric, err := rubricOf(p)
-	if err != nil {
-		return nil, err
-	}
-	i := slices.IndexFunc(rubric.Qualities, func(q state.Quality) bool { return q.ID == id })
+	i := slices.IndexFunc(p.Rubric.Qualities, func(q state.Quality) bool { return q.ID == id })
 	if i < 0 {
 		return nil, notInRubric(ref)
 	}
-	q := rubric.Qualities[i]
+	q := p.Rubric.Qualities[i]
 	s := &shown{Ref: ref, Type: typeQuality, Name: q.Name, Description: q.Question, Fields: []field{}}
 	s.add("declared", builtIn)
 	s.add("why", oneLine(q.Why, 1000))
@@ -80,11 +62,7 @@ func showQuality(p *combine.Product, id string) (*shown, error) {
 // capabilities whose level expects it, each with where it stands, the gaps,
 // tradeoffs and decisions that affect it, what meets it, and its examples.
 func showOutcome(p *combine.Product, ref string) (*shown, error) {
-	rubric, err := rubricOf(p)
-	if err != nil {
-		return nil, err
-	}
-	o, q := derive.ExpectedOutcome(rubric, ref)
+	o, q := derive.ExpectedOutcome(p.Rubric, ref)
 	if o == nil {
 		return nil, notInRubric(ref)
 	}
@@ -134,12 +112,8 @@ func showOutcome(p *combine.Product, ref string) (*shown, error) {
 
 // qualityRows lists the rubric's qualities, each with its question.
 func qualityRows(p *combine.Product) ([]listRow, error) {
-	rubric, err := rubricOf(p)
-	if err != nil {
-		return nil, err
-	}
 	rows := []listRow{}
-	for _, q := range rubric.Qualities {
+	for _, q := range p.Rubric.Qualities {
 		rows = append(rows, listRow{Ref: state.DocRef(typeQuality, q.ID), Name: q.Name, Detail: q.Question})
 	}
 	return rows, nil
@@ -149,12 +123,8 @@ func qualityRows(p *combine.Product) ([]listRow, error) {
 // expects, each with the level it's expected from and how many capabilities
 // in the project expect it and don't meet it.
 func outcomeRows(p *combine.Product, level string) ([]listRow, error) {
-	rubric, err := rubricOf(p)
-	if err != nil {
-		return nil, err
-	}
 	rows := []listRow{}
-	for _, q := range rubric.Qualities {
+	for _, q := range p.Rubric.Qualities {
 		for _, o := range derive.OutcomesOf(&q) {
 			if level != "" && !derive.AppliesAt(o, level) {
 				continue

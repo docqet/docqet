@@ -12,18 +12,13 @@ import (
 	"testing"
 
 	"github.com/docqet/docqet/api/internal/client"
-	"github.com/docqet/docqet/api/internal/index"
 	"github.com/docqet/docqet/api/internal/state"
 )
 
 // docqet:verifies capability:see-each-projects-part
 func TestFetchProduct(t *testing.T) {
-	rubric, err := index.Rubric()
-	if err != nil {
-		t.Fatal(err)
-	}
 	hotel := &state.Ident{ID: "hotel", Name: "Hotel"}
-	bookings := &state.State{Docqet: state.Version, Project: state.Ident{ID: "hotel-bookings", Name: "Hotel Bookings"}, Product: hotel, Commit: "a71c0de", Rubric: rubric}
+	bookings := &state.State{Docqet: state.Version, Project: state.Ident{ID: "hotel-bookings", Name: "Hotel Bookings"}, Product: hotel, Commit: "a71c0de"}
 	billing := &state.State{Docqet: state.Version, Project: state.Ident{ID: "hotel-billing", Name: "Hotel Billing"}, Product: hotel}
 
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -75,11 +70,7 @@ func TestFetchProduct(t *testing.T) {
 func TestFetchProductKeepsNothingOutsideItsFolder(t *testing.T) {
 	hotel := &state.Ident{ID: "hotel", Name: "Hotel"}
 	billing := &state.State{Docqet: state.Version, Project: state.Ident{ID: "hotel-billing", Name: "Hotel Billing"}, Product: hotel}
-	rubric, err := index.Rubric()
-	if err != nil {
-		t.Fatal(err)
-	}
-	bookings := &state.State{Docqet: state.Version, Project: state.Ident{ID: "hotel-bookings", Name: "Hotel Bookings"}, Product: hotel, Commit: "a71c0de", Rubric: rubric}
+	bookings := &state.State{Docqet: state.Version, Project: state.Ident{ID: "hotel-bookings", Name: "Hotel Bookings"}, Product: hotel, Commit: "a71c0de"}
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Path == "/api/v1/products/hotel/projects" {
 			_ = json.NewEncoder(w).Encode([]client.ProductProject{{ID: "../../stolen"}})
@@ -90,7 +81,7 @@ func TestFetchProductKeepsNothingOutsideItsFolder(t *testing.T) {
 	t.Cleanup(srv.Close)
 
 	root := t.TempDir()
-	_, err = fetchProduct(t.Context(), client.New(srv.URL, nil), billing, filepath.Join(root, ".docqet", "product"))
+	_, err := fetchProduct(t.Context(), client.New(srv.URL, nil), billing, filepath.Join(root, ".docqet", "product"))
 	if err == nil || !strings.Contains(err.Error(), "the server gave the state of") {
 		t.Errorf("fetching a project whose ID is a path = %v, want it refused", err)
 	}

@@ -171,8 +171,8 @@ A draft has no level, so nothing is expected of it.
 The rubric is in
 [`api/internal/rubric/rubric.yml`](../../api/internal/rubric/rubric.yml),
 in Docqet's own repository. It's embedded in `docqet`, so each build
-carries the version it was built with, and in every [state](state.md), so a
-reader has the version the state was indexed with. Agents read it with
+carries the version it was built with, and reads every [state](state.md)
+against that one, whichever version indexed it. Agents read it with
 `docqet rubric`. An outcome, under its quality and level, shortened:
 
 ```yaml

@@ -153,11 +153,6 @@ func TestDecisionAffects(t *testing.T) {
 
 // docqet:verifies capability:check-for-findings
 func TestWorkedOutOutcomeNeverNamed(t *testing.T) {
-	follows := state.FromFollows
-	rubric := state.Rubric{Qualities: []state.Quality{{ID: "functionality", Levels: []state.Level{{Level: "alpha", Outcomes: []state.Outcome{
-		{ID: "outcome:functionality/alpha/main-path", Level: "alpha"},
-		{ID: "outcome:functionality/alpha/holds-its-rules", Level: "alpha", From: &follows},
-	}}}}}}
 	tests := []struct {
 		name    string
 		affects []string
@@ -170,7 +165,6 @@ func TestWorkedOutOutcomeNeverNamed(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			st := &state.State{
-				Rubric:       rubric,
 				Capabilities: []state.Capability{{ID: "check-in", File: "check-in.md", Name: "Check in", Description: "A guest checks in.", Stability: "alpha"}},
 				Gaps: []state.Gap{{
 					ID: "short", File: "gap.md", Name: "Short", Description: "Falls short.", Kind: state.KindProduct,

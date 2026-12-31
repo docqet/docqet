@@ -4,6 +4,7 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/docqet/docqet/api/internal/rubric"
 	"github.com/docqet/docqet/api/internal/state"
 )
 
@@ -56,13 +57,7 @@ func Combine(states []*state.State) *Product {
 		}
 		p.ID, p.Name = id.ID, id.Name
 	}
-	for _, st := range states {
-		if len(st.Rubric.Kinds) > 0 || len(st.Rubric.Qualities) > 0 {
-			rubric := st.Rubric
-			p.Rubric = &rubric
-			break
-		}
-	}
+	p.Rubric = rubric.Get()
 	return p
 }
 

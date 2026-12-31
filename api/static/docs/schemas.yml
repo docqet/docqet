@@ -893,17 +893,16 @@ components:
       type: object
       description: >-
         A project's state, as `docqet index` writes it to `state.json`:
-        every doc's entry, its evidence, reverse links and findings, and the
-        rubric it was indexed against. The
+        every doc's entry, its evidence, reverse links and findings. The
         [state concept](https://github.com/docqet/docqet/blob/main/docqet/concepts/state.md)
         describes every field.
-      required: [docqet, project, commit, indexedAt, summary, findings, rubric]
+      required: [docqet, project, commit, indexedAt, summary, findings]
       additionalProperties: true
       properties:
         docqet:
           type: string
           description: The version of the state format.
-          example: "0.5"
+          example: "0.17"
         project:
           type: object
           properties:
@@ -928,9 +927,6 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/Finding"
-        rubric:
-          type: object
-          additionalProperties: true
 
     Finding:
       type: object

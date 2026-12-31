@@ -98,9 +98,6 @@ func Validate(st *state.State) error {
 			fail("every finding needs a type")
 		}
 	}
-	if len(st.Rubric.Qualities) == 0 {
-		fail("the state carries no rubric")
-	}
 	if len(errs) == 0 {
 		return nil
 	}

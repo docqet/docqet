@@ -86,9 +86,6 @@ func (s shortfall) open() bool { return len(s.by) > 0 }
 // outcome standings come from.
 // docqet:implements rule:maturity-is-earned
 func shortfallsOf(p *combine.Product, c *combine.Capability) []shortfall {
-	if p.Rubric == nil {
-		return nil
-	}
 	src := outcomeSourcesOf(p, c)
 	var out []shortfall
 	for qi := range p.Rubric.Qualities {
@@ -120,9 +117,6 @@ func shortfallsOf(p *combine.Product, c *combine.Capability) []shortfall {
 // docqet:implements rule:maturity-is-earned
 func firstExpected(r *state.Rubric) map[string]int {
 	counts := map[string]int{}
-	if r == nil {
-		return counts
-	}
 	for qi := range r.Qualities {
 		for _, o := range OutcomesOf(&r.Qualities[qi]) {
 			counts[o.Level]++

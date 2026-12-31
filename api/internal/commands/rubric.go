@@ -13,7 +13,7 @@ import (
 
 	"github.com/docqet/docqet/api/internal/combine"
 	"github.com/docqet/docqet/api/internal/derive"
-	"github.com/docqet/docqet/api/internal/index"
+	"github.com/docqet/docqet/api/internal/rubric"
 	"github.com/docqet/docqet/api/internal/state"
 )
 
@@ -43,12 +43,8 @@ level doesn't yet, and where each outcome stands: only they read the project.`,
 			if cmd.IsSet("for") || cmd.IsSet("to") {
 				return promotion(ctx, cmd)
 			}
-			rubric, err := index.Rubric()
-			if err != nil {
-				return err
-			}
 			if ref := cmd.Args().First(); ref != "" {
-				o, q := derive.ExpectedOutcome(&rubric, ref)
+				o, q := derive.ExpectedOutcome(rubric.Get(), ref)
 				if o == nil {
 					return fmt.Errorf("%s isn't an outcome in the rubric: docqet rubric lists them", ref)
 				}
@@ -64,10 +60,10 @@ level doesn't yet, and where each outcome stands: only they read the project.`,
 				return fmt.Errorf("--level is one of %s", strings.Join(state.Levels, ", "))
 			}
 			if asJSON {
-				writeJSON(out, rubricAt(rubric, level))
+				writeJSON(out, rubricAt(rubric.Get(), level))
 				return nil
 			}
-			printRubric(out, rubric, level)
+			printRubric(out, rubric.Get(), level)
 			return nil
 		},
 	}
@@ -102,7 +98,7 @@ func levelExamples(q *state.Quality, level string) (implementation, overengineer
 
 // rubricAt is the rubric as --json shows it: every outcome, or with level,
 // those it expects and its examples.
-func rubricAt(r state.Rubric, level string) map[string]any {
+func rubricAt(r *state.Rubric, level string) map[string]any {
 	if level == "" {
 		return map[string]any{"rubric": r}
 	}
@@ -125,7 +121,7 @@ func rubricAt(r state.Rubric, level string) map[string]any {
 	return map[string]any{"level": level, "qualities": qs}
 }
 
-func printRubric(out io.Writer, r state.Rubric, level string) {
+func printRubric(out io.Writer, r *state.Rubric, level string) {
 	if level != "" {
 		_, _ = fmt.Fprintf(out, "What %s expects, with what lower levels carry up\n\n", levelName(level))
 	}
@@ -254,9 +250,6 @@ func promotion(ctx context.Context, cmd *cli.Command) error {
 	}
 	if combine.Rank(to) <= combine.Rank(c.Stability) {
 		return fmt.Errorf("%s is already %s: --to has to be above it", ref, levelName(c.Stability))
-	}
-	if p.Rubric == nil {
-		return errors.New("the project's state has no rubric")
 	}
 	at := *c
 	at.Stability = to

@@ -15,6 +15,7 @@ import (
 	"strings"
 	"unicode/utf8"
 
+	"github.com/docqet/docqet/api/internal/rubric"
 	"github.com/docqet/docqet/api/internal/state"
 )
 
@@ -62,7 +63,7 @@ type checker struct {
 
 func newChecker(st *state.State) *checker {
 	c := &checker{st: st, outcome: map[string]bool{}, worked: map[string]bool{}}
-	for _, q := range st.Rubric.Qualities {
+	for _, q := range rubric.Get().Qualities {
 		for _, l := range q.Levels {
 			for _, o := range l.Outcomes {
 				c.outcome[o.ID] = true

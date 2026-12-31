@@ -12,7 +12,7 @@ import (
 )
 
 // Version is the version of the state format this docqet writes and reads.
-const Version = "0.16"
+const Version = "0.17"
 
 // State is one project's state, indexed from its docs and annotations.
 type State struct {
@@ -46,7 +46,6 @@ type State struct {
 	// doesn't declare, which another project of the product may.
 	Elsewhere []Elsewhere `json:"elsewhere"`
 	Findings  []Finding   `json:"findings"`
-	Rubric    Rubric      `json:"rubric"`
 }
 
 // Ident is a project's or product's ID and name.

@@ -1,14 +1,11 @@
-package index
+package rubric
 
 import "testing"
 
 // Every outcome has a name and an expectation, and no two share a name, so a
 // list showing names alone still tells them apart.
 func TestRubricOutcomesNamed(t *testing.T) {
-	r, err := Rubric()
-	if err != nil {
-		t.Fatal(err)
-	}
+	r := Get()
 	seen := map[string]string{}
 	for _, q := range r.Qualities {
 		for _, l := range q.Levels {

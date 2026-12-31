@@ -66,9 +66,10 @@ func Index(project fs.FS) (*state.State, error)
   declares but drafts, then each its components list. Each doc's gaps,
   tradeoffs and decisions are those whose `on` names it.
 - **The summary**: how many of each there are.
-- **The rubric**, embedded from
-  `api/internal/rubric/rubric.yml` through the `rubric`
-  package, as `ui` and `kit` embed theirs.
+
+The rubric isn't in a state. The `rubric` package embeds
+`api/internal/rubric/rubric.yml`, as `ui` and `kit` embed theirs, and `check`,
+`combine` and what reads them take it from there.
 
 ## Findings
 

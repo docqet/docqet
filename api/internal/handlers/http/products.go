@@ -163,18 +163,12 @@ func (h *ProductsHandler) ListProjects(w http.ResponseWriter, r *http.Request) {
 	writePage(w, r, projects)
 }
 
-// GetRubric returns the product's rubric, empty when it has none.
+// GetRubric returns the rubric the product's capabilities stand on.
 // docqet:implements capability:view-the-rubric
 func (h *ProductsHandler) GetRubric(w http.ResponseWriter, r *http.Request) {
-	v, ok := h.view(w, r)
-	if !ok {
-		return
+	if v, ok := h.view(w, r); ok {
+		render.JSON(w, r, v.Rubric)
 	}
-	rubric := state.Rubric{Kinds: []state.Kind{}, Qualities: []state.Quality{}}
-	if v.Rubric != nil {
-		rubric = *v.Rubric
-	}
-	render.JSON(w, r, rubric)
 }
 
 // ListAreas lists the areas showing.

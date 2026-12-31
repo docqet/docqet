@@ -43,8 +43,7 @@ type Product struct {
 	Decisions    []*Decision
 	Findings     []state.Finding
 
-	// Rubric is the first project's, the same for every project, or nil with
-	// none.
+	// Rubric is the one built into docqet, the same for every product.
 	Rubric *state.Rubric
 }
 
