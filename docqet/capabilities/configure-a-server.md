@@ -5,7 +5,7 @@ name: Configure a server
 description: >-
   Engineers keep how their team's server is set up in a file, under version
   control, and the server sets itself up from it each time it starts.
-stability: prototype
+stability: alpha
 within: feature:sharing
 used-by: [persona:engineer]
 follows:

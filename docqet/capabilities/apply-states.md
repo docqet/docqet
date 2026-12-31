@@ -5,7 +5,7 @@ name: Apply states
 description: >-
   CI sends each commit on the main branch to the team's server, and the server
   keeps its state and checks it again.
-stability: prototype
+stability: alpha
 within: feature:sharing
 used-by: [persona:engineer, persona:product-engineer]
 included-in: [initiative:mvp]

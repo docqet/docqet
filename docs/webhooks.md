@@ -1,7 +1,7 @@
 # Webhooks
 
-_[Webhooks](../docqet/capabilities/send-events-to-other-tools.md) are a
-prototype: use only made-up data. What they send can change without notice._
+_[Webhooks](../docqet/capabilities/send-events-to-other-tools.md) are at
+**Alpha**: they work end to end, and what they send may still change._
 
 A Docqet server can tell your other tools when something happens, by sending an
 HTTP request to an address you choose. It can [post to Discord](#post-to-discord)

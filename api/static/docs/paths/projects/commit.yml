@@ -1,6 +1,6 @@
 put:
   operationId: applyCommit
-  x-stability: prototype
+  x-stability: alpha
   summary: Apply a commit's state
   description: >-
     Stores a project's state at a commit on its main branch, replacing any
@@ -46,7 +46,7 @@ put:
       $ref: "../../schemas.yml#/components/responses/BadRequest"
 get:
   operationId: getCommit
-  x-stability: prototype
+  x-stability: alpha
   summary: Get an applied commit
   description: >-
     One of a project's applied commits, without its state: its parents and

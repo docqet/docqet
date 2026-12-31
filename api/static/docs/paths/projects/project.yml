@@ -1,6 +1,6 @@
 get:
   operationId: getProject
-  x-stability: prototype
+  x-stability: alpha
   summary: Get a project
   description: >-
     A project the server has states for, as of its latest commit by commit
@@ -21,7 +21,7 @@ get:
       $ref: "../../schemas.yml#/components/responses/NotFound"
 delete:
   operationId: removeProject
-  x-stability: prototype
+  x-stability: alpha
   summary: Remove a project
   description: >-
     Deletes a project, with every commit applied for it, so it stops showing

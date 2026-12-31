@@ -5,7 +5,7 @@ name: Send events to other tools
 description: >-
   Engineers have the server tell the team's other tools when something happens,
   such as new feedback, so people hear of it where they already work.
-stability: prototype
+stability: alpha
 within: feature:sharing
 used-by: [persona:engineer]
 uses:

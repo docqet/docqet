@@ -147,7 +147,7 @@ PATCH /api/v1/products/{product}/feedback-groups/{id}           rename a group
 
 ## Webhooks
 
-_A [prototype](../../docqet/capabilities/send-events-to-other-tools.md), off unless
+_At [Alpha](../../docqet/capabilities/send-events-to-other-tools.md), and off unless
 the configuration file has some._
 
 The server also makes requests of its own, to tell other tools of events. What it
@@ -331,7 +331,8 @@ These REST conventions apply:
   which ignores a client refusing gzip with `q=0`, and leaves out `Vary` when it
   doesn't compress. Uploaded files, `/auth`, `/mcp` and what apps are answered
   aren't compressed.
-- **At Prototype, endpoints change in place.** Nothing depends on them yet.
+- **At Prototype and Alpha, endpoints change in place.** Neither promises to
+  stay compatible.
 - **Every endpoint is in the OpenAPI spec** as it's built, with its
   `x-stability`, and shows in the reference at `/docs/api` (see
   [API docs](api-docs.md)).

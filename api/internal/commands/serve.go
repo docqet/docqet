@@ -232,7 +232,7 @@ func webhookSender(ctx context.Context, logger *slog.Logger, publicURL string, o
 			logger.WarnContext(ctx, "a webhook's address isn't https, so what's sent to it can be read on the way: use one only on a network of your own", "webhook", h.ID)
 		}
 	}
-	logger.WarnContext(ctx, "webhooks are on: they're a prototype, so use only made-up data. What's sent leaves this server", "webhooks", ids)
+	logger.InfoContext(ctx, "webhooks are on, and what's sent leaves this server", "webhooks", ids)
 	if !feedback {
 		logger.WarnContext(ctx, "the configuration file has webhooks, but feedback, the only thing they tell of, is off: turn it on with FEATURE_FEEDBACK_ENABLED")
 	}

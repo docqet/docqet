@@ -6,7 +6,7 @@ description: >-
   Someone on the team connects the AI assistant they already use, so it answers
   from the product's docs and works with its feedback and updates on their
   behalf.
-stability: prototype
+stability: alpha
 within: feature:sharing
 used-by: [persona:product-engineer, persona:product-owner]
 follows:

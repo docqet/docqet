@@ -1,6 +1,6 @@
 get:
   operationId: getLatestState
-  x-stability: prototype
+  x-stability: alpha
   summary: Get a project's latest state
   description: >-
     The project's state at its latest commit by commit time, whole, as

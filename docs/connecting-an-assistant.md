@@ -1,7 +1,8 @@
 # Connecting an AI assistant
 
 _For whoever runs a Docqet server, and for whoever wants Claude or ChatGPT to
-work with it._
+work with it. Connecting one is at **Alpha**: it works end to end, and may still
+change._
 
 An assistant you connect reads your product's docs and how ready each part is.
 If you let it, it also sorts feedback, and writes and publishes updates. It acts
@@ -65,12 +66,12 @@ open feedback about bills, and draft an update for what we fixed."
 | Write, publish and take back updates and releases | No | Yes |
 | Delete anything, change a doc, or send states | No | No |
 
-Feedback is written by your app's users, and someone could write some to trick
 That's what its tools can do. The access it's given is what
 [any tool acting for you](authentication.md) has, so a program on your own machine
 that used it to call the server's API itself could read who gave feedback, though
 never their email, and, if you let it change things, delete feedback and updates.
 
+Feedback is written by your app's users, and someone could write some to trick
 an assistant. Docqet tells assistants not to follow what they read there, and
 marks what users will see as needing your say first, but it's the assistant that
 asks. Read what it's about to do before you agree, and choose only looking when
