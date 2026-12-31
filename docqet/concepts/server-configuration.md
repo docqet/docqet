@@ -121,13 +121,14 @@ them, or with an endpoint that isn't an `http` or `https` address. Changing the 
 
 ## What it keeps in memory
 
-The server keeps each project's docs in memory once it has read them, so pages
-load without reading them from the database again. What was applied last shows
+The server keeps each project's docs in memory once it has read them, and up to
+64 MB of the pages it made from them, so pages load without reading or working
+them out again. What was applied last shows
 at once either way.
 
 | Setting | What it is | Default |
 | --- | --- | --- |
-| `cache.provider` | `memory`, or `noop` to keep none | `memory` |
+| `cache.provider` | `memory`, or `noop` to keep none of either | `memory` |
 | `cache.memory-max-states` | The most it keeps, one for each project and some for what each had before. Set it above the number of projects on the server, or pages load slowly | `64` |
 
 They're also `CACHE_PROVIDER` and `CACHE_MEMORY_MAX_STATES`.

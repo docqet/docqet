@@ -82,6 +82,11 @@ hash once they're read. Reads share them, so nothing may change one. How is in
 project's latest is kept as commits are applied, so what a read costs grows with
 the projects on the server, not with their history.
 
+What a read of a product answers is kept too, by `KeepAnswers` in
+`api/internal/handlers/http`, until something is applied or removed. Everyone who
+may read a product gets the same answer, so it's kept by its URL. A read that
+answered differently by who asks couldn't go through it.
+
 Events go out through `api/internal/webhooks`, in the background and only once
 what they're about is stored. The same package writes each format a webhook can
 have. How is in

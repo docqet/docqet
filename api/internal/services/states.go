@@ -221,6 +221,21 @@ func (s *StateService) ListLatest(ctx context.Context) ([]Applied, error) {
 	return latest, nil
 }
 
+// Revision says what's applied: it's the same twice only when every project's
+// latest state is, so an answer worked out from them at one still holds at the
+// other. It reads no state.
+func (s *StateService) Revision(ctx context.Context) (string, error) {
+	commits, err := s.states.ListLatestCommits(ctx)
+	if err != nil {
+		return "", err
+	}
+	hash := sha256.New()
+	if err := json.NewEncoder(hash).Encode(commits); err != nil {
+		return "", err
+	}
+	return hex.EncodeToString(hash.Sum(nil)), nil
+}
+
 // storedStates returns the states commits point at, by hash: from the cache,
 // and in one query for all that aren't there.
 func (s *StateService) storedStates(ctx context.Context, commits []repositories.AppliedCommit) (map[string]*state.State, error) {

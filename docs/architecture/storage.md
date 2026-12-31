@@ -152,7 +152,8 @@ placeholders, named for now by what they hold (see
 ## The cache
 
 Every read works its answer out from whole states, and one page makes many
-reads, so the server keeps the states it has read.
+reads, so the server keeps the states it has read, and the answers it worked out
+from them.
 
 - **`api/internal/cache` is the boundary**: a `Provider` keeps states by their
   hash. Each is in a folder of its own, and `serve` picks one by
@@ -177,6 +178,13 @@ reads, so the server keeps the states it has read.
 - **States that aren't cached are read in one query**, `ListStates`, and by one
   read at a time. After a restart, the first page makes many reads at once, and
   each needs every project's state: one loads them, and the rest wait for it.
+- **Answers are kept until something is applied.** Working out a product's figures
+  is most of what a read costs, so `KeepAnswers` keeps each answer about one, by
+  its URL, compressed. Each read still asks for the latest commits, and
+  `Revision` is a hash of them: when it differs, every answer kept is forgotten.
+  So what's applied shows at once, here too.
+- **Answers take 64 MB at most**, and then it starts over. All that one page reads
+  of a product of 100 projects is under 2 MB. `noop` keeps none.
 - **A removed project's state can stay in memory** until it's forgotten or the
   server stops, but nothing points at it, so nothing can read it.
 

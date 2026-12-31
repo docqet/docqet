@@ -244,6 +244,11 @@ func webhookSender(ctx context.Context, logger *slog.Logger, publicURL string, o
 	return webhooks.NewSender(logger, publicURL, objects, hooks)
 }
 
+// maxAnswerBytes is how much memory the answers kept about products may take.
+// Compressed, all a page reads of a product of 100 projects is under 2 MB, for
+// each choice of what's showing.
+const maxAnswerBytes = 64 << 20
+
 // features are what's off unless a server turns it on.
 type features struct{ feedback, updates, assistants bool }
 
@@ -251,7 +256,8 @@ type features struct{ feedback, updates, assistants bool }
 // the server's database of the database provider names, its docs under /docs,
 // and the UI under everything else, which reads only the API. With authn,
 // every request but the readiness probe and sign-in needs a token it accepts.
-// Without it, the server is open. States already read are kept in states.
+// Without it, the server is open. States already read are kept in states, and
+// so, unless that keeps nothing, are the answers worked out from them.
 // Uploaded files' bytes are in objects, which only feedback and updates need.
 // version is the docqet running, which the
 // API reports for the UI to show. With feedback, the apps settings lets in can
@@ -286,6 +292,10 @@ func router(logger *slog.Logger, version string, db *sql.DB, provider string, st
 	stateService := services.NewStateService(repos.states, repos.uow, states)
 	projects := httphandlers.NewProjectsHandler(logger, stateService)
 	products := httphandlers.NewProductsHandler(logger, services.NewReadService(latestStates(stateService)))
+	keepAnswers := func(next http.Handler) http.Handler { return next }
+	if states.Name() != cache.ProviderNoop {
+		keepAnswers = httphandlers.KeepAnswers(logger, stateService.Revision, maxAnswerBytes)
+	}
 	health.Start()
 
 	var tokens *services.TokenService
@@ -307,7 +317,8 @@ func router(logger *slog.Logger, version string, db *sql.DB, provider string, st
 		httphandlers.NewVersionHandler(version, on.feedback, on.updates).RegisterRoutes(api)
 		httphandlers.NewGuideHandler(g).RegisterRoutes(api)
 		projects.RegisterRoutes(api)
-		products.RegisterRoutes(api)
+		// Compressed inside what keeps them, since they're kept that way.
+		products.RegisterRoutes(api.With(keepAnswers, httphandlers.Compress))
 		if tokens != nil {
 			httphandlers.NewTokensHandler(logger, tokens).RegisterRoutes(api.With(signIn.OnlyInPerson))
 		}

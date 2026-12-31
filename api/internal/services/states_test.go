@@ -81,4 +81,16 @@ func TestStatesAreLoadedOnce(t *testing.T) {
 	if repo.asked != 1 {
 		t.Errorf("asked for states %d times, want once", repo.asked)
 	}
+
+	before, err := s.Revision(t.Context())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if again, _ := s.Revision(t.Context()); again != before {
+		t.Error("Revision changed with nothing applied")
+	}
+	repo.commits = repo.commits[:1]
+	if after, _ := s.Revision(t.Context()); after == before {
+		t.Error("Revision is the same with a project removed")
+	}
 }
