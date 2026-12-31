@@ -58,7 +58,8 @@ info:
     or that a tool was given and doesn't allow the call, gets 403. A call gets 503
     when the server hasn't been able to ask the identity provider about a token's
     owner for hours. The CLI finds its token itself, from `docqet login` or
-    `DOCQET_TOKEN`. Only the health probe needs none.
+    `DOCQET_TOKEN`. What needs none is the health probe, and what an app's users do:
+    giving feedback, and reading published updates and their files.
 
 
     A server with no sign-in set up, such as one run locally, lets in every
@@ -221,10 +222,14 @@ paths:
   /products/{product}/mechanisms/{id}:
     $ref: "./paths/products/mechanism.yml"
   /products/{product}/components:
+  /products/{product}/mechanisms/{project}/{id}:
+    $ref: "./paths/products/mechanism-of-project.yml"
     $ref: "./paths/products/components.yml"
   /products/{product}/components/{id}:
     $ref: "./paths/products/component.yml"
   /products/{product}/archetypes:
+  /products/{product}/components/{project}/{id}:
+    $ref: "./paths/products/component-of-project.yml"
     $ref: "./paths/products/archetypes.yml"
   /products/{product}/archetypes/{id}:
     $ref: "./paths/products/archetype.yml"
@@ -233,10 +238,14 @@ paths:
   /products/{product}/gaps/{id}:
     $ref: "./paths/products/gap.yml"
   /products/{product}/tradeoffs:
+  /products/{product}/gaps/{project}/{id}:
+    $ref: "./paths/products/gap-of-project.yml"
     $ref: "./paths/products/tradeoffs.yml"
   /products/{product}/tradeoffs/{id}:
     $ref: "./paths/products/tradeoff.yml"
   /products/{product}/decisions:
+  /products/{product}/tradeoffs/{project}/{id}:
+    $ref: "./paths/products/tradeoff-of-project.yml"
     $ref: "./paths/products/decisions.yml"
   /products/{product}/decisions/{id}:
     $ref: "./paths/products/decision.yml"

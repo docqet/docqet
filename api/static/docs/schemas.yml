@@ -951,6 +951,11 @@ components:
             type: string
         message:
           type: string
+        target:
+          type: string
+          description: >-
+            For `defined-elsewhere`, the doc it names that no project showing
+            declares. Left out otherwise.
         file:
           type: string
         line:
@@ -1101,18 +1106,16 @@ components:
     ScoredGap:
       type: object
       description: >-
-        A gap's score among some capabilities: where it scores highest there,
-        null where it doesn't show, and that score and verdict, 0 where it
-        doesn't show.
-      required: [gap, capability, score, verdict]
+        A gap's score among some capabilities: whether it shows on any of
+        them, and its score and verdict there, 0 where it doesn't show.
+      required: [gap, shows, score, verdict]
       properties:
         gap:
           type: string
           example: calendar-needs-a-mouse
-        capability:
-          type: string
-          nullable: true
-          example: room-booking
+        shows:
+          type: boolean
+          example: true
         score:
           type: integer
           example: 54
@@ -1904,18 +1907,6 @@ components:
           allOf:
             - $ref: "#/components/schemas/StringList"
 
-    Level:
-      type: object
-      description: A capability's level in one project that writes it.
-      required: [project, level]
-      properties:
-        project:
-          type: string
-          example: hotel-bookings
-        level:
-          type: string
-          example: alpha
-
     TechnicalGap:
       type: object
       description: A gap on a mechanism or component a capability is built on.
@@ -1951,7 +1942,7 @@ components:
       description: >-
         How a capability stands on one of the rubric's expected outcomes, with
         what says so.
-      required: [outcome, standing, gaps, tradeoffs, decisions, by]
+      required: [outcome, standing, gaps, tradeoffs, decisions, by, unheld]
       properties:
         outcome:
           type: string
@@ -1972,6 +1963,20 @@ components:
           description: The mechanisms and components that meet it.
           items:
             type: string
+        unheld:
+          type: array
+          description: >-
+            For an outcome worked out from the rules the capability follows,
+            each one a gap says doesn't hold yet. Empty for any other.
+          items:
+            type: object
+            required: [ref, gaps]
+            properties:
+              ref:
+                type: string
+                example: rule:no-double-booking
+              gaps:
+                $ref: "#/components/schemas/StringList"
 
     Capability:
       description: >-
@@ -1980,7 +1985,7 @@ components:
       allOf:
         - $ref: "#/components/schemas/Doc"
         - type: object
-          required: [solves, personas, usedBy, initiatives, stability, levels, feature, rules, concepts, entries, dependsOn, dependedOnBy, gaps, tradeoffs, decisions, builtBy, archetypes, evidence, readiness, exposure, risk, open, ruleStandings, outcomes]
+          required: [solves, personas, usedBy, initiatives, stability, feature, rules, concepts, entries, gaps, tradeoffs, decisions, builtBy, archetypes, evidence, readiness, exposure, risk, open, ruleStandings, outcomes]
           properties:
             solves:
               description: >-
@@ -2004,10 +2009,6 @@ components:
               type: string
               description: Its level in short, or draft.
               example: alpha
-            levels:
-              type: array
-              items:
-                $ref: "#/components/schemas/Level"
             feature:
               type: string
               nullable: true
@@ -2023,14 +2024,6 @@ components:
               allOf:
                 - $ref: "#/components/schemas/StringList"
               example: [card]
-            dependsOn:
-              description: The capabilities it depends on, by ID.
-              allOf:
-                - $ref: "#/components/schemas/StringList"
-            dependedOnBy:
-              description: The capabilities that depend on it, by ID.
-              allOf:
-                - $ref: "#/components/schemas/StringList"
             gaps:
               $ref: "#/components/schemas/StringList"
             tradeoffs:
@@ -2411,7 +2404,7 @@ components:
       allOf:
         - $ref: "#/components/schemas/Doc"
         - type: object
-          required: [kind, "on", affects, impact, likelihood, reach, places, risk, affected, within]
+          required: [kind, "on", affects, impact, likelihood, reach, places, risk, affected, unmet, within]
           properties:
             kind:
               type: string
@@ -2450,6 +2443,27 @@ components:
               type: array
               items:
                 $ref: "#/components/schemas/Affected"
+            unmet:
+              type: array
+              description: >-
+                Every expected outcome it leaves unmet, on each capability it
+                counts on whose level expects it.
+              items:
+                type: object
+                required: [capability, outcome, through]
+                properties:
+                  capability:
+                    type: string
+                    example: room-booking
+                  outcome:
+                    type: string
+                    example: outcome:usability/beta/everyone
+                  through:
+                    description: >-
+                      For an outcome worked out from the rules the capability
+                      follows, which of them the gap says don't hold there.
+                    allOf:
+                      - $ref: "#/components/schemas/StringList"
             within:
               description: >-
                 Its score among the capabilities `?for=` names, on a list read
@@ -2829,17 +2843,29 @@ components:
       description: >-
         Something that should be true of the work at a level. Its reference is
         `outcome:<quality>/<level>/<id>`.
-      required: [id, level, text, until, implementation, overengineering]
+      required: [id, level, name, expectation, until, from, implementation, overengineering]
       properties:
         id:
           type: string
         level:
           type: string
-        text:
+        name:
           type: string
+          description: A short label for it, for lists.
+        expectation:
+          type: string
+          description: What it expects, in a sentence.
         until:
           type: string
           nullable: true
+          description: The last level it applies to, or null when it always does.
+        from:
+          type: string
+          nullable: true
+          enum: [follows, null]
+          description: >-
+            `follows` when it's worked out from whether the rules a capability
+            follows hold, or null when it's judged by itself.
         implementation:
           type: array
           items:

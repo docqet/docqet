@@ -1,0 +1,31 @@
+get:
+  operationId: getTradeoffOfProject
+  x-stability: prototype
+  summary: Get one project's tradeoff
+  description: >-
+    A tradeoff of one of the product's projects. Where a project names the product
+    it's part of, each of its tradeoffs has the ID `<project>/<id>`, since
+    another project can have one with the same ID, and this is where that ID
+    leads.
+  tags:
+    - Products
+  parameters:
+    - $ref: "../../schemas.yml#/components/parameters/Product"
+    - $ref: "../../schemas.yml#/components/parameters/Project"
+    - $ref: "../../schemas.yml#/components/parameters/DocID"
+    - $ref: "../../schemas.yml#/components/parameters/ProjectsShown"
+    - $ref: "../../schemas.yml#/components/parameters/Initiative"
+    - $ref: "../../schemas.yml#/components/parameters/Area"
+    - $ref: "../../schemas.yml#/components/parameters/Feature"
+    - $ref: "../../schemas.yml#/components/parameters/Persona"
+  responses:
+    "200":
+      description: The tradeoff.
+      content:
+        application/json:
+          schema:
+            $ref: "../../schemas.yml#/components/schemas/Tradeoff"
+    "400":
+      $ref: "../../schemas.yml#/components/responses/InvalidQuery"
+    "404":
+      $ref: "../../schemas.yml#/components/responses/DocNotFound"
