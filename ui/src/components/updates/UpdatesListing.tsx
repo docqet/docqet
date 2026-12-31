@@ -134,6 +134,11 @@ export function UpdatesListing({ state, updates, about }: { state: DocqetState; 
   );
 }
 
+/* The same quiet line for one update, where it's listed with the rest of its release. */
+export const UpdateMeta = ({ state, update: u }: { state: DocqetState; update: Update }) => (
+  <Meta state={state} row={{ id: u.id, at: dateOf(u), release: null, updates: [u], draft: !u.publishedAt }} />
+);
+
 /* A row's quiet line: what kind it is, or how many of each a release has; then what it's about, whom it answers and what's attached. */
 function Meta({ state, row: r, about }: { state: DocqetState; row: Row; about?: string }) {
   const { all: feedback } = useFeedback();

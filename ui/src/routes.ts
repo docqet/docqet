@@ -74,10 +74,10 @@ export const DOC_KINDS: DocKind[] = [
  * A section, or a doc's page. In the guide, `term` is the word whose page it
  * is, as `/guide/gap`, or null on where choosing starts. In feedback, `piece`
  * is the one whose page it is, as `/feedback/<id>`, and in updates, as
- * `/updates/<id>`.
+ * `/updates/<id>`, or `/updates/releases/<id>` for a release, which `release` says.
  */
 export type Route =
-  | { kind: "section"; section: Section; tab: string | null; term?: string | null; piece?: string }
+  | { kind: "section"; section: Section; tab: string | null; term?: string | null; piece?: string; release?: boolean }
   | { kind: "doc"; doc: DocKind; id: string; tab: string | null };
 
 /*
@@ -181,9 +181,10 @@ export function routeOf(pathname: string, search: string): Route {
   /* A piece of feedback's page, and a group of it, which is read in a peek over the list (see upgradedHref). */
   if (parts[0] === "feedback" && parts.length === 2) return { kind: "section", section: "feedback", tab, piece: parts[1] };
   if (parts[0] === "feedback" && parts[1] === "groups" && parts.length === 3) return { kind: "section", section: "feedback", tab };
-  /* An update's page, and a release, which is read in a peek over the list. */
+  /* An update's page, and a release's. */
   if (parts[0] === "updates" && parts.length === 2) return { kind: "section", section: "updates", tab, piece: parts[1] };
-  if (parts[0] === "updates" && parts[1] === "releases" && parts.length === 3) return { kind: "section", section: "updates", tab };
+  if (parts[0] === "updates" && parts[1] === "releases" && parts.length === 3)
+    return { kind: "section", section: "updates", tab, piece: parts[2], release: true };
   const doc = KIND_OF_SEGMENT[parts[0]];
   if (doc && parts.length === 2) return { kind: "doc", doc, id: parts[1], tab };
   if (doc && parts.length === 3 && SCOPED_KINDS.includes(doc)) return { kind: "doc", doc, id: `${parts[1]}/${parts[2]}`, tab };
@@ -253,13 +254,6 @@ export function upgradedHref(pathname: string, search: string, hash: string): st
     params.delete("peek");
     params.append("peek", peekRef(peeked));
     return `${sectionPath("feedback")}?${params}${hash}`;
-  }
-  /* Nor has a release. */
-  const release = updateAt(pathname);
-  if (release?.kind === "release") {
-    params.delete("peek");
-    params.append("peek", peekRef(release));
-    return `${sectionPath("updates")}?${params}${hash}`;
   }
   /* The glossary, and the guide when it had tabs and every term on one page: the page of the word it was at, or the tab's. */
   if ((pathname === "/glossary" || pathname === "/guide") && (params.has("tab") || hash)) {
@@ -365,7 +359,7 @@ export const feedbackGroupHref = (id: string) => hrefOf(`${sectionPath("feedback
 /* An update's page, such as `/updates/<id>`. */
 export const updateHref = (id: string) => hrefOf(`${sectionPath("updates")}/${encodeURIComponent(id)}`, showingParams());
 
-/* A release, which opens in a peek. */
+/* A release's page, such as `/updates/releases/<id>`. */
 export const releaseHref = (id: string) => hrefOf(`${sectionPath("updates")}/releases/${encodeURIComponent(id)}`, showingParams());
 
 /* The same address with one param changed, or removed with null, such as a page's tab. */
@@ -610,7 +604,7 @@ function peekTarget(href: string, from: string | null): PanelAt | null {
   if (said) {
     const listed = here.kind === "section" && here.section === (isUpdate(said) ? "updates" : "feedback") && !here.piece && !from;
     const itself = here.kind === "section" && here.piece === said.id;
-    return (said.kind === "feedback" || said.kind === "update") && (listed || itself) ? null : said;
+    return said.kind !== "feedback-group" && (listed || itself) ? null : said;
   }
   const to = routeOf(url.pathname, url.search);
   if (to.kind !== "doc" || (here.kind === "doc" && to.doc === here.doc && to.id === here.id)) return null;

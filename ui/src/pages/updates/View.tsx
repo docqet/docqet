@@ -9,16 +9,12 @@ import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import Checkbox from "@mui/material/Checkbox";
 import FormControlLabel from "@mui/material/FormControlLabel";
-import Popover from "@mui/material/Popover";
 import TextField from "@mui/material/TextField";
 import { useFeedback } from "../../components/feedback/data";
-import { DocRows, IconButtonTip, TypeIcon, When } from "../../components/feedback/parts";
+import { DocRows, IconButtonTip, When } from "../../components/feedback/parts";
 import { entriesOf, titleOf, users, type Entry } from "../../components/feedback/pieces";
 import { TieToDoc } from "../../components/feedback/TieToDoc";
-import { ellipsisSx } from "../../components/indexParts";
-import { Empty, Section, Stat, TrailRow, View } from "../../components/shell/layout";
-import { SECTION_ICONS } from "../../components/shell/sectionIcons";
-import { StabilityMark } from "../../components/stability/StabilityMark";
+import { Empty, Section, Stat } from "../../components/shell/layout";
 import { useTakeBack, useUpdates } from "../../components/updates/data";
 import {
   AskedFor,
@@ -33,10 +29,11 @@ import {
   useSaidAbout,
 } from "../../components/updates/parts";
 import { SaidLines } from "../../components/updates/UpdatePeek";
-import { feedbackGroupHref, feedbackHref, navigate, releaseHref, sectionHref } from "../../routes";
+import { releaseHref } from "../../routes";
 import { deleteUpdate, editUpdate, listUpdates, type Release, type Update, type UpdateChange } from "../../services/docqet/updates";
 import type { DocqetState } from "../../state";
 import { PublishDialog } from "./PublishDialog";
+import { AnswerRow, DeleteDraft, None, Row, TeamCard, UpdatesPage, entriesAnswered } from "./pieces";
 import { WriteDialog } from "./WriteDialog";
 
 /* An update's page, or that it isn't there. */
@@ -44,24 +41,15 @@ export default function UpdateView({ state, id }: { state: DocqetState; id: stri
   const { settled, all } = useUpdates();
   const update = all.find((u) => u.id === id);
   return (
-    <View title={update?.title ?? "Update"}>
-      <Box sx={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: 1, mb: 1.75 }}>
-        <TrailRow>
-          <Box component="a" href={sectionHref("updates")} sx={{ display: "inline-flex", alignItems: "center", gap: 0.5, "& svg": { fontSize: 14 } }}>
-            {SECTION_ICONS.updates}
-            Updates
-          </Box>
-          <StabilityMark level="prototype" feature="Updates" />
-        </TrailRow>
-        {update ? <Actions state={state} update={update} /> : null}
-      </Box>
+    <UpdatesPage title={update?.title ?? "Update"} actions={update ? <Actions state={state} update={update} /> : null}>
       {update ? <OneUpdate state={state} update={update} /> : settled ? <Empty>There&rsquo;s no such update.</Empty> : <UpdatesPending />}
-    </View>
+    </UpdatesPage>
   );
 }
 
 /* What can be done with it: its words are changed in one dialog, and when users see it is chosen in another. */
 function Actions({ state, update: u }: { state: DocqetState; update: Update }) {
+  const { product, save } = useUpdates();
   const { all: feedback } = useFeedback();
   const takeBack = useTakeBack();
   const [open, setOpen] = useState<"edit" | "publish" | null>(null);
@@ -73,7 +61,11 @@ function Actions({ state, update: u }: { state: DocqetState; update: Update }) {
           Take back
         </Button>
       ) : (
-        <DeleteDraft update={u} />
+        <DeleteDraft
+          what="draft"
+          loses="What’s written and what’s attached go for good."
+          onDelete={() => save(() => deleteUpdate(product, u.id), { done: { what: "Draft deleted", detail: u.title } })}
+        />
       )}
       <Button size="small" variant="outlined" startIcon={<EditOutlinedIcon />} aria-haspopup="dialog" onClick={() => setOpen("edit")}>
         Edit
@@ -86,50 +78,6 @@ function Actions({ state, update: u }: { state: DocqetState; update: Update }) {
       {open === "edit" ? <WriteDialog state={state} update={u} onClose={close} onSaved={close} /> : null}
       {open === "publish" && !u.publishedAt ? <PublishDialog update={u} answers={answeredBy(u, feedback)} onClose={close} /> : null}
     </Box>
-  );
-}
-
-/* Deletes a draft for good, with its files, so it asks first. */
-function DeleteDraft({ update: u }: { update: Update }) {
-  const { product, save } = useUpdates();
-  const [anchor, setAnchor] = useState<HTMLElement | null>(null);
-  const [busy, setBusy] = useState(false);
-  const run = async () => {
-    setBusy(true);
-    const gone = await save(() => deleteUpdate(product, u.id), { done: { what: "Draft deleted", detail: u.title } });
-    setBusy(false);
-    setAnchor(null);
-    if (gone) navigate(sectionHref("updates"), true);
-  };
-  return (
-    <>
-      <Button size="small" color="error" aria-haspopup="dialog" aria-expanded={Boolean(anchor)} onClick={(e) => setAnchor(e.currentTarget)}>
-        Delete
-      </Button>
-      <Popover
-        open={Boolean(anchor)}
-        anchorEl={anchor}
-        onClose={() => setAnchor(null)}
-        anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
-        transformOrigin={{ vertical: "top", horizontal: "right" }}
-        slotProps={{ paper: { role: "dialog", "aria-label": "Delete this draft", sx: { mt: 0.75, p: 2, width: 320 } } }}
-      >
-        <Box component="h2" sx={{ m: 0, fontSize: 15, fontWeight: 650 }}>
-          Delete this draft?
-        </Box>
-        <Box component="p" sx={{ mt: 0.75, fontSize: 13.5, color: "text.secondary" }}>
-          What&rsquo;s written and what&rsquo;s attached go for good. You can&rsquo;t undo it.
-        </Box>
-        <Box sx={{ display: "flex", justifyContent: "flex-end", gap: 1, mt: 2 }}>
-          <Button size="small" autoFocus onClick={() => setAnchor(null)}>
-            Keep it
-          </Button>
-          <Button size="small" variant="contained" color="error" disabled={busy} onClick={() => void run()}>
-            Delete
-          </Button>
-        </Box>
-      </Popover>
-    </>
   );
 }
 
@@ -236,20 +184,11 @@ function TeamSees({ state, update: u, release }: { state: DocqetState; update: U
       return sent;
     });
 
-  /* A piece it answers that has since joined a group is still an answer of its own. */
-  const alone = feedback.filter((f) => f.group && u.answers.includes(f.id)).map((f): Entry => ({ id: f.id, group: null, items: [f] }));
-  const entries = [...entriesOf(feedback.filter((f) => f.project === u.project || u.answers.includes(f.group?.id ?? f.id))), ...alone];
-  const answered = entries.filter((e) => u.answers.includes(e.id));
+  const answered = entriesAnswered(u.answers, feedback);
+  const others = entriesOf(feedback.filter((f) => f.project === u.project)).filter((e) => !u.answers.includes(e.id));
   const joinable = releases.filter((r) => r.project === u.project && r.id !== u.release);
   return (
-    <Box
-      component="aside"
-      aria-label="Only the team sees"
-      sx={{ display: "flex", flexDirection: "column", gap: 1.75, p: 2, bgcolor: "background.paper", border: 1, borderColor: "divider", borderRadius: "10px" }}
-    >
-      <Box component="h2" sx={{ m: 0, fontSize: 14, fontWeight: 700 }}>
-        Only the team sees
-      </Box>
+    <TeamCard>
       <Group
         name="About"
         add="Tie to a doc"
@@ -283,7 +222,7 @@ function TeamSees({ state, update: u, release }: { state: DocqetState; update: U
             <Find
               label="Find feedback it answers"
               none="No feedback matches"
-              options={entries.filter((e) => !u.answers.includes(e.id)).map((e) => ({ id: e.id, name: nameOfEntry(e) }))}
+              options={others.map((e) => ({ id: e.id, name: nameOfEntry(e) }))}
               onPick={(id) => {
                 change((now) => ({ answers: [...new Set([...now.answers, id])] }));
                 done();
@@ -292,17 +231,7 @@ function TeamSees({ state, update: u, release }: { state: DocqetState; update: U
           )}
         >
           {answered.length ? (
-            answered.map((e) => (
-              <Row
-                key={e.id}
-                icon={e.group ? <LayersOutlinedIcon sx={{ fontSize: 18, flex: "none", color: "primary.main" }} /> : <TypeIcon type={e.items[0].type} named />}
-                href={e.group ? feedbackGroupHref(e.id) : feedbackHref(e.id)}
-                name={e.group?.name ?? titleOf(e.items[0])}
-                note={users(e.items)}
-                remove={`Remove ${e.group?.name ?? titleOf(e.items[0])}`}
-                onRemove={() => change((now) => ({ answers: now.answers.filter((a) => a !== e.id) }))}
-              />
-            ))
+            answered.map((e) => <AnswerRow key={e.id} entry={e} onRemove={() => change((now) => ({ answers: now.answers.filter((a) => a !== e.id) }))} />)
           ) : (
             <None>No feedback yet.</None>
           )}
@@ -378,7 +307,7 @@ function TeamSees({ state, update: u, release }: { state: DocqetState; update: U
           <None>None yet.</None>
         )}
       </Group>
-    </Box>
+    </TeamCard>
   );
 }
 
@@ -407,43 +336,6 @@ function Group({ name, add, adding, children }: { name: string; add: string; add
       {open ? <Box sx={{ mt: 0.5 }}>{adding(done)}</Box> : null}
     </Box>
   );
-}
-
-function Row({
-  icon,
-  href,
-  name,
-  note,
-  remove,
-  onRemove,
-}: {
-  icon: ReactNode;
-  href: string;
-  name: string;
-  note?: string;
-  remove: string;
-  onRemove: () => void;
-}) {
-  return (
-    <Box sx={{ display: "flex", alignItems: "center", gap: 1, minWidth: 0, fontSize: 13.5 }}>
-      {icon}
-      <Box component="a" href={href} sx={[ellipsisSx, { flex: 1, color: "text.primary", textDecoration: "none", "&:hover": { color: "primary.main" } }]}>
-        {name}
-      </Box>
-      {note ? (
-        <Box component="span" sx={{ flex: "none", fontSize: 12.5, color: "text.secondary" }}>
-          {note}
-        </Box>
-      ) : null}
-      <IconButtonTip label={remove} onClick={onRemove}>
-        <CloseRoundedIcon />
-      </IconButtonTip>
-    </Box>
-  );
-}
-
-function None({ children }: { children: ReactNode }) {
-  return <Box sx={{ fontSize: 13, color: "text.secondary" }}>{children}</Box>;
 }
 
 /* Finds one thing by name, and picks it. */

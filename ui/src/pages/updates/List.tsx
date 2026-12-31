@@ -2,10 +2,7 @@
 import { useState } from "react";
 import AddRoundedIcon from "@mui/icons-material/AddRounded";
 import LayersOutlinedIcon from "@mui/icons-material/LayersOutlined";
-import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
-import Popover from "@mui/material/Popover";
-import TextField from "@mui/material/TextField";
 import { When } from "../../components/feedback/parts";
 import { FirstStat, ListPage } from "../../components/list/ListPage";
 import { listHref } from "../../components/list/controls";
@@ -14,15 +11,15 @@ import { StabilityMark } from "../../components/stability/StabilityMark";
 import { useUpdates } from "../../components/updates/data";
 import { UpdatesPending, kindMix } from "../../components/updates/parts";
 import { UpdatesListing } from "../../components/updates/UpdatesListing";
-import { go, navigate, releaseHref, updateHref, type Route } from "../../routes";
-import { startRelease } from "../../services/docqet/updates";
-import { projectsChosen, type DocqetState } from "../../state";
-import { ProjectChoice } from "./ProjectChoice";
+import { navigate, releaseHref, updateHref, type Route } from "../../routes";
+import type { DocqetState } from "../../state";
+import { ReleaseDialog } from "./ReleaseDialog";
+import ReleaseView from "./ReleaseView";
 import UpdateView from "./View";
 import { WriteDialog } from "./WriteDialog";
 
 /*
- * What users are told has changed, or the update the address names. A server
+ * What users are told has changed, or the update or release the address names. A server
  * that keeps none says how to turn it on.
  */
 export default function UpdatesPage({ state, route }: { state: DocqetState; route: Route }) {
@@ -43,6 +40,7 @@ export default function UpdatesPage({ state, route }: { state: DocqetState; rout
         </Empty>
       </View>
     );
+  if (route.kind === "section" && route.piece && route.release) return <ReleaseView key={route.piece} state={state} id={route.piece} />;
   if (route.kind === "section" && route.piece) return <UpdateView key={route.piece} state={state} id={route.piece} />;
   return <UpdatesList state={state} />;
 }
@@ -57,7 +55,8 @@ const DAY = 24 * 60 * 60 * 1000;
 function UpdatesList({ state }: { state: DocqetState }) {
   const { items } = useUpdates();
   const [now] = useState(Date.now);
-  const [writing, setWriting] = useState(false);
+  const [open, setOpen] = useState<"update" | "release" | null>(null);
+  const close = () => setOpen(null);
   const lately = (items ?? []).filter((u) => u.publishedAt && now - Date.parse(u.publishedAt) < 30 * DAY);
   const drafts = (items ?? []).filter((u) => !u.publishedAt);
   const oldest = [...drafts].sort((a, b) => Date.parse(a.createdAt) - Date.parse(b.createdAt))[0];
@@ -69,11 +68,14 @@ function UpdatesList({ state }: { state: DocqetState }) {
       marks={<StabilityMark level="prototype" feature="Updates" />}
       actions={
         <>
-          <StartRelease state={state} />
-          <Button variant="contained" size="small" startIcon={<AddRoundedIcon />} aria-haspopup="dialog" onClick={() => setWriting(true)}>
+          <Button variant="outlined" size="small" startIcon={<LayersOutlinedIcon />} aria-haspopup="dialog" onClick={() => setOpen("release")}>
+            Start a release
+          </Button>
+          <Button variant="contained" size="small" startIcon={<AddRoundedIcon />} aria-haspopup="dialog" onClick={() => setOpen("update")}>
             Write an update
           </Button>
-          {writing ? <WriteDialog state={state} onClose={() => setWriting(false)} onSaved={(id) => navigate(updateHref(id))} /> : null}
+          {open === "update" ? <WriteDialog state={state} onClose={close} onSaved={(id) => navigate(updateHref(id))} /> : null}
+          {open === "release" ? <ReleaseDialog state={state} onClose={close} onSaved={(id) => navigate(releaseHref(id))} /> : null}
         </>
       }
       cards={[
@@ -104,70 +106,5 @@ function UpdatesList({ state }: { state: DocqetState }) {
     >
       {items ? <UpdatesListing state={state} updates={items} /> : <UpdatesPending />}
     </ListPage>
-  );
-}
-
-/* Starts a release, by naming it, then opens it. */
-function StartRelease({ state }: { state: DocqetState }) {
-  const { product, save } = useUpdates();
-  const [anchor, setAnchor] = useState<HTMLElement | null>(null);
-  const [project, setProject] = useState(projectsChosen(state)[0]?.id ?? "");
-  const [name, setName] = useState("");
-  const [intro, setIntro] = useState("");
-  const start = async () => {
-    let made = "";
-    if (!(await save(async () => (made = (await startRelease(product, project, name, intro)).id)))) return;
-    setAnchor(null);
-    setName("");
-    setIntro("");
-    go(releaseHref(made));
-  };
-  return (
-    <>
-      <Button variant="outlined" size="small" startIcon={<LayersOutlinedIcon />} aria-haspopup="dialog" onClick={(e) => setAnchor(e.currentTarget)}>
-        Start a release
-      </Button>
-      <Popover
-        open={anchor !== null}
-        anchorEl={anchor}
-        onClose={() => setAnchor(null)}
-        anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
-        transformOrigin={{ vertical: "top", horizontal: "right" }}
-        slotProps={{ paper: { "aria-label": "Start a release", sx: { mt: 0.75, p: 1.75, width: 340 } } }}
-      >
-        <Box
-          component="form"
-          onSubmit={(e) => {
-            e.preventDefault();
-            void start();
-          }}
-          sx={{ display: "flex", flexDirection: "column", gap: 1.5 }}
-        >
-          <ProjectChoice state={state} value={project} onChange={setProject} />
-          <TextField
-            autoFocus
-            size="small"
-            label="Its name"
-            placeholder="Winter release"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            slotProps={{ htmlInput: { maxLength: 80 } }}
-          />
-          <TextField
-            size="small"
-            label="A line about it, if you like"
-            value={intro}
-            onChange={(e) => setIntro(e.target.value)}
-            slotProps={{ htmlInput: { maxLength: 300 } }}
-          />
-          <Box component="p" sx={{ fontSize: 13, color: "text.secondary" }}>
-            Users see it once you publish it, with every update you&rsquo;ve added to it.
-          </Box>
-          <Button type="submit" variant="contained" disabled={!name.trim() || !project}>
-            Start it
-          </Button>
-        </Box>
-      </Popover>
-    </>
   );
 }

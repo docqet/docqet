@@ -8,11 +8,11 @@ import Button from "@mui/material/Button";
 import FormControlLabel from "@mui/material/FormControlLabel";
 import Checkbox from "@mui/material/Checkbox";
 import { feedbackHref, peekRef, releaseHref, updateHref, type PeekAt, type UpdateAt } from "../../routes";
-import { deleteRelease, editRelease, publishRelease, publishUpdate, type Release, type Update } from "../../services/docqet/updates";
+import { publishUpdate, type Release, type Update } from "../../services/docqet/updates";
 import type { Feedback } from "../../services/docqet/feedback";
 import type { DocqetState } from "../../state";
 import { useFeedback } from "../feedback/data";
-import { Closed, DocRows, EditableText, TypeIcon, When } from "../feedback/parts";
+import { Closed, DocRows, TypeIcon, When } from "../feedback/parts";
 import { titleOf, users } from "../feedback/pieces";
 import { ellipsisSx } from "../indexParts";
 import { Cells, Fold, OpenPage, relationSx } from "../peek/PeekBody";
@@ -20,6 +20,7 @@ import { PEEK_KINDS } from "../peek/summary";
 import { StabilityMark } from "../stability/StabilityMark";
 import { dateOf, useTakeBack, useUpdates, type UpdatesData } from "./data";
 import { AsUsersSee, UpdateLines, UpdatesPending, answeredBy, kindMix, mediaOf, updatesCount, useSaidAbout } from "./parts";
+import { ReleaseButtons } from "./ReleaseButtons";
 
 /*
  * A peek at an update or a release, in the same window as a peek at a doc:
@@ -73,19 +74,22 @@ function Part({ id, label, count, children }: { id: string; label: string; count
   ) : null;
 }
 
-/* Feedback as a line a piece. */
-export function SaidLines({ said }: { said: Feedback[] }) {
+/* Feedback as a line a piece, with what it was said of where `of` says. */
+export function SaidLines({ said, of }: { said: Feedback[]; of?: (f: Feedback) => string | undefined }) {
   return (
     <Box component="ul" sx={{ display: "flex", flexDirection: "column", gap: 0.75 }}>
       {said.map((f) => (
         <Box component="li" key={f.id} sx={{ display: "flex", alignItems: "center", gap: 1, minWidth: 0, fontSize: 13.5 }}>
           <TypeIcon type={f.type} size={16} named />
-          <Box
-            component="a"
-            href={feedbackHref(f.id)}
-            sx={[ellipsisSx, { flex: 1, color: "text.primary", textDecoration: "none", "&:hover": { color: "primary.main" } }]}
-          >
-            {titleOf(f)}
+          <Box sx={{ flex: 1, minWidth: 0 }}>
+            <Box
+              component="a"
+              href={feedbackHref(f.id)}
+              sx={[ellipsisSx, { display: "block", color: "text.primary", textDecoration: "none", "&:hover": { color: "primary.main" } }]}
+            >
+              {titleOf(f)}
+            </Box>
+            {of ? <Box sx={[ellipsisSx, { fontSize: 12.5, color: "text.secondary" }]}>{of(f)}</Box> : null}
           </Box>
           {f.closed ? <Closed /> : null}
           <When at={f.givenAt} />
@@ -159,27 +163,18 @@ function OneUpdate({ state, update: u, here }: { state: DocqetState; update: Upd
   );
 }
 
-/* A release has no page: all of it is here, with its name and its line edited where they're read. */
+/* A release, as far as a peek goes: its page is where it's changed. */
 function OneRelease({ state, release: r, updates }: { state: DocqetState; release: Release; updates: Update[] }) {
-  const { product, act } = useUpdates();
-  const takeBack = useTakeBack();
   const { all: feedback } = useFeedback();
   const docs = [...new Set(updates.flatMap((u) => u.docs))];
   const answers = answeredBy({ answers: updates.flatMap((u) => u.answers) }, feedback);
   return (
     <>
       <Box>
-        <Box component="h2" sx={{ m: 0, fontSize: 19, fontWeight: 700, lineHeight: 1.25, letterSpacing: "-0.01em" }}>
-          <EditableText value={r.name} label="The release’s name" required onSave={(name) => act(() => editRelease(product, r.id, { name }))} />
+        <Box component="h2" sx={{ m: 0, fontSize: 19, fontWeight: 700, lineHeight: 1.25, letterSpacing: "-0.01em", overflowWrap: "anywhere" }}>
+          {r.name}
         </Box>
-        <Box sx={{ mt: 0.5, fontSize: 14, color: "text.secondary" }}>
-          <EditableText
-            value={r.intro}
-            label="A line about it"
-            placeholder="Add a line about it"
-            onSave={(intro) => act(() => editRelease(product, r.id, { intro }))}
-          />
-        </Box>
+        {r.intro ? <Box sx={{ mt: 0.5, fontSize: 14, color: "text.secondary", overflowWrap: "anywhere" }}>{r.intro}</Box> : null}
       </Box>
       <Cells
         cells={[
@@ -210,23 +205,14 @@ function OneRelease({ state, release: r, updates }: { state: DocqetState; releas
       </Box>
       {updates.length ? null : (
         <Box component="p" sx={{ fontSize: 13.5, color: "text.secondary" }}>
-          Nothing&rsquo;s in it yet. Add an update to it from the update&rsquo;s page.
+          Nothing&rsquo;s in it yet.
         </Box>
       )}
-      <Box component="footer" sx={{ display: "flex", justifyContent: "flex-end", gap: 1, pt: 0.5 }}>
-        {r.publishedAt ? null : (
-          <Button size="small" onClick={() => act(() => deleteRelease(product, r.id), { what: "Release deleted", detail: r.name })}>
-            Delete
-          </Button>
-        )}
-        {updates.length ? (
-          <PublishOrTakeBack
-            published={!!r.publishedAt}
-            answers={answers}
-            onPublish={(close) => act(() => publishRelease(product, r.id, close), takeBack.releaseShown(r.id, r.name))}
-            onTakeBack={() => takeBack.release(r.id, r.name)}
-          />
-        ) : null}
+      <Box component="footer" sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 1, pt: 0.5 }}>
+        <OpenPage href={releaseHref(r.id)} />
+        <Box sx={{ display: "flex", gap: 1 }}>
+          <ReleaseButtons release={r} updates={updates} answers={answers} />
+        </Box>
       </Box>
     </>
   );
