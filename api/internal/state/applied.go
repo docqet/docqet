@@ -5,5 +5,7 @@ package state
 type Applied struct {
 	Parents     []string `json:"parents"`
 	CommittedAt string   `json:"committedAt"`
-	State       State    `json:"state"`
+	// IndexedBy is the version of the docqet that indexed it, if it says.
+	IndexedBy string `json:"indexedBy,omitempty"`
+	State     State  `json:"state"`
 }

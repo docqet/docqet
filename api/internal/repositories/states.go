@@ -17,6 +17,7 @@ type AppliedCommit struct {
 	AppliedAt   time.Time
 	StateHash   string
 	IndexedAt   string
+	IndexedBy   string // the version of the docqet that indexed it, or empty
 }
 
 // StateRepository keeps each project's applied states: every distinct state

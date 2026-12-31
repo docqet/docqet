@@ -675,10 +675,11 @@ docqet apply --dry-run                  # what would be sent
   last commit for a project is then the last sent that changed it, not `HEAD`.
   An edit to the files of another project inside the folder doesn't count, but
   adding, moving or deleting one does, since a doc's link could lead to it.
-- **After upgrading Docqet**, a project that hasn't changed is sent again only if
-  the state's format has a new version. To have a newer `docqet` look at it
-  again anyway, such as for findings it's new to, run
-  `docqet apply --from HEAD --replace`.
+- **After Docqet changes version**, each project is sent once more even if it
+  hasn't changed, since another `docqet` may find more in the same files. It
+  sends the server's last commit again, so that's still when the project last
+  changed. Builds that don't know their version, as `go run` makes, are all
+  `dev`, and count as the same one.
 - **The commits between the server's last and `HEAD` aren't sent.** That's
   [a tradeoff](../../../docqet/tradeoffs/only-the-last-commit-is-sent.md).
   `--from` sends them, along the first-parent line, whenever they're wanted.

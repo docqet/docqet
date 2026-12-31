@@ -54,7 +54,11 @@ type Applied struct {
 	State  *state.State
 }
 
-var shaPattern = regexp.MustCompile(`^(?:[0-9a-f]{40}|[0-9a-f]{64})$`)
+var (
+	shaPattern = regexp.MustCompile(`^(?:[0-9a-f]{40}|[0-9a-f]{64})$`)
+	// versionPattern is a docqet's version, or empty when it isn't said.
+	versionPattern = regexp.MustCompile(`^[0-9A-Za-z._+/-]{0,100}$`)
+)
 
 // Apply stores a project's state at a commit, replacing any stored for it,
 // so sending a commit twice changes nothing. It checks the state as the CLI
@@ -79,6 +83,9 @@ func (s *StateService) Apply(ctx context.Context, project state.ProjectKey, sha 
 			return Applied{}, false, invalid("parent %q isn't a full commit SHA", p)
 		}
 	}
+	if !versionPattern.MatchString(a.IndexedBy) {
+		return Applied{}, false, invalid("indexedBy isn't a version")
+	}
 	st := a.State
 	if err := check.Validate(&st); err != nil {
 		return Applied{}, false, invalid("%s", err)
@@ -101,6 +108,7 @@ func (s *StateService) Apply(ctx context.Context, project state.ProjectKey, sha 
 		AppliedAt:   s.now(),
 		StateHash:   hash,
 		IndexedAt:   st.IndexedAt,
+		IndexedBy:   a.IndexedBy,
 	}
 	err = s.uow.Do(ctx, func(ctx context.Context) error {
 		if err := s.states.PutState(ctx, hash, body); err != nil {

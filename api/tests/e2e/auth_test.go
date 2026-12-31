@@ -256,6 +256,20 @@ func TestApplySendsOnlyTheLastCommit(t *testing.T) {
 	if out, ok := apply(t, dir, srv); !ok || !strings.Contains(out, "Nothing in the project's folder has changed") {
 		t.Errorf("applying a change to the project inside = %t, want nothing sent:\n%s", ok, out)
 	}
+
+	// Another version of docqet may find more in the same files, so it sends the
+	// last commit again, once, and that's still the last.
+	last := git("rev-parse", "HEAD~1")
+	newer := filepath.Join(t.TempDir(), "docqet")
+	if out, err := exec.CommandContext(t.Context(), "go", "build", "-ldflags", "-X main.version=v99.0.0", "-o", newer, "github.com/docqet/docqet/api/cmd/docqet").CombinedOutput(); err != nil {
+		t.Fatalf("building another version: %v\n%s", err, out)
+	}
+	for _, want := range []string{last[:7] + "  ", "Nothing in the project's folder has changed since " + last[:7] + ", the server's last commit.\n"} {
+		if out, err := exec.CommandContext(t.Context(), newer, "-C", dir, "apply", "--server", srv).CombinedOutput(); err != nil || !strings.Contains(string(out), want) {
+			t.Errorf("applying with another version = %v, want %q:\n%s", err, want, out)
+		}
+	}
+	has(git("rev-parse", "HEAD"), http.StatusNotFound)
 }
 
 // The server sets itself up from its configuration file, with its variables

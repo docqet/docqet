@@ -66,7 +66,7 @@ func TestStates(t *testing.T) {
 	}
 
 	first := repositories.AppliedCommit{Key: project, SHA: "a", Parents: []string{}, CommittedAt: at, AppliedAt: at, StateHash: "h1", IndexedAt: "a"}
-	second := repositories.AppliedCommit{Key: project, SHA: "b", Parents: []string{"a"}, CommittedAt: at.Add(time.Hour), AppliedAt: at, StateHash: "h2", IndexedAt: "b"}
+	second := repositories.AppliedCommit{Key: project, SHA: "b", Parents: []string{"a"}, CommittedAt: at.Add(time.Hour), AppliedAt: at, StateHash: "h2", IndexedAt: "b", IndexedBy: "v1.0.0"}
 	// "Hotel" is before "hotel" in the "C" collation, and after it in most others.
 	other := first
 	other.Key = state.ProjectKey{Product: "Hotel", Project: "ui"}

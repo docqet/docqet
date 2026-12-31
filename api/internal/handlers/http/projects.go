@@ -52,6 +52,7 @@ func projectKey(r *http.Request) state.ProjectKey {
 type ApplyCommitRequest struct {
 	Parents     []string    `json:"parents"`
 	CommittedAt string      `json:"committedAt"`
+	IndexedBy   string      `json:"indexedBy"`
 	State       state.State `json:"state"`
 }
 
@@ -63,6 +64,7 @@ type CommitResource struct {
 	Parents     []string  `json:"parents"`
 	CommittedAt time.Time `json:"committedAt"`
 	AppliedAt   time.Time `json:"appliedAt"`
+	IndexedBy   string    `json:"indexedBy"`
 }
 
 // NewCommitResource returns c as a resource.
@@ -74,6 +76,7 @@ func NewCommitResource(c repositories.AppliedCommit) CommitResource {
 		Parents:     c.Parents,
 		CommittedAt: c.CommittedAt.UTC(),
 		AppliedAt:   c.AppliedAt.UTC(),
+		IndexedBy:   c.IndexedBy,
 	}
 	if r.Parents == nil {
 		r.Parents = []string{}
@@ -106,6 +109,7 @@ func (h *ProjectsHandler) ApplyCommit(w http.ResponseWriter, r *http.Request) {
 	applied, created, err := h.states.Apply(r.Context(), projectKey(r), chi.URLParam(r, "sha"), state.Applied{
 		Parents:     req.Parents,
 		CommittedAt: req.CommittedAt,
+		IndexedBy:   req.IndexedBy,
 		State:       req.State,
 	})
 	if err != nil {

@@ -45,7 +45,7 @@ func TestProjectsAreKeptByProduct(t *testing.T) {
 			t.Fatal(err)
 		}
 		created, err := states.UpsertCommit(ctx, repositories.AppliedCommit{
-			Key: key, SHA: "abc123", CommittedAt: at.Add(time.Duration(i) * time.Hour), AppliedAt: at, StateHash: hash,
+			Key: key, SHA: "abc123", CommittedAt: at.Add(time.Duration(i) * time.Hour), AppliedAt: at, StateHash: hash, IndexedBy: "v1.0.0",
 		})
 		if err != nil || !created {
 			t.Fatalf("UpsertCommit for %s = %v, %v, want it created", key, created, err)
@@ -60,7 +60,7 @@ func TestProjectsAreKeptByProduct(t *testing.T) {
 		}
 		latests = append(latests, latest)
 		commit, err := states.GetCommit(ctx, key, "abc123")
-		if err != nil || commit.Key != key || commit.StateHash != "hash-"+key.Product {
+		if err != nil || commit.Key != key || commit.StateHash != "hash-"+key.Product || commit.IndexedBy != "v1.0.0" {
 			t.Errorf("GetCommit(%s) = %+v, %v, want its own", key, commit, err)
 		}
 	}

@@ -125,6 +125,9 @@ type Commit struct {
 	Commit      string    `json:"commit"`
 	CommittedAt time.Time `json:"committedAt"`
 	AppliedAt   time.Time `json:"appliedAt"`
+	// IndexedBy is the version of the docqet that indexed it, or empty when the
+	// server doesn't know.
+	IndexedBy string `json:"indexedBy"`
 }
 
 // Project is a project the server has states for.

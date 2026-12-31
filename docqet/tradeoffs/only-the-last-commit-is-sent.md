@@ -21,7 +21,8 @@ commits whole, and under half a minute to send its last. Those are estimates,
 from what sending one took with seven projects.
 
 A project whose folder a push leaves as it was isn't sent at all: its state would
-be the one the server has.
+be the one the server has. When another version of Docqet indexed it, that
+commit is sent again, since this one may find more in the same files.
 
 Nothing is lost for good: `docqet apply --from <commit>` sends every commit from
 one on, as long as git still has them. Updates don't need them either: which

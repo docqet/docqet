@@ -68,7 +68,8 @@ Each capability it serves is a command, or a few:
 | Let a tool act for you, cut off a tool | `docqet token`, with `create`, `list` and `revoke` |
 
 `docqet apply` sends the last commit alone, and only when something in the
-project's folder has changed since the server's last. With `--from`, it sends every commit
+project's own files has changed since the server's last, or another version of
+`docqet` indexed that one. With `--from`, it sends every commit
 from one on, but indexes one only when it changes something in the project's
 folder, and otherwise sends the state of the commit before it. In a repository of
 many projects, most commits change one of them. How is in [Indexing](../../docs/architecture/indexing.md#reading-a-project).

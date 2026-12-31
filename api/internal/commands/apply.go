@@ -27,7 +27,8 @@ func ApplyCommand() *cli.Command {
 		Description: `Indexes HEAD, read from git, and sends its state with its parents and commit
 time, unless nothing in the project's folder has changed since the last commit
 the server has for it. Another project's files inside that folder don't count.
-After a newer docqet that finds more, --from HEAD --replace sends HEAD again.
+When nothing changed but another version of docqet indexed that commit, that
+commit is sent again.
 
 The commits between the two aren't sent: --from sends every commit from one on,
 along HEAD's first-parent line, oldest first.
@@ -166,7 +167,9 @@ func commitsToSend(ctx context.Context, cmd *cli.Command, srv *client.Client, ro
 		return nil, "", err
 	}
 	last := p.LastCommit.Commit
-	if last == head {
+	// What's there may be from a docqet that found less, or wrote another format.
+	current := p.Docqet == state.Version && p.LastCommit.IndexedBy == cmd.Root().Version
+	if last == head && current {
 		return nil, "", nil
 	}
 	ok, err := git.IsAncestor(ctx, root, last, head)
@@ -180,11 +183,16 @@ func commitsToSend(ctx context.Context, cmd *cli.Command, srv *client.Client, ro
 	if err != nil {
 		return nil, "", err
 	}
-	// A state in another version of the format is sent again in this one.
-	if same && p.Docqet == state.Version {
+	switch {
+	case !same:
+		return []string{head}, "", nil
+	case current:
 		return nil, fmt.Sprintf("Nothing in the project's folder has changed since %s, the server's last commit.", short(last)), nil
+	default:
+		// The same commit, not HEAD, so the server's last is still the last that
+		// changed the project.
+		return []string{last}, fmt.Sprintf("Nothing in the project's folder has changed since %s, the server's last commit, but another version of docqet indexed it, so it's sent again.", short(last)), nil
 	}
-	return []string{head}, "", nil
 }
 
 // sameFolder reports whether the project's own files are the same at two
@@ -260,6 +268,7 @@ func applyCommit(ctx context.Context, cmd *cli.Command, srv *client.Client, root
 	created, err := srv.ApplyCommit(ctx, key, sha, state.Applied{
 		Parents:     parents,
 		CommittedAt: info.CommittedAt.UTC().Format(time.RFC3339),
+		IndexedBy:   cmd.Root().Version,
 		State:       *st,
 	})
 	if err != nil {

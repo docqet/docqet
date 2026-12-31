@@ -833,12 +833,18 @@ components:
           format: date-time
           description: When it was committed, which places it on its branch.
           example: "2026-11-26T00:25:56Z"
+        indexedBy:
+          type: string
+          maxLength: 100
+          pattern: "^[0-9A-Za-z._+/-]*$"
+          description: The version of the `docqet` that indexed it.
+          example: v1.4.0
         state:
           $ref: "#/components/schemas/State"
 
     Commit:
       type: object
-      required: [project, commit, product, parents, committedAt, appliedAt]
+      required: [project, commit, product, parents, committedAt, appliedAt, indexedBy]
       properties:
         project:
           type: string
@@ -863,6 +869,12 @@ components:
           type: string
           format: date-time
           description: When the server was first sent it.
+        indexedBy:
+          type: string
+          description: >-
+            The version of the `docqet` that indexed it, or empty when it
+            wasn't said.
+          example: v1.4.0
 
     Project:
       type: object

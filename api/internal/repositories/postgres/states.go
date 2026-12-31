@@ -67,14 +67,14 @@ func (r *StateRepository) UpsertCommit(ctx context.Context, c repositories.Appli
 		return false, err
 	}
 	_, err = q.ExecContext(ctx, `
-		INSERT INTO commits (product, project, sha, parents, committed_at, applied_at, state_hash, indexed_at)
-		VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+		INSERT INTO commits (product, project, sha, parents, committed_at, applied_at, state_hash, indexed_at, indexed_by)
+		VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
 		ON CONFLICT (product, project, sha) DO UPDATE SET
 			parents = excluded.parents, committed_at = excluded.committed_at,
 			state_hash = excluded.state_hash,
-			indexed_at = excluded.indexed_at`,
+			indexed_at = excluded.indexed_at, indexed_by = excluded.indexed_by`,
 		c.Key.Product, c.Key.Project, c.SHA, string(parents), c.CommittedAt, c.AppliedAt,
-		c.StateHash, c.IndexedAt)
+		c.StateHash, c.IndexedAt, c.IndexedBy)
 	if err != nil {
 		return false, err
 	}
@@ -93,7 +93,7 @@ func (r *StateRepository) UpsertCommit(ctx context.Context, c repositories.Appli
 	return exists == 0, err
 }
 
-const commitColumns = `product, project, sha, parents, committed_at, applied_at, state_hash, indexed_at`
+const commitColumns = `product, project, sha, parents, committed_at, applied_at, state_hash, indexed_at, indexed_by`
 
 // GetCommit returns a project's commit, or repositories.ErrNotFound.
 func (r *StateRepository) GetCommit(ctx context.Context, project state.ProjectKey, sha string) (repositories.AppliedCommit, error) {
@@ -161,7 +161,7 @@ func scanCommit(row interface{ Scan(dest ...any) error }) (repositories.AppliedC
 		c       repositories.AppliedCommit
 		parents []byte
 	)
-	err := row.Scan(&c.Key.Product, &c.Key.Project, &c.SHA, &parents, &c.CommittedAt, &c.AppliedAt, &c.StateHash, &c.IndexedAt)
+	err := row.Scan(&c.Key.Product, &c.Key.Project, &c.SHA, &parents, &c.CommittedAt, &c.AppliedAt, &c.StateHash, &c.IndexedAt, &c.IndexedBy)
 	if errors.Is(err, sql.ErrNoRows) {
 		return c, repositories.ErrNotFound
 	}
