@@ -1,6 +1,6 @@
 post:
   operationId: createFeedbackGroup
-  x-stability: prototype
+  x-stability: alpha
   summary: Group feedback
   description: >-
     Puts two or more pieces about the same thing together in a new group. A

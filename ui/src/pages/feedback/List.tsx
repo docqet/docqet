@@ -56,7 +56,7 @@ function FeedbackList({ state }: { state: DocqetState }) {
     <ListPage
       title="Feedback"
       lede="What users and the team say, in their own words, newest first. Group what’s about the same thing to see how many users mean it."
-      marks={<StabilityMark level="prototype" feature="Feedback" />}
+      marks={<StabilityMark level="alpha" feature="Feedback" />}
       cards={[
         <Stat
           key="open"

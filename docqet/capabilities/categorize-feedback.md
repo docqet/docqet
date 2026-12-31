@@ -5,7 +5,7 @@ name: Categorize feedback
 description: >-
   The team sorts each piece of feedback by what it is: an issue, an idea, a
   question or praise.
-stability: prototype
+stability: alpha
 within: feature:feedback
 used-by: [persona:support, persona:product-owner, persona:product-engineer, persona:engineer, persona:coding-agent]
 follows:

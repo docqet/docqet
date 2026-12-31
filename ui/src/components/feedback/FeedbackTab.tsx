@@ -23,7 +23,7 @@ export function useFeedbackTab(state: DocqetState, at: PeekAt) {
   const body = (
     <Section
       title="Feedback"
-      aside={<StabilityMark level="prototype" feature="Feedback" />}
+      aside={<StabilityMark level="alpha" feature="Feedback" />}
       note={`What users and the team say about it, newest first.${HAS_READINESS.includes(at.kind) ? " None of it changes how ready this is until someone writes it down as a doc." : ""}`}
     >
       <FeedbackListing state={state} entries={entries.filter((e) => e.items.some((f) => f.docs.includes(ref)))} about={ref} />

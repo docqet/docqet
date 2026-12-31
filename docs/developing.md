@@ -149,7 +149,7 @@ add them to an app is in
 | `CACHE_PROVIDER`           | `--cache-provider`           | `memory`         | What keeps the states `serve` has read: `memory`, or `noop` to keep none |
 | `CACHE_MEMORY_MAX_STATES`  | `--cache-memory-max-states`  | `64`             | The most states `memory` keeps. Set it above the number of projects on the server |
 | `MIGRATE`                  | `--migrate`                  | `false`          | `serve` migrates the database before it starts |
-| `FEATURE_FEEDBACK_ENABLED` | `--feature-feedback-enabled` | `false`          | `serve` takes feedback, a prototype |
+| `FEATURE_FEEDBACK_ENABLED` | `--feature-feedback-enabled` | `false`          | `serve` takes feedback |
 | `FEATURE_UPDATES_ENABLED`  | `--feature-updates-enabled`  | `false`          | `serve` keeps updates, a prototype |
 | `FEATURE_ASSISTANTS_ENABLED` | `--feature-assistants-enabled` | `false`      | People can connect Claude or ChatGPT to `serve`: see [Connecting an AI assistant](connecting-an-assistant.md) |
 | `STORAGE_PROVIDER`         | `--storage-provider`         | `local`          | Where `serve` keeps uploaded files: `local`, `s3` or `memory` |

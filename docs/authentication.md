@@ -20,7 +20,7 @@ Okta or Keycloak. Once you do:
 - **The server keeps no users, passwords or browser sessions.** It keeps a
   record of each token it issues, to the command line or a tool, and who it acts
   for, and asks your provider about them every hour it's used.
-- **Every request needs a token**, but for two prototypes: an app sending [feedback](../packages/react/README.md#feedback) or
+- **Every request needs a token**, but for two: an app sending [feedback](../packages/react/README.md#feedback) or
   showing [updates](../packages/react/README.md#whats-new), whose users never sign in.
 
 Without it, keep the server where only your team can reach it, such as on a

@@ -50,7 +50,7 @@ export function FeedbackPeekHead({ at, after }: { at: FeedbackAt; after: ReactNo
     <Box component="header" sx={{ display: "flex", alignItems: "center", gap: 0.75, minWidth: 0, fontSize: 12.5, fontWeight: 600, color: "text.secondary" }}>
       <FeedbackIcon kind={at.kind} size={15} />
       <span>{FEEDBACK_KINDS[at.kind]}</span>
-      <StabilityMark level="prototype" feature="Feedback" />
+      <StabilityMark level="alpha" feature="Feedback" />
       <Box sx={{ flex: 1 }} />
       {after}
     </Box>

@@ -1,6 +1,6 @@
 patch:
   operationId: renameFeedbackGroup
-  x-stability: prototype
+  x-stability: alpha
   summary: Rename a group of feedback
   tags:
     - Feedback

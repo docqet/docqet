@@ -36,7 +36,7 @@ export default function FeedbackView({ state, id }: { state: DocqetState; id: st
             {SECTION_ICONS.feedback}
             Feedback
           </Box>
-          <StabilityMark level="prototype" feature="Feedback" />
+          <StabilityMark level="alpha" feature="Feedback" />
         </TrailRow>
       </Box>
       {piece ? <Piece state={state} piece={piece} /> : items ? <Empty>There&rsquo;s no such feedback.</Empty> : <FeedbackPending />}

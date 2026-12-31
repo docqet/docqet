@@ -1,6 +1,6 @@
 get:
   operationId: listFeedback
-  x-stability: prototype
+  x-stability: alpha
   summary: List a product's feedback
   description: >-
     Everything the product's users and team have said, newest first. A product with
@@ -29,7 +29,7 @@ get:
       $ref: "../../schemas.yml#/components/responses/InvalidQuery"
 post:
   operationId: addFeedback
-  x-stability: prototype
+  x-stability: alpha
   summary: Add feedback as the team
   description: >-
     Keeps feedback someone on the team adds: their own, or what a user told

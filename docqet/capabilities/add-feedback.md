@@ -6,7 +6,7 @@ description: >-
   Anyone on the team adds feedback themselves: what a user told them, such as
   on a call or in an email, or something they noticed while working on the
   software.
-stability: prototype
+stability: alpha
 within: feature:feedback
 used-by: [persona:support, persona:product-owner, persona:product-engineer, persona:engineer, persona:coding-agent]
 follows:

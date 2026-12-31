@@ -44,7 +44,7 @@ they serve, how stable each one is, and the gaps and tradeoffs you know about.
   any findings in the docs themselves.
 - **The difference is the work.** Where intention and reality differ, Docqet
   shows it instead of hiding it.
-- **Feedback closes the loop** (a prototype, to try with made-up data). What users say, from inside your own
+- **Feedback closes the loop.** What users say, from inside your own
   apps, sits beside the capability it's about, so you can tell whether what
   you meant is what they need.
 

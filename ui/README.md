@@ -241,7 +241,7 @@ on a doc's page or the overview peeks at it, unless it's
 on something of its own in the row, such as a link or a mark that opens
 a popover. `src/components/list/` draws all of it.
 
-Feedback, a prototype, is there only when the server says it takes any.
+Feedback is there only when the server says it takes any.
 `src/components/feedback/data.tsx` reads all of it once, for its list, its
 pages, its peeks and the Feedback tab on each doc it's about, and sends what
 the team changes, then reads it again. A group of it has no page, only a peek.

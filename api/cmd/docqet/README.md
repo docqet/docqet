@@ -79,7 +79,7 @@ the server are separate, since they aren't reads.
 | [`docqet apply`](#docqet-apply) | Send the main branch's new commits to the server | Server |
 | [`docqet remove`](#docqet-remove) | Remove a project from the server, such as one that was renamed | Server |
 | [`docqet results`](#docqet-results) | Send test or QA results for a commit | Server |
-| [`docqet feedback`](#docqet-feedback) | View, add and sort what users and the team say, at Prototype | Server |
+| [`docqet feedback`](#docqet-feedback) | View, add and sort what users and the team say, at Alpha | Server |
 | [`docqet serve`](#docqet-serve) | Run the Docqet server | Serving |
 
 ## Where a read comes from
@@ -744,7 +744,7 @@ Results for a commit that's never applied are kept, and shown once it is.
 ### `docqet feedback`
 
 Views, adds and sorts the [feedback](../../../docqet/concepts/feedback.md) the
-server keeps for the project's product. It's a Prototype, and needs a server
+server keeps for the project's product. It's at Alpha, and needs a server
 started with `FEATURE_FEEDBACK_ENABLED=true`. Other commands that act on the server send what the
 repository holds. This one also reads, since feedback is never in a repository.
 
@@ -777,6 +777,8 @@ docqet feedback close bba36566                    # a piece, or all of a group; 
 - **What people said is marked as a quote**, with anything a terminal would act
   on taken out, since anyone using an app can write it. `--json` has it as it
   was sent, escaped.
+- **An error's details are shown, and a user's email never is**, only that they can
+  be emailed. The UI has the address.
 - **An error's details are shown, and a user's email never is**, only that they can
   be emailed. The UI has the address.
 - **Pictures and documents aren't shown or added here.** `show` names those a

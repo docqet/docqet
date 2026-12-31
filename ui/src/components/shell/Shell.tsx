@@ -250,9 +250,7 @@ function SideNav({ state, choices, at, onGo }: { state: DocqetState; choices: Sc
               icon: <WarningAmberRoundedIcon />,
               question: "Mistakes in the docs, such as a doc declared twice, and advice",
             },
-            ...(feedback
-              ? [{ section: "feedback" as const, label: "Feedback", icon: <ChatBubbleOutlineRoundedIcon />, question: "What do users say? A prototype" }]
-              : []),
+            ...(feedback ? [{ section: "feedback" as const, label: "Feedback", icon: <ChatBubbleOutlineRoundedIcon />, question: "What do users say?" }] : []),
             ...(updates
               ? [
                   {

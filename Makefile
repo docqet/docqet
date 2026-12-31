@@ -81,7 +81,7 @@ ui-build: ## Build the UI into ui/dist, for go build to embed
 ui-lint: ## Lint the UI and check its formatting: cd ui && npm run format fixes it
 	cd ui && npm run lint && npm run format:check
 
-## --- Feedback and updates, prototypes ---
+## --- Feedback and updates ---
 
 feedback-demo: ## Run a made-up app to give feedback, read what's new and see how stable each part is in, on localhost:5180, over the local server: make install, make run, then make examples
 	cd packages/react && npm install && DOCQET_SERVER=$(DOCQET_SERVER) npm run demo
