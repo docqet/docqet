@@ -160,7 +160,11 @@ haven't said:
   a particular sense, concepts. A list of the things of one kind goes in that
   concept's body, or is entries when people look each one up or capabilities
   need to name them, as `docqet guide concept --choosing` says. A list of
-  what one body of work has to cover goes in its initiative's body. What
+  what one body of work has to cover goes in its initiative's body. When they
+  give a number to reach, such as how many customers or items, ask what grows
+  with it and what would stop it first, such as a limit of the host or the
+  database. What it goes past is a gap on the mechanism or component. Never
+  ask for a number they haven't given. What
   they've chosen not to do, a tradeoff, and what they mean to do later, a gap or a draft capability.
 - **How**, only where the code can't say it: a component, a mechanism, or a
   technical tradeoff. Or a technical rule they state: what must always hold of

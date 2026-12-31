@@ -27,8 +27,8 @@ func RubricCommand() *cli.Command {
 		ArgsUsage: "[outcome:<quality>/<level>/<id>]",
 		Description: `Shows the stability rubric, which is built into docqet and the same for every
 project: every quality and the outcomes each level expects. --level shows what
-one level expects, including what lower levels carry up, with the examples of
-overengineering at that level. An outcome's reference shows it with its
+one level expects, including what lower levels carry up, with that level's
+examples of how meeting it might look and of overengineering. An outcome's reference shows it with its
 examples. --for and --to list what promoting a capability expects that its
 level doesn't yet, and where each outcome stands: only they read the project.`,
 		ArgValidator: maxArgs(1),
@@ -79,11 +79,29 @@ type rubricQuality struct {
 	Question        string          `json:"question"`
 	Summary         *string         `json:"summary,omitempty"`
 	Outcomes        []state.Outcome `json:"outcomes"`
+	Implementation  []state.Example `json:"implementation,omitempty"`
 	Overengineering []state.Example `json:"overengineering,omitempty"`
 }
 
+// levelExamples are all of a level's examples for a quality, its own and its
+// outcomes': how meeting it might look, and what's likely overengineering.
+func levelExamples(q *state.Quality, level string) (implementation, overengineering []state.Example) {
+	for _, l := range q.Levels {
+		if l.Level != level {
+			continue
+		}
+		implementation = append(implementation, l.Implementation...)
+		overengineering = append(overengineering, l.Overengineering...)
+		for _, o := range l.Outcomes {
+			implementation = append(implementation, o.Implementation...)
+			overengineering = append(overengineering, o.Overengineering...)
+		}
+	}
+	return implementation, overengineering
+}
+
 // rubricAt is the rubric as --json shows it: every outcome, or with level,
-// those it expects and its examples of overengineering.
+// those it expects and its examples.
 func rubricAt(r state.Rubric, level string) map[string]any {
 	if level == "" {
 		return map[string]any{"rubric": r}
@@ -94,12 +112,9 @@ func rubricAt(r state.Rubric, level string) map[string]any {
 		for _, l := range q.Levels {
 			if l.Level == level {
 				rq.Summary = l.Summary
-				rq.Overengineering = l.Overengineering
-				for _, o := range l.Outcomes {
-					rq.Overengineering = append(rq.Overengineering, o.Overengineering...)
-				}
 			}
 		}
+		rq.Implementation, rq.Overengineering = levelExamples(&q, level)
 		for _, o := range derive.OutcomesOf(&q) {
 			if derive.AppliesAt(o, level) {
 				rq.Outcomes = append(rq.Outcomes, o)
@@ -144,21 +159,9 @@ func printRubric(out io.Writer, r state.Rubric, level string) {
 				_, _ = fmt.Fprintf(out, "  %s (%s)\n    %s\n", o.Name, o.ID, oneLine(o.Expectation, 300))
 			}
 		}
-		var over []state.Example
-		for _, l := range q.Levels {
-			if l.Level == level {
-				over = append(over, l.Overengineering...)
-				for _, o := range l.Outcomes {
-					over = append(over, o.Overengineering...)
-				}
-			}
-		}
-		if len(over) > 0 {
-			_, _ = fmt.Fprintf(out, "  Likely overengineering at %s:\n", levelName(level))
-			for _, e := range over {
-				_, _ = fmt.Fprintf(out, "    - %s\n", oneLine(e.Text, 200))
-			}
-		}
+		implementation, overengineering := levelExamples(&q, level)
+		printExampleList(out, "  ", fmt.Sprintf("How meeting it might look at %s:", levelName(level)), implementation)
+		printExampleList(out, "  ", fmt.Sprintf("Likely overengineering at %s:", levelName(level)), overengineering)
 		_, _ = fmt.Fprintln(out)
 	}
 }
@@ -182,17 +185,27 @@ func printExamples(out io.Writer, implementation, overengineering []state.Exampl
 		if len(list) == 0 {
 			return
 		}
-		_, _ = fmt.Fprintf(out, "\n%s\n", title)
-		for _, e := range list {
-			kinds := ""
-			if len(e.Kinds) > 0 {
-				kinds = " (" + strings.Join(e.Kinds, ", ") + ")"
-			}
-			_, _ = fmt.Fprintf(out, "  - %s%s\n", oneLine(e.Text, 300), kinds)
-		}
+		_, _ = fmt.Fprintln(out)
+		printExampleList(out, "", title, list)
 	}
 	examples("How meeting it might look", implementation)
 	examples("Likely overengineering", overengineering)
+}
+
+// printExampleList prints a titled list of examples, each with the kinds of
+// software it may suit, or nothing when there are none.
+func printExampleList(out io.Writer, indent, title string, list []state.Example) {
+	if len(list) == 0 {
+		return
+	}
+	_, _ = fmt.Fprintf(out, "%s%s\n", indent, title)
+	for _, e := range list {
+		kinds := ""
+		if len(e.Kinds) > 0 {
+			kinds = " (" + strings.Join(e.Kinds, ", ") + ")"
+		}
+		_, _ = fmt.Fprintf(out, "%s  - %s%s\n", indent, oneLine(e.Text, 300), kinds)
+	}
 }
 
 type promotionRow struct {
@@ -305,7 +318,7 @@ func promotion(ctx context.Context, cmd *cli.Command) error {
 		what = append(what, row.MetBy...)
 		detail := strings.Join(what, ", ")
 		if row.Standing == string(derive.StandingTrust) {
-			detail = "nothing affects it, so it counts as met once promoted"
+			detail = "nothing written says it isn't met: check it before promoting"
 		}
 		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\n", row.Outcome, row.Standing, detail)
 	}

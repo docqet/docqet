@@ -43,8 +43,8 @@ run.
 
 `docqet rubric` describes what each level generally expects, in ten
 qualities, each a question someone asks before depending on the work.
-`--level beta` shows what one level expects, and `<outcome ID>` one outcome
-with its examples. It's part of the format, built into `docqet`, and the same
+`--level beta` shows what one level expects, with its examples, and
+`<outcome ID>` one outcome with its own. It's part of the format, built into `docqet`, and the same
 for every project.
 Each level includes the outcomes below it, unless an outcome's `until` names
 the last level it applies to. Each outcome is referred to as
@@ -89,7 +89,9 @@ Docqet needs:
    and for each outcome the gaps, tradeoffs and decisions that affect it and
    the mechanisms and components that meet it, on the capability and on what
    it relies on. Each outcome nothing affects counts as met once the level
-   changes, so check it against the code. One a gap or decision affects
+   changes, so check it against the code, or by running it where the code
+   can't show it, such as how fast it is. Tell the person which ones nobody
+   checked before the level changes. One a gap or decision affects
    stays unmet at the target.
 3. **What's left unmet, written down.** Each outcome the target expects that
    the work doesn't meet is a gap, a tradeoff if it's unmet on purpose, or a

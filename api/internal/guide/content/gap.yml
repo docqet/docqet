@@ -50,9 +50,20 @@ doc:
         won't be fixed soon and changes what people can rely on.
     - ask: Would nobody relying on it, changing it or deciding about it assume it works?
       instead: nothing
-    - ask: Does it only bite for people or uses the software might have one day?
+    - ask: >-
+        Does it only bite for people, uses or amounts the software might have
+        one day, that no initiative plans for and today's growth won't soon
+        reach?
       instead: nothing
-      why: When that day comes, it's a gap then.
+      why: >-
+        When that day comes, it's a gap then. A limit of the whole project
+        that's worth knowing before then goes in its mechanism's body.
+      examples:
+        - wrong: A gap, the server holds about 500 hotels, when there are 12 and no plan for more
+          right: A sentence in the deployment mechanism's body.
+        - wrong: Nothing, the server holds about 500 hotels, when an initiative is to bring in 800
+          right: A gap on the deployment mechanism.
+          why: What's declared already goes past it.
     - ask: Does a gap already say it, or most of it?
       instead: nothing
       why: Change that one, widening it if it must.

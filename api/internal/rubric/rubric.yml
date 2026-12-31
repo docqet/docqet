@@ -1142,6 +1142,8 @@ qualities:
             expectation: It works at realistic volumes.
             implementation:
               - Tried with realistic amounts of data and use.
+              - Its slowest queries, requests and screens timed with realistic
+                amounts of data.
               - text: Finishes well within its schedule at realistic volumes.
                 kinds: [background-job]
               - text: Starts quickly.
@@ -1154,6 +1156,10 @@ qualities:
                   Tried on the oldest supported device and a slow connection,
                   with a day's work captured offline and then synced.
                 kinds: [mobile-app]
+              - text: >-
+                  A first visit tried on a slow connection and an ordinary older
+                  device, knowing how much it downloads and in how many requests.
+                kinds: [web-app]
             overengineering:
               - Performance targets, capacity planning.
               - Caches, read replicas, or a search engine before a real query is
@@ -1179,6 +1185,9 @@ qualities:
               - Paging, input size limits, and streaming instead of loading
                 everything into memory.
               - Limits on what it accepts and returns are documented.
+              - What grows with use or content is known, such as queries,
+                storage or files shipped, and roughly where the first of them
+                would break down.
               - A cap on what it can send or spend, such as texts per hour, so a
                 bug or abuse can't flood people or run up a bill.
               - text: >-
@@ -1191,7 +1200,19 @@ qualities:
                 kinds: [http-api, background-job]
               - Reads from a source in pages or batches, within the rate limits
                 it sets.
+              - text: >-
+                  What a page downloads and keeps in memory stays about the same
+                  as content is added, and is let go of when it's left.
+                kinds: [web-app]
+              - text: >-
+                  Hundreds of small files that are always needed together, sent as
+                  a few.
+                kinds: [web-app]
             overengineering:
+              - Building for a limit that neither today's use nor a declared plan
+                comes near.
+              - Load tests to find an exact breaking point, when a rough one shows
+                it's far off.
               - text: Autoscaling workers ahead of a measured backlog.
                 kinds: [web-app, http-api, background-job]
       ga:
@@ -1261,6 +1282,9 @@ qualities:
             expectation: Its limits are known.
             implementation:
               - The rate limits and quotas of what it depends on fit peak use.
+              - The fixed limits of its host, build and tools, such as files in a
+                deploy or connections to a database, and about when today's growth
+                reaches each.
               - Alerts before it reaches a known capacity limit.
               - The largest tenant's or customer's data and traffic, not just
                 the average, within what's been tested.

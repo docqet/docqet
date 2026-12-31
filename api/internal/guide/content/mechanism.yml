@@ -92,13 +92,20 @@ doc:
         should start reading, and on whatever else is part of it, such as a
         migration or a workflow. A choice that gives something up is a
         technical tradeoff on it, which the body names rather than saying
-        again.
+        again. A limit it would run into is said here too, with roughly where,
+        how that's known and what happens then, when whoever plans or changes
+        it should know. One that today's use or an initiative reaches is a gap
+        on it instead.
       examples:
         - >-
           Every merge to `main` builds one container image, tagged with the
           commit, and deploys it. Rolling back deploys the previous tag.
           Migrations run before the new image starts, from `db/migrations/`,
           in filename order.
+        - >-
+          One server runs every hotel. Its database takes 100 connections and
+          each hotel uses about 2, so by that estimate new hotels start failing
+          to connect at around 50. There are 12.
   revisiting:
     - ask: Does nothing in the project work that way any more?
       instead: nothing

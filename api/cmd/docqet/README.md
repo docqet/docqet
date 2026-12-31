@@ -424,7 +424,7 @@ every outcome named in `affects` and `meets`.
 
 ```sh
 docqet rubric                                  # every quality, level and outcome
-docqet rubric --level beta                     # everything Beta expects, including what it carries up
+docqet rubric --level beta                     # everything Beta expects, including what it carries up, with examples
 docqet rubric outcome:reliability/beta/data-kept   # one outcome, with its examples
 docqet rubric --for capability:room-booking --to ga   # what promoting it needs
 ```
@@ -443,8 +443,11 @@ outcome:reliability/ga/recovery        gap       gap:no-restore-drill (blocking,
 outcome:usability/ga/all-accessible    gap       gap:calendar-needs-a-mouse (blocking, certain, few)
 outcome:efficiency/ga/speed-targets    open      decision:calendar-speed: "Does the calendar need to open in under a second?"
 outcome:security/ga/traceable          met       mechanism:audit-log
-outcome:compatibility/ga/stable-interface  —     nothing affects it, so it counts as met once promoted
+outcome:compatibility/ga/stable-interface  —     nothing written says it isn't met: check it before promoting
 ```
+
+The last kind isn't evidence. An outcome nothing affects counts as met once
+the level changes, whether or not anyone looked, so look first.
 
 Only `--for` reads the project, so only then does it take the
 [source flags](#where-a-read-comes-from). It never changes a level: that's a

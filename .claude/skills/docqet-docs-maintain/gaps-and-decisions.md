@@ -47,7 +47,8 @@ Whether one is worth writing is the guide's choosing: run
 `decision --choosing`, and write it only when it gets to "Every no". Among its
 questions: whether you only noticed it outside your work, whether fixing the
 code would close it soon, whether anyone would assume otherwise, and whether
-it bites only for people or uses the software might have one day. One you
+it bites only for people, uses or amounts the software might have one day,
+that no initiative plans for and today's growth won't soon reach. One you
 only noticed elsewhere goes in your report as a candidate, and the person
 decides.
 

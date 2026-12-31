@@ -45,10 +45,11 @@ evidence is never a finding.
 
 - Evidence still shows, on each rule, as how we know it holds.
 - Silence can be made visible without scoring it, such as how many rules are
-  held on trust beside readiness, and a review against a level can go through
-  its outcomes and rules one by one, writing a gap for each that isn't met.
-  Whether to is
+  held on trust beside readiness. What the docs should record about it is
   [what met means](../decisions/what-met-means.md).
+- A review against a level goes through its outcomes one by one, so one that
+  nobody checked is said rather than passed over. `docqet rubric --for` says
+  to check each that nothing written affects.
 
 Revisit if readiness is often found to count in full what turns out not to
 hold.

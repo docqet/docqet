@@ -87,7 +87,9 @@ A mechanism is a doc whose `docqet` is `mechanism`. Its frontmatter, in order, i
   surprise whoever changes it, in whatever shape explains it best. It holds
   the how that capabilities, features and rules never say. A choice that
   gives something up is a technical [tradeoff](tradeoff.md) on it, which the
-  body names rather than saying again.
+  body names rather than saying again. A limit it would run into, such as how many
+  hotels one server holds, goes there too, until today's use or an initiative
+  reaches it: then it's a gap on it.
 
 [`deployment.md`](../../examples/hotel-bookings/docqet/mechanisms/deployment.md),
 with the gap

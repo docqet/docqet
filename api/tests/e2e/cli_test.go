@@ -367,7 +367,7 @@ func TestViewTheRubric(t *testing.T) {
 		want []string
 	}{
 		{[]string{"rubric"}, []string{"Usability: Can its users learn and use it on their own?", "outcome:utility/prototype/judged", "outcome:supportability/ga/help"}},
-		{[]string{"rubric", "--level", "beta"}, []string{"What Beta expects, with what lower levels carry up", "outcome:utility/alpha/end-to-end", "outcome:reliability/beta/data-kept", "Likely overengineering at Beta"}},
+		{[]string{"rubric", "--level", "beta"}, []string{"What Beta expects, with what lower levels carry up", "outcome:utility/alpha/end-to-end", "outcome:reliability/beta/data-kept", "How meeting it might look at Beta", "Likely overengineering at Beta"}},
 		{[]string{"rubric", "outcome:reliability/beta/data-kept"}, []string{"Data kept across changes", "Reliability, from Beta", "How meeting it might look", "Likely overengineering"}},
 	} {
 		out, code := run(t, "hotel-bookings", c.args...)
@@ -393,7 +393,7 @@ func TestSeeWhatTheNextLevelAdds(t *testing.T) {
 	if code != 0 {
 		t.Fatalf("rubric --for exited %d, want 0:\n%s", code, out)
 	}
-	for _, want := range []string{"Beta → GA", "outcome:reliability/ga/recovery", "migrations-only-go-forward"} {
+	for _, want := range []string{"Beta → GA", "outcome:reliability/ga/recovery", "migrations-only-go-forward", "check it before promoting"} {
 		if !strings.Contains(out, want) {
 			t.Errorf("rubric --for room-booking --to ga doesn't say %q:\n%s", want, out)
 		}
